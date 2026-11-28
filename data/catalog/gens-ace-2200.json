@@ -1,0 +1,41 @@
+{
+  "id": "gens-ace-2200",
+  "kind": "battery",
+  "maker": "Gens ace",
+  "part_number": "GA-B-45C-2200-4S1P-EC3-GT",
+  "datasheet": "https://genstattu.com/gens-ace-2200mah-4s-45c-14-8v-g-tech-lipo-battery-pack-with-ec3-plug/",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "chemistry": "LiPo",
+  "cells": 4,
+  "capacity_mah": 2200,
+  "nominal_voltage_v": 14.8,
+  "discharge_c": 45,
+  "connector": "EC3",
+  "dimensions_mm": [
+    107,
+    34,
+    32
+  ],
+  "mass_kg": {
+    "low": 0.218,
+    "expected": 0.238,
+    "high": 0.258,
+    "basis": "Maker net mass tolerance."
+  },
+  "usable_energy_wh": {
+    "low": 27.676,
+    "expected": 30.2808,
+    "high": 32.56,
+    "basis": "Assumed 85%, 93%, 100% of nominal before the separate landing reserve."
+  },
+  "pack_resistance_ohm": {
+    "low": 0.008,
+    "expected": 0.02,
+    "high": 0.04,
+    "basis": "Study assumption at room temperature: 8/20/40 m\u03a9 for a 2200 mAh 4S pack, scaled inversely with capacity. Actual resistance unpublished."
+  },
+  "availability_note": "Manufacturer lists out of stock. Retailer lists exact SKU GEA224S45E3GT: https://www.senditrc.com/brand/gens-ace/batteries"
+}

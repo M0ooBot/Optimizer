@@ -1,0 +1,45 @@
+{
+  "id": "cobra-2814-16",
+  "kind": "motor",
+  "maker": "Cobra",
+  "part_number": "C-2814/16",
+  "datasheet": "https://www.cobramotorsusa.com/motors-2814-16.html",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "kv_rpm_per_v": 1050,
+  "mass_kg": {
+    "low": 0.10355,
+    "expected": 0.109,
+    "high": 0.11445,
+    "basis": "Catalog nominal, \u00b15% study allowance pending weighing."
+  },
+  "body_diameter_mm": 35,
+  "body_length_mm": 34.1,
+  "shaft_diameter_mm": 5,
+  "no_load_current_a": {
+    "low": 0.9,
+    "expected": 0.99,
+    "high": 1.125,
+    "basis": "Maker figure at low end, 10% and 25% study allowances."
+  },
+  "no_load_test_v": 10,
+  "resistance_ohm": {
+    "low": 0.045,
+    "expected": 0.0495,
+    "high": 0.05625,
+    "basis": "Maker phase-to-phase cold figure, 10% and 25% warm winding allowances."
+  },
+  "continuous_current_a": 30,
+  "continuous_input_power_4s_w": 450,
+  "proposed_esc_id": "skywalker-40",
+  "static_test": {
+    "source": "https://innov8tivedesigns.com/images/specs/Cobra_2814-16_Specs.htm",
+    "prop_id": "apc-9x6e",
+    "voltage_v": 14.8,
+    "current_a": 26.63,
+    "rpm": 11880,
+    "thrust_gf": 1506
+  }
+}

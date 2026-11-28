@@ -1,0 +1,36 @@
+{
+  "id": "skywalker-40",
+  "kind": "esc",
+  "maker": "Hobbywing",
+  "part_number": "80060022",
+  "datasheet": "https://www.hobbywing.com/en/uploads/file/20250930/64b726be7a56c9f415385f77683cdc46.pdf",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "product": "Skywalker 40A V2",
+  "part_number_source": "https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc",
+  "continuous_current_a": 40,
+  "peak_current_a": 60,
+  "cells_min": 3,
+  "cells_max": 4,
+  "bec_v": 5,
+  "bec_current_a": 5,
+  "mass_kg": {
+    "low": 0.0342,
+    "expected": 0.036,
+    "high": 0.0378,
+    "basis": "Catalog nominal, \u00b15% study allowance pending weighing."
+  },
+  "dimensions_mm": [
+    60,
+    25,
+    8
+  ],
+  "efficiency": {
+    "low": 0.92,
+    "expected": 0.96,
+    "high": 0.99,
+    "basis": "Assumed sensitivity range. Maker does not specify efficiency."
+  }
+}

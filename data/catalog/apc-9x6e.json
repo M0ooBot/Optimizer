@@ -1,0 +1,36 @@
+{
+  "id": "apc-9x6e",
+  "kind": "propeller",
+  "maker": "APC",
+  "part_number": "LP09060E",
+  "datasheet": "https://www.apcprop.com/product/9x6e/",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "diameter_in": 9,
+  "pitch_in": 6,
+  "mass_kg": {
+    "low": 0.016967,
+    "expected": 0.01786,
+    "high": 0.018753,
+    "basis": "Catalog nominal, \u00b15% study allowance pending weighing."
+  },
+  "table_key": "apc_9x6e",
+  "fit_domain": {
+    "j_range": [
+      0.0,
+      0.7905
+    ],
+    "re_range": [
+      10662.0,
+      228094.0
+    ],
+    "rpm_range": [
+      1000,
+      21000
+    ]
+  },
+  "max_rpm": 16666.666666666668,
+  "rpm_limit_source": "https://www.apcprop.com/technical-information/rpm-limits/"
+}
