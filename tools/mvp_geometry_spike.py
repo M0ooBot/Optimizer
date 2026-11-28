@@ -6,11 +6,9 @@ Reproduce the published numbers from commit 2e9b134. See docs/MVP_SPIKE.md.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from copy import deepcopy
 import io
 import json
-from multiprocessing import get_context
 from pathlib import Path
 import subprocess
 import sys
@@ -146,70 +144,6 @@ def source_sections(root, converter, output, wing_spacing, bend_spacing):
     (output / "sections.json").write_text(json.dumps(payload))
 
 
-def load_step_skin(step):
-    import cadquery as cq
-
-    shape = cq.importers.importStep(str(step)).val()
-    skin = cq.Compound.makeCompound([face for face in shape.Faces() if face.geomType() != "PLANE"])
-    if not skin.Faces() or not shape.isValid():
-        raise ValueError(f"Expected valid curved STEP skin in {step}")
-    return skin
-
-
-def init_distance_worker(step):
-    global worker_skin
-    worker_skin = load_step_skin(step)
-
-
-def distances_to_skin(ring, skin=None):
-    import cadquery as cq
-    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-
-    if skin is None:
-        skin = worker_skin
-    worst = 0.0
-    for point in ring:
-        vertex = cq.Vertex.makeVertex(*point)
-        distance = BRepExtrema_DistShapeShape(vertex.wrapped, skin.wrapped)
-        if not distance.IsDone():
-            raise RuntimeError("STEP distance query failed")
-        worst = max(worst, distance.Value())
-    return worst
-
-
-def mesh_discrepancy(wing, sections, stations, step, chord_points, subdivisions, workers):
-    """Sample the analysis outer skin and query the nearest STEP skin."""
-    points, _ = wing.mesh_body(
-        chordwise_resolution=chord_points - 1, mesh_tips=False,
-        mesh_trailing_edge=False, mesh_symmetric=False,
-    )
-    points = points.reshape(-1, len(sections), 3).transpose(1, 0, 2)
-    native = 1000 * np.stack((-points[..., 1], points[..., 2], -points[..., 0]), axis=-1)
-    source = np.array([
-        section.skin_mm(xsec.airfoil.repanel(n_points_per_side=chord_points).coordinates)
-        for section, xsec in zip(sections, wing.xsecs, strict=True)
-    ])
-    placement = np.linalg.norm(native - source, axis=-1)
-    subdivision_index = np.linspace(0, len(stations) - 1, (len(stations) - 1) * subdivisions + 1)
-    left = subdivision_index.astype(int).clip(max=len(stations) - 2)
-    fraction = subdivision_index - left
-    rings = native[left] + fraction[:, None, None] * (native[left + 1] - native[left])
-    guide = np.interp(subdivision_index, np.arange(len(stations)), stations)
-    if workers == 1:
-        skin = load_step_skin(step)
-        distances = [distances_to_skin(ring, skin) for ring in rings]
-    else:
-        with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn"),
-                                 initializer=init_distance_worker, initargs=(step,)) as pool:
-            distances = list(pool.map(distances_to_skin, rings))
-    worst = int(np.argmax(distances))
-    return dict(
-        max_skin_distance_mm=distances[worst], guide_station_mm=float(guide[worst]),
-        points=rings.shape[0] * rings.shape[1],
-        max_corresponding_rib_placement_error_mm=float(placement.max()),
-    )
-
-
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--source":
         root, converter, output = map(Path, sys.argv[2:5])
@@ -218,6 +152,7 @@ def main():
 
     import aerosandbox as asb
 
+    from planeopt.mvp_loft import mesh_discrepancy
     from planeopt.wingbuilder import Section, build_airplane
 
     parser = argparse.ArgumentParser(description=__doc__)
