@@ -272,10 +272,12 @@ part of the optimization state:
   *second opinion*, which is a different thing.)
   **Cross-checked two ways** (§21–22 of FINDINGS): `aero.vlm_static_margin_check`
   re-derives it by an independent method over the same window and estimator, and
-  `mesh_convergence_check` re-derives it at 4× the panel density. On the spec
-  aircraft the reported sign change inside the window survives refinement and is
-  absent from the inviscid sweep, which places it in the viscous Cm at
-  Re ≈ 46 k — a property of the aeroplane, not of the discretization.
+  `mesh_convergence_check` re-derives it at 4× the panel density. The
+  historical V-tail sweep used zero ruddervator deflection. The MVP-0 replay
+  reproduced its local sign change, then found positive local slopes at held
+  trim on all three lifting-line meshes. The fitted margin changed by 0.0086
+  from 4 to 16 panels, exceeding the 0.002 mesh tolerance. FINDINGS §22.1 reports the held-trim measurements and the
+  separate Reynolds-number sensitivity check.
 - **Stall / CL_max:** critical-section method — at the stall condition no spanwise
   station may exceed its local NeuralFoil cl_max. Implemented (2026-07-23) as:
   Schrenk spanwise loading + washout increment (a_2d ≈ 5.7/rad) over stations taken

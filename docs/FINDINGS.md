@@ -2045,60 +2045,61 @@ blunt sanity bound on CL is what rejected it. Both guards are load-bearing, and
 
 ## 22. The static margin is the aeroplane's, and the guards moved earlier (2026-08-06)
 
-### 22.1 Cm now has a second opinion, and it settled where the nonlinearity lives
+### 22.1 The pitch-stiffness sign change disappears at the historical point's held trim
 
-§21.2 recorded that drag had two cross-checks and Cm had none — backwards,
-since Cm is the quantity this project already calls its weakest and the only one
-that decides whether the aeroplane is flyable. Both halves of that gap are now
-closed, and between them they diagnose the standing static-margin defect.
+The August cross-check evaluated the default design vector
+(`vtail_sample.geometry(DV_DEFAULTS)`, which includes a separate winglet) at
+10.5 m/s, CG station 0.476644 m, reference chord 0.198611 m and center angle
+6.078498°. The lifting-line sweep used zero ruddervator deflection. It returned
+a mixed-sign set of local slopes, while the inviscid VLM sweep gave a fitted
+margin of 0.113 and four positive local slopes. The VLM ignores deflection,
+which limits that comparison to the undeflected geometry.
 
-`aero.vlm_static_margin_check` samples the SAME alpha window through the SAME
-estimator (`static_margin_from_polar`, Munk term included), so the only
-difference from the in-loop number is the aerodynamic method. On the spec
-aircraft at the 2026-08-06 run's own trim point (V 10.5, α 6.078):
+The 2026-11-28 MVP-0 remeasurement reproduced the August sweep and solved
+`aero.trim` at the same CG, speed and 18.2805 N lift (the lift of the historical
+four-panel center point). The new center was α = 6.344448° and ruddervator
+δ = −3.429089°. Each sweep held its deflection constant over the same ±2°
+window and across all three meshes. The fitted margins use the production Munk
+fuselage correction. Minimum local slopes below are surface-only, as in the
+historical diagnostic, and are reported as −dCm/dCL (positive is restoring).
 
-| | static margin | local dCm/dCL across the window |
-| --- | --- | --- |
-| LiftingLine (in-loop) | 0.054 | −0.022 → +0.037 → +0.125 → +0.159 |
-| VLM (inviscid) | 0.113 | +0.124 → +0.127 → +0.131 → +0.135 |
+| Lifting-line panels per section | Zero-deflection SM | Zero-deflection minimum local | Held-trim SM | Held-trim minimum local |
+| --- | ---: | ---: | ---: | ---: |
+| 4 | +0.0541 | −0.0220 | +0.2206 | +0.0280 |
+| 8 | +0.0515 | −0.0255 | +0.2153 | +0.0250 |
+| 16 | +0.0491 | −0.0281 | +0.2120 | +0.0226 |
 
-The VLM is very nearly linear — 9% spread, never negative — and lands mid-window
-where LL lands below the floor. **Read alone this looks like an exoneration. It
-is not.**
+All four local slopes are positive at held trim on these meshes, including
+when the Munk slope is applied to each interval. The recentered, deflected
+sweep therefore overturns the original claim of a sign change at that trim
+point. The fitted margin moves by 0.0086 from 4 to 16 panels and still exceeds
+the 0.002 mesh tolerance. The frozen spec geometry (`geometry()`, no winglet)
+with its matching frozen parasite-body model, at the nominal 1.8 kg and the
+same CG and speed gives α = 5.392175°,
+δ = −3.057950°, SM = +0.2269 / +0.2207 / +0.2188, and positive local slopes
+with or without the Munk correction on all three meshes.
 
-`mesh_convergence_check` now asks the same question of the margin that it always
-asked of drag, and that is what settles it:
+**Reynolds-number check.** At 10.5 m/s, the physical tail tip and root chords
+(110 and 150 mm) give freestream Re of about 79,100 and 107,800 in AeroSandbox's
+standard sea-level atmosphere, before its panel-level sweep projection. The
+earlier attribution to viscous Cm at Re ≈ 46,000 was unsupported. On the frozen
+spec, tail-tip Re = 46,000 corresponds to 6.109 m/s, below the modeled stall
+speed of 8.275 m/s. Level flight at 6.109 m/s and 1.8 kg would require
+CL = 2.16. To probe that
+Reynolds-number range, the spike reduced the lift target to retain the 10.5 m/s
+trim CL of 0.7312. At tail-tip Re 42,000, 46,000 and 50,000, all surface-only
+local slopes stayed positive across all three meshes. Including the Munk
+gradient interval by interval produced a negative local margin on the
+**highest**-alpha interval at each low-Re point on every mesh. At Re 46,000
+the 16-panel fitted margin was +0.2395, and its highest-alpha local margin
+changed from +0.0070 to −0.0098 when the Munk gradient was included.
+This is a separate modeled sensitivity at reduced lift. These sweeps use the
+existing aerodynamic trim, with surface Cm = 0 and no thrust term. They do
+not establish the physical aircraft's pitch stiffness or power-on margin.
 
-| LL spanwise | SM | first local slope |
-| --- | --- | --- |
-| 4 | +0.0541 | −0.0220 |
-| 8 | +0.0515 | −0.0255 |
-| 16 | +0.0491 | −0.0281 |
-
-The sign change **does not wash out under refinement — it deepens**, while the
-margin is still falling at 16 panels. So three explanations existed and two are
-now eliminated: it is not a discretization artefact (it converges), and it is not
-the inviscid geometry or load distribution (the VLM sweep is monotone). What
-remains is the **viscous Cm at Re ≈ 46 k**, which is exactly where laminar
-separation bubble behaviour lives.
-
-**The uncomfortable conclusion is the supported one: the low margin and the sign
-change are most likely real.** The design does sit below its 0.08 floor and does
-lose pitch stiffness at the fast end of its window. The cross-checks did not
-clear the aeroplane; they removed the excuses.
-
-Note what Cm is NOT compared at: the trim point. Trim drives Cm to ~0 by
-construction, so a delta there is noise about nothing. The comparable quantity is
-the slope, and the verdict that matters is whether a sign change survives
-refinement — `sign_flip_survives_refinement` and `sign_flip_is_mesh_artefact` say
-which, and demand opposite responses.
-
-`LL_SM_MESH_TOL` is 0.002, set to the magnitude ALREADY known to change verdicts
-here (HANDOFF issue 5: a ~0.002 estimator difference read, for four champions
-running, as the design missing its floor). The spec aircraft moves 0.0050 across
-a 4× refinement and therefore fails it, correctly. An earlier draft sat at 0.005,
-which the measured case passed by 1e-5 — a threshold chosen to be survived rather
-than to mean something.
+Reproduce with `uv run --locked python tools/spike_vtail_margin.py`
+(AeroSandbox 4.2.10, NeuralFoil 0.3.3, existing lifting-line core setting
+`1e-4`).
 
 ### 22.2 The guards moved to where the decisions are
 
