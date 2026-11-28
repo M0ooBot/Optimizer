@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candidate comparison</title>
+<style>
+body {margin:2rem; color:#19292b; font:1rem/1.5 system-ui,sans-serif} main {max-width:90rem; margin:auto}
+h1 {font-size:2rem; margin-bottom:.25rem} h2 {font-size:1.25rem} table {border-collapse:collapse;width:100%}
+th,td {border-bottom:1px solid #bbc9c7; padding:.65rem .9rem; vertical-align:top; text-align:left}
+thead th {background:#163b40;color:white} td span, td small {display:block} small {color:#475a59}
+.wrap {overflow-x:auto} img {width:100%;min-width:16rem;max-width:30rem} th {min-width:5rem}
+</style>
+<main><h1>Candidate comparison</h1>
+{% for pair in result.payload_comparisons %}<p><strong>{{ pair.revisions|join(" / ") }}</strong> · {{ pair.reason }}.
+{% for edge in pair.reversals %}Order reverses for {{ edge.input }} at {{ edge.level }} ({{ edge['values']|join(" / ") }}).{% endfor %}</p>{% endfor %}
+<div class="wrap"><table>
+<thead><tr><th scope="col">Measure</th>{% for record in records %}<th scope="col">{{ record.revision }}</th>{% endfor %}</tr></thead>
+<tbody><tr><th scope="row">Payload (lb)</th>{% for payload in result.payloads %}<td>
+{% if payload.expected_lb is defined and payload.expected_lb is not none %}{{ '%.3f'|format(payload.expected_lb) }}
+{% if payload.low_lb is defined and payload.high_lb is defined and payload.low_lb is not none and payload.high_lb is not none %}<small>Range {{ '%.3f'|format(payload.low_lb) }}–{{ '%.3f'|format(payload.high_lb) }} lb</small>{% endif %}
+{% else %}Cannot assess{% endif %}<small>{{ payload.reason }}</small></td>{% endfor %}</tr>
+{% for id, row in result.requirements.items() %}<tr><th scope="row">{{ id }}</th>{% for entry in row %}<td><strong>{{ entry.status }}</strong><span>{{ entry.reason }}</span>
+{% if entry.case %}<small>Case {{ entry.case }}</small>{% endif %}
+{% if entry.margin is number %}<small>Margin {{ '%.4g'|format(entry.margin) }} {{ entry.units or '' }}</small>{% endif %}
+{% if entry.variation %}<small>{{ entry.variation.input }} · {{ entry.variation.level }}
+{% if entry.variation.value is number %}({{ '%.4g'|format(entry.variation.value) }} {{ entry.variation.units or '' }}){% endif %}</small>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+{% for key,label in [('planform','Planform'),('density_altitude','Payload and takeoff limit'),('section_lift','Spanwise loading')] %}
+<tr><th scope="row">{{ label }}</th>{% for plot in plots[key] %}<td>{% if plot %}<img alt="{{ label }} for {{ result.revisions[loop.index0] }}" src="data:image/png;base64,{{ plot }}">{% else %}Evidence unavailable{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+<tr><th scope="row">Sampled loft discrepancy</th>{% for record in records %}<td>
+{% for surface, value in record.get('geometry_fidelity', {}).items() %}<span>{{ surface }} · {{ value.stations }} stations ·
+{% if value.status == 'measured' %}{{ '%.3f'|format(value.max_skin_distance_mm) }} mm maximum{% else %}{{ value.reason }}{% endif %}</span>{% else %}Evidence unavailable{% endfor %}
+</td>{% endfor %}</tr>
+<tr><th scope="row">Evaluation</th>{% for record in records %}<td><a href="../{{ record.run_id }}/result.json">Full evidence</a></td>{% endfor %}</tr>
+</tbody></table></div></main></html>

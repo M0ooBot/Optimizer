@@ -1,0 +1,215 @@
+"""Local MCP access to immutable candidate evaluations and matched comparisons."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+import re
+import shutil
+from datetime import datetime, timezone
+from itertools import combinations
+from pathlib import Path
+from typing import Any
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
+from jinja2 import Environment, PackageLoader, select_autoescape
+
+
+def child(directory: Path, name: str) -> Path:
+    if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", name):
+        raise ValueError(f"Expected a single revision, design or run name, got {name!r}")
+    path = directory / name
+    if path.resolve().parent != directory.resolve():
+        raise ValueError(f"Path leaves its directory: {name!r}")
+    return path
+
+
+def save_run(design, record, prefix, html=None, inputs=None):
+    runs = design / "runs"
+    if runs.resolve().parent != design.resolve():
+        raise ValueError("Run directory leaves the design folder")
+    runs.mkdir(exist_ok=True)
+    run_id = prefix + "-" + uuid4().hex
+    record = {**record, "run_id": run_id, "created_at": datetime.now(timezone.utc).isoformat()}
+    if html is not None:
+        record["html"] = str(runs / run_id / "comparison.html")
+    with TemporaryDirectory(dir=runs) as tmp:
+        stage = Path(tmp) / "run"
+        stage.mkdir()
+        (stage / "result.json").write_text(json.dumps(record, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        if html is not None:
+            (stage / "comparison.html").write_text(html, encoding="utf-8")
+        if inputs is not None:
+            shutil.copytree(inputs, stage / "inputs")
+        stage.rename(runs / run_id)
+    return record
+
+
+def evidence_plot(record, kind):
+    from matplotlib.figure import Figure
+
+    rows = record.get("plots", {}).get(kind, [])
+    if kind == "density_altitude" and not any(
+        p.get(k) is not None for p in rows for k in ("payload_lb", "takeoff_mass_lb")
+    ):
+        return None
+    if not rows:
+        return None
+    fig = Figure(figsize=(4.8, 2.6), layout="constrained")
+    ax = fig.subplots()
+    if kind == "planform":
+        for surface in rows:
+            ax.plot(surface["y_m"], surface["x_m"], label=surface["surface"])
+        ax.set_aspect("equal")
+        ax.invert_yaxis()
+        ax.set(xlabel="Span station (m)", ylabel="Aft of datum (m)")
+    elif kind == "density_altitude":
+        for field, label in [("payload_lb", "Payload"), ("takeoff_mass_lb", "Takeoff-limited mass")]:
+            ax.plot([p["da_ft"] for p in rows], [p.get(field) for p in rows], ".-", label=label)
+        ax.set(xlabel="Density altitude (ft)", ylabel="Mass (lb)")
+    else:
+        for field, label in [("cl", "Section lift"), ("cl_max", "Section maximum")]:
+            ax.plot([p["y_m"] for p in rows], [p[field] for p in rows], label=label)
+        ax.set(xlabel="Span station (m)", ylabel="Section lift coefficient")
+    ax.legend(fontsize=8)
+    ax.grid(alpha=.2)
+    data = io.BytesIO()
+    fig.savefig(data, format="png", dpi=110)
+    return base64.b64encode(data.getvalue()).decode("ascii")
+
+
+def payload_pair(first, second):
+    """Compare reported ranges and identify order changes at shared input settings."""
+    names = [first["revision"], second["revision"]]
+    a, b = first["payload"], second["payload"]
+    result = dict(revisions=names, winner=None, reversals=[])
+    if any(p.get("status") != "bounded" or any(p.get(k) is None for k in
+           ("low_lb", "expected_lb", "high_lb")) for p in (a, b)):
+        return dict(result, status="cannot assess", reason="A complete feasible payload range is missing")
+    if a["low_lb"] > b["high_lb"] or b["low_lb"] > a["high_lb"]:
+        winner = names[0] if a["low_lb"] > b["high_lb"] else names[1]
+        return dict(result, status="ordered", winner=winner, reason=f"{winner} carries more throughout the reported ranges")
+    def edges(payload):
+        return {(v["variation"]["input"], v["variation"]["level"]): v
+                for v in payload.get("extremes", []) if v.get("payload_lb") is not None}
+    left, right = edges(a), edges(b)
+    for key in sorted(left.keys() & right.keys()):
+        x, y = left[key], right[key]
+        if (a["expected_lb"] - b["expected_lb"]) * (x["payload_lb"] - y["payload_lb"]) < 0:
+            result["reversals"].append(dict(input=key[0], level=key[1],
+                values=[x["variation"]["value"], y["variation"]["value"]],
+                payloads_lb=[x["payload_lb"], y["payload_lb"]]))
+    return dict(result, status="overlap", reason="The reported payload ranges overlap")
+
+
+def compare(design, run_ids):
+    if len(set(run_ids)) != len(run_ids) or len(run_ids) < 2:
+        raise ValueError("Select at least two distinct evaluation runs")
+    runs = design / "runs"
+    if runs.resolve().parent != design.resolve():
+        raise ValueError("Run directory leaves the design folder")
+    records = []
+    for run_id in run_ids:
+        run = child(runs, run_id)
+        path = run / "result.json"
+        if not path.is_file() or path.resolve().parent != run.resolve():
+            raise ValueError(f"Missing evaluation {run_id}")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data["kind"] != "evaluation" or data["run_id"] != run_id:
+            raise ValueError(f"Expected an evaluation at {run_id}")
+        records.append(data)
+    if len({r["revision"] for r in records}) != len(records):
+        raise ValueError("Select at least two candidate revisions")
+    if any(r["comparison_conditions"] != records[0]["comparison_conditions"] for r in records[1:]):
+        raise ValueError("Flight cases, model settings or requirements differ between evaluations")
+    rows = {
+        key: [r["requirements"][key] for r in records]
+        for key in records[0]["requirements"]
+    }
+    result = dict(kind="comparison", evaluation_ids=run_ids,
+                  revisions=[r["revision"] for r in records],
+                  comparison_conditions=records[0]["comparison_conditions"],
+                  requirements=rows, payload_comparisons=[payload_pair(a, b) for a, b in combinations(records, 2)],
+                  payloads=[r["payload"] for r in records])
+    env = Environment(loader=PackageLoader("planeopt", "report/templates"),
+                      autoescape=select_autoescape(["html"]))
+    plots = {kind: [evidence_plot(r, kind) for r in records]
+             for kind in ("planform", "density_altitude", "section_lift")}
+    html = env.get_template("mvp_comparison.html").render(result=result, records=records, plots=plots)
+    return save_run(design, result, "comparison", html)
+
+
+def snapshot_inputs(design, revision, catalog, destination):
+    """Freeze the bytes before evaluation so reported inputs can be replayed."""
+    from .mvp_candidate import local_bytes
+
+    local = destination / "designs" / design.name
+    geometry = design / "geometry"
+    if geometry.resolve().parent != design.resolve():
+        raise ValueError("Geometry directory leaves the design")
+    source = child(geometry, revision)
+    frozen = local / "geometry" / revision
+    frozen.mkdir(parents=True)
+    for name in ("intent.yaml", "workbook.xlsx"):
+        (local / name).write_bytes(local_bytes(design, name))
+    if (source / "candidate.json").is_file():
+        for name in ("candidate.json", "sections.json", "wing.step", "tail.step", "spar.json", "spar-result.json"):
+            if (source / name).is_file():
+                (frozen / name).write_bytes(local_bytes(source, name))
+    parts = destination / "catalog"
+    parts.mkdir()
+    for path in catalog.glob("*.json"):
+        (parts / path.name).write_bytes(local_bytes(catalog, path.name))
+    return local, parts
+
+
+def server(designs_root: Path, catalog_dir: Path):
+    from mcp.server.fastmcp import FastMCP
+    from .mvp_evaluate import evaluate
+
+    root = designs_root.resolve(strict=True)
+    mcp = FastMCP("Aircraft design studies")
+
+    @mcp.tool()
+    def evaluate_candidate(design_folder: str, candidate_revision: str,
+                           cases: list[str] | None = None, predicted_payload_lb: float | None = None,
+                           include_detail: bool = False) -> dict[str, Any]:
+        """Evaluate a fixed revision; select empty/loaded mass cases. Write the complete evidence."""
+        design = child(root, design_folder)
+        with TemporaryDirectory() as tmp:
+            snapshot = Path(tmp)
+            local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot)
+            result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts)
+            saved = save_run(design, result, "evaluation", inputs=snapshot)
+        if include_detail:
+            return saved
+        summary = {k: saved[k] for k in ("run_id", "revision", "not_checked", "prediction_lb",
+                       "prediction_disagrees_by_factor_of_two", "geometry_fidelity")}
+        summary["payload"] = {k: saved["payload"].get(k) for k in
+                              ("status", "reason", "expected_lb", "low_lb", "high_lb")}
+        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation")
+        summary["requirements"] = {key: {k: row[k] for k in fields if k in row}
+                                   for key, row in saved["requirements"].items()}
+        return summary
+
+    @mcp.tool()
+    def compare_candidates(design_folder: str, evaluation_ids: list[str]) -> dict[str, Any]:
+        """Compare two or more evaluation run IDs at matched conditions and write static HTML."""
+        return compare(child(root, design_folder), evaluation_ids)
+
+    return mcp
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--designs-root", type=Path, default=Path("designs"))
+    parser.add_argument("--catalog", type=Path, default=Path("data/catalog"))
+    args = parser.parse_args()
+    server(args.designs_root, args.catalog).run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()
