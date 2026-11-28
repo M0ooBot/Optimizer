@@ -1,0 +1,155 @@
+schema_version: 1
+design_id: sae-adv-2027
+title: SAE Aero Design 2027 Advanced Class
+brief: Maximize payload through a runway takeoff, four-minute mission and runway landing.
+sources:
+  - docs/PLAN.md section 2
+  - 2027 SAE Aero Design Rules, designer copy
+  - docs/AIRCRAFT_DESIGN_STUDIES.md sections 5 and 6
+configuration:
+  motors: 2
+  propellers: 2
+  wing: one lifting wing with wing-mounted tractor motors
+  tail: V-tail
+  construction: LW-PLA printed wing and tail panels with carbon-fibre spar tube
+  departure: ground takeoff from a paved runway
+  excluded: [payload delivery, payload capture, landing-zone operations, VTOL]
+  payload_largest_dimension: {value: 12, unit: in}
+  ground_steering: required
+  receiver_supply: separate battery or BEC
+flight_cases:
+  site: Toronto Pearson
+  field_elevation: {value: 569, unit: ft}
+  design_day:
+    temperature: {value: 20, unit: degC}
+    density_altitude: {value: 1300, unit: ft}
+    approximate_density: {value: 1.18, unit: kg/m^3}
+    wind: {value: 0, unit: m/s}
+  cold_day:
+    temperature: {value: 5, unit: degC}
+    density_altitude: {value: -500, unit: ft}
+  takeoff_density_altitude_curve: {low: -1000, high: 3000, unit: ft}
+  climb_height: {value: 100, unit: ft}
+  liftoff_to_stall: {value: 1.1, unit: ratio}
+  approach_to_stall: {value: 1.3, unit: ratio}
+  cruise_and_fastest_speeds: Select and justify for each study.
+mass_cases:
+  empty: Every installed component except the payload, including flight pack and retention.
+  loaded: The same aircraft with a payload block whose station can move within the provisional pod.
+requirements:
+  - id: R1
+    type: must
+    statement: >
+      Takeoff mass at most 1.588 kg (3.50 lb) in every mass case.
+      Check the empty range directly. With payload, report that the P1
+      weight cap enforces this limit by construction.
+    numbers:
+      takeoff_mass_max: {value: 1.588, unit: kg}
+      competition_mass_max: {value: 3.50, unit: lb}
+    source: Rules 3.16 and 8.1
+  - id: R2
+    type: must
+    statement: >
+      Span strictly below 120 in. The rules permit up to three electric
+      motors and three propellers, and the design locks two of each.
+      Use one commercially available 4S LiPo at most 3000 mAh. Keep
+      the installed thrust line within 10 degrees of horizontal during
+      the takeoff roll through liftoff.
+    numbers:
+      span_exclusive_max: {value: 120, unit: in}
+      rules_motor_max: {value: 3, unit: count}
+      rules_propeller_max: {value: 3, unit: count}
+      installed_motors: {value: 2, unit: count}
+      installed_propellers: {value: 2, unit: count}
+      series_cells: {value: 4, unit: count}
+      flight_packs: {value: 1, unit: count}
+      capacity_max: {value: 3000, unit: mAh}
+      thrust_line_max_absolute: {value: 10, unit: deg}
+    source: Rules 8.1, 8.2 and 8.4, and designer motor-count lock
+  - id: R3
+    type: must
+    statement: Airborne within 150 ft of no-wind ground roll at the design day.
+    numbers:
+      ground_roll_max: {value: 45.7, unit: m}
+      designer_distance: {value: 150, unit: ft}
+    source: Designer assumption. Rules Table 3.2 permits full runway use.
+  - id: R4
+    type: must
+    statement: >
+      Cover takeoff, climb, circuits and approach within four minutes
+      using 80% of the catalog usable-energy range. Deck waiting is
+      outside the model.
+    numbers:
+      mission_duration: {value: 240, unit: s}
+      usable_energy_multiplier: {value: 0.8, unit: ratio}
+    source: Rule 8.4 and landing reserve in docs/PLAN.md
+  - id: R5
+    type: must
+    statement: >
+      Static margin between 8% and 15% MAC at power-on trim in both
+      mass cases at their most aft CG. Use installed thrust force and
+      moment about the case CG. List slipstream and propeller-disc
+      normal force as outside model coverage.
+    numbers:
+      static_margin_min: {value: 0.08, unit: MAC}
+      static_margin_max: {value: 0.15, unit: MAC}
+  - id: R6
+    type: must
+    statement: >
+      Symmetric pitch trim within one third of travel at the slowest
+      speed and most forward CG, and at the fastest speed and most
+      aft CG. Full nose-up control must raise the nose about the
+      main-wheel contact point at liftoff speed, most forward CG, and
+      takeoff mass.
+    numbers:
+      trim_throw_max: {value: 0.3333333333333333, unit: ratio}
+  - id: R7
+    type: must
+    statement: Full aileron reaches the minimum wingtip helix angle at the slowest speed, computed with AVL.
+    numbers:
+      wingtip_helix_min: {value: 0.07, unit: pb/(2V)}
+  - id: R8
+    type: must
+    statement: WingBuilder's straight-spar check passes on the candidate.
+    numbers: {}
+  - id: R9
+    type: must
+    statement: Effective vertical-tail volume meets the minimum. Use true V-tail area times sin-squared of the dihedral angle.
+    numbers:
+      effective_vertical_tail_volume_min: {value: 0.030, unit: ratio}
+  - id: R10
+    type: must
+    statement: >
+      At approach, hold the specified sideslip with travel left, in
+      both yaw directions at the most forward and most aft CG.
+      Each ruddervator's combined pitch-trim and full yaw command must
+      stay within its travel. Report the surface, case and amount of
+      any exceedance.
+    numbers:
+      absolute_sideslip: {value: 10, unit: deg}
+  - id: R11
+    type: must
+    statement: >
+      At design-day takeoff mass with payload, the first-section stall
+      speed is at most 7.0 m/s. Report that station and the resulting
+      approach speed.
+    numbers:
+      stall_speed_max: {value: 7.0, unit: m/s}
+      approach_speed_max: {value: 9.1, unit: m/s}
+    source: Coordinator's value from designer direction, adjustable by designer
+  - id: P1
+    type: primary measure
+    statement: >
+      Maximize payload with which all musts pass at the design day,
+      capped by 3.50 lb minus empty mass. Report low, expected and
+      high in pounds. For each, identify the weight cap or the first
+      limiting must. Report takeoff margin separately.
+    numbers:
+      takeoff_mass_cap: {value: 3.50, unit: lb}
+    report_unit: lb
+    direction: maximize
+    worked_example:
+      empty: {value: 2.20, unit: lb}
+      takeoff_allows_payload: {value: 1.50, unit: lb}
+      capped_payload: {value: 1.30, unit: lb}
+      limit: weight cap

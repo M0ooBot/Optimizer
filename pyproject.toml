@@ -12,7 +12,9 @@ requires-python = ">=3.12"
 dependencies = [
     "aerosandbox>=4.2.10",
     "jinja2>=3.1.6",
+    "openpyxl>=3.1.5",
     "plotly>=6.9.0",
+    "pyyaml>=6",
     "typer>=0.27.0",
 ]
 
@@ -27,6 +29,9 @@ cad = [
 # that would land in the .exe for nothing — reports open in the system browser.
 gui = [
     "pyside6-essentials>=6.8",
+]
+mcp = [
+    "mcp>=1.20,<2",
 ]
 
 [project.scripts]
