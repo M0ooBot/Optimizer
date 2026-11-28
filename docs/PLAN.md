@@ -37,14 +37,15 @@ The slice succeeds when the designer runs the mission in section 2 end to end an
 | R6 | must | Elevator trims within one third of its throw at the slowest speed with the most forward CG and at the fastest speed with the most aft CG, and can raise the nose at liftoff speed with the most forward CG at takeoff mass |
 | R7 | must | Full aileron deflection reaches a wingtip helix angle (pb/2V) of at least 0.07 at the slowest speed, computed with AVL |
 | R8 | must | WingBuilder's straight-spar check passes on the candidate |
-| R9 | must | Vertical-tail volume at least 0.030 (spec section 6 default). Without it, maximising payload would shrink the fin to nothing |
+| R9 | must | Yaw stability: effective vertical-tail volume at least 0.030 (spec section 6 default), with the V-tail's effective vertical area taken as S·sin²Γ as in MODEL_DETAILS section 8. Without it, maximising payload would shrink the tail to nothing |
+| R10 | must | Ruddervator authority and mixing: at the approach speed the ruddervators hold 10° of sideslip with travel left, and each ruddervator stays within its travel under the pitch-trim command combined with that full yaw command, in both directions, at the most forward and most aft CG. A failure names the surface, the case and the amount (spec section 6 V-tail row, scenario 4) |
 | P1 | primary measure | Payload mass in lb, larger is better: the largest payload with which every must passes at the design day, capped at 3.50 lb minus empty mass. Reported as a low, expected and high range, because empty mass and the takeoff inputs are ranges; at the field the payload is trimmed to the weighed empty mass. Worked example: an empty aircraft of 2.20 lb (airframe, pack, avionics, gear) whose takeoff allows 1.50 lb carries 1.30 lb, set by the weight cap. The designer confirms this formula once |
 
 The slowest speed is 1.3 times the stall speed at the case's mass (the spec's approach speed). Cruise and fastest speeds are chosen by the agent and recorded with the reason.
 
 **Mass cases:** with the payload, and without it (test flights and the proof-of-flight video may fly empty). The payload station may move within the provisional pod.
 
-**Delegation:** free: wing area, planform, washout, dihedral and tip treatment; conventional tail size and arm (a V-tail is locked out of the slice because V-tail mixing checks come later); motor spanwise stations; the power set from the catalog; payload and pack stations; pod dimensions. Locked: the rules above, two motors, a conventional tail and the construction. The delegation is written into the design folder's `AGENTS.md`. Budget: about eight candidates, then the agent reports to the designer.
+**Delegation:** free: wing area, planform, washout, dihedral and tip treatment; V-tail size, dihedral angle (the V angle), arm and ruddervator chord; motor spanwise stations; the power set from the catalog; payload and pack stations; pod dimensions. Locked: the rules above, two motors, a V-tail (designer, 2026-11-28) and the construction. The delegation is written into the design folder's `AGENTS.md`. Budget: about eight candidates, then the agent reports to the designer.
 
 **Out of scope for this slice:** payload delivery and capture, landing distance, the time bonus, CFD, bounded numerical search, stale marking, fuselage guidance and return, the full sizing chart, deletion of retired code.
 
@@ -62,9 +63,9 @@ The slowest speed is 1.3 times the stall speed at the case's mass (the spec's ap
 
 A short investigation whose results go to the designer before MVP-1 starts. Record results in `docs/MVP_SPIKE.md` with the scripts used.
 
-1. **WingBuilder capability check.** WingBuilder's `ShapeDefinition` holds one `wing` and one `tail` `SurfaceDefinition` with one hinge each (`src/planeopt/phase0_geometry.py`). Determine whether it can produce, from scratch: a wing from planform parameters with an aileron, a horizontal tail with an elevator, a fin, and the spar check with a carbon tube. List each gap with the smallest change that closes it. Do not build the changes in the spike.
+1. **WingBuilder capability check.** WingBuilder's `ShapeDefinition` holds one `wing` and one `tail` `SurfaceDefinition` with one hinge each (`src/planeopt/phase0_geometry.py`). Determine whether it can produce, from scratch: a wing from planform parameters with an aileron, a V-tail with ruddervators, and the spar check with a carbon tube. List each gap with the smallest change that closes it. Do not build the changes in the spike.
 2. **Geometry adapter.** Turn a WingBuilder candidate into an AeroSandbox `Airplane` by sampling its sections and placements at a stated spanwise resolution. Model a winglet as part of one continuous wing, never as a separate wing (the integration review saw CL = 123 from a separate winglet wing in the VLM). Attach each control surface to every cross-section in its span. Report the maximum distance between the analysis surface and the loft at that resolution. Test on Wing B with its winglet and on a plain tapered wing.
-3. **AVL.** Install AVL in WSL (gfortran is not installed; either install it through `wsl.exe -u root` and build AVL 3.40 from source, or use a published binary, and record which). Run it through AeroSandbox's `asb.AVL` wrapper on the plain wing with tail. Check: asymmetric aileron deflection through per-surface gains, sideslip, roll damping and the aileron helix angle; rudder moment sign against the standard convention; the lifting line's spanwise load against AVL's at matched lift. Note that AeroSandbox's VLM ignores control deflections, so it cannot stand in. The wrapper drives every control surface through one AVL control variable (`avl.py` lines 425 to 431), so aileron and elevator effects need separate runs; record whether the helix angle comes from a roll-moment constraint in AVL or from the ratio of aileron effectiveness to roll damping.
+3. **AVL.** Install AVL in WSL (gfortran is not installed; either install it through `wsl.exe -u root` and build AVL 3.40 from source, or use a published binary, and record which). Run it through AeroSandbox's `asb.AVL` wrapper. Run it on the plain wing with a V-tail. Check: asymmetric aileron deflection through per-surface gains, sideslip, roll damping and the aileron helix angle; symmetric and differential ruddervator deflection, with the yaw moment sign against the standard convention; the lifting line's spanwise load against AVL's at matched lift. Note that AeroSandbox's VLM ignores control deflections, so it cannot stand in. The wrapper drives every control surface through one AVL control variable (`avl.py` lines 425 to 431), so aileron, symmetric ruddervator (pitch) and differential ruddervator (yaw) effects need separate runs, the yaw run using opposite gains on the two ruddervators; record whether the helix angle comes from a roll-moment constraint in AVL or from the ratio of aileron effectiveness to roll damping.
 4. **Static margin at trim.** Re-measure the existing `vtail_sample` spec aircraft's static margin at its trim deflection (integration review finding 1). Record whether the sign change near Re 46,000 (FINDINGS section 22.1; the review doc calls it section 21) survives. Correct FINDINGS and the review doc accordingly.
 5. **Timing.** Time one trimmed lifting-line evaluation and one AVL run on the plain aircraft.
 
@@ -112,6 +113,7 @@ For each mass case and flight case:
 - **Rotation check** at liftoff speed with the most forward CG (R6).
 - **Mission energy** as a sum of segments: full-power takeoff; a steady climb to 100 ft at a stated speed with climb rate from excess available thrust; circuits at cruise for the rest of four minutes, approach. Each segment uses the propulsion model at its own speed.
 - **Aileron authority** from AVL (R7).
+- **Yaw stability and ruddervator mixing** (R9, R10): effective vertical-tail volume from the V-tail geometry; AVL gives the differential deflection that holds 10° of sideslip at approach; the lifting line gives the symmetric trim deflection; each ruddervator's combined deflection is checked against its travel from the workbook.
 - **Verdicts** per requirement: passes across the range, passes at expected and fails at an extreme (naming the input and value), fails (naming the governing case and margin), did not converge, or cannot assess. Estimated inputs vary one at a time; mass and its CG move together. The assumed model bands of the spec's section 9 apply to must verdicts.
 - Every result lists what it checked and what it did not, stores the agent's prediction beside the result and flags a mismatch over a factor of two, and records the input revisions, solver settings and library versions.
 
@@ -140,6 +142,7 @@ The designer reviews the trial and the comparison page. Their findings become sp
 - At least one requirement reports "passes at expected, fails at an extreme" with the input named, or the trial shows why none did (spec scenario 9).
 - The ground roll of one candidate agrees within 10% with a hand calculation using the average net force at 0.7 times liftoff speed (spec scenario 12, first half).
 - Left and right aileron commands on a symmetric aircraft give opposite roll moments of equal size and the helix-angle verdict names its governing case (spec scenario 13, aileron part).
+- A V-tail whose pitch-trim and yaw commands each fit, but whose combination exceeds travel on one ruddervator, fails R10 naming that surface, the case and the amount (spec scenario 4).
 - The trial ran within its budget and the designer has its report.
 
 ## 8. After the slice
@@ -148,7 +151,7 @@ Sketch only; revised after the trial.
 
 - **M1, retire and clean up:** delete the CasADi optimizer and scripted studies, parametric fuselage and brief generators, spar, stress and stiffness constraints, T-tail, the Optimizer's own equipment list and the PySide GUI. Issues #1, #3, #5 and #10 to #13 close with the removed code; #2 and #6 are fixed where the code survives; #4, #7, #8 and #9 are re-checked against what remains.
 - **M2, inputs complete:** full workbook, stale marking by requirement ID, the catalog's gap reporting.
-- **M3, evaluation complete:** the remaining control criteria of the spec's section 6 (rudder, yaw stability derivatives, dihedral effect, V-tail mixing and V-tail candidates), tip stall, nose ballast.
+- **M3, evaluation complete:** the remaining control criteria of the spec's section 6 (yaw stability derivatives, dihedral effect, conventional-tail candidates with a separate rudder), tip stall, nose ballast.
 - **M4, sizing from a partial brief:** the sizing chart, mass and energy closure, power-set checks.
 - **M5, mission complete:** climb beyond the slice's steady-climb segment, approach and landing distance, hand-launch screening, cold derates on the pack.
 - **M6, comparison and search:** bounded search rebuilt through WingBuilder, the second route.
