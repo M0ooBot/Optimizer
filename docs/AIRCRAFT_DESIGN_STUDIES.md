@@ -160,7 +160,7 @@ Nose ballast, up to a stated limit, is an allowed way to bring the CG into range
 
 Static stability, control effectiveness and dynamic response answer different questions. A demanded roll time, gust recovery or hand-launch trajectory requires appropriate inertia, dynamics and control evidence. When those are unavailable, report the static result and leave the dynamic requirement open.
 
-At acceptance, return the precise geometry and control revisions, the mass cases and CG range, flight cases and margins, source assumptions, and unresolved checks. CAD supplies the root sections, placement references and swept control envelopes the designer uses to build the fuselage. The Optimizer never needs to author the fuselage to do this work. What the handoff should say about the drag and pitching moment the fuselage is allowed is open, to be answered on the first run through the process.
+At acceptance, return the precise geometry and control revisions, the mass cases and CG range, flight cases and margins, source assumptions, and unresolved checks. CAD supplies the root sections, placement references and swept control envelopes the designer uses to build the fuselage. The Optimizer never needs to author the fuselage to do this work. **Fuselage guidance** (decided 2026-11-28). The handoff guides the fuselage and does not cap it. It reports the room left with the accepted surfaces in three quantities: fuselage drag area, forward shift of the neutral point, and extra pitching moment the elevator can trim within its travel limit. Each comes at expected inputs and with estimates at their pessimistic ends, and with its cost rate, such as minutes of reserve per 10 cm² of drag area or percent of static margin per 10 mm of neutral-point shift. Nothing passes or fails at the handoff. The numbers are settled on the first run through the process.
 
 **The agent** proposes placements, shapes and control layouts inside its delegation. The designer may lock a root, hinge, outer curve or sightline and delegate the surrounding region. The agent shows a geometry clearance, an authority estimate and a dynamic requirement as three separate findings.
 
@@ -170,7 +170,7 @@ At acceptance, return the precise geometry and control revisions, the mass cases
 
 CFD returns a studied quantity or delta, its reference convention, numerical uncertainty or sensitivity, and applicable conditions. Record any correction applied in the Optimizer, identify the estimate it replaces, and rerun the dependent cases. Do not apply a cruise drag correction across a takeoff or high-incidence case without supporting evidence.
 
-**The agent** decides when CFD is warranted. CFD is appropriate when the affected physics is local or beyond the quick model's useful range. Examples include root-junction separation and pod wake at the tail. The agent supplies the actual geometry, pose, case, speed and appropriate trim or matched-lift comparison. If a change exceeds an accepted margin, it returns the finding to the designer before exploring a new candidate.
+**The agent** decides when CFD is warranted. CFD is appropriate when the affected physics is local or beyond the quick model's useful range. Examples include root-junction separation and pod wake at the tail. The agent supplies the actual geometry, pose, case, speed and appropriate trim or matched-lift comparison. If the returned fuselage exceeds the room left, the Optimizer reports two kinds of fix side by side, each with its cost. Fuselage fixes are a few target numbers the designer can draw to, such as drag area to remove, nose length or width ahead of the wing, or a component station that moves the CG. Surface fixes re-fit the lifting surfaces to the fuselage as drawn: wing station, tail size or arm, incidence or ballast. A surface fix that moves something locked, such as the wing root and its mount, is labelled as such. The designer chooses whether to change the fuselage or lock it and adjust the surfaces. Neither fix is applied before that choice, and the chosen fix becomes a new candidate revision.
 
 ## 8. Agent operations and evidence on the board
 
@@ -211,5 +211,4 @@ The outcome is a reproducible answer to a designer's question, with enough evide
 
 ## Open questions
 
-- What the fuselage handoff says about allowed drag and pitching moment.
 - The model error bands, which are assumed until the checks in section 9 supply them.
