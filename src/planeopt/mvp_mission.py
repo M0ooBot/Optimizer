@@ -37,24 +37,30 @@ def ground_roll(mass_kg, stall_ms, friction, forces, *, stations=25):
                 peak_current_a=float(max(currents)))
 
 
+class MissionInfeasible(ValueError):
+    """A valid segment model found a physical or timing failure."""
+
+
 def mission_energy(ground, mass_kg, *, climb_speed_ms, climb_thrust_n, climb_drag_n,
                    climb_power_w, cruise_power_w, approach_power_w,
                    duration_s=240., approach_s, climb_height_m=30.48):
     """Steady excess-power climb followed by circuits and a timed approach."""
     inputs = (mass_kg, climb_speed_ms, climb_power_w, cruise_power_w, approach_power_w,
               duration_s, approach_s, climb_height_m)
-    if not all(math.isfinite(x) and x > 0 for x in inputs):
+    if not all(x is not None and math.isfinite(x) and x > 0 for x in inputs):
         raise ValueError("Mission segment inputs must be finite and positive")
     if not ground["reached_liftoff"]:
         raise ValueError("Ground roll did not reach liftoff")
     excess = climb_thrust_n - climb_drag_n
     rate = climb_speed_ms * excess / (mass_kg * 9.80665)
-    if not math.isfinite(rate) or rate <= 0 or rate >= climb_speed_ms:
+    if math.isfinite(rate) and rate <= 0:
+        raise MissionInfeasible("Available thrust does not support a climb")
+    if not math.isfinite(rate) or rate >= climb_speed_ms:
         raise ValueError("Steady-climb excess-thrust model cannot resolve the climb")
     climb_s = climb_height_m / rate
     circuits_s = duration_s - ground["time_s"] - approach_s - climb_s
     if circuits_s < 0:
-        raise ValueError("Takeoff, climb and approach exceed mission duration")
+        raise MissionInfeasible("Takeoff, climb and approach exceed mission duration")
     segments = {
         "takeoff": {"time_s": ground["time_s"], "energy_wh": ground["energy_wh"]},
         "climb": {"time_s": climb_s, "energy_wh": climb_s * climb_power_w / 3600},
