@@ -27,3 +27,7 @@ For the later aircraft trial, WingBuilder needs to supply the following evidence
 - A straight carbon-tube check identifying stock, length, bore allowance, installed axis and wall clearance. Show the tube crosses every print joint from the root, engages the tip piece by the required length, and allows each piece to fit the print build height. Record the geometry revision checked.
 
 The geometry report lists the smallest proposed changes identified at the inspected revision. Implementation of those changes requires separate designer approval under section 9 of the plan.
+
+## Verification
+
+The default pytest run passed 675 tests, skipped 12 and deselected 15. Each of the 12 slow regression tests also passed across targeted and suite runs. The three opt-in legacy optimizer solve tests were excluded. The geometry, AVL and held-trim probes were run separately on the pinned inputs described above. Fresh Sol reviewers checked each implementation, reproduced the solver findings and verified the Wing B root-ring distance against the source STEP.
