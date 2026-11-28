@@ -213,3 +213,5 @@ The outcome is a reproducible answer to a designer's question, with enough evide
 
 ## Open questions
 
+None at present. The four left by the 2026-11-26 review were decided on 2026-11-28 and are recorded where they apply: the aerodynamic method in section 1, catalog data sources in section 2, fuselage guidance in sections 6 and 7, and model error bands in section 9.
+
