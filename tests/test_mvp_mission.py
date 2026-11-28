@@ -1,0 +1,28 @@
+import pytest
+
+from planeopt.mvp_mission import ground_roll, mission_energy, payload_search
+
+
+def test_constant_net_force_matches_hand_calculation_and_energy():
+    mass = 1.5
+    def forces(v):
+        return 7, 0, .5, 120, 10
+    ground = ground_roll(mass, 7, .04, forces)
+    net = 7 - .5 - .04 * mass * 9.80665
+    assert ground["distance_m"] == pytest.approx(mass * 7.7**2 / (2 * net))
+    assert ground["energy_wh"] == pytest.approx(120 * ground["time_s"] / 3600)
+    trip = mission_energy(ground, mass, climb_speed_ms=10, climb_thrust_n=6, climb_drag_n=3,
+                          climb_power_w=150, cruise_power_w=30, approach_power_w=20, approach_s=20)
+    assert sum(s["time_s"] for s in trip["segments"].values()) == pytest.approx(240)
+    assert not ground_roll(1, 7, .04, lambda v: (0, 0, 1, 120, 10))["reached_liftoff"]
+
+
+def test_payload_search_multiple_passing_islands_and_unknown():
+    def islands(m):
+        return ((.1 <= m <= .24) or (.5 <= m <= .82), "R5")
+    best = payload_search(1, islands)
+    assert best["non_monotonic_scan"] and best["payload_kg"] == pytest.approx(.82, abs=.001)
+    assert best["reason"] == "R5"
+    assert payload_search(1, lambda m: (True, "passes"))["reason"] == "R1 weight cap"
+    result = payload_search(1, lambda m: (True, "") if m < .5 else (None, "No spar evidence"))
+    assert result["payload_kg"] is None and result["confirmed_lower_bound_kg"] > 0
