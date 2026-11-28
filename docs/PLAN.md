@@ -2,6 +2,8 @@
 
 **Status — reviewed November 28, 2026. After receiving the MVP-0 findings, the designer authorized continuing the independent MVP work. WingBuilder is still in development. Catalog approval and candidate-specific WingBuilder evidence are pending for the trial.** This is the build plan for a first working slice of the Optimizer described in [AIRCRAFT_DESIGN_STUDIES.md](AIRCRAFT_DESIGN_STUDIES.md). It is written for an executing agent that has not seen the planning conversation. The full build (section 8) waits until the designer has used this slice and the spec has been adjusted from what it showed.
 
+The [MVP usage and verification guide](MVP_USAGE.md) covers the implemented Optimizer tools and archived geometry demonstration. The [design record](../designs/sae-adv-2027/DESIGN_RECORD.md) now includes the independent hand estimates for the first trial layout.
+
 ## 1. Purpose
 
 Test the respec's main ideas on one real design question before committing to the full build:

@@ -1,0 +1,58 @@
+# Evaluating a fixed aircraft candidate
+
+The SAE study lives in [designs/sae-adv-2027](../designs/sae-adv-2027/). The Optimizer evaluates a named geometry revision and the current workbook. It saves the inputs' hashes, solver settings, per-case results and requirement evidence with each run. The two operations are available over MCP stdio.
+
+## Start the server
+
+From the Optimizer worktree, use the following command as the local MCP client's server command. Use absolute paths for the worktree, designs root and catalog when the client starts in another directory.
+
+```sh
+uv run --locked --extra mcp --extra cad python -m planeopt.mvp_server \
+  --designs-root designs --catalog data/catalog
+```
+
+The CAD extra enables distances to supplied STEP skins. R7 and R10 use the external MIT AVL executable on the server's PATH. The [AVL setup](MVP_SPIKE_AVL.md) records the tested installation. A missing prerequisite appears on the affected check.
+
+| Operation | Arguments | Result |
+|---|---|---|
+| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `cases`, `predicted_payload_lb`, `include_detail` | R1–R11, P1 in pounds, prediction mismatch, sampled loft evidence and the saved evaluation ID. The default cases are empty and loaded. |
+| `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, payload ranges, pairwise comparisons and an absolute path to the static HTML. |
+
+A call with `{"design_folder":"sae-adv-2027","candidate_revision":"pending"}` exercises the checked-in workbook before geometry is available. For an issued revision, give its directory name and the prediction made before the run. Use `include_detail: true` for the full calculation, or open `runs/<run_id>/result.json`. Each MCP evaluation also saves the exact consumed workbook, intent, catalog and available candidate files in `runs/<run_id>/inputs/`. To replay it, copy that inputs directory to a new location and start the same server revision with its copied designs and catalog directories. A single selected mass case produces diagnostic results. A legal P1 requires both mass cases. Each comparison checks the intent, mass-case selection, atmosphere, runway friction, study speeds, catalog snapshot, model code and solver versions. Reevaluate older revisions under the same settings when these differ. Workbook installations can differ by candidate.
+
+## Geometry and evidence
+
+Put the immutable export in `geometry/<candidate_revision>/`. The version-1 reader is on the Optimizer side. The WingBuilder service can supply its native export through a future adapter. The archived geometry probe demonstrates the section format on actual WingBuilder sources. [Exporter and source pins](../tools/mvp_geometry_spike.py)
+
+- `candidate.json` supplies `schema_version: 1`, `revision` equal to the directory name, `source_revision`, `sections_sha256`, `wing_key`, `tail_key`, `tail_type` and `datum_offset_xyz_m`. The offset translates both sampled surfaces into the workbook's centreline datum. The SAE study locks a V-tail. A conventional tail can still be evaluated as a diagnostic fixture.
+- `sections.json` maps each selected surface key to ordered `[guide_station_mm, section]` pairs. A section supplies `le_mm`, `chord_mm`, normalized `chord_axis` and `up_axis`, the normalized closed airfoil contour `profile`, and optional `hinge_fraction`. An active hinge belongs to the interval starting at that station. These centreline-rooted half-surfaces mirror about the aircraft datum. WingBuilder native axes are −X outboard, +Y up, +Z forward.
+- An optional `step_sha256` map in the manifest binds `wing.step` and `tail.step` independently. Supply each half-surface in its original WingBuilder coordinates and millimetres. The reader measures the nearest skin distance at 21 chord points per side and two intervals between adjacent sampled sections. It records the maximum, the guide station, the point count and a separate corresponding-rib error. Without the skin it records the sampling resolution and the missing measurement.
+- `mass_geometry` supplies `stations_xyz_m` by workbook geometry key, `spar_lengths_m` for installed lengths including overlaps, `spar_stock_ids`, and `spar_linear_mass_kg_m` with low, expected and high rates. The workbook's fixed installations with blank poses need their measured or estimated xyz stations. A known total mass with unknown CG remains distinguishable in the result.
+- `study` records the selected `cruise_speed_ms`, `fast_speed_ms`, optional `climb_speed_ms`, `approach_s` and `liftoff_pitch_deg`. Record the reasons for these choices in the design record. The liftoff attitude is a declared bound for checking the thrust line from ground pitch through liftoff. The ground roll model rotates instantly at 1.1 times stall speed.
+- For R8, `spar.json` is a reference with `source_revision`, `sections_sha256` and `artifact_sha256` of the original `spar-result.json`. The original checker output must identify `producer: WingBuilder`, the same source revision and section digest, and boolean `checks` for `straight`, `through_all_joints`, `tip_engagement`, `wall_clearance` and `print_height`. Its `spars` entries for `wing_spar` and `tail_spar` identify `stock` and `installed_length_m` as used in the mass model. This is the Optimizer's evidence reader. A future WingBuilder export needs verification against its actual checker before the trial.
+
+## Reading a comparison
+
+Read the musts and their governing conditions alongside the payload. The physical sweeps can run for several minutes or longer. Allow the MCP client enough time to receive the result. A complete P1 identifies the weight cap or limiting must. The low and high values vary estimated inputs one at a time, with mass and its CG moving together. Assumed model-error bands also apply to must verdicts. The density-altitude plot separates legal payload from runway-limited all-up mass. A gap represents an unresolved calculation. The planform and section-lift plots use evaluated geometry and the loaded design-day stall calculation.
+
+An expected payload is comparable only with enough evidence. Overlapping intervals have no declared winner. The report gives the sampled input levels that reverse the expected order where both runs supplied evidence. The design record and catalog still require the designer's choices before an SAE trial can claim a payload.
+
+## Run the archived two-candidate demonstration
+
+The demo samples a plain taper and Wing B's continuous winglet from pinned WingBuilder and Airfoil Converter revisions. It copies the SAE workbook and intent into a new output directory, calls both MCP operations and prints the comparison HTML path.
+
+```sh
+uv run --locked --extra mcp --extra cad python tools/mvp_compare_archives.py \
+  --wingbuilder ~/repos/Wing-Builder --converter ~/repos/Airfoil-Converter \
+  --output ~/mvp-reports/archive-comparison
+```
+
+Both archives have a conventional horizontal tail. They exercise STEP fidelity, planform reporting and missing-evidence handling. The SAE payload trial needs an issued V-tail revision, candidate-specific spar evidence, completed installations, and the designer's catalog and P1 decisions. The [pre-trial hand budget](../designs/sae-adv-2027/DESIGN_RECORD.md) records the first prediction and proposed airfoils.
+
+| Acceptance check | Evidence |
+|---|---|
+| Winglet and plain geometry reach the comparison | The demo evaluates both source revisions through stdio and records maximum skin distance, sample count and corresponding-rib error. |
+| Payload station and thrust height affect trim | [Powered flight regressions](../tests/test_mvp_flight.py) move a fixed mass and independently check thrust times vertical arm. They also exercise a forward-CG rotation failure, section-limited stall, mission energy and the 0.7-liftoff-speed hand estimate of ground roll. |
+| Aileron signs and V-tail mixing follow installed travel | [AVL regressions](../tests/test_mvp_controls.py) exercise both roll directions, both sideslip directions and a combined-command travel exceedance. |
+| Payload and runway margin remain distinguishable | [Study regressions](../tests/test_mvp_study.py) exercise disconnected passing payload intervals, a named extreme, the separate uncapped runway mass, CG endpoint selection and cold-day evidence. |
+| Comparison evidence is reproducible | [Service regressions](../tests/test_mvp_service.py) exercise real stdio, incomplete inputs, replay snapshots, original spar verdicts, matched conditions and ranking reversals. |
