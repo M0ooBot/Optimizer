@@ -1,6 +1,6 @@
 # Plan: minimum working product for the respec
 
-**Status — reviewed November 28, 2026. The designer authorized MVP-0 to begin. WingBuilder is still in development. The designer will review the spike findings before MVP-1.** This is the build plan for a first working slice of the Optimizer described in [AIRCRAFT_DESIGN_STUDIES.md](AIRCRAFT_DESIGN_STUDIES.md). It is written for an executing agent that has not seen the planning conversation. The full build (section 8) waits until the designer has used this slice and the spec has been adjusted from what it showed.
+**Status — reviewed November 28, 2026. After receiving the MVP-0 findings, the designer authorized continuing the independent MVP work. WingBuilder is still in development. Catalog approval and candidate-specific WingBuilder evidence are pending for the trial.** This is the build plan for a first working slice of the Optimizer described in [AIRCRAFT_DESIGN_STUDIES.md](AIRCRAFT_DESIGN_STUDIES.md). It is written for an executing agent that has not seen the planning conversation. The full build (section 8) waits until the designer has used this slice and the spec has been adjusted from what it showed.
 
 ## 1. Purpose
 
