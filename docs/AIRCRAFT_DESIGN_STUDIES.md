@@ -42,7 +42,7 @@ The prior code review recorded concrete regressions to carry forward, including 
 - **Mission segments:** ground takeoff, climb, transit and return, time on station, whole-mission energy and approach. Hand launch gets screening criteria only.
 - **Left open.** A requirement stated in time, such as a roll time, a gust recovery or a launch transition. CFD can improve the inputs to these questions. It does not answer them, and flight test is not part of the plan for now.
 
-The aerodynamic method is not fixed by this document. It is settled when that code is built, and it decides how much of sections 4 and 6 the first version can answer. Until then, a question the model cannot represent returns "cannot assess" and never a number.
+**Aerodynamic method** (decided 2026-11-28). Two solvers read the same AeroSandbox airplane, built by one geometry adapter from the candidate. AeroSandbox's lifting line with NeuralFoil section data answers everything that depends on viscous drag or viscous pitching moment: trimmed drag and power, mission energy, static margin and stall. AVL, run through AeroSandbox's wrapper, answers roll and yaw authority, mixed V-tail commands and the sideslip derivatives, and serves as an independent check on the lifting line's load distribution. AVL alone is not enough because it is inviscid: it has no profile drag, and on the existing spec aircraft the static margin depends on a viscous pitching moment at a Reynolds number near 46,000. A first spike checks that the adapter carries a curved WingBuilder wing with a winglet into both solvers within a stated mesh discrepancy, and that the AVL route returns asymmetric aileron and rudder moments with the expected signs. A question neither solver can represent returns "cannot assess" and never a number.
 
 The structural envelope, wing loads for FEA and spar sizing are withdrawn from this tool until FEA development starts.
 
@@ -211,7 +211,6 @@ The outcome is a reproducible answer to a designer's question, with enough evide
 
 ## Open questions
 
-- The aerodynamic method, to be settled when that code is built.
 - Where motor, battery and ESC data for the catalog comes from.
 - What the fuselage handoff says about allowed drag and pitching moment.
 - The model error bands, which are assumed until the checks in section 9 supply them.
