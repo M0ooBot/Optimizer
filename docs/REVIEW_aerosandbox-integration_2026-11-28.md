@@ -12,7 +12,7 @@ Reviewed on main at 48f0339f by a subagent, against aerosandbox 4.2.10 and neura
    | speed_sample | 18 | -5.4° | 0.730 | 0.969 |
    | vtail parametric | 16 | -6.5° | 0.857 | 0.800 |
 
-   The error exceeds the 0.07-wide margin window and changes sign between aircraft. The optimizer, the numeric re-check and the sign-flip diagnostics share it, so their agreement is not evidence. The FINDINGS §21 sign change near Re 46,000 was measured this way and must be re-measured at trim. Fix: evaluate the margin with the trim deflection applied.
+   The error exceeds the 0.07-wide margin window and changes sign between aircraft. The optimizer, the numeric re-check and the sign-flip diagnostics share it, so their agreement is not evidence. The FINDINGS §22.1 sign change near Re 46,000 was measured this way and must be re-measured at trim. Fix: evaluate the margin with the trim deflection applied.
 
 2. **Medium, confirmed. `LL_VORTEX_CORE_RADIUS = 1e-4` is not a 0.1 mm core.** The library applies it to terms with units of length and length squared, so the effective smoothing radius is about 7 mm near a vortex and about 10 mm at a tail 0.5 m behind the wing, where the tail's downwash comes from. On speed_sample, Cm moves from -0.073 to -0.134 and the margin from 0.852 to 0.915 at the optimizer's 4 panels. On vtail spec the margin moves 0.0046 at 16 panels, over the 0.002 tolerance. The mesh-convergence check holds the radius fixed and cannot see this. FINDINGS §18 reasons in the wrong units; 1e-6 already removed the negative drag. Never pass 1e-4 to the VLM: lift scattered 0.44 to 0.60 across meshes, against 0.403 to 0.405 at the default.
 
