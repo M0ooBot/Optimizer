@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import fsum, isclose, isfinite, pi, sqrt
+from math import atan2, cos, degrees, radians, sin, fsum, isclose, isfinite, pi, sqrt
 from pathlib import Path
 from typing import Literal, Mapping
 
@@ -131,6 +131,31 @@ class LandingGear:
     drag_area_m2: Range | None
     rolling_friction: Range | None
     source: str
+
+    def longitudinal_support(self, cg_xyz_m):
+        """Signed distances to the axle limits with gravity vertical on the runway."""
+        if cg_xyz_m is None or any(value is None for value in (
+            self.pivot_xyz_m, self.steerable_xyz_m, self.ground_pitch_deg, self.layout
+        )):
+            return dict(status="cannot assess", reason="CG or ground contact geometry missing",
+                        margin=None, units="m", tip_back_margin_deg=None)
+        theta = radians(self.ground_pitch_deg)
+        def runway(point):
+            x, _, z = point
+            return x * cos(theta) + z * sin(theta), -x * sin(theta) + z * cos(theta)
+        main_x, main_z = runway(self.pivot_xyz_m)
+        single_x, single_z = runway(self.steerable_xyz_m)
+        x, z = runway(cg_xyz_m)
+        front, rear = ((single_x, single_z), (main_x, main_z)) if self.layout == "tricycle" else (
+            (main_x, main_z), (single_x, single_z))
+        if front[0] >= rear[0] or z <= max(front[1], rear[1]):
+            return dict(status="cannot assess", reason="Invalid axle order or CG height for gear layout",
+                        margin=None, units="m", tip_back_margin_deg=None)
+        margin = min(x-front[0], rear[0]-x)
+        angle = degrees(atan2(rear[0]-x, z-rear[1]))
+        return dict(status="passes" if margin > 0 else "fails", margin=margin, units="m",
+                    tip_back_margin_deg=angle, wheelbase_m=rear[0]-front[0],
+                    reason=f"Ground support margin {margin:.4f} m; tip-back margin {angle:.2f}°")
 
     def drag_coefficient(self, reference_area_m2: float, level: Level = "expected") -> float | None:
         if self.drag_area_m2 is None:
@@ -470,6 +495,8 @@ def evaluate_mass(
                 if catalog_range is not None:
                     mass_range = catalog_range
                     source = f"Catalog {part.catalog_id}"
+                elif catalog_masses_kg is not None:
+                    mass_range = None
             if amount is not None and rate is not None:
                 mass = _provided_number(amount, f"{key} geometry", positive=True) * rate.at(level)
             else:

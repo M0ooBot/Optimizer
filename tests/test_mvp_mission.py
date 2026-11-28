@@ -21,8 +21,29 @@ def test_payload_search_multiple_passing_islands_and_unknown():
     def islands(m):
         return ((.1 <= m <= .24) or (.5 <= m <= .82), "R5")
     best = payload_search(1, islands)
-    assert best["non_monotonic_scan"] and best["payload_kg"] == pytest.approx(.82, abs=.001)
+    assert best["non_monotonic_scan"] and best["payload_kg"] == pytest.approx(.24, abs=.001)
     assert best["reason"] == "R5"
     assert payload_search(1, lambda m: (True, "passes"))["reason"] == "R1 weight cap"
     result = payload_search(1, lambda m: (True, "") if m < .5 else (None, "No spar evidence"))
     assert result["payload_kg"] is None and result["confirmed_lower_bound_kg"] > 0
+
+
+@pytest.mark.parametrize("known_failure", [False, True])
+def test_unknown_sample_breaks_the_first_connected_payload_bracket(known_failure):
+    def assess(mass):
+        if .4 <= mass < .6:
+            return None, "R5 missing trim evidence"
+        if known_failure and .19 < mass < .4:
+            return False, "R5 outside margin window"
+        return True, None
+
+    result = payload_search(1, assess, intervals=5)
+    assert result["unassessed_sample"] == {"payload_kg": .4, "reason": "R5 missing trim evidence"}
+    assert result["non_monotonic_scan"] == known_failure
+    if known_failure:
+        assert result["payload_kg"] == pytest.approx(.19, abs=.001)
+        assert result["failing_must"] == "R5"
+    else:
+        assert result["payload_kg"] is None
+        assert result["status"] == "cannot assess"
+        assert result["confirmed_lower_bound_kg"] < .4

@@ -21,6 +21,9 @@ GRAVITY = 9.80665
 NOT_CHECKED = (
     "Propeller slipstream and propeller-disc normal force",
     "Lateral and directional trim",
+    "AVL matches lift with zero symmetric pitch deflection; pitch equilibrium is not imposed",
+    "AVL sideslip balances yaw moment only; side force and roll moment are unbalanced",
+    "R7 uses body-axis pb/2V; stability-axis roll rate is not checked",
     "Ground effect and rotation time and distance",
     "Deck wait and cold battery derating",
     "Sink and flare dynamics during the timed approach",
@@ -124,17 +127,21 @@ class LongitudinalModel:
         gear_pitch = 0. if gear_drag_xyz_m is None else float(np.cross(
             _xyz(gear_drag_xyz_m) - point, _wind_force_geometry(-gear_drag, 0., alpha_deg),
         )[1])
+        incremental_drag = _wind_force_geometry(-raw_drag * (self.drag_factor-1), 0., alpha_deg)
         return {
+            "incremental_surface_drag_xyz_n": incremental_drag.tolist(),
             "lift_n": lift, "drag_n": float(drag),
             "surface_pitch_nm": surface_pitch, "body_pitch_nm": float(body_pitch),
-            "surface_force_xyz_n": [float(v) for v in result["F_g"]],
+            "surface_force_xyz_n": (np.asarray(result["F_g"], dtype=float).reshape(3)
+                                    + incremental_drag).tolist(),
+            "body_drag_force_xyz_n": _wind_force_geometry(-body_drag*self.drag_factor, 0., alpha_deg).tolist(),
             "gear_drag_pitch_nm": gear_pitch,
             "pitch_nm": float(surface_pitch + body_pitch + gear_pitch),
         }
 
 
 def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
-                 guess=(2., 0.), gear_drag_xyz_m=None, open_circuit_v=None):
+                 guess=(2., 0.), gear_drag_xyz_m=None, open_circuit_v=None, auxiliary_power_w=0.):
     """Solve lift, axial force and pitch together with required total thrust.
 
     Axial equilibrium eliminates the thrust variable during the root search.
@@ -180,6 +187,7 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
     if thrust <= 0:
         raise ValueError("Trim needs a positive-thrust operating point")
     options = {} if open_circuit_v is None else {"open_circuit_v": open_circuit_v}
+    options["auxiliary_power_w"] = auxiliary_power_w
     power_issue, power_point = None, None
     full_throttle, thrust_margin = None, None
     power_limit_confirmed = False
@@ -246,6 +254,7 @@ def rotation_check(model, mass_kg, cg_xyz_m, pivot_xyz_m, ground_pitch_deg, lift
     weight = _wind_force_geometry(0., -mass_kg * GRAVITY, ground_pitch_deg)
     weight_pitch = float(np.cross(cg - pivot, weight)[1])
     options = []
+    forward_limits = []
     for deflection in limits:
         # The LL moment about CG plus the force arm gives the exact surface
         # moment about the wheel contact, and makes both terms inspectable.
@@ -255,17 +264,22 @@ def rotation_check(model, mass_kg, cg_xyz_m, pivot_xyz_m, ground_pitch_deg, lift
             "wing and tail lift and drag about main-wheel contact": float(surface_force_pitch),
             "wing and tail pitching moment about CG": air["surface_pitch_nm"],
             "body pitching moment": air["body_pitch_nm"],
+            "pod drag at CG about main-wheel contact": float(np.cross(cg - pivot, air["body_drag_force_xyz_n"])[1]),
             "gear drag": 0.,  # The gear drag force acts at the contact.
             "installed thrust": float(thrust_moments.sum(axis=0)[1]),
             "weight about main-wheel contact (forward CG)": weight_pitch,
         }
-        options.append((sum(terms.values()), deflection, terms))
+        moment = sum(terms.values())
+        options.append((moment, deflection, terms))
+        # LL forces and moments transfer to the same pivot for every CG.
+        # Weight and the two modeled drag increments act at the moving CG.
+        slope = (mass_kg * GRAVITY * cos(radians(ground_pitch_deg))
+                 - air["body_drag_force_xyz_n"][2] - air["incremental_surface_drag_xyz_n"][2])
+        if slope > 1e-9:
+            forward_limits.append(float(cg[0] - moment/slope))
     moment, deflection, terms = max(options, key=lambda result: result[0])
     opposing = min(terms, key=terms.get)
-    # Translate the net moment into the minimum aft x position at fixed z.
-    # The aerodynamic moment transferred to the pivot is invariant to CG.
-    weight_slope_n = mass_kg * GRAVITY * cos(radians(ground_pitch_deg))
-    forward_limit = None if weight_slope_n <= 1e-9 else float(cg[0] - moment / weight_slope_n)
+    forward_limit = min(forward_limits) if len(forward_limits) == len(options) else None
     return {
         "margin_nm": moment, "nose_up_deflection_deg": deflection,
         "pivot_xyz_m": pivot.tolist(), "liftoff_ms": liftoff_ms,
@@ -275,13 +289,15 @@ def rotation_check(model, mass_kg, cg_xyz_m, pivot_xyz_m, ground_pitch_deg, lift
     }
 
 def ground_departure(model, power, mass_kg, stall_ms, ground_pitch_deg, friction, *,
-                     stations=25, open_circuit_v=None):
+                     stations=25, open_circuit_v=None, auxiliary_power_w=0., liftoff_to_stall=1.1):
     """Run at the workbook ground attitude, neutral pitch control and full duty."""
     if not isfinite(ground_pitch_deg) or abs(ground_pitch_deg) >= 90:
         raise ValueError("Ground pitch must be within 90 degrees of the runway")
     power_points = []
     options = {} if open_circuit_v is None else {"open_circuit_v": open_circuit_v}
 
+    peak_duration = power.esc_peak_duration_s
+    options.update(auxiliary_power_w=auxiliary_power_w, segment_duration_s=peak_duration)
     def forces(speed):
         point = power.operating_point(speed, model.atmosphere, **options)
         power_points.append((speed, point))
@@ -291,11 +307,31 @@ def ground_departure(model, power, mass_kg, stall_ms, ground_pitch_deg, friction
         if speed > 0:
             aero_point = model.loads(speed, ground_pitch_deg, 0., (0., 0., 0.))
             lift, drag = aero_point["lift_n"], aero_point["drag_n"]
-        return forward, lift + up, drag, point["electrical_power_w"], point["pack_current_a"]
+        return forward, lift + up, drag, point["chemical_power_w"], point["pack_current_a"]
 
-    result = ground_roll(mass_kg, stall_ms, friction, forces, stations=stations)
+    def integrate():
+        power_points.clear()
+        return ground_roll(mass_kg, stall_ms, friction, forces, stations=stations, liftoff_to_stall=liftoff_to_stall)
+    peak_trial = None
+    if peak_duration is None:
+        result = integrate()
+    else:
+        try:
+            result = integrate()
+            roll_time = result.get("time_s")
+            peak_trial = dict(max_duration_s=peak_duration, modeled_time_s=roll_time,
+                              qualified=roll_time is not None and roll_time <= peak_duration)
+        except ValueError as exc:
+            peak_trial = dict(max_duration_s=peak_duration, modeled_time_s=None,
+                              qualified=False, reason=str(exc))
+        if not peak_trial["qualified"]:
+            options["segment_duration_s"] = None
+            result = integrate()
     result.update({
         "ground_pitch_deg": ground_pitch_deg, "rolling_friction": friction,
+        "esc_rating": power_points[-1][1]["esc_rating"], "peak_trial": peak_trial,
+        "limiting_points": [{"speed_ms": speed, "limits": point["limiting_constraints"]}
+                            for speed, point in power_points if point["limiting_constraints"]],
         "power_violations": [
             {"speed_ms": speed, "limits": list(point["violations"])}
             for speed, point in power_points if point["violations"]
@@ -370,6 +406,8 @@ def evaluate_flight_case(
     static_margin_window=(.08, .15), trim_throw_fraction=1 / 3, drag_factor=1.,
     static_margin_offset=0., pitch_trim_offset_deg=0., electrical_power_factor=1.,
     open_circuit_v=None, checks=None, work=None, power_key=None, r6_components=None,
+    liftoff_to_stall=1.1, approach_to_stall=1.3, approach_speed_max_ms=9.1,
+    avionics_power_w=0., climb_angle_max_deg=15.,
 ):
     """Evaluate the raw longitudinal checks at one mass/CG and atmosphere.
 
@@ -416,15 +454,27 @@ def evaluate_flight_case(
             requirements[name] = _verdict(None, reason, units)
         return result
     v_stall = stall["v_stall_ms"]
-    speed_slow = 1.3 * v_stall
+    if min(liftoff_to_stall, approach_to_stall) < 1 or not 0 < climb_angle_max_deg < 90:
+        raise ValueError("Invalid stall-speed multiple or climb angle")
+    speed_slow = approach_to_stall * v_stall
     result["stall"] = {**stall, "approach_speed_ms": speed_slow}
     station = stall["critical_station"]
+    stall_margin = stall_max_ms - v_stall
+    approach_margin = approach_speed_max_ms - speed_slow
     requirements["R11"] = _verdict(
-        stall_max_ms - v_stall,
+        min(stall_margin, approach_margin),
         f"Stall {v_stall:.3g} m/s, first at {station['surface']} station {station['index']} "
-        f"(y={station['xyz_m'][1]:.3g} m)",
+        f"(y={station['xyz_m'][1]:.3g} m); approach {speed_slow:.3g} m/s against {approach_speed_max_ms:g} m/s",
         "m/s", critical_station=station,
     )
+
+    if stall.get("first_section_validated") is False:
+        diagnostic = requirements["R11"]
+        reason = "First-section lifting-line stall onset is unresolved. Schrenk diagnostic: " + diagnostic["reason"]
+        requirements["R11"] = _verdict(None, reason, "m/s", diagnostic=diagnostic,
+            speed_basis="Schrenk diagnostic estimate; lifting-line first-section onset unresolved")
+        result["not_checked"].append(reason)
+        result["speed_basis"] = "Departure, approach, control and mission diagnostics use an unvalidated Schrenk stall estimate"
 
     if not checks.intersection(("R3", "R4", "R5", "R6", "trims")):
         return result
@@ -445,13 +495,14 @@ def evaluate_flight_case(
         return result
 
     options = {} if open_circuit_v is None else {"open_circuit_v": open_circuit_v}
+    options["auxiliary_power_w"] = avionics_power_w
     ground = None
     if checks.intersection(("R3", "R4")):
         ground, requirements["R3"], issue = _memo(
             work, ("ground", model_key, v_stall, friction_level, ground_stations, ground_roll_max_m,
-                   power_key, open_circuit_v),
+                   power_key, open_circuit_v, avionics_power_w, liftoff_to_stall),
             lambda: _departure_verdict(model, power, gear, mass_kg, v_stall, friction_level,
-                                       ground_stations, ground_roll_max_m, options),
+                                       ground_stations, ground_roll_max_m, {**options, "liftoff_to_stall": liftoff_to_stall}),
         )
         result["ground"] = ground
         if issue:
@@ -484,7 +535,7 @@ def evaluate_flight_case(
 
     def trim_point(speed):
         return _memo(
-            work, ("trim", model_key, tuple(cg), speed, power_key, open_circuit_v),
+            work, ("trim", model_key, tuple(cg), speed, power_key, open_circuit_v, avionics_power_w),
             lambda: powered_trim(model, power, speed, mass_kg, cg, guess=guess,
                                  gear_drag_xyz_m=gear.pivot_xyz_m, **options),
         )
@@ -550,15 +601,20 @@ def evaluate_flight_case(
                 raise ValueError(pitch_error)
             if gear.pivot_xyz_m is None or gear.ground_pitch_deg is None:
                 raise ValueError("Main-wheel contact position and ground pitch are required for rotation")
-            full_point = power.operating_point(1.1 * v_stall, atmosphere, **options)
+            if ground is None and power.esc_peak_duration_s is not None:
+                ground, _, _ = _departure_verdict(model, power, gear, mass_kg, v_stall, friction_level,
+                    ground_stations, ground_roll_max_m, {**options, "liftoff_to_stall": liftoff_to_stall})
+            burst_s = ground.get("time_s") if ground and ground.get("esc_rating") == "peak" else None
+            full_point = power.operating_point(liftoff_to_stall * v_stall, atmosphere,
+                                               segment_duration_s=burst_s, **options)
             rotation = _memo(
-                work, ("rotation", model_key, tuple(cg), v_stall, power_key, open_circuit_v, pitch_limits),
+                work, ("rotation", model_key, tuple(cg), v_stall, power_key, open_circuit_v, pitch_limits, liftoff_to_stall, avionics_power_w, burst_s),
                 lambda: rotation_check(
-                    model, mass_kg, cg, gear.pivot_xyz_m, gear.ground_pitch_deg, 1.1 * v_stall,
+                    model, mass_kg, cg, gear.pivot_xyz_m, gear.ground_pitch_deg, liftoff_to_stall * v_stall,
                     full_point["thrust_n"], pitch_limits,
                 ),
             )
-            result["rotation"] = rotation
+            result["rotation"] = {**rotation, "limiting_constraints": full_point["limiting_constraints"]}
             margin = rotation["margin_nm"]
             limit = rotation["forward_cg_limit_x_m"]
             reason = f"Rotation about main-wheel contact: {rotation['governing_term']}"
@@ -622,17 +678,27 @@ def evaluate_flight_case(
             climb = trim_point(climb_speed)
         force, _ = model.installation.loads(climb_full["thrust_n"], cg)
         climb_thrust, _ = _forward_up(force.sum(axis=0), climb["alpha_deg"])
+        # The climb follows the shallow-path approximation at a commanded angle.
+        # Reduce throttle when full power would demand a steeper path.
+        max_forward = climb["drag_n"] + mass_kg * GRAVITY * sin(radians(climb_angle_max_deg))
+        if climb_thrust > max_forward:
+            required = climb_full["thrust_n"] * max_forward / climb_thrust
+            climb_full = power.operating_point(climb_speed, atmosphere, required_thrust_n=required, **options)
+            if climb_full["violations"]:
+                raise MissionInfeasible("Climb power limit: " + ", ".join(climb_full["violations"]))
+            climb_thrust = max_forward
         def watts(point):
-            return point["electrical_power_w"] * electrical_power_factor
+            return point["chemical_power_w"] * electrical_power_factor
         mission = mission_energy(
             {**ground, "energy_wh": ground["energy_wh"] * electrical_power_factor}, mass_kg,
             climb_speed_ms=climb_speed, climb_thrust_n=climb_thrust, climb_drag_n=climb["drag_n"],
             climb_power_w=watts(climb_full), cruise_power_w=watts(points["cruise"]["power"]),
             approach_power_w=watts(points["slow"]["power"]), approach_s=approach_s,
-            duration_s=mission_duration_s, climb_height_m=climb_height_m,
+            duration_s=mission_duration_s, climb_height_m=climb_height_m, climb_angle_max_deg=climb_angle_max_deg,
         )
         result["mission"] = {
-            **mission, "available_wh": power.reserve_energy_wh, "climb_speed_ms": climb_speed,
+            **mission, "avionics_power_w": avionics_power_w, "pack_loss_included": True,
+            "climb_power_point": climb_full, "available_wh": power.reserve_energy_wh, "climb_speed_ms": climb_speed,
             "approach_speed_ms": speed_slow, "cruise_speed_ms": cruise_speed_ms,
         }
         requirements["R4"] = _verdict(
