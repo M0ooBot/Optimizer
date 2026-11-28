@@ -37,5 +37,11 @@
     "high": 0.04,
     "basis": "Study assumption at room temperature: 8/20/40 m\u03a9 for a 2200 mAh 4S pack, scaled inversely with capacity. Actual resistance unpublished."
   },
-  "availability_note": "Manufacturer lists out of stock. Retailer lists exact SKU GEA224S45E3GT: https://www.senditrc.com/brand/gens-ace/batteries"
+  "availability_note": "Manufacturer lists out of stock. Retailer lists exact SKU GEA224S45E3GT: https://www.senditrc.com/brand/gens-ace/batteries",
+  "open_circuit_voltage_v": {
+    "low": 14.8,
+    "expected": 14.8,
+    "high": 16.8,
+    "basis": "Expected case uses nominal 3.7 V/cell open circuit. High case uses full charge at 4.2 V/cell."
+  }
 }

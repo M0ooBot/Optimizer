@@ -35,11 +35,31 @@
   "continuous_input_power_4s_w": 370,
   "proposed_esc_id": "skywalker-30-mini",
   "static_test": {
-    "source": "https://innov8tivedesigns.com/images/specs/Cobra_2814-20_Specs.htm",
+    "source": "https://innov8tivedesigns.com/downloads/Cobra_2814-20_Specs.htm",
     "prop_id": "apc-10x5e",
     "voltage_v": 14.8,
     "current_a": 17.75,
     "rpm": 9708,
-    "thrust_gf": 1353
-  }
+    "thrust_gf": 1353,
+    "torque_ratio": {
+      "low": 0.92777,
+      "expected": 0.9766,
+      "high": 1.02543,
+      "basis": "Measured/model current above no-load at the measured RPM, interpreted as a propeller torque correction for this pairing. \u00b15% sensitivity assumption."
+    },
+    "thrust_ratio": {
+      "low": 0.920816,
+      "expected": 0.96928,
+      "high": 1.017744,
+      "basis": "Measured/model thrust at the measured RPM for this pairing. \u00b15% sensitivity assumption."
+    }
+  },
+  "effective_voltage_ratio": {
+    "low": 0.833009,
+    "expected": 0.858772,
+    "high": 0.884535,
+    "basis": "Effective model voltage / listed bench input voltage at the source static RPM and current using expected resistance; applies to this motor with any prop. \u00b13% is an assumed sensitivity, including Kv and unknown bench voltage/commutation differences."
+  },
+  "continuous_input_power_3s_w": 280,
+  "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit."
 }

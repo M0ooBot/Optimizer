@@ -1,9 +1,11 @@
 from pathlib import Path
 
+from dataclasses import replace
+
 import pytest
 
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
-from planeopt.mvp_power import TwinPower, catalog_parts
+from planeopt.mvp_power import TwinPower, catalog_parts, static_test_report
 
 CATALOG = Path(__file__).resolve().parents[1] / "data" / "catalog"
 IDS = ("cobra-2808-30", "apc-8x4e", "skywalker-20-mini", "tattu-funfly-1300")
@@ -45,3 +47,102 @@ def test_worse_resistance_reduces_available_thrust_and_fit_is_bounded():
         weak.operating_point(150, STANDARD_ATMOSPHERE)
     over = model().operating_point(0, STANDARD_ATMOSPHERE, required_thrust_n=24)
     assert over["violations"]
+
+
+def test_available_thrust_caps_current_and_preserves_the_requested_thrust_failure():
+    parts = catalog_parts(CATALOG)
+    power = TwinPower.from_catalog(
+        parts, IDS[0], "apc-9x6e", IDS[2], IDS[3], allow_proposed=True,
+    )
+    result = power.operating_point(0, STANDARD_ATMOSPHERE, open_circuit_v=16.8)
+    assert result["motor_current_a"] == pytest.approx(20)
+    assert result["limiting_constraints"] == ["motor_current_a", "esc_current_a"]
+    assert not result["violations"]
+    assert result["speed_ms"] == 0
+    over = power.operating_point(
+        0, STANDARD_ATMOSPHERE, open_circuit_v=16.8, required_thrust_n=result["thrust_n"] * 1.03,
+    )
+    assert {"motor_current_a", "esc_current_a"} <= set(over["violations"])
+
+
+def test_all_catalog_bench_points_match_calibration_and_stay_inside_band():
+    parts = catalog_parts(CATALOG)
+    reports = static_test_report(parts)
+    assert {row["motor_id"] for row in reports} == {
+        key for key, part in parts.items() if part["kind"] == "motor"
+    }
+    for row in reports:
+        for metric in row["metrics"].values():
+            assert metric["low"] <= metric["measured"] <= metric["high"], row
+            assert abs(metric["error_percent"]) < .01, row
+
+
+def test_segment_duration_uses_a_documented_peak_and_falls_back_to_continuous():
+    parts = catalog_parts(CATALOG)
+    ids = ("cobra-2814-16", "apc-10x5e", "skywalker-20-mini", "cnhl-3000")
+    power = TwinPower.from_catalog(parts, *ids, allow_proposed=True)
+    args = (0, STANDARD_ATMOSPHERE)
+    assert power.operating_point(*args, segment_duration_s=1)["esc_rating"] == "continuous"
+    # Hypothetical part with a documented three-second peak rating.
+    documented = replace(power, esc_peak_duration_s=3)
+    at_limit = documented.operating_point(*args, open_circuit_v=16.8, segment_duration_s=3)
+    too_long = documented.operating_point(*args, open_circuit_v=16.8, segment_duration_s=3.1)
+    assert at_limit["esc_rating"] == "peak"
+    assert at_limit["current_limits"] == {"motor_current_a": 30, "esc_current_a": 40}
+    assert at_limit["motor_current_a"] == pytest.approx(30)
+    assert at_limit["limiting_constraints"] == ["motor_current_a"]
+    assert too_long["esc_rating"] == "continuous"
+    assert too_long["motor_current_a"] == pytest.approx(20)
+    assert too_long["limiting_constraints"] == ["esc_current_a"]
+    assert at_limit["thrust_n"] > too_long["thrust_n"]
+
+
+def test_pack_charge_and_auxiliary_power_enter_voltage_and_energy_balance():
+    power = model(usable_energy_multiplier=.75)
+    args = (0, STANDARD_ATMOSPHERE)
+    baseline = power.operating_point(*args)
+    with_aux = power.operating_point(*args, auxiliary_power_w=5)
+    reserve_less = power.reserve_energy_wh
+    full_pack = model(variations={(IDS[-1], "open_circuit_voltage_v"): "high"})
+    full = full_pack.operating_point(*args)
+    assert full["open_circuit_range_v"] == [14.8, 16.8]
+    assert full["open_circuit_v"] == 16.8
+    assert full["thrust_n"] > baseline["thrust_n"] > with_aux["thrust_n"]
+    assert reserve_less == pytest.approx(.75 * 1.3 * 14.8 * .93)
+    current = with_aux["pack_current_a"]
+    assert current == pytest.approx(
+        2 * with_aux["motor_current_a"] + 5 / with_aux["pack_voltage_v"]
+    )
+    assert with_aux["chemical_power_w"] == pytest.approx(14.8 * current)
+    assert with_aux["chemical_power_w"] - with_aux["electrical_power_w"] == pytest.approx(
+        with_aux["pack_loss_w"]
+    )
+
+
+
+@pytest.mark.parametrize(("field", "value", "limiter"), [
+    ("pack_current_a", 15., "pack_cell_rating_a"),
+    ("motor_power_w", 70., "motor_input_w"),
+    ("prop_max_rpm", 8000., "propeller_rpm"),
+])
+def test_available_thrust_caps_other_hardware_limits(field, value, limiter):
+    power = replace(model(), **{field: value})
+    args = (0, STANDARD_ATMOSPHERE)
+    result = power.operating_point(*args)
+    assert result["limiting_constraints"] == [limiter]
+    assert result["margins"][limiter] == pytest.approx(0, abs=1e-7)
+    assert result["duty_fraction"] < 1
+    assert result["thrust_n"] < model().operating_point(*args)["thrust_n"]
+    assert not result["violations"]
+    excess = power.operating_point(*args, required_thrust_n=result["thrust_n"] * 1.01)
+    assert limiter in excess["violations"]
+
+
+def test_hardware_limit_below_fit_domain_and_overloaded_pack_are_reported():
+    args = (0, STANDARD_ATMOSPHERE)
+    with pytest.raises(ValueError, match="pack_cell_rating_a limit lies below"):
+        replace(model(), pack_current_a=.01).operating_point(*args)
+    with pytest.raises(ValueError, match="stable-discharge"):
+        replace(model(), resistance_ohm=2.).operating_point(
+            *args, required_thrust_n=10.,
+        )

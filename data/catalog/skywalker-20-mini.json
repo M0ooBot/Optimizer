@@ -9,7 +9,7 @@
   "approval": "proposed",
   "override_revision": null,
   "product": "Skywalker 20A V2 Mini",
-  "part_number_source": "https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc",
+  "part_number_source": "https://www.hobbywing.com/products/skywalker-v2",
   "continuous_current_a": 20,
   "peak_current_a": 40,
   "cells_min": 2,
@@ -32,5 +32,7 @@
     "expected": 0.96,
     "high": 0.99,
     "basis": "Assumed sensitivity range. Maker does not specify efficiency."
-  }
+  },
+  "peak_duration_s": null,
+  "peak_duration_basis": "The maker's Skywalker V2 manual gives the peak current but no rated peak duration. Use continuous current until an applicable duration is documented."
 }

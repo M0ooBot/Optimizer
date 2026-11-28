@@ -24,7 +24,7 @@
     "high": 0.6625,
     "basis": "Maker figure at low end, 10% and 25% study allowances."
   },
-  "no_load_test_v": 8,
+  "no_load_test_v": 10,
   "resistance_ohm": {
     "low": 0.096,
     "expected": 0.1056,
@@ -40,6 +40,26 @@
     "voltage_v": 14.8,
     "current_a": 11.11,
     "rpm": 11485,
-    "thrust_gf": 857
-  }
+    "thrust_gf": 857,
+    "torque_ratio": {
+      "low": 0.898812,
+      "expected": 0.946118,
+      "high": 0.993424,
+      "basis": "Measured/model current above no-load at the measured RPM, interpreted as a propeller torque correction for this pairing. \u00b15% sensitivity assumption."
+    },
+    "thrust_ratio": {
+      "low": 0.916974,
+      "expected": 0.965236,
+      "high": 1.013497,
+      "basis": "Measured/model thrust at the measured RPM for this pairing. \u00b15% sensitivity assumption."
+    }
+  },
+  "effective_voltage_ratio": {
+    "low": 0.829626,
+    "expected": 0.855285,
+    "high": 0.880943,
+    "basis": "Effective model voltage / listed bench input voltage at the source static RPM and current using expected resistance; applies to this motor with any prop. \u00b13% is an assumed sensitivity, including Kv and unknown bench voltage/commutation differences."
+  },
+  "continuous_input_power_3s_w": 220,
+  "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit."
 }
