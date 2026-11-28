@@ -197,3 +197,79 @@ Each of these tests claims more than it asserts:
   - The WingBuilder-to-AeroSandbox transform (determinant +1).
   - MCP path-traversal protection.
 - **Data:** intent.yaml matches PLAN section 2 and the 2027 rules. The catalog's Cobra, APC, Tattu and Gens ace values match the makers' pages.
+
+## Re-check of the fixes (2026-11-28, at cb35aee)
+
+Three reviewers re-ran the original repros against `cb35aee`. The default suite passes 791 tests, with 12 skipped and 16 deselected.
+- **Fixed:** H2 to H6, M1 to M4, M6, M7, L1 to L6, and D1 to D3.
+- **Partly fixed:** M5, L7, and one test gap.
+- **Open:** H1, now decided below.
+
+The items below remain. Same rules as above: a test that fails before each fix, and stop and report if a fix needs a plan decision.
+
+### H1 decision: use the critical-section method (designer, 2026-11-28)
+
+**Why.** The 7.08 m/s "lifting-line peak" is a solver artefact, not wing physics. AeroSandbox 4.2.10's `LiftingLine` (`lifting_line.py:789-858`) evaluates NeuralFoil lift at the *geometric* angle and corrects it with a fixed 2π slope, never re-evaluating at the effective angle. Sections therefore saturate 3 to 4° early: CL is 0.905 at 8° and 1.011 at 12°, against 0.957 and 1.193 from a self-consistent solver. That is why no strip reached its maximum in `MVP_1_AERO.md`.
+
+Results on the design-record wing (SD7037, 2 m span, 300/200 mm chords, 3° dihedral, 1.588 kg, sea-level ISA):
+
+| Method | Wing CL max | Stall speed |
+|---|---:|---:|
+| Critical section at NeuralFoil cl_max | 1.25 | 6.38 m/s |
+| Self-consistent nonlinear lifting line (60 panels, NeuralFoil at the effective angle), as a cross-check | 1.28 | 6.30 m/s |
+| Schrenk with 0.95 knockdown (current code) | 1.20 | 6.51 m/s |
+
+The reviewer's scripts are in the coordinator's scratchpad (`h1.py`, `h1b.py`). Reproduce the table in the repo as part of the fix.
+
+**Method.**
+1. **Unit load.** Run linear solves on the same lifting-line mesh the evaluation uses for trim, at the case's control deflections. Take the spanwise section lift coefficient per unit aircraft CL, i.e. basic plus additional loading. Two low angles of attack, well inside the attached range, give both components, so washout, twist and deflected controls are handled.
+2. **Critical section.** Scale that distribution with CL until the first station's cl reaches its own NeuralFoil cl_max at that station's Reynolds number on the case's atmosphere. That CL is the wing's maximum lift. Stall speed follows from the case's mass, and the result names the station.
+3. **Uncertainty.** Apply the spec's ±10% maximum-lift model band (section 9). Drop the separate 0.95 knockdown: the band already carries that uncertainty, and using both counts it twice. Record this choice.
+4. **One load everywhere.** Use this same load for the comparison page's "spanwise lift vs section maximum lift" plot. Keep Schrenk only as a labelled cross-check, or remove it.
+5. **Test.** On the design-record wing, critical-section stall agrees with an independent self-consistent nonlinear solve within 2%. Put the check in `tools/` and record its result in `MVP_1_AERO.md`.
+6. **Unblock.** Remove the `first_section_validated: False` gate (`aero.py:1133`) once this lands, so R3 to R7, R10 and R11 assess again.
+7. **Record.** Write the decision into PLAN section 5.4 (stall bullet) and the design record.
+
+**High-CL trims.** The same solver error makes `LiftingLine` trims untrustworthy at high lift coefficients. It cannot deliver CL above about 1.01 on this wing, and liftoff at 1.1 × stall needs about 1.03. Do one of the following:
+- **Simplest:** mark any trim or rotation case whose aircraft CL exceeds a stated reliable limit as conditional, naming the limit. Set the limit by comparing `LiftingLine` CL(α) with the self-consistent solve; about 0.85 on this wing.
+- **Better:** solve those cases with the effective-angle method.
+
+Approach at 1.3 × stall is around CL 0.74 and is unaffected.
+
+### New defects from the fixes
+
+- **N1. ESC loss is counted twice in flight (confirmed).** In `mvp_power.py`, `voltage_ratio = esc_efficiency * effective_voltage_ratio`, while the bench path sets `esc_efficiency=1`. A brushless bench test always runs through an ESC, so the fitted ratio (about 0.855) already contains the bench ESC's loss, and flight applies 0.96 again.
+  - Effect: at 14.8 V the expected model flies 763, 1,279 and 1,180 gf per motor against the bench's 857, 1,506 and 1,353 gf, i.e. 11 to 15% low.
+  - If the maker's "14.8 V" was a loaded battery rather than a power supply, pack sag is also counted twice (plausible).
+  - **Fix:** don't apply ESC efficiency on top of a bench-fitted ratio; apply only the difference between the flight and bench ESCs, if one is declared. State in `MVP_POWER_CALIBRATION.md` the structural ambiguity the ±3% band doesn't cover: the bench may simply have run at about 12.7 V, making the ratio about 1. Add a test that the expected model at the bench voltage, through the flight path, reproduces the bench thrust within the band.
+- **N2. Propeller corrections apply only to the exact bench motor–prop pair (confirmed).** `mvp_power.py:86` uses `paired = ... prop_id == bench["prop_id"]`. A thrust or torque error at a measured rpm belongs to the propeller, but 2808/30 + 9x6E and 2814/20 + 9x6E use the raw 9x6E table, which is 18% high per the 2814/16 bench point. Unpaired combinations are favoured in comparisons.
+  - (Correction to the original review: the 9x6E table is not within 3% of the maker data.)
+  - **Fix:** attach the prop thrust and torque corrections to the propeller, applied with any motor, and the effective-voltage ratio to the motor. A prop with no bench point carries a declared, wider uncertainty and is labelled uncalibrated.
+- **N3. A scan that starts with failures isn't flagged as non-monotonic (confirmed).** `mvp_mission.py:98-100` looks for re-entry only after the first fail that follows a pass.
+  - Fail, pass, pass returns bounded at the cap with "R1 weight cap", `non_monotonic_scan` False and `failing_interval` None.
+  - Fail, pass, fail returns 0.75 with no flag.
+  - This is realistic: R5 can fail at zero payload with an aft CG and pass with heavier payloads.
+  - **Fix:** any failing or unknown sample below the reported P1 sets the flag, with that interval and its must. Add tests for both patterns.
+- **N4. The density-altitude "Payload" line mixes two different searches (confirmed).** In `mvp_study.py:729-730` and `mvp_server.py:69-71`, the design-day point checks every must and the off-design points check only R3. The fixture curve reads 1.323, 1.323, **0.529** (design day), 1.323 lb on one line, so the dip looks like an altitude effect.
+  - **Fix:** plot them as separate series, or mark the design-day point as the all-musts P1, driven by the existing `flight_checks` and `scope` fields. Label the axis and legend.
+- **N5. The cold-day loaded case flies at the runway-only payload (plausible).** `mvp_study.py:834-838`: the cold case ran at 0.60 kg against a design-day P1 of 0.24 kg, and R4 to R10 are reported there with no `selection` label. **Fix:** fly the cold case at the design-day P1, or label which payload it used and why.
+- **N6. Only the expected level's scan flags reach the P1 summary** (`mvp_study.py:206-209`). A non-monotonic scan or unknown sample at a mass edge appears only under `extremes`. Surface it in the summary too.
+- **N7. The comparison page shows the failing interval in kg** inside a row labelled "Payload (lb)". Use one unit.
+
+### Still partly fixed
+
+- **M5.** The ESC's 18 g connector allowance still drops out of the mass total. Add the allowance as its own workbook row or column and include it.
+  - Same area (`mvp_inputs.py:498`): a catalog-type part with `catalog_id is None` still silently uses the workbook range. Make that an error or a reported gap.
+- **L7.** The tip-back angle is reported but never checked, so a tricycle with its CG 1 mm ahead of the mains passes. For a taildragger it's measured to the tailwheel, when the angle that matters is nose-over at the mains (`mvp_inputs.py:155-156`).
+  - **Fix:** compare the tip-back angle with a declared minimum that is at least the liftoff rotation attitude, and use the correct wheel for each layout.
+- **Test that skips silently.** `tests/test_mvp_study_avl.py:18` still uses a plain `pytest.skip`. Make the skip visible, for example `-rs` in `addopts`, or a conftest summary line when AVL is missing.
+
+### Low
+
+- `tests/test_mvp_study_avl.py:39` stubs `evaluate_flight_case`, so it is not "an end-to-end study through AVL" as the follow-up section claims. Either run the real flight case (marked slow if needed) or correct the claim.
+- `tests/test_flight.py`'s `pack_loss_included` assertion checks a field hard-coded `True` (`mvp_flight.py:700`). Assert the energy difference instead.
+- `tests/test_afterbody.py:196`'s docstring says the pod drag "is exactly what it was". The default path now uses μ = 1.789e-5, so it's about 0.2% higher; fix the docstring.
+- `no_load_test_v` is never read in `src/`, so the 0.53 A no-load current applies at any voltage. Use the test voltage to scale no-load current, or document the simplification.
+- Defaults are still hard-coded in function signatures and in `mvp_study.py:459` (`.get("approach_to_stall", 1.3)`). Remove them so the intent file is the only source.
+- The `_worst` policy that rows without a fractional margin can never govern when any row has one is undocumented. Document it in `MVP_USAGE.md`.
+- The CNHL part number 300704 is still unverified (the site refuses automated fetches). Check it by hand.
