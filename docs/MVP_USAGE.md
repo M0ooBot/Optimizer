@@ -47,6 +47,8 @@ uv run --locked --extra mcp --extra cad python tools/mvp_compare_archives.py \
   --output ~/mvp-reports/archive-comparison
 ```
 
+The November 28 MCP round trip measured a maximum skin distance of **0.000000223 mm** over 2,255 samples on the plain wing and **1.016 mm** over 4,715 samples on Wing B. The corresponding-rib error on Wing B was 3.239 mm. Both runs persisted their source inputs. The comparison showed both planforms and left the payload ranking unresolved because propulsion approval and installation evidence were missing.
+
 Both archives have a conventional horizontal tail. They exercise STEP fidelity, planform reporting and missing-evidence handling. The SAE payload trial needs an issued V-tail revision, candidate-specific spar evidence, completed installations, and the designer's catalog and P1 decisions. The [pre-trial hand budget](../designs/sae-adv-2027/DESIGN_RECORD.md) records the first prediction and proposed airfoils.
 
 | Acceptance check | Evidence |
