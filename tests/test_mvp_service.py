@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -10,7 +11,7 @@ import pytest
 import yaml
 
 from planeopt.mvp_candidate import read_candidate, spar_verdict
-from planeopt.mvp_evaluate import empty_mass_check, evaluate
+from planeopt.mvp_evaluate import _source_git, empty_mass_check, evaluate
 from planeopt.mvp_inputs import ComponentMass, MassResult, read_workbook
 from planeopt.mvp_server import compare, save_run
 
@@ -111,6 +112,29 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert initial_inputs == {path: path.read_bytes() for path in input_files}
     assert json.loads((html_path.parent / "result.json").read_text(encoding="utf-8")) == comparison
 
+    pending_provenance = first["provenance"]
+    sampled_provenance = sampled["provenance"]
+    assert sampled_provenance["model_sha256"] == sampled["comparison_conditions"]["model_digest"]
+    assert sampled_provenance["solver_versions"] == sampled["comparison_conditions"]["solver_versions"]
+    assert pending_provenance["model_settings"] == sampled_provenance["model_settings"]
+    model = sampled_provenance["model_settings"]
+    assert model["lifting_line"] == {
+        "spanwise_resolution": 4, "vortex_core_radius": 1e-6, "neuralfoil_model_size": "medium",
+    }
+    assert model["stall"]["nominal_section_factor"] == .95
+    assert model["avl"]["wing_target_strips_per_half"] == 24
+    assert model["mass_search"] == {"payload_coarse_intervals": 8, "mass_tolerance_kg": .001}
+    references = sampled_provenance["reference_dimensions"]
+    plane = read_candidate(design / "geometry" / "sampled").airplane
+    for field, attr in (("area_m2", "s_ref"), ("chord_m", "c_ref"), ("span_m", "b_ref")):
+        assert references[field] == pytest.approx(float(getattr(plane, attr)))
+        assert pending_provenance["reference_dimensions"][field] is None
+    assert references["coordinate_axes"] == {"x": "aft", "y": "right", "z": "up"}
+    assert "[x, y, z] CG" in references["moment_reference_convention"]
+    assert json.loads(first_path.read_text(encoding="utf-8"))["provenance"] == pending_provenance
+    sampled_path = design / "runs" / sampled["run_id"] / "result.json"
+    assert json.loads(sampled_path.read_text(encoding="utf-8"))["provenance"] == sampled_provenance
+
     assert sampled["payload"]["status"] == "cannot assess"
     assert sampled["geometry_fidelity"]["wing"]["status"] == "cannot assess"
     assert sampled["geometry_fidelity"]["wing"]["max_guide_interval_mm"] == 700
@@ -131,6 +155,31 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert {p.name: p.read_bytes() for p in (snapshot / "catalog").glob("*.json")} == {
         p.name: p.read_bytes() for p in CATALOG.glob("*.json")
     }
+
+
+def test_source_git_follows_tracked_package_and_checks_source_dirtiness(tmp_path, monkeypatch):
+    if shutil.which("git") is None:
+        pytest.skip("git is unavailable")
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True).strip()
+
+    git("init")
+    package = tmp_path / "src" / "planeopt"
+    package.mkdir(parents=True)
+    module = package / "mvp_evaluate.py"
+    module.write_text("# source")
+    git("add", "src")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "fixture")
+    commit = git("rev-parse", "HEAD")
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "missing"))
+    installed = tmp_path / "site-packages" / "planeopt"
+    installed.mkdir(parents=True)
+    shutil.copyfile(module, installed / module.name)
+    assert _source_git(installed) is None
+    assert _source_git(package) == {"commit": commit, "package_dirty": False}
+    module.write_text("# changed")
+    assert _source_git(package) == {"commit": commit, "package_dirty": True}
 
 
 def test_candidate_uses_original_spar_checks_and_verifies_provenance(design):
@@ -289,3 +338,9 @@ def test_empty_mass_names_largest_one_at_a_time_failure(design):
     assert row["expected_margin"] == pytest.approx(.1)
     assert row["margin"] == pytest.approx(-.2)
     assert row["variation"] == {"input": "tail_print mass", "level": "high", "units": "kg", "value": .7}
+
+    row = empty_mass_check(mass, inputs, 1.4)
+    assert row["status"] == "fails"
+    assert row["expected_margin"] == pytest.approx(-.1)
+    assert row["margin"] == pytest.approx(-.4)
+    assert row["variation"]["input"] == "tail_print mass"

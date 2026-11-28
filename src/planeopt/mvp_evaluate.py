@@ -2,25 +2,96 @@
 
 from __future__ import annotations
 
+import inspect
 import io
 import json
 import math
+import os
+import subprocess
 from dataclasses import asdict
 from pathlib import Path
 
+import aerosandbox as asb
 import yaml
 
-from . import fingerprint
+from . import aero, fingerprint
 from .mvp_candidate import content_hash, local_bytes, read_candidate, spar_verdict
+from .mvp_controls import (
+    AVL_CHORDWISE_PANELS, AVL_TAIL_TARGET_STRIPS, AVL_WING_TARGET_STRIPS,
+    CG_REUSE_MAC, CL_TOLERANCE, MOMENT_TOLERANCE,
+)
+from .mvp_flight import evaluate_flight_case
 from .mvp_inputs import Range, evaluate_mass, read_workbook
 from .mvp_power import TwinPower, catalog_parts
 from .mvp_server import child
+from .mvp_study import StudyConfig
 from .reference import NEURALFOIL_MODEL_SIZE
 
 LB_KG = 0.45359237
 REQ_IDS = tuple(f"R{i}" for i in range(1, 12))
 BANDS = {"drag_fraction": .15, "maximum_lift_fraction": .10, "static_margin_mac": .03,
          "pitch_trim_deg": 2., "power_fraction": .10, "avl_authority_fraction": .25}
+
+
+def _source_git(package_dir):
+    """Describe the checkout that tracks the running package, when available."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], cwd=package_dir, env=env, capture_output=True,
+            check=True, timeout=3,
+        ).stdout.strip()
+
+    try:
+        git("ls-files", "--error-unmatch", "--", "mvp_evaluate.py")
+        commit = git("rev-parse", "--verify", "HEAD").decode("ascii")
+        dirty = bool(git("status", "--porcelain", "--untracked-files=all", "--", "."))
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return None
+    return {"commit": commit, "package_dirty": dirty}
+
+
+def _reference_dimensions(candidate):
+    plane = candidate.airplane if candidate else None
+    return {
+        "area_convention": "main wing AeroSandbox planform area (true surface area, counted once)",
+        "area_m2": float(plane.s_ref) if plane is not None else None,
+        "chord_convention": "main wing mean aerodynamic chord",
+        "chord_m": float(plane.c_ref) if plane is not None else None,
+        "span_convention": "main wing horizontally projected span",
+        "span_m": float(plane.b_ref) if plane is not None else None,
+        "coordinate_axes": {"x": "aft", "y": "right", "z": "up"},
+        "moment_reference_convention": (
+            "Use the full [x, y, z] CG in metres relative to the aircraft datum for each "
+            "available flight state. Reused AVL results record their original solved CG. "
+            "CG-independent ground-roll solves can use the aircraft datum."
+        ),
+    }
+
+
+def _model_settings():
+    return {
+        "lifting_line": {
+            "vortex_core_radius": aero.LL_VORTEX_CORE_RADIUS,
+            "spanwise_resolution": inspect.signature(asb.LiftingLine).parameters["spanwise_resolution"].default,
+            "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE,
+        },
+        "stall": {"nominal_section_factor": aero.SECTION_FACTOR, "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE},
+        "avl": {
+            "chordwise_panels": AVL_CHORDWISE_PANELS,
+            "wing_target_strips_per_half": AVL_WING_TARGET_STRIPS,
+            "tail_target_strips_per_half": AVL_TAIL_TARGET_STRIPS,
+            "matched_lift_tolerance": CL_TOLERANCE,
+            "moment_residual_tolerance": MOMENT_TOLERANCE,
+            "cg_reuse_mac": CG_REUSE_MAC,
+        },
+        "ground_roll": {"speed_stations": inspect.signature(evaluate_flight_case).parameters["ground_stations"].default},
+        "mass_search": {
+            "payload_coarse_intervals": StudyConfig.coarse_intervals,
+            "mass_tolerance_kg": StudyConfig.mass_tolerance_kg,
+        },
+    }
 
 
 def number(mapping, key, unit):
@@ -43,10 +114,6 @@ def empty_mass_check(mass, inputs, cap):
     base = mass("empty", 0., "expected", None)
     if base.mass_kg is None:
         return row("cannot assess", ", ".join(base.missing))
-    if base.mass_kg > cap:
-        return row("fails", f"Empty mass {base.mass_kg:.4f} kg exceeds {cap:.4f} kg",
-                   case="empty", units="kg", mass_kg=base.mass_kg, margin=cap-base.mass_kg,
-                   expected_margin=cap-base.mass_kg)
     worst_mass = base.mass_kg
     governing = None
     missing = set()
@@ -63,6 +130,9 @@ def empty_mass_check(mass, inputs, cap):
                     expected_margin=cap-base.mass_kg, mass_kg=worst_mass)
     if governing:
         evidence["variation"] = governing
+    if base.mass_kg > cap:
+        return row("fails", f"Expected empty mass {base.mass_kg:.4f} kg exceeds {cap:.4f} kg",
+                   extreme_margin=cap-worst_mass, **evidence)
     if worst_mass > cap:
         return row("passes at expected, fails at an extreme",
                    f"{governing['input']} at {governing['value']:.4f} kg gives empty mass {worst_mass:.4f} kg",
@@ -195,7 +265,13 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
                       model_bands=BANDS, neuralfoil=NEURALFOIL_MODEL_SIZE,
                       study_speeds={k: study_opts.get(k) for k in (
                           "cruise_speed_ms","fast_speed_ms","climb_speed_ms","approach_s")})
+    provenance = dict(
+        model_sha256=model_hash, source_git=_source_git(Path(__file__).resolve().parent),
+        solver_versions=versions, reference_dimensions=_reference_dimensions(candidate),
+        model_settings=_model_settings(),
+    )
     record = dict(kind="evaluation", revision=revision, input_hashes=hashes,
+                  provenance=provenance,
                   comparison_conditions=comparison, requirements=requirements,
                   payload=dict(expected_lb=None, low_lb=None, high_lb=None, reason=unknown,
                                status="cannot assess"), prediction_lb=predicted_payload_lb,
@@ -216,7 +292,7 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
 
 def _run_candidate(record, candidate, inputs, catalog, quantities, days, target, mass, cases, study):
     from .mvp_controls import ControlEvaluator
-    from .mvp_study import StudyConfig, run_study
+    from .mvp_study import run_study
 
     ids = tuple(inputs.parts[k].catalog_id for k in ("motor_left", "prop_left", "esc_left", "battery"))
     paired = tuple(inputs.parts[k].catalog_id for k in ("motor_right", "prop_right", "esc_right"))
