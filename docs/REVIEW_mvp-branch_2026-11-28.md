@@ -219,7 +219,7 @@ Results on the design-record wing (SD7037, 2 m span, 300/200 mm chords, 3° dihe
 | Self-consistent nonlinear lifting line (60 panels, NeuralFoil at the effective angle), as a cross-check | 1.28 | 6.30 m/s |
 | Schrenk with 0.95 knockdown (current code) | 1.20 | 6.51 m/s |
 
-The reviewer's scripts are in the coordinator's scratchpad (`h1.py`, `h1b.py`). Reproduce the table in the repo as part of the fix.
+The reviewer's scripts are at `/tmp/claude-1000/-home-m0obot/0d9cfa63-7fb3-4c27-a2a8-1a5402784e6a/scratchpad/h1.py` and `h1b.py` (temporary; may be cleared). Reproduce the table in the repo as part of the fix.
 
 **Method.**
 1. **Unit load.** Run linear solves on the same lifting-line mesh the evaluation uses for trim, at the case's control deflections. Take the spanwise section lift coefficient per unit aircraft CL, i.e. basic plus additional loading. Two low angles of attack, well inside the attached range, give both components, so washout, twist and deflected controls are handled.
@@ -267,7 +267,7 @@ Approach at 1.3 × stall is around CL 0.74 and is unaffected.
 ### Low
 
 - `tests/test_mvp_study_avl.py:39` stubs `evaluate_flight_case`, so it is not "an end-to-end study through AVL" as the follow-up section claims. Either run the real flight case (marked slow if needed) or correct the claim.
-- `tests/test_flight.py`'s `pack_loss_included` assertion checks a field hard-coded `True` (`mvp_flight.py:700`). Assert the energy difference instead.
+- The `pack_loss_included` assertion in `tests/test_mvp_flight.py` checks a field hard-coded `True` (`mvp_flight.py:700`). Assert the energy difference instead.
 - `tests/test_afterbody.py:196`'s docstring says the pod drag "is exactly what it was". The default path now uses μ = 1.789e-5, so it's about 0.2% higher; fix the docstring.
 - `no_load_test_v` is never read in `src/`, so the 0.53 A no-load current applies at any voltage. Use the test voltage to scale no-load current, or document the simplification.
 - Defaults are still hard-coded in function signatures and in `mvp_study.py:459` (`.get("approach_to_stall", 1.3)`). Remove them so the intent file is the only source.
