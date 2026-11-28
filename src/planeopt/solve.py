@@ -20,7 +20,9 @@ import numpy as np
 import planeopt
 
 from . import aero, fingerprint, geometry, massmodel, memory, propulsion
+from .atmosphere import Atmosphere, STANDARD_ATMOSPHERE
 from .mission import OBJECTIVES
+from .reference import NEURALFOIL_MODEL_SIZE, moment_reference, reference_provenance
 from .report import assemble, figures, geometry_export, manufacturing
 from .report import html as report_html
 from .types import AircraftDefinition, MissionSpec, RunResult
@@ -1007,6 +1009,8 @@ def objective_is_mesh_trustworthy(aircraft, r: dict) -> tuple[bool, dict | None]
         check = aero.mesh_convergence_check(
             aircraft.geometry(r["dv"]), r["V_ms"], r["alpha_deg"],
             r["deflection_deg"], r["x_cg_m"],
+            z_cg=r.get("z_cg_m", 0.0), atmosphere=Atmosphere.from_provenance(r.get("atmosphere")),
+            vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS,
             control_name=getattr(aircraft, "pitch_control_name", "ruddervator"),
         )
     except Exception as e:  # noqa: BLE001 — a guard must not cost the run
@@ -1071,9 +1075,11 @@ def run(
     pitch_control = getattr(aircraft, "pitch_control_name", "ruddervator")
 
     airplane = aircraft.geometry(dv)
+    aero.validate_control_surface(airplane, pitch_control)
     components, printed_breakdown = massmodel.build(aircraft, airplane, dv)
     mass_totals = massmodel.totals(components)
-    auw, x_cg = mass_totals["auw_kg"], mass_totals["x_cg_m"]
+    auw, x_cg, z_cg = (mass_totals[k] for k in ("auw_kg", "x_cg_m", "z_cg_m"))
+    atmosphere = getattr(mission, "atmosphere", STANDARD_ATMOSPHERE)
     weight_n = auw * G
 
     # Optional hook: an aircraft that carries a per-part equipment manifest
@@ -1104,10 +1110,11 @@ def run(
         try:
             t = aero.trim(
                 airplane, float(V), weight_n, x_cg, bodies,
-                control_name=pitch_control, guess=guess,
+                control_name=pitch_control, guess=guess, z_cg=z_cg, atmosphere=atmosphere,
+                vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS,
             )
             guess = (t["alpha_deg"], t["deflection_deg"])
-            p = propulsion.solve(float(V), t["drag_n"], pt)
+            p = propulsion.solve(float(V), t["drag_n"], pt, atmosphere=atmosphere)
         except (RuntimeError, ValueError) as e:
             # `infeasible` stays the key every consumer excludes on, but WHY a
             # point dropped out is not one question. A propulsion chain that
@@ -1129,10 +1136,7 @@ def run(
         sweep.append(point)
 
     # --- stall: critical-section method (also feeds the gust-margin filter) ---
-    clmax_ab = aero.clmax_log_fit(airplane.wings[0].xsecs[0].airfoil)
-    stall = aero.critical_stall_speed(airplane, weight_n, clmax_ab)
-    re_s = 1.225 * stall["v_stall_ms"] * airplane.c_ref / 1.81e-5
-    stall["cl_max_3d"] = 0.9 * (clmax_ab[0] + clmax_ab[1] * np.log(re_s))
+    stall = aero.critical_stall_speed(airplane, weight_n, atmosphere=atmosphere)
 
     feasible = [s for s in sweep if "infeasible" not in s]
     # same feasibility rules as the NLP: wind floor, gust margin, and the prop
@@ -1204,8 +1208,12 @@ def run(
     best = max(candidates, key=lambda s: sign * s.get("objective_value", -np.inf))
     # evaluate dCm/dCL at the trim alpha — LiftingLine's derivative is
     # alpha-dependent, so a fixed reference alpha disagrees with the NLP
+    # Integration review finding 1: retain neutral control for the retired estimator.
     sm = aero.static_margin(
-        airplane, best["V_ms"], x_cg, airplane.c_ref, alpha0=best["alpha_deg"], bodies=bodies
+        airplane, best["V_ms"], x_cg, airplane.c_ref,
+        0.0, pitch_control, alpha0=best["alpha_deg"], bodies=bodies,
+        z_cg=z_cg, atmosphere=atmosphere,
+        vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS,
     )
 
     # --- what the headline number is actually limited BY ---------------------
@@ -1265,6 +1273,7 @@ def run(
                 c.name: {
                     "mass_kg": round(float(c.mass_kg), 4),
                     "station_mm": round(float(c.x_m) * 1000, 1),
+                    "vertical_station_mm": round(float(c.z_m) * 1000, 1),
                 }
                 for c in components
             },
@@ -1274,6 +1283,7 @@ def run(
             },
             "auw_kg": float(auw),
             "x_cg_m": float(x_cg),
+            "z_cg_m": float(z_cg),
             "wing_loading_g_dm2": float(auw * 1000 / (airplane.s_ref * 100)),
             "equipment": equipment_block,
         },
@@ -1322,6 +1332,11 @@ def run(
             # RunResult.design_vector): `dv=None` is the fixed spec geometry and
             # is NOT the parametric family evaluated at its defaults.
             "design_source": "parametric" if dv is not None else "spec",
+            "atmosphere": atmosphere.provenance(),
+            "aerodynamic_reference": reference_provenance(airplane, x_cg, z_cg),
+            "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE,
+            "solver_versions": fingerprint.solver_versions(),
+            "model_fingerprint": fingerprint.model_fingerprint(aircraft, mission),
             "wind_mode": objective.wind_mode,
             # None when v_min is not what is holding the objective back.
             "v_min_price": vmin_price,
@@ -1648,6 +1663,8 @@ def _solve_nlp(
 
     objective = OBJECTIVES[mission.objective]
     pt = aircraft.powertrain()
+    atmosphere = getattr(mission, "atmosphere", STANDARD_ATMOSPHERE)
+    asb_atmosphere = atmosphere.asb()
 
     opti = asb.Opti()
     # Record which source line each constraint row comes from, so that if this
@@ -1686,27 +1703,28 @@ def _solve_nlp(
     components, _ = massmodel.build(aircraft, airplane, dv, printed_scale=printed_scale)
     totals = massmodel.totals(components)
     auw = totals["auw_kg"] + extra_mass_kg
-    x_cg = totals["x_cg_m"]
+    x_cg, z_cg = totals["x_cg_m"], totals["z_cg_m"]
     weight_n = auw * G
 
     # cruise point: trimmed (explicit deflection of the aircraft-declared pitch
     # surface — "ruddervator", "elevator", ... — Cm about produced CG)
     pitch_control = getattr(aircraft, "pitch_control_name", "ruddervator")
-    plane_defl = airplane.with_control_deflections({pitch_control: defl})
+    plane_defl = aero.with_control_deflection(airplane, pitch_control, defl)
     aero_run = asb.LiftingLine(
         airplane=plane_defl,
-        op_point=asb.OperatingPoint(velocity=V, alpha=alpha),
-        xyz_ref=[x_cg, 0, 0],
-        # NOT the AeroSandbox default — see aero.LL_VORTEX_CORE_RADIUS. At 1e-8
+        op_point=asb.OperatingPoint(velocity=V, alpha=alpha, atmosphere=asb_atmosphere),
+        xyz_ref=moment_reference(x_cg, z_cg),
+        # Keep the retired optimizer's stronger smoothing. At 1e-8
         # this model returns negative drag on a strongly canted winglet, and the
         # optimizer finds it.
-        vortex_core_radius=aero.LL_VORTEX_CORE_RADIUS,
+        vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS,
+        model_size=NEURALFOIL_MODEL_SIZE,
     ).run()
-    q = 0.5 * 1.225 * V**2
+    q = 0.5 * atmosphere.rho * V**2
     s_ref = airplane.s_ref
-    drag = aero_run["D"] + q * s_ref * aero.body_cd0(bodies, V, s_ref)
+    drag = aero_run["D"] + q * s_ref * aero.body_cd0(bodies, V, s_ref, atmosphere=atmosphere)
 
-    pr = propulsion.chain(V, n, pt)
+    pr = propulsion.chain(V, n, pt, atmosphere=atmosphere)
     opti.subject_to(aero_run["L"] == weight_n)
     opti.subject_to(aero_run["Cm"] == 0)  # pitch trim
     opti.subject_to(pr["thrust_n"] == drag)
@@ -1718,12 +1736,15 @@ def _solve_nlp(
     # The estimator itself lives in aero, so the numeric re-evaluation below
     # measures the same quantity this constraint holds (aero.SM_ALPHA_OFFSETS).
     offs = aero.SM_ALPHA_OFFSETS
+    # Integration review finding 1: retain neutral control for the retired constraint.
+    neutral_plane = aero.with_control_deflection(airplane, pitch_control, 0.0)
     sm_runs = [
         asb.LiftingLine(
-            airplane=airplane,
-            op_point=asb.OperatingPoint(velocity=V, alpha=alpha + o),
-            xyz_ref=[x_cg, 0, 0],
-            vortex_core_radius=aero.LL_VORTEX_CORE_RADIUS,
+            airplane=neutral_plane,
+            op_point=asb.OperatingPoint(velocity=V, alpha=alpha + o, atmosphere=asb_atmosphere),
+            xyz_ref=moment_reference(x_cg, z_cg),
+            vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS,
+            model_size=NEURALFOIL_MODEL_SIZE,
         ).run()
         for o in offs
     ]
@@ -1739,18 +1760,15 @@ def _solve_nlp(
     clmax_ab = aero.clmax_log_fit(airplane.wings[0].xsecs[0].airfoil)
     if mission.v_stall_max_ms is not None:
         v_s = mission.v_stall_max_ms
-        cl_stall = 2 * weight_n / (1.225 * v_s**2 * s_ref)
+        cl_stall = 2 * weight_n / (atmosphere.rho * v_s**2 * s_ref)
         stations = aero.wing_stations(airplane.wings[0])
         ratios = aero.critical_section_ratios(
-            stations, s_ref, airplane.b_ref, cl_stall, v_s, clmax_ab
+            stations, s_ref, airplane.b_ref, cl_stall, v_s, clmax_ab, atmosphere=atmosphere,
         )
         opti.subject_to(aero.smooth_max(ratios) <= 1.0)
     # gust margin (MODEL_DETAILS section 4), wing-level clmax from the same fit.
-    # c_ref (area / material span), NOT s_ref/b_ref: b_ref is projected span, and
-    # via that route extra dihedral would inflate the modeled chord Re and game
-    # the gust constraint.
-    c_mean = airplane.c_ref
-    re_cruise = 1.225 * V * c_mean / 1.81e-5
+    # Use the reference MAC so projected span cannot inflate chord Reynolds.
+    re_cruise = atmosphere.reynolds(V, airplane.c_ref)
     clmax_wing = 0.9 * (clmax_ab[0] + clmax_ab[1] * np.log(re_cruise))
     opti.subject_to(aero_run["CL"] <= 0.7 * clmax_wing)
     if objective.wind_mode == "constraint":
@@ -1844,6 +1862,8 @@ def _solve_nlp(
             "objective_value": float(value(obj_expr)),
             "auw_kg": float(value(auw)),
             "x_cg_m": float(value(x_cg)),
+            "z_cg_m": float(value(z_cg)),
+            "atmosphere": atmosphere.provenance(),
             "static_margin": float(value(sm)),
             "P_elec_w": float(value(p_bus_eff)),
             "motor_voltage": float(value(pr["voltage"])),
@@ -1863,7 +1883,11 @@ def _solve_nlp(
     if frames is not None:
         callback = _live_frame_callback(
             opti, frames, dv,
-            {"V_ms": V, "alpha_deg": alpha, "deflection_deg": defl, "prop_rev_s": n},
+            {
+                "V_ms": V, "alpha_deg": alpha, "deflection_deg": defl, "prop_rev_s": n,
+                "x_cg_m": x_cg, "z_cg_m": z_cg,
+                "pressure_pa": atmosphere.pressure_pa, "temperature_k": atmosphere.temperature_k,
+            },
         )
     # Both clocks, bracketing ONLY the solve — the interval IPOPT's own guard
     # covers. Bracketing the graph build as well would charge construction time
@@ -2076,7 +2100,7 @@ def screen_discrete(
             setattr(aircraft, attr, cand)
             try:
                 pt = aircraft.powertrain()
-                pr = propulsion.solve(V, thrust, pt)
+                pr = propulsion.solve(V, thrust, pt, atmosphere=getattr(mission, "atmosphere", STANDARD_ATMOSPHERE))
                 value = objective.evaluator(V, pr["P_elec_w"], mission, pt)
                 dm_g = (equipment_mass_kg() - base_mass) * 1000.0
                 penalty = (shadow_per_g or 0.0) * dm_g
@@ -2506,6 +2530,7 @@ def optimize(
     `<run_dir>/frames/` here, at the end. On a PAUSE they stay where they are so
     a resume appends to them — the same lifecycle the checkpoint directory has.
     """
+    atmosphere = getattr(mission, "atmosphere", STANDARD_ATMOSPHERE)
     if memory_budget_gb is not None and parallel <= 1:
         per = memory.observed_peak_gb(runs_root)
         parallel, why = memory.plan_parallel(memory_budget_gb, per_solve_gb=per)
@@ -2762,7 +2787,7 @@ def optimize(
         try:
             winglet_study["vlm_check"] = aero.vlm_induced_check(
                 {"winglet_on": champ_plane_on, "winglet_off": champ_plane_off},
-                r_on["V_ms"],
+                r_on["V_ms"], atmosphere=atmosphere,
             )
         except Exception as e:  # numeric cross-check must never kill the run
             winglet_study["vlm_check"] = {"failed": str(e)[:120]}
@@ -2989,6 +3014,11 @@ def optimize(
             status=M2_STATUS,
             created=datetime.datetime.now().isoformat(timespec="seconds"),
             performance={"objective_units": OBJECTIVES[mission.objective].units},
+            diagnostics={
+                "atmosphere": atmosphere.provenance(),
+                "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE,
+                "solver_versions": fingerprint.solver_versions(),
+            },
             # Especially here. This is the path where the re-evaluation FAILED,
             # so the design vector is the only handle anyone has on what the
             # optimizer actually found — without it the run is hours of solving
@@ -3064,7 +3094,8 @@ def optimize(
     if best is not None:
         mesh = aero.mesh_convergence_check(
             champ_plane, best["V_ms"], best["alpha_deg"], best["deflection_deg"],
-            result.masses["x_cg_m"],
+            result.masses["x_cg_m"], z_cg=result.masses.get("z_cg_m", 0.0),
+            atmosphere=atmosphere, vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS,
             control_name=getattr(aircraft, "pitch_control_name", "ruddervator"),
             c_ref=float(champ_plane.c_ref),
             bodies=aircraft.parasite_bodies(champion["dv"]),
@@ -3126,7 +3157,8 @@ def optimize(
         try:
             direc = aero.vlm_directional_check(
                 {"champion": champ_plane}, best["V_ms"], best["alpha_deg"],
-                result.masses["x_cg_m"],
+                result.masses["x_cg_m"], z_cg=result.masses.get("z_cg_m", 0.0),
+                atmosphere=atmosphere,
             )["champion"]
             result.diagnostics["directional_check"] = direc
             if not direc["reliable"]:
@@ -3170,6 +3202,7 @@ def optimize(
             smc = aero.vlm_static_margin_check(
                 {"champion": champ_plane}, best["V_ms"], best["alpha_deg"],
                 result.masses["x_cg_m"], float(champ_plane.c_ref),
+                z_cg=result.masses.get("z_cg_m", 0.0), atmosphere=atmosphere,
                 bodies=aircraft.parasite_bodies(champion["dv"]),
             )["champion"]
             result.diagnostics["sm_cross_check"] = smc
@@ -3210,7 +3243,7 @@ def optimize(
             body = next((b for b in champ_bodies if "afterbody" in b), None)
             if body is not None:
                 s_ref = float(champ_plane.s_ref)
-                total = aero.body_cd0(champ_bodies, best["V_ms"], s_ref) * s_ref
+                total = aero.body_cd0(champ_bodies, best["V_ms"], s_ref, atmosphere=atmosphere) * s_ref
                 ab = {k: float(v) for k, v in body["afterbody"].items()}
                 ab["fineness"] = float(body["fineness"])
                 # of the WHOLE body drag area (skin friction + excrescence +
@@ -3223,11 +3256,13 @@ def optimize(
 
     tripped = None
     if best is not None:
-        trip = aero.tripped_cd_delta(champ_plane, best["V_ms"], best["CL"])
-        q = 0.5 * 1.225 * best["V_ms"] ** 2
+        trip = aero.tripped_cd_delta(champ_plane, best["V_ms"], best["CL"], atmosphere=atmosphere)
+        q = 0.5 * atmosphere.rho * best["V_ms"] ** 2
         drag_tripped = best["drag_n"] + q * champ_plane.s_ref * trip["dcd_total"]
         try:
-            pr_trip = propulsion.solve(best["V_ms"], drag_tripped, aircraft.powertrain())
+            pr_trip = propulsion.solve(
+                best["V_ms"], drag_tripped, aircraft.powertrain(), atmosphere=atmosphere,
+            )
             obj_trip = OBJECTIVES[mission.objective].evaluator(
                 best["V_ms"], pr_trip["P_elec_w"], mission, aircraft.powertrain()
             )
@@ -3447,6 +3482,7 @@ def airfoil_study(aircraft, mission, candidates: list[str]) -> dict:
     a candidate whose tripped objective ranking flips is laminar-fragile."""
     objective = OBJECTIVES[mission.objective]
     pt = aircraft.powertrain()
+    atmosphere = getattr(mission, "atmosphere", STANDARD_ATMOSPHERE)
     results = {}
     original = aircraft.wing_airfoil
     try:
@@ -3455,14 +3491,15 @@ def airfoil_study(aircraft, mission, candidates: list[str]) -> dict:
             try:
                 r = _solve_nlp(aircraft, mission)
                 plane = aircraft.geometry(r["dv"])
-                q = 0.5 * 1.225 * r["V_ms"] ** 2
+                q = 0.5 * atmosphere.rho * r["V_ms"] ** 2
                 s_ref = float(plane.s_ref)
                 cl = r["auw_kg"] * G / (q * s_ref)
-                trip = aero.tripped_cd_delta(plane, r["V_ms"], cl)
+                trip = aero.tripped_cd_delta(plane, r["V_ms"], cl, atmosphere=atmosphere)
                 obj_tripped = None
                 try:
                     pr = propulsion.solve(
-                        r["V_ms"], r["drag_n"] + q * s_ref * trip["dcd_total"], pt
+                        r["V_ms"], r["drag_n"] + q * s_ref * trip["dcd_total"], pt,
+                        atmosphere=atmosphere,
                     )
                     obj_tripped = objective.evaluator(r["V_ms"], pr["P_elec_w"], mission, pt)
                 except ValueError:

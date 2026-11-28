@@ -1,4 +1,7 @@
-"""Reproduce MVP-0 geometry evidence from pinned WingBuilder and Converter trees."""
+"""Archived MVP-0 probe for geometry from pinned WingBuilder and Converter trees.
+
+Reproduce the published numbers from commit 2e9b134. See docs/MVP_SPIKE.md.
+"""
 
 from __future__ import annotations
 

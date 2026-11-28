@@ -1,4 +1,7 @@
-"""Exercise AVL controls and compare spanwise loading on the plain spec fixture."""
+"""Archived MVP-0 probe for AVL controls and loads.
+
+Reproduce the published numbers from commit 2e9b134. See docs/MVP_SPIKE.md.
+"""
 
 from __future__ import annotations
 

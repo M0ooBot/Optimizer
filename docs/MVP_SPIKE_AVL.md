@@ -60,6 +60,11 @@ make -C bin -f Makefile.gfortran BINDIR="$HOME/.local/bin" \
     MATRIX=matrix.o MLIBS= PLTOBJ=../plotlib/libPlt_gSP.a \
     FFLAGS="-O -m64 -fallow-argument-mismatch"
 printf 'quit\n' | ~/.local/bin/avl
-cd ~/repos/Optimizer-mvp
+```
+
+Use the [detached MVP-0 worktree and locked environment](MVP_SPIKE.md#reproduce-the-gate-measurements) for the aerodynamic probe.
+
+```bash
+cd ~/repos/Optimizer-mvp0-replay
 OPENBLAS_NUM_THREADS=1 .venv/bin/python tools/mvp_spike_avl.py --avl ~/.local/bin/avl
 ```

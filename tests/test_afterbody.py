@@ -203,7 +203,7 @@ def test_the_frozen_baseline_is_untouched(sample):
         * b["form_factor"] * b["wetted_area_m2"]
         for b in bodies
     )
-    assert aero.body_cd0(bodies, 9.5, 0.40561) == pytest.approx(
+    assert aero.body_cd0(bodies, 9.5, 0.40561, rho=1.225, mu=1.81e-5) == pytest.approx(
         aero.EXCRESCENCE * hand / 0.40561, rel=1e-12
     )
 

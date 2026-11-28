@@ -2097,9 +2097,15 @@ This is a separate modeled sensitivity at reduced lift. These sweeps use the
 existing aerodynamic trim, with surface Cm = 0 and no thrust term. They do
 not establish the physical aircraft's pitch stiffness or power-on margin.
 
-Reproduce with `uv run --locked python tools/spike_vtail_margin.py`
-(AeroSandbox 4.2.10, NeuralFoil 0.3.3, existing lifting-line core setting
-`1e-4`).
+Reproduce from the [detached MVP-0 worktree and locked environment](MVP_SPIKE.md#reproduce-the-gate-measurements).
+
+```sh
+cd ~/repos/Optimizer-mvp0-replay
+OPENBLAS_NUM_THREADS=1 .venv/bin/python tools/spike_vtail_margin.py
+```
+
+The original measurements used AeroSandbox 4.2.10, NeuralFoil 0.3.3 and lifting-line
+core setting `1e-4`.
 
 ### 22.2 The guards moved to where the decisions are
 

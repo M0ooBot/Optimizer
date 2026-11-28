@@ -12,6 +12,8 @@ from dataclasses import dataclass
 import aerosandbox as asb
 import numpy as np
 
+from .reference import wing_reference
+
 
 def study_to_geometry(point_mm: Sequence[float]) -> np.ndarray:
     """Map WingBuilder axes (-X outboard, +Y up, +Z forward) to ASB metres."""
@@ -83,4 +85,4 @@ def build_airplane(
     """Build the conventional Phase 0 aircraft with aileron and elevator."""
     wing = build_wing("wing", wing_sections, control_name="aileron", symmetric_control=False)
     tail = build_wing("tail", tail_sections, control_name="elevator", symmetric_control=True)
-    return asb.Airplane(name=name, wings=[wing, tail])
+    return asb.Airplane(name=name, wings=[wing, tail], **wing_reference(wing))

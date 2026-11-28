@@ -122,10 +122,13 @@ def recolour_frame(frame: dict, aircraft, clmax_ab=None) -> dict:
         "V_ms": state["V_ms"],
         "alpha_deg": state["alpha_deg"],
         "deflection_deg": state.get("deflection_deg", 0.0),
-        # Iterate frames carry no CG — it only moves the moment reference, and
-        # every per-strip quantity drawn here is independent of it. Cm is not,
-        # so it is reported about the nose rather than about an invented CG.
+        # Older iterate frames measured moments at the nose.
         "x_cg_m": state.get("x_cg_m", 0.0),
+        "z_cg_m": state.get("z_cg_m", 0.0),
+        "atmosphere": (
+            {k: state[k] for k in ("pressure_pa", "temperature_k")}
+            if "pressure_pa" in state and "temperature_k" in state else None
+        ),
         # Not in the frame either: it is a per-AIRCRAFT constant the solve fits
         # once, so the caller passes it down rather than each frame carrying it.
         "clmax_ab_used": clmax_ab,

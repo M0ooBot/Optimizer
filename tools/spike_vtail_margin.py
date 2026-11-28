@@ -1,6 +1,6 @@
 """Reproduce the MVP-0 vtail_sample static-margin measurements.
 
-Run from the repository root with `uv run --locked python tools/spike_vtail_margin.py`.
+Reproduce the published numbers from commit 2e9b134. See docs/MVP_SPIKE.md.
 """
 
 from importlib.metadata import version

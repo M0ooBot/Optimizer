@@ -16,6 +16,7 @@ import aerosandbox as asb
 import aerosandbox.numpy as np
 
 from planeopt import geometry
+from planeopt.reference import wing_reference
 from planeopt.types import (
     BatteryConfig,
     ConstructionProfile,
@@ -1334,11 +1335,7 @@ class VTailSample:
         return asb.Airplane(
             name=self.name,
             wings=[wing] + tails + ([winglet] if winglet is not None else []),
-            s_ref=wing.area(),
-            c_ref=wing.area() / wing.span(),  # mean chord (symbolic-safe MAC proxy)
-            # projected (front-view y) span: the manufacturing-capped quantity,
-            # and the b the y-based Schrenk stations are consistent with
-            b_ref=2 * ys[-1],
+            **wing_reference(wing),
         )
 
     def _tail_wings(self, d: dict, x_ac_wing) -> list:

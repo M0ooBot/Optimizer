@@ -43,10 +43,10 @@ At 12 m/s and 4° angle of attack with zero deflection, all three solvers return
 
 ## Reproduce in WSL
 
-From `~/repos/Optimizer-mvp`, with both pinned commits present in the sibling clones. The verified run used AeroSandbox 4.2.10 and CadQuery 2.8.0.
+Use the [detached MVP-0 worktree and locked environment](MVP_SPIKE.md#reproduce-the-gate-measurements), with both pinned commits present in the sibling clones. The verified run used AeroSandbox 4.2.10 and CadQuery 2.8.0.
 
 ```sh
-uv sync --locked --all-extras
+cd ~/repos/Optimizer-mvp0-replay
 .venv/bin/python -m pytest -q tests/test_wingbuilder.py tests/test_geometry_export.py
 OPENBLAS_NUM_THREADS=1 .venv/bin/python tools/mvp_geometry_spike.py \
   --wingbuilder ~/repos/Wing-Builder --converter ~/repos/Airfoil-Converter \

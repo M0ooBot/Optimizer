@@ -590,7 +590,7 @@ def strip_loads(lifting_line, alpha_deg: float, velocity: float) -> dict:
     }
 
 
-def stall_margins(loads: dict, velocity: float, clmax_ab, wing_panels, rho: float) -> list:
+def stall_margins(loads: dict, velocity: float, clmax_ab, wing_panels, atmosphere) -> list:
     """Per-strip `cl / cl_max(Re_local)` — 1.0 is the section's stall limit.
 
     The most useful colour this model can produce, because it is the constraint
@@ -619,14 +619,13 @@ def stall_margins(loads: dict, velocity: float, clmax_ab, wing_panels, rho: floa
     from .aero import SECTION_FACTOR
 
     A, B = (float(clmax_ab[0]), float(clmax_ab[1]))
-    mu = 1.81e-5
     out: list[float | None] = []
     for i, cl in enumerate(loads["cl"]):
         chord = loads["chord_m"][i]
         if not wing_panels[i] or chord <= 0:
             out.append(None)
             continue
-        re = rho * float(velocity) * chord / mu
+        re = atmosphere.reynolds(float(velocity), chord)
         clmax = SECTION_FACTOR * (A + B * math.log(max(re, 1.0)))
         out.append(float(cl) / clmax if clmax > 0 else None)
     return out
@@ -945,7 +944,10 @@ def candidate_payload(aircraft, result: dict) -> dict:
     import aerosandbox as asb
 
     from . import aero
+    from .atmosphere import Atmosphere
+    from .reference import NEURALFOIL_MODEL_SIZE, moment_reference
 
+    atmosphere = Atmosphere.from_provenance(result.get("atmosphere"))
     dv = {k: float(v) for k, v in result["dv"].items()}
     airplane = aircraft.geometry(dv)
     mesh = mesh_of(airplane)
@@ -953,16 +955,16 @@ def candidate_payload(aircraft, result: dict) -> dict:
         raise ValueError("the champion's own geometry did not mesh")
 
     control = getattr(aircraft, "pitch_control_name", "ruddervator")
-    deflected = airplane.with_control_deflections(
-        {control: float(result["deflection_deg"])}
-    )
+    deflected = aero.with_control_deflection(airplane, control, float(result["deflection_deg"]))
     lifting_line = asb.LiftingLine(
         airplane=deflected,
         op_point=asb.OperatingPoint(
-            velocity=float(result["V_ms"]), alpha=float(result["alpha_deg"])
+            velocity=float(result["V_ms"]), alpha=float(result["alpha_deg"]),
+            atmosphere=atmosphere.asb(),
         ),
-        xyz_ref=[float(result["x_cg_m"]), 0, 0],
-        vortex_core_radius=aero.LL_VORTEX_CORE_RADIUS,
+        xyz_ref=moment_reference(float(result["x_cg_m"]), float(result.get("z_cg_m", 0.0))),
+        vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS,
+        model_size=NEURALFOIL_MODEL_SIZE,
     )
     run = lifting_line.run()
     loads = strip_loads(
@@ -979,7 +981,7 @@ def candidate_payload(aircraft, result: dict) -> dict:
         # about that surface alone.
         wing_panels = [surface == 0 for surface in mesh["surface_of"]]
         channels = {k: loads[k] for k in ("cl", "gamma", "lift_per_span")}
-        margins = _stall_margins(result, loads, lifting_line, wing_panels)
+        margins = _stall_margins(result, loads, atmosphere, wing_panels)
         if margins is not None:
             channels["stall_margin"] = margins
         color = {"name": "cl", "values": loads["cl"], "all": channels}
@@ -1008,11 +1010,11 @@ def candidate_payload(aircraft, result: dict) -> dict:
         "geometry": _summarize(airplane),
         "mesh": mesh,
         "color": color,
-        "scalars": _candidate_scalars(result, run, loads, airplane),
+        "scalars": _candidate_scalars(result, run, loads, airplane, lifting_line.op_point.dynamic_pressure()),
     }
 
 
-def _stall_margins(result: dict, loads: dict, lifting_line, wing_panels) -> list | None:
+def _stall_margins(result: dict, loads: dict, atmosphere, wing_panels) -> list | None:
     """The stall-margin channel, or None if this solve did not fit cl_max.
 
     `clmax_ab_used` comes back from `_solve_nlp` for every optimize member,
@@ -1025,10 +1027,7 @@ def _stall_margins(result: dict, loads: dict, lifting_line, wing_panels) -> list
     try:
         if not clmax_ab or len(clmax_ab) < 2:
             return None
-        return stall_margins(
-            loads, float(result["V_ms"]), clmax_ab, wing_panels,
-            float(lifting_line.op_point.atmosphere.density()),
-        )
+        return stall_margins(loads, float(result["V_ms"]), clmax_ab, wing_panels, atmosphere)
     except Exception as e:  # noqa: BLE001 — one channel, not the frame
         log.debug("live frames: stall margin unavailable: %s", e)
         return None
@@ -1059,7 +1058,7 @@ def _overlays(lifting_line, loads: dict, wing_panels, airplane) -> dict:
     return overlays
 
 
-def _candidate_scalars(result: dict, run: dict, loads: dict, airplane) -> dict:
+def _candidate_scalars(result: dict, run: dict, loads: dict, airplane, q: float) -> dict:
     """The stats block's right-hand column, all measured at this design."""
     scalars = {
         k: float(result[k])
@@ -1076,7 +1075,6 @@ def _candidate_scalars(result: dict, run: dict, loads: dict, airplane) -> dict:
     induced = loads.get("induced_drag_n")
     aspect = float(airplane.b_ref**2 / airplane.s_ref) if airplane.s_ref else 0.0
     if induced and aspect > 0:
-        q = 0.5 * 1.225 * float(result["V_ms"]) ** 2
         cdi = induced / (q * float(airplane.s_ref))
         if cdi > 0:
             # Span efficiency wrt PROJECTED span, so a winglet's payoff shows

@@ -23,6 +23,8 @@ of the near-coincident filaments that caused this in the first place.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import aerosandbox as asb
 import pytest
 
@@ -61,7 +63,7 @@ def _drag(aircraft, dv, resolution=4, core=None):
     r = asb.LiftingLine(
         airplane=plane, op_point=asb.OperatingPoint(velocity=V, alpha=ALPHA),
         xyz_ref=[X_CG, 0, 0], spanwise_resolution=resolution,
-        vortex_core_radius=aero.LL_VORTEX_CORE_RADIUS if core is None else core,
+        vortex_core_radius=aero.LEGACY_LL_VORTEX_CORE_RADIUS if core is None else core,
     ).run()
     return float(r["D"])
 
@@ -71,7 +73,7 @@ def test_the_vortex_core_is_regularized_at_all(sample_aircraft):
     velocity goes as 1/r, so a control point a micron away dominates the
     solution. It also must not be so large that it distorts a fine mesh — at
     1e-3 the 16-panel answer itself moves 8%."""
-    assert 1e-5 <= aero.LL_VORTEX_CORE_RADIUS <= 5e-4
+    assert 1e-5 <= aero.LEGACY_LL_VORTEX_CORE_RADIUS <= 5e-4
 
 
 def test_the_artefact_geometry_no_longer_makes_thrust(sample_aircraft):
@@ -113,18 +115,23 @@ def test_refining_the_mesh_would_also_have_worked_and_is_not_how_it_is_fixed():
 def _stub_ll(monkeypatch, by_resolution, seen=None):
     class _LL:
         def __init__(self, airplane, op_point, xyz_ref, spanwise_resolution=4,
-                     vortex_core_radius=None):
+                     vortex_core_radius=None, model_size=None):
             self.res = spanwise_resolution
             if seen is not None:
                 seen.append((spanwise_resolution, vortex_core_radius))
 
         def run(self):
-            return {"D": by_resolution[self.res], "L": 19.0, "CL": 0.7}
+            return {"D": by_resolution[self.res], "L": 19.0, "CL": 0.7, "Cm": -0.01}
 
     monkeypatch.setattr(aero.asb, "LiftingLine", _LL)
 
 
 class _Plane:
+    wings = [SimpleNamespace(xsecs=[
+        SimpleNamespace(control_surfaces=[SimpleNamespace(name="ruddervator")]),
+        SimpleNamespace(control_surfaces=[]),
+    ])]
+
     def with_control_deflections(self, _):
         return self
 
@@ -160,9 +167,11 @@ def test_the_check_compares_the_in_loop_resolution_against_a_finer_one(monkeypat
     _stub_ll(monkeypatch, {4: 0.7, aero.LL_CHECK_RESOLUTION: 0.7}, seen=seen)
     aero.mesh_convergence_check(_Plane(), 9.5, 5.0, -2.0, 0.4)
 
-    assert [res for res, _ in seen] == [4, aero.LL_CHECK_RESOLUTION]
-    assert aero.LL_CHECK_RESOLUTION > 4
-    assert {core for _, core in seen} == {aero.LL_VORTEX_CORE_RADIUS}
+    assert seen == [
+        (res, radius)
+        for radius in (aero.LL_VORTEX_CORE_RADIUS, aero.LL_REFERENCE_CORE_RADIUS)
+        for res in (4, aero.LL_CHECK_RESOLUTION)
+    ]
 
 
 # ------------------------------------------- the model-validity backstop
@@ -229,37 +238,28 @@ def test_the_ceiling_is_optional_at_the_framework_level():
     assert "drag * ld_max / weight_n >= 1.0" in src
 
 
-# ------------------------------------- the static margin, asked the same way
-# Drag is compared at ONE operating point. The static margin is a SLOPE over an
-# alpha window, and a slope can be mesh-dependent while every individual point
-# looks fine. Cm at the trim point is deliberately not the quantity compared:
-# trim drives it to ~0 by construction, so a delta there is noise about nothing.
-#
-# Measured on the spec aircraft at the 2026-08-06 run's trim point:
-#
-#   4 panels/section   SM = +0.0541   local slopes  -0.0220 +0.0365 +0.1249 ...
-#   8 panels/section   SM = +0.0515   local slopes  -0.0255 +0.0332 +0.1230 ...
-#  16 panels/section   SM = +0.0491   local slopes  -0.0281 +0.0308 +0.1207 ...
-#
-# The sign change does not wash out under refinement — it deepens. That is the
-# difference between "the mesh is lying" and "the aeroplane is like this".
+# ----------------------------------------------------------- held-trim margin
 
-
-@pytest.mark.slow  # ~3 s of real lifting-line sweeps
-def test_the_spec_aircraft_sign_flip_is_not_a_mesh_artefact(sample_aircraft):
-    """The finding, on the real aeroplane, through production code."""
-    dv = dict(sample_aircraft.DV_DEFAULTS)
+# FINDINGS §22.1 established that the archived sign change disappears at
+# held trim. This test also checks that the fitted margin itself still changes
+# under refinement, and that this change is larger than the core sensitivity.
+@pytest.mark.slow
+def test_held_margin_refinement_on_the_plain_vtail(sample_aircraft):
+    plane = sample_aircraft.geometry()
+    bodies = sample_aircraft.parasite_bodies()
+    control = sample_aircraft.pitch_control_name
+    v, cg = 10.5, 0.4766442793775463
+    trim = aero.trim(plane, v, 1.8 * 9.80665, cg, bodies, control_name=control)
     r = aero.mesh_convergence_check(
-        sample_aircraft.geometry(dv), 10.5, 6.0784982825928315, 0.0,
-        0.4766442793775463, c_ref=0.19861110279967192,
-        bodies=sample_aircraft.parasite_bodies(dv),
+        plane, v, trim["alpha_deg"], trim["deflection_deg"], cg,
+        control_name=control, c_ref=plane.c_ref, bodies=bodies,
     )
     sm = r["static_margin"]
-    assert sm["sign_flip_survives_refinement"] is True
+    assert sm["sign_flip_survives_refinement"] is False
     assert sm["sign_flip_is_mesh_artefact"] is False
-    # both meshes see it, which is what makes refinement not the explanation
-    assert sm["in_loop"]["sign_consistent"] is False
-    assert sm["fine"]["sign_consistent"] is False
+    assert sm["in_loop"]["sign_consistent"] is True
+    assert sm["fine"]["sign_consistent"] is True
+    assert r["core_sensitivity"]["margin_within_tolerance"] is True
     # and the margin is still MOVING at 16 panels, by more than the magnitude
     # already known to flip this project's verdicts
     assert abs(sm["delta"]) > aero.LL_SM_MESH_TOL
@@ -268,8 +268,8 @@ def test_the_spec_aircraft_sign_flip_is_not_a_mesh_artefact(sample_aircraft):
 
 def _stub_sm(monkeypatch, by_resolution):
     """Drive `static_margin` per resolution without touching aerodynamics."""
-    def fake(airplane, V, x_cg, c_ref, alpha0=2.0, bodies=None,
-             spanwise_resolution=None):
+    def fake(airplane, V, x_cg, c_ref, deflection, control_name, alpha0=2.0,
+             bodies=None, spanwise_resolution=None, **options):
         sm, locals_ = by_resolution[spanwise_resolution]
         return {
             "static_margin": sm,

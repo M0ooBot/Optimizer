@@ -4,6 +4,21 @@ November 28, 2026 · Designer review before MVP-1
 
 The Optimizer can read the archived Wing B geometry, preserve its continuous winglet, and run a lifting-line analysis. On a separate plain-wing V-tail fixture, AVL reproduced the expected roll and yaw responses. The live SAE design trial still depends on WingBuilder creating a revision with a V-tail, independent ruddervators and verifiable spar clearance.
 
+## Reproduce the gate measurements
+
+The three probes used the Optimizer at commit `2e9b134`. Create a detached worktree
+with its own locked environment so later aerodynamic changes do not change the
+archived measurements. Run these commands from an Optimizer checkout containing
+the commit.
+
+```sh
+git worktree add --detach ~/repos/Optimizer-mvp0-replay 2e9b134
+cd ~/repos/Optimizer-mvp0-replay
+UV_PROJECT_ENVIRONMENT=.venv uv sync --locked --all-extras
+```
+
+Run each experiment from that worktree using the commands linked below.
+
 ## Results by experiment
 
 | Experiment | Result | Evidence and reproduction |
