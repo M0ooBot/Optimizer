@@ -144,7 +144,7 @@ def compare(design, run_ids):
 
 def snapshot_inputs(design, revision, catalog, destination):
     """Freeze the bytes before evaluation so reported inputs can be replayed."""
-    from .mvp_candidate import local_bytes
+    from .mvp_candidate import has_candidate, local_bytes
 
     local = destination / "designs" / design.name
     geometry = design / "geometry"
@@ -155,7 +155,7 @@ def snapshot_inputs(design, revision, catalog, destination):
     frozen.mkdir(parents=True)
     for name in ("intent.yaml", "workbook.xlsx"):
         (local / name).write_bytes(local_bytes(design, name))
-    if (source / "candidate.json").is_file():
+    if has_candidate(source):
         for name in ("candidate.json", "sections.json", "wing.step", "tail.step", "spar.json", "spar-result.json"):
             if (source / name).is_file():
                 (frozen / name).write_bytes(local_bytes(source, name))
@@ -187,10 +187,11 @@ def server(designs_root: Path, catalog_dir: Path):
         if include_detail:
             return saved
         summary = {k: saved[k] for k in ("run_id", "revision", "not_checked", "prediction_lb",
-                       "prediction_disagrees_by_factor_of_two", "geometry_fidelity")}
+                       "prediction_disagrees_by_factor_of_two", "geometry_fidelity", "catalog_mass_differences")}
         summary["payload"] = {k: saved["payload"].get(k) for k in
-                              ("status", "reason", "expected_lb", "low_lb", "high_lb")}
-        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation")
+                              ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
+                               "failing_interval", "failing_must", "unassessed_sample")}
+        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis")
         summary["requirements"] = {key: {k: row[k] for k in fields if k in row}
                                    for key, row in saved["requirements"].items()}
         return summary

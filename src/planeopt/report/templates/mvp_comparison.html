@@ -18,14 +18,18 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 <tbody><tr><th scope="row">Payload (lb)</th>{% for payload in result.payloads %}<td>
 {% if payload.expected_lb is defined and payload.expected_lb is not none %}{{ '%.3f'|format(payload.expected_lb) }}
 {% if payload.low_lb is defined and payload.high_lb is defined and payload.low_lb is not none and payload.high_lb is not none %}<small>Range {{ '%.3f'|format(payload.low_lb) }}–{{ '%.3f'|format(payload.high_lb) }} lb</small>{% endif %}
-{% else %}Cannot assess{% endif %}<small>{{ payload.reason }}</small></td>{% endfor %}</tr>
+{% else %}Cannot assess{% endif %}<small>{{ payload.reason }}</small>
+{% if payload.non_monotonic_scan %}<strong>Non-monotonic payload scan</strong>{% endif %}
+{% if payload.failing_interval %}<small>First failure interval {{ '%.3f'|format(payload.failing_interval.lower_payload_kg) }}–{{ '%.3f'|format(payload.failing_interval.upper_payload_kg) }} kg · {{ payload.failing_must or payload.reason }}</small>{% endif %}
+{% if payload.unassessed_sample %}<small>Unassessed at {{ '%.3f'|format(payload.unassessed_sample.payload_kg) }} kg · {{ payload.unassessed_sample.reason }}</small>{% endif %}</td>{% endfor %}</tr>
 {% for id, row in result.requirements.items() %}<tr><th scope="row">{{ id }}</th>{% for entry in row %}<td><strong>{{ entry.status }}</strong><span>{{ entry.reason }}</span>
+{% if entry.speed_basis %}<small>{{ entry.speed_basis }}</small>{% endif %}
 {% if entry.case %}<small>Case {{ entry.case }}</small>{% endif %}
 {% if entry.margin is number %}<small>Margin {{ '%.4g'|format(entry.margin) }} {{ entry.units or '' }}</small>{% endif %}
 {% if entry.variation %}<small>{{ entry.variation.input }} · {{ entry.variation.level }}
 {% if entry.variation.value is number %}({{ '%.4g'|format(entry.variation.value) }} {{ entry.variation.units or '' }}){% endif %}</small>{% endif %}</td>{% endfor %}</tr>{% endfor %}
 {% for key,label in [('planform','Planform'),('density_altitude','Payload and takeoff limit'),('section_lift','Spanwise loading')] %}
-<tr><th scope="row">{{ label }}</th>{% for plot in plots[key] %}<td>{% if plot %}<img alt="{{ label }} for {{ result.revisions[loop.index0] }}" src="data:image/png;base64,{{ plot }}">{% else %}Evidence unavailable{% endif %}</td>{% endfor %}</tr>
+<tr><th scope="row">{{ label }}</th>{% for plot in plots[key] %}<td>{% if key == "section_lift" and records[loop.index0].get("plots", {}).get("section_lift_basis") %}<small>{{ records[loop.index0].plots.section_lift_basis }}</small>{% endif %}{% if plot %}<img alt="{{ label }} for {{ result.revisions[loop.index0] }}" src="data:image/png;base64,{{ plot }}">{% else %}Evidence unavailable{% endif %}</td>{% endfor %}</tr>
 {% endfor %}
 <tr><th scope="row">Sampled loft discrepancy</th>{% for record in records %}<td>
 {% for surface, value in record.get('geometry_fidelity', {}).items() %}<span>{{ surface }} · {{ value.stations }} stations ·

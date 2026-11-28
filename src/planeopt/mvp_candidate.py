@@ -74,9 +74,21 @@ def _sections(rows):
     return sections
 
 
+def has_candidate(folder: Path) -> bool:
+    """Reserve the literal pending name for evaluations before a geometry export."""
+    if folder.name == "pending":
+        if (folder / "candidate.json").exists():
+            raise ValueError("The revision name 'pending' is reserved")
+        return False
+    if not folder.is_dir():
+        raise ValueError(f"Unknown candidate revision {folder.name!r}")
+    if not (folder / "candidate.json").is_file():
+        raise ValueError(f"Candidate revision {folder.name!r} is missing candidate.json")
+    return True
+
+
 def read_candidate(folder: Path) -> Candidate | None:
-    """A missing manifest denotes a pending export. A bad digest is an input error."""
-    if not (folder / "candidate.json").exists():
+    if not has_candidate(folder):
         return None
     manifest_bytes = local_bytes(folder, "candidate.json")
     m = json.loads(manifest_bytes)

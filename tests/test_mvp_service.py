@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
 
@@ -64,6 +65,7 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     from mcp.client.stdio import stdio_client
 
     _candidate(design)
+    _candidate(design, "uninstalled")
     input_files = [path for path in design.rglob("*") if path.is_file()]
     initial_inputs = {path: path.read_bytes() for path in input_files}
 
@@ -84,9 +86,14 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
                     assert not result.isError, result.content
                     return result.structuredContent
 
-                first = await call("evaluate_candidate", candidate_revision="pending-a",
+                typo = await client.call_tool("evaluate_candidate", {
+                    "design_folder": design.name, "candidate_revision": "smapled",
+                })
+                assert typo.isError and "Unknown candidate revision" in str(typo.content)
+                assert not (design / "runs").exists()
+                first = await call("evaluate_candidate", candidate_revision="pending",
                                    predicted_payload_lb=1.5, include_detail=True)
-                second = await call("evaluate_candidate", candidate_revision="pending-b")
+                second = await call("evaluate_candidate", candidate_revision="uninstalled")
                 first_path = design / "runs" / first["run_id"] / "result.json"
                 original = first_path.read_bytes()
                 comparison = await call("compare_candidates",
@@ -102,12 +109,13 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert first["prediction_disagrees_by_factor_of_two"] is None
     assert set(first["requirements"]) == {f"R{i}" for i in range(1, 12)}
     assert first["payload"]["expected_lb"] is second["payload"]["expected_lb"] is None
-    assert comparison["revisions"] == ["pending-a", "pending-b"]
+    assert {"non_monotonic_scan", "failing_interval", "failing_must", "unassessed_sample"} <= second["payload"].keys()
+    assert comparison["revisions"] == ["pending", "uninstalled"]
     assert {r["status"] for r in comparison["requirements"]["R8"]} == {"cannot assess"}
     html_path = Path(comparison["html"])
     assert html_path.parent == design / "runs" / comparison["run_id"]
     html = html_path.read_text(encoding="utf-8")
-    assert all(name in html for name in ("pending-a", "pending-b", "Evidence unavailable"))
+    assert all(name in html for name in ("pending", "uninstalled", "Evidence unavailable"))
     assert original == first_path.read_bytes()
     assert initial_inputs == {path: path.read_bytes() for path in input_files}
     assert json.loads((html_path.parent / "result.json").read_text(encoding="utf-8")) == comparison
@@ -143,6 +151,10 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert "Planform for sampled" in sample_html
     assert "data:image/png;base64," in sample_html
     assert sampled["requirements"]["R8"]["status"] == "cannot assess"
+    esc = sampled["catalog_mass_differences"]["esc_left"]
+    assert esc["applied"] == "catalog"
+    assert esc["workbook_kg"]["high"] == pytest.approx(.018)
+    assert esc["catalog_kg"]["high"] == pytest.approx(.01575)
     assert len(sampled["plots"]["planform"]) == 4
     assert sampled["plots"]["planform"][0]["x_m"][0] == pytest.approx(.12)
     for name in ("workbook.xlsx", "intent.yaml", "candidate.json", "sections.json"):
@@ -275,7 +287,7 @@ def test_comparison_ranks_disjoint_ranges_and_reports_reversals(design):
     def extreme(payload, *, component="Airframe", level="high", mass=.5):
         return {"payload_lb": payload, "variation": {"input": component, "level": level, "value": mass}}
 
-    def evaluation(revision, bounds, extremes=()):
+    def evaluation(revision, bounds, extremes=(), **scan):
         low, expected, high = bounds
         record = {
             "kind": "evaluation",
@@ -283,15 +295,17 @@ def test_comparison_ranks_disjoint_ranges_and_reports_reversals(design):
             "comparison_conditions": {"mass_cases": ["empty", "loaded"]},
             "requirements": {"R1": {"status": "passes", "reason": "fixture"}},
             "payload": {"status": "bounded" if low is not None else "cannot assess", "reason": "fixture",
-                        "low_lb": low, "expected_lb": expected, "high_lb": high, "extremes": extremes},
+                        "low_lb": low, "expected_lb": expected, "high_lb": high, "extremes": extremes, **scan},
         }
         return save_run(design, record, "evaluation")["run_id"]
 
     runs = [
         evaluation("first", (.7, 1.3, 1.7), [extreme(.7), extreme(.8, component="Battery")]),
         evaluation("second", (.9, 1.1, 1.4), [extreme(1.4, mass=.6), extreme(1.4, level="low")]),
-        evaluation("third", (1.8, 2., 2.2)),
-        evaluation("pending", (None, None, None)),
+        evaluation("third", (1.8, 2., 2.2), non_monotonic_scan=True, failing_must="R3",
+                   failing_interval={"lower_payload_kg": .92, "upper_payload_kg": .921}),
+        evaluation("pending", (None, None, None),
+                   unassessed_sample={"payload_kg": .45, "reason": "Propeller data unavailable"}),
     ]
     comparison = compare(design, runs)
     pairs = {tuple(row["revisions"]): row for row in comparison["payload_comparisons"]}
@@ -308,6 +322,9 @@ def test_comparison_ranks_disjoint_ranges_and_reports_reversals(design):
     assert pairs["first", "pending"]["winner"] is None
     html = Path(comparison["html"]).read_text(encoding="utf-8")
     assert "Order reverses for Airframe at high" in html
+    assert "Non-monotonic payload scan" in html
+    assert "First failure interval 0.920–0.921 kg · R3" in html
+    assert "Unassessed at 0.450 kg · Propeller data unavailable" in html
 
 
 def test_comparison_rejects_result_linked_out_of_run_directory(design):
@@ -344,3 +361,109 @@ def test_empty_mass_names_largest_one_at_a_time_failure(design):
     assert row["expected_margin"] == pytest.approx(-.1)
     assert row["margin"] == pytest.approx(-.4)
     assert row["variation"]["input"] == "tail_print mass"
+
+
+def test_edited_intent_changes_speed_and_energy_verdicts(design, tmp_path, monkeypatch):
+    from planeopt import mvp_study
+    from planeopt.mvp_flight import evaluate_flight_case
+    from test_mvp_flight import GEAR, MOTORS, airplane
+
+    _candidate(design)
+    parts = tmp_path / "catalog"
+    shutil.copytree(CATALOG, parts)
+    for part in parts.glob("*.json"):
+        data = json.loads(part.read_bytes())
+        data["approval"] = "approved"
+        _write_json(part, data)
+
+    path = design / "intent.yaml"
+    baseline = yaml.safe_load(path.read_text(encoding="utf-8"))
+    runway = next(r["numbers"] for r in baseline["requirements"] if r["id"] == "R3")
+    runway["ground_roll_max"]["value"] = 3.1
+    plane = airplane()
+
+    # Use the same geometry, mass and CG for every real flight solve so that
+    # each verdict change comes from a single edit to intent.yaml.
+    def run(intent, *checks):
+        def run_flight(cfg):
+            opts = dict(cfg.flight_options, cruise_speed_ms=14., fast_speed_ms=17., approach_s=20.,
+                        ground_stations=5, checks=set(checks))
+            flight = evaluate_flight_case(plane, 1.35, (.1, 0, .015), cfg.power({}), MOTORS, GEAR, **opts)
+            return mvp_study.StudyResult(flight["requirements"], {}, [], {"loaded": flight}, [])
+
+        monkeypatch.setattr(mvp_study, "run_study", run_flight)
+        path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+        result = evaluate(design, "sampled", None, None, parts)
+        return result["flight_evidence"]["loaded"], result["solver_settings"]
+
+    def edit_requirement(req_id, field, value):
+        intent = deepcopy(baseline)
+        numbers = next(r["numbers"] for r in intent["requirements"] if r["id"] == req_id)
+        numbers[field]["value"] = value
+        return intent
+
+    def approach_verdict(flight):
+        verdict = flight["requirements"]["R11"]
+        if flight["stall"]["first_section_validated"] is False:
+            assert verdict["status"] == "cannot assess"
+            return verdict["diagnostic"]
+        return verdict
+
+    before, before_settings = run(baseline, "R3", "R4", "R11")
+    assert before["requirements"]["R3"]["status"] == "passes"
+    assert approach_verdict(before)["status"] == "passes"
+    assert before["requirements"]["R4"]["status"] == "passes"
+
+    intent = deepcopy(baseline)
+    intent["flight_cases"]["liftoff_to_stall"]["value"] = 1.2
+    liftoff, _ = run(intent, "R3")
+    assert liftoff["ground"]["liftoff_ms"] == pytest.approx(1.2 * before["stall"]["v_stall_ms"])
+    assert before["ground"]["distance_m"] < 3.1 < liftoff["ground"]["distance_m"]
+    assert liftoff["requirements"]["R3"]["status"] == "fails"
+
+    intent = deepcopy(baseline)
+    intent["flight_cases"]["approach_to_stall"]["value"] = 1.45
+    approach, _ = run(intent, "R11")
+    assert approach["stall"]["approach_speed_ms"] == pytest.approx(1.45 * before["stall"]["v_stall_ms"])
+    assert before["stall"]["approach_speed_ms"] < 9.1 < approach["stall"]["approach_speed_ms"]
+    assert approach_verdict(approach)["status"] == "fails"
+
+    limit, _ = run(edit_requirement("R11", "approach_speed_max", 8.), "R11")
+    assert limit["stall"]["approach_speed_ms"] == pytest.approx(before["stall"]["approach_speed_ms"])
+    assert approach_verdict(limit)["status"] == "fails"
+    assert approach_verdict(limit)["margin"] == pytest.approx(8. - before["stall"]["approach_speed_ms"])
+
+    reserve, reserve_settings = run(edit_requirement("R4", "usable_energy_multiplier", .01), "R3", "R4", "R11")
+    assert reserve_settings == {**before_settings, "usable_energy_multiplier": .01}
+    assert reserve["mission"]["energy_wh"] == pytest.approx(before["mission"]["energy_wh"])
+    assert reserve["mission"]["available_wh"] < reserve["mission"]["energy_wh"] < before["mission"]["available_wh"]
+    assert reserve["requirements"]["R4"]["status"] == "fails"
+
+
+def test_edited_intent_changes_density_grid_and_preserves_day_markers(design):
+    _candidate(design)
+    original = evaluate(design, "sampled", None, None, CATALOG)
+    path = design / "intent.yaml"
+    intent = yaml.safe_load(path.read_text(encoding="utf-8"))
+    intent["flight_cases"]["takeoff_density_altitude_curve"].update(low=-200., high=1700.)
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    updated = evaluate(design, "sampled", None, None, CATALOG)
+
+    def grid(record):
+        return {r["da_ft"]: r["markers"] for r in record["plots"]["density_altitude"]}
+
+    original_grid = grid(original)
+    updated_grid = grid(updated)
+    assert set(original_grid) == set(range(-1000, 3001, 500)) | {1300.}
+    assert set(updated_grid) == {-500., 1300.} | {-200. + i * 237.5 for i in range(9)}
+    assert original_grid[-500.] == updated_grid[-500.] == ["cold day"]
+    assert original_grid[1300.] == updated_grid[1300.] == ["design day"]
+
+
+def test_missing_approach_ratio_is_rejected(design):
+    path = design / "intent.yaml"
+    intent = yaml.safe_load(path.read_text(encoding="utf-8"))
+    del intent["flight_cases"]["approach_to_stall"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    with pytest.raises(ValueError, match="approach_to_stall"):
+        evaluate(design, "pending", None, None, CATALOG)
