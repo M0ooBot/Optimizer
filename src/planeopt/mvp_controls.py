@@ -112,7 +112,7 @@ def _section_hinges(wing, control_name):
     return intervals[:end] + [boundary] + [None] * (len(intervals) - end)
 
 
-def _solver_surface(wing, name, nominal_strips, *, side=None):
+def _solver_surface(wing, name, nominal_strips, *, side, component=None):
     """Retain a continuous lattice and every sampled geometry station."""
     surface = deepcopy(wing)
     surface.name = name
@@ -129,12 +129,12 @@ def _solver_surface(wing, name, nominal_strips, *, side=None):
         # trailing-edge-down convention needs both halves pointing right.
         surface.xsecs.reverse()
         counts = counts[::-1]
-    if side:
-        surface.symmetric = False
+    surface.symmetric = False
     # AeroSandbox looks up analysis options by the concrete class. Allocate
     # panels per interval so closely spaced samples each get a lattice strip.
     surface.analysis_specific_options[_ExactControlAVL] = dict(
         wing_level_spanwise_spacing=False, chordwise_resolution=AVL_CHORDWISE_PANELS,
+        component=component,
     )
     for i, section in enumerate(surface.xsecs):
         section.control_surfaces = []
@@ -159,29 +159,28 @@ class _ExactControlAVL(asb.AVL):
                         else [None] * len(tail.xsecs))
         if not any(hinge is not None for hinge in wing_hinges + tail_hinges):
             raise ControlInputError("AVL geometry has no trailing-edge control intervals")
-        right = gains.get("aileron_right", 0.0)
-        left = gains.get("aileron_left", 0.0)
-        duplicate_sign = left / right if right else -1.0
-        if not right and left:
-            raise ControlInputError("Explicit mirrored aileron requires a nonzero right gain")
-        parts = [
-            _solver_surface(wing, wing.name, AVL_WING_TARGET_STRIPS),
-            _solver_surface(tail, f"{tail.name} right", AVL_TAIL_TARGET_STRIPS, side="right"),
-            _solver_surface(tail, f"{tail.name} left", AVL_TAIL_TARGET_STRIPS, side="left"),
-        ]
+        parts = []
+        self._cards = []
+        for surface, hinges, control, strips, component in (
+            (wing, wing_hinges, "aileron", AVL_WING_TARGET_STRIPS, 1),
+            (tail, tail_hinges, pitch_name, AVL_TAIL_TARGET_STRIPS, None),
+        ):
+            for side in ("right", "left"):
+                # Keep both wing halves in the same AVL component, as they
+                # would be with YDUPLICATE, to preserve mutual vortex influence.
+                parts.append(_solver_surface(
+                    surface, f"{surface.name} {side}", strips, side=side, component=component,
+                ))
+                gain = gains.get(f"{control}_{side}", 0.0)
+                side_hinges = hinges[::-1] if side == "left" else hinges
+                self._cards.extend(
+                    [] if hinge is None else [
+                        "CONTROL", f"all_deflections {gain:.12g} {hinge:.12g} 0 0 0 1",
+                    ]
+                    for hinge in side_hinges
+                )
         airplane = deepcopy(airplane)
         airplane.wings = parts + other
-        self._cards = [
-            [] if hinge is None else [
-                "CONTROL", f"all_deflections {gain:.12g} {hinge:.12g} 0 0 0 {duplicate:.12g}",
-            ]
-            for hinges, gain, duplicate in (
-                (wing_hinges, right, duplicate_sign),
-                (tail_hinges, gains.get(f"{pitch_name}_right", 0.0), 1),
-                (tail_hinges[::-1], gains.get(f"{pitch_name}_left", 0.0), 1),
-            )
-            for hinge in hinges
-        ]
         super().__init__(airplane=airplane, **kwargs)
 
     def write_avl(self, filepath=None):
@@ -356,7 +355,10 @@ class ControlEvaluator:
 
     def _yaw_samples(self, run):
         self._physical_travel("ruddervator")
-        if not any(h is not None for h in _gains_by_section(self.airplane.wings[1], "ruddervator")):
+        tail = self.airplane.wings[1]
+        if tail.xsecs[-1].xyz_le[2] < tail.xsecs[0].xyz_le[2]:
+            raise ControlInputError("Inverted V-tail geometry is unsupported by the R10 yaw convention")
+        if not any(h is not None for h in _gains_by_section(tail, "ruddervator")):
             raise ControlInputError("Candidate has no ruddervator control interval")
         results = []
         for beta in (-self.sideslip_deg, self.sideslip_deg):
