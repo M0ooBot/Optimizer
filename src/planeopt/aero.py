@@ -317,7 +317,7 @@ def stall_speed(
     airplane, weight_n: float, rho=None, knockdown=0.90, *,
     atmosphere: Atmosphere = STANDARD_ATMOSPHERE,
 ) -> dict:
-    """Estimate stall from the first station to reach its local lift limit."""
+    """Estimate stall using Schrenk loading and the local section lift limits."""
     return critical_stall_speed(
         airplane, weight_n, rho=rho, atmosphere=atmosphere, section_factor=knockdown,
     )
@@ -1029,10 +1029,10 @@ def critical_stall_speed(
     airplane, weight_n, clmax_ab=None, rho=None, *,
     atmosphere: Atmosphere = STANDARD_ATMOSPHERE, section_factor=SECTION_FACTOR,
 ) -> dict:
-    """Find where the most-loaded station reaches its local section limit.
+    """Estimate first-section stall from Schrenk loads and NeuralFoil limits.
 
-    The fixed-design evaluation uses station polars at the current Reynolds
-    number. Passing an existing log fit retains the retired optimizer's
+    The estimate uses station polars at the current Reynolds number and carries
+    its validation status. Passing a log fit selects the retired optimizer's
     shared-airfoil approximation.
     """
     rho = atmosphere.rho if rho is None else rho
@@ -1112,7 +1112,7 @@ def _section_stall_speed(airplane, weight_n, rho, atmosphere, section_factor):
 
     # Center the bracket at the unit-CL speed, so fixed absolute endpoints
     # cannot silently clip the answer for a lighter or heavier candidate.
-    speed_at_unit_cl = np.sqrt(2 * weight_n / (rho * float(airplane.s_ref)))
+    speed_at_unit_cl = np.sqrt(2 * weight_n / (rho * area))
     v_stall = brentq(excess, 0.3 * speed_at_unit_cl, 3.0 * speed_at_unit_cl, xtol=1e-4)
     ratios, reynolds, limits, local_cl = conditions(v_stall)
     i = int(np.argmax(ratios))
@@ -1128,6 +1128,8 @@ def _section_stall_speed(airplane, weight_n, rho, atmosphere, section_factor):
             "airfoil": af.name, "re": float(reynolds[i]),
         },
         "re": float(reynolds[i]), "cl_max_2d": float(limits[i]),
-        "cl_max_3d": float(2 * weight_n / (rho * v_stall**2 * airplane.s_ref)),
+        "cl_at_first_section_stall": float(2 * weight_n / (rho * v_stall**2 * area)),
+        "method": "schrenk_neuralfoil_estimate",
+        "first_section_validated": False,
         "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE,
     }

@@ -191,19 +191,25 @@ def test_base_drag_is_additive_and_escapes_the_excrescence_factor():
     assert with_key - without != pytest.approx(aero.EXCRESCENCE * 3.15e-4 / s_ref, rel=1e-6)
 
 
-def test_the_frozen_baseline_is_untouched(sample):
+@pytest.mark.parametrize("explicit_atmosphere", [False, True])
+def test_frozen_baseline_body_drag(sample, explicit_atmosphere):
     """Validation continuity: `dv=None` returns hard-coded M1 dicts that never
     gain the new key, so the 0.183 m^2 pod's drag is exactly what it was."""
     from planeopt import geometry
 
     bodies = sample.parasite_bodies()
     assert not any("base_drag_area_m2" in b for b in bodies)
+    from planeopt.atmosphere import STANDARD_ATMOSPHERE
+
+    overrides = {"rho": 1.225, "mu": 1.81e-5} if explicit_atmosphere else {}
+    rho = overrides.get("rho", STANDARD_ATMOSPHERE.rho)
+    mu = overrides.get("mu", STANDARD_ATMOSPHERE.mu)
     hand = sum(
-        0.074 / (1.225 * 9.5 * geometry.smooth_floor(b["length_m"]) / 1.81e-5) ** 0.2
+        0.074 / (rho * 9.5 * geometry.smooth_floor(b["length_m"]) / mu) ** 0.2
         * b["form_factor"] * b["wetted_area_m2"]
         for b in bodies
     )
-    assert aero.body_cd0(bodies, 9.5, 0.40561, rho=1.225, mu=1.81e-5) == pytest.approx(
+    assert aero.body_cd0(bodies, 9.5, 0.40561, **overrides) == pytest.approx(
         aero.EXCRESCENCE * hand / 0.40561, rel=1e-12
     )
 

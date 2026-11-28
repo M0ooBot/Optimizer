@@ -8,6 +8,7 @@ from math import radians
 from pathlib import Path
 
 import aerosandbox as asb
+import numpy as np
 
 from planeopt import aero
 from planeopt.cli import load_aircraft
@@ -64,6 +65,20 @@ def run_trimmed(plane, speed, weight, x_cg, c_ref, bodies, control, atmosphere):
         held_margin(plane, speed, alpha, deflection, x_cg, c_ref, bodies, control, mesh)
 
 
+def historical_stall_speed(plane, rho):
+    """Replay the root-section, 0.90-factor estimate at commit 2e9b134."""
+    wing = plane.wings[0]
+    chord = wing.area() / wing.span()
+    speed = 8.0
+    for _ in range(2):
+        polar = wing.xsecs[0].airfoil.get_aero_from_neuralfoil(
+            alpha=np.arange(0, 16, .25), Re=rho * speed * chord / 1.81e-5,
+            model_size="large",
+        )
+        speed = np.sqrt(2 * SPEC_WEIGHT_N / (rho * plane.s_ref * .90 * np.max(polar["CL"])))
+    return float(speed)
+
+
 def main():
     repo = Path(__file__).resolve().parents[1]
     aircraft, _ = load_aircraft(repo / "aircraft" / "vtail_sample")
@@ -98,13 +113,16 @@ def main():
     root_chord = float(tail.xsecs[0].chord)
     # Re labels use freestream speed and physical chord, before sweep projection.
     print("Frozen spec geometry at 1.8 kg and the historical CG:")
-    stall_speed = aero.stall_speed(spec, SPEC_WEIGHT_N, rho=float(atmosphere.density()))
-    print(f"  legacy stall estimate {stall_speed['v_stall_ms']:.4f} m/s")
+    rho = float(atmosphere.density())
+    historical_stall = historical_stall_speed(spec, rho)
+    print(f"  Historical root-airfoil estimate (0.90 factor, large NeuralFoil): {historical_stall:.4f} m/s")
+    schrenk = aero.critical_stall_speed(spec, SPEC_WEIGHT_N, rho=rho)
+    print(f"  Schrenk station estimate (0.95 factor, medium NeuralFoil): {schrenk['v_stall_ms']:.4f} m/s")
     speeds = [HISTORICAL_SPEED, *(re * nu / tip_chord for re in (50_000, 46_000, 42_000))]
     for speed in speeds:
         print(f"  V {speed:.4f} m/s, freestream tail Re tip {speed * tip_chord / nu:.0f}, "
               f"root {speed * root_chord / nu:.0f}")
-        if speed < stall_speed["v_stall_ms"]:
+        if speed < historical_stall:
             dynamic_pressure = 0.5 * float(atmosphere.density()) * speed**2
             required_cl = SPEC_WEIGHT_N / (dynamic_pressure * float(spec.s_ref))
             print(f"  Spec weight needs CL {required_cl:.4f}; below modeled stall.")

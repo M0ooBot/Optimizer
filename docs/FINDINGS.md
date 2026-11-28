@@ -2083,9 +2083,12 @@ with or without the Munk correction on all three meshes.
 (110 and 150 mm) give freestream Re of about 79,100 and 107,800 in AeroSandbox's
 standard sea-level atmosphere, before its panel-level sweep projection. The
 earlier attribution to viscous Cm at Re ≈ 46,000 was unsupported. On the frozen
-spec, tail-tip Re = 46,000 corresponds to 6.109 m/s, below the modeled stall
-speed of 8.275 m/s. Level flight at 6.109 m/s and 1.8 kg would require
-CL = 2.16. To probe that
+spec, tail-tip Re = 46,000 corresponds to 6.109 m/s. The MVP-0 estimate
+was 8.275 m/s using 0.90 times the root airfoil's peak 2D lift coefficient
+from NeuralFoil's large model. The current Schrenk station estimate is
+8.500 m/s using 0.95 times the local peak lift coefficients from NeuralFoil's
+medium model. Both estimates put 6.109 m/s below stall. Level flight at that
+speed and 1.8 kg would require CL = 2.16. To probe that
 Reynolds-number range, the spike reduced the lift target to retain the 10.5 m/s
 trim CL of 0.7312. At tail-tip Re 42,000, 46,000 and 50,000, all surface-only
 local slopes stayed positive across all three meshes. Including the Munk

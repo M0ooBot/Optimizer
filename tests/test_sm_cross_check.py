@@ -15,7 +15,7 @@ panels per section (FINDINGS §18 is a 4-panel artefact that produced an L/D of
 The MVP-0 replay in FINDINGS §22.1 reproduced the low-alpha sign change
 at neutral control. Trimming at matched lift removed it; the frozen 1.8 kg
 spec fixture likewise retained positive local slopes. The test exercises
-the held-trim case and compares its fitted margin with the inviscid VLM.
+the historical neutral point and compares the held-trim margin with the inviscid VLM.
 """
 
 import pytest
@@ -39,6 +39,28 @@ def test_held_trim_removes_the_low_alpha_sign_flip_on_the_spec_aircraft(
     plane = sample_aircraft.geometry()
     bodies = sample_aircraft.parasite_bodies()
     control = sample_aircraft.pitch_control_name
+    historical = dict(sample_aircraft.DV_DEFAULTS)
+    historical_plane = sample_aircraft.geometry(historical)
+    historical_bodies = sample_aircraft.parasite_bodies(historical)
+    neutral = aero.static_margin(
+        historical_plane, TRIM["V"], TRIM["x_cg"], TRIM["c_ref"],
+        0.0, control, alpha0=TRIM["alpha"], bodies=historical_bodies,
+    )
+    slopes = [p["sm_local"] for p in neutral["sm_local_slopes"]]
+    assert slopes[0] < 0 < min(slopes[1:])
+    neutral_case = aero._run_ll(
+        historical_plane, TRIM["V"], TRIM["alpha"], 0.0, TRIM["x_cg"], control,
+    )
+    replay = aero.trim(
+        historical_plane, TRIM["V"], float(neutral_case["L"]), TRIM["x_cg"],
+        historical_bodies, control_name=control,
+    )
+    held = aero.static_margin(
+        historical_plane, TRIM["V"], TRIM["x_cg"], TRIM["c_ref"],
+        replay["deflection_deg"], control, alpha0=replay["alpha_deg"], bodies=historical_bodies,
+    )
+    assert all(p["sm_local"] > 0 for p in held["sm_local_slopes"])
+
     trim = aero.trim(
         plane, TRIM["V"], 1.8 * 9.80665, TRIM["x_cg"], bodies, control_name=control,
     )

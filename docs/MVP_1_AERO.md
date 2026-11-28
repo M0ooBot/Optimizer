@@ -41,3 +41,51 @@ against the same 0.002 tolerance when a reference chord is provided.
 
 Reproduce the table with
 `OPENBLAS_NUM_THREADS=1 uv run --locked python tools/mvp_core_sensitivity.py`.
+
+## First-section stall investigation
+
+The review's H1 case uses the design record's pre-trial plain wing at
+1.588 kg in sea-level ISA. The diagnostic model has a 2 m projected span,
+300/200 mm chords, 3° dihedral, zero washout and the AeroSandbox SD7037
+profile. It uses the database profile directly. The printed trailing-edge
+modification and final WingBuilder geometry are still to be evaluated.
+A second configuration adds the design record's provisional 0.130 m²,
+40° NACA 0009 V-tail with approximately 0.75 m arm and neutral control.
+Both sweeps balance vertical lift against weight at each angle of attack
+without solving pitch balance or adding thrust.
+
+The Schrenk station estimate reports 6.513 m/s and a projected-wing
+lift coefficient of 1.199. The lifting-line results at the sampled
+whole-aircraft lift peak (12°) are:
+
+| Geometry | Panels per interval | Level-lift speed (m/s) | CL | Highest strip load / local CL max | Highest circulation CL / local CL max |
+|---|---:|---:|---:|---:|---:|
+| Wing | 4 | 7.032 | 1.028 | 0.802 | 0.844 |
+| Wing | 8 | 7.083 | 1.014 | 0.805 | 0.843 |
+| Wing | 16 | 7.110 | 1.006 | 0.899 | 0.842 |
+| Wing and neutral V-tail | 4 | 6.850 | 1.084 | 0.804 | 0.847 |
+| Wing and neutral V-tail | 8 | 6.906 | 1.066 | 0.807 | 0.846 |
+| Wing and neutral V-tail | 16 | 6.937 | 1.057 | 0.902 | 0.844 |
+
+The strip load uses the lift component of Kutta–Joukowski force with
+freestream dynamic pressure and panel chord. The circulation coefficient
+uses the solver's freestream and chord-normal normalization. Both use the
+panel's AeroSandbox Reynolds and Mach inputs to evaluate the NeuralFoil
+limit. Beyond the peak, aircraft lift coefficient and strip ratios both
+fall. Across the 8–24° sweep the highest strip ratio is 0.902, and the
+highest circulation ratio is 0.848. Both stay below even the 0.95 fraction
+used by the Schrenk estimate.
+
+The current AeroSandbox lifting-line solver solves circulation with a
+linear induced-angle correction at a fixed 2π section lift slope. It
+evaluates NeuralFoil at the resulting local incidence for profile drag and
+pitching moment. For this test the resulting load reaches a turnover
+before any strip reaches its local NeuralFoil maximum. A validated
+first-section method requires a plan decision on the section load
+definition, the attached-flow branch and treatment of pitch trim, plus a
+solver that can establish the crossing with mesh and polar checks. The
+Schrenk estimate is labeled as an unvalidated diagnostic. The speed at
+whole-aircraft lift turnover is a separate observation.
+
+Reproduce with
+`OPENBLAS_NUM_THREADS=1 uv run --locked python tools/mvp_stall_sensitivity.py`.

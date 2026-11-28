@@ -1135,8 +1135,11 @@ def run(
             point["objective_value"] = objective.evaluator(float(V), p["P_elec_w"], mission, pt)
         sweep.append(point)
 
-    # --- stall: critical-section method (also feeds the gust-margin filter) ---
-    stall = aero.critical_stall_speed(airplane, weight_n, atmosphere=atmosphere)
+    # Retain the optimizer's shared log fit in the fixed-design replay.
+    clmax_ab = aero.clmax_log_fit(airplane.wings[0].xsecs[0].airfoil)
+    stall = aero.critical_stall_speed(airplane, weight_n, clmax_ab, atmosphere=atmosphere)
+    re_at_stall = atmosphere.reynolds(stall["v_stall_ms"], airplane.c_ref)
+    stall["cl_max_3d"] = 0.9 * (clmax_ab[0] + clmax_ab[1] * np.log(re_at_stall))
 
     feasible = [s for s in sweep if "infeasible" not in s]
     # same feasibility rules as the NLP: wind floor, gust margin, and the prop

@@ -76,9 +76,10 @@ def test_the_vortex_core_is_regularized_at_all(sample_aircraft):
     assert 1e-5 <= aero.LEGACY_LL_VORTEX_CORE_RADIUS <= 5e-4
 
 
-def test_the_artefact_geometry_no_longer_makes_thrust(sample_aircraft):
+@pytest.mark.parametrize("core", [aero.LL_VORTEX_CORE_RADIUS, aero.LEGACY_LL_VORTEX_CORE_RADIUS])
+def test_the_artefact_geometry_no_longer_makes_thrust(sample_aircraft, core):
     """The exact design that reported an L/D of 889."""
-    d = _drag(sample_aircraft, ARTEFACT_DV)
+    d = _drag(sample_aircraft, ARTEFACT_DV, core=core)
     assert d > 0, "an aircraft in level flight cannot produce thrust"
     assert d == pytest.approx(CONVERGED_DRAG_N, rel=0.10)
 

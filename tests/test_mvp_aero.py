@@ -2,6 +2,7 @@ import aerosandbox as asb
 import pytest
 
 from planeopt import aero
+from planeopt.atmosphere import STANDARD_ATMOSPHERE
 
 
 def test_margin_holds_the_selected_control_at_trim(sample_aircraft):
@@ -42,10 +43,22 @@ def test_section_stall_and_trip_respond_to_the_tip_airfoil():
                 asb.WingXSec(xyz_le=[0.05, 1.0, 0.1], chord=0.22, airfoil=asb.Airfoil(tip)),
             ],
         )
-        return asb.Airplane(wings=[wing])
+        return asb.Airplane(wings=[wing], s_ref=0.55)
 
     baseline, mixed = plane("naca2412"), plane("naca0012")
     stall = [aero.critical_stall_speed(p, 20.0) for p in (baseline, mixed)]
     trip = [aero.tripped_cd_delta(p, 11.0, 0.6) for p in (baseline, mixed)]
-    assert stall[0]["v_stall_ms"] != pytest.approx(stall[1]["v_stall_ms"])
-    assert trip[0]["dcd_total"] != pytest.approx(trip[1]["dcd_total"])
+    assert stall[1]["v_stall_ms"] > stall[0]["v_stall_ms"]
+    assert stall[0]["critical_station"]["index"] == 0
+    assert stall[1]["critical_station"]["index"] == 1
+    assert stall[1]["critical_station"]["xyz_m"] == pytest.approx([.025, .5, .05])
+    assert stall[1]["critical_station"]["airfoil"] == "50% naca2412, 50% naca0012"
+    assert stall[1]["ratios_at_stall"][1] == pytest.approx(1, abs=1e-5)
+    assert trip[1]["dcd_total"] < trip[0]["dcd_total"]
+    for aircraft, result in zip((baseline, mixed), stall, strict=True):
+        assert result["method"] == "schrenk_neuralfoil_estimate"
+        assert result["first_section_validated"] is False
+        dynamic_pressure = 0.5 * STANDARD_ATMOSPHERE.rho * result["v_stall_ms"] ** 2
+        assert result["cl_at_first_section_stall"] == pytest.approx(
+            20.0 / (dynamic_pressure * aircraft.wings[0].area("xy"))
+        )
