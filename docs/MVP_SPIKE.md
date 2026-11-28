@@ -33,7 +33,7 @@ The control probe used the Optimizer's frozen V-tail geometry with a simplified 
 
 ## Decision for the designer
 
-The next independent milestone is MVP-1, which corrects the retained aerodynamic calculations. The [reviewed plan](PLAN.md#4-mvp-0-spike-gate-before-anything-else) requires designer approval of these findings first.
+After receiving the spike findings on November 28, the designer authorized the independent Optimizer work through MVP-4. The live trial still needs an issued WingBuilder candidate, propulsion approval and confirmation of P1. [Recorded gate decision](PLAN.md)
 
 For the later aircraft trial, WingBuilder needs to supply the following evidence tied to the same candidate revision:
 

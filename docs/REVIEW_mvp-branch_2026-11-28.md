@@ -6,6 +6,20 @@ Reviewed `origin/mvp` at `b68a28b` (MVP-0 to MVP-4) against [PLAN.md](PLAN.md), 
 
 Each fix follows the plan's working rules. Write a test that fails before the fix, except where noted. Never improvise around the plan; when a fix needs a plan decision, stop and report it.
 
+## Follow-up on the mvp branch
+
+**H1 remains open for a stall-model decision.** On the recorded wing, the eight-panel lifting line reaches its sampled lift peak at 7.08 m/s while every section remains below its NeuralFoil maximum. The Schrenk estimate of 6.51 m/s is labeled in the results and plots. The evaluator reports R11 and any payload or runway limit that needs a validated stall speed as unresolved. The area convention and the historical gust check have been corrected. [Mesh sweep and reproduction command](MVP_1_AERO.md#first-section-stall-investigation)
+
+| Review items | Changes and evidence |
+|---|---|
+| H2–H3, L2, L6 | The propulsion model reproduces all three maker bench rows within the declared calibration bands, limits available thrust to the applicable ratings, and charges avionics and pack losses to stored energy. [Calibration and sources](MVP_POWER_CALIBRATION.md) |
+| H4–H6, M2, L4 | The payload search follows the first connected passing interval, exposes failures and unknown samples, and re-solves the legal payload at each mass edge. Off-design runway checks and mixed-unit margin comparisons have dedicated regressions. [Study tests](../tests/test_mvp_study.py) |
+| M1, M3, M5–M6 | Evaluation reads the declared intent, reports conflicting part masses and lists the control-model assumptions. Only the explicit pending revision can omit geometry. The service and comparison report expose the payload scan evidence. [Usage](MVP_USAGE.md) · [Service tests](../tests/test_mvp_service.py) |
+| M4, M7, L1, L3, L5, L7 | The retired gust filter uses its historical fit. The controls model exports both ailerons and identifies unsupported tail mixing. The flight model includes pod drag in rotation, a commanded climb-angle ceiling, and longitudinal gear support with tip-back margin. [Flight tests](../tests/test_mvp_flight.py) · [Control tests](../tests/test_mvp_controls.py) |
+| Test gaps and D1–D3 | Regression coverage includes the neutral-control sign change, the kept vortex-core radius, afterbody defaults, actual asymmetric AVL response, multi-panel V-tail volume, an end-to-end study through AVL and independent moment and station checks. The spike approval and the sources of the hand and solver estimates are recorded. [Spike decision](MVP_SPIKE.md) · [Design record](../designs/sae-adv-2027/DESIGN_RECORD.md) |
+
+Verification on the reviewed fixes used the locked all-extras environment with AVL installed. The default suite passed 791 tests, skipped 12 and deselected 16. All 13 slow tests passed separately. The three legacy optimization tests were outside these runs.
+
 ## High: wrong answers
 
 ### H1. Stall speed and trim use different lift models (plausible deviation; numbers confirmed)
