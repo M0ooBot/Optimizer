@@ -22,7 +22,7 @@ from .mvp_controls import (
 )
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Range, evaluate_mass, read_workbook
-from .mvp_power import TwinPower, catalog_parts
+from .mvp_power import TwinPower, catalog_parts, catalog_power_ranges
 from .mvp_server import child
 from .mvp_study import StudyConfig
 from .reference import NEURALFOIL_MODEL_SIZE
@@ -362,18 +362,10 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         power({})
     except ValueError as exc:
         gap = str(exc)
-    parameters = {}
-    for key in ids:
-        for field in ("resistance_ohm", "no_load_current_a", "efficiency",
-                      "usable_energy_wh", "pack_resistance_ohm", "effective_voltage_ratio", "open_circuit_voltage_v"):
-            if key in catalog and field in catalog[key]:
-                parameters[key, field] = ranges({field:catalog[key][field]})[field]
-
-    bench = catalog.get(ids[0], {}).get("static_test", {})
-    if bench.get("prop_id") == ids[1]:
-        for field in ("thrust_ratio", "torque_ratio"):
-            if field in bench:
-                parameters[ids[0], field] = ranges({field: bench[field]})[field]
+    parameters = {
+        (part_id, field): ranges({field: spec})[field]
+        for (part_id, field), spec in catalog_power_ranges(catalog, *ids).items()
+    }
     opts = {k: study[k] for k in ("cruise_speed_ms", "fast_speed_ms", "climb_speed_ms",
                                   "approach_s") if k in study}
     pitch = [inputs.control_travel.get(k) for k in ("ruddervator_left", "ruddervator_right")]

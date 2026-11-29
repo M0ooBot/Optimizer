@@ -32,5 +32,21 @@
     ]
   },
   "max_rpm": 15000.0,
-  "rpm_limit_source": "https://www.apcprop.com/technical-information/rpm-limits/"
+  "rpm_limit_source": "https://www.apcprop.com/technical-information/rpm-limits/",
+  "static_calibration": {
+    "motor_id": "cobra-2814-20",
+    "source": "https://innov8tivedesigns.com/downloads/Cobra_2814-20_Specs.htm"
+  },
+  "torque_ratio": {
+    "low": 0.92777,
+    "expected": 0.9766,
+    "high": 1.02543,
+    "basis": "Measured/model current above no-load at the measured RPM, interpreted as a propeller torque correction. \u00b15% sensitivity assumption."
+  },
+  "thrust_ratio": {
+    "low": 0.920816,
+    "expected": 0.96928,
+    "high": 1.017744,
+    "basis": "Measured/model thrust at the measured RPM. \u00b15% sensitivity assumption."
+  }
 }

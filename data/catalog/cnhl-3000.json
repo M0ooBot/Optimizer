@@ -3,7 +3,7 @@
   "kind": "battery",
   "maker": "ChinaHobbyLine",
   "part_number": "300704",
-  "datasheet": "https://chinahobbyline.com/products/cnhl-gplus-series-3000mah-14-8v-4s-70c-lipo-battery-with-xt90-plug",
+  "datasheet": "https://chinahobbyline.com/collections/cnhl-lipo-batteries/products/cnhl-gplus-series-3000mah-14-8v-4s-70c-lipo-battery-with-xt90-plug",
   "read_date": "2026-11-28",
   "status": "buyable",
   "approval": "proposed",
@@ -37,7 +37,7 @@
     "high": 0.029333,
     "basis": "Study assumption at room temperature: 8/20/40 m\u03a9 for a 2200 mAh 4S pack, scaled inversely with capacity. Actual resistance unpublished."
   },
-  "availability_note": "Manufacturer product listing identifies stock number 300704 and the XT90 connector.",
+  "availability_note": "Manufacturer product specifications verify stock number 300704 and the XT90 connector.",
   "open_circuit_voltage_v": {
     "low": 14.8,
     "expected": 14.8,

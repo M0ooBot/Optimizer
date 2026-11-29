@@ -30,7 +30,7 @@ def power():
     entries = catalog_parts(Path(__file__).resolve().parents[1] / "data" / "catalog")
     return TwinPower.from_catalog(
         entries, "cobra-2808-30", "apc-8x4e", "skywalker-20-mini", "tattu-funfly-1300",
-        allow_proposed=True,
+        allow_proposed=True, usable_energy_multiplier=.8,
     )
 
 

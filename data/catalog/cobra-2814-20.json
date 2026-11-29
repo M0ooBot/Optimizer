@@ -22,7 +22,7 @@
     "low": 0.7,
     "expected": 0.77,
     "high": 0.875,
-    "basis": "Maker figure at low end, 10% and 25% study allowances."
+    "basis": "Maker's 10 V figure at low end, 10% and 25% study allowances. Treated as fixed with voltage and speed in the equivalent-circuit model."
   },
   "no_load_test_v": 10,
   "resistance_ohm": {
@@ -40,25 +40,13 @@
     "voltage_v": 14.8,
     "current_a": 17.75,
     "rpm": 9708,
-    "thrust_gf": 1353,
-    "torque_ratio": {
-      "low": 0.92777,
-      "expected": 0.9766,
-      "high": 1.02543,
-      "basis": "Measured/model current above no-load at the measured RPM, interpreted as a propeller torque correction for this pairing. \u00b15% sensitivity assumption."
-    },
-    "thrust_ratio": {
-      "low": 0.920816,
-      "expected": 0.96928,
-      "high": 1.017744,
-      "basis": "Measured/model thrust at the measured RPM for this pairing. \u00b15% sensitivity assumption."
-    }
+    "thrust_gf": 1353
   },
   "effective_voltage_ratio": {
     "low": 0.833009,
     "expected": 0.858772,
     "high": 0.884535,
-    "basis": "Effective model voltage / listed bench input voltage at the source static RPM and current using expected resistance; applies to this motor with any prop. \u00b13% is an assumed sensitivity, including Kv and unknown bench voltage/commutation differences."
+    "basis": "Equivalent-circuit voltage / listed bench input at measured RPM and current using expected resistance. Includes any loss in the bench ESC. The \u00b13% sensitivity assumes the listed voltage reached the ESC."
   },
   "continuous_input_power_3s_w": 280,
   "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit."

@@ -26,6 +26,58 @@ def catalog_parts(directory: Path) -> dict[str, dict]:
     return parts
 
 
+_PROP_CORRECTIONS = ("thrust_ratio", "torque_ratio")
+_UNCALIBRATED_PROP_RATIO = {
+    "low": .8, "expected": 1., "high": 1.2,
+    "basis": "Uncalibrated coefficient sensitivity, covering the size of the largest observed static table error.",
+}
+
+
+def _propeller_with_ranges(entries, prop):
+    """Supply wider fallback ranges and recognize frozen catalogs with motor-owned fits."""
+    defaults = dict.fromkeys(_PROP_CORRECTIONS, _UNCALIBRATED_PROP_RATIO)
+    if any(field in prop for field in _PROP_CORRECTIONS):
+        return defaults | prop
+    legacy = [
+        bench for motor in entries.values()
+        if (bench := motor.get("static_test")) and bench.get("prop_id") == prop["id"]
+        and all(field in bench for field in _PROP_CORRECTIONS)
+    ]
+    if len(legacy) > 1:
+        raise ValueError(f"Multiple legacy propeller calibrations for {prop['id']}")
+    if legacy:
+        return prop | {field: legacy[0][field] for field in _PROP_CORRECTIONS} | {
+            "static_calibration": {"source": legacy[0]["source"]},
+        }
+    return defaults | prop
+
+
+def _bench_esc_efficiency(motor):
+    if "effective_voltage_ratio" not in motor:
+        return 1.
+    return motor.get("static_test", {}).get("esc_efficiency")
+
+
+def catalog_power_ranges(entries, motor_id, prop_id, esc_id, battery_id):
+    """Return the catalog ranges that can affect the installed power set."""
+    motor = entries.get(motor_id, {})
+    prop = entries.get(prop_id)
+    prop_ranges = _propeller_with_ranges(entries, prop) if prop else {}
+    esc_fields = ("efficiency",) if _bench_esc_efficiency(motor) is not None else ()
+    sources = (
+        (motor_id, motor, ("resistance_ohm", "no_load_current_a", "effective_voltage_ratio")),
+        (prop_id, prop_ranges, _PROP_CORRECTIONS),
+        (esc_id, entries.get(esc_id, {}), esc_fields),
+        (battery_id, entries.get(battery_id, {}),
+         ("usable_energy_wh", "pack_resistance_ohm", "open_circuit_voltage_v")),
+    )
+    return {
+        (part_id, field): part[field]
+        for part_id, part, fields in sources
+        for field in fields if field in part
+    }
+
+
 @dataclass(frozen=True)
 class TwinPower:
     train: PowertrainConfig
@@ -41,10 +93,12 @@ class TwinPower:
     esc_peak_duration_s: float | None = None
     effective_voltage_ratio: float = 1.
     thrust_ratio: float = 1.
+    bench_esc_efficiency: float | None = 1.  # None means a fitted ratio with an unknown bench ESC.
+    propeller_calibration: str = "uncalibrated"
 
     @classmethod
     def from_catalog(cls, entries, motor_id, prop_id, esc_id, battery_id, *,
-                     variations=None, allow_proposed=False, usable_energy_multiplier=.8):
+                     usable_energy_multiplier, variations=None, allow_proposed=False):
         """A variation maps (part ID, quantity) to 'low' or 'high'."""
         ids = (motor_id, prop_id, esc_id, battery_id)
         parts = []
@@ -78,14 +132,15 @@ class TwinPower:
             raise ValueError("ESC efficiency exceeds unity")
         if not math.isfinite(usable_energy_multiplier) or not 0 < usable_energy_multiplier <= 1:
             raise ValueError("Usable energy multiplier must be in (0, 1]")
-        bench = motor.get("static_test")
-        calibration = motor if "effective_voltage_ratio" in motor else None
-        voltage_ratio = read(calibration, "effective_voltage_ratio") if calibration else 1.
+        voltage_ratio = read(motor, "effective_voltage_ratio") if "effective_voltage_ratio" in motor else 1.
         if voltage_ratio > 1.:
             raise ValueError("Effective motor voltage ratio exceeds unity")
-        paired = calibration and prop_id == bench["prop_id"]
-        thrust_ratio = read(bench | {"id": motor_id}, "thrust_ratio") if paired else 1.
-        torque_ratio = read(bench | {"id": motor_id}, "torque_ratio") if paired else 1.
+        bench_esc_efficiency = _bench_esc_efficiency(motor)
+        if bench_esc_efficiency is not None and not 0 < bench_esc_efficiency <= 1:
+            raise ValueError("Bench ESC efficiency must be in (0, 1]")
+        prop = _propeller_with_ranges(entries, prop)
+        thrust_ratio = read(prop, "thrust_ratio")
+        torque_ratio = read(prop, "torque_ratio")
         config = PowertrainConfig(
             motor=MotorConfig(motor_id, motor["kv_rpm_per_v"], read(motor, "resistance_ohm"),
                               read(motor, "no_load_current_a"), motor["continuous_current_a"]),
@@ -112,6 +167,8 @@ class TwinPower:
             config.battery.capacity_ah * pack["discharge_c"], prop["max_rpm"],
             usable_energy_multiplier * read(pack, "usable_energy_wh"), unapproved,
             (nominal, full), voltage, peak_current, peak_duration, voltage_ratio, thrust_ratio,
+            bench_esc_efficiency=bench_esc_efficiency,
+            propeller_calibration="static bench" if prop.get("static_calibration") else "uncalibrated",
         )
         if variants:
             raise ValueError(f"Unknown catalog variations: {list(variants)}")
@@ -170,7 +227,10 @@ class TwinPower:
         def chain(n):
             return propulsion.chain(speed_ms, n, self.train, atmosphere=atmosphere)
 
-        voltage_ratio = self.train.esc_efficiency * self.effective_voltage_ratio
+        # The bench fit starts at the ESC input. Adjust only for a known difference in ESCs.
+        esc_adjustment = (self.train.esc_efficiency / self.bench_esc_efficiency
+                          if self.bench_esc_efficiency is not None else 1.)
+        voltage_ratio = self.effective_voltage_ratio * esc_adjustment
 
         def full_duty_residual(state):
             voltage_at_full_duty = state["voltage"] / voltage_ratio
@@ -184,11 +244,12 @@ class TwinPower:
             return full_duty_residual(state)
 
         def motor_input_power(state):
-            # Charge the pack for physical input power, including the fitted voltage discrepancy.
-            return state["voltage"] * state["current_a"] / self.effective_voltage_ratio
+            # Use bench input power for the rating when motor and ESC losses cannot be split.
+            return (state["voltage"] * state["current_a"] / self.effective_voltage_ratio
+                    * (self.bench_esc_efficiency or 1.))
 
         def bus_power(state):
-            return 2 * motor_input_power(state) / self.train.esc_efficiency + auxiliary_power_w
+            return 2 * state["voltage"] * state["current_a"] / voltage_ratio + auxiliary_power_w
 
         pack_limit_voltage = voc - self.resistance_ohm * self.pack_current_a
         # The pack current grows with power on the stable branch. A rating beyond the
@@ -266,17 +327,16 @@ class TwinPower:
             limiting_constraints=limiting_constraints, segment_duration_s=segment_duration_s,
             esc_rating="peak" if peak_allowed else "continuous",
             esc_peak_duration_s=self.esc_peak_duration_s, esc_peak_current_a=self.esc_peak_current_a,
-            proposal_ids=list(self.proposal_ids),
+            proposal_ids=list(self.proposal_ids), propeller_calibration=self.propeller_calibration,
         )
-
 
 
 def static_test_report(entries):
     """Reproduce every catalog bench point and bracket the assumed model inputs.
 
-    The reported input voltage is imposed directly on a bench power supply with
-    zero source resistance and no separate ESC-efficiency correction. The ratios
-    are fitted against these points, so this is a calibration check.
+    The listed voltage is imposed at the ESC input with zero source resistance,
+    zero auxiliary load and the applicable bench ESC reference. The ratios are
+    fitted against these points, so this is a calibration check.
     """
     battery_id = next(key for key, part in entries.items() if part["kind"] == "battery")
     reports = []
@@ -286,18 +346,20 @@ def static_test_report(entries):
         test = motor["static_test"]
         prop_id = test["prop_id"]
         esc_id = motor["proposed_esc_id"]
-        fields = ("resistance_ohm", "no_load_current_a", "effective_voltage_ratio",
-                  "thrust_ratio", "torque_ratio")
+        fields = [(motor_id, field) for field in
+                  ("resistance_ohm", "no_load_current_a", "effective_voltage_ratio")]
+        fields += [(prop_id, field) for field in _PROP_CORRECTIONS]
 
         def predict(levels):
             power = TwinPower.from_catalog(
                 entries, motor_id, prop_id, esc_id, battery_id,
-                variations={(motor_id, field): level for field, level in zip(fields, levels, strict=True)},
-                allow_proposed=True,
+                variations=dict(zip(fields, levels, strict=True)),
+                usable_energy_multiplier=1., allow_proposed=True,
             )
-            # Remove flight-specific source and current limits from the bench supply.
+            # The bench has no shared-pack sag or flight current limits.
             train = replace(power.train, motor=replace(power.train.motor, max_current_a=math.inf),
-                            esc_efficiency=1., esc_continuous_current_a=math.inf)
+                            esc_continuous_current_a=math.inf,
+                            esc_efficiency=power.bench_esc_efficiency or power.train.esc_efficiency)
             bench = replace(power, train=train, resistance_ohm=0.)
             state = bench.operating_point(0., STANDARD_ATMOSPHERE, open_circuit_v=test["voltage_v"])
             return {"rpm": state["rpm"], "current_a": state["motor_current_a"],
