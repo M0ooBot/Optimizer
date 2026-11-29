@@ -9,7 +9,7 @@ M1 implementation (numeric, fixed design):
   aircraft.parasite_bodies(), plus an excrescence margin (section 3.1).
 - Trim: 2-unknown root solve (alpha, symmetric pitch-control deflection) for
   L = W and Cm(CG) = 0.
-- Stall: Schrenk loading and the section's NeuralFoil lift limit at local Re.
+- Stall: lifting-line critical-section loading and local NeuralFoil lift limits.
 - Static margin: -dCm/dCL about the CG with the trim control held fixed.
 - Tripped drag: station polars with natural and forced transition.
 """
@@ -91,6 +91,21 @@ def with_control_deflection(airplane, control_name: str, deflection):
     return airplane.with_control_deflections({control_name: deflection})
 
 
+def _lifting_line_model(
+    airplane, V, alpha, *, spanwise_resolution=None, xyz_ref=None,
+    atmosphere=STANDARD_ATMOSPHERE, vortex_core_radius=LL_VORTEX_CORE_RADIUS,
+):
+    mesh = {} if spanwise_resolution is None else {"spanwise_resolution": spanwise_resolution}
+    return asb.LiftingLine(
+        airplane=airplane,
+        op_point=asb.OperatingPoint(atmosphere=atmosphere.asb(), velocity=V, alpha=float(alpha)),
+        xyz_ref=xyz_ref,
+        model_size=NEURALFOIL_MODEL_SIZE,
+        vortex_core_radius=vortex_core_radius,
+        **mesh,
+    )
+
+
 def _run_ll(
     airplane, V, alpha, deflection, x_cg, control_name="ruddervator",
     spanwise_resolution=None, *, z_cg=0.0, y_cg=0.0,
@@ -98,14 +113,9 @@ def _run_ll(
     vortex_core_radius=LL_VORTEX_CORE_RADIUS,
 ):
     plane = with_control_deflection(airplane, control_name, float(deflection))
-    mesh = {} if spanwise_resolution is None else {"spanwise_resolution": spanwise_resolution}
-    return asb.LiftingLine(
-        airplane=plane,
-        op_point=asb.OperatingPoint(atmosphere=atmosphere.asb(), velocity=V, alpha=float(alpha)),
-        xyz_ref=moment_reference(x_cg, z_cg, y_cg=y_cg),
-        model_size=NEURALFOIL_MODEL_SIZE,
-        vortex_core_radius=vortex_core_radius,
-        **mesh,
+    return _lifting_line_model(
+        plane, V, alpha, spanwise_resolution=spanwise_resolution, atmosphere=atmosphere,
+        xyz_ref=moment_reference(x_cg, z_cg, y_cg=y_cg), vortex_core_radius=vortex_core_radius,
     ).run()
 
 #: Resolution the champion's drag is re-checked at, and how far the in-loop
@@ -318,7 +328,7 @@ def stall_speed(
     atmosphere: Atmosphere = STANDARD_ATMOSPHERE,
 ) -> dict:
     """Estimate stall using Schrenk loading and the local section lift limits."""
-    return critical_stall_speed(
+    return schrenk_stall_speed(
         airplane, weight_n, rho=rho, atmosphere=atmosphere, section_factor=knockdown,
     )
 
@@ -954,14 +964,15 @@ def vlm_static_margin_check(
     return out
 
 
-# ---------------------------------------------------------------- stall (M3.5)
-# Critical-section method (MODEL_DETAILS 3.4): Schrenk spanwise loading + local
-# 2D cl_max at local Re; the wing "stalls" when any station hits its section
-# limit. Approximations, documented: Schrenk loading (not the LL distribution),
-# 2D washout increment with a_2d ~ 5.7/rad, section-limit factor 0.95.
+# Schrenk, the washout increment, and the 0.95 factor remain in the
+# retired optimizer and its diagnostic. The MVP scales lifting-line loads
+# with aircraft CL and checks local, unscaled NeuralFoil limits.
 
 A2D_PER_RAD = 5.7
-SECTION_FACTOR = 0.95
+SECTION_FACTOR = 0.95  # Retired optimizer and labelled Schrenk cross-check.
+MVP_SECTION_FACTOR = 1.0  # The maximum-lift model band is applied around this value.
+MVP_LL_RELIABLE_CL = 0.85  # Design-record comparison in MVP_1_AERO.md.
+_STALL_LOAD_ALPHA_SAMPLES = (0., 4.)
 
 
 def clmax_log_fit(airfoil, re_lo=6e4, re_hi=3e5, n=5) -> tuple[float, float]:
@@ -1027,17 +1038,24 @@ def smooth_max(vals, sharpness=20.0):
 
 def critical_stall_speed(
     airplane, weight_n, clmax_ab=None, rho=None, *,
-    atmosphere: Atmosphere = STANDARD_ATMOSPHERE, section_factor=SECTION_FACTOR,
+    atmosphere: Atmosphere = STANDARD_ATMOSPHERE, section_factor=MVP_SECTION_FACTOR,
+    spanwise_resolution=None, control_deflections=None,
 ) -> dict:
-    """Estimate first-section stall from Schrenk loads and NeuralFoil limits.
+    """Find the aircraft CL at which a main-wing strip first reaches cl_max.
 
-    The estimate uses station polars at the current Reynolds number and carries
-    its validation status. Passing a log fit selects the retired optimizer's
-    shared-airfoil approximation.
+    The first surface is the primary wing. The method scales the attached-flow
+    loading from the trim mesh
+    with the controls held at the supplied deflections in degrees. The
+    aircraft reference area defines CL. Each strip uses its own airfoil,
+    controls and chord-normal Reynolds number. A supplied log fit selects
+    the retired optimizer's shared-airfoil Schrenk calculation.
     """
-    rho = atmosphere.rho if rho is None else rho
     if clmax_ab is None:
-        return _section_stall_speed(airplane, weight_n, rho, atmosphere, section_factor)
+        return _lifting_line_stall_speed(
+            airplane, weight_n, atmosphere.with_density(rho), section_factor,
+            spanwise_resolution, control_deflections,
+        )
+    rho = atmosphere.rho if rho is None else rho
     wing = airplane.wings[0]
     stations = wing_stations(wing)
     S, b = float(wing.area()), float(wing.span())
@@ -1066,7 +1084,160 @@ def critical_stall_speed(
     }
 
 
-def _section_stall_speed(airplane, weight_n, rho, atmosphere, section_factor):
+def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution):
+    """Fit local cl = basic + additional * aircraft CL on the trim mesh."""
+    mesh = [
+        _lifting_line_model(
+            airplane, speed, alpha, atmosphere=atmosphere, spanwise_resolution=spanwise_resolution,
+        )
+        for alpha in _STALL_LOAD_ALPHA_SAMPLES
+    ]
+    aircraft_cl = [float(lattice.run()["CL"]) for lattice in mesh]
+    if not np.isfinite(aircraft_cl).all() or aircraft_cl[1] - aircraft_cl[0] <= 1e-6:
+        raise ValueError("The attached-flow lifting-line samples have no positive aircraft lift slope")
+
+    # The candidate adapter puts the declared primary wing first, as does
+    # the legacy aircraft geometry convention. Other surfaces still contribute
+    # to aircraft CL and the induced flow over these panels.
+    main_wing = airplane.wings[0]
+    count = (len(main_wing.xsecs) - 1) * mesh[0].spanwise_resolution
+    main_panels = slice(0, count * (2 if main_wing.symmetric else 1))
+
+    # The installed solver samples the section polar at geometric incidence.
+    # A positive aircraft lift slope can hide a locally separated, twisted
+    # or deflected strip. Check both unit-load solves against each local polar.
+    probe = np.arange(-25., 26.)
+    for lattice in mesh:
+        direction = lattice.steady_freestream_direction
+        incidence = np.degrees(np.arcsin(np.clip(lattice.normal_directions @ direction, -1., 1.)))
+        projection = -lattice.local_forward_direction @ direction
+        for i, alpha in enumerate(incidence):
+            reynolds = atmosphere.reynolds(speed, lattice.chords[i] * projection[i])
+            mach = lattice.op_point.mach() * projection[i]
+            angles = np.r_[probe, alpha - 1., alpha, alpha + 1.]
+            cl = np.asarray(lattice.airfoils[i].get_aero_from_neuralfoil(
+                alpha=angles, Re=reynolds, mach=mach, control_surfaces=lattice.control_surfaces[i],
+                model_size=NEURALFOIL_MODEL_SIZE,
+            )["CL"]).ravel()
+            polar = cl[:len(probe)]
+            if (not np.isfinite(cl).all() or not np.all(np.diff(cl[-3:]) > 0)
+                    or not probe[polar.argmin()] + 1 < alpha < probe[polar.argmax()] - 1):
+                raise ValueError(f"Panel {i} at {alpha:.2f}° is outside the attached-flow "
+                                 "range for the linear loading samples")
+
+    def panel_load(lattice):
+        # Invert the Kutta–Joukowski normalization used in the circulation
+        # solve. Wing-axis lift divided by freestream q would instead include
+        # dihedral projection and would not match the section polar.
+        freestream = lattice.steady_freestream_velocity
+        normal_speed = -lattice.local_forward_direction[main_panels] @ freestream
+        cross_speed = np.linalg.norm(np.cross(freestream, lattice.vortex_bound_leg[main_panels]), axis=1)
+        gamma = np.ravel(lattice.vortex_strengths)[main_panels]
+        if np.any(normal_speed <= 0):
+            raise ValueError("A main-wing panel has no forward chord-normal airflow")
+        return 2 * cross_speed * gamma / (normal_speed**2 * lattice.areas[main_panels])
+
+    sample_lo, sample_hi = [panel_load(lattice) for lattice in mesh]
+    additional = (sample_hi - sample_lo) / (aircraft_cl[1] - aircraft_cl[0])
+    basic = sample_lo - additional * aircraft_cl[0]
+    if not np.isfinite([basic, additional]).all() or not np.any(additional > 0):
+        raise ValueError("The attached-flow lifting-line samples yield no usable wing section load")
+
+    return main_wing, mesh[0], main_panels, basic, additional, aircraft_cl
+
+
+def _lifting_line_stall_speed(
+    airplane, weight_n, atmosphere, section_factor, spanwise_resolution, control_deflections,
+):
+    area = float(airplane.s_ref)
+    for name, value in (("Aircraft reference area", area), ("Weight", weight_n),
+                        ("Section lift multiplier", section_factor)):
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be finite and positive")
+    deflections = dict(control_deflections or {})
+    for name, deflection in deflections.items():
+        validate_control_surface(airplane, name)
+        if not np.isfinite(deflection):
+            raise ValueError(f"Control deflection {name!r} must be finite")
+    if deflections:
+        airplane = airplane.with_control_deflections(deflections)
+
+    speed_at_unit_cl = np.sqrt(2 * weight_n / (atmosphere.rho * area))
+    sample_speed = 1.25 * speed_at_unit_cl
+    wing, lattice, panels, basic, additional, aircraft_cl = _lifting_line_section_load(
+        airplane, sample_speed, atmosphere, spanwise_resolution,
+    )
+    locations = (lattice.front_left_vertices[panels] + lattice.front_right_vertices[panels]) / 2
+    # Hold the chord-normal projection of the first attached sample while
+    # varying speed, local Reynolds number and Mach for the section polars.
+    chord_normal_fraction = -lattice.local_forward_direction[panels] @ lattice.steady_freestream_direction
+    chord_normal_chords = lattice.chords[panels] * chord_normal_fraction
+    foils = lattice.airfoils[panels]
+    controls = lattice.control_surfaces[panels]
+    alphas = np.arange(-20., 24.01, .25)
+    sound_speed = float(atmosphere.asb().speed_of_sound())
+
+    def conditions(speed):
+        cl = (speed_at_unit_cl / speed)**2
+        local_cl = basic + additional * cl
+        reynolds = atmosphere.reynolds(speed, chord_normal_chords)
+        mach = speed / sound_speed * chord_normal_fraction
+        limits = np.array([
+            np.max(foil.get_aero_from_neuralfoil(
+                alpha=alphas, Re=re, mach=m, control_surfaces=surfaces,
+                model_size=NEURALFOIL_MODEL_SIZE,
+            )["CL"])
+            for foil, re, m, surfaces in zip(foils, reynolds, mach, controls, strict=True)
+        ])
+        if not np.isfinite(limits).all() or np.any(limits <= 0):
+            raise ValueError("A wing section has no finite positive NeuralFoil lift limit")
+        return cl, local_cl, reynolds, limits, local_cl / (section_factor * limits)
+
+    def excess(speed):
+        return float(np.max(conditions(speed)[-1])) - 1
+
+    v_stall = brentq(excess, .3 * speed_at_unit_cl, 3. * speed_at_unit_cl, xtol=1e-5)
+    cl, local_cl, reynolds, limits, ratios = conditions(v_stall)
+    # Mirrored strips can tie. Prefer the first station and avoid changing
+    # the reported side as the solver's last few digits change.
+    index = int(np.flatnonzero(ratios >= np.max(ratios) - 1e-10)[0])
+    location = locations[index]
+    return {
+        "v_stall_ms": float(v_stall),
+        "stations_y": locations[:, 1].tolist(),
+        "ratios_at_stall": ratios.tolist(),
+        "stations_cl_basic": basic.tolist(),
+        "stations_cl_additional": additional.tolist(),
+        "stations_cl_at_stall": local_cl.tolist(),
+        "stations_cl_max": (section_factor * limits).tolist(),
+        "stations_re": reynolds.tolist(),
+        "critical_y": float(location[1]),
+        "critical_station": {
+            "surface": wing.name, "index": index, "xyz_m": location.tolist(),
+            "airfoil": foils[index].name, "re": float(reynolds[index]),
+            "chord_normal_chord_m": float(chord_normal_chords[index]),
+        },
+        "re": float(reynolds[index]),
+        "cl_max_2d": float(limits[index]),
+        "cl_at_first_section_stall": float(cl),
+        "s_ref_m2": area,
+        "section_factor": float(section_factor),
+        "control_deflections_deg": deflections,
+        "spanwise_resolution": lattice.spanwise_resolution,
+        "linear_load_sample_alpha_deg": list(_STALL_LOAD_ALPHA_SAMPLES),
+        "linear_load_sample_cl": aircraft_cl,
+        "linear_load_sample_speed_ms": float(sample_speed),
+        "method": "lifting_line_critical_section",
+        "first_section_validated": True,
+        "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE,
+    }
+
+
+def schrenk_stall_speed(
+    airplane, weight_n, rho=None, *, atmosphere=STANDARD_ATMOSPHERE, section_factor=SECTION_FACTOR,
+):
+    """Return the labelled Schrenk cross-check with its historical knockdown."""
+    rho = atmosphere.rho if rho is None else rho
     # Schrenk's procedure applies to the main lifting wing. Use the projected
     # span and projected area for the ellipse, with signed spanwise position
     # relative to the projected wing's center.

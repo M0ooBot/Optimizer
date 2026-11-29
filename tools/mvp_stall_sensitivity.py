@@ -78,7 +78,7 @@ def main():
     main, tail = design_record_surfaces()
     for label, wings in (("wing", [main]), ("wing and neutral V-tail", [main, tail])):
         plane = asb.Airplane(wings=wings, s_ref=.5)
-        schrenk = aero.critical_stall_speed(plane, WEIGHT_N)
+        schrenk = aero.schrenk_stall_speed(plane, WEIGHT_N)
         print(f"{label}. Schrenk {schrenk['v_stall_ms']:.3f} m/s, "
               f"CL {schrenk['cl_at_first_section_stall']:.3f}")
         print("mesh  alpha_deg  speed_ms    CL   strip_CL_ratio  circulation_CL_ratio")

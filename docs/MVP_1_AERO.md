@@ -42,50 +42,99 @@ against the same 0.002 tolerance when a reference chord is provided.
 Reproduce the table with
 `OPENBLAS_NUM_THREADS=1 uv run --locked python tools/mvp_core_sensitivity.py`.
 
-## First-section stall investigation
+## First-section stall
 
-The review's H1 case uses the design record's pre-trial plain wing at
-1.588 kg in sea-level ISA. The diagnostic model has a 2 m projected span,
-300/200 mm chords, 3° dihedral, zero washout and the AeroSandbox SD7037
-profile. It uses the database profile directly. The printed trailing-edge
-modification and final WingBuilder geometry are still to be evaluated.
-A second configuration adds the design record's provisional 0.130 m²,
-40° NACA 0009 V-tail with approximately 0.75 m arm and neutral control.
-Both sweeps balance vertical lift against weight at each angle of attack
-without solving pitch balance or adding thrust.
+The H1 decision uses the design record's pre-trial plain wing at 1.588 kg
+in sea-level ISA. The fixture uses a 2 m projected span, 300/200 mm chords,
+3° dihedral, zero washout, the database SD7037 profile and 0.500 m²
+reference area. Modified airfoils and final WingBuilder geometry are
+evaluated from the case geometry.
 
-The Schrenk station estimate reports 6.513 m/s and a projected-wing
-lift coefficient of 1.199. The lifting-line results at the sampled
-whole-aircraft lift peak (12°) are:
+For each stall case the solver holds the candidate's control configuration
+(neutral primary controls on normal exports) and runs at 0° and 4° on
+the same mesh, atmosphere and model settings as trim. The reference speed for
+these attached-flow runs is 1.25 times the speed required to support the case
+weight at aircraft CL = 1. Each local geometric incidence must be on the
+rising part of its section polar, with 1° clearance from each lift extremum
+and a positive slope on either side across that interval. An out-of-range
+panel is reported with its index and incidence. The two solves yield an intercept and slope for
+each main-wing strip's local cl versus whole-aircraft CL. Circulation is
+converted to a section coefficient with the same chord-normal freestream
+normalization the solver uses internally. The whole-aircraft CL includes all
+modeled lifting surfaces and uses the declared aircraft reference area. The
+load fit therefore includes wing incidence and twist, aerodynamic interference
+and the contribution of the held control setting to the total lift.
 
-| Geometry | Panels per interval | Level-lift speed (m/s) | CL | Highest strip load / local CL max | Highest circulation CL / local CL max |
-|---|---:|---:|---:|---:|---:|
-| Wing | 4 | 7.032 | 1.028 | 0.802 | 0.844 |
-| Wing | 8 | 7.083 | 1.014 | 0.805 | 0.843 |
-| Wing | 16 | 7.110 | 1.006 | 0.899 | 0.842 |
-| Wing and neutral V-tail | 4 | 6.850 | 1.084 | 0.804 | 0.847 |
-| Wing and neutral V-tail | 8 | 6.906 | 1.066 | 0.807 | 0.846 |
-| Wing and neutral V-tail | 16 | 6.937 | 1.057 | 0.902 | 0.844 |
+The stall solve varies speed until the largest ratio of local cl to local
+cl_max reaches one. The denominator is the largest sampled NeuralFoil cl
+on each strip's own blended foil, with that strip's effective controls,
+Reynolds number and Mach number. The polar uses the chord-normal projection
+from the 0° attached sample at the trial speed. The crossing names the
+limiting wing mesh strip, and the comparison plot uses those same cl and
+cl_max values. The approach calculation solves powered pitch trim separately
+at the resulting approach speed. Pitch equilibrium at stall, propeller
+slipstream and the stall behavior beyond the first section remain unassessed.
 
-The strip load uses the lift component of Kutta–Joukowski force with
-freestream dynamic pressure and panel chord. The circulation coefficient
-uses the solver's freestream and chord-normal normalization. Both use the
-panel's AeroSandbox Reynolds and Mach inputs to evaluate the NeuralFoil
-limit. Beyond the peak, aircraft lift coefficient and strip ratios both
-fall. Across the 8–24° sweep the highest strip ratio is 0.902, and the
-highest circulation ratio is 0.848. Both stay below even the 0.95 fraction
-used by the Schrenk estimate.
+Expected cl_max uses the direct NeuralFoil polar. The spec's ±10%
+maximum-lift-model band varies that limit once, by factors 0.90 and 1.10.
+The historical 0.95 Schrenk factor is retained in the labelled Schrenk
+cross-check and the retired optimizer.
 
-The current AeroSandbox lifting-line solver solves circulation with a
-linear induced-angle correction at a fixed 2π section lift slope. It
-evaluates NeuralFoil at the resulting local incidence for profile drag and
-pitching moment. For this test the resulting load reaches a turnover
-before any strip reaches its local NeuralFoil maximum. A validated
-first-section method requires a plan decision on the section load
-definition, the attached-flow branch and treatment of pitch trim, plus a
-solver that can establish the crossing with mesh and polar checks. The
-Schrenk estimate is labeled as an unvalidated diagnostic. The speed at
-whole-aircraft lift turnover is a separate observation.
+### Independent nonlinear comparison
 
-Reproduce with
+The independent reference solves the straight-wake lifting-line circulation
+equations on 60 strips over the horizontally projected trapezoid. It omits
+the fixture's small sweep and dihedral and uses the same NeuralFoil model
+and atmosphere. NeuralFoil cl is evaluated at each section's geometric angle
+minus the induced downwash angle on every nonlinear iteration. The solver
+continues from attached flow to the first strip reaching its own cl peak,
+and iterates speed to balance lift and weight at that crossing.
+
+AeroSandbox 4.2.10 instead takes its section cl at geometric incidence and
+applies a fixed 2π induced-angle correction to circulation. On this fixture,
+the built-in lift polar turns over early and the strip cl values remain
+below their polar limits across the turnover. This behavior was reproduced
+on the clean wing and with the provisional neutral V-tail. At 12° the
+8-panel wing reaches level lift at 7.08 m/s (CL 1.014) and the most loaded
+strip reaches 0.843 of its local limit by the circulation definition.
+
+| Method | Wing CL at first stall | Stall speed (m/s) | Speed difference from 60-strip reference |
+|---|---:|---:|---:|
+| Effective-angle lifting line, 60 strips | 1.280 | 6.303 | — |
+| Effective-angle lifting line, 40 strips | 1.282 | 6.298 | −0.08% |
+| Critical section, trim mesh of 4 panels per interval | 1.277 | 6.310 | +0.12% |
+| Critical section, 8 panels per interval | 1.259 | 6.356 | +0.83% |
+| Critical section, 16 panels per interval | 1.252 | 6.374 | +1.13% |
+| Schrenk cross-check, factor 0.95 | 1.199 | 6.513 | +3.33% |
+
+The predicted stall speed meets the 2% comparison tolerance on all three
+trim meshes. The limiting location varies with mesh. The default model
+reports the strip at 0.323 m from the centerline and the 60-strip reference
+reports 0.477 m.
+
+A separate polar at a common 8 m/s gives the high-lift reliability limit.
+
+| Alpha (deg) | Effective-angle CL | AeroSandbox CL (4 panels) | AeroSandbox CL (8 panels) | AeroSandbox CL (16 panels) |
+|---:|---:|---:|---:|---:|
+| 7 | 0.871 | 0.863 | 0.850 | 0.844 |
+| 8 | 0.948 | 0.918 | 0.905 | 0.898 |
+| 12 | 1.188 | 1.025 | 1.011 | 1.003 |
+
+At 7° the largest lift deficit across these meshes is 3.2%. By 8° it
+reaches 5.3%, and by 12° it reaches 15.5%. The study uses aircraft
+CL = 0.85 as the high-lift reliability limit for the built-in solver.
+The check covers the center trim and the full ±2° derivative window used by
+R5. For rotation, a negative starting moment at both reliable ground-attitude
+control stops already fails the check. A positive starting moment that would
+require excessive CL at the declared liftoff attitude remains conditional.
+The limit comes from this fixture and serves as a conservative screen
+for other candidates.
+
+The [validation dataset](../tools/data/mvp_stall_validation.json) contains
+the full polar and mesh results. The comparison used AeroSandbox 4.2.10
+and NeuralFoil 0.3.3 with its medium model.
+
+Run the independent cross-check and regenerate its dataset with
+`OPENBLAS_NUM_THREADS=1 uv run --locked python tools/mvp_stall_validation.py --output tools/data/mvp_stall_validation.json`.
+Replay the original turnover with
 `OPENBLAS_NUM_THREADS=1 uv run --locked python tools/mvp_stall_sensitivity.py`.

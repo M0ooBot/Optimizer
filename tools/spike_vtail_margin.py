@@ -116,7 +116,7 @@ def main():
     rho = float(atmosphere.density())
     historical_stall = historical_stall_speed(spec, rho)
     print(f"  Historical root-airfoil estimate (0.90 factor, large NeuralFoil): {historical_stall:.4f} m/s")
-    schrenk = aero.critical_stall_speed(spec, SPEC_WEIGHT_N, rho=rho)
+    schrenk = aero.schrenk_stall_speed(spec, SPEC_WEIGHT_N, rho=rho)
     print(f"  Schrenk station estimate (0.95 factor, medium NeuralFoil): {schrenk['v_stall_ms']:.4f} m/s")
     speeds = [HISTORICAL_SPEED, *(re * nu / tip_chord for re in (50_000, 46_000, 42_000))]
     for speed in speeds:

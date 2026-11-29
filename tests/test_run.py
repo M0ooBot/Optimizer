@@ -81,7 +81,7 @@ def test_legacy_gust_filter_uses_its_log_fit(sample_aircraft, sample_mission, tm
     re_at_stall = STANDARD_ATMOSPHERE.reynolds(expected_stall["v_stall_ms"], plane.c_ref)
     expected_cl = 0.9 * (fit[0] + fit[1] * log(re_at_stall))
     assert data["diagnostics"]["stall_detail"]["cl_max_3d"] == pytest.approx(expected_cl)
-    schrenk = aero.critical_stall_speed(plane, weight)
+    schrenk = aero.schrenk_stall_speed(plane, weight)
     assert 0.7 * schrenk["cl_at_first_section_stall"] < point["CL"] <= 0.7 * expected_cl
 
 
