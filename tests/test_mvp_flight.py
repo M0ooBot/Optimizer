@@ -4,6 +4,7 @@ from pathlib import Path
 import aerosandbox as asb
 import numpy as np
 import pytest
+import yaml
 
 from planeopt.mvp_flight import (
     GRAVITY,
@@ -14,8 +15,17 @@ from planeopt.mvp_flight import (
     ground_departure,
     rotation_check,
 )
+from planeopt.mvp_evaluate import flight_policy, requirement_values
 from planeopt.mvp_inputs import LandingGear, Range, evaluate_mass, read_workbook
 from planeopt.mvp_power import TwinPower, catalog_parts
+
+INTENT = yaml.safe_load((Path(__file__).resolve().parents[1] / "designs/sae-adv-2027/intent.yaml").read_bytes())
+POLICY = flight_policy(INTENT["flight_cases"], requirement_values({r["id"]: r for r in INTENT["requirements"]}))
+
+
+def run_flight(*args, **kwargs):
+    return evaluate_flight_case(*args, **(POLICY[3] | {"liftoff_pitch_deg": 8.} | kwargs))
+
 
 MOTORS = [((-1., 0., 0.), (.02, y, .02)) for y in (-.45, .45)]
 PIVOT = (.13, 0., -.14)
@@ -30,7 +40,7 @@ def power():
     entries = catalog_parts(Path(__file__).resolve().parents[1] / "data" / "catalog")
     return TwinPower.from_catalog(
         entries, "cobra-2808-30", "apc-8x4e", "skywalker-20-mini", "tattu-funfly-1300",
-        allow_proposed=True, usable_energy_multiplier=.8,
+        allow_proposed=True, usable_energy_multiplier=POLICY[0],
     )
 
 
@@ -110,22 +120,22 @@ def test_forward_cg_crosses_rotation_limit_and_reports_governing_term():
     assert forward["cg_xyz_m"][0] < forward["forward_cg_limit_x_m"] < aft["cg_xyz_m"][0]
 
 
-def test_small_wing_diagnostic_names_critical_station_and_does_not_certify_r11(power):
-    result = evaluate_flight_case(
+def test_small_wing_fails_r11_and_names_critical_station(power):
+    result = run_flight(
         airplane(.12), 1.588, (.09, 0., .015), power, MOTORS, GEAR,
         cruise_speed_ms=14.5, fast_speed_ms=16., pitch_travel_deg=(-25., 30.), approach_s=20.,
         ground_stations=7,
     )
     r11 = result["requirements"]["R11"]
-    assert r11["status"] == "cannot assess"
-    assert not result["stall"]["first_section_validated"]
-    r11 = r11["diagnostic"]
+    assert result["stall"]["first_section_validated"]
     assert r11["status"] == "fails"
     assert r11["margin"] == pytest.approx(min(7 - result["stall"]["v_stall_ms"],
                                             9.1 - result["stall"]["approach_speed_ms"]))
     assert r11["critical_station"]["surface"] == "main"
-    assert r11["critical_station"]["index"] == 0
-    assert r11["critical_station"]["xyz_m"] == pytest.approx([0.,0.,0.])
+    station = r11["critical_station"]["index"]
+    assert r11["critical_station"]["xyz_m"][1] == pytest.approx(result["stall"]["stations_y"][station])
+    assert result["stall"]["stations_cl_at_stall"][station] == pytest.approx(
+        result["stall"]["stations_cl_max"][station], rel=.001)
     assert "station" in r11["reason"]
     assert result["stall"]["approach_speed_ms"] == pytest.approx(1.3 * result["stall"]["v_stall_ms"])
     roll = result["ground"]
@@ -151,7 +161,7 @@ def test_small_wing_diagnostic_names_critical_station_and_does_not_certify_r11(p
 
 def test_pack_current_limit_reduces_takeoff_thrust_and_roll_remains_feasible(power):
     limited = replace(power, pack_current_a=5.)
-    result = evaluate_flight_case(
+    result = run_flight(
         airplane(), 1.588, (.1, 0., .015), limited, MOTORS, GEAR,
         cruise_speed_ms=10., fast_speed_ms=14., pitch_travel_deg=25., approach_s=20.,
         ground_stations=7, checks={"R3", "R4"},
@@ -202,7 +212,7 @@ def test_payload_station_changes_powered_trim_at_fixed_mass(power):
 
 
 def test_full_throttle_benchmark_classifies_partial_duty_fit_failure(power):
-    result = evaluate_flight_case(
+    result = run_flight(
         airplane(), 1.35, (.10, 0., .015), power, MOTORS, GEAR,
         cruise_speed_ms=24., fast_speed_ms=25., pitch_travel_deg=25., approach_s=20.,
         climb_speed_ms=11., drag_factor=16., ground_stations=5, checks={"R4"},
@@ -229,22 +239,23 @@ def test_full_throttle_benchmark_classifies_partial_duty_fit_failure(power):
 
 
 def test_ground_support_accounts_for_pitch_height_and_which_end_has_one_wheel():
+    angles = dict(liftoff_pitch_deg=8., minimum_angle_deg=8.)
     gear = replace(GEAR, ground_pitch_deg=0.)
-    assert gear.longitudinal_support((.10, 0, .0))["margin"] == pytest.approx(.03)
-    assert gear.longitudinal_support((.15, 0, .0))["status"] == "fails"
-    assert gear.longitudinal_support(None)["status"] == "cannot assess"
+    assert gear.longitudinal_support((.10, 0, .0), **angles)["margin"] == pytest.approx(.03)
+    assert gear.longitudinal_support((.15, 0, .0), **angles)["status"] == "fails"
+    assert gear.longitudinal_support(None, **angles)["status"] == "cannot assess"
     pitched = replace(gear, ground_pitch_deg=10.)
-    assert pitched.longitudinal_support((.12, 0, .0))["tip_back_margin_deg"] < 0.
+    assert pitched.longitudinal_support((.12, 0, .0), **angles)["tip_back_margin_deg"] < 0.
     taildragger = replace(gear, layout="taildragger", steerable_xyz_m=(.5, 0, -.14))
-    assert taildragger.longitudinal_support((.20, 0, 0))["status"] == "passes"
+    assert taildragger.longitudinal_support((.20, 0, 0), **angles)["status"] == "passes"
 
 
 def test_declared_approach_limit_and_liftoff_ratio_reach_real_flight(power):
     cfg = dict(checks={"R3", "R11"}, approach_to_stall=1.4, liftoff_to_stall=1.2,
                stall_max_ms=50., approach_speed_max_ms=4., ground_stations=5)
-    r = evaluate_flight_case(airplane(), 1.3, (.1, 0., .02), power, MOTORS, GEAR, **cfg)
+    r = run_flight(airplane(), 1.3, (.1, 0., .02), power, MOTORS, GEAR, **cfg)
     stall = r["stall"]["v_stall_ms"]
-    assert r["requirements"]["R11"]["diagnostic"]["status"] == "fails"
+    assert r["requirements"]["R11"]["status"] == "fails"
     assert "approach" in r["requirements"]["R11"]["reason"].lower()
     assert r["stall"]["approach_speed_ms"] == pytest.approx(1.4 * stall)
     assert r["ground"]["liftoff_ms"] == pytest.approx(1.2 * stall)
@@ -265,15 +276,21 @@ def test_mission_energy_charges_auxiliary_load_pack_loss_and_caps_climb(power):
     cfg = dict(approach_s=20., climb_speed_ms=13., fast_speed_ms=17., cruise_speed_ms=14.,
                ground_stations=5, checks={"R4"})
     def run(aux, angle):
-        return evaluate_flight_case(airplane(), 1.35, (.10, 0., .015), power, MOTORS, GEAR,
+        return run_flight(airplane(), 1.35, (.10, 0., .015), power, MOTORS, GEAR,
                                     avionics_power_w=aux, climb_angle_max_deg=angle, **cfg)
     baseline = run(0., 10.)["mission"]
-    loaded = run(5., 10.)["mission"]
+    flight = run(5., 10.)
+    loaded = flight["mission"]
     assert loaded["climb_angle_deg"] == pytest.approx(10.)
     assert loaded["climb_power_point"]["duty_fraction"] < 1.
     assert loaded["climb_power_point"]["pack_loss_w"] > 0.
     assert loaded["energy_wh"] - baseline["energy_wh"] >= 5 * 240 / 3600
-    assert loaded["pack_loss_included"]
+    for name, point in (("climb", loaded["climb_power_point"]), ("circuits", flight["trims"]["cruise"]["power"]),
+                        ("approach", flight["trims"]["slow"]["power"])):
+        segment = loaded["segments"][name]
+        hours = segment["time_s"] / 3600
+        delivered_wh = point["pack_voltage_v"] * point["pack_current_a"] * hours
+        assert segment["energy_wh"] - delivered_wh == pytest.approx(point["pack_current_a"]**2 * power.resistance_ohm * hours)
 
 
 def test_burst_rating_requires_the_integrated_roll_to_fit_its_duration(power):
@@ -282,10 +299,77 @@ def test_burst_rating_requires_the_integrated_roll_to_fit_its_duration(power):
                     train=replace(power.train, esc_continuous_current_a=8.))
     long = replace(short, esc_peak_duration_s=20.)
     def run(pack):
-        return ground_departure(model, pack, 1.35, 7., 2., .035, stations=7)
+        return ground_departure(model, pack, 1.35, 7., 2., .035, stations=7, liftoff_to_stall=POLICY[3]["liftoff_to_stall"])
     continuous, burst = run(short), run(long)
     assert continuous["esc_rating"] == "continuous"
     assert continuous["peak_trial"]["modeled_time_s"] > .01
     assert burst["esc_rating"] == "peak"
     assert burst["time_s"] <= 20.
     assert burst["distance_m"] < continuous["distance_m"]
+
+
+@pytest.mark.parametrize(("layout", "cg_x", "single_x", "mode"), [
+    ("tricycle", .129, -.1, "tip-back"),
+    ("taildragger", .131, .5, "nose-over"),
+])
+def test_main_wheel_stability_requires_rotation_clearance(layout, cg_x, single_x, mode):
+    gear = replace(GEAR, layout=layout, ground_pitch_deg=0., steerable_xyz_m=(single_x, 0., -.14))
+    result = gear.longitudinal_support((cg_x, 0., 0.), liftoff_pitch_deg=11., minimum_angle_deg=8.)
+    assert result["status"] == "fails" and result["units"] == "deg"
+    assert result["stability_mode"] == mode
+    assert result["required_angle_deg"] == 11.
+    assert result["margin"] == pytest.approx(np.degrees(np.arctan(.001 / .14)) - 11.)
+
+
+@pytest.mark.parametrize("motor_height, expected", [(.02, "fails"), (-.16, "cannot assess")])
+def test_high_lift_rotation_preserves_ground_failure_or_conditional_liftoff(power, motor_height, expected):
+    motors = [(axis, (x, y, motor_height)) for axis, (x, y, z) in MOTORS]
+    result = run_flight(airplane(), 1.35, (.115, 0., .015), power, motors, GEAR,
+                        checks={"R6"}, r6_components={"rotation"}, pitch_travel_deg=25.)
+    row, rotation = result["requirements"]["R6"], result["rotation"]
+    assert rotation["ground_attitude_cl"] < rotation["ll_reliable_cl"] < rotation["required_aircraft_cl"]
+    assert row["status"] == expected
+    if expected == "cannot assess":
+        assert rotation["margin_nm"] > 0 and "CL" in row["reason"]
+    else:
+        assert rotation["margin_nm"] < 0
+
+
+def test_high_cl_approach_cannot_certify_trim_or_mission(power):
+    flight = run_flight(airplane(), 1.35, (.10, 0., .015), power, MOTORS, GEAR, approach_to_stall=1.02,
+                        cruise_speed_ms=12., fast_speed_ms=14., pitch_travel_deg=25., approach_s=20.,
+                        checks={"R5", "R4", "R6"}, r6_components={"slow"}, ground_stations=5)
+    assert "reliability limit" in flight["errors"]["slow"]
+    assert flight["requirements"]["R5"]["components"]["slow"]["status"] == "cannot assess"
+    assert flight["requirements"]["R6"]["status"] == "cannot assess"
+    assert flight["requirements"]["R4"]["status"] == "cannot assess"
+
+
+def test_support_uses_main_contacts_even_when_rotation_pivot_is_offset():
+    gear = replace(GEAR, ground_pitch_deg=0., pivot_xyz_m=(.2, 0, -.14))
+    result = gear.longitudinal_support((.15, 0., 0.), liftoff_pitch_deg=8., minimum_angle_deg=8.)
+    assert result["status"] == "fails" and result["margin"] == pytest.approx(-.02)
+
+
+@pytest.mark.parametrize(("cg_x", "expected"), [(.129, "fails"), (.09, "cannot assess")])
+def test_missing_liftoff_pitch_preserves_known_minimum_gear_clearance(cg_x, expected):
+    result = replace(GEAR, ground_pitch_deg=0.).longitudinal_support(
+        (cg_x, 0., 0.), liftoff_pitch_deg=None, minimum_angle_deg=8.)
+    assert result["status"] == expected
+
+
+@pytest.mark.parametrize("limited", [False, True])
+def test_static_margin_rejects_out_of_range_held_trim_sample(power, limited):
+    if limited:
+        power = replace(power, pack_current_a=1.)
+    flight = run_flight(airplane(), 1.35, (.10, 0., .015), power, MOTORS, GEAR,
+                        approach_to_stall=1.25, cruise_speed_ms=12., fast_speed_ms=14.,
+                        pitch_travel_deg=25., checks={"R5"})
+    slow = flight["trims"]["slow"]
+    assert slow["aircraft_cl"] < slow["ll_reliable_cl"]
+    row = flight["requirements"]["R5"]["components"]["slow"]
+    if limited:
+        assert slow["power_limit_confirmed"]
+        assert row["status"] == "fails" and "pack_cell_rating_a" in row["reason"]
+    else:
+        assert row["status"] == "cannot assess" and "CL" in row["reason"]

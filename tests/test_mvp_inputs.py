@@ -169,3 +169,22 @@ def test_workbook_reads_signed_travel_per_physical_surface(tmp_path):
     assert controls["ruddervator_left"].min_deflection_deg == -28
     assert controls["ruddervator_right"].min_deflection_deg == -26
     assert "Provisional" in controls["ruddervator_right"].source
+
+
+def test_catalog_esc_includes_its_installation_allowance_at_both_stations():
+    inputs = completed_inputs()
+    catalog = {"skywalker-20-mini": Range(.01425, .015, .01575)}
+    for key in ("esc_left", "esc_right"):
+        result = evaluate_mass(inputs, "empty", mass_level="high", varied_component=key,
+                               catalog_masses_kg=catalog, **GEOMETRY)
+        parts = {part.component_id: part for part in result.components}
+        assert parts[key].mass_kg == pytest.approx(.018)
+        assert "allowance" in parts[key].source
+
+
+def test_catalog_mass_with_no_identity_is_reported():
+    inputs = completed_inputs()
+    inputs.parts["esc_left"] = replace(inputs.parts["esc_left"], catalog_id=None)
+    result = evaluate_mass(inputs, "empty", **GEOMETRY)
+    assert result.mass_kg is None
+    assert "esc_left: missing catalog identity" in result.missing

@@ -30,6 +30,7 @@ flight_cases:
     density_altitude: {value: -500, unit: ft}
   takeoff_density_altitude_curve: {low: -1000, high: 3000, unit: ft}
   avionics_power: {low: 3, expected: 5, high: 7, unit: W, source: "Provisional avionics and BEC input load around the design-record 5 W allowance"}
+  gear_stability_min: {value: 8, unit: deg, source: "Provisional minimum about the mains, raised to the declared liftoff rotation attitude when larger"}
   climb_angle_max: {value: 15, unit: deg, source: "Screening bound for the shallow-climb approximation"}
   climb_height: {value: 100, unit: ft}
   liftoff_to_stall: {value: 1.1, unit: ratio}

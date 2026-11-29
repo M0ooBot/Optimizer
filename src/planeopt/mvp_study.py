@@ -7,7 +7,6 @@ from functools import lru_cache
 from math import isfinite
 from typing import Any, Callable, Mapping, Protocol
 
-from .aero import SECTION_FACTOR
 from .atmosphere import Atmosphere
 from .mvp_flight import GRAVITY, NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Level, MassResult, Part, Range, WorkbookInputs
@@ -54,14 +53,16 @@ class StudyConfig:
     bodies: tuple[dict, ...]
     flight_options: Mapping[str, Any]
     controls: Callable[[Atmosphere], Controls] | None
+    liftoff_pitch_deg: float | None
+    gear_stability_min_deg: float
+    max_mass_kg: float
+    design_da_ft: float
+    cold_da_ft: float
+    design_temperature_c: float
+    cold_temperature_c: float
+    curve_da_ft: tuple[float, ...]
     power_gap: str | None = None
     mass_cases: tuple[str, ...] = ("empty", "loaded")
-    max_mass_kg: float = 3.50 * KG_PER_LB
-    design_da_ft: float = 1300.
-    cold_da_ft: float = -500.
-    design_temperature_c: float = 20.
-    cold_temperature_c: float = 5.
-    curve_da_ft: tuple[float, ...] = tuple(range(-1000, 3001, 500))
     coarse_intervals: int = 8
     mass_tolerance_kg: float = .001
     avionics_power_w_range: Range | None = None
@@ -197,13 +198,23 @@ def _range_summary(expected, extremes):
         status = "cannot assess"
     elif status == "bounded" and no_legal:
         status = "no passing sample at an extreme"
+    scan_fields = ("non_monotonic_scan", "failing_interval", "failing_must", "unassessed_sample")
+    scan_issues = []
+    for row in [expected, *extremes]:
+        issue = {key: row[key] for key in (*scan_fields, "variation") if key in row}
+        if (row["non_monotonic_scan"] or row["unassessed_sample"] is not None
+                or (row is expected and row["failing_interval"] is not None)):
+            scan_issues.append(issue)
+        elif row is not expected and row["status"] in {"cannot assess", "no passing sample"}:
+            scan_issues.append({**issue, "blocking_reason": row["reason"]})
     return dict(
         status=status, units="lb", reason=expected["reason"],
         low_lb=low.get("payload_lb") if not incomplete else None,
         expected_lb=expected["payload_lb"],
         high_lb=high.get("payload_lb") if not incomplete else None,
         levels=dict(low=low, expected=expected, high=high), extremes=extremes,
-        non_monotonic_scan=expected["non_monotonic_scan"],
+        scan_issues=scan_issues,
+        non_monotonic_scan=any(issue["non_monotonic_scan"] for issue in scan_issues),
         failing_interval=expected["failing_interval"],
         failing_must=expected["failing_must"],
         unassessed_sample=expected["unassessed_sample"],
@@ -300,8 +311,6 @@ class _Study:
         options = dict(cfg.flight_options)
         if variation.option:
             value = variation.value if variation.model or variation.option == "avionics_power_w" else variation.level
-            if variation.option == "stall_section_factor":
-                value *= options.get("stall_section_factor", SECTION_FACTOR)
             options[variation.option] = value
         power_variation = variation if variation.catalog else EXPECTED
         power = self.power(power_variation)
@@ -311,7 +320,8 @@ class _Study:
         return evaluate_flight_case(
             cfg.airplane, mass, cg, power, cfg.motors, cfg.inputs.gear,
             bodies=cfg.bodies, atmosphere=atmosphere, checks=checks,
-            work=self.work, power_key=power_key, r6_components=pitch_components, **options,
+            work=self.work, power_key=power_key, r6_components=pitch_components,
+            liftoff_pitch_deg=cfg.liftoff_pitch_deg, **options,
         )
 
     def case(self, atmosphere, case, payload, variation=EXPECTED, requested=DYNAMIC,
@@ -368,7 +378,9 @@ class _Study:
         if control_checks:
             rows.update(self._control_checks(atmosphere, detail, variation, control_checks))
         if "R3" in checks:
-            support = detail["ground_support"] = cfg.inputs.gear.longitudinal_support(mass.cg_xyz_m)
+            support = detail["ground_support"] = cfg.inputs.gear.longitudinal_support(
+                mass.cg_xyz_m, liftoff_pitch_deg=cfg.liftoff_pitch_deg, minimum_angle_deg=cfg.gear_stability_min_deg,
+            )
             roll = detail["runway_roll"] = self._runway_row(
                 detail, rows.get("R3", _missing("Runway roll is unavailable", "R3")),
             )
@@ -404,21 +416,21 @@ class _Study:
 
     def _normalize(self, rows, detail):
         options = self.config.flight_options
-        low, high = options.get("static_margin_window", (.08, .15))
+        low, high = options["static_margin_window"]
         runway = rows.get("R3", {})
         if runway.get("mode") == "static landing gear support":
-            runway_scale = (detail.get("ground_support") or {}).get("wheelbase_m")
+            runway_scale = detail["ground_support"].get("wheelbase_m") if runway.get("units") == "m" else None
         elif runway.get("units") == "N":
             runway_scale = GRAVITY * detail["mass_kg"]
         else:
-            runway_scale = options.get("ground_roll_max_m", 45.7)
+            runway_scale = options["ground_roll_max_m"]
         scales = {
             "R3": runway_scale,
             "R4": (detail.get("mission") or {}).get("available_wh"),
             "R5": high - low,
             "R7": rows.get("R7", {}).get("minimum_helix"),
             "R9": rows.get("R9", {}).get("minimum"),
-            "R11": options.get("stall_max_ms", 7.),
+            "R11": options["stall_max_ms"],
         }
         yaw_surfaces = rows.get("R10", {}).get("surfaces", ())
         scales["R10"] = max(
@@ -442,7 +454,11 @@ class _Study:
             self.controls = cfg.controls(self.design)
         stall = flight.get("stall")
         approach = flight.get("trims", {}).get("slow", {})
-        pitch = approach.get("deflection_deg") if not approach.get("power_issue") else None
+        reliability_issue = approach.get("ll_reliability_issue")
+        slow_error = flight.get("errors", {}).get("slow", "")
+        if not reliability_issue and "lifting-line reliability limit" in slow_error:
+            reliability_issue = slow_error
+        pitch = approach.get("deflection_deg") if not (approach.get("power_issue") or reliability_issue) else None
         if pitch is not None and variation.option == "pitch_trim_offset_deg":
             pitch += variation.value
         reference = None
@@ -456,18 +472,22 @@ class _Study:
             )["stall"]
         target_cl = None
         if reference is not None:
-            approach_ratio = cfg.flight_options.get("approach_to_stall", 1.3)
+            approach_ratio = cfg.flight_options["approach_to_stall"]
             reference_speed = reference["v_stall_ms"] * approach_ratio
-            # AVL uses s_ref, whereas the reported stall coefficient uses projected wing area.
+            # Critical-section stall and AVL both use the aircraft reference area.
             target_cl = 2 * cfg.max_mass_kg * GRAVITY / (atmosphere.rho * reference_speed**2 * cfg.airplane.s_ref)
         usable_approach = stall is not None and target_cl is not None
         output = self.control_result(
             atmosphere, flight["case"], tuple(cg), pitch,
             stall["approach_speed_ms"] if stall else None,
-            target_cl, usable_approach and "R7" in checks, usable_approach and "R10" in checks,
+            target_cl, usable_approach and "R7" in checks,
+            usable_approach and "R10" in checks and not reliability_issue,
         )
         rows = {}
         for requirement in sorted(checks):
+            if requirement == "R10" and reliability_issue:
+                rows[requirement] = _missing(f"Approach pitch trim is conditional. {reliability_issue}", requirement)
+                continue
             if requirement not in output:
                 rows[requirement] = _missing("Approach stall speed or CG is unavailable", requirement)
                 continue
@@ -599,6 +619,8 @@ class _Study:
                 "Subject to fixed eligibility and the legal weight cap. Flight checks cover runway "
                 "departure and takeoff power and current limits."
             )
+        else:
+            result["scope"] = "Design-day P1 subject to every must and the legal weight cap."
         if variation != EXPECTED:
             result["variation"] = variation.evidence()
 
@@ -629,10 +651,11 @@ class _Study:
                 return self.case(atmosphere, case, payload, variation, frozenset({"R3"}))["requirements"]
             return self._payload_case(atmosphere, case, payload, variation)
 
-        empty_judgment = self._assess(rows("empty", 0.))
-        if empty_judgment[0] is not True:
-            status = "no passing sample" if empty_judgment[0] is False else "cannot assess"
-            return blocked(status, empty_judgment[1])
+        empty_ok, empty_reason = self._assess(rows("empty", 0.))
+        if empty_ok is not True:
+            if empty_ok is None:
+                result["unassessed_sample"] = dict(case="empty", payload_kg=0., reason=empty_reason)
+            return blocked("no passing sample" if empty_ok is False else "cannot assess", empty_reason)
 
         def assess(payload):
             mass = self.mass("loaded", payload, variation)
@@ -831,17 +854,15 @@ class _Study:
             for key in REQUIREMENTS
         }
         curve = self.curve(expected)
-        cold = next(point["payload"] for point in curve if "cold day" in point["markers"])
-        cold_payload = cold["payload_kg"]
         cold_flights = {
-            case: self.case(self.cold, case, 0. if case == "empty" else
-                            report_payload if cold_payload is None else cold_payload, requested=DYNAMIC - {"R11"})
+            case: self.case(self.cold, case, 0. if case == "empty" else report_payload,
+                            requested=DYNAMIC - {"R11"})
             for case in cfg.mass_cases
         }
-        if "loaded" in cold_flights and cold_payload is None:
-            cold_flights["loaded"].setdefault(
-                "selection", "Diagnostic loaded case at the design-day study payload",
-            )
+        if "loaded" in cold_flights:
+            selection = ("Diagnostic loaded case at the design-day study payload"
+                         if diagnostic else "Loaded case at the design-day P1")
+            cold_flights["loaded"].setdefault("selection", selection)
         flights["cold_day"] = cold_flights
         return StudyResult(requirements, payload, curve, flights, [
             *NOT_CHECKED,

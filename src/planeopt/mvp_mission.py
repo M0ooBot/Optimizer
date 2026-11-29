@@ -6,7 +6,7 @@ import numpy as np
 from scipy.integrate import simpson
 
 
-def ground_roll(mass_kg, stall_ms, friction, forces, *, stations=25, liftoff_to_stall=1.1):
+def ground_roll(mass_kg, stall_ms, friction, forces, *, liftoff_to_stall, stations=25):
     """Integrate dt/dV and dx/dV from rest on a level runway.
 
     At each speed the callback supplies forward thrust, positive-up combined
@@ -46,7 +46,7 @@ class MissionInfeasible(ValueError):
 
 def mission_energy(ground, mass_kg, *, climb_speed_ms, climb_thrust_n, climb_drag_n,
                    climb_power_w, cruise_power_w, approach_power_w,
-                   duration_s=240., approach_s, climb_height_m=30.48, climb_angle_max_deg=15.):
+                   duration_s, approach_s, climb_height_m, climb_angle_max_deg):
     """Steady excess-power climb followed by circuits and a timed approach."""
     inputs = (mass_kg, climb_speed_ms, climb_power_w, cruise_power_w, approach_power_w,
               duration_s, approach_s, climb_height_m)
@@ -82,6 +82,7 @@ def payload_search(max_payload_kg, assess, *, intervals=10, tolerance_kg=.001):
 
     assess returns (True/False/None, governing requirement/reason). Unknown
     samples break the interval, so a later pass cannot establish the bound.
+    Report the first failure interval separately from the selected payload's limiter.
     """
     if (not math.isfinite(max_payload_kg) or max_payload_kg < 0 or intervals < 2 or
             not math.isfinite(tolerance_kg) or tolerance_kg <= 0):
@@ -89,9 +90,10 @@ def payload_search(max_payload_kg, assess, *, intervals=10, tolerance_kg=.001):
     masses = np.linspace(0, max_payload_kg, intervals + 1) if max_payload_kg else (0.,)
     samples = [(float(mass), *assess(float(mass))) for mass in masses]
     first_pass = next((i for i, (_, ok, _) in enumerate(samples) if ok is True), len(samples))
-    first_fail = next((i for i in range(first_pass + 1, len(samples)) if samples[i][1] is False),
-                      len(samples))
-    reentry = next((mass for mass, ok, _ in samples[first_fail + 1:] if ok is True), None)
+    bracket_failure = next((i for i in range(first_pass + 1, len(samples)) if samples[i][1] is False),
+                           len(samples))
+    first_failure = next((i for i, (_, ok, _) in enumerate(samples) if ok is False), len(samples))
+    reentry = next((mass for mass, ok, _ in samples[first_failure + 1:] if ok is True), None)
     unknown = next((i for i, (_, ok, _) in enumerate(samples) if ok is None), len(samples))
     result = dict(non_monotonic_scan=reentry is not None, scan=samples, resolution_kg=tolerance_kg,
                   failing_interval=None, failing_must=None, unassessed_sample=None)
@@ -107,27 +109,27 @@ def payload_search(max_payload_kg, assess, *, intervals=10, tolerance_kg=.001):
 
     if unknown < len(samples):
         set_unknown(samples[unknown][0], samples[unknown][2])
-    if first_fail < len(samples):
-        last_fail = first_fail
+    if first_failure < len(samples) and first_pass < len(samples):
+        last_fail = first_failure
         while last_fail + 1 < len(samples) and samples[last_fail + 1][1] is False:
             last_fail += 1
-        result["failing_interval"] = dict(lower_payload_kg=samples[first_fail][0],
+        result["failing_interval"] = dict(lower_payload_kg=samples[first_failure][0],
                                           upper_payload_kg=samples[last_fail][0],
                                           reentry_payload_kg=reentry)
-        result["failing_must"] = _must_from_reason(samples[first_fail][2])
+        result["failing_must"] = _must_from_reason(samples[first_failure][2])
     if unknown < first_pass:
         return unresolved()
     if first_pass == len(samples):
         reason = samples[0][2]
         return {**result, "status": "no passing sample", "payload_kg": None,
                 "reason": reason, "failing_must": _must_from_reason(reason)}
-    if unknown < first_fail:
+    if unknown < bracket_failure:
         return unresolved(samples[unknown - 1][0])
-    if first_fail == len(samples):
+    if bracket_failure == len(samples):
         return {**result, "status": "bounded", "payload_kg": max_payload_kg, "reason": "R1 weight cap"}
 
-    low = samples[first_fail - 1][0]
-    high, _, reason = samples[first_fail]
+    low = samples[bracket_failure - 1][0]
+    high, _, reason = samples[bracket_failure]
     while high - low > tolerance_kg:
         mid = (low + high) / 2
         ok, why = assess(mid)
@@ -138,9 +140,10 @@ def payload_search(max_payload_kg, assess, *, intervals=10, tolerance_kg=.001):
             low = mid
         else:
             high, reason = mid, why
-    result["failing_interval"]["lower_payload_kg"] = high
-    return {**result, "status": "bounded", "payload_kg": low, "reason": reason,
-            "failing_must": _must_from_reason(reason)}
+    if bracket_failure == first_failure:
+        result["failing_interval"]["lower_payload_kg"] = high
+        result["failing_must"] = _must_from_reason(reason)
+    return {**result, "status": "bounded", "payload_kg": low, "reason": reason}
 
 
 def _must_from_reason(reason):

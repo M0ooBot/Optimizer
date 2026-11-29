@@ -34,6 +34,7 @@ PART_FIELDS = {
     "rate_unit": "text", "nose_shape_factor": "1", "tail_shape_factor": "1",
     **CONTROL_FIELDS,
 }
+ALLOWANCE_FIELDS = {f"allowance_{level}": "kg" for level in LEVELS}
 GEAR_FIELDS = {
     "layout": "text",
     **{f"{station}_{axis}": "m" for station in ("main_left", "main_right", "steerable", "pivot") for axis in "xyz"},
@@ -91,6 +92,7 @@ class Part:
     geometry_key: str | None
     rate: Range | None
     control_travel: ControlTravel | None = None
+    installation_allowance_kg: Range | None = None
 
 
 @dataclass(frozen=True)
@@ -132,10 +134,10 @@ class LandingGear:
     rolling_friction: Range | None
     source: str
 
-    def longitudinal_support(self, cg_xyz_m):
+    def longitudinal_support(self, cg_xyz_m, *, liftoff_pitch_deg, minimum_angle_deg):
         """Signed distances to the axle limits with gravity vertical on the runway."""
         if cg_xyz_m is None or any(value is None for value in (
-            self.pivot_xyz_m, self.steerable_xyz_m, self.ground_pitch_deg, self.layout
+            self.main_left_xyz_m, self.main_right_xyz_m, self.steerable_xyz_m, self.ground_pitch_deg, self.layout
         )):
             return dict(status="cannot assess", reason="CG or ground contact geometry missing",
                         margin=None, units="m", tip_back_margin_deg=None)
@@ -143,7 +145,8 @@ class LandingGear:
         def runway(point):
             x, _, z = point
             return x * cos(theta) + z * sin(theta), -x * sin(theta) + z * cos(theta)
-        main_x, main_z = runway(self.pivot_xyz_m)
+        main_contact = tuple((a + b) / 2 for a, b in zip(self.main_left_xyz_m, self.main_right_xyz_m, strict=True))
+        main_x, main_z = runway(main_contact)
         single_x, single_z = runway(self.steerable_xyz_m)
         x, z = runway(cg_xyz_m)
         front, rear = ((single_x, single_z), (main_x, main_z)) if self.layout == "tricycle" else (
@@ -152,10 +155,33 @@ class LandingGear:
             return dict(status="cannot assess", reason="Invalid axle order or CG height for gear layout",
                         margin=None, units="m", tip_back_margin_deg=None)
         margin = min(x-front[0], rear[0]-x)
-        angle = degrees(atan2(rear[0]-x, z-rear[1]))
-        return dict(status="passes" if margin > 0 else "fails", margin=margin, units="m",
-                    tip_back_margin_deg=angle, wheelbase_m=rear[0]-front[0],
-                    reason=f"Ground support margin {margin:.4f} m; tip-back margin {angle:.2f}°")
+        tricycle = self.layout == "tricycle"
+        mode = "tip-back" if tricycle else "nose-over"
+        arm = main_x - x if tricycle else x - main_x
+        angle = degrees(atan2(arm, z-main_z))
+        result = dict(margin=margin, units="m", wheelbase_m=rear[0]-front[0],
+                      stability_mode=mode, stability_angle_deg=angle,
+                      tip_back_margin_deg=angle if tricycle else None)
+        if margin <= 0:
+            return {**result, "status": "fails", "reason": f"CG outside ground contacts ({margin:.4f} m)"}
+        if minimum_angle_deg is not None and not 0 < minimum_angle_deg < 90:
+            raise ValueError("Invalid minimum wheel stability angle")
+        if liftoff_pitch_deg is not None and not abs(liftoff_pitch_deg) < 90:
+            raise ValueError("Invalid liftoff pitch angle")
+        bounds = [] if minimum_angle_deg is None else [minimum_angle_deg]
+        if liftoff_pitch_deg is not None:
+            bounds.extend((abs(liftoff_pitch_deg), abs(liftoff_pitch_deg - self.ground_pitch_deg)))
+        required = max(bounds, default=0.)
+        if angle >= required and (minimum_angle_deg is None or liftoff_pitch_deg is None):
+            return {**result, "status": "cannot assess", "margin": None,
+                    "reason": "Liftoff attitude and minimum wheel stability angle are required"}
+        clearance = angle - required
+        result.update(required_angle_deg=required, angle_margin_deg=clearance)
+        reason = f"Ground support {margin:.4f} m; {mode} angle at mains {angle:.2f}° against {required:.2f}°"
+        if clearance < 0:
+            return {**result, "status": "fails", "margin": clearance, "units": "deg", "reason": reason,
+                    "fractional_margin": clearance / required}
+        return {**result, "status": "passes", "reason": reason}
 
     def drag_coefficient(self, reference_area_m2: float, level: Level = "expected") -> float | None:
         if self.drag_area_m2 is None:
@@ -341,6 +367,9 @@ def _read_parts(rows: list[_Row]) -> tuple[dict[str, Part], Pod]:
             pod = Pod(envelope, nose, tail)
         elif nose is not None or tail is not None:
             raise WorkbookError(f"{row.cell('nose_shape_factor')} is reserved for the pod")
+        allowance = row.interval("allowance") if "allowance_low" in row.values else None
+        if allowance is not None and kind != "catalog":
+            raise WorkbookError(f"{row.cell('allowance_low')} requires a catalog part")
         parts[key] = Part(
             name=row.text("component", required=True),
             mass_model=kind,
@@ -356,7 +385,7 @@ def _read_parts(rows: list[_Row]) -> tuple[dict[str, Part], Pod]:
             catalog_id=row.text("catalog_id"),
             geometry_key=geometry_key,
             rate=rate,
-            control_travel=_read_control(row, key),
+            control_travel=_read_control(row, key), installation_allowance_kg=allowance,
         )
     required = {"payload", "pod", "landing_gear", "battery", *MOTOR_IDS, "prop_left", "prop_right", "esc_left", "esc_right"}
     required.update(f"servo_{control_id}" for control_id in CONTROL_IDS)
@@ -413,7 +442,10 @@ def read_workbook(path: str | Path) -> WorkbookInputs:
         required = {"Parts", "Landing gear", "Mass cases"}
         if set(book.sheetnames) != required:
             raise WorkbookError(f"Workbook requires exactly these sheets: {', '.join(sorted(required))}")
-        parts, pod = _read_parts(_read_rows(book["Parts"], PART_FIELDS))
+        sheet = book["Parts"]
+        has_allowances = any(cell.value in ALLOWANCE_FIELDS for cell in sheet[1])
+        fields = {**PART_FIELDS, **ALLOWANCE_FIELDS} if has_allowances else PART_FIELDS
+        parts, pod = _read_parts(_read_rows(sheet, fields))
         gear = _read_gear(_read_rows(book["Landing gear"], GEAR_FIELDS))
         cases = _read_cases(_read_rows(book["Mass cases"], CASE_FIELDS), parts)
         return WorkbookInputs(parts, gear, cases, pod)
@@ -469,6 +501,10 @@ def evaluate_mass(
             raise ValueError(f"{key} station requires three finite values")
         mass_range = part.mass_kg
         source = part.source
+        if part.mass_model == "catalog" and not part.catalog_id:
+            missing.append(f"{key}: missing catalog identity")
+            complete_mass = False
+            continue
         if part.mass_model == "payload" and payload_kg is not None:
             mass = payload_kg
             source = "Payload mass supplied by evaluator"
@@ -490,11 +526,15 @@ def evaluate_mass(
                 body = inputs.pod.body_terms()
                 if body is not None:
                     amount = body["wetted_area_m2"]
-            elif part.mass_model == "catalog" and part.catalog_id is not None:
+            elif part.mass_model == "catalog":
                 catalog_range = (catalog_masses_kg or {}).get(part.catalog_id)
                 if catalog_range is not None:
                     mass_range = catalog_range
                     source = f"Catalog {part.catalog_id}"
+                    if part.installation_allowance_kg is not None:
+                        mass_range = Range(*(catalog_range.at(k) + part.installation_allowance_kg.at(k)
+                                             for k in LEVELS))
+                        source += " plus workbook installation allowance"
                 elif catalog_masses_kg is not None:
                     mass_range = None
             if amount is not None and rate is not None:

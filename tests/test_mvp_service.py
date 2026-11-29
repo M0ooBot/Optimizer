@@ -14,7 +14,7 @@ import yaml
 from planeopt.mvp_candidate import read_candidate, spar_verdict
 from planeopt.mvp_evaluate import _source_git, empty_mass_check, evaluate
 from planeopt.mvp_inputs import ComponentMass, MassResult, read_workbook
-from planeopt.mvp_server import compare, save_run
+from planeopt.mvp_server import compare, evidence_plot, save_run, server
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "data" / "catalog"
@@ -129,7 +129,7 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert model["lifting_line"] == {
         "spanwise_resolution": 4, "vortex_core_radius": 1e-6, "neuralfoil_model_size": "medium",
     }
-    assert model["stall"]["nominal_section_factor"] == .95
+    assert model["stall"]["nominal_section_factor"] == 1.
     assert model["avl"]["wing_target_strips_per_half"] == 24
     assert model["mass_search"] == {"payload_coarse_intervals": 8, "mass_tolerance_kg": .001}
     references = sampled_provenance["reference_dimensions"]
@@ -302,14 +302,23 @@ def test_comparison_ranks_disjoint_ranges_and_reports_reversals(design):
     runs = [
         evaluation("first", (.7, 1.3, 1.7), [extreme(.7), extreme(.8, component="Battery")]),
         evaluation("second", (.9, 1.1, 1.4), [extreme(1.4, mass=.6), extreme(1.4, level="low")]),
-        evaluation("third", (1.8, 2., 2.2), non_monotonic_scan=True, failing_must="R3",
-                   failing_interval={"lower_payload_kg": .92, "upper_payload_kg": .921}),
+        evaluation("third", (1.8, 2., 2.2), non_monotonic_scan=True, scan_issues=[{
+            "variation": {"input": "Airframe", "level": "high"},
+            "non_monotonic_scan": True, "failing_must": "R3",
+            "failing_interval": {"lower_payload_kg": .92, "upper_payload_kg": .921},
+        }]),
         evaluation("pending", (None, None, None),
                    unassessed_sample={"payload_kg": .45, "reason": "Propeller data unavailable"}),
+        evaluation("incomplete", (None, 1.5, None), scan_issues=[
+            {"variation": {"input": "Airframe", "level": "high"},
+             "unassessed_sample": {"case": "empty", "payload_kg": 0., "reason": "R5 trim evidence missing"}},
+            {"variation": {"input": "Battery", "level": "low"},
+             "blocking_reason": "Missing mass or CG (Battery)"},
+        ]),
     ]
     comparison = compare(design, runs)
     pairs = {tuple(row["revisions"]): row for row in comparison["payload_comparisons"]}
-    assert len(pairs) == 6
+    assert len(pairs) == 10
     overlap = pairs["first", "second"]
     assert overlap["status"] == "overlap"
     assert overlap["winner"] is None
@@ -323,8 +332,12 @@ def test_comparison_ranks_disjoint_ranges_and_reports_reversals(design):
     html = Path(comparison["html"]).read_text(encoding="utf-8")
     assert "Order reverses for Airframe at high" in html
     assert "Non-monotonic payload scan" in html
-    assert "First failure interval 0.920–0.921 kg · R3" in html
-    assert "Unassessed at 0.450 kg · Propeller data unavailable" in html
+    assert "Airframe at high" in html
+    assert "First failure interval 2.028–2.030 lb · R3" in html
+    assert "Unassessed at 0.992 lb · Propeller data unavailable" in html
+    assert "Range unavailable" in html
+    assert "Empty case unassessed at 0.000 lb · R5 trim evidence missing" in html
+    assert "Missing mass or CG (Battery)" in html
 
 
 def test_comparison_rejects_result_linked_out_of_run_directory(design):
@@ -379,7 +392,8 @@ def test_edited_intent_changes_speed_and_energy_verdicts(design, tmp_path, monke
     path = design / "intent.yaml"
     baseline = yaml.safe_load(path.read_text(encoding="utf-8"))
     runway = next(r["numbers"] for r in baseline["requirements"] if r["id"] == "R3")
-    runway["ground_roll_max"]["value"] = 3.1
+    runway_limit_m = 2.5
+    runway["ground_roll_max"]["value"] = runway_limit_m
     plane = airplane()
 
     # Use the same geometry, mass and CG for every real flight solve so that
@@ -403,11 +417,8 @@ def test_edited_intent_changes_speed_and_energy_verdicts(design, tmp_path, monke
         return intent
 
     def approach_verdict(flight):
-        verdict = flight["requirements"]["R11"]
-        if flight["stall"]["first_section_validated"] is False:
-            assert verdict["status"] == "cannot assess"
-            return verdict["diagnostic"]
-        return verdict
+        assert flight["stall"]["first_section_validated"]
+        return flight["requirements"]["R11"]
 
     before, before_settings = run(baseline, "R3", "R4", "R11")
     assert before["requirements"]["R3"]["status"] == "passes"
@@ -418,20 +429,22 @@ def test_edited_intent_changes_speed_and_energy_verdicts(design, tmp_path, monke
     intent["flight_cases"]["liftoff_to_stall"]["value"] = 1.2
     liftoff, _ = run(intent, "R3")
     assert liftoff["ground"]["liftoff_ms"] == pytest.approx(1.2 * before["stall"]["v_stall_ms"])
-    assert before["ground"]["distance_m"] < 3.1 < liftoff["ground"]["distance_m"]
+    assert before["ground"]["distance_m"] < runway_limit_m < liftoff["ground"]["distance_m"]
     assert liftoff["requirements"]["R3"]["status"] == "fails"
 
     intent = deepcopy(baseline)
-    intent["flight_cases"]["approach_to_stall"]["value"] = 1.45
+    approach_ratio = 1.6
+    intent["flight_cases"]["approach_to_stall"]["value"] = approach_ratio
     approach, _ = run(intent, "R11")
-    assert approach["stall"]["approach_speed_ms"] == pytest.approx(1.45 * before["stall"]["v_stall_ms"])
+    assert approach["stall"]["approach_speed_ms"] == pytest.approx(approach_ratio * before["stall"]["v_stall_ms"])
     assert before["stall"]["approach_speed_ms"] < 9.1 < approach["stall"]["approach_speed_ms"]
     assert approach_verdict(approach)["status"] == "fails"
 
-    limit, _ = run(edit_requirement("R11", "approach_speed_max", 8.), "R11")
+    approach_limit_ms = 7.5
+    limit, _ = run(edit_requirement("R11", "approach_speed_max", approach_limit_ms), "R11")
     assert limit["stall"]["approach_speed_ms"] == pytest.approx(before["stall"]["approach_speed_ms"])
     assert approach_verdict(limit)["status"] == "fails"
-    assert approach_verdict(limit)["margin"] == pytest.approx(8. - before["stall"]["approach_speed_ms"])
+    assert approach_verdict(limit)["margin"] == pytest.approx(approach_limit_ms - before["stall"]["approach_speed_ms"])
 
     reserve, reserve_settings = run(edit_requirement("R4", "usable_energy_multiplier", .01), "R3", "R4", "R11")
     assert reserve_settings == {**before_settings, "usable_energy_multiplier": .01}
@@ -467,3 +480,61 @@ def test_missing_approach_ratio_is_rejected(design):
     path.write_text(yaml.safe_dump(intent), encoding="utf-8")
     with pytest.raises(ValueError, match="approach_to_stall"):
         evaluate(design, "pending", None, None, CATALOG)
+
+
+
+def test_comparison_plot_separates_all_musts_p1_from_runway_payload(monkeypatch):
+    from matplotlib.axes import Axes
+
+    lines = {}
+    plot = Axes.plot
+
+    def track(axes, *args, **kwargs):
+        line, = plot(axes, *args, **kwargs)
+        lines[line.get_label()] = (list(line.get_xdata()), list(line.get_ydata()), line.get_linestyle())
+        return [line]
+
+    monkeypatch.setattr(Axes, "plot", track)
+    record = {"plots": {"density_altitude": [
+        {"da_ft": -500., "payload_lb": 1.3, "takeoff_mass_lb": 4.,
+         "payload": {"flight_checks": ["R3"]}},
+        {"da_ft": 0., "payload_lb": None, "takeoff_mass_lb": None,
+         "payload": {"flight_checks": ["R3"]}},
+        {"da_ft": 500., "payload_lb": 1.25, "takeoff_mass_lb": 3.8,
+         "payload": {"flight_checks": ["R3"]}},
+        {"da_ft": 1300., "payload_lb": .53, "takeoff_mass_lb": 3.5,
+         "payload": {"flight_checks": ["R3", "R5", "R11"]}},
+        {"da_ft": 3000., "payload_lb": 1.2, "takeoff_mass_lb": 3.,
+         "payload": {"flight_checks": ["R3"]}},
+    ]}}
+    assert evidence_plot(record, "density_altitude")
+    assert lines["Runway and weight-cap payload"][:2] == (
+        [-500., 0., 500., 1300., 3000.], [1.3, None, 1.25, None, 1.2],
+    )
+    assert lines["Design-day P1 (all musts)"] == ([1300.], [.53], "None")
+    assert lines["Runway-limited all-up mass"][:2] == (
+        [-500., 0., 500., 1300., 3000.], [4., None, 3.8, 3.5, 3.],
+    )
+
+
+def test_compact_mcp_payload_includes_edge_scan_evidence(design, monkeypatch):
+    pytest.importorskip("mcp")
+    from planeopt import mvp_evaluate
+
+    issues = [
+        {"variation": {"input": "Airframe", "level": "high"},
+         "unassessed_sample": {"case": "empty", "payload_kg": 0., "reason": "R5 missing trim evidence"}},
+        {"variation": {"input": "Battery", "level": "low"},
+         "blocking_reason": "Missing mass or CG (Battery)"},
+    ]
+    monkeypatch.setattr(mvp_evaluate, "evaluate", lambda *args: {
+        "revision": "pending", "not_checked": [], "prediction_lb": None,
+        "prediction_disagrees_by_factor_of_two": None, "geometry_fidelity": None,
+        "catalog_mass_differences": [], "payload": {"status": "cannot assess", "scan_issues": issues},
+        "requirements": {},
+    })
+    service = server(design.parent, CATALOG)
+    _, compact = asyncio.run(service.call_tool("evaluate_candidate", {
+        "design_folder": design.name, "candidate_revision": "pending",
+    }))
+    assert compact["payload"]["scan_issues"] == issues

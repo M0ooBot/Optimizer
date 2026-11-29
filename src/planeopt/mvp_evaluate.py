@@ -77,7 +77,8 @@ def _model_settings():
             "spanwise_resolution": inspect.signature(asb.LiftingLine).parameters["spanwise_resolution"].default,
             "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE,
         },
-        "stall": {"nominal_section_factor": aero.SECTION_FACTOR, "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE},
+        "stall": {"method": "lifting_line_critical_section", "nominal_section_factor": aero.MVP_SECTION_FACTOR,
+                  "ll_reliable_cl": aero.MVP_LL_RELIABLE_CL, "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE},
         "avl": {
             "chordwise_panels": AVL_CHORDWISE_PANELS,
             "wing_target_strips_per_half": AVL_WING_TARGET_STRIPS,
@@ -150,9 +151,22 @@ def flight_policy(days, quantities):
                     for key in ("low", "expected", "high")))
     if not 0 <= watts.low <= watts.expected <= watts.high:
         raise ValueError("Avionics power bounds must be nonnegative and ordered")
+    min_angle = number(days, "gear_stability_min", "deg")
+    if not 0 < min_angle < 90:
+        raise ValueError("Minimum gear stability angle must be between 0 and 90 degrees")
     opts = dict(liftoff_to_stall=liftoff, approach_to_stall=approach, approach_speed_max_ms=approach_max,
                 climb_angle_max_deg=climb_angle, avionics_power_w=watts.expected)
-    return reserve, altitudes, watts, opts
+    opts.update(
+        ground_roll_max_m=min(quantities["R3"]["ground_roll_max"],
+                              quantities["R3"]["designer_distance"] * .3048),
+        stall_max_ms=quantities["R11"]["stall_speed_max"],
+        mission_duration_s=quantities["R4"]["mission_duration"],
+        climb_height_m=number(days,"climb_height","ft") * .3048,
+        static_margin_window=tuple(quantities["R5"]["static_margin_"+end]
+                                   for end in ("min","max")),
+        trim_throw_fraction=quantities["R6"]["trim_throw_max"],
+    )
+    return reserve, altitudes, watts, opts, min_angle
 
 
 def empty_mass_check(mass, inputs, cap):
@@ -295,6 +309,7 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
     mass_differences = {
         key: dict(catalog_id=part.catalog_id, workbook_kg=asdict(part.mass_kg),
                   catalog_kg=asdict(cat_masses[part.catalog_id]),
+                  installation_allowance_kg=asdict(part.installation_allowance_kg) if part.installation_allowance_kg else None,
                   applied="measured" if part.measured_mass_kg is not None else "catalog")
         for key, part in inputs.parts.items()
         if part.mass_model == "catalog" and part.mass_kg and part.catalog_id in cat_masses
@@ -351,7 +366,7 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
     from .mvp_study import run_study
 
     ids = tuple(inputs.parts[k].catalog_id for k in ("motor_left", "prop_left", "esc_left", "battery"))
-    reserve, altitudes, watts, flight_opts = policy
+    reserve, altitudes, watts, flight_opts, min_angle = policy
     paired = tuple(inputs.parts[k].catalog_id for k in ("motor_right", "prop_right", "esc_right"))
     def power(variations):
         if ids[:3] != paired:
@@ -374,17 +389,7 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
     elif all(pitch):
         opts["pitch_travel_deg"] = (max(p.min_deflection_deg for p in pitch),
                                     min(p.max_deflection_deg for p in pitch))
-    opts.update(
-        **flight_opts,
-        ground_roll_max_m=min(quantities["R3"]["ground_roll_max"],
-                              quantities["R3"]["designer_distance"] * .3048),
-        stall_max_ms=quantities["R11"]["stall_speed_max"],
-        mission_duration_s=quantities["R4"]["mission_duration"],
-        climb_height_m=number(days,"climb_height","ft") * .3048,
-        static_margin_window=tuple(quantities["R5"]["static_margin_"+end]
-                                   for end in ("min","max")),
-        trim_throw_fraction=quantities["R6"]["trim_throw_max"],
-    )
+    opts.update(flight_opts)
     body = inputs.pod.body_terms()
 
     def controls(atmosphere):
@@ -403,6 +408,7 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         fixed_requirements={k:record["requirements"][k] for k in ("R1","R2","R8")},
         bodies=(body,) if body else (), flight_options=opts, mass_cases=tuple(cases),
         curve_da_ft=altitudes, avionics_power_w_range=watts,
+        liftoff_pitch_deg=study.get("liftoff_pitch_deg"), gear_stability_min_deg=min_angle,
         max_mass_kg=target, design_da_ft=number(days["design_day"], "density_altitude","ft"),
         cold_da_ft=number(days["cold_day"], "density_altitude","ft"),
         design_temperature_c=number(days["design_day"], "temperature","degC"),
@@ -422,7 +428,9 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         for y, cl, maximum in sorted(zip(stall.get("stations_y", []),
             stall.get("stations_cl_at_stall", []), stall.get("stations_cl_max", []), strict=True))
     ]
-    if stall and stall.get("first_section_validated") is False:
+    if stall.get("method") == "lifting_line_critical_section":
+        record["plots"]["section_lift_basis"] = "Critical-section lifting-line load at first section onset"
+    elif stall and stall.get("first_section_validated") is False:
         record["plots"]["section_lift_basis"] = "Schrenk diagnostic estimate; lifting-line first-section onset unresolved"
         record["not_checked"].append("Flight checks requiring stall or approach speed use a diagnostic Schrenk estimate")
     record["solver_settings"] = dict(opts, usable_energy_multiplier=reserve, avionics_power_w_range=asdict(watts))

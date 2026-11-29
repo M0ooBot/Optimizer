@@ -17,11 +17,19 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 <thead><tr><th scope="col">Measure</th>{% for record in records %}<th scope="col">{{ record.revision }}</th>{% endfor %}</tr></thead>
 <tbody><tr><th scope="row">Payload (lb)</th>{% for payload in result.payloads %}<td>
 {% if payload.expected_lb is defined and payload.expected_lb is not none %}{{ '%.3f'|format(payload.expected_lb) }}
-{% if payload.low_lb is defined and payload.high_lb is defined and payload.low_lb is not none and payload.high_lb is not none %}<small>Range {{ '%.3f'|format(payload.low_lb) }}–{{ '%.3f'|format(payload.high_lb) }} lb</small>{% endif %}
+{% if payload.low_lb is defined and payload.high_lb is defined and payload.low_lb is not none and payload.high_lb is not none %}<small>Range {{ '%.3f'|format(payload.low_lb) }}–{{ '%.3f'|format(payload.high_lb) }} lb</small>{% else %}<small>Range unavailable</small>{% endif %}
 {% else %}Cannot assess{% endif %}<small>{{ payload.reason }}</small>
-{% if payload.non_monotonic_scan %}<strong>Non-monotonic payload scan</strong>{% endif %}
-{% if payload.failing_interval %}<small>First failure interval {{ '%.3f'|format(payload.failing_interval.lower_payload_kg) }}–{{ '%.3f'|format(payload.failing_interval.upper_payload_kg) }} kg · {{ payload.failing_must or payload.reason }}</small>{% endif %}
-{% if payload.unassessed_sample %}<small>Unassessed at {{ '%.3f'|format(payload.unassessed_sample.payload_kg) }} kg · {{ payload.unassessed_sample.reason }}</small>{% endif %}</td>{% endfor %}</tr>
+{% for issue in payload.get('scan_issues', [payload]) %}
+{% if issue.non_monotonic_scan or issue.failing_interval or issue.unassessed_sample or issue.blocking_reason %}
+{% if issue.variation %}<small><strong>{{ issue.variation.input }} at {{ issue.variation.level }}</strong></small>{% endif %}
+{% if issue.non_monotonic_scan %}<small><strong>Non-monotonic payload scan</strong></small>{% endif %}
+{% if issue.failing_interval %}
+<small>First failure interval {{ '%.3f'|format(issue.failing_interval.lower_payload_kg / kg_per_lb) }}–{{ '%.3f'|format(issue.failing_interval.upper_payload_kg / kg_per_lb) }} lb{% if issue.failing_must %} · {{ issue.failing_must }}{% endif %}</small>
+{% if issue.failing_interval.reentry_payload_kg is number %}<small>Passes again at {{ '%.3f'|format(issue.failing_interval.reentry_payload_kg / kg_per_lb) }} lb</small>{% endif %}
+{% endif %}
+{% if issue.unassessed_sample %}<small>{% if issue.unassessed_sample.case == 'empty' %}Empty case unassessed{% else %}Unassessed{% endif %} at {{ '%.3f'|format(issue.unassessed_sample.payload_kg / kg_per_lb) }} lb · {{ issue.unassessed_sample.reason }}</small>{% endif %}
+{% if issue.blocking_reason %}<small>{{ issue.blocking_reason }}</small>{% endif %}
+{% endif %}{% endfor %}</td>{% endfor %}</tr>
 {% for id, row in result.requirements.items() %}<tr><th scope="row">{{ id }}</th>{% for entry in row %}<td><strong>{{ entry.status }}</strong><span>{{ entry.reason }}</span>
 {% if entry.speed_basis %}<small>{{ entry.speed_basis }}</small>{% endif %}
 {% if entry.case %}<small>Case {{ entry.case }}</small>{% endif %}

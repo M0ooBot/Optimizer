@@ -86,7 +86,7 @@ dev = [
 # was written to prevent, arriving through the command that documents it.
 # Marker expressions are not selection lists: `not solve` is the one that
 # actually subtracts something.
-addopts = "-m 'not solve and not slow'"
+addopts = "-rs -m 'not solve and not slow'"
 markers = [
     "solve: runs a full optimizer solve — minutes of runtime and GB of RAM",
     "slow: minutes of runtime, but no NLP and no large memory footprint",

@@ -140,6 +140,13 @@ class LongitudinalModel:
         }
 
 
+def _ll_limit_issue(cl):
+    if cl > aero.MVP_LL_RELIABLE_CL:
+        return (f"Aircraft CL {cl:.3f} exceeds the lifting-line reliability limit "
+                f"of {aero.MVP_LL_RELIABLE_CL:.2f}")
+    return None
+
+
 def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
                  guess=(2., 0.), gear_drag_xyz_m=None, open_circuit_v=None, auxiliary_power_w=0.):
     """Solve lift, axial force and pitch together with required total thrust.
@@ -180,6 +187,9 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
         if max(abs(fit.fun)) <= 1e-5:
             break
     else:
+        issue = _ll_limit_issue(weight / q_s)
+        if issue:
+            raise ValueError(f"{issue} on the level-flight lift demand; high-CL trim is conditional")
         raise RuntimeError(f"Powered trim did not converge at {speed_ms:.3g} m/s within the LL search bounds")
 
     alpha, deflection = map(float, fit.x)
@@ -216,11 +226,12 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
             power_issue = "Power limit: " + ", ".join(power_point["violations"])
     # The fitted thrust point may be outside the electrical limits. In that
     # case the theoretical aerodynamic root is still useful as a diagnostic.
-    cls, cms = [], []
+    cls, cms, aerodynamic_cls = [], [], []
     for offset in aero.SM_ALPHA_OFFSETS:
         point, _, up, pitch = (air, thrust, thrust_up, thrust_pitch) if offset == 0 else state(
             alpha + offset, deflection, thrust,
         )
+        aerodynamic_cls.append(point["lift_n"] / q_s)
         cls.append((point["lift_n"] + up) / q_s)
         cms.append((point["pitch_nm"] + pitch) / (q_s * c_ref))
     margin = None
@@ -230,7 +241,10 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
     motor_forces, motor_moments = model.installation.loads(thrust, cg)
     thrust_forward, _ = _forward_up(motor_forces.sum(axis=0), alpha)
     return {
-        **air, "speed_ms": speed_ms, "alpha_deg": alpha, "deflection_deg": deflection,
+        **air, "aircraft_cl": air["lift_n"] / q_s, "ll_reliable_cl": aero.MVP_LL_RELIABLE_CL,
+        "ll_reliability_issue": _ll_limit_issue(air["lift_n"] / q_s), "speed_ms": speed_ms, "alpha_deg": alpha, "deflection_deg": deflection,
+        "static_margin_sample_cl": aerodynamic_cls,
+        "static_margin_reliability_issue": _ll_limit_issue(max(aerodynamic_cls)),
         "static_margin": margin, "cg_xyz_m": cg.tolist(),
         "static_margin_alpha_window_deg": [alpha + d for d in aero.SM_ALPHA_OFFSETS],
         "thrust_n": thrust, "thrust_up_n": thrust_up, "thrust_forward_n": thrust_forward,
@@ -245,12 +259,18 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
 
 
 def rotation_check(model, mass_kg, cg_xyz_m, pivot_xyz_m, ground_pitch_deg, liftoff_ms,
-                   full_thrust_n, pitch_travel_deg):
+                   full_thrust_n, pitch_travel_deg, *, liftoff_pitch_deg=None):
     """Sum moments about the main-wheel contact at the pre-rotation attitude."""
     _positive(mass_kg, "Mass")
     limits = _pitch_limits(pitch_travel_deg)
     cg, pivot = _xyz(cg_xyz_m), _xyz(pivot_xyz_m)
-    _, thrust_moments = model.installation.loads(full_thrust_n, pivot)
+    thrust_forces, thrust_moments = model.installation.loads(full_thrust_n, pivot)
+
+    q_s = .5 * model.atmosphere.rho * liftoff_ms**2 * float(model.airplane.s_ref)
+    required_cl = None
+    if liftoff_pitch_deg is not None:
+        _, thrust_up = _forward_up(thrust_forces.sum(axis=0), liftoff_pitch_deg)
+        required_cl = (mass_kg * GRAVITY - thrust_up) / q_s
     weight = _wind_force_geometry(0., -mass_kg * GRAVITY, ground_pitch_deg)
     weight_pitch = float(np.cross(cg - pivot, weight)[1])
     options = []
@@ -270,17 +290,26 @@ def rotation_check(model, mass_kg, cg_xyz_m, pivot_xyz_m, ground_pitch_deg, lift
             "weight about main-wheel contact (forward CG)": weight_pitch,
         }
         moment = sum(terms.values())
-        options.append((moment, deflection, terms))
+        options.append((moment, deflection, terms, air["lift_n"] / q_s))
         # LL forces and moments transfer to the same pivot for every CG.
         # Weight and the two modeled drag increments act at the moving CG.
         slope = (mass_kg * GRAVITY * cos(radians(ground_pitch_deg))
                  - air["body_drag_force_xyz_n"][2] - air["incremental_surface_drag_xyz_n"][2])
         if slope > 1e-9:
             forward_limits.append(float(cg[0] - moment/slope))
-    moment, deflection, terms = max(options, key=lambda result: result[0])
+    moment, deflection, terms, actual_cl = max(options, key=lambda result: result[0])
+    # A failure to start rotation at a reliable ground load already decides R6.
+    # If neither stop produces a positive moment, both loads must be reliable.
+    issue = _ll_limit_issue(actual_cl if moment > 0 else max(option[3] for option in options))
+    if not issue and moment > 0:
+        issue = (_ll_limit_issue(required_cl) if required_cl is not None
+                 else "Liftoff attitude missing for the high-lift reliability check")
     opposing = min(terms, key=terms.get)
     forward_limit = min(forward_limits) if len(forward_limits) == len(options) else None
     return {
+        "required_aircraft_cl": required_cl, "ground_attitude_cl": actual_cl,
+        "ll_reliable_cl": aero.MVP_LL_RELIABLE_CL,
+        "ll_reliability_issue": issue, "liftoff_pitch_deg": liftoff_pitch_deg,
         "margin_nm": moment, "nose_up_deflection_deg": deflection,
         "pivot_xyz_m": pivot.tolist(), "liftoff_ms": liftoff_ms,
         "ground_pitch_deg": ground_pitch_deg, "terms_nm": terms,
@@ -289,7 +318,7 @@ def rotation_check(model, mass_kg, cg_xyz_m, pivot_xyz_m, ground_pitch_deg, lift
     }
 
 def ground_departure(model, power, mass_kg, stall_ms, ground_pitch_deg, friction, *,
-                     stations=25, open_circuit_v=None, auxiliary_power_w=0., liftoff_to_stall=1.1):
+                     stations=25, open_circuit_v=None, auxiliary_power_w=0., liftoff_to_stall):
     """Run at the workbook ground attitude, neutral pitch control and full duty."""
     if not isfinite(ground_pitch_deg) or abs(ground_pitch_deg) >= 90:
         raise ValueError("Ground pitch must be within 90 degrees of the runway")
@@ -400,14 +429,14 @@ def evaluate_flight_case(
     airplane, mass_kg, cg_xyz_m, power, motors, gear, *,
     cruise_speed_ms=None, fast_speed_ms=None, pitch_travel_deg=None, approach_s=None, bodies=(),
     atmosphere=STANDARD_ATMOSPHERE, climb_speed_ms=None, friction_level="expected",
-    gear_drag_level="expected", stall_section_factor=aero.SECTION_FACTOR,
+    gear_drag_level="expected", stall_section_factor=aero.MVP_SECTION_FACTOR,
     control_name="ruddervator", spanwise_resolution=None, ground_stations=25,
-    ground_roll_max_m=45.7, stall_max_ms=7., mission_duration_s=240., climb_height_m=30.48,
-    static_margin_window=(.08, .15), trim_throw_fraction=1 / 3, drag_factor=1.,
+    ground_roll_max_m, stall_max_ms, mission_duration_s, climb_height_m,
+    static_margin_window, trim_throw_fraction, drag_factor=1.,
     static_margin_offset=0., pitch_trim_offset_deg=0., electrical_power_factor=1.,
     open_circuit_v=None, checks=None, work=None, power_key=None, r6_components=None,
-    liftoff_to_stall=1.1, approach_to_stall=1.3, approach_speed_max_ms=9.1,
-    avionics_power_w=0., climb_angle_max_deg=15.,
+    liftoff_to_stall, approach_to_stall, approach_speed_max_ms,
+    avionics_power_w, climb_angle_max_deg, liftoff_pitch_deg=None,
 ):
     """Evaluate the raw longitudinal checks at one mass/CG and atmosphere.
 
@@ -444,12 +473,14 @@ def evaluate_flight_case(
         "requirements": requirements, "errors": errors, "not_checked": list(NOT_CHECKED),
     }
     try:
-        stall = _memo(work, ("stall", state, stall_section_factor), lambda: aero.critical_stall_speed(
+        stall = _memo(work, ("stall", state, stall_section_factor, spanwise_resolution), lambda: aero.critical_stall_speed(
             airplane, mass_kg * GRAVITY, atmosphere=atmosphere, section_factor=stall_section_factor,
+            spanwise_resolution=spanwise_resolution,
         ))
     except (RuntimeError, ValueError) as exc:
         reason = f"First-section stall solve failed: {exc}"
-        requirements["R11"] = _verdict(None, reason, "m/s", status="did not converge")
+        requirements["R11"] = _verdict(None, reason, "m/s",
+                                        status="did not converge" if isinstance(exc, RuntimeError) else "cannot assess")
         for name, units in (("R3", "m"), ("R4", "Wh"), ("R5", "MAC"), ("R6", "deg/Nm")):
             requirements[name] = _verdict(None, reason, units)
         return result
@@ -562,10 +593,19 @@ def evaluate_flight_case(
         guess = point["alpha_deg"], point["deflection_deg"]
         static = point["static_margin"]
         problem = point["power_issue"]
+        if issue := point.get("ll_reliability_issue"):
+            errors[name] = issue
+            static_checks[name] = _verdict(None, issue, "MAC")
+            if name != "cruise":
+                pitch_checks[name] = _verdict(None, issue, "deg")
+            continue
         if problem:
             errors[name] = problem
         known_limits = point["power_limit_confirmed"]
-        if static is None or problem:
+        if point.get("static_margin_reliability_issue") and not known_limits:
+            issue = point["static_margin_reliability_issue"]
+            static_checks[name] = _verdict(None, f"Held-trim derivative sample: {issue}", "MAC")
+        elif static is None or problem:
             static_checks[name] = _verdict(
                 None, problem or "Held-trim lift slope unavailable", "MAC",
                 status="fails" if known_limits else "cannot assess",
@@ -608,10 +648,10 @@ def evaluate_flight_case(
             full_point = power.operating_point(liftoff_to_stall * v_stall, atmosphere,
                                                segment_duration_s=burst_s, **options)
             rotation = _memo(
-                work, ("rotation", model_key, tuple(cg), v_stall, power_key, open_circuit_v, pitch_limits, liftoff_to_stall, avionics_power_w, burst_s),
+                work, ("rotation", model_key, tuple(cg), v_stall, power_key, open_circuit_v, pitch_limits, liftoff_to_stall, avionics_power_w, burst_s, liftoff_pitch_deg),
                 lambda: rotation_check(
                     model, mass_kg, cg, gear.pivot_xyz_m, gear.ground_pitch_deg, liftoff_to_stall * v_stall,
-                    full_point["thrust_n"], pitch_limits,
+                    full_point["thrust_n"], pitch_limits, liftoff_pitch_deg=liftoff_pitch_deg,
                 ),
             )
             result["rotation"] = {**rotation, "limiting_constraints": full_point["limiting_constraints"]}
@@ -630,6 +670,8 @@ def evaluate_flight_case(
                     None, "Power limit during rotation: " + ", ".join(full_point["violations"]), "Nm",
                     status="fails",
                 )
+            if issue := rotation["ll_reliability_issue"]:
+                pitch_checks["rotation"] = _verdict(None, issue, "Nm", conditional_evidence=pitch_checks["rotation"])
         except (ValueError, RuntimeError) as exc:
             errors["rotation"] = str(exc)
             pitch_checks["rotation"] = _verdict(
@@ -651,6 +693,8 @@ def evaluate_flight_case(
             raise MissionInfeasible("Takeoff segment unavailable: " + requirements["R3"]["reason"])
         for name in ("slow", "cruise"):
             point = points.get(name)
+            if point and point.get("ll_reliability_issue"):
+                raise ValueError(f"{name.capitalize()} trim: {point['ll_reliability_issue']}")
             if point and point["power_limit_confirmed"]:
                 raise MissionInfeasible(f"{name.capitalize()} powered trim: {point['power_issue']}")
 
@@ -676,6 +720,8 @@ def evaluate_flight_case(
         climb = next((pt for pt in points.values() if pt["speed_ms"] == climb_speed), None)
         if climb is None:
             climb = trim_point(climb_speed)
+        if issue := climb.get("ll_reliability_issue"):
+            raise ValueError(f"Climb trim: {issue}")
         force, _ = model.installation.loads(climb_full["thrust_n"], cg)
         climb_thrust, _ = _forward_up(force.sum(axis=0), climb["alpha_deg"])
         # The climb follows the shallow-path approximation at a commanded angle.

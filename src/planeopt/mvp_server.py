@@ -67,9 +67,23 @@ def evidence_plot(record, kind):
         ax.invert_yaxis()
         ax.set(xlabel="Span station (m)", ylabel="Aft of datum (m)")
     elif kind == "density_altitude":
-        for field, label in [("payload_lb", "Payload"), ("takeoff_mass_lb", "Takeoff-limited mass")]:
-            ax.plot([p["da_ft"] for p in rows], [p.get(field) for p in rows], ".-", label=label)
-        ax.set(xlabel="Density altitude (ft)", ylabel="Mass (lb)")
+        runway, all_musts = [], []
+        for row in rows:
+            checks = row.get("payload", {}).get("flight_checks")
+            runway_only = checks == ["R3"] if checks is not None else "design day" not in row.get("markers", [])
+            if runway_only:
+                runway.append(row)
+            else:
+                all_musts.append(row)
+                runway.append({"da_ft": row["da_ft"], "payload_lb": None})
+        for points, field, style, label in (
+            (runway, "payload_lb", ".-", "Runway and weight-cap payload"),
+            (all_musts, "payload_lb", "D", "Design-day P1 (all musts)"),
+            (rows, "takeoff_mass_lb", ".-", "Runway-limited all-up mass"),
+        ):
+            if any(point.get(field) is not None for point in points):
+                ax.plot([point["da_ft"] for point in points], [point.get(field) for point in points], style, label=label)
+        ax.set(xlabel="Density altitude (ft)", ylabel="Payload / all-up mass (lb)")
     else:
         for field, label in [("cl", "Section lift"), ("cl_max", "Section maximum")]:
             ax.plot([p["y_m"] for p in rows], [p[field] for p in rows], label=label)
@@ -106,6 +120,8 @@ def payload_pair(first, second):
 
 
 def compare(design, run_ids):
+    from .mvp_study import KG_PER_LB
+
     if len(set(run_ids)) != len(run_ids) or len(run_ids) < 2:
         raise ValueError("Select at least two distinct evaluation runs")
     runs = design / "runs"
@@ -138,7 +154,9 @@ def compare(design, run_ids):
                       autoescape=select_autoescape(["html"]))
     plots = {kind: [evidence_plot(r, kind) for r in records]
              for kind in ("planform", "density_altitude", "section_lift")}
-    html = env.get_template("mvp_comparison.html").render(result=result, records=records, plots=plots)
+    html = env.get_template("mvp_comparison.html").render(
+        result=result, records=records, plots=plots, kg_per_lb=KG_PER_LB,
+    )
     return save_run(design, result, "comparison", html)
 
 
@@ -191,6 +209,7 @@ def server(designs_root: Path, catalog_dir: Path):
         summary["payload"] = {k: saved["payload"].get(k) for k in
                               ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
                                "failing_interval", "failing_must", "unassessed_sample")}
+        summary["payload"]["scan_issues"] = saved["payload"].get("scan_issues", [])
         fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis")
         summary["requirements"] = {key: {k: row[k] for k in fields if k in row}
                                    for key, row in saved["requirements"].items()}

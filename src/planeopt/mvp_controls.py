@@ -45,7 +45,7 @@ def _unavailable(status, detail):
     return dict(status=status, expected_margin=None, worst_margin=None, detail=detail)
 
 
-def vertical_tail_volume(airplane, cg_xyz_m, volume_min=0.030):
+def vertical_tail_volume(airplane, cg_xyz_m, volume_min):
     """Weight each tail interval by its true area and squared local cant."""
     tail = airplane.wings[1]
     edges = np.array([section.xyz_le for section in tail.xsecs])
@@ -234,8 +234,8 @@ class ControlEvaluator:
     """Per-candidate AVL evidence cache, independent of current LL pitch trim."""
 
     def __init__(self, airplane, travel: Mapping[str, ControlTravel], *, avl_command="avl",
-                 tail_type="v_tail", atmosphere=None, helix_min=0.07,
-                 sideslip_deg=10.0, Vv_min=0.030):
+                 tail_type="v_tail", atmosphere=None, helix_min,
+                 sideslip_deg, Vv_min):
         self.airplane = airplane
         self.travel = dict(travel)
         self.avl_command = avl_command

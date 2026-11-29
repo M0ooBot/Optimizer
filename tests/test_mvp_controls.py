@@ -13,6 +13,7 @@ from planeopt.mvp_inputs import ControlTravel
 
 FIXTURE = Path(__file__).resolve().parents[1] / "aircraft" / "vtail_sample"
 CG = (0.445, 0.0, 0.003)
+LIMITS = dict(helix_min=.07, sideslip_deg=10., Vv_min=.030)
 STATE = dict(speed_mps=9.1, target_cl=0.65, cg_xyz_m=CG, pitch_trim_deg=-4.75)
 
 
@@ -89,14 +90,14 @@ def test_export_marks_section_boundaries_once_with_physical_gains(plane, right_g
 
 
 def test_effective_tail_volume_uses_true_area_and_current_cg(plane):
-    result = vertical_tail_volume(plane, CG)
+    result = vertical_tail_volume(plane, CG, LIMITS["Vv_min"])
     tail = plane.wings[1]
     effective_area = tail.area() * np.sin(np.radians(38)) ** 2
     assert result["effective_vertical_area_m2"] == pytest.approx(effective_area)
     expected = effective_area * (tail.aerodynamic_center()[0] - CG[0]) / (plane.s_ref * plane.b_ref)
     assert result["effective_vertical_tail_volume"] == pytest.approx(expected)
     assert result["status"] == "pass"
-    assert vertical_tail_volume(plane, (CG[0] + 0.2, *CG[1:]))["status"] == "fail"
+    assert vertical_tail_volume(plane, (CG[0] + 0.2, *CG[1:]), LIMITS["Vv_min"])["status"] == "fail"
 
 
 def test_kinked_tail_volume_weights_each_interval_area_cant_and_arm(plane):
@@ -112,7 +113,7 @@ def test_kinked_tail_volume_weights_each_interval_area_cant_and_arm(plane):
     projected_areas = [areas[0] * (0.07 / 0.25) ** 2, areas[1] * (0.40 / 0.50) ** 2]
     arms = [0.85 + 0.075 - CG[0], 0.95 + 0.075 - CG[0]]
     expected = (projected_areas[0] * arms[0] + projected_areas[1] * arms[1]) / (plane.s_ref * plane.b_ref)
-    result = vertical_tail_volume(plane, CG)
+    result = vertical_tail_volume(plane, CG, LIMITS["Vv_min"])
     assert result["true_tail_area_m2"] == pytest.approx(sum(areas))
     assert result["effective_vertical_area_m2"] == pytest.approx(sum(projected_areas))
     assert result["sectional_quarter_mac_arms_m"] == pytest.approx(arms)
@@ -123,7 +124,7 @@ def test_inverted_tail_has_explicit_yaw_verdict(plane):
     tail = plane.wings[1]
     for section in tail.xsecs:
         section.xyz_le[2] *= -1
-    result = ControlEvaluator(plane, travel(), avl_command=sys.executable).evaluate(
+    result = ControlEvaluator(plane, travel(), **LIMITS, avl_command=sys.executable).evaluate(
         **STATE, include_roll=False,
     )
     assert result["R9"]["status"] == "pass"
@@ -132,7 +133,7 @@ def test_inverted_tail_has_explicit_yaw_verdict(plane):
 
 
 def test_missing_avl_has_explicit_verdict_but_still_checks_tail_geometry(plane, tmp_path):
-    result = ControlEvaluator(plane, travel(), avl_command=str(tmp_path / "missing-avl")).evaluate(**STATE)
+    result = ControlEvaluator(plane, travel(), **LIMITS, avl_command=str(tmp_path / "missing-avl")).evaluate(**STATE)
     assert result["R7"]["status"] == "cannot_assess"
     assert result["R10"]["status"] == "cannot_assess"
     assert "executable" in result["R10"]["detail"]
@@ -143,7 +144,7 @@ def test_real_avl_checks_both_directions_and_reuses_with_new_pitch(plane):
     executable = shutil.which("avl") or shutil.which(str(Path.home() / ".local/bin/avl"))
     if executable is None:
         pytest.skip("AVL executable unavailable")
-    evaluator = ControlEvaluator(plane, travel(tail_limit=15), avl_command=executable)
+    evaluator = ControlEvaluator(plane, travel(tail_limit=15), **LIMITS, avl_command=executable)
     result = evaluator.evaluate(**STATE)
     assert result["R7"]["status"] == "pass", result["R7"]
     assert result["R7"]["roll_damping"] < 0
@@ -192,7 +193,7 @@ def test_real_avl_balances_asymmetric_aileron_travel(plane):
     limits = travel()
     for key in ("aileron_right", "aileron_left"):
         limits[key] = ControlTravel(key, "trailing_edge_down", -20, 10, "test fixture")
-    result = ControlEvaluator(plane, limits, avl_command=executable).evaluate(
+    result = ControlEvaluator(plane, limits, **LIMITS, avl_command=executable).evaluate(
         **STATE, include_yaw=False,
     )["R7"]
     assert result["status"] == "pass", result
@@ -210,7 +211,7 @@ def test_real_avl_balances_asymmetric_aileron_travel(plane):
 
 @pytest.mark.parametrize("cg", [None, (0.445, None, 0.003), (0.445, 0.0), (0.445, 0.0, float("inf"))])
 def test_unavailable_cg_has_explicit_verdicts(plane, cg):
-    result = ControlEvaluator(plane, travel()).evaluate(**(STATE | dict(cg_xyz_m=cg)))
+    result = ControlEvaluator(plane, travel(), **LIMITS).evaluate(**(STATE | dict(cg_xyz_m=cg)))
     assert set(result) == {"R7", "R9", "R10"}
     assert all(v["status"] == "cannot_assess" and "candidate CG" in v["detail"]
                for v in result.values())
@@ -234,7 +235,7 @@ def test_ruddervator_zero_residual_distinguishes_yaw_from_combined_travel(
     limits["ruddervator_left"] = ControlTravel(
         "ruddervator_left", "trailing_edge_down", left_min, 12, "test fixture",
     )
-    evaluator = ControlEvaluator(plane, limits)
+    evaluator = ControlEvaluator(plane, limits, **LIMITS)
     # The combined right command reaches its limit first in iteration order.
     # In a tie an exhausted yaw-only command on the left still governs.
     yaw = [dict(beta_deg=-10, right_yaw_deg=6, left_yaw_deg=-6)]

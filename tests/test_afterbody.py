@@ -193,8 +193,7 @@ def test_base_drag_is_additive_and_escapes_the_excrescence_factor():
 
 @pytest.mark.parametrize("explicit_atmosphere", [False, True])
 def test_frozen_baseline_body_drag(sample, explicit_atmosphere):
-    """Validation continuity: `dv=None` returns hard-coded M1 dicts that never
-    gain the new key, so the 0.183 m^2 pod's drag is exactly what it was."""
+    """Reproduce the frozen pod buildup with historical viscosity and with the current ISA default."""
     from planeopt import geometry
 
     bodies = sample.parasite_bodies()

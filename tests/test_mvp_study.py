@@ -43,9 +43,13 @@ def _mass(case, payload, level, component):
 def _config():
     return StudyConfig(
         airplane=SimpleNamespace(s_ref=1.), inputs=_inputs(), mass=_mass, power=lambda variations: _Power(),
-        power_ranges={}, motors=(object(), object()), bodies=(), flight_options={}, controls=lambda _: _Controls(),
+        power_ranges={}, motors=(object(), object()), bodies=(), controls=lambda _: _Controls(),
+        flight_options=dict(approach_to_stall=1.3, ground_roll_max_m=45.7, static_margin_window=(.08, .15),
+                            stall_max_ms=7.),
         fixed_requirements={key: {"status": "passes", "reason": "fixture"} for key in ("R1", "R2", "R8")},
+        liftoff_pitch_deg=8., gear_stability_min_deg=8.,
         max_mass_kg=1.6, curve_da_ft=(-1000., 3000.), coarse_intervals=6,
+        design_da_ft=1300., cold_da_ft=-500., design_temperature_c=20., cold_temperature_c=5.,
     )
 
 
@@ -60,14 +64,14 @@ def _flight(airplane, mass, cg, _power, _motors, _gear, *, checks, **options):
     if .124 <= cg[0] < .138:
         margins["R5"] = -.01
     ground = {"distance_m": 45.7 - margins["R3"], "reached_liftoff": True}
-    area = airplane.wings[0].area("xy") if hasattr(airplane, "wings") else airplane.s_ref
+    area = airplane.s_ref
     speed = sqrt(2 * mass * mvp_study.GRAVITY / (options["atmosphere"].rho * area))
     return {"requirements": {
         key: {"status": "passes" if margin >= 0 else "fails", "margin": margin,
               "units": mvp_study.UNITS[key], "reason": "fixture margin"}
         for key, margin in margins.items() if key in checks
     }, "ground": ground, "stall": {
-        "approach_speed_ms": speed * options.get("approach_to_stall", 1.3),
+        "approach_speed_ms": speed * options["approach_to_stall"],
         "cl_at_first_section_stall": 1., "v_stall_ms": speed,
     },
         "trims": {"slow": {"deflection_deg": 0.}}}
@@ -90,7 +94,11 @@ def test_study_solves_payload_levels_and_uncapped_runway_curve(monkeypatch):
     assert [r["markers"] for r in result.density_altitude] == [[], ["cold day"], ["design day"], []]
     assert all(r["takeoff_mass_lb"] == pytest.approx(1.9 / KG_PER_LB, abs=.003) for r in result.density_altitude)
     assert result.flights["loaded"]["mass_kg"] == pytest.approx(1.24, abs=.001)
-    assert result.flights["cold_day"]["loaded"]["mass_kg"] == pytest.approx(1.6)
+    cold = next(row for row in result.density_altitude if "cold day" in row["markers"])
+    assert cold["payload_lb"] == pytest.approx(.6 / KG_PER_LB)
+    assert result.flights["cold_day"]["loaded"]["mass_kg"] == pytest.approx(1.24, abs=.001)
+    assert result.flights["cold_day"]["loaded"]["payload_kg"] == result.flights["loaded"]["payload_kg"]
+    assert result.flights["cold_day"]["loaded"]["selection"] == "Loaded case at the design-day P1"
     assert "R11" not in result.flights["cold_day"]["loaded"]["requirements"]
     assert set(result.requirements) == set(mvp_study.REQUIREMENTS)
 
@@ -304,7 +312,8 @@ def test_unvalidated_stall_leaves_runway_mass_unresolved(monkeypatch):
 def test_unstable_empty_gear_blocks_p1_but_retains_runway_evidence(monkeypatch):
     monkeypatch.setattr(mvp_study, "evaluate_flight_case", _flight)
     config = _config()
-    gear = replace(config.inputs.gear, pivot_xyz_m=(.08, 0., -.3))
+    gear = replace(config.inputs.gear, pivot_xyz_m=(.08, 0., -.3),
+                   main_left_xyz_m=(.08, -.1, -.3), main_right_xyz_m=(.08, .1, -.3))
     result = run_study(replace(config, inputs=replace(config.inputs, gear=gear)))
     assert result.payload["status"] == "no passing sample"
     assert result.payload["failing_must"] == "R3"
@@ -326,7 +335,8 @@ def test_avionics_range_reaches_energy_check_and_payload_search(monkeypatch):
         return result
 
     monkeypatch.setattr(mvp_study, "evaluate_flight_case", avionics)
-    config = replace(_config(), flight_options={"avionics_power_w": 5.},
+    config = _config()
+    config = replace(config, flight_options={**config.flight_options, "avionics_power_w": 5.},
                      avionics_power_w_range=Range(3., 5., 9.))
     result = run_study(config)
     high = next(edge for edge in result.payload["extremes"]
@@ -403,3 +413,115 @@ def test_avl_reference_stall_can_leave_roll_and_yaw_unresolved(monkeypatch):
         assert "AVL reference" in row["reason"]
         assert row["conditional_evidence"]["status"] == "passes"
     assert result.requirements["R9"]["status"] == "passes across the range"
+
+
+
+@pytest.mark.parametrize("edge_status", ["fails", "cannot assess"])
+def test_p1_summary_includes_scan_issues_that_only_appear_at_mass_edge(monkeypatch, edge_status):
+    def edge_gap(airplane, mass, cg, power, motors, gear, *, checks, **options):
+        result = _flight(airplane, mass, cg, power, motors, gear, checks=checks, **options)
+        if "R5" in checks:
+            r5 = result["requirements"]["R5"]
+            r5.update(status="passes", margin=1.)
+            if cg[2] == pytest.approx(-.21) and 1.15 < mass < 1.25:
+                r5.update(status=edge_status, margin=-.01 if edge_status == "fails" else None,
+                          reason="Fixture edge gap")
+        return result
+
+    monkeypatch.setattr(mvp_study, "evaluate_flight_case", edge_gap)
+    payload = run_study(_config()).payload
+    assert not payload["levels"]["expected"]["non_monotonic_scan"]
+    assert payload["levels"]["expected"]["unassessed_sample"] is None
+    assert payload["non_monotonic_scan"] == (edge_status == "fails")
+    issue, = payload["scan_issues"]
+    assert issue["variation"]["input"] == "frame mass"
+    assert issue["variation"]["level"] == "high"
+    if edge_status == "fails":
+        assert issue["non_monotonic_scan"]
+        assert issue["failing_interval"]["lower_payload_kg"] == pytest.approx(.05, abs=.001)
+        assert issue["failing_must"] == "R5"
+    else:
+        assert issue["unassessed_sample"]["payload_kg"] == pytest.approx(.5 / 6)
+        assert issue["unassessed_sample"]["reason"] == "R5 Fixture edge gap"
+
+
+
+@pytest.mark.parametrize("error_source", ["trim", "errors"])
+def test_reliability_limited_approach_leaves_yaw_unresolved_and_assesses_roll(monkeypatch, error_source):
+    reason = "Aircraft CL 0.900 exceeds the lifting-line reliability limit of 0.85"
+
+    def high_cl(*args, **kwargs):
+        flight = _flight(*args, **kwargs)
+        if error_source == "trim":
+            flight["trims"]["slow"]["ll_reliability_issue"] = reason
+        else:
+            flight["trims"].pop("slow")
+            flight["errors"] = {"slow": reason}
+        return flight
+
+    class RollOnlyControls(_Controls):
+        def evaluate(self, *, include_yaw, pitch_trim_deg, **kwargs):
+            assert not include_yaw
+            assert pitch_trim_deg is None
+            return super().evaluate(include_yaw=include_yaw, **kwargs)
+
+    monkeypatch.setattr(mvp_study, "evaluate_flight_case", high_cl)
+    result = run_study(replace(_config(), controls=lambda _: RollOnlyControls()))
+    loaded = result.flights["loaded"]["requirements"]
+    assert loaded["R7"]["status"] == "passes"
+    assert loaded["R10"]["status"] == "cannot assess"
+    assert reason in loaded["R10"]["reason"]
+
+
+
+def test_gear_tip_back_angle_can_govern_r3_with_passing_roll(monkeypatch):
+    monkeypatch.setattr(mvp_study, "evaluate_flight_case", _flight)
+    config = _config()
+    gear = replace(config.inputs.gear, pivot_xyz_m=(.11, 0., -.3),
+                   main_left_xyz_m=(.11, -.1, -.3), main_right_xyz_m=(.11, .1, -.3))
+    result = run_study(replace(config, inputs=replace(config.inputs, gear=gear)))
+    assert result.payload["status"] == "no passing sample"
+    assert result.payload["failing_must"] == "R3"
+
+    flight = result.flights["empty"]
+    support = flight["ground_support"]
+    runway = flight["requirements"]["R3"]
+    assert flight["runway_roll"]["status"] == "passes"
+    assert 0. < support["stability_angle_deg"] < support["required_angle_deg"]
+    assert runway["status"] == "fails"
+    assert runway["units"] == "deg"
+    assert runway["fractional_margin"] == pytest.approx(support["angle_margin_deg"] / config.gear_stability_min_deg)
+
+
+
+@pytest.mark.parametrize("missing_cg", [False, True])
+def test_payload_summary_exposes_extreme_that_cannot_start_scan(monkeypatch, missing_cg):
+    def flight(airplane, mass, cg, power, motors, gear, *, checks, **options):
+        result = _flight(airplane, mass, cg, power, motors, gear, checks=checks, **options)
+        if "R5" in checks:
+            result["requirements"]["R5"].update(status="passes", margin=1.)
+            if not missing_cg and mass == pytest.approx(1.1) and cg[2] == pytest.approx(-.21):
+                result["requirements"]["R5"].update(status="cannot assess", margin=None, reason="Fixture trim gap")
+        return result
+
+    def mass(case, payload, level, component):
+        row = _mass(case, payload, level, component)
+        if missing_cg and level == "high":
+            return replace(row, cg_xyz_m=None, missing=("Fixture CG",))
+        return row
+
+    monkeypatch.setattr(mvp_study, "evaluate_flight_case", flight)
+    payload = run_study(replace(_config(), mass=mass)).payload
+    assert payload["status"] == "cannot assess"
+    assert payload["expected_lb"] == pytest.approx(.6 / KG_PER_LB)
+    assert payload["low_lb"] is payload["high_lb"] is None
+    issue, = payload["scan_issues"]
+    assert issue["variation"]["input"] == "frame mass"
+    assert issue["variation"]["level"] == "high"
+    if missing_cg:
+        assert issue["unassessed_sample"] is None
+        assert issue["blocking_reason"] == "Missing mass or CG (Fixture CG)"
+    else:
+        assert issue["unassessed_sample"] == {
+            "case": "empty", "payload_kg": 0., "reason": "R5 Fixture trim gap",
+        }

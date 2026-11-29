@@ -33,20 +33,20 @@ def test_study_uses_real_avl_at_configured_approach_lift(monkeypatch):
         return replace(_mass(case, payload, level, component), cg_xyz_m=(.445, 0., .003))
 
     config = _config()
-    gear = replace(config.inputs.gear, pivot_xyz_m=(.6, 0., -.3))
+    gear = replace(config.inputs.gear, pivot_xyz_m=(.6, 0., -.3),
+                   main_left_xyz_m=(.6, -.1, -.3), main_right_xyz_m=(.6, .1, -.3))
     approach_ratio = 1.45
     monkeypatch.setattr(mvp_study, "evaluate_flight_case", _flight)
     result = mvp_study.run_study(replace(
         config, airplane=airplane, inputs=replace(config.inputs, gear=gear), mass=mass,
         controls=lambda atmosphere: ControlEvaluator(airplane, travel, atmosphere=atmosphere,
-                                                      avl_command=executable),
-        flight_options={"approach_to_stall": approach_ratio},
+                                                      avl_command=executable, helix_min=.07,
+                                                      sideslip_deg=10., Vv_min=.03),
+        flight_options={**config.flight_options, "approach_to_stall": approach_ratio},
     ))
     roll = result.flights["loaded"]["requirements"]["R7"]
     assert roll["status"] == "passes"
     right, left = roll["directions"]
     assert right["helix"] == pytest.approx(-left["helix"], abs=1e-4)
-    area_ratio = airplane.wings[0].area("xy") / airplane.s_ref
-    assert abs(1. - area_ratio) > 1e-4
-    assert right["matched_cl"] == pytest.approx(area_ratio / approach_ratio**2, abs=1e-5)
+    assert right["matched_cl"] == pytest.approx(1. / approach_ratio**2, abs=1e-5)
     assert result.payload["status"] == "bounded"
