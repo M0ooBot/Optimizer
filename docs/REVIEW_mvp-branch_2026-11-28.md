@@ -8,7 +8,7 @@ Each fix follows the plan's working rules. Write a test that fails before the fi
 
 ## Follow-up on the mvp branch
 
-**H1 remains open for a stall-model decision.** On the recorded wing, the eight-panel lifting line reaches its sampled lift peak at 7.08 m/s while every section remains below its NeuralFoil maximum. The Schrenk estimate of 6.51 m/s is labeled in the results and plots. The evaluator reports R11 and any payload or runway limit that needs a validated stall speed as unresolved. The area convention and the historical gust check have been corrected. [Mesh sweep and reproduction command](MVP_1_AERO.md#first-section-stall-investigation)
+**At cb35aee, H1 remained open for a stall-model decision.** On the recorded wing, the eight-panel lifting line reaches its sampled lift peak at 7.08 m/s while every section remains below its NeuralFoil maximum. The Schrenk estimate of 6.51 m/s is labeled in the results and plots. The evaluator reports R11 and any payload or runway limit that needs a validated stall speed as unresolved. The area convention and the historical gust check have been corrected. [Mesh sweep and reproduction command](MVP_1_AERO.md#first-section-stall-investigation)
 
 | Review items | Changes and evidence |
 |---|---|
@@ -16,7 +16,7 @@ Each fix follows the plan's working rules. Write a test that fails before the fi
 | H4–H6, M2, L4 | The payload search follows the first connected passing interval, exposes failures and unknown samples, and re-solves the legal payload at each mass edge. Off-design runway checks and mixed-unit margin comparisons have dedicated regressions. [Study tests](../tests/test_mvp_study.py) |
 | M1, M3, M5–M6 | Evaluation reads the declared intent, reports conflicting part masses and lists the control-model assumptions. Only the explicit pending revision can omit geometry. The service and comparison report expose the payload scan evidence. [Usage](MVP_USAGE.md) · [Service tests](../tests/test_mvp_service.py) |
 | M4, M7, L1, L3, L5, L7 | The retired gust filter uses its historical fit. The controls model exports both ailerons and identifies unsupported tail mixing. The flight model includes pod drag in rotation, a commanded climb-angle ceiling, and longitudinal gear support with tip-back margin. [Flight tests](../tests/test_mvp_flight.py) · [Control tests](../tests/test_mvp_controls.py) |
-| Test gaps and D1–D3 | Regression coverage includes the neutral-control sign change, the kept vortex-core radius, afterbody defaults, actual asymmetric AVL response, multi-panel V-tail volume, an end-to-end study through AVL and independent moment and station checks. The spike approval and the sources of the hand and solver estimates are recorded. [Spike decision](MVP_SPIKE.md) · [Design record](../designs/sae-adv-2027/DESIGN_RECORD.md) |
+| Test gaps and D1–D3 | Regression coverage includes the neutral-control sign change, the kept vortex-core radius, afterbody defaults, actual asymmetric AVL response, multi-panel V-tail volume, a study using real AVL with stubbed flight physics and independent moment and station checks. The spike approval and the sources of the hand and solver estimates are recorded. [Spike decision](MVP_SPIKE.md) · [Design record](../designs/sae-adv-2027/DESIGN_RECORD.md) |
 
 Verification on the reviewed fixes used the locked all-extras environment with AVL installed. The default suite passed 791 tests, skipped 12 and deselected 16. All 13 slow tests passed separately. The three legacy optimization tests were outside these runs.
 
@@ -287,3 +287,15 @@ Approach at 1.3 × stall is around CL 0.74 and is unaffected.
 - Defaults are still hard-coded in function signatures and in `mvp_study.py:459` (`.get("approach_to_stall", 1.3)`). Remove them so the intent file is the only source.
 - The `_worst` policy that rows without a fractional margin can never govern when any row has one is undocumented. Document it in `MVP_USAGE.md`.
 - The CNHL part number 300704 is still unverified (the site refuses automated fetches). Check it by hand.
+
+## Implementation of the re-check
+
+| Finding | Result on the MVP branch |
+|---|---|
+| H1 | R11 uses the first main-wing strip to reach its local NeuralFoil limit. All three trim meshes agree within 1.13% of the independent 60-strip stall speed of 6.303 m/s. The section plot uses the same load as R11. Trims, held-trim derivatives and liftoff demand are screened at aircraft CL 0.85. Rotation still reports a failure when reliable loads at both stops cannot raise the nose. [Model, evidence and reproduction](MVP_1_AERO.md#first-section-stall-investigation) |
+| N1–N2 | The flight path reproduces the three bench observations at their loaded terminal voltage. The motor owns the voltage fit and the propeller owns its thrust and torque corrections across motors. The catalog and usage notes identify the unmeasured bench voltage and ESC assumptions, and the no-load current simplification. The CNHL manufacturer lists stock number 300704 for the specified XT90 pack. [Calibration and sources](MVP_POWER_CALIBRATION.md) |
+| N3–N7 | Scans retain failures below a passing interval and reasons for missing evidence at mass edges. The altitude chart identifies all-musts design-day P1 separately from runway payload. Cold-day flight uses the design-day payload and records its selection. The comparison payload row presents scan intervals in pounds. [Reading a comparison](MVP_USAGE.md#reading-a-comparison) |
+| M5 and L7 | The ESC installation allowance is explicit in the workbook and reaches 18 g at the high edge. Missing catalog identity is reported. Longitudinal support uses the physical main-wheel contacts and checks the angle to tip back or nose over against the required clearance. [Workbook decisions](../designs/sae-adv-2027/DESIGN_RECORD.md#2026-11-28--re-check-decisions) |
+| Remaining test and documentation findings | The default pytest summary includes skip reasons. The study integration test uses real AVL with a flight fixture. The energy test measures the stored-versus-delivered energy difference. The revised afterbody test description names both viscosity conventions. The active mission, study and control helpers take the intent-dependent limits from their caller. [Flight tests](../tests/test_mvp_flight.py) · [Governing margin policy](MVP_USAGE.md#reading-a-comparison) |
+
+Verification used the locked all-extras environment with AVL installed. The default suite passed 826 tests and skipped 12. All 13 slow tests passed separately. The three legacy optimization tests were excluded.

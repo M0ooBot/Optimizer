@@ -42,7 +42,7 @@ against the same 0.002 tolerance when a reference chord is provided.
 Reproduce the table with
 `OPENBLAS_NUM_THREADS=1 uv run --locked python tools/mvp_core_sensitivity.py`.
 
-## First-section stall
+## First-section stall investigation
 
 The H1 decision uses the design record's pre-trial plain wing at 1.588 kg
 in sea-level ISA. The fixture uses a 2 m projected span, 300/200 mm chords,
