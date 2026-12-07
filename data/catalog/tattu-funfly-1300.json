@@ -1,0 +1,47 @@
+{
+  "id": "tattu-funfly-1300",
+  "kind": "battery",
+  "maker": "Tattu",
+  "part_number": "TA-FF13004SP",
+  "datasheet": "https://genstattu.com/ta-ff-100c-1300-4s1p.html",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "chemistry": "LiPo",
+  "cells": 4,
+  "capacity_mah": 1300,
+  "nominal_voltage_v": 14.8,
+  "discharge_c": 100,
+  "connector": "XT60",
+  "dimensions_mm": [
+    73,
+    35,
+    28.5
+  ],
+  "mass_kg": {
+    "low": 0.1295,
+    "expected": 0.1495,
+    "high": 0.1695,
+    "basis": "Maker net mass tolerance."
+  },
+  "usable_energy_wh": {
+    "low": 16.354,
+    "expected": 17.8932,
+    "high": 19.24,
+    "basis": "Assumed 85%, 93%, 100% of nominal before the separate landing reserve."
+  },
+  "pack_resistance_ohm": {
+    "low": 0.013538,
+    "expected": 0.033846,
+    "high": 0.067692,
+    "basis": "Study assumption at room temperature: 8/20/40 m\u03a9 for a 2200 mAh 4S pack, scaled inversely with capacity. Actual resistance unpublished."
+  },
+  "availability_note": "Manufacturer product listing.",
+  "open_circuit_voltage_v": {
+    "low": 14.8,
+    "expected": 14.8,
+    "high": 16.8,
+    "basis": "Expected case uses nominal 3.7 V/cell open circuit. High case uses full charge at 4.2 V/cell."
+  }
+}

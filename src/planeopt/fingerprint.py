@@ -42,6 +42,10 @@ import functools
 import hashlib
 import inspect
 import json
+import re
+import shutil
+import subprocess
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 _PKG = Path(__file__).resolve().parent
@@ -150,16 +154,51 @@ def _package_digest() -> bytes:
     return digest.digest()
 
 
+@functools.lru_cache(maxsize=8)
+def _avl_version(executable: str, mtime_ns: int, size: int) -> str:
+    """Read the executable banner once per installed binary."""
+    try:
+        result = subprocess.run(
+            [executable], input="QUIT\n", capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=3, check=False,
+        )
+        match = re.search(r"\bVersion\s+(\d+(?:\.\d+)+)", result.stdout + result.stderr)
+        if match:
+            return match[1]
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    # An unrecognized banner must still invalidate results after an upgrade.
+    return "unreported:" + hashlib.sha256(Path(executable).read_bytes()).hexdigest()
+
+
+def solver_versions(avl_command: str = "avl") -> dict[str, str | None]:
+    versions = {}
+    for package in ("aerosandbox", "neuralfoil"):
+        try:
+            versions[package] = version(package)
+        except PackageNotFoundError:
+            versions[package] = None
+    executable = shutil.which(avl_command)
+    versions["avl"] = None
+    if executable is not None:
+        path = Path(executable).resolve()
+        stat = path.stat()
+        versions["avl"] = _avl_version(str(path), stat.st_mtime_ns, stat.st_size)
+    return versions
+
+
 def model_fingerprint(aircraft, mission) -> str:
-    """A short hex digest of (model code + shipped data + aircraft + mission).
+    """A short hex digest of model code, shipped data, aircraft, mission and solvers.
 
     Short because it names a directory a human has to read in a path; 12 hex
     characters is 48 bits, which against the handful of models one project holds
     is not a collision risk worth trading legibility for.
     """
     digest = hashlib.sha256()
-    digest.update(b"planeopt-model-fingerprint-v1\0")
+    digest.update(b"planeopt-model-fingerprint-v2\0")
     digest.update(_package_digest())
+    digest.update(b"solver versions\0")
+    digest.update(json.dumps(solver_versions(), sort_keys=True).encode("utf-8"))
     for directory in aircraft_source_dirs(aircraft):
         digest.update(b"aircraft\0")
         _hash_tree(digest, directory)

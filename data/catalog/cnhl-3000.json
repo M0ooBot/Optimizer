@@ -1,0 +1,47 @@
+{
+  "id": "cnhl-3000",
+  "kind": "battery",
+  "maker": "ChinaHobbyLine",
+  "part_number": "300704",
+  "datasheet": "https://chinahobbyline.com/collections/cnhl-lipo-batteries/products/cnhl-gplus-series-3000mah-14-8v-4s-70c-lipo-battery-with-xt90-plug",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "chemistry": "LiPo",
+  "cells": 4,
+  "capacity_mah": 3000,
+  "nominal_voltage_v": 14.8,
+  "discharge_c": 70,
+  "connector": "XT90",
+  "dimensions_mm": [
+    136,
+    45,
+    32
+  ],
+  "mass_kg": {
+    "low": 0.318,
+    "expected": 0.323,
+    "high": 0.328,
+    "basis": "Maker net mass \u00b15 g."
+  },
+  "usable_energy_wh": {
+    "low": 37.74,
+    "expected": 41.292,
+    "high": 44.4,
+    "basis": "Assumed 85%, 93%, 100% of nominal before the separate landing reserve."
+  },
+  "pack_resistance_ohm": {
+    "low": 0.005867,
+    "expected": 0.014667,
+    "high": 0.029333,
+    "basis": "Study assumption at room temperature: 8/20/40 m\u03a9 for a 2200 mAh 4S pack, scaled inversely with capacity. Actual resistance unpublished."
+  },
+  "availability_note": "Manufacturer product specifications verify stock number 300704 and the XT90 connector.",
+  "open_circuit_voltage_v": {
+    "low": 14.8,
+    "expected": 14.8,
+    "high": 16.8,
+    "basis": "Expected case uses nominal 3.7 V/cell open circuit. High case uses full charge at 4.2 V/cell."
+  }
+}

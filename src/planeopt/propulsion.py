@@ -36,6 +36,7 @@ import numpy as np
 from aerosandbox.library import propulsion_electric as pe
 from scipy.optimize import brentq
 
+from .atmosphere import Atmosphere, STANDARD_ATMOSPHERE
 from .types import PowertrainConfig
 
 BUILTIN_PROPS_DIR = Path(str(files("planeopt") / "data" / "props"))
@@ -163,39 +164,53 @@ class PropTable:
         self._re_ref = meta["log_re_ref"]
         self._re_scale = meta["log_re_scale"]
 
-    def reynolds(self, J, n):
+    def reynolds(self, J, n, *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE):
         """Blade Reynolds at 75% span for advance ratio J and n rev/s."""
-        return self.re_coeff * n * anp.sqrt(OMEGA_75**2 + J**2)
+        # Old APC fits have no test-air properties. Treat their inferred
+        # Reynolds coefficient as the sea-level reference and scale from it.
+        re_ratio = (atmosphere.rho / atmosphere.mu) / (
+            STANDARD_ATMOSPHERE.rho / STANDARD_ATMOSPHERE.mu
+        )
+        return self.re_coeff * re_ratio * n * anp.sqrt(OMEGA_75**2 + J**2)
 
-    def _u(self, J, n):
-        return (anp.log(self.reynolds(J, n)) - self._re_ref) / self._re_scale
+    def _u(self, J, n, atmosphere):
+        re = self.reynolds(J, n, atmosphere=atmosphere)
+        return (anp.log(re) - self._re_ref) / self._re_scale
 
-    def ct(self, J, n):
-        return _horner2(self.ct_coeffs, J, self._u(J, n))
+    def ct(self, J, n, *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE):
+        return _horner2(self.ct_coeffs, J, self._u(J, n, atmosphere))
 
-    def cp(self, J, n):
-        return _horner2(self.cp_coeffs, J, self._u(J, n))
+    def cp(self, J, n, *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE):
+        return _horner2(self.cp_coeffs, J, self._u(J, n, atmosphere))
 
-    def eta(self, J, n):
-        return J * self.ct(J, n) / self.cp(J, n)
+    def eta(self, J, n, *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE):
+        return J * self.ct(J, n, atmosphere=atmosphere) / self.cp(J, n, atmosphere=atmosphere)
 
     def n_at_mid_reynolds(self) -> float:
         """A representative rev/s: the geometric-mean fitted Re at mid advance ratio."""
         re_mid = float(np.sqrt(self.re_range[0] * self.re_range[1]))
         return re_mid / (self.re_coeff * float(np.sqrt(OMEGA_75**2 + (0.5 * self.j_max) ** 2)))
 
-    def j_peak_eta(self, n: float | None = None) -> float:
+    def j_peak_eta(
+        self, n: float | None = None, *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE,
+    ) -> float:
         """Advance ratio of peak efficiency along the operating locus at n rev/s.
 
         Peak-eta J is mildly Reynolds-dependent, so callers with a real operating
         point should pass its n; the default reports at mid-table Reynolds.
         """
-        n = self.n_at_mid_reynolds() if n is None else n
+        if n is None:
+            n = self.n_at_mid_reynolds() * (STANDARD_ATMOSPHERE.rho / STANDARD_ATMOSPHERE.mu) / (
+                atmosphere.rho / atmosphere.mu
+            )
         jj = np.linspace(0.05, self.j_max, 200)
-        return float(jj[np.argmax(self.eta(jj, n))])
+        return float(jj[np.argmax(self.eta(jj, n, atmosphere=atmosphere))])
 
 
-def solve(V: float, thrust_req: float, pt: PowertrainConfig, rho: float = 1.225) -> dict:
+def solve(
+    V: float, thrust_req: float, pt: PowertrainConfig, rho: float | None = None,
+    *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE,
+) -> dict:
     """Find the operating point delivering `thrust_req` at airspeed `V`.
 
     Returns P_elec (bus watts, incl. ESC) + full diagnostics. Raises ValueError if
@@ -203,10 +218,12 @@ def solve(V: float, thrust_req: float, pt: PowertrainConfig, rho: float = 1.225)
     """
     prop = PropTable(pt.prop.proxy_table)
     D = pt.prop.diameter_m
+    atmosphere = atmosphere.with_density(rho)
+    rho = atmosphere.rho
 
     def thrust_residual(n):  # n: rev/s
         J = V / (n * D)
-        return prop.ct(J, n) * rho * n**2 * D**4 - thrust_req
+        return prop.ct(J, n, atmosphere=atmosphere) * rho * n**2 * D**4 - thrust_req
 
     # bracket: n_min set by J <= j_max (prop still thrusting), n_max generous
     n_min = V / (prop.j_max * D) + 1e-6
@@ -229,7 +246,7 @@ def solve(V: float, thrust_req: float, pt: PowertrainConfig, rho: float = 1.225)
     n = brentq(thrust_residual, n_min, n_max, xtol=1e-6)
 
     J = V / (n * D)
-    p_shaft_ideal = prop.cp(J, n) * rho * n**3 * D**5
+    p_shaft_ideal = prop.cp(J, n, atmosphere=atmosphere) * rho * n**3 * D**5
     p_shaft = p_shaft_ideal / pt.prop.folding_derate  # derate = efficiency knockdown
     torque = p_shaft / (2 * np.pi * n)
 
@@ -244,12 +261,12 @@ def solve(V: float, thrust_req: float, pt: PowertrainConfig, rho: float = 1.225)
     p_bus = p_motor_in / pt.esc_efficiency
 
     eta_prop = thrust_req * V / p_shaft if p_shaft > 0 else 0.0
-    re_75 = float(prop.reynolds(J, n))
+    re_75 = float(prop.reynolds(J, n, atmosphere=atmosphere))
     return {
         "P_elec_w": p_bus,
         "rpm": n * 60.0,
         "J": float(J),
-        "J_peak_eta": prop.j_peak_eta(n),
+        "J_peak_eta": prop.j_peak_eta(n, atmosphere=atmosphere),
         # the advance-ratio/Reynolds sanity check of MODEL_DETAILS 2.3: both say
         # whether the proxy table is being read inside the region it was fitted on
         "re_75": re_75,
@@ -265,7 +282,10 @@ def solve(V: float, thrust_req: float, pt: PowertrainConfig, rho: float = 1.225)
     }
 
 
-def chain(V, n, pt: PowertrainConfig, rho: float = 1.225) -> dict:
+def chain(
+    V, n, pt: PowertrainConfig, rho: float | None = None,
+    *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE,
+) -> dict:
     """Symbolic-safe propulsion chain for the optimizer (MODEL_DETAILS section 6.1).
 
     V: airspeed, n: prop speed in rev/s — both may be Opti variables. The caller
@@ -273,9 +293,11 @@ def chain(V, n, pt: PowertrainConfig, rho: float = 1.225) -> dict:
     """
     prop = PropTable(pt.prop.proxy_table)
     D = pt.prop.diameter_m
+    atmosphere = atmosphere.with_density(rho)
+    rho = atmosphere.rho
     J = V / (n * D)
-    ct = prop.ct(J, n)
-    cp = prop.cp(J, n)
+    ct = prop.ct(J, n, atmosphere=atmosphere)
+    cp = prop.cp(J, n, atmosphere=atmosphere)
     thrust = ct * rho * n**2 * D**4
     p_shaft = cp * rho * n**3 * D**5 / pt.prop.folding_derate
     torque = p_shaft / (2 * np.pi * n)

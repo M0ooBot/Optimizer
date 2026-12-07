@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 runs/
+!designs/sae-adv-2027/runs/
 .pytest_cache/
 dist/
 .venv-win/

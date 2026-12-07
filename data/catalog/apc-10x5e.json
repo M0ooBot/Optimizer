@@ -1,0 +1,52 @@
+{
+  "id": "apc-10x5e",
+  "kind": "propeller",
+  "maker": "APC",
+  "part_number": "LP10050E",
+  "datasheet": "https://www.apcprop.com/product/10x5e/",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "diameter_in": 10,
+  "pitch_in": 5,
+  "mass_kg": {
+    "low": 0.019122,
+    "expected": 0.020128,
+    "high": 0.021135,
+    "basis": "Catalog nominal, \u00b15% study allowance pending weighing."
+  },
+  "table_key": "apc_10x5e",
+  "fit_domain": {
+    "j_range": [
+      0.0,
+      0.6039
+    ],
+    "re_range": [
+      11591.0,
+      221625.0
+    ],
+    "rpm_range": [
+      1000,
+      19000
+    ]
+  },
+  "max_rpm": 15000.0,
+  "rpm_limit_source": "https://www.apcprop.com/technical-information/rpm-limits/",
+  "static_calibration": {
+    "motor_id": "cobra-2814-20",
+    "source": "https://innov8tivedesigns.com/downloads/Cobra_2814-20_Specs.htm"
+  },
+  "torque_ratio": {
+    "low": 0.92777,
+    "expected": 0.9766,
+    "high": 1.02543,
+    "basis": "Measured/model current above no-load at the measured RPM, interpreted as a propeller torque correction. \u00b15% sensitivity assumption."
+  },
+  "thrust_ratio": {
+    "low": 0.920816,
+    "expected": 0.96928,
+    "high": 1.017744,
+    "basis": "Measured/model thrust at the measured RPM. \u00b15% sensitivity assumption."
+  }
+}

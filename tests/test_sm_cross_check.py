@@ -12,17 +12,10 @@ them — either Cm(alpha) really is that nonlinear, or LL's Cm is noisy at four
 panels per section (FINDINGS §18 is a 4-panel artefact that produced an L/D of
 889). This asks an independent method the same question over the same window.
 
-Measured on the spec aircraft at the 2026-08-06 run's own trim point
-(V = 10.5, alpha = 6.078, x_cg = 0.4766, c_ref = 0.1986):
-
-    LiftingLine  SM = 0.054   local slopes  -0.022  +0.037  +0.125  +0.159
-    VLM          SM = 0.113   local slopes  +0.124  +0.127  +0.131  +0.135
-
-The VLM is very nearly linear and never changes sign. That does NOT prove the
-airframe is linear — this sweep is inviscid and LL carries NeuralFoil's viscous
-Cm at Re ~46k, which is exactly where a laminar separation bubble would put real
-nonlinearity. It localizes the disagreement rather than settling it, and the
-tests below pin that distinction so the check is never read as a verdict.
+The MVP-0 replay in FINDINGS §22.1 reproduced the low-alpha sign change
+at neutral control. Trimming at matched lift removed it; the frozen 1.8 kg
+spec fixture likewise retained positive local slopes. The test exercises
+the historical neutral point and compares the held-trim margin with the inviscid VLM.
 """
 
 import pytest
@@ -34,7 +27,7 @@ TRIM = {"V": 10.5, "alpha": 6.0784982825928315,
 
 
 @pytest.mark.slow  # ~10 s of real VLM solves
-def test_the_VLM_does_not_reproduce_LLs_sign_flip_on_the_spec_aircraft(
+def test_held_trim_removes_the_low_alpha_sign_flip_on_the_spec_aircraft(
     sample_aircraft,
 ):
     """The finding, end to end through both production estimators.
@@ -43,23 +36,46 @@ def test_the_VLM_does_not_reproduce_LLs_sign_flip_on_the_spec_aircraft(
     (`static_margin_from_polar`, Munk term included), so the only difference
     between them is the aerodynamic method.
     """
-    dv = dict(sample_aircraft.DV_DEFAULTS)
-    plane = sample_aircraft.geometry(dv)
-    bodies = sample_aircraft.parasite_bodies(dv)
+    plane = sample_aircraft.geometry()
+    bodies = sample_aircraft.parasite_bodies()
+    control = sample_aircraft.pitch_control_name
+    historical = dict(sample_aircraft.DV_DEFAULTS)
+    historical_plane = sample_aircraft.geometry(historical)
+    historical_bodies = sample_aircraft.parasite_bodies(historical)
+    neutral = aero.static_margin(
+        historical_plane, TRIM["V"], TRIM["x_cg"], TRIM["c_ref"],
+        0.0, control, alpha0=TRIM["alpha"], bodies=historical_bodies,
+    )
+    slopes = [p["sm_local"] for p in neutral["sm_local_slopes"]]
+    assert slopes[0] < 0 < min(slopes[1:])
+    neutral_case = aero._run_ll(
+        historical_plane, TRIM["V"], TRIM["alpha"], 0.0, TRIM["x_cg"], control,
+    )
+    replay = aero.trim(
+        historical_plane, TRIM["V"], float(neutral_case["L"]), TRIM["x_cg"],
+        historical_bodies, control_name=control,
+    )
+    held = aero.static_margin(
+        historical_plane, TRIM["V"], TRIM["x_cg"], TRIM["c_ref"],
+        replay["deflection_deg"], control, alpha0=replay["alpha_deg"], bodies=historical_bodies,
+    )
+    assert all(p["sm_local"] > 0 for p in held["sm_local_slopes"])
 
+    trim = aero.trim(
+        plane, TRIM["V"], 1.8 * 9.80665, TRIM["x_cg"], bodies, control_name=control,
+    )
     ll = aero.static_margin(
-        plane, TRIM["V"], TRIM["x_cg"], TRIM["c_ref"],
-        alpha0=TRIM["alpha"], bodies=bodies,
+        plane, TRIM["V"], TRIM["x_cg"], plane.c_ref, trim["deflection_deg"], control,
+        alpha0=trim["alpha_deg"], bodies=bodies,
     )
     vlm = aero.vlm_static_margin_check(
-        {"c": plane}, TRIM["V"], TRIM["alpha"], TRIM["x_cg"], TRIM["c_ref"],
+        {"c": plane}, TRIM["V"], trim["alpha_deg"], TRIM["x_cg"], plane.c_ref,
         bodies=bodies,
     )["c"]
 
     assert vlm["reliable"], vlm.get("unreliable_reason")
-    # LL changes sign inside its own window...
-    assert any(p["sm_local"] < 0 for p in ll["sm_local_slopes"])
-    # ...and the independent method does not, anywhere.
+    assert ll["static_margin"] == pytest.approx(0.22383, abs=0.001)
+    assert all(p["sm_local"] > 0 for p in ll["sm_local_slopes"])
     assert vlm["sign_consistent"]
     assert all(p["sm_local"] > 0 for p in vlm["sm_local_slopes"])
     # The VLM's slopes are nearly constant — the spread that LL puts at a
@@ -107,7 +123,7 @@ def _check(monkeypatch, *per_mesh, bodies=None):
     by_mesh = dict(zip(aero.VLM_MESHES, per_mesh))
     monkeypatch.setattr(
         aero, "_vlm_pitch",
-        lambda plane, V, alphas, mesh, x_cg: by_mesh[mesh],
+        lambda plane, V, alphas, mesh, xyz_ref, atmosphere: by_mesh[mesh],
     )
 
     class _P:

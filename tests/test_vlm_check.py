@@ -91,7 +91,7 @@ def _polar(k: float):
 
 def _stub_polars(monkeypatch, *per_mesh):
     by_mesh = dict(zip(aero.VLM_MESHES, per_mesh))
-    monkeypatch.setattr(aero, "_vlm_polar", lambda plane, V, alphas, mesh: by_mesh[mesh])
+    monkeypatch.setattr(aero, "_vlm_polar", lambda plane, V, alphas, mesh, atmosphere: by_mesh[mesh])
 
 
 class _FakePlane:

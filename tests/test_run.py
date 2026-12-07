@@ -60,6 +60,32 @@ def test_run_writes_artifacts(sample_aircraft, sample_mission, tmp_path):
 
 
 @pytest.mark.slow
+def test_legacy_gust_filter_uses_its_log_fit(sample_aircraft, sample_mission, tmp_path):
+    from math import log
+
+    from planeopt import aero, solve
+    from planeopt.atmosphere import STANDARD_ATMOSPHERE
+
+    result, run_dir = solve.run(
+        sample_aircraft, sample_mission, runs_root=tmp_path, v_sweep=(10.4, 10.5, 1.0),
+    )
+    data = json.loads((run_dir / "run.json").read_text())
+    # This real trim falls between the old gust cap and the tighter Schrenk
+    # station cap. Only the legacy filter considers it legal.
+    assert data["diagnostics"]["candidates_source"] == "legal"
+    point = result.performance["best"]
+    plane = sample_aircraft.geometry()
+    weight = data["masses"]["auw_kg"] * solve.G
+    fit = aero.clmax_log_fit(plane.wings[0].xsecs[0].airfoil)
+    expected_stall = aero.critical_stall_speed(plane, weight, fit)
+    re_at_stall = STANDARD_ATMOSPHERE.reynolds(expected_stall["v_stall_ms"], plane.c_ref)
+    expected_cl = 0.9 * (fit[0] + fit[1] * log(re_at_stall))
+    assert data["diagnostics"]["stall_detail"]["cl_max_3d"] == pytest.approx(expected_cl)
+    schrenk = aero.schrenk_stall_speed(plane, weight)
+    assert 0.7 * schrenk["cl_at_first_section_stall"] < point["CL"] <= 0.7 * expected_cl
+
+
+@pytest.mark.slow
 def test_report_rerender_roundtrip(sample_aircraft, sample_mission, tmp_path):
     from planeopt import solve
     from planeopt.report import assemble, html as html_mod

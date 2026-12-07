@@ -1,0 +1,38 @@
+{
+  "id": "skywalker-30-mini",
+  "kind": "esc",
+  "maker": "Hobbywing",
+  "part_number": "30205202",
+  "datasheet": "https://www.hobbywing.com/en/uploads/file/20250930/64b726be7a56c9f415385f77683cdc46.pdf",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "product": "Skywalker 30A V2 Mini",
+  "part_number_source": "https://www.hobbywing.com/products/skywalker-v2",
+  "continuous_current_a": 30,
+  "peak_current_a": 50,
+  "cells_min": 2,
+  "cells_max": 4,
+  "bec_v": 5,
+  "bec_current_a": 3,
+  "mass_kg": {
+    "low": 0.02185,
+    "expected": 0.023,
+    "high": 0.02415,
+    "basis": "Catalog nominal, \u00b15% study allowance pending weighing."
+  },
+  "dimensions_mm": [
+    44,
+    18,
+    10
+  ],
+  "efficiency": {
+    "low": 0.92,
+    "expected": 0.96,
+    "high": 0.99,
+    "basis": "Assumed sensitivity range. Maker does not specify efficiency."
+  },
+  "peak_duration_s": null,
+  "peak_duration_basis": "The maker's Skywalker V2 manual gives the peak current but no rated peak duration. Use continuous current until an applicable duration is documented."
+}

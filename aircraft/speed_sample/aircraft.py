@@ -35,6 +35,7 @@ import aerosandbox as asb
 import aerosandbox.numpy as np
 
 from planeopt import geometry
+from planeopt.reference import wing_reference
 from planeopt.types import (
     BatteryConfig,
     ConstructionProfile,
@@ -427,6 +428,7 @@ class SpeedSample:
             name=self.name,
             wings=[*surfaces, hstab, fin],  # wings[0] is the main wing, by contract
             xyz_ref=[d["x_wing_le"] + 0.25 * mac, 0, 0],
+            **wing_reference(wing),
         )
 
     def fus_dims(self, d: dict) -> dict:

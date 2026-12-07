@@ -120,7 +120,7 @@ def _check(monkeypatch, *per_mesh):
     by_mesh = dict(zip(aero.VLM_MESHES, per_mesh))
     monkeypatch.setattr(
         aero, "_vlm_lateral",
-        lambda plane, V, alpha, betas, mesh, x_cg: by_mesh[mesh],
+        lambda plane, V, alpha, betas, mesh, xyz_ref, atmosphere: by_mesh[mesh],
     )
     return aero.vlm_directional_check({"x": object()}, 9.5, 3.0, 0.19)["x"]
 
@@ -256,7 +256,7 @@ def test_sideslip_stations_without_a_pair_are_refused(monkeypatch):
     """
     monkeypatch.setattr(
         aero, "_vlm_lateral",
-        lambda plane, V, alpha, betas, mesh, x_cg: _sweep(0.00125),
+        lambda plane, V, alpha, betas, mesh, xyz_ref, atmosphere: _sweep(0.00125),
     )
     with pytest.raises(ValueError, match="no .* pair"):
         aero.vlm_directional_check(

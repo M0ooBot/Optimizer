@@ -1,0 +1,53 @@
+{
+  "id": "cobra-2808-30",
+  "kind": "motor",
+  "maker": "Cobra",
+  "part_number": "C-2808/30",
+  "datasheet": "https://www.cobramotorsusa.com/motors-2808-30.html",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "kv_rpm_per_v": 1000,
+  "mass_kg": {
+    "low": 0.076475,
+    "expected": 0.0805,
+    "high": 0.084525,
+    "basis": "Catalog nominal, \u00b15% study allowance pending weighing."
+  },
+  "body_diameter_mm": 35,
+  "body_length_mm": 28.1,
+  "shaft_diameter_mm": 5,
+  "no_load_current_a": {
+    "low": 0.53,
+    "expected": 0.583,
+    "high": 0.6625,
+    "basis": "Maker's 10 V figure at low end, 10% and 25% study allowances. Treated as fixed with voltage and speed in the equivalent-circuit model."
+  },
+  "no_load_test_v": 10,
+  "resistance_ohm": {
+    "low": 0.096,
+    "expected": 0.1056,
+    "high": 0.12,
+    "basis": "Maker phase-to-phase cold figure, 10% and 25% warm winding allowances."
+  },
+  "continuous_current_a": 20,
+  "continuous_input_power_4s_w": 300,
+  "proposed_esc_id": "skywalker-20-mini",
+  "static_test": {
+    "source": "https://innov8tivedesigns.com/images/specs/Cobra_2808-30_Specs.htm",
+    "prop_id": "apc-8x4e",
+    "voltage_v": 14.8,
+    "current_a": 11.11,
+    "rpm": 11485,
+    "thrust_gf": 857
+  },
+  "effective_voltage_ratio": {
+    "low": 0.829626,
+    "expected": 0.855285,
+    "high": 0.880943,
+    "basis": "Equivalent-circuit voltage / listed bench input at measured RPM and current using expected resistance. Includes any loss in the bench ESC. The \u00b13% sensitivity assumes the listed voltage reached the ESC."
+  },
+  "continuous_input_power_3s_w": 220,
+  "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit."
+}

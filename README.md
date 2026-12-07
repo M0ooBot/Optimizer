@@ -12,6 +12,8 @@ The docs are the spec, in reading order:
 
 The [agent-led aircraft design studies draft](docs/AIRCRAFT_DESIGN_STUDIES.md) describes the proposed redesign, from sizing an aircraft with no geometry to verifying the designer’s fuselage and incorporating CFD results.
 
+The [fixed-candidate MVP guide](docs/MVP_USAGE.md) covers the SAE workbook, geometry evidence, MCP evaluations and side-by-side comparisons.
+
 ## Quick start
 
 Needs [uv](https://docs.astral.sh/uv/) and nothing else — it fetches the Python

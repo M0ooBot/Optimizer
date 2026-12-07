@@ -68,4 +68,5 @@ def totals(components: list[PointMass]) -> dict:
     """AUW and CG from a component list. Symbolic-safe (sums and one division)."""
     total = sum(c.mass_kg for c in components)
     x_cg = sum(c.mass_kg * c.x_m for c in components) / total
-    return {"auw_kg": total, "x_cg_m": x_cg}
+    z_cg = sum(c.mass_kg * c.z_m for c in components) / total
+    return {"auw_kg": total, "x_cg_m": x_cg, "z_cg_m": z_cg}

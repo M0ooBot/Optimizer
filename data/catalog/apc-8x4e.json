@@ -1,0 +1,52 @@
+{
+  "id": "apc-8x4e",
+  "kind": "propeller",
+  "maker": "APC",
+  "part_number": "LP08040E",
+  "datasheet": "https://www.apcprop.com/product/8x4e/",
+  "read_date": "2026-11-28",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "diameter_in": 8,
+  "pitch_in": 4,
+  "mass_kg": {
+    "low": 0.012389,
+    "expected": 0.013041,
+    "high": 0.013693,
+    "basis": "Catalog nominal, \u00b15% study allowance pending weighing."
+  },
+  "table_key": "apc_8x4e",
+  "fit_domain": {
+    "j_range": [
+      0.0,
+      0.6221
+    ],
+    "re_range": [
+      8657.0,
+      207356.0
+    ],
+    "rpm_range": [
+      1000,
+      23000
+    ]
+  },
+  "max_rpm": 18750.0,
+  "rpm_limit_source": "https://www.apcprop.com/technical-information/rpm-limits/",
+  "static_calibration": {
+    "motor_id": "cobra-2808-30",
+    "source": "https://innov8tivedesigns.com/images/specs/Cobra_2808-30_Specs.htm"
+  },
+  "torque_ratio": {
+    "low": 0.898812,
+    "expected": 0.946118,
+    "high": 0.993424,
+    "basis": "Measured/model current above no-load at the measured RPM, interpreted as a propeller torque correction. \u00b15% sensitivity assumption."
+  },
+  "thrust_ratio": {
+    "low": 0.916974,
+    "expected": 0.965236,
+    "high": 1.013497,
+    "basis": "Measured/model thrust at the measured RPM. \u00b15% sensitivity assumption."
+  }
+}

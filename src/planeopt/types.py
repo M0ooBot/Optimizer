@@ -14,6 +14,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
+from .atmosphere import Atmosphere, STANDARD_ATMOSPHERE
+
 
 @dataclass
 class PointMass:
@@ -25,6 +27,7 @@ class PointMass:
     name: str
     mass_kg: Any  # float or CasADi expression
     x_m: Any  # float or CasADi expression
+    z_m: Any = 0.0  # meters above the datum, numeric or symbolic
 
 
 @dataclass
@@ -106,6 +109,7 @@ class MissionSpec:
     ballast_max_kg: float | None = None
     sweeps: dict[str, list[float]] = field(default_factory=dict)  # epsilon-constraint axes
     notes: str = ""
+    atmosphere: Atmosphere = STANDARD_ATMOSPHERE
 
     @property
     def v_min_ms(self) -> float:
