@@ -1,6 +1,6 @@
 # Plan: a flying wing to test the whole stack
 
-**Status: draft, 2026-12-04; Opus review folded in the same day (evaluator scope, margin window against the model band, Plane-Slicer's input contract and print orientation, elevon travel, CFD angles, centre-section ownership, bundle contract, pusher safety).** This plan is for an executing agent that has not seen the planning conversation. It covers work in three repositories (WingBuilder, this Optimizer and the CFD workbench), followed by the designer's CAD, slicing, printing and a flight. Every path below names its repository, because WingBuilder's Python package is also called `planeopt`.
+**Status: draft, 2026-12-04; Opus review folded in the same day (evaluator scope, margin window against the model band, Plane-Slicer's input contract and print orientation, elevon travel, CFD angles, centre-section ownership, bundle contract, pusher safety). 2026-12-07: CHARTER I24 (span loading left to the search, and tracked) and a tailless solver probe folded in (pitch-trim authority in FW-0, fin size in W6).** This plan is for an executing agent that has not seen the planning conversation. It covers work in three repositories (WingBuilder, this Optimizer and the CFD workbench), followed by the designer's CAD, slicing, printing and a flight. Every path below names its repository, because WingBuilder's Python package is also called `planeopt`.
 
 ## 1. Purpose
 
@@ -18,6 +18,8 @@ The designer wants one simple aircraft built over the 2026–27 winter break. It
 **Relation to the SAE MVP ([PLAN.md](PLAN.md)).** That plan's design trial is blocked because WingBuilder cannot create a candidate with controls and run a spar check on it ([MVP_SPIKE.md](https://github.com/M0ooBot/Optimizer/blob/mvp/docs/MVP_SPIKE.md) on the `mvp` branch). FW-1 below builds that capability, so the flying wing unblocks the SAE trial rather than competing with it. FW-2 changes the Optimizer's evaluation so the SAE intent and the flying-wing intent run through the same code.
 
 **Process scope.** The Engineering-Harness process draft and CHARTER I12 limit the first version to a conventional tail and a V-tail. The designer added the tailless flying wing as the next configuration on 2026-12-04 (CHARTER I23, Part 2e). Following the process, the configuration needs its geometry in WingBuilder, its trim and control model in the Optimizer, and its test cases. FW-1 and FW-2 supply them.
+
+**Span loading (CHARTER I24, 2026-12-07).** The span loading is left to the search. A Prandtl bell loading was considered and is not required: its main payoff on a flying wing, proverse yaw when the elevons roll it, matters less with tip fins giving the directional stability, and with span capped and stall speed as P1 a full bell probably costs stall speed and endurance (a prediction, not a measurement). No twist law, spanload check or loading target is added, and washout stays free in the delegation. Two numbers are tracked for information only: where the chosen wing's loading falls between elliptical and bell, and the sign of its yaw due to elevon roll (FW-2 item 7, FW-3 step 5).
 
 ## 2. The design question
 
@@ -45,7 +47,7 @@ The coordinator set the numbers marked † from the designer's direction ("just 
 | W3 | must | Pitch trim by symmetric elevon deflection uses at most one third of the elevon's throw, where throw is the physical travel in that direction from neutral. Travel is locked at ±20°† per elevon (servo and hinge limit), so the limit is 6.7° up or down, judged with the ±2° pitch-trim band. This must hold at the launch speed with the most forward CG, at cruise and at the fastest speed with the most aft CG, both power on and power off. The result also reports the change in trim deflection from power off to full power, because a pusher above or below the CG changes trim with throttle. |
 | W4 | must | Elevon mixing stays within travel. Each elevon keeps within its physical travel under the pitch-trim command plus a full roll command in both directions, at every trim case in W3. A failure names the elevon, the case and the amount. This is the flying-wing counterpart of the SAE plan's R10. |
 | W5 | must | Roll authority. At the launch speed, the roll travel left after pitch trim reaches a wingtip helix angle (pb/2V) of at least 0.07, computed with AVL. |
-| W6 | must | Directional and lateral stability from AVL at cruise. The yaw stiffness Cn_β is at least 0.04 per radian (the design studies spec's default). The roll due to sideslip Cl_β is negative. The verdict carries the AVL model band (±25 %). |
+| W6 | must | Directional and lateral stability from AVL at cruise. The yaw stiffness Cn_β is at least 0.04 per radian (the design studies spec's default). The roll due to sideslip Cl_β is negative. The verdict carries the AVL model band (±25 %). Only AVL judges W6: in the 2026-12-07 probe (FW-0 item 2) the lifting line and VLM gave Cn_β 22 to 26 % lower than AVL on the same wing, at the edge of the ±25 % band. That probe's 90 mm fins gave Cn_β = 0.030 about the CG, 25 % under the floor, so expect fin size to be a firm constraint in FW-3. |
 | W7 | must | Gentle stall. Stall speed is the speed at which the first wing section reaches its own maximum lift. It is at most 8.0 m/s† at takeoff mass on the warm day, and the result names the station. That first station lies inboard of 60 % of the semispan†. When it stalls, the section at the elevon's mid-span is at or below 90 %† of its own maximum lift. A wing that stalls first at the tips fails, naming the station. |
 | W8 | must | WingBuilder's straight-spar check passes on the candidate for each half. One straight tube runs from the root face across every print joint into the tip piece, with full-diameter engagement, the channel wall margin and the build height recorded (CHARTER I14). |
 | W9 | must | Everything fits. The envelopes of the pack (over its whole station range), the ESC, the receiver, both servos and the two tube sockets, each with a stated clearance, sit inside the skin at their workbook stations. The propeller disc clears the airframe and fins by at least 15 mm†. This is WingBuilder's envelope and clearance check (CHARTER I3). |
@@ -87,13 +89,30 @@ A short investigation whose results go to the designer before FW-1. Record the r
    - lifting-line trim with the elevon as the pitch control at three speeds;
    - static margin at trim, and its variation across three meshes;
    - AVL Cn_β and Cl_β, and the helix angle from antisymmetric elevons, through `asb.AVL`, with the control cards exported correctly (the MVP spike found the writer can repeat cards at shared stations);
-   - the first-section stall from the lifting-line spanwise load (the H1 fix on `mvp`).
+   - the first-section stall from the lifting-line spanwise load (the H1 fix on `mvp`);
+   - **pitch-trim authority:** which source sets the wing's zero-lift pitching moment and the elevon's pitch effectiveness for W3, W4 and the recommended CG.
 
    Report anything that misbehaves on a near-vertical fin section, in the lifting line or in AVL.
+
+   **Known before the spike (2026-12-07 probe, [`tools/fw_tailless_probe.py`](../tools/fw_tailless_probe.py), run with `--tip`).** A 1.0 m, 25° swept, taper 0.5, 3° washout MH 45 wing with a 22 % chord elevon and continuous 90 mm fins, CG at 8 % MAC margin, cruise CL 0.33 (0.70 kg at 12 m/s). Lateral derivatives are about the CG. The lifting line is AeroSandbox 4.2.10's, as `aero._run_ll` uses it, except for the vortex core radius (1e-8 against 1e-6). Its elevon slope and trim are at 2 panels per section; 4 panels gives the same slope.
+
+   | Quantity | AVL | Lifting line | VLM |
+   |---|---|---|---|
+   | Neutral point, m from root LE (MAC 0.249 m) | 0.168 | 0.176, 0.177, 0.179 at 1, 2, 4 panels per section; broken at 8 (CL −2.9 at 5°) and NaN at 16 | 0.173 |
+   | Cn_β per rad, fins on / off | 0.030 / 0.002 | 0.023 / −0.001 | 0.022 / 0.000 |
+   | Cl_β per rad, fins on / off | −0.119 / −0.032 | −0.067 / −0.026 | −0.086 / −0.014 |
+   | Elevon Cm per degree | −0.0094 | −0.0041 | — |
+   | Cm at zero angle and deflection | +0.030 | −0.008 | — |
+   | Symmetric elevon to trim at cruise | **−0.5°** | **about −20°**, a linear extrapolation outside the fitted 2° to 5° and ±6° (in effect, full travel) | — |
+
+   Three findings for the spike:
+   - **The lifting line fails at the fin junction when the mesh is refined.** With fins it gives usable numbers only at 4 panels per section or fewer; at 8 the lift and pitching moment go wrong, and at 16 (`LL_CHECK_RESOLUTION`) it returns NaN, so the Optimizer's own mesh check would crash on this wing. Without fins it runs at every resolution, though its neutral point still drifts from 0.172 to 0.179 m between 1 and 16 panels, 5.6 to 8.6 % MAC aft of AVL's fins-off 0.158 m. This is the near-vertical-fin misbehaviour the item asks about. Try the legacy core radius (`LEGACY_LL_VORTEX_CORE_RADIUS`, 1e-4), and if that does not fix it, decide how the fins enter the lifting line.
+   - **Static margin is usable with care.** At 1 to 4 panels the lifting line puts the neutral point 3.2 to 4.5 % MAC aft of AVL (4.5 % at the Optimizer's default mesh), which is outside the ±3 % band W2 assumes. The spike says which source W2 uses, or widens the band.
+   - **Pitch trim is not usable yet.** The lifting line, which `mvp_flight.LongitudinalModel` uses for trim, gives the elevon less than half of AVL's effectiveness and the reflex almost no nose-up moment. Without fins it gives nearly the same elevon slope (−0.0033 per degree at 4 panels, −0.0031 at 16), so this is the lifting line's own behaviour. As built it would fail this fixture on W3, and likely most reflexed designs. Neither solver is the truth: AVL is inviscid and tends to overstate reflex moment and elevon effectiveness at low Reynolds numbers. A tail hides errors like these because its arm makes section-moment errors small. On a tailless wing they decide the answer. The spike compares the candidate routes (AVL for pitching moment and elevon effectiveness, the lifting line with a per-section viscous elevon correction, or a calibrated lifting line). It names the route W3, W4 and the recommended CG use, with its band, and records which route FW-4's CFD is expected to confirm. The CFD decides which is right.
 3. **CFD import.** Make a STEP of the fixture by lofting the same sections with WingBuilder's OCCT fallback (`phase0_evidence.py`). Import it into the CFD workbench. Map the aircraft frame (the workbench uses +Z toward the nose, +Y up and X spanwise; the WingBuilder adapter maps legacy coordinates to AeroSandbox as `(-Z, -X, +Y) / 1000`). Check that the body roles need no nosecone or propeller and that pitching moment about a named point reads back. Prepare a mesh; do not solve.
 4. **Bundle contract.** Freeze the additions to the candidate bundle that FW-1 writes and FW-2 reads, so the two can be built in parallel: `tail_type: none`, elevon IDs, hinges and travel, fin and cap identification, the centre section, segment splits, envelope and clearance results, and the spar keys for a tailless aircraft (no `tail_spar`). Write it as a schema with one example in `docs/FW_SPIKE.md`.
 
-**Gate:** the designer reads `FW_SPIKE.md` and approves the FW-1 and FW-2 changes, or changes the plan.
+**Gate:** the designer reads `FW_SPIKE.md` and approves the FW-1 and FW-2 changes, including the pitch-trim authority from item 2, or changes the plan.
 
 ## 5. FW-1: WingBuilder (in the WingBuilder repository)
 
@@ -129,7 +148,7 @@ The `mvp` evaluator assumes the SAE aircraft throughout, so FW-2 is mostly gener
 4. **Departure by configuration.** `flight_policy` (around lines 134–169) requires ground-roll, liftoff, gear-stability and density-altitude fields. Hand launch skips ground roll and gear and runs the W10 screen instead.
 5. **Optional tail.** `read_candidate` always builds a tail from `tail_key` (`mvp_candidate.py`, around lines 110–111) and `spar_verdict` requires a `tail_spar` (around line 183). Make the tail optional, following the FW-0 bundle schema.
 6. **Tailless configuration.** `mvp_candidate.read_candidate` accepts `tail_type: none` with elevons. Trim uses symmetric elevon as the pitch control and roll uses antisymmetric elevon, both in the lifting line and in AVL. Elevon mixing (W4) reuses the combined-travel logic built for R10.
-7. **New checks:** `lateral_directional` (W6, AVL Cn_β and Cl_β), `stall_location` (W7's station and elevon-section limits, from the same lifting-line load used for stall speed), `envelope_fit` (W9 and the disc clearance, read from the WingBuilder bundle), `hand_launch_screen` (W10, always reported as open) and `throttle_trim_change` (part of W3).
+7. **New checks:** `lateral_directional` (W6, AVL Cn_β and Cl_β), `stall_location` (W7's station and elevon-section limits, from the same lifting-line load used for stall speed), `envelope_fit` (W9 and the disc clearance, read from the WingBuilder bundle), `hand_launch_screen` (W10, always reported as open) and `throttle_trim_change` (part of W3). Two report-only outputs for CHARTER I24, with no pass or fail. The first is the span-loading exponent p, fitted to Γ ∝ (1 − η²)^p over the main wing at the cruise trim (0.5 elliptical, 1.5 bell). The second is AVL's Cn_δa for antisymmetric elevon. The yaw is proverse when Cn_δa has the same sign as Cl_δa. I24 says the Optimizer is not changed for it. Reporting these two numbers is the coordinator's reading of its "to track" clause, since the design record needs them, and adds no check, target or twist law.
 8. **Pusher installation.** The motor's thrust axis and point come from the workbook as before. Check that a thrust point behind the trailing edge and above or below the CG gives the expected pitching moment.
 9. **Recommended CG.** For a passing candidate, report the CG range along the root chord in which W2, W3 and W5 all pass. Give it in millimetres from the root leading edge, which is the number the designer marks on the wing for balancing. Report the window's width as well, since a narrow window needs careful balancing. Also report the expected trim deflection of the elevons at cruise, the number the flight compares against.
 10. **Design folder** `designs/flying-wing-1/`: `intent.yaml` from section 2, `workbook.xlsx` with Parts and Mass cases sheets (no landing-gear sheet; record belly landing in the intent), `AGENTS.md` with the delegation, `DESIGN_RECORD.md` and `runs/`. The mass model uses LW-PLA surface mass with a range from the designer's Plane-Slicer prints where they exist (Plane-Slicer UTAT exports), labelled as an estimate otherwise.
@@ -145,6 +164,7 @@ The `mvp` evaluator assumes the SAE aircraft throughout, so FW-2 is mostly gener
 - The recommended CG range lies inside the range in which W2 passes, and its ends are each set by a named must.
 - A tailless bundle in the FW-0 schema evaluates end to end with a one-motor workbook that has no Landing gear sheet.
 - Raising the pusher's thrust point by a known distance changes the trim pitching moment by thrust times distance, within 2 %.
+- An untwisted elliptical planform reports a span-loading exponent p of 0.5 ± 0.05.
 
 ## 7. FW-3: the trial
 
@@ -154,7 +174,7 @@ A fresh agent, not one of the builders, runs the design question through the Win
 2. Chooses the airfoils (root and tip, reflexed or with enough washout) with sources and the condition that would reopen them.
 3. Writes a hand estimate of area, mass, stall speed and power before the first run.
 4. Proposes candidates, writing each one's expected result before evaluating, within the delegation and budget.
-5. Reports the best candidates with their verdicts, what limited each, the recommended CG and trim deflection, which inputs matter most, and what it would try next.
+5. Reports the best candidates with their verdicts, what limited each, the recommended CG and trim deflection, which inputs matter most, and what it would try next. The chosen candidate's design record notes its span-loading exponent p and the sign of Cn_δa (CHARTER I24); revisit I24 if it lands near a bell or if the fins limit the design.
 
 The designer picks the candidate to build.
 
@@ -167,7 +187,7 @@ CHARTER I22 requires a CFD spot check before the lifting surfaces are accepted. 
   - Two angles 2.5° either side of the cruise angle, in the linear range. Their Cm slope gives the neutral point.
   - The angle at which the Optimizer predicts the first section reaches 90 % of its maximum lift. Report the wall-shear map and where reversed flow first appears.
 
-  Report lift, drag and pitching moment about the recommended CG at each angle. The Optimizer's lifting line is run at the same angles with the same zero deflection, so the comparison is like for like. If the designer allows, add one refined mesh on a cruise-range case to show numerical sensitivity.
+  Report lift, drag and pitching moment about the recommended CG at each angle. The Optimizer's lifting line is run at the same angles with the same zero deflection, so the comparison is like for like. If the designer allows, add one refined mesh on a cruise-range case to show numerical sensitivity, and one case at the cruise angle with the predicted trim deflection on both elevons. The Cm comparison is the referee for the pitch-trim authority chosen in FW-0 item 2, so it matters more on this aircraft than on a tailed one.
 - **Mesh:** workbench defaults.
 - **Comparison,** recorded in the CFD study and in `DESIGN_RECORD.md` (Optimizer):
   - CL and Cm at matched angles against the Optimizer's lifting line;
@@ -219,6 +239,7 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 - The values marked † in section 2 (margin window, elevon travel, stall limit and its location, the hand-launch screen, the clearances, endurance) were set by the coordinator.
 - The design day: winter 0 °C, with spring 20 °C also checked. Change it if the first flight will be elsewhere.
 - Whether to merge `mvp` into main before FW-2.
+- The pitch-trim authority (FW-0 item 2): which source W3, W4 and the recommended CG use, given that the lifting line and AVL disagree by about 20° on the cruise trim deflection, and how the fins enter the lifting line.
 - Catalog approval, including the folding pusher propeller entry. The catalog holds 4S packs only.
 - Whether the centre section, fins and elevons print in regular PLA (the plan's default) or LW-PLA.
 - The flight controller or stabiliser, if any.
