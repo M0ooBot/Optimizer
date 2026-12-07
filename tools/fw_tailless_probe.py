@@ -20,6 +20,7 @@ for every run.
 
 Run with the Optimizer mvp venv and AVL on PATH (or ~/.local/bin/avl):
     ~/repos/Optimizer-mvp/.venv/bin/python -I tools/fw_tailless_probe.py --tip
+Add --cant-sweep for AVL Cn_beta and Cl_beta of the same fin at other cants.
 """
 import json
 import math
@@ -153,9 +154,37 @@ def main(work):
     return out
 
 
+def cant_sweep(work, cants=(30, 45, 60, 75, 84, 89), length=0.0905):
+    """AVL Cn_beta and Cl_beta about the baseline CG for the same fin at other cants.
+
+    The fin keeps its blend section and its length; only the top section moves
+    round the blend, so a lower cant gives a shorter, wider fin. Cant is from
+    the horizontal (90 deg is vertical)."""
+    def avl(ap, xref):
+        setref(ap, xref)
+        return asb.AVL(airplane=ap, op_point=op(3.0), xyz_ref=ap.xyz_ref, timeout=20,
+                       avl_command=AVL_CMD, working_directory=tempfile.mkdtemp(dir=work)).run()
+
+    def with_cant(cant):
+        ap = build(fins=True)
+        blend, top = ap.wings[0].xsecs[-2], ap.wings[0].xsecs[-1]
+        top.xyz_le = [top.xyz_le[0], blend.xyz_le[1] + length * math.cos(math.radians(cant)),
+                      blend.xyz_le[2] + length * math.sin(math.radians(cant))]
+        return ap
+
+    xcg = float(avl(build(fins=True), 0.10)["Xnp"]) - 0.08 * MAC
+    out = {"xcg": xcg}
+    for cant in cants:
+        r = avl(with_cant(cant), xcg)
+        span = 2 * max(x.xyz_le[1] for x in with_cant(cant).wings[0].xsecs)
+        out[f"cant_{cant}"] = dict(Cnb=float(r["Cnb"]), Clb=float(r["Clb"]), projected_span_m=span)
+    out["fins_off"] = dict(Cnb=float(avl(build(fins=False), xcg)["Cnb"]))
+    return out
+
+
 if __name__ == "__main__":
     work = tempfile.mkdtemp(prefix="fw-probe-", dir=str(Path.home()))
     try:
-        print(json.dumps(main(work), indent=1))
+        print(json.dumps(cant_sweep(work) if "--cant-sweep" in sys.argv else main(work), indent=1))
     finally:
         shutil.rmtree(work, ignore_errors=True)
