@@ -15,7 +15,7 @@ The designer wants one simple aircraft built over the 2026–27 winter break. It
 
 **Why a flying wing (designer, 2026-12-04).** There is no fuselage tool, and a flying wing needs no fuselage. It uses WingBuilder's most mature work, since tip fins are winglets. It gives CFD a real question, because lifting-line tools are weakest on a tailless aircraft's pitching moment and tip stall. It is also the simplest airframe to print.
 
-**Relation to the SAE MVP ([PLAN.md](PLAN.md)).** That plan's design trial is blocked because WingBuilder cannot create a candidate with controls and run a spar check on it ([MVP_SPIKE.md](https://github.com/M0ooBot/Optimizer/blob/mvp/docs/MVP_SPIKE.md) on the `mvp` branch). FW-1 below builds that capability, so the flying wing unblocks the SAE trial rather than competing with it. FW-2 changes the Optimizer's evaluation so the SAE intent and the flying-wing intent run through the same code.
+**Relation to the SAE MVP ([PLAN.md](PLAN.md)).** That plan's design trial is blocked because WingBuilder cannot create a candidate with controls and run a spar check on it ([MVP_SPIKE.md](MVP_SPIKE.md)). FW-1 below builds that capability, so the flying wing unblocks the SAE trial rather than competing with it. FW-2 changes the Optimizer's evaluation so the SAE intent and the flying-wing intent run through the same code.
 
 **Process scope.** The Engineering-Harness process draft and CHARTER I12 limit the first version to a conventional tail and a V-tail. The designer added the tailless flying wing as the next configuration on 2026-12-04 (CHARTER I23, Part 2e). Following the process, the configuration needs its geometry in WingBuilder, its trim and control model in the Optimizer, and its test cases. FW-1 and FW-2 supply them.
 
@@ -72,11 +72,11 @@ At 0.70 kg, an effective maximum lift coefficient of 0.75 (typical of a reflexed
 ## 3. Working rules for executing agents
 
 - Work in git worktrees. Other sessions share `~/repos/Optimizer`, `~/repos/Wing-Builder` and `~/repos/CFD` on main, so never check out branches there. Use worktrees `~/repos/Optimizer-fw` (branch `flying-wing`) and `~/repos/Wing-Builder-fw` (branch `flying-wing`). The CFD repo is about 1.1 GB, so clone it once into `~/repos/CFD` only when FW-0 item 3 needs it.
-- **Base of the Optimizer work.** FW-2 needs the `mvp` branch (MVP-0 to MVP-4 plus the review fixes, re-checked at `e8a247b7`), which is not on main. Ask the designer whether to merge `mvp` into main first. If not, branch `flying-wing` from `origin/mvp`.
+- **Base of the Optimizer work.** FW-2 builds on the MVP evaluator (MVP-0 to MVP-4 plus the review fixes, re-checked at `e8a247b7`), merged into main on 2026-12-07. Branch `flying-wing` from `origin/main`.
 - Commit and push after each sub-step. No co-author or agent attribution lines in commits.
 - `/tmp` is a small RAM disk. Create virtual environments and large scratch only under `~/`.
 - **No SolidWorks calls by agents.** Anything that needs SolidWorks is handed to the designer as a runner or a written procedure.
-- Shared laptop: one heavy job at a time (CFD solves, STEP batches), at most three parallel workers.
+- Shared laptop: at most three parallel workers. Heavy jobs (CFD solves, STEP batches) may run alongside other work; if SolidWorks or a solve crashes, recover and continue.
 - Each milestone is built by a builder subagent and reviewed by a fresh subagent before the coordinator reports or merges.
 - When a step finds that this plan is wrong, stop and report rather than improvise a different design. Ask the designer before changing approved WingBuilder geometry laws (the winglet law, the morph cap) or loosening a rule.
 
@@ -84,12 +84,12 @@ At 0.70 kg, an effective maximum lift coefficient of 0.75 (typical of a reflexed
 
 A short investigation whose results go to the designer before FW-1. Record the results in `docs/FW_SPIKE.md` in this repository, with the scripts used.
 
-1. **WingBuilder from scratch.** Starting from the capability table in [MVP_SPIKE_GEOMETRY.md](https://github.com/M0ooBot/Optimizer/blob/mvp/docs/MVP_SPIKE_GEOMETRY.md) (Optimizer, `mvp` branch), determine what is missing to produce a closed STEP of one wing half from parameters. The half needs a swept, tapered planform with washout, a reflexed airfoil at the tip and a thicker one at the root, an elevon hinge, a tip fin from the winglet law at a cant near 90° with toe, and the morph cap on the fin tip. The building blocks are `SurfaceDefinition` (sweep, twist, one hinge, one seed profile), `phase0_winglet.py`, `phase0_rounded_cap.py` and `spar.py` (WingBuilder repository). Check three things in particular. Does the winglet law accept a fin-like cant and height? It was approved at 75° cant and 60 mm rise. Does the combined winglet-and-cap path, merged in PR #2, run on a parent that is not Wing B? Can the profile vary between stations? Check whether the pieces can be written in the inputs Plane-Slicer needs: per SPEC-v0, a `segment.step` solid plus Airfoil Converter station files (`*.sldcrv` and `*.airfoils.json`) and `intent.json`. List each gap with the smallest change that closes it. Do not build the changes in the spike.
+1. **WingBuilder from scratch.** Starting from the capability table in [MVP_SPIKE_GEOMETRY.md](MVP_SPIKE_GEOMETRY.md) (Optimizer), determine what is missing to produce a closed STEP of one wing half from parameters. The half needs a swept, tapered planform with washout, a reflexed airfoil at the tip and a thicker one at the root, an elevon hinge, a tip fin from the winglet law at a cant near 90° with toe, and the morph cap on the fin tip. The building blocks are `SurfaceDefinition` (sweep, twist, one hinge, one seed profile), `phase0_winglet.py`, `phase0_rounded_cap.py` and `spar.py` (WingBuilder repository). Check three things in particular. Does the winglet law accept a fin-like cant and height? It was approved at 75° cant and 60 mm rise. Does the combined winglet-and-cap path, merged in PR #2, run on a parent that is not Wing B? Can the profile vary between stations? Check whether the pieces can be written in the inputs Plane-Slicer needs: per SPEC-v0, a `segment.step` solid plus Airfoil Converter station files (`*.sldcrv` and `*.airfoils.json`) and `intent.json`. List each gap with the smallest change that closes it. Do not build the changes in the spike.
 2. **Optimizer on a tailless aircraft.** Build a hand-made tailless fixture in AeroSandbox: a 1.1 m span, 25° leading-edge sweep, taper about 0.5, 3° washout, a reflexed tip section (for example MH 45 or EH 2.0/10, from the UIUC database), and tip fins modelled as part of the same continuous wing, never a separate wing (the integration review saw CL = 123 from a separate winglet wing in the VLM). Check four things:
    - lifting-line trim with the elevon as the pitch control at three speeds;
    - static margin at trim, and its variation across three meshes;
    - AVL Cn_β and Cl_β, and the helix angle from antisymmetric elevons, through `asb.AVL`, with the control cards exported correctly (the MVP spike found the writer can repeat cards at shared stations);
-   - the first-section stall from the lifting-line spanwise load (the H1 fix on `mvp`);
+   - the first-section stall from the lifting-line spanwise load (the H1 fix from the MVP);
    - **pitch-trim authority:** which source sets the wing's zero-lift pitching moment and the elevon's pitch effectiveness for W3, W4 and the recommended CG.
 
    Report anything that misbehaves on a near-vertical fin section, in the lifting line or in AVL.
@@ -135,7 +135,7 @@ Build the smallest changes the spike lists. The expected scope is below; the spi
 
 ## 6. FW-2: the Optimizer (in this repository)
 
-The `mvp` evaluator assumes the SAE aircraft throughout, so FW-2 is mostly generalisation. Each item keeps the SAE path working.
+The MVP evaluator assumes the SAE aircraft throughout, so FW-2 is mostly generalisation. Each item keeps the SAE path working.
 
 1. **Requirements by check, not by ID.** `mvp_evaluate.evaluate` accepts only the SAE intent with R1 to R11 and P1 exactly once (`mvp_evaluate.py`, around line 286). Give each requirement in `intent.yaml` a `check` naming a library criterion (for example `static_margin_window`, `pitch_trim_throw`, `control_mixing_travel`, `helix_angle`, `spar` or `stall_speed`), with the numbers it reads. Evaluation dispatches by check. The SAE intent is rewritten to the new form and must give identical verdicts, as a regression test. This is the larger route, chosen over a separate tailless evaluator because both aircraft then share one evaluation and later configurations add checks rather than evaluators (repository rule: prefer long-term maintainability over development cost).
 2. **Configuration-dependent inputs.** Today the inputs require:
@@ -195,7 +195,7 @@ CHARTER I22 requires a CFD spot check before the lifting surfaces are accepted. 
   - the first separated region against W7's first station, within ±10 % of the semispan. Note the workbench's stated limits on transition and separation (CFD `DESIGN.md`) beside this comparison, since stall onset is where they matter most.
 
   When a difference exceeds its band, the agent reports what it changes: the recommended CG, the trim deflection, or the W7 verdict. The designer decides whether to adopt the CFD value. CFD corrections do not edit the Optimizer automatically.
-- Solves are launched by the designer or with their approval, one at a time. A run at about 3 million cells took hours on this laptop (RC v1).
+- Solves are launched by the designer or with their approval. A run at about 3 million cells took hours on this laptop (RC v1).
 
 ## 9. FW-5: CAD, slicing and printing (designer, with agent support)
 
@@ -226,7 +226,6 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 | Step | Who | Gate to continue |
 |---|---|---|
 | FW-0 spike and bundle schema | builder + reviewer | designer approves FW-1 and FW-2 scope |
-| `mvp` merge decision | designer | before FW-2 starts |
 | FW-1 WingBuilder and FW-2 Optimizer | builders, may run in parallel | each reviewed; acceptance above |
 | Catalog approval | designer | before FW-3 |
 | FW-3 trial | fresh agent | designer picks a candidate |
@@ -238,7 +237,6 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 
 - The values marked † in section 2 (margin window, elevon travel, stall limit and its location, the hand-launch screen, the clearances, endurance) were set by the coordinator.
 - The design day: winter 0 °C, with spring 20 °C also checked. Change it if the first flight will be elsewhere.
-- Whether to merge `mvp` into main before FW-2.
 - The pitch-trim authority (FW-0 item 2): which source W3, W4 and the recommended CG use, given that the lifting line and AVL disagree by about 20° on the cruise trim deflection, and how the fins enter the lifting line.
 - Catalog approval, including the folding pusher propeller entry. The catalog holds 4S packs only.
 - Whether the centre section, fins and elevons print in regular PLA (the plan's default) or LW-PLA.
