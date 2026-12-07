@@ -20,7 +20,9 @@ for every run.
 
 Run with the Optimizer mvp venv and AVL on PATH (or ~/.local/bin/avl):
     ~/repos/Optimizer-mvp/.venv/bin/python -I tools/fw_tailless_probe.py --tip
-Add --cant-sweep for AVL Cn_beta and Cl_beta of the same fin at other cants.
+Add --cant-sweep for AVL Cn_beta and Cl_beta of the same fin at other cants
+(a negative cant points the fin down), or --fin-variants for fin direction
+and fin section at the cruise CL.
 """
 import json
 import math
@@ -166,11 +168,7 @@ def cant_sweep(work, cants=(30, 45, 60, 75, 84, 89), length=0.0905):
                        avl_command=AVL_CMD, working_directory=tempfile.mkdtemp(dir=work)).run()
 
     def with_cant(cant):
-        ap = build(fins=True)
-        blend, top = ap.wings[0].xsecs[-2], ap.wings[0].xsecs[-1]
-        top.xyz_le = [top.xyz_le[0], blend.xyz_le[1] + length * math.cos(math.radians(cant)),
-                      blend.xyz_le[2] + length * math.sin(math.radians(cant))]
-        return ap
+        return _fin_at(build(fins=True), cant, length)
 
     xcg = float(avl(build(fins=True), 0.10)["Xnp"]) - 0.08 * MAC
     out = {"xcg": xcg}
@@ -182,9 +180,62 @@ def cant_sweep(work, cants=(30, 45, 60, 75, 84, 89), length=0.0905):
     return out
 
 
+def _fin_at(ap, cant, length=0.0905):
+    """Move the fin's top section round its blend section to the given cant (from the
+    horizontal; negative points the fin down), keeping the fin's length."""
+    blend, top = ap.wings[0].xsecs[-2], ap.wings[0].xsecs[-1]
+    top.xyz_le = [top.xyz_le[0], blend.xyz_le[1] + length * math.cos(math.radians(cant)),
+                  blend.xyz_le[2] + length * math.sin(math.radians(cant))]
+    return ap
+
+
+def fin_variants(work, cant=75.0):
+    """AVL derivatives about the baseline CG at the cruise CL, for fin direction and section.
+
+    The fin is the same 90 mm fin at the given cant: pointing up or down, and with a
+    symmetric NACA 0008 or a NACA 4408 whose camber faces inboard or outboard. Each case
+    runs at the elevon-neutral angle that gives the cruise CL. spiral_criterion is
+    Cl_beta * Cn_r - Cn_beta * Cl_r: positive means a stable spiral."""
+    def avl(ap, xref, alpha):
+        setref(ap, xref)
+        return asb.AVL(airplane=ap, op_point=op(alpha), xyz_ref=ap.xyz_ref, timeout=20,
+                       avl_command=AVL_CMD, working_directory=tempfile.mkdtemp(dir=work)).run()
+
+    def flipped(name):
+        coordinates = asb.Airfoil(name).coordinates.copy()
+        coordinates[:, 1] *= -1
+        return asb.Airfoil(name=name + "-flipped", coordinates=coordinates[::-1])
+
+    cl_cruise = MASS_KG * 9.81 / (0.5 * float(ATM.density()) * CRUISE_MS**2 * S)
+    xcg = float(avl(build(fins=True), 0.10, 3.0)["Xnp"]) - 0.08 * MAC
+    out = {"xcg": xcg, "CL_cruise": cl_cruise, "fin_cant_deg": cant}
+    cases = {"up_symmetric": (cant, asb.Airfoil("naca0008")),
+             "down_symmetric": (-cant, asb.Airfoil("naca0008")),
+             "up_camber_inboard": (cant, asb.Airfoil("naca4408")),
+             "up_camber_outboard": (cant, flipped("naca4408"))}
+    for label, (fin_cant, airfoil) in cases.items():
+        def make():
+            ap = _fin_at(build(fins=True), fin_cant)
+            for section in ap.wings[0].xsecs[-2:]:
+                section.airfoil = airfoil
+            return ap
+        lo, hi = avl(make(), xcg, 2.0), avl(make(), xcg, 8.0)
+        alpha = 2.0 + 6.0 * (cl_cruise - float(lo["CL"])) / (float(hi["CL"]) - float(lo["CL"]))
+        r = avl(make(), xcg, alpha)
+        r_lo, r_hi = avl(make(), xcg, alpha - 2.5), avl(make(), xcg, alpha + 2.5)
+        d = {k: float(r[k]) for k in ("CL", "Cm", "Cnb", "Clb", "Cnr", "Clr", "Clp", "Cnp")}
+        d["alpha_deg"] = alpha
+        d["dCm_dCL"] = (float(r_hi["Cm"]) - float(r_lo["Cm"])) / (float(r_hi["CL"]) - float(r_lo["CL"]))
+        d["Clb_over_Cnb"] = d["Clb"] / d["Cnb"]
+        d["spiral_criterion"] = d["Clb"] * d["Cnr"] - d["Cnb"] * d["Clr"]
+        out[label] = d
+    return out
+
+
 if __name__ == "__main__":
     work = tempfile.mkdtemp(prefix="fw-probe-", dir=str(Path.home()))
     try:
-        print(json.dumps(cant_sweep(work) if "--cant-sweep" in sys.argv else main(work), indent=1))
+        run = cant_sweep if "--cant-sweep" in sys.argv else fin_variants if "--fin-variants" in sys.argv else main
+        print(json.dumps(run(work), indent=1))
     finally:
         shutil.rmtree(work, ignore_errors=True)
