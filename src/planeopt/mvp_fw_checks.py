@@ -210,5 +210,3 @@ def span_loading(airplane, atmosphere, sample):
     gamma = np.ravel(lattice.vortex_strengths)
     return dict(**fit_loading_exponent((y - y0) / (y1 - y0), gamma),
                 geometry="bare main wing only", method="LL circulation at full-wing AVL cruise command")
-
-

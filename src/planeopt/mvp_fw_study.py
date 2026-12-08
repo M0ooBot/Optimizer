@@ -618,7 +618,3 @@ class _Study:
 
 def run_hand_launch(setup, *, avl_command=None):
     return _Study(setup, avl_command=avl_command).run()
-
-
-
-
