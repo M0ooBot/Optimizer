@@ -72,6 +72,37 @@ def test_w6_band_preserves_nominal_pass_vs_open():
     assert detail["Cl_beta_band_per_rad"] == pytest.approx((-.125, -.075))
 
 
+def test_w12_roots_are_invariant_under_a_common_cg_and_cad_datum_shift(avl_fixture):
+    fixture, cg = avl_fixture
+    atmosphere = Atmosphere.from_pressure_temperature(99500., 293.15)
+    roots = []
+    masses = []
+    for shift in ((0., 0., 0.), (.7, 0., .3)):
+        airplane = setref(build(), cg[0])
+        for wing in airplane.wings:
+            for section in wing.xsecs:
+                section.xyz_le = section.xyz_le + np.asarray(shift)
+        reference = np.asarray(cg) + shift
+        solver = fixture(airplane)
+        operating_state = (SPEED_MS, atmosphere.asb(), reference)
+        derivatives = solver.run(*operating_state, alpha=2., pitch=-3.)
+        _, _, detail = lateral_modes(
+            derivatives, speed=SPEED_MS, density=atmosphere.rho, mass=MASS_KG,
+            inertia=INERTIA_KG_M2, area=S, chord=MAC, span=airplane.b_ref,
+        )
+        native = solver.native_eigenvalues(*operating_state, alpha=2., pitch=-3., mass=MASS_KG,
+                                           inertia=INERTIA_KG_M2)
+        roots.append((detail["expected"]["dutch_roll_frequency_rad_s"],
+                      detail["expected"]["dutch_roll_damping_ratio"], sorted(native, key=abs)))
+        masses.append(np.asarray(detail["apparent_inertia_per_density"]))
+        moved = solver.run(SPEED_MS, atmosphere.asb(), reference + [.05, 0., 0.], alpha=2., pitch=-3.)
+        assert not np.allclose(moved["apparent_inertia_per_density"], masses[-1])
+
+    np.testing.assert_allclose(masses[0], masses[1], atol=1e-12)
+    assert roots[1][:2] == pytest.approx(roots[0][:2], rel=1e-4)
+    assert roots[1][2] == pytest.approx(roots[0][2], rel=1e-4)
+
+
 @pytest.mark.parametrize("temperature_c", [0, 20], ids=["cold", "warm"])
 def test_lateral_modes_follow_native_avl_and_fin_spiral_trends(avl_fixture, temperature_c):
     fixture, cg = avl_fixture

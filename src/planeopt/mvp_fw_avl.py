@@ -48,7 +48,7 @@ class _ElevonAVL(_CardAVL):
         return commands
 
     def apparent_mass_properties(self):
-        """AVL's strip apparent mass and inertia per unit air density (APPGET)."""
+        """AVL's strip apparent mass and inertia about the CG per unit air density."""
         added_mass = np.zeros((3, 3))
         added_inertia = np.zeros((3, 3))
         for surface in self.airplane.wings:
@@ -68,7 +68,7 @@ class _ElevonAVL(_CardAVL):
                 mass = chord * width / count * math.pi / 4 * perpendicular_chord
                 midpoints = inner.xyz_le + fractions[:, None] * edge
                 midpoints[:, 0] += chord / 2
-                arms = np.cross(midpoints, normal)
+                arms = np.cross(midpoints - np.asarray(self.xyz_ref), normal)
                 added_mass += mass.sum() * np.outer(normal, normal)
                 added_inertia += (arms.T * mass) @ arms
                 added_inertia += sum(mass * perpendicular_chord**2 / 64) * np.outer(tangent, tangent)
@@ -86,7 +86,7 @@ class FlyingWingAVL:
         self.direction = geometry.hinge_direction_asb
         command = shutil.which(executable) if executable else None
         self.executable = str(Path(command).resolve()) if command else None
-        self._apparent_mass_properties = None
+        self._apparent_mass_properties = {}
 
     def analysis(self, speed, atmosphere, cg, *, alpha=0., pitch=0., roll=0., helix=0.):
         if not self.executable:
@@ -120,9 +120,10 @@ class FlyingWingAVL:
             raise ControlSolveError("AVL did not achieve the prescribed flying-wing state")
         # AVL control derivatives are per degree. The sign interpretation is
         # independent of the selected convention for positive roll command.
-        if self._apparent_mass_properties is None:
-            self._apparent_mass_properties = avl.apparent_mass_properties()
-        added_mass, added_inertia = self._apparent_mass_properties
+        reference = tuple(cg)
+        if reference not in self._apparent_mass_properties:
+            self._apparent_mass_properties[reference] = avl.apparent_mass_properties()
+        added_mass, added_inertia = self._apparent_mass_properties[reference]
         result.update(Cl_roll=cl_roll, Cn_roll=cn_roll,
                       apparent_mass_per_density=added_mass, apparent_inertia_per_density=added_inertia)
         return result
@@ -130,9 +131,16 @@ class FlyingWingAVL:
     def native_eigenvalues(self, speed, atmosphere, cg, *, mass, inertia, alpha=0., pitch=0.):
         """Run AVL MODE N against the same lattice and physical mass tensor."""
         avl = self.analysis(speed, atmosphere, cg, alpha=alpha, pitch=pitch)
+        # Native APPGET integrates its apparent inertia about the file's
+        # origin. Recenter its comparison lattice so that this is also the CG.
+        reference = np.asarray(cg)
+        for surface in avl.airplane.wings:
+            for section in surface.xsecs:
+                section.xyz_le = section.xyz_le - reference
+        avl.xyz_ref = (0., 0., 0.)
         # AVL mass files expect products of inertia, the negatives of the
         # physical tensor's off-diagonal entries, ordered xy, xz, yz.
-        row = (mass, *cg, inertia[0][0], inertia[1][1], inertia[2][2],
+        row = (mass, *avl.xyz_ref, inertia[0][0], inertia[1][1], inertia[2][2],
                -inertia[0][1], -inertia[0][2], -inertia[1][2])
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
