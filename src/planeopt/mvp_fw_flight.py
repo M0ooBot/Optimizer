@@ -1,5 +1,6 @@
 """Longitudinal loads for an installed, continuously latticed flying wing."""
 
+from copy import copy
 from functools import cache
 from math import asin, cos, degrees, isfinite, radians, sin
 
@@ -7,6 +8,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from . import aero
+from .mvp_controls import _oriented_half_surface
 from .mvp_flight import GRAVITY, _forward_up
 
 FIT_TOL = 2e-5
@@ -79,6 +81,65 @@ def _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips=WING_LL_STRIPS):
     if not np.isfinite([result[key] for key in ("CL", "CD", "Cm")]).all():
         raise ValueError("Lifting line returned nonfinite coefficients")
     return result
+
+
+def _ll_elevon_airplane(airplane, pitch, roll):
+    """Split the bare wing into adjacent halves with one physical flap per interval."""
+    wing, = airplane.wings
+    if not wing.symmetric or not np.isclose(wing.xsecs[0].xyz_le[1], 0.):
+        raise ValueError("LL roll needs a symmetric, centreline-rooted main wing")
+    aero.validate_control_surface(airplane, "elevon")
+    configured = copy(airplane)
+    configured.wings = []
+    for side, command in (("right", pitch + roll), ("left", pitch - roll)):
+        surface = _oriented_half_surface(wing, f"{wing.name} {side}", side)
+        # LL takes the controls from the first section of each interval.
+        # On the reflected half the first section is at the outboard end.
+        intervals = wing.xsecs[:-1]
+        if side == "left":
+            intervals = reversed(intervals)
+        for section, source in zip(surface.xsecs[:-1], intervals, strict=True):
+            section.control_surfaces = [copy(control) for control in source.control_surfaces]
+            for control in section.control_surfaces:
+                if control.name == "elevon":
+                    control.deflection = command
+        surface.xsecs[-1].control_surfaces = []
+        configured.wings.append(surface)
+    return configured
+
+
+def ll_elevon_roll(airplane, atmosphere, sample, travel, *, strips=WING_LL_STRIPS):
+    """Probe bare-wing roll effectiveness at held cruise alpha and pitch."""
+    speed, cg = sample["speed_ms"], sample["cg_xyz_m"]
+    alpha, pitch = sample["alpha_deg"], sample["deflection_deg"]
+    if travel is None:
+        raise ValueError("Installed elevon travel is unavailable for a two-sided LL roll probe")
+    probe = min(1., *(min(pitch - limit["min"], limit["max"] - pitch)
+                      for limit in travel.values()))
+    if probe <= 0:
+        raise ValueError("Too little travel around cruise pitch for a two-sided LL roll probe")
+
+    samples = []
+    for roll in (-probe, 0., probe):
+        configured = _ll_elevon_airplane(airplane, pitch, roll)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            result = aero._lifting_line_model(
+                configured, speed, alpha, atmosphere=atmosphere,
+                spanwise_resolution=strips, xyz_ref=cg,
+            ).run()
+        if (not np.isfinite([result[key] for key in ("Cl", "CL", "CD", "Cm")]).all()
+                or result["CD"] <= 0 or result["CL"] > aero.MVP_LL_RELIABLE_CL):
+            raise ValueError("Bare-wing LL roll coefficients are outside the reliable range")
+        samples.append(dict(roll_deg=roll, right_elevon_deg=pitch + roll,
+                            left_elevon_deg=pitch - roll, Cl=float(result["Cl"])))
+    minus, neutral, plus = (point["Cl"] for point in samples)
+    if not plus < neutral < minus or minus - plus < 1e-7:
+        raise ValueError("Bare-wing LL did not resolve opposite roll responses to differential commands")
+    return dict(status="resolved", geometry="bare main wing only", speed_ms=speed, cg_xyz_m=list(cg),
+                alpha_deg=alpha, pitch_deg=pitch, helix=0., strips_per_interval=strips,
+                command_convention="Positive roll adds trailing-edge-down deflection on the right and up on the left",
+                moment_convention="Positive Cl is right-wing-down about the body x-axis",
+                Cl_roll_per_deg=(plus - minus) / (2 * probe), samples=samples)
 
 
 class AVLTrimModel:

@@ -283,3 +283,70 @@ def test_untwisted_elliptical_planform_reports_near_elliptical_loading():
     result = span_loading(airplane, WARM, cruise)
     assert result["exponent"] == pytest.approx(.5, abs=.05)
     assert result["normalized_rms_error"] < .02
+
+
+def test_ll_differential_elevons_change_circulation_and_reverse_roll():
+    from planeopt.mvp_fw_flight import _ll, _ll_elevon_airplane, ll_elevon_roll
+
+    airplane = _wing(airfoil="naca4412", washout=3.).bare_airplane
+    cg = (.155, 0., 0.)
+    sample = dict(speed_ms=12., cg_xyz_m=cg, alpha_deg=3., deflection_deg=-4.)
+    original = _ll(airplane, 12., WARM, cg, 3., -4.)
+    lattices = []
+    for command in (0., 1., -1.):
+        configured = _ll_elevon_airplane(airplane, -4., command)
+        lattice = aero._lifting_line_model(configured, 12., 3., atmosphere=WARM,
+                                          xyz_ref=cg, spanwise_resolution=8)
+        result = lattice.run()
+        y = lattice.vortex_centers[:, 1]
+        assert len(np.unique(y.round(10))) == len(y)
+        assert min(y) < 0 < max(y)
+        lattices.append(lattice.vortex_strengths[np.argsort(y)])
+        if command == 0.:
+            assert result["Cl"] == pytest.approx(0., abs=1e-10)
+            for key in ("CL", "CD", "Cm"):
+                assert result[key] == pytest.approx(original[key], abs=1e-10)
+    neutral, plus, minus = lattices
+    assert plus == pytest.approx(minus[::-1], abs=1e-10)
+    assert np.linalg.norm(plus - neutral) > .02
+
+    coarse = ll_elevon_roll(airplane, WARM, sample, TRAVEL)
+    fine = ll_elevon_roll(airplane, WARM, sample, TRAVEL, strips=16)
+    assert -.006 < coarse["Cl_roll_per_deg"] < -.002
+    assert coarse["Cl_roll_per_deg"] == pytest.approx(fine["Cl_roll_per_deg"], rel=.05)
+    left, symmetric, right = coarse["samples"]
+    assert left["Cl"] == pytest.approx(-right["Cl"], abs=1e-10)
+    assert symmetric["Cl"] == pytest.approx(0., abs=1e-10)
+    assert (right["right_elevon_deg"], right["left_elevon_deg"]) == (-3., -5.)
+
+
+def test_cruise_tracks_ll_roll_at_real_avl_trim_and_marks_invalid_solver_open(avl_path, monkeypatch):
+    import json
+
+    candidate = _wing(airfoil="naca4412")
+    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
+    sample = model.trim(12., .70, (.155, 0., 0.), 0.)
+    study = _Study.__new__(_Study)
+    study.setup = SimpleNamespace(candidate=candidate)
+    study.out = SimpleNamespace(tracked={"ll_elevon_roll": {}, "I24": {}, "pitch_damping": {}})
+    study.travel = TRAVEL
+    study.add = lambda *args: None
+    study.thresholds = lambda name: {}
+
+    study.cruise("warm", "fixture", model, None, sample, {"reason": "No powered cruise"})
+    tag = "warm fixture cruise"
+    report = json.loads(json.dumps(study.out.tracked))
+    roll = report["ll_elevon_roll"][tag]
+    assert roll["status"] == "resolved"
+    assert roll["pitch_deg"] == sample["deflection_deg"] != 0.
+    assert roll["alpha_deg"] == sample["alpha_deg"]
+    assert roll["Cl_roll_per_deg"] * sample["avl"]["Cl_roll"] > 0.
+    assert report["I24"][tag]["elevon_yaw"]["Cl_delta_a_per_deg"] == sample["avl"]["Cl_roll"]
+
+    def invalid(*args, **kwargs):
+        raise ValueError("Nonfinite LL result")
+
+    monkeypatch.setattr(aero, "_lifting_line_model", invalid)
+    study.cruise("warm", "fixture", model, None, sample, {"reason": "No powered cruise"})
+    assert study.out.tracked["ll_elevon_roll"][tag]["status"] == "open"
+    assert study.out.tracked["ll_elevon_roll"][tag]["reason"] == "Nonfinite LL result"

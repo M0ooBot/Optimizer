@@ -16,7 +16,7 @@ from .mvp_fw_checks import (
     mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
     static_margin_check, wing_stall,
 )
-from .mvp_fw_flight import AVLTrimModel, ll_comparison
+from .mvp_fw_flight import AVLTrimModel, ll_comparison, ll_elevon_roll
 
 CHECKS = (
     "static_margin_window", "pitch_trim_throw", "throttle_trim_change", "control_mixing_travel",
@@ -161,6 +161,7 @@ class _Study:
         self.library_rows = {"cruise_lift_margin": [], "tip_reynolds": []}
         self.out = HandLaunchResult(not_checked=list(_NOT_CHECKED))
         self.out.tracked["I24"] = {}
+        self.out.tracked["ll_elevon_roll"] = {}
         self.out.tracked["pitch_damping"] = {}
         self.stalls = {}
         self.stall_levels = {}
@@ -515,6 +516,13 @@ class _Study:
         except _ERRORS as error:
             metrics["span_loading"] = {"reason": str(error)}
         self.out.tracked["I24"][tag] = metrics
+        try:
+            roll = ll_elevon_roll(
+                self.setup.candidate.bare_airplane, model.atmosphere, sample, self.travel,
+            )
+        except _ERRORS as error:
+            roll = open_row(str(error))
+        self.out.tracked["ll_elevon_roll"][tag] = {**roll, "trim_basis": basis}
 
     def day(self, day, atmosphere):
         setup = self.setup
@@ -588,6 +596,9 @@ class _Study:
                     if "deflection_deg" in pair["off"]:
                         self.cruise(day, case, model, mass, pair["off"], pair["on"])
                     else:
+                        self.out.tracked["ll_elevon_roll"][f"{day} {case} cruise"] = open_row(
+                            pair["off"]["reason"],
+                        )
                         for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
                             self.add(check, f"{day} {case} cruise", open_row(pair["off"]["reason"]))
         forward_case, = self.pitch_cases["launch"]

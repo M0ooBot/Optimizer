@@ -112,25 +112,30 @@ def _section_hinges(wing, control_name):
     return intervals[:end] + [boundary] + [None] * (len(intervals) - end)
 
 
+def _oriented_half_surface(wing, name, side):
+    """Copy one half with sections ordered in the positive span direction."""
+    surface = deepcopy(wing)
+    surface.name = name
+    if side == "left":
+        for section in surface.xsecs:
+            section.xyz_le[1] *= -1
+        surface.xsecs.reverse()
+    surface.symmetric = False
+    return surface
+
+
 def _solver_surface(wing, name, nominal_strips, *, side, component=None, analysis_class=None):
     """Retain a continuous lattice and every sampled geometry station."""
     analysis_class = analysis_class or _ExactControlAVL
-    surface = deepcopy(wing)
-    surface.name = name
-    edges = np.array([section.xyz_le for section in surface.xsecs])
+    edges = np.array([section.xyz_le for section in wing.xsecs])
     lengths = np.linalg.norm(np.diff(edges[:, 1:], axis=0), axis=1)
     if (not wing.symmetric or abs(edges[0, 1]) > 1e-8 or not len(lengths)
         or np.any(lengths <= 0)):
         raise ControlInputError(f"{wing.name} needs an ordered, centreline-rooted half-surface")
     counts = np.maximum(1, np.round(nominal_strips * lengths / lengths.sum())).astype(int)
+    surface = _oriented_half_surface(wing, name, side)
     if side == "left":
-        for section in surface.xsecs:
-            section.xyz_le[1] *= -1
-        # AVL's automatic hinge vector follows section order. The physical
-        # trailing-edge-down convention needs both halves pointing right.
-        surface.xsecs.reverse()
         counts = counts[::-1]
-    surface.symmetric = False
     # AeroSandbox looks up analysis options by the concrete class. Allocate
     # panels per interval so closely spaced samples each get a lattice strip.
     surface.analysis_specific_options[analysis_class] = dict(
