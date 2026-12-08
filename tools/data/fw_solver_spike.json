@@ -1,0 +1,1262 @@
+{
+  "asb_version": "4.2.10",
+  "cg_m": 0.15258686127183368,
+  "xnp_avl_m": 0.172498,
+  "main_span_m": 1.0400104545896134,
+  "projected_span_m": 1.1005874281184538,
+  "area_m2": 0.24960286548745098,
+  "mac_m": 0.24888923410207925,
+  "mesh_screen": {
+    "None": {
+      "avl": {
+        "Xnp": 0.162288,
+        "Cnb": 0.000438,
+        "Clb": -0.005627
+      },
+      "1e-06": {
+        "4": {
+          "CL_1": 0.07297117406747508,
+          "CL_5": 0.3304774185494121,
+          "margin": 0.09650800308986834,
+          "usable": true
+        },
+        "8": {
+          "CL_1": 0.07033097803712879,
+          "CL_5": 0.3149135420023921,
+          "margin": 0.107052249075438,
+          "usable": true
+        },
+        "16": {
+          "CL_1": 0.06708877012699808,
+          "CL_5": 0.2981781710803314,
+          "margin": 0.1205045613466438,
+          "usable": true
+        }
+      },
+      "0.0001": {
+        "4": {
+          "CL_1": 0.07300515326396474,
+          "CL_5": 0.33058149177991225,
+          "margin": 0.09643550797930658,
+          "usable": true
+        },
+        "8": {
+          "CL_1": 0.07341459663520512,
+          "CL_5": 0.324087371535141,
+          "margin": 0.10054595557251908,
+          "usable": true
+        },
+        "16": {
+          "CL_1": 0.07561732984670995,
+          "CL_5": 0.32316570335424477,
+          "margin": 0.10276565869878446,
+          "usable": true
+        }
+      }
+    },
+    "60": {
+      "avl": {
+        "Xnp": 0.17542,
+        "Cnb": 0.019115,
+        "Clb": -0.097434
+      },
+      "1e-06": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "CL_1": 0.06712004038899219,
+          "CL_5": 0.3333896719098308,
+          "margin": 0.14611390079020523,
+          "usable": true
+        },
+        "16": {
+          "CL_1": 0.06423135062294855,
+          "CL_5": 0.3140554300778133,
+          "margin": 0.15723695584383954,
+          "usable": true
+        }
+      },
+      "0.0001": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "CL_1": 0.07032590637935687,
+          "CL_5": 0.34345741970161425,
+          "margin": 0.14015947677749674,
+          "usable": true
+        },
+        "16": {
+          "CL_1": 0.07296086474657355,
+          "CL_5": 0.3430177435298963,
+          "margin": 0.14318168306652118,
+          "usable": true
+        }
+      }
+    },
+    "75": {
+      "avl": {
+        "Xnp": 0.172594,
+        "Cnb": 0.024392,
+        "Clb": -0.090947
+      },
+      "1e-06": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "CL_1": 0.06802511833538821,
+          "CL_5": 0.33053359245435493,
+          "margin": 0.15510574354399653,
+          "usable": true
+        },
+        "16": {
+          "CL_1": 0.06502443090512675,
+          "CL_5": 0.3086590564790539,
+          "margin": 0.14440848171192938,
+          "usable": true
+        }
+      },
+      "0.0001": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "CL_1": 0.07119807210229145,
+          "CL_5": 0.33701043336379144,
+          "margin": 0.1270900683349491,
+          "usable": true
+        },
+        "16": {
+          "CL_1": 0.07369858323326546,
+          "CL_5": 0.3367619566713061,
+          "margin": 0.1298686293878543,
+          "usable": true
+        }
+      }
+    },
+    "84": {
+      "avl": {
+        "Xnp": 0.170939,
+        "Cnb": 0.026423,
+        "Clb": -0.082675
+      },
+      "1e-06": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.1118",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "16": {
+          "CL_1": 0.06582466672072593,
+          "CL_5": 0.3050699043517309,
+          "margin": 0.1355091463107834,
+          "usable": true
+        }
+      },
+      "0.0001": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.1118",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "16": {
+          "CL_1": 0.0744640930542671,
+          "CL_5": 0.3330074798481993,
+          "margin": 0.12108804446000296,
+          "usable": true
+        }
+      }
+    },
+    "89": {
+      "avl": {
+        "Xnp": 0.170065,
+        "Cnb": 0.027091,
+        "Clb": -0.077032
+      },
+      "1e-06": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "CL_1": 0.06795127364906556,
+          "CL_5": -0.49235683503918626,
+          "margin": 0.7692106374058331,
+          "usable": false
+        },
+        "16": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.3767",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        }
+      },
+      "0.0001": {
+        "4": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        },
+        "8": {
+          "CL_1": 0.07265974072783125,
+          "CL_5": 0.3317481236760235,
+          "margin": 0.11353746355471435,
+          "usable": true
+        },
+        "16": {
+          "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.3767",
+          "warnings": [
+            "invalid value encountered in log"
+          ]
+        }
+      }
+    }
+  },
+  "days": {
+    "warm": {
+      "atmosphere": {
+        "input": "pressure_temperature",
+        "density_altitude_m": null,
+        "pressure_pa": 99535.95631091257,
+        "temperature_k": 293.15,
+        "density_kg_m3": 1.1828451563007547,
+        "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+      },
+      "neutral_stall": {
+        "4": {
+          "speed_ms": 7.329807095103066,
+          "first_cl": 0.8658337096488943,
+          "y_m": 0.4191543289325507,
+          "station_fraction": 0.8060660171779821,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9672506824427611,
+          "station": {
+            "surface": "Main wing",
+            "index": 6,
+            "xyz_m": [
+              0.19545487353006769,
+              0.4191543289325507,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 85031.05648984128,
+            "chord_normal_chord_m": 0.17784929761116597
+          }
+        },
+        "8": {
+          "speed_ms": 7.491349384535934,
+          "first_cl": 0.8288949156972263,
+          "y_m": 0.44900363665702775,
+          "station_fraction": 0.8634685320327457,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.963889716683124,
+          "station": {
+            "surface": "Main wing",
+            "index": 13,
+            "xyz_m": [
+              0.20937383431261647,
+              0.44900363665702775,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 82713.93182092528,
+            "chord_normal_chord_m": 0.16927223853531412
+          }
+        },
+        "16": {
+          "speed_ms": 7.675755062824358,
+          "first_cl": 0.7895458678718869,
+          "y_m": 0.437183785900006,
+          "station_fraction": 0.8407380498077038,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.95588260685763,
+          "station": {
+            "surface": "Main wing",
+            "index": 26,
+            "xyz_m": [
+              0.2038621473863681,
+              0.437183785900006,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 86450.14322614764,
+            "chord_normal_chord_m": 0.17266795033336807
+          }
+        }
+      },
+      "flight": {
+        "launch": {
+          "speed_ms": 9.210906075389229,
+          "target_CL": 0.5482957415776991,
+          "avl": {
+            "alpha": 9.82761,
+            "CL": 0.5483,
+            "Cm": -0.0,
+            "Xnp": 0.174459,
+            "Cnb": 0.023172,
+            "Clb": -0.13588,
+            "Clp": -0.48571,
+            "Cnr": -0.0171,
+            "Clr": 0.155375,
+            "Cnp": -0.025419,
+            "trim_deg": -4.588070852208722,
+            "Cm_CL0": 0.01198,
+            "Cm_neutral": -0.03318,
+            "Cm_per_pitch_deg": -0.00717,
+            "static_margin": 0.08787900692882399
+          },
+          "ll_full_r4": {
+            "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+            "warnings": [
+              "invalid value encountered in log"
+            ]
+          },
+          "ll_full_r8_legacy": {
+            "alpha_deg": 13.101361095035886,
+            "pitch_deg": -14.641215842679747,
+            "CL_residual": -0.012247685009377784,
+            "Cm_residual": -0.050092171798515474,
+            "matched": false,
+            "static_margin": 0.2450011983516276
+          },
+          "ll_bare": {
+            "4": {
+              "alpha_deg": 13.318318928812086,
+              "pitch_deg": -13.549777840796933,
+              "CL_residual": -0.007703053565883744,
+              "Cm_residual": -0.03969837335324613,
+              "matched": false,
+              "static_margin": 0.19662184968610666
+            },
+            "8": {
+              "alpha_deg": 13.228317485639197,
+              "pitch_deg": -11.794249677960634,
+              "CL_residual": -0.009740817676968994,
+              "Cm_residual": -0.04747538247844619,
+              "matched": false,
+              "static_margin": 0.20646429804035055
+            },
+            "16": {
+              "alpha_deg": 13.204241969656163,
+              "pitch_deg": -9.66287683046033,
+              "CL_residual": -0.012487732593018497,
+              "Cm_residual": -0.056839106614665895,
+              "matched": false,
+              "static_margin": 0.22096898265106255
+            }
+          },
+          "ll_bare_signature": {
+            "Cm_CL0": -0.010234127338689919,
+            "Cm_neutral": -0.06190402085691835,
+            "Cm_per_pitch_deg": -0.0014897542698246447
+          },
+          "ll_viscous": {
+            "error": "Local lift outside the attached deflected polar"
+          },
+          "ll_viscous_signature": {
+            "Cm_CL0": -0.010234127338689919,
+            "Cm_neutral": -0.06190402085691835,
+            "Cm_per_pitch_deg": -0.005039010015107009
+          },
+          "ll_calibrated": {
+            "alpha_deg": 10.856841486623845,
+            "pitch_deg": -5.023457803319201,
+            "CL_residual": 8.829104114482789e-11,
+            "Cm_residual": -3.813421800558103e-12,
+            "matched": true,
+            "static_margin": 0.11432103132902932
+          }
+        },
+        "cruise": {
+          "speed_ms": 12.0,
+          "target_CL": 0.3230405852024136,
+          "avl": {
+            "alpha": 6.1198,
+            "CL": 0.32304,
+            "Cm": -0.0,
+            "Xnp": 0.173386,
+            "Cnb": 0.022349,
+            "Clb": -0.11217,
+            "Clp": -0.484768,
+            "Cnr": -0.013482,
+            "Clr": 0.102365,
+            "Cnp": -0.001367,
+            "trim_deg": -1.927335940808313,
+            "Cm_CL0": 0.01198,
+            "Cm_neutral": -0.01415,
+            "Cm_per_pitch_deg": -0.00732,
+            "static_margin": 0.08356785219418444
+          },
+          "ll_full_r4": {
+            "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+            "warnings": [
+              "invalid value encountered in log"
+            ]
+          },
+          "ll_full_r8_legacy": {
+            "alpha_deg": 10.074065426776695,
+            "pitch_deg": -19.99999999999987,
+            "CL_residual": -0.0007637565436918181,
+            "Cm_residual": -0.005574229737914165,
+            "matched": false,
+            "static_margin": 0.14168890968971434
+          },
+          "ll_bare": {
+            "4": {
+              "alpha_deg": 10.28955022689881,
+              "pitch_deg": -19.999999999999996,
+              "CL_residual": -0.0002138296524263894,
+              "Cm_residual": -0.0017315549425896244,
+              "matched": false,
+              "static_margin": 0.1274111708216253
+            },
+            "8": {
+              "alpha_deg": 10.43156917565883,
+              "pitch_deg": -19.999999999999996,
+              "CL_residual": -0.000935090495907287,
+              "Cm_residual": -0.0071283973915089996,
+              "matched": false,
+              "static_margin": 0.1342208668038086
+            },
+            "16": {
+              "alpha_deg": 10.682385918805533,
+              "pitch_deg": -19.999999999840774,
+              "CL_residual": -0.0020614230700315983,
+              "Cm_residual": -0.013702877172300527,
+              "matched": false,
+              "static_margin": 0.15080651328666841
+            }
+          },
+          "ll_bare_signature": {
+            "Cm_CL0": -0.0034392132470688194,
+            "Cm_neutral": -0.04137388659701333,
+            "Cm_per_pitch_deg": -0.0018035716596722373
+          },
+          "ll_viscous": {
+            "alpha_deg": 7.333490595814025,
+            "pitch_deg": -9.601045685066413,
+            "CL_residual": 1.357536694168715e-09,
+            "Cm_residual": -3.5926614353832056e-09,
+            "matched": true,
+            "static_margin": 0.09353205058940169
+          },
+          "ll_viscous_signature": {
+            "Cm_CL0": -0.0034392132470688194,
+            "Cm_neutral": -0.04137388659701333,
+            "Cm_per_pitch_deg": -0.0054144496101869374
+          },
+          "ll_calibrated": {
+            "alpha_deg": 5.591664264478677,
+            "pitch_deg": -1.9400938928909153,
+            "CL_residual": 2.1175838860187923e-11,
+            "Cm_residual": 5.626993662688484e-12,
+            "matched": true,
+            "static_margin": 0.07151969575737609
+          }
+        },
+        "fast": {
+          "speed_ms": 18.0,
+          "target_CL": 0.1435735934232949,
+          "avl": {
+            "alpha": 3.21002,
+            "CL": 0.14357,
+            "Cm": 0.0,
+            "Xnp": 0.172656,
+            "Cnb": 0.024111,
+            "Clb": -0.09326,
+            "Clp": -0.482739,
+            "Cnr": -0.011245,
+            "Clr": 0.059978,
+            "Cnp": 0.018069,
+            "trim_deg": 0.07409991999201022,
+            "Cm_CL0": 0.01198,
+            "Cm_neutral": 0.00055,
+            "Cm_per_pitch_deg": -0.007385,
+            "static_margin": 0.08063482054806427
+          },
+          "ll_full_r4": {
+            "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+            "warnings": [
+              "invalid value encountered in log"
+            ]
+          },
+          "ll_full_r8_legacy": {
+            "alpha_deg": 4.210957285086456,
+            "pitch_deg": -8.069632789859508,
+            "CL_residual": -4.8722970102943464e-11,
+            "Cm_residual": 9.739200335772326e-12,
+            "matched": true,
+            "static_margin": 0.15661410864559935
+          },
+          "ll_bare": {
+            "4": {
+              "alpha_deg": 4.1845493304391335,
+              "pitch_deg": -7.701934889139173,
+              "CL_residual": -1.879510685975916e-09,
+              "Cm_residual": -2.1819158916418525e-09,
+              "matched": true,
+              "static_margin": 0.13599216139062892
+            },
+            "8": {
+              "alpha_deg": 4.556961620259499,
+              "pitch_deg": -9.17777525357415,
+              "CL_residual": -2.6861179946990887e-10,
+              "Cm_residual": -8.496214913840686e-12,
+              "matched": true,
+              "static_margin": 0.13862435400523526
+            },
+            "16": {
+              "alpha_deg": 5.077746477099903,
+              "pitch_deg": -11.144620822678124,
+              "CL_residual": -2.2136181776488684e-12,
+              "Cm_residual": -3.719563187237518e-10,
+              "matched": true,
+              "static_margin": 0.14467369965695012
+            }
+          },
+          "ll_bare_signature": {
+            "Cm_CL0": 0.0048037267877335975,
+            "Cm_neutral": -0.017709973301299718,
+            "Cm_per_pitch_deg": -0.0019559100175444467
+          },
+          "ll_viscous": {
+            "alpha_deg": 3.2199415018561677,
+            "pitch_deg": -3.7382325520391775,
+            "CL_residual": -3.1647774678678076e-09,
+            "Cm_residual": -2.533094665678492e-08,
+            "matched": true,
+            "static_margin": 0.14794819169215842
+          },
+          "ll_viscous_signature": {
+            "Cm_CL0": 0.0048037267877335975,
+            "Cm_neutral": -0.017709973301299718,
+            "Cm_per_pitch_deg": -0.004586203182612764
+          },
+          "ll_calibrated": {
+            "alpha_deg": 1.896731060899611,
+            "pitch_deg": 1.2722166205218381,
+            "CL_residual": -5.142745951314254e-10,
+            "Cm_residual": 1.0025250248013595e-09,
+            "matched": true,
+            "static_margin": 0.16450830562165306
+          }
+        }
+      },
+      "launch_roll": {
+        "available_roll_deg": 15.411929147791277,
+        "cases": {
+          "-15.411929147791277": {
+            "right_deg": -20.0,
+            "left_deg": 10.823858295582554,
+            "Cl_at_zero_rate": 0.09231,
+            "helix": 0.18689,
+            "Cl_residual": 0.0
+          },
+          "15.411929147791277": {
+            "right_deg": 10.823858295582554,
+            "left_deg": -20.0,
+            "Cl_at_zero_rate": -0.09231,
+            "helix": -0.18689,
+            "Cl_residual": -0.0
+          }
+        },
+        "Cl_per_roll_deg": -0.00599,
+        "Cn_per_roll_deg": -0.00052
+      },
+      "stall_at_launch_avl_trim": {
+        "speed_ms": 7.6655489929408045,
+        "first_cl": 0.7916497027600425,
+        "y_m": 0.40906635284173504,
+        "station_fraction": 0.7866660631571827,
+        "elevon_mid_y_m": 0.364,
+        "elevon_mid_ratio": 0.9751952484443784,
+        "station": {
+          "surface": "Main wing",
+          "index": 25,
+          "xyz_m": [
+            0.19075077302363583,
+            0.40906635284173504,
+            0.0
+          ],
+          "airfoil": "50% mh45, 50% mh45",
+          "re": 90374.63340504948,
+          "chord_normal_chord_m": 0.1807467134806657
+        }
+      },
+      "stall_taper_03": {
+        "0.0": {
+          "speed_ms": 8.63637823203838,
+          "first_cl": 0.7196298423235231,
+          "y_m": 0.48400895869214927,
+          "station_fraction": 0.930786459023364,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.8902022354540607,
+          "station": {
+            "surface": "Main wing",
+            "index": 28,
+            "xyz_m": [
+              0.2256970840537756,
+              0.48400895869214927,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 59126.66016304612,
+            "chord_normal_chord_m": 0.1049587907068143
+          }
+        },
+        "3.0": {
+          "speed_ms": 8.820170604336592,
+          "first_cl": 0.6899452580659708,
+          "y_m": 0.4624888071080797,
+          "station_fraction": 0.8894015521309225,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.8665797841377092,
+          "station": {
+            "surface": "Main wing",
+            "index": 27,
+            "xyz_m": [
+              0.2156620725654675,
+              0.4624888071080797,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 65328.88926745557,
+            "chord_normal_chord_m": 0.11355216346115854
+          }
+        }
+      },
+      "launch_helix_threshold": {
+        "0.0": {
+          "pitch_deg": -4.588070852208722,
+          "available_deg": 15.411929147791277,
+          "directions": {
+            "-0.07": {
+              "needed_roll_deg": 5.772898929918285,
+              "Cl_residual": -0.0,
+              "right_deg": 1.1848280777095628,
+              "left_deg": -10.360969782127007
+            },
+            "0.07": {
+              "needed_roll_deg": -5.772898929918285,
+              "Cl_residual": 0.0,
+              "right_deg": -10.360969782127007,
+              "left_deg": 1.1848280777095628
+            }
+          }
+        },
+        "2.0": {
+          "pitch_deg": -6.588070852208722,
+          "available_deg": 13.411929147791277,
+          "directions": {
+            "-0.07": {
+              "needed_roll_deg": 5.781018172612228,
+              "Cl_residual": 0.0,
+              "right_deg": -0.8070526795964943,
+              "left_deg": -12.369089024820951
+            },
+            "0.07": {
+              "needed_roll_deg": -5.781018172612228,
+              "Cl_residual": -0.0,
+              "right_deg": -12.369089024820951,
+              "left_deg": -0.8070526795964943
+            }
+          }
+        }
+      },
+      "neutral_stall_clmax_sensitivity": {
+        "0.9": {
+          "speed_ms": 8.051416550594375,
+          "first_cl": 0.7175877040342175,
+          "y_m": 0.437183785900006,
+          "station_fraction": 0.8407380498077038,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9593290902370698,
+          "station": {
+            "surface": "Main wing",
+            "index": 26,
+            "xyz_m": [
+              0.2038621473863681,
+              0.437183785900006,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 90681.12625732268,
+            "chord_normal_chord_m": 0.17266795033336807
+          }
+        },
+        "1.1": {
+          "speed_ms": 7.3481433422821585,
+          "first_cl": 0.8615179711416078,
+          "y_m": 0.437183785900006,
+          "station_fraction": 0.8407380498077038,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9532199431989588,
+          "station": {
+            "surface": "Main wing",
+            "index": 26,
+            "xyz_m": [
+              0.2038621473863681,
+              0.437183785900006,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 82760.33291672169,
+            "chord_normal_chord_m": 0.17266795033336807
+          }
+        }
+      }
+    },
+    "cold": {
+      "atmosphere": {
+        "input": "pressure_temperature",
+        "density_altitude_m": null,
+        "pressure_pa": 99535.95631091257,
+        "temperature_k": 273.15,
+        "density_kg_m3": 1.2694528924384634,
+        "dynamic_viscosity_pa_s": 1.716079266245527e-05
+      },
+      "neutral_stall": {
+        "4": {
+          "speed_ms": 6.971507027803188,
+          "first_cl": 0.8918206984434063,
+          "y_m": 0.4191543289325507,
+          "station_fraction": 0.8060660171779821,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9799887377163029,
+          "station": {
+            "surface": "Main wing",
+            "index": 6,
+            "xyz_m": [
+              0.19545487353006769,
+              0.4191543289325507,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 91718.73772556828,
+            "chord_normal_chord_m": 0.17784929761116597
+          }
+        },
+        "8": {
+          "speed_ms": 7.113448748577875,
+          "first_cl": 0.8565850159634174,
+          "y_m": 0.44900363665702775,
+          "station_fraction": 0.8634685320327457,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9821122378976792,
+          "station": {
+            "surface": "Main wing",
+            "index": 13,
+            "xyz_m": [
+              0.20937383431261647,
+              0.44900363665702775,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 89072.81745675115,
+            "chord_normal_chord_m": 0.16927223853531412
+          }
+        },
+        "16": {
+          "speed_ms": 7.299439136294918,
+          "first_cl": 0.8134894093912717,
+          "y_m": 0.437183785900006,
+          "station_fraction": 0.8407380498077038,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9722896423653447,
+          "station": {
+            "surface": "Main wing",
+            "index": 26,
+            "xyz_m": [
+              0.2038621473863681,
+              0.437183785900006,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 93235.32107038857,
+            "chord_normal_chord_m": 0.17266795033336807
+          }
+        }
+      },
+      "flight": {
+        "launch": {
+          "speed_ms": 8.759326963553901,
+          "target_CL": 0.5649232009661609,
+          "avl": {
+            "alpha": 10.10475,
+            "CL": 0.56492,
+            "Cm": -0.0,
+            "Xnp": 0.174546,
+            "Cnb": 0.023369,
+            "Clb": -0.137623,
+            "Clp": -0.485709,
+            "Cnr": -0.017405,
+            "Clr": 0.159282,
+            "Cnp": -0.027186,
+            "trim_deg": -4.792573589972278,
+            "Cm_CL0": 0.01198,
+            "Cm_neutral": -0.03461,
+            "Cm_per_pitch_deg": -0.007155,
+            "static_margin": 0.0882285600154164
+          },
+          "ll_full_r4": {
+            "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+            "warnings": [
+              "invalid value encountered in log"
+            ]
+          },
+          "ll_full_r8_legacy": {
+            "alpha_deg": 13.283765364976732,
+            "pitch_deg": -13.878766822540427,
+            "CL_residual": -0.013358318530928615,
+            "Cm_residual": -0.053435926162629176,
+            "matched": false,
+            "static_margin": 0.25271037002942853
+          },
+          "ll_bare": {
+            "4": {
+              "alpha_deg": 13.533834133569218,
+              "pitch_deg": -12.745553198163304,
+              "CL_residual": -0.008384378565620132,
+              "Cm_residual": -0.042343848496032725,
+              "matched": false,
+              "static_margin": 0.20150784821173223
+            },
+            "8": {
+              "alpha_deg": 13.419931627912389,
+              "pitch_deg": -10.860468829577169,
+              "CL_residual": -0.010596249474643882,
+              "Cm_residual": -0.05036760476483353,
+              "matched": false,
+              "static_margin": 0.2121747291792615
+            },
+            "16": {
+              "alpha_deg": 13.355820887427953,
+              "pitch_deg": -8.538157132008303,
+              "CL_residual": -0.01365192810552951,
+              "Cm_residual": -0.05997793092642433,
+              "matched": false,
+              "static_margin": 0.22853277876892059
+            }
+          },
+          "ll_bare_signature": {
+            "Cm_CL0": -0.008289653715964952,
+            "Cm_neutral": -0.06299807955859413,
+            "Cm_per_pitch_deg": -0.0013966431351701905
+          },
+          "ll_viscous": {
+            "error": "Local lift outside the attached deflected polar"
+          },
+          "ll_viscous_signature": {
+            "Cm_CL0": -0.008289653715964952,
+            "Cm_neutral": -0.06299807955859413,
+            "Cm_per_pitch_deg": -0.004864774623437956
+          },
+          "ll_calibrated": {
+            "alpha_deg": 11.402943338976984,
+            "pitch_deg": -5.273190450150805,
+            "CL_residual": 7.644861410582848e-10,
+            "Cm_residual": -3.1333393171739665e-10,
+            "matched": true,
+            "static_margin": 0.12970202803996486
+          }
+        },
+        "cruise": {
+          "speed_ms": 12.0,
+          "target_CL": 0.3010013162136765,
+          "avl": {
+            "alpha": 5.76104,
+            "CL": 0.301,
+            "Cm": 0.0,
+            "Xnp": 0.173291,
+            "Cnb": 0.022451,
+            "Clb": -0.109844,
+            "Clp": -0.48458,
+            "Cnr": -0.013178,
+            "Clr": 0.097165,
+            "Cnp": 0.001003,
+            "trim_deg": -1.6773411868574268,
+            "Cm_CL0": 0.01198,
+            "Cm_neutral": -0.01232,
+            "Cm_per_pitch_deg": -0.00733,
+            "static_margin": 0.08318615629503177
+          },
+          "ll_full_r4": {
+            "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+            "warnings": [
+              "invalid value encountered in log"
+            ]
+          },
+          "ll_full_r8_legacy": {
+            "alpha_deg": 9.657615167765428,
+            "pitch_deg": -19.999999942268108,
+            "CL_residual": -0.00011503828120779103,
+            "Cm_residual": -0.0008141231203683828,
+            "matched": false,
+            "static_margin": 0.14259893354336958
+          },
+          "ll_bare": {
+            "4": {
+              "alpha_deg": 9.341767289551798,
+              "pitch_deg": -18.1339584712935,
+              "CL_residual": -1.3927436981475694e-10,
+              "Cm_residual": 2.0134590525750568e-11,
+              "matched": true,
+              "static_margin": 0.11346876708867008
+            },
+            "8": {
+              "alpha_deg": 10.023568780933127,
+              "pitch_deg": -19.999999999999996,
+              "CL_residual": -0.0003236267443875729,
+              "Cm_residual": -0.0026445986299765884,
+              "matched": false,
+              "static_margin": 0.12541053606440933
+            },
+            "16": {
+              "alpha_deg": 10.28821631603474,
+              "pitch_deg": -19.999999999999858,
+              "CL_residual": -0.001185076116741346,
+              "Cm_residual": -0.009029264871254581,
+              "matched": false,
+              "static_margin": 0.13491043316046852
+            }
+          },
+          "ll_bare_signature": {
+            "Cm_CL0": -0.00040275048940350845,
+            "Cm_neutral": -0.03877763323432163,
+            "Cm_per_pitch_deg": -0.0017586067482010595
+          },
+          "ll_viscous": {
+            "alpha_deg": 6.76064973046587,
+            "pitch_deg": -8.653313740996225,
+            "CL_residual": 1.12926118456258e-09,
+            "Cm_residual": -5.131622833371048e-10,
+            "matched": true,
+            "static_margin": 0.10373590810579669
+          },
+          "ll_viscous_signature": {
+            "Cm_CL0": -0.00040275048940350845,
+            "Cm_neutral": -0.03877763323432163,
+            "Cm_per_pitch_deg": -0.005351313138070614
+          },
+          "ll_calibrated": {
+            "alpha_deg": 5.129751104297851,
+            "pitch_deg": -1.5918054149234133,
+            "CL_residual": 5.317857265652037e-11,
+            "Cm_residual": 1.1774154221044775e-10,
+            "matched": true,
+            "static_margin": 0.07362964171377104
+          }
+        },
+        "fast": {
+          "speed_ms": 18.0,
+          "target_CL": 0.133778362761634,
+          "avl": {
+            "alpha": 3.05194,
+            "CL": 0.13378,
+            "Cm": 0.0,
+            "Xnp": 0.172619,
+            "Cnb": 0.024268,
+            "Clb": -0.09223,
+            "Clp": -0.482595,
+            "Cnr": -0.011139,
+            "Clr": 0.05766,
+            "Cnp": 0.01914,
+            "trim_deg": 0.18088214682713913,
+            "Cm_CL0": 0.01198,
+            "Cm_neutral": 0.00134,
+            "Cm_per_pitch_deg": -0.007385,
+            "static_margin": 0.08048616003997322
+          },
+          "ll_full_r4": {
+            "error": "Nonfinite lifting-line coefficients, minimum chordwise projection -0.003337",
+            "warnings": [
+              "invalid value encountered in log"
+            ]
+          },
+          "ll_full_r8_legacy": {
+            "alpha_deg": 3.645856730179187,
+            "pitch_deg": -6.150821373746629,
+            "CL_residual": 1.1414030831602417e-10,
+            "Cm_residual": -1.8704718523162712e-11,
+            "matched": true,
+            "static_margin": 0.17721615062137208
+          },
+          "ll_bare": {
+            "4": {
+              "alpha_deg": 3.6406615822834265,
+              "pitch_deg": -5.974882823554643,
+              "CL_residual": 1.2657414005801115e-10,
+              "Cm_residual": -2.0670729150359798e-11,
+              "matched": true,
+              "static_margin": 0.15523407397708358
+            },
+            "8": {
+              "alpha_deg": 3.978777821330291,
+              "pitch_deg": -7.254432208068152,
+              "CL_residual": -1.266329374693953e-09,
+              "Cm_residual": -2.717373490925012e-09,
+              "matched": true,
+              "static_margin": 0.15846305874144107
+            },
+            "16": {
+              "alpha_deg": 4.45405538814446,
+              "pitch_deg": -9.004129323667723,
+              "CL_residual": -6.343485736692855e-10,
+              "Cm_residual": -1.2859928900625153e-09,
+              "matched": true,
+              "static_margin": 0.16295510849038683
+            }
+          },
+          "ll_bare_signature": {
+            "Cm_CL0": 0.0062978822219419625,
+            "Cm_neutral": -0.013623713584269719,
+            "Cm_per_pitch_deg": -0.0020572017100608997
+          },
+          "ll_viscous": {
+            "alpha_deg": 2.900118719220596,
+            "pitch_deg": -2.895759845371294,
+            "CL_residual": -1.6620236575892733e-09,
+            "Cm_residual": -1.2626846229639812e-08,
+            "matched": true,
+            "static_margin": 0.16386076084707116
+          },
+          "ll_viscous_signature": {
+            "Cm_CL0": 0.0062978822219419625,
+            "Cm_neutral": -0.013623713584269719,
+            "Cm_per_pitch_deg": -0.0046528927728671605
+          },
+          "ll_calibrated": {
+            "alpha_deg": 1.6941159973236006,
+            "pitch_deg": 1.7779833026278584,
+            "CL_residual": -3.235878787144486e-10,
+            "Cm_residual": 4.959317973646238e-10,
+            "matched": true,
+            "static_margin": 0.16322133231963076
+          }
+        }
+      },
+      "launch_roll": {
+        "available_roll_deg": 15.207426410027722,
+        "cases": {
+          "-15.207426410027722": {
+            "right_deg": -20.0,
+            "left_deg": 10.414852820055444,
+            "Cl_at_zero_rate": 0.09101,
+            "helix": 0.18418,
+            "Cl_residual": -0.0
+          },
+          "15.207426410027722": {
+            "right_deg": 10.414852820055444,
+            "left_deg": -20.0,
+            "Cl_at_zero_rate": -0.09101,
+            "helix": -0.18418,
+            "Cl_residual": 0.0
+          }
+        },
+        "Cl_per_roll_deg": -0.00598,
+        "Cn_per_roll_deg": -0.00054
+      },
+      "stall_at_launch_avl_trim": {
+        "speed_ms": 7.308829312670089,
+        "first_cl": 0.8114004559776767,
+        "y_m": 0.40906635284173504,
+        "station_fraction": 0.7866660631571827,
+        "elevon_mid_y_m": 0.364,
+        "elevon_mid_ratio": 0.9780244051632353,
+        "station": {
+          "surface": "Main wing",
+          "index": 25,
+          "xyz_m": [
+            0.19075077302363583,
+            0.40906635284173504,
+            0.0
+          ],
+          "airfoil": "50% mh45, 50% mh45",
+          "re": 97723.15375364589,
+          "chord_normal_chord_m": 0.1807467134806657
+        }
+      },
+      "stall_taper_03": {
+        "0.0": {
+          "speed_ms": 8.168643172947498,
+          "first_cl": 0.749521212584594,
+          "y_m": 0.4624888071080797,
+          "station_fraction": 0.8894015521309225,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.921034059877188,
+          "station": {
+            "surface": "Main wing",
+            "index": 27,
+            "xyz_m": [
+              0.2156620725654675,
+              0.4624888071080797,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 68696.06011612275,
+            "chord_normal_chord_m": 0.1136848673195503
+          }
+        },
+        "3.0": {
+          "speed_ms": 8.401973659463737,
+          "first_cl": 0.7084631735814174,
+          "y_m": 0.4624888071080797,
+          "station_fraction": 0.8894015521309225,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.8701450728908917,
+          "station": {
+            "surface": "Main wing",
+            "index": 27,
+            "xyz_m": [
+              0.2156620725654675,
+              0.4624888071080797,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 70575.82670152125,
+            "chord_normal_chord_m": 0.11355216346115854
+          }
+        }
+      },
+      "launch_helix_threshold": {
+        "0.0": {
+          "pitch_deg": -4.792573589972278,
+          "available_deg": 15.207426410027722,
+          "directions": {
+            "-0.07": {
+              "needed_roll_deg": 5.779857869106464,
+              "Cl_residual": -0.0,
+              "right_deg": 0.9872842791341858,
+              "left_deg": -10.572431459078743
+            },
+            "0.07": {
+              "needed_roll_deg": -5.779857869106464,
+              "Cl_residual": 0.0,
+              "right_deg": -10.572431459078743,
+              "left_deg": 0.9872842791341858
+            }
+          }
+        },
+        "2.0": {
+          "pitch_deg": -6.792573589972278,
+          "available_deg": 13.207426410027722,
+          "directions": {
+            "-0.07": {
+              "needed_roll_deg": 5.789050856625911,
+              "Cl_residual": -0.0,
+              "right_deg": -1.003522733346367,
+              "left_deg": -12.58162444659819
+            },
+            "0.07": {
+              "needed_roll_deg": -5.789050856625911,
+              "Cl_residual": 0.0,
+              "right_deg": -12.58162444659819,
+              "left_deg": -1.003522733346367
+            }
+          }
+        }
+      },
+      "neutral_stall_clmax_sensitivity": {
+        "0.9": {
+          "speed_ms": 7.662348964841401,
+          "first_cl": 0.7382560804433687,
+          "y_m": 0.437183785900006,
+          "station_fraction": 0.8407380498077038,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9751298626012308,
+          "station": {
+            "surface": "Main wing",
+            "index": 26,
+            "xyz_m": [
+              0.2038621473863681,
+              0.437183785900006,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 97870.74767678202,
+            "chord_normal_chord_m": 0.17266795033336807
+          }
+        },
+        "1.1": {
+          "speed_ms": 6.985076958665153,
+          "first_cl": 0.8883589785375927,
+          "y_m": 0.437183785900006,
+          "station_fraction": 0.8407380498077038,
+          "elevon_mid_y_m": 0.364,
+          "elevon_mid_ratio": 0.9700779375962852,
+          "station": {
+            "surface": "Main wing",
+            "index": 26,
+            "xyz_m": [
+              0.2038621473863681,
+              0.437183785900006,
+              0.0
+            ],
+            "airfoil": "50% mh45, 50% mh45",
+            "re": 89219.99084892517,
+            "chord_normal_chord_m": 0.17266795033336807
+          }
+        }
+      }
+    }
+  },
+  "calibration": {
+    "speed_ms": 12,
+    "day": "warm",
+    "Cm_offset": 0.027223886597013334,
+    "Cm_per_deg_offset": -0.005516428340327763,
+    "avl": {
+      "alpha": 6.1198,
+      "CL": 0.32304,
+      "Cm": -0.0,
+      "Xnp": 0.173386,
+      "Cnb": 0.022349,
+      "Clb": -0.11217,
+      "Clp": -0.484768,
+      "Cnr": -0.013482,
+      "Clr": 0.102365,
+      "Cnp": -0.001367,
+      "trim_deg": -1.927335940808313,
+      "Cm_CL0": 0.01198,
+      "Cm_neutral": -0.01415,
+      "Cm_per_pitch_deg": -0.00732,
+      "static_margin": 0.08356785219418444
+    },
+    "ll": {
+      "Cm_CL0": -0.0034392132470688194,
+      "Cm_neutral": -0.04137388659701333,
+      "Cm_per_pitch_deg": -0.0018035716596722373
+    }
+  }
+}
