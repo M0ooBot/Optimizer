@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flying-wing candidate.json",
+  "$ref": "#/$defs/candidate",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "elevon": {
+      "type": "object",
+      "required": ["guide_interval_mm", "hinge_start_mm", "hinge_end_mm", "travel_deg"],
+      "properties": {
+        "guide_interval_mm": {
+          "type": "array",
+          "items": {"type": "number", "minimum": 0},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "hinge_start_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "hinge_end_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "travel_deg": {
+          "type": "object",
+          "required": ["min", "max"],
+          "properties": {
+            "min": {"type": "number", "exclusiveMaximum": 0},
+            "max": {"type": "number", "exclusiveMinimum": 0}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "section": {
+      "type": "object",
+      "required": ["le_mm", "chord_mm", "chord_axis", "up_axis", "profile"],
+      "properties": {
+        "le_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "chord_mm": {"type": "number", "exclusiveMinimum": 0},
+        "chord_axis": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "up_axis": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "profile": {
+          "type": "array",
+          "minItems": 5,
+          "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+        },
+        "hinge_fraction": {"type": ["number", "null"], "exclusiveMinimum": 0, "exclusiveMaximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "sections": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+          "type": "array",
+          "prefixItems": [{"type": "number", "minimum": 0}, {"$ref": "#/$defs/section"}],
+          "items": false,
+          "minItems": 2
+        }
+      }
+    },
+    "sparReference": {
+      "type": "object",
+      "required": ["source_revision", "sections_sha256", "artifact_sha256"],
+      "properties": {
+        "source_revision": {"type": "string", "minLength": 1},
+        "sections_sha256": {"$ref": "#/$defs/sha256"},
+        "artifact_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    },
+    "sparResult": {
+      "type": "object",
+      "required": ["producer", "source_revision", "sections_sha256", "checks", "spars"],
+      "properties": {
+        "producer": {"const": "WingBuilder"},
+        "source_revision": {"type": "string", "minLength": 1},
+        "sections_sha256": {"$ref": "#/$defs/sha256"},
+        "checks": {
+          "type": "object",
+          "required": ["straight", "through_all_joints", "tip_engagement", "wall_clearance"],
+          "properties": {
+            "straight": {"type": "boolean"},
+            "through_all_joints": {"type": "boolean"},
+            "tip_engagement": {"type": "boolean"},
+            "wall_clearance": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        },
+        "spars": {
+          "type": "object",
+          "required": ["wing_spar"],
+          "properties": {
+            "wing_spar": {
+              "type": "object",
+              "required": ["stock", "installed_length_m", "halves"],
+              "properties": {
+                "stock": {"type": "string", "minLength": 1},
+                "installed_length_m": {"type": "number", "exclusiveMinimum": 0},
+                "halves": {
+                  "type": "object",
+                  "required": ["left", "right"],
+                  "properties": {"left": {"$ref": "#/$defs/sparHalf"}, "right": {"$ref": "#/$defs/sparHalf"}},
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "sparHalf": {
+      "type": "object",
+      "required": [
+        "input_sha256",
+        "installed_length_m",
+        "axis_root_mm",
+        "axis_direction",
+        "centre_socket_engagement_mm",
+        "full_diameter_stock_engagement_mm",
+        "required_full_diameter_engagement_mm",
+        "min_wall_mm",
+        "required_wall_mm",
+        "checks"
+      ],
+      "properties": {
+        "input_sha256": {"$ref": "#/$defs/sha256"},
+        "installed_length_m": {"type": "number", "exclusiveMinimum": 0},
+        "axis_root_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "axis_direction": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "centre_socket_engagement_mm": {"type": "number", "minimum": 0},
+        "full_diameter_stock_engagement_mm": {"type": "number"},
+        "required_full_diameter_engagement_mm": {"type": "number", "minimum": 0},
+        "min_wall_mm": {"type": ["number", "null"]},
+        "required_wall_mm": {"type": "number", "minimum": 0},
+        "checks": {
+          "type": "object",
+          "required": ["straight", "through_all_joints", "tip_engagement", "wall_clearance"],
+          "properties": {
+            "straight": {"type": "boolean"},
+            "through_all_joints": {"type": "boolean"},
+            "tip_engagement": {"type": "boolean"},
+            "wall_clearance": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        },
+        "failure_reason": {"type": "string", "minLength": 1},
+        "worst_skin_point_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+      },
+      "additionalProperties": false
+    },
+    "envelopeResult": {
+      "type": "object",
+      "required": [
+        "producer",
+        "source_revision",
+        "sections_sha256",
+        "workbook_sha256",
+        "envelopes",
+        "propeller_disc"
+      ],
+      "properties": {
+        "producer": {"const": "WingBuilder"},
+        "source_revision": {"type": "string", "minLength": 1},
+        "sections_sha256": {"$ref": "#/$defs/sha256"},
+        "workbook_sha256": {"$ref": "#/$defs/sha256"},
+        "envelopes": {
+          "type": "object",
+          "required": [
+            "pack",
+            "esc",
+            "receiver",
+            "servo_left",
+            "servo_right",
+            "tube_socket_left",
+            "tube_socket_right"
+          ],
+          "properties": {
+            "pack": {"$ref": "#/$defs/clearance"},
+            "esc": {"$ref": "#/$defs/clearance"},
+            "receiver": {"$ref": "#/$defs/clearance"},
+            "servo_left": {"$ref": "#/$defs/clearance"},
+            "servo_right": {"$ref": "#/$defs/clearance"},
+            "tube_socket_left": {"$ref": "#/$defs/clearance"},
+            "tube_socket_right": {"$ref": "#/$defs/clearance"}
+          },
+          "additionalProperties": false
+        },
+        "propeller_disc": {"$ref": "#/$defs/clearance"}
+      },
+      "additionalProperties": false
+    },
+    "clearance": {
+      "type": "object",
+      "required": ["pass", "min_clearance_mm", "required_clearance_mm", "limiting_point_xyz_m"],
+      "properties": {
+        "pass": {"type": "boolean"},
+        "min_clearance_mm": {"type": "number"},
+        "required_clearance_mm": {"type": "number", "minimum": 0},
+        "limiting_point_xyz_m": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+      },
+      "additionalProperties": false
+    },
+    "deliveryCandidate": {
+      "allOf": [
+        {"$ref": "#/$defs/candidate"},
+        {
+          "required": ["step_sha256", "converter_files_sha256", "envelope_sha256"],
+          "properties": {
+            "step_sha256": {
+              "required": [
+                "airframe",
+                "centre_section",
+                "outer_panel_left",
+                "outer_panel_right",
+                "tip_fin_left",
+                "tip_fin_right",
+                "elevon_left",
+                "elevon_right"
+              ]
+            },
+            "converter_files_sha256": {
+              "required": ["outer_panel_left.airfoils.json", "outer_panel_right.airfoils.json"],
+              "allOf": [
+                {
+                  "not": {
+                    "propertyNames": {"not": {"pattern": "^outer_panel_left[._-][a-z0-9_.-]+[.]sldcrv$"}}
+                  }
+                },
+                {
+                  "not": {
+                    "propertyNames": {"not": {"pattern": "^outer_panel_right[._-][a-z0-9_.-]+[.]sldcrv$"}}
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "revision",
+        "source_revision",
+        "sections_sha256",
+        "tail_type",
+        "datum_offset_xyz_m",
+        "wing_key",
+        "wingbuilder_commit",
+        "definition_sha256",
+        "centre_section",
+        "tip_fin",
+        "elevons",
+        "mass_geometry"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "revision": {"$ref": "#/$defs/id"},
+        "source_revision": {"type": "string", "minLength": 1},
+        "sections_sha256": {"$ref": "#/$defs/sha256"},
+        "tail_type": {"const": "none"},
+        "datum_offset_xyz_m": {
+          "type": "array",
+          "prefixItems": [
+            {"type": "number"},
+            {"type": "number", "minimum": -1e-09, "maximum": 1e-09},
+            {"type": "number"}
+          ],
+          "items": false,
+          "minItems": 3
+        },
+        "wing_key": {"$ref": "#/$defs/id"},
+        "wingbuilder_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "definition_sha256": {"$ref": "#/$defs/sha256"},
+        "centre_section": {
+          "type": "object",
+          "required": ["outer_station_mm"],
+          "properties": {"outer_station_mm": {"type": "number", "exclusiveMinimum": 0}},
+          "additionalProperties": false
+        },
+        "tip_fin": {
+          "type": "object",
+          "required": ["sections_key", "joint_plane_right", "cap"],
+          "properties": {
+            "sections_key": {"$ref": "#/$defs/id"},
+            "joint_plane_right": {
+              "type": "object",
+              "required": ["point_mm", "unit_normal"],
+              "properties": {
+                "point_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                "unit_normal": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+              },
+              "additionalProperties": false
+            },
+            "cap": {
+              "type": "object",
+              "required": ["id", "projected_semispan_mm"],
+              "properties": {
+                "id": {"$ref": "#/$defs/id"},
+                "projected_semispan_mm": {"type": "number", "exclusiveMinimum": 0}
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "elevons": {
+          "type": "object",
+          "required": ["elevon_left", "elevon_right"],
+          "properties": {
+            "elevon_left": {"$ref": "#/$defs/elevon"},
+            "elevon_right": {"$ref": "#/$defs/elevon"}
+          },
+          "additionalProperties": false
+        },
+        "mass_geometry": {
+          "type": "object",
+          "required": ["spar_lengths_m", "spar_stock_ids", "spar_linear_mass_kg_m"],
+          "properties": {
+            "stations_xyz_m": {
+              "type": "object",
+              "propertyNames": {"$ref": "#/$defs/id"},
+              "additionalProperties": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+            },
+            "spar_lengths_m": {
+              "type": "object",
+              "required": ["wing_spar"],
+              "properties": {"wing_spar": {"type": "number", "exclusiveMinimum": 0}},
+              "additionalProperties": false
+            },
+            "spar_stock_ids": {
+              "type": "object",
+              "required": ["wing_spar"],
+              "properties": {"wing_spar": {"type": "string", "minLength": 1}},
+              "additionalProperties": false
+            },
+            "spar_linear_mass_kg_m": {
+              "type": "object",
+              "required": ["wing_spar"],
+              "properties": {
+                "wing_spar": {
+                  "type": "object",
+                  "required": ["low", "expected", "high"],
+                  "properties": {
+                    "low": {"type": "number", "exclusiveMinimum": 0},
+                    "expected": {"type": "number", "exclusiveMinimum": 0},
+                    "high": {"type": "number", "exclusiveMinimum": 0}
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "study": {
+          "type": "object",
+          "required": ["cruise_speed_ms", "fast_speed_ms"],
+          "properties": {
+            "cruise_speed_ms": {"type": "number", "exclusiveMinimum": 0},
+            "fast_speed_ms": {"type": "number", "exclusiveMinimum": 0},
+            "climb_speed_ms": {"type": "number", "exclusiveMinimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "step_sha256": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "wing": {"$ref": "#/$defs/sha256"},
+            "airframe": {"$ref": "#/$defs/sha256"},
+            "centre_section": {"$ref": "#/$defs/sha256"},
+            "outer_panel_left": {"$ref": "#/$defs/sha256"},
+            "outer_panel_right": {"$ref": "#/$defs/sha256"},
+            "tip_fin_left": {"$ref": "#/$defs/sha256"},
+            "tip_fin_right": {"$ref": "#/$defs/sha256"},
+            "elevon_left": {"$ref": "#/$defs/sha256"},
+            "elevon_right": {"$ref": "#/$defs/sha256"}
+          },
+          "additionalProperties": false
+        },
+        "converter_files_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^outer_panel_(left|right)([._-][a-z0-9_.-]+)?[.](sldcrv|airfoils[.]json)$"
+          },
+          "additionalProperties": {"$ref": "#/$defs/sha256"}
+        },
+        "envelope_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

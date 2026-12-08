@@ -1,0 +1,53 @@
+{
+  "producer": "WingBuilder",
+  "source_revision": "illustrative-fw-0",
+  "sections_sha256": "9458933d5c39d630bafbbfedd63671af25e22679822106a17752a5f566f87c9d",
+  "checks": {
+    "straight": true,
+    "through_all_joints": true,
+    "tip_engagement": true,
+    "wall_clearance": true
+  },
+  "spars": {
+    "wing_spar": {
+      "stock": "carbon-tube-6mm",
+      "installed_length_m": 0.992,
+      "halves": {
+        "left": {
+          "input_sha256": "360f84035942243c6a36537ae2f8673485e6c04455a0a85a0db19690f2541480",
+          "installed_length_m": 0.496,
+          "axis_root_mm": [75, 0, -244],
+          "axis_direction": [1, 0, 0],
+          "centre_socket_engagement_mm": 18,
+          "full_diameter_stock_engagement_mm": 23,
+          "required_full_diameter_engagement_mm": 18,
+          "min_wall_mm": 2.6,
+          "required_wall_mm": 2,
+          "checks": {
+            "straight": true,
+            "through_all_joints": true,
+            "tip_engagement": true,
+            "wall_clearance": true
+          }
+        },
+        "right": {
+          "input_sha256": "27042f4e6eca7d0b2a7ee4026df2ecfa51d3339e6d122aa099118ecd8563bad9",
+          "installed_length_m": 0.496,
+          "axis_root_mm": [-75, 0, -244],
+          "axis_direction": [-1, 0, 0],
+          "centre_socket_engagement_mm": 18,
+          "full_diameter_stock_engagement_mm": 23,
+          "required_full_diameter_engagement_mm": 18,
+          "min_wall_mm": 2.6,
+          "required_wall_mm": 2,
+          "checks": {
+            "straight": true,
+            "through_all_joints": true,
+            "tip_engagement": true,
+            "wall_clearance": true
+          }
+        }
+      }
+    }
+  }
+}

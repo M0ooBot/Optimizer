@@ -1,0 +1,56 @@
+{
+  "producer": "WingBuilder",
+  "source_revision": "illustrative-fw-0",
+  "sections_sha256": "9458933d5c39d630bafbbfedd63671af25e22679822106a17752a5f566f87c9d",
+  "workbook_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "envelopes": {
+    "pack": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.0,
+      "limiting_point_xyz_m": [0.14, 0, 0.014],
+      "pass": true
+    },
+    "esc": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.15,
+      "limiting_point_xyz_m": [0.14, 0, 0.014],
+      "pass": true
+    },
+    "receiver": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.3,
+      "limiting_point_xyz_m": [0.14, 0, 0.014],
+      "pass": true
+    },
+    "servo_left": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.45,
+      "limiting_point_xyz_m": [0.14, 0.07, 0.014],
+      "pass": true
+    },
+    "servo_right": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.6,
+      "limiting_point_xyz_m": [0.14, -0.07, 0.014],
+      "pass": true
+    },
+    "tube_socket_left": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.75,
+      "limiting_point_xyz_m": [0.14, 0.07, 0.014],
+      "pass": true
+    },
+    "tube_socket_right": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.9,
+      "limiting_point_xyz_m": [0.14, -0.07, 0.014],
+      "pass": true
+    }
+  },
+  "propeller_disc": {
+    "required_clearance_mm": 15,
+    "min_clearance_mm": 19,
+    "limiting_point_xyz_m": [0.31, 0, 0.018],
+    "pass": true
+  }
+}
