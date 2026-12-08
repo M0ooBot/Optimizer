@@ -209,8 +209,19 @@ def _report_study_evidence(value, labels):
     if isinstance(value, tuple):
         return tuple(_report_study_evidence(item, labels) for item in value)
     if isinstance(value, dict):
-        return {labels.get(key, key): _report_study_evidence(item, labels)
-                for key, item in value.items()}
+        report = {}
+        for key, item in value.items():
+            if key == "requirements" and isinstance(item, dict) and item.keys() <= SAE_CHECKS.keys():
+                checks_by_id = {}
+                results = {}
+                for solver_id, evidence in item.items():
+                    check = SAE_CHECKS[solver_id]
+                    checks_by_id.setdefault(labels[solver_id], []).append(check)
+                    results[check] = _report_study_evidence(evidence, labels)
+                report[key] = requirement_report(checks_by_id, results)
+            else:
+                report[labels.get(key, key)] = _report_study_evidence(item, labels)
+        return report
     if isinstance(value, str):
         label, sep, reason = value.partition(" ")
         if label in labels:

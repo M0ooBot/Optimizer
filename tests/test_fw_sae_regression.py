@@ -164,3 +164,29 @@ def test_requirement_ids_do_not_select_checks(design):
     path.write_text(yaml.safe_dump(intent), encoding="utf-8")
     legacy = evaluate(design, "pending", None, None, CATALOG)
     assert legacy["requirements"] == original["requirements"]
+
+
+def test_compound_requirement_retains_per_case_check_evidence(design):
+    import yaml
+
+    from planeopt.mvp_evaluate import evaluate
+
+    path = design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    specs = {requirement["id"]: requirement for requirement in intent["requirements"]}
+    trim, stall = specs["R6"], specs["R11"]
+    combined_id = "combined trim and stall"
+    trim["id"] = combined_id
+    trim["check"] = [trim["check"], stall["check"]]
+    trim["numbers"].update(stall["numbers"])
+    intent["requirements"].remove(stall)
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    _spar_candidate(design, "compound-check", spar_passes=False, liftoff_pitch_deg=20.)
+
+    record = evaluate(design, "compound-check", None, None, CATALOG)
+    for report in (record, record["flight_evidence"]["loaded"]):
+        combined = report["requirements"][combined_id]
+        assert combined["status"] == "fails"
+        assert {key: value["status"] for key, value in combined["checks"].items()} == {
+            "pitch_trim_throw": "cannot assess", "stall_speed": "fails",
+        }
