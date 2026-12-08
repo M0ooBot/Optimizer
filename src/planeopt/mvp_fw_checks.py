@@ -18,11 +18,12 @@ def _band(value, minimum, maximum, width):
 
 
 def _row(expected, worst, best, reason, *, units, unresolved=None, **detail):
-    status = "fail" if best < 0 else "open" if unresolved or worst < 0 else "pass"
+    provisional = "fail" if best < 0 else "open" if worst < 0 else "pass"
+    status = "open" if unresolved else provisional
     if status == "open" and unresolved:
         reason = f"{reason}. {unresolved}"
     return dict(status=status, reason=reason, margin=worst, expected_margin=expected,
-                worst_margin=worst, best_margin=best, units=units, **detail)
+                worst_margin=worst, best_margin=best, units=units, provisional_status=provisional, **detail)
 
 
 def open_row(reason, **detail):
@@ -189,3 +190,4 @@ def span_loading(airplane, atmosphere, sample):
     gamma = np.ravel(lattice.vortex_strengths)
     return dict(**fit_loading_exponent((y - y0) / (y1 - y0), gamma),
                 geometry="bare main wing only", method="LL circulation at full-wing AVL cruise command")
+

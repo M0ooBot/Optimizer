@@ -18,8 +18,9 @@ def _root(load, guess, bounds):
     low, high = np.asarray(bounds)
 
     def jacobian(point):
+        current = load(*point)
         return np.column_stack([
-            (load(*(point + perturbation)) - load(*(point - perturbation))) / .2
+            (load(*(point + perturbation)) - current) / .1
             for perturbation in ((.1, 0), (0, .1))
         ])
 
@@ -52,7 +53,7 @@ class AVLTrimModel:
         self.chord = float(airplane.c_ref)
 
     def coefficients(self, speed, cg, alpha, pitch, *, roll=0., helix=0., cl=None):
-        return self.avl.run(speed, self.atmosphere, cg, alpha=alpha, pitch=pitch,
+        return self.avl.run(speed, self.atmosphere.asb(), cg, alpha=alpha, pitch=pitch,
                             roll=roll, helix=helix, cl=cl)
 
     def drag(self, speed, cg, alpha, pitch, q_s):
@@ -104,6 +105,11 @@ class AVLTrimModel:
             raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
         cla = air["CLa"] + _forward_up(force, alpha + 90)[1] / q_s
         static_margin = -air["Cma"] / cla if cla > 1e-6 else None
+        avl = {key: float(value) for key, value in air.items()
+               if np.isscalar(value) and isinstance(value, (float, int, np.number)) and isfinite(value)}
+        for key in ("apparent_mass_per_density", "apparent_inertia_per_density"):
+            if key in air:
+                avl[key] = np.asarray(air[key], dtype=float).tolist()
         return dict(speed_ms=speed, mass_kg=mass_kg, cg_xyz_m=list(cg), alpha_deg=alpha,
                     deflection_deg=pitch, lift_n=air["CL"] * q_s, aircraft_cl=air["CL"],
                     static_margin=static_margin, neutral_point_x_m=air.get("Xnp"),
@@ -112,12 +118,10 @@ class AVLTrimModel:
                     normal_force_residual_n=float(q_s * fit.fun[0]),
                     pitch_residual_nm=float(q_s * self.chord * fit.fun[1]),
                     drag_n=drag, climb_angle_deg=degrees(gamma), climb_rate_ms=speed * sin_gamma,
-                    avl={key: float(value) for key, value in air.items()
-                         if np.isscalar(value) and isinstance(value, (float, int, np.number))
-                         and isfinite(value)})
+                    avl=avl)
 
 
-def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=True):
+def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=True, travel=None):
     """Match normal force and pitch independently and check LL local slopes by mesh."""
     speed, cg = sample["speed_ms"], sample["cg_xyz_m"]
     q_s = .5 * atmosphere.rho * speed**2 * float(airplane.s_ref)
@@ -125,9 +129,14 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
     weight = sample["mass_kg"] * GRAVITY * cos(radians(sample["climb_angle_deg"]))
     pitch_term = sample["thrust_pitch_nm"] / (q_s * float(airplane.c_ref))
     guess = sample["alpha_deg"], sample["deflection_deg"]
+    bounds = ((-15., -45.), (18., 45.)) if travel is None else (
+        (-15., max(limit["min"] for limit in travel.values())),
+        (18., min(limit["max"] for limit in travel.values())),
+    )
     report = {"geometry": "full continuous wing and fins" if same_geometry else "bare main wing only",
               "same_geometry": same_geometry, "meshes": []}
-    for strips in (WING_LL_STRIPS, MESH_CHECK_STRIPS):
+    strips_to_test = (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
+    for strips in strips_to_test:
         evidence = {"strips_per_interval": strips, "valid": False}
         report["meshes"].append(evidence)
         try:
@@ -136,14 +145,20 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
                 cl = float(point["CL"]) + _forward_up(force, alpha)[1] / q_s
                 return np.array([cl - weight / q_s, float(point["Cm"]) + pitch_term])
 
-            fit = _root(load, guess, ((-15., -45.), (18., 45.)))
-            alpha, pitch = map(float, fit.x)
+            if same_geometry:
+                fit = _root(load, guess, bounds)
+                alpha, pitch = map(float, fit.x)
+                residual = fit.fun
+            else:
+                alpha, pitch = guess
+                residual = load(alpha, pitch)
+                evidence["basis"] = "AVL alpha and command held for same-CG stripped-wing sensitivity"
             derivatives = load(alpha + .5, pitch) - load(alpha - .5, pitch)
             margin = -derivatives[1] / derivatives[0] if derivatives[0] > 1e-6 else None
             evidence.update(alpha_deg=alpha, deflection_deg=pitch, static_margin=margin,
-                            normal_coefficient_residual=float(fit.fun[0]),
-                            pitch_coefficient_residual=float(fit.fun[1]))
-            if np.max(np.abs(fit.fun)) > FIT_TOL or margin is None:
+                            normal_coefficient_residual=float(residual[0]),
+                            pitch_coefficient_residual=float(residual[1]))
+            if margin is None or (same_geometry and np.max(np.abs(residual)) > FIT_TOL):
                 raise ValueError("LL force/moment equilibrium or positive lift slope is unresolved")
             if weight / q_s > aero.MVP_LL_RELIABLE_CL:
                 raise ValueError("The comparison exceeds the reliable LL lift range")
@@ -152,3 +167,6 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
             evidence["reason"] = str(error)
     report["valid"] = same_geometry and all(mesh["valid"] for mesh in report["meshes"])
     return report
+
+
+

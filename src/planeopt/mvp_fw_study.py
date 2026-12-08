@@ -1,0 +1,465 @@
+"""Hand-launch flying-wing study using check-based evaluator dispatch."""
+
+from dataclasses import dataclass, field
+from itertools import product
+from math import isfinite
+
+import numpy as np
+
+from . import aero
+from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
+from .mvp_fw_avl import FlyingWingAVL
+from .mvp_fw_checks import (
+    mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
+    static_margin_check, wing_stall,
+)
+from .mvp_fw_flight import AVLTrimModel, ll_comparison
+
+CHECKS = (
+    "static_margin_window", "pitch_trim_throw", "throttle_trim_change", "control_mixing_travel",
+    "helix_angle", "lateral_directional", "stall_speed", "stall_location", "hand_launch_screen",
+    "cruise_endurance", "lateral_modes",
+)
+_ERRORS = (ValueError, TypeError, RuntimeError, OSError, KeyError, np.linalg.LinAlgError)
+_PITCH_CASES = {"launch": ("pack_forward",), "cruise": ("pack_forward", "pack_aft"), "fast": ("pack_aft",)}
+_LEVELS = ("low", "expected", "high")
+_NOT_CHECKED = [
+    "Propeller slipstream, disc normal force, transient hand-launch dynamics, and pack cold derating",
+    "Fin, centre installation and hinge-gap drag in the stripped-main-wing viscous drag model",
+    "W2 and W3 independent comparison requires converged, uncalibrated full-wing lifting-line evidence",
+    "W7 predicts first-section stall from main-wing lifting line with the tip-fin blend and fins omitted",
+]
+
+
+@dataclass
+class HandLaunchSetup:
+    candidate: object
+    inputs: object
+    mass: object
+    mass_cases: tuple
+    power: object
+    power_ranges: dict
+    power_gap: str | None
+    motors: tuple
+    quantities: dict
+    design_atmosphere: object
+    warm_atmosphere: object
+    study: dict
+    launch_to_stall: float
+    avionics_power_w: object
+
+
+@dataclass
+class HandLaunchResult:
+    checks: dict = field(default_factory=dict)
+    flights: dict = field(default_factory=dict)
+    not_checked: list = field(default_factory=list)
+    stall_measure: dict = field(default_factory=dict)
+    recommended_cg: dict = field(default_factory=dict)
+    tracked: dict = field(default_factory=dict)
+    section_lift: dict = field(default_factory=dict)
+
+
+def _aggregate(rows, missing):
+    if not rows:
+        return open_row(missing)
+    rank = {"fail": 0, "open": 1, "pass": 2}
+    limiting = min(rows, key=lambda row: (rank[row["status"]],
+                                         float("inf") if row["margin"] is None else row["margin"]))
+    return {**limiting, "cases": rows}
+
+
+def _checked(value, limit, *, floor, units, name, **detail):
+    margin = (value - limit) if floor else (limit - value)
+    return dict(status="pass" if margin >= 0 else "fail", margin=margin, units=units,
+                reason=f"{name} {value:.3g} {units}; {'minimum' if floor else 'maximum'} {limit:g} {units}",
+                **detail)
+
+
+def _label(row, tag):
+    return {**row, "reason": f"{tag}: {row['reason']}", "case": tag}
+
+
+def _as_verdict(verdict):
+    passed, reason, detail = verdict
+    return dict(status="open" if passed is None else "pass" if passed else "fail",
+                reason=reason, margin=detail.get("margin"), **{k: v for k, v in detail.items() if k != "margin"})
+
+
+def _physical_travel(candidate, inputs):
+    geometry = candidate.manifest["elevons"]
+    workbook = inputs.control_travel
+    travel = {}
+    for side in ("elevon_right", "elevon_left"):
+        control = workbook.get(side)
+        if control is None or control.positive_direction != "trailing_edge_down":
+            raise ValueError(f"Workbook signed trailing-edge-down travel is required for {side}")
+        cad = geometry[side]["travel_deg"]
+        if not np.allclose([control.min_deflection_deg, control.max_deflection_deg],
+                           [cad["min"], cad["max"]], rtol=0, atol=1e-8):
+            raise ValueError(f"Workbook and candidate travel disagree for {side}")
+        travel[side] = dict(min=control.min_deflection_deg, max=control.max_deflection_deg)
+    return travel
+
+
+def _cruise_power(model, power, sample_off, auxiliary_power_w):
+    speed, cg, mass = (sample_off[key] for key in ("speed_ms", "cg_xyz_m", "mass_kg"))
+    q_s = .5 * model.atmosphere.rho * speed**2 * float(model.airplane.s_ref)
+    unit_force = model.installation.loads(1., cg)[0].sum(axis=0)
+    sample = sample_off
+    for _ in range(8):
+        alpha, pitch = sample["alpha_deg"], sample["deflection_deg"]
+        drag = model.drag(speed, cg, alpha, pitch, q_s)
+        forward = _forward_up(unit_force, alpha)[0]
+        if forward <= 0:
+            raise ValueError("Installed thrust does not act forward at the cruise trim")
+        thrust = drag / forward
+        if abs(drag - sample["thrust_forward_n"]) <= 1e-4:
+            break
+        sample = model.trim(speed, mass, cg, thrust)
+    else:
+        raise ValueError("Cruise did not balance axial, normal and pitch loads")
+    point = power.operating_point(speed, model.atmosphere, required_thrust_n=thrust,
+                                  auxiliary_power_w=auxiliary_power_w)
+    if point["violations"]:
+        raise ValueError("Cruise power limit: " + ", ".join(point["violations"]))
+    return {**sample, "drag_n": drag, "axial_force_residual_n": sample["thrust_forward_n"] - drag,
+            "power": point}
+
+
+def _duration(power, point):
+    watts = point["chemical_power_w"]
+    energy = power.reserve_energy_wh
+    if not isfinite(watts) or watts <= 0 or not isfinite(energy) or energy <= 0:
+        raise ValueError("Finite usable pack energy and positive cruise power are required")
+    return 3600 * energy / watts
+
+
+class _Study:
+    def __init__(self, setup):
+        self.setup = setup
+        self.rows = {key: [] for key in CHECKS}
+        self.out = HandLaunchResult(not_checked=list(_NOT_CHECKED))
+        self.out.tracked["I24"] = {}
+        self.stalls = {}
+        self.stall_levels = {}
+        self.trim_contexts = {}
+        self.travel = None
+        self.travel_gap = None
+        self.power = None
+        self.power_gap = setup.power_gap
+        self.installation = None
+        self.avl = FlyingWingAVL(setup.candidate, setup.study.get("avl_command", "avl"))
+        try:
+            self.travel = _physical_travel(setup.candidate, setup.inputs)
+        except _ERRORS as error:
+            self.travel_gap = str(error)
+        try:
+            if setup.motors:
+                self.installation = ThrustInstallation.from_motors(setup.motors)
+            if setup.power:
+                self.power = setup.power({})
+                if self.installation is None:
+                    raise ValueError("A motor axis and thrust application point are required")
+        except _ERRORS as error:
+            self.power_gap = str(error)
+            self.power = None
+
+    def add(self, check, tag, row):
+        if check in self.setup.quantities:
+            self.rows[check].append(_label(row, tag))
+
+    def thresholds(self, check):
+        return self.setup.quantities.get(check, {})
+
+    def stall(self, day, atmosphere, masses):
+        bare = self.setup.candidate.bare_airplane
+        geometry = self.setup.candidate.fw_geometry
+        interval = tuple(float(section.xyz_le[1]) for section, fraction in
+                         zip(bare.wings[0].xsecs, geometry.hinge_fractions, strict=True) if fraction is not None)
+        if not interval:
+            raise ValueError("Main wing has no elevon endpoints")
+        interval = min(interval), max(interval)
+        self.hinge_interval = interval
+        levels = {}
+        for level, factor in zip(_LEVELS, (1.1, 1., .9), strict=True):
+            mass_kg = masses[level]
+            if mass_kg is None or mass_kg <= 0:
+                raise ValueError(f"{level} mass is unavailable for stall")
+            sample = wing_stall(bare, mass_kg, atmosphere, interval,
+                                section_factor=factor * aero.MVP_SECTION_FACTOR)
+            levels[level] = sample
+        self.stall_levels[day] = levels
+        result = levels["expected"]
+        self.stalls[day] = result
+        self.out.section_lift[day] = levels
+        speed_limit = self.thresholds("stall_speed").get("stall_speed_max")
+        if speed_limit is not None and day == self.warm_day:
+            expected, worst, best = [speed_limit - levels[level]["v_stall_ms"]
+                                     for level in ("expected", "high", "low")]
+            row = _checked(result["v_stall_ms"], speed_limit, floor=False, units="m/s",
+                           name="First-section stall speed", **result)
+            row.update(status="fail" if best < 0 else "open" if worst < 0 else "pass",
+                       margin=worst, expected_margin=expected, worst_margin=worst, best_margin=best)
+            self.add("stall_speed", day, row)
+        limits = self.thresholds("stall_location")
+        if limits:
+            station_limit = limits["stall_semispan_max"]
+            elevon_limit = limits["elevon_section_lift_fraction_max"]
+            margins = [min(station_limit - sample["critical_semispan_fraction"],
+                           elevon_limit - sample["elevon_section_lift_fraction"]) for sample in levels.values()]
+            station = result["critical_semispan_fraction"]
+            fraction = result["elevon_section_lift_fraction"]
+            name = result["critical_station"]["airfoil"]
+            margin = min(margins)
+            self.add("stall_location", day, dict(
+                status="fail" if max(margins) < 0 else "open" if margin < 0 else "pass", margin=margin,
+                units="ratio", reason=f"First stall at {abs(result['critical_y'])*1000:.1f} mm "
+                f"({station:.1%} semispan, {name}); elevon midspan lift fraction {fraction:.1%}",
+                required_station_max=station_limit, required_elevon_lift_fraction_max=elevon_limit, **result,
+            ))
+
+    def trim_rows(self, model, sample, phase):
+        band = self.thresholds("pitch_trim_throw").get("pitch_trim_band")
+        rows = {}
+        if self.thresholds("static_margin_window"):
+            rows["static_margin_window"] = static_margin_check(sample, self.thresholds("static_margin_window"))
+        if self.travel is not None and band is not None:
+            rows["pitch_trim_throw"] = pitch_trim_check(sample, self.thresholds("pitch_trim_throw"), self.travel)
+            rows["control_mixing_travel"] = mixing_travel_check(
+                sample, self.travel, band, self.setup.study.get("full_roll_deg"),
+            )
+            if phase == "launch" and self.thresholds("helix_angle"):
+                try:
+                    rows["helix_angle"] = roll_authority_check(
+                        model, sample, self.thresholds("helix_angle"), self.travel, band,
+                    )
+                except _ERRORS as error:
+                    rows["helix_angle"] = open_row(str(error))
+        else:
+            for name in ("pitch_trim_throw", "control_mixing_travel", "helix_angle"):
+                if name != "helix_angle" or phase == "launch":
+                    rows[name] = open_row(self.travel_gap or "Pitch model band is unavailable")
+        return rows
+
+    def trim_at(self, model, phase, speed, mass_kg, cg, thrust):
+        sample = model.trim(speed, mass_kg, cg, thrust)
+        bare = self.setup.candidate.bare_airplane
+        sample["ll_full"] = ll_comparison(
+            model.airplane, model.atmosphere, self.installation, sample, travel=self.travel,
+        )
+        sample["ll_main"] = ll_comparison(
+            bare, model.atmosphere, self.installation, sample, same_geometry=False, travel=self.travel,
+        )
+        return sample, self.trim_rows(model, sample, phase)
+
+    def station_checks(self, cg_x):
+        """Re-run the full W2, W3 and W5 case matrix at an installed pack CG station."""
+        checks = {key: [] for key in ("static_margin_window", "pitch_trim_throw", "helix_angle")}
+        for tag, (model, phase, speed, mass, cg, thrust) in self.trim_contexts.items():
+            applicable = set(checks) - ({"helix_angle"} if phase != "launch" else set())
+            try:
+                _, rows = self.trim_at(model, phase, speed, mass, (cg_x, *cg[1:]), thrust)
+            except _ERRORS as error:
+                rows = {key: open_row(str(error)) for key in applicable}
+            for key in applicable:
+                checks[key].append(_label(rows.get(key, open_row("Case evidence is missing")), tag))
+        return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}
+
+    def power_point(self, speed, atmosphere, *, power=None, avionics=None):
+        unit = self.power if power is None else power
+        if unit is None:
+            raise ValueError(self.power_gap or "Installed power model is unavailable")
+        point = unit.operating_point(speed, atmosphere, auxiliary_power_w=(
+            self.setup.avionics_power_w.expected if avionics is None else avionics
+        ))
+        if point["violations"]:
+            raise ValueError("Full-throttle power limit: " + ", ".join(point["violations"]))
+        return point
+
+    def hand_launch(self, day, model, mass, speed):
+        limits = self.thresholds("hand_launch_screen")
+        if not limits:
+            return
+        screens = {}
+        if speed is not None:
+            screens["launch_speed"] = _checked(speed, limits["launch_speed_max"], floor=False,
+                                               units="m/s", name="Launch speed", speed_ms=speed)
+        try:
+            static = self.power_point(0., model.atmosphere)
+            thrust = sum(static["motor_thrusts_n"])
+            ratio = thrust / (mass.mass_kg * GRAVITY)
+            screens["thrust_to_weight"] = _checked(ratio, limits["thrust_to_weight_min"], floor=True,
+                                                    units="ratio", name="Static thrust-to-weight", static_power=static)
+        except _ERRORS as error:
+            screens["thrust_to_weight"] = open_row(str(error))
+        try:
+            point = self.power_point(speed, model.atmosphere)
+            if mass.cg_xyz_m is None or mass.mass_kg is None:
+                raise ValueError("Mass and installed CG are needed for climb trim")
+            climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
+            angle_limit = self.setup.study.get("climb_angle_max_deg")
+            if angle_limit is None or abs(climb["climb_angle_deg"]) > angle_limit:
+                screens["climb_rate"] = open_row("Climb equilibrium is outside the configured shallow-climb model",
+                                                 climb=climb, full_power=point)
+            else:
+                screens["climb_rate"] = _checked(climb["climb_rate_ms"], limits["climb_rate_min"], floor=True,
+                                                  units="m/s", name="Full-throttle climb rate",
+                                                  climb=climb, full_power=point)
+        except _ERRORS as error:
+            screens["climb_rate"] = open_row(str(error))
+        self.add("hand_launch_screen", day, open_row("Hand-launch screening requires designer approval",
+                                                     screens=screens))
+
+    def cruise(self, day, case, model, mass, off):
+        from .mvp_fw_lateral import elevon_yaw, lateral_directional, lateral_modes
+
+        tag = f"{day} {case} cruise"
+        # Use axial/normal/pitch equilibrium for level, throttled cruise when
+        # available. W3's OFF and full-power cases are separate fixed modes.
+        cruise = None
+        try:
+            if self.power is None:
+                raise ValueError(self.power_gap or "Installed power model is unavailable")
+            cruise = _cruise_power(model, self.power, off, self.setup.avionics_power_w.expected)
+            seconds = _duration(self.power, cruise["power"])
+            limit = self.thresholds("cruise_endurance").get("cruise_duration_min")
+            if limit is not None:
+                self.add("cruise_endurance", tag, _checked(
+                    seconds, limit, floor=True, units="s", name="Estimated cruise endurance",
+                    duration_s=seconds, reserve_energy_wh=self.power.reserve_energy_wh, trim=cruise,
+                ))
+        except _ERRORS as error:
+            self.add("cruise_endurance", tag, open_row(str(error)))
+        sample = cruise or off
+        basis = "level throttled cruise" if cruise is not None else "power-off matched-normal-force and pitch cruise"
+        coeff = sample["avl"]
+        lateral = self.thresholds("lateral_directional")
+        if lateral:
+            result = lateral_directional(coeff, cnb_min=lateral["cn_beta_min"], band=lateral["avl_band"])
+            self.add("lateral_directional", tag, {**_as_verdict(result), "trim_basis": basis})
+        modes = self.thresholds("lateral_modes")
+        if modes:
+            result = lateral_modes(
+                coeff, speed=sample["speed_ms"], density=model.atmosphere.rho, mass=mass.mass_kg,
+                inertia=mass.inertia_kg_m2, area=model.airplane.s_ref, chord=model.airplane.c_ref,
+                span=model.airplane.b_ref, dutch_damping_min=modes["dutch_roll_damping_min"],
+                spiral_time_to_double_min=modes["spiral_time_to_double_min"], band=modes["avl_band"],
+                frequency_reference=modes.get("dutch_roll_frequency_reference", .4),
+                damping_rate_reference=modes.get("dutch_roll_damped_frequency_reference", .15),
+                roll_time_reference=modes.get("roll_time_constant_reference", 1.4),
+            )
+            self.add("lateral_modes", tag, {**_as_verdict(result), "trim_basis": basis})
+        metrics = {"elevon_yaw": elevon_yaw(coeff), "trim_basis": basis,
+                   "alpha_deg": sample["alpha_deg"], "pitch_deg": sample["deflection_deg"]}
+        try:
+            metrics["span_loading"] = span_loading(self.setup.candidate.bare_airplane, model.atmosphere, sample)
+        except _ERRORS as error:
+            metrics["span_loading"] = {"reason": str(error)}
+        self.out.tracked["I24"][tag] = metrics
+
+    def day(self, day, atmosphere):
+        setup = self.setup
+        model = AVLTrimModel(self.avl, self.avl.airplane, atmosphere, self.installation,
+                             drag_airplane=setup.candidate.bare_airplane)
+        nominal = {name: setup.mass(name, 0, "expected", None) for name in setup.mass_cases}
+        stall_mass = {}
+        for level in _LEVELS:
+            values = [setup.mass(name, 0, level, None).mass_kg for name in setup.mass_cases]
+            stall_mass[level] = max(values) if values and all(value is not None for value in values) else None
+        try:
+            self.stall(day, atmosphere, stall_mass)
+        except _ERRORS as error:
+            for key in ("stall_speed", "stall_location"):
+                self.add(key, day, open_row(str(error)))
+        launch = self.stalls.get(day)
+        launch_speed = setup.launch_to_stall * launch["v_stall_ms"] if launch is not None else None
+        speeds = {"launch": launch_speed, "cruise": setup.study.get("cruise_speed_ms"),
+                  "fast": setup.study.get("fast_speed_ms")}
+        self.out.flights[day] = {"density_kg_m3": atmosphere.rho, "speeds_ms": speeds,
+                                 "speed_basis": setup.study.get("speed_basis"), "cases": {}}
+        for phase, cases in _PITCH_CASES.items():
+            speed = speeds[phase]
+            try:
+                if speed is None or not isfinite(speed) or speed <= 0:
+                    raise ValueError(f"{phase.capitalize()} speed is unavailable")
+                if phase != "launch" and launch is not None and speed <= launch["v_stall_ms"]:
+                    raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
+                if phase == "fast" and speeds["cruise"] is not None and speed < speeds["cruise"]:
+                    raise ValueError("Fastest study speed is below cruise")
+                full = self.power_point(speed, atmosphere)
+                full_gap = None
+            except _ERRORS as error:
+                full, full_gap = None, str(error)
+            for case in cases:
+                mass = nominal.get(case)
+                pair = {}
+                for mode in ("off", "full"):
+                    tag = f"{day} {case} {phase} power {mode}"
+                    try:
+                        if mass is None or mass.cg_xyz_m is None or mass.mass_kg is None:
+                            raise ValueError("Workbook mass and CG are incomplete")
+                        if speed is None or not isfinite(speed) or speed <= 0:
+                            raise ValueError(f"{phase.capitalize()} speed is unavailable")
+                        if mode == "full" and full_gap:
+                            raise ValueError(full_gap)
+                        thrust = 0. if mode == "off" else full["motor_thrusts_n"]
+                        args = model, phase, speed, mass.mass_kg, mass.cg_xyz_m, thrust
+                        sample, rows = self.trim_at(*args)
+                        self.trim_contexts[tag] = args
+                        pair[mode] = {**sample, "power": full if mode == "full" else None}
+                    except _ERRORS as error:
+                        rows = {check: open_row(str(error)) for check in (
+                            "static_margin_window", "pitch_trim_throw", "control_mixing_travel",
+                            *(("helix_angle",) if phase == "launch" else ()),
+                        )}
+                        pair[mode] = {"reason": str(error)}
+                    for check, row in rows.items():
+                        self.add(check, tag, row)
+                self.out.flights[day]["cases"][f"{case} {phase}"] = pair
+                if "deflection_deg" in pair["off"] and "deflection_deg" in pair["full"]:
+                    change = pair["full"]["deflection_deg"] - pair["off"]["deflection_deg"]
+                    self.add("throttle_trim_change", f"{day} {case} {phase}",
+                             dict(status="pass", reason=f"OFF to full throttle changes AVL trim by {change:+.2f}°",
+                                  margin=None, change_deg=change))
+                else:
+                    self.add("throttle_trim_change", f"{day} {case} {phase}",
+                             open_row("Both OFF and full-throttle pitch roots are required"))
+                if phase == "cruise":
+                    if "deflection_deg" in pair["off"]:
+                        self.cruise(day, case, model, mass, pair["off"])
+                    else:
+                        for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
+                            self.add(check, f"{day} {case} cruise", open_row(pair["off"]["reason"]))
+        if "pack_forward" in nominal:
+            self.hand_launch(day, model, nominal["pack_forward"], launch_speed)
+
+    def run(self):
+        # The shared setup exposes two atmosphere slots. Label and select the
+        # warmer by physical temperature even when the design day is cold.
+        days = sorted((self.setup.design_atmosphere, self.setup.warm_atmosphere),
+                      key=lambda atmosphere: -atmosphere.temperature_k)
+        self.warm_day = "warm"
+        for name, atmosphere in zip(("warm", "cold"), days, strict=True):
+            self.day(name, atmosphere)
+        self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
+                           for key, rows in self.rows.items() if key in self.setup.quantities}
+        stall = self.stall_levels.get("warm", {})
+        self.out.stall_measure = {level: stall.get(level, {}).get("v_stall_ms") for level in _LEVELS}
+        self.out.stall_measure.update(
+            unit="m/s", station=stall.get("expected", {}).get("critical_station"),
+            status="bounded" if stall else "open",
+        )
+        cruise_trim = {day: {case: modes["off"]["deflection_deg"] for case, modes in data["cases"].items()
+                             if case.endswith(" cruise") and "deflection_deg" in modes["off"]}
+                       for day, data in self.out.flights.items()}
+        self.out.recommended_cg = dict(status="open", min_mm=None, max_mm=None, width_mm=None,
+                                       cruise_trim_deg=cruise_trim,
+                                       reason="A recommended CG requires closed W2, W3 and W5 evidence")
+        return self.out
+
+
+def run_hand_launch(setup):
+    return _Study(setup).run()
+
+
