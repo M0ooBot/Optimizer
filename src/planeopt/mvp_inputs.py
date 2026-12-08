@@ -436,7 +436,9 @@ def _read_gear(rows: list[_Row]) -> LandingGear:
     )
 
 
-def _read_cases(rows: list[_Row], parts: Mapping[str, Part], case_ids: tuple[str, ...]) -> dict[str, MassCase]:
+def _read_cases(
+    rows: list[_Row], parts: Mapping[str, Part], case_ids: tuple[str, ...], *, pack_travel=False,
+) -> dict[str, MassCase]:
     cases = {key: {} for key in case_ids}
     for row in rows:
         case = row.text("case_id", required=True)
@@ -446,10 +448,10 @@ def _read_cases(rows: list[_Row], parts: Mapping[str, Part], case_ids: tuple[str
         if part not in parts or part in cases[case]:
             raise WorkbookError(f"{row.cell('component_id')} has unknown or duplicate component {part!r}")
         included = row.boolean("included")
-        if case_ids == CASE_IDS and included != (case == "loaded" or part != "payload"):
+        if not pack_travel and case_ids == CASE_IDS and included != (case == "loaded" or part != "payload"):
             raise WorkbookError(f"{row.cell('included')} must include everything except payload in the empty case")
         station = row.xyz("station")
-        if case in ("pack_forward", "pack_aft"):
+        if pack_travel:
             if not included or (station is not None and part != "battery"):
                 raise WorkbookError(f"{row.cell('included')} requires all parts installed and only the battery may move")
             if part == "battery" and station is None:
@@ -462,11 +464,11 @@ def _read_cases(rows: list[_Row], parts: Mapping[str, Part], case_ids: tuple[str
     for case, entries in cases.items():
         if absent := parts.keys() - entries.keys():
             raise WorkbookError(f"Mass cases ({case}) is missing components: {', '.join(sorted(absent))}")
-    if {"pack_forward", "pack_aft"} <= cases.keys():
-        forward = cases["pack_forward"]["battery"][1]
-        aft = cases["pack_aft"]["battery"][1]
-        if forward[0] >= aft[0]:
-            raise WorkbookError("Mass cases requires pack_forward ahead of pack_aft")
+    if pack_travel:
+        stations = sorted(entries["battery"][1] for entries in cases.values())
+        if len(stations) < 2 or any(a[0] == b[0] for a, b in zip(stations, stations[1:])):
+            raise WorkbookError("Mass cases requires at least two distinct longitudinal battery stations")
+
     return {
         case: MassCase({part: station for part, (included, station) in entries.items() if included})
         for case, entries in cases.items()
@@ -502,8 +504,8 @@ def read_workbook(path: str | Path, intent: Mapping | None = None) -> WorkbookIn
                 or len(set(channel_ids)) != len(channel_ids) or "battery" in channel_ids):
             raise WorkbookError("Power channels require unique installed component IDs for every motor")
         case_ids = tuple(intent.get("mass_cases", ("pack_forward", "pack_aft") if hand_launch else CASE_IDS))
-        if not case_ids:
-            raise WorkbookError("Configuration needs at least one mass case")
+        if not case_ids or len(set(case_ids)) != len(case_ids):
+            raise WorkbookError("Configuration needs distinct mass case IDs")
         has_payload = configuration.get("payload", "loaded" in case_ids)
         has_pod = configuration.get("pod", not tailless)
         required = {"Parts", "Mass cases"}
@@ -519,7 +521,8 @@ def read_workbook(path: str | Path, intent: Mapping | None = None) -> WorkbookIn
             has_gear=not hand_launch, has_payload=has_payload, has_pod=has_pod,
         )
         gear = None if hand_launch else _read_gear(_read_rows(book["Landing gear"], GEAR_FIELDS))
-        cases = _read_cases(_read_rows(book["Mass cases"], CASE_FIELDS), parts, case_ids)
+        cases = _read_cases(_read_rows(book["Mass cases"], CASE_FIELDS), parts, case_ids,
+                            pack_travel=hand_launch and tailless)
         return WorkbookInputs(parts, gear, cases, pod, channels)
     finally:
         book.close()

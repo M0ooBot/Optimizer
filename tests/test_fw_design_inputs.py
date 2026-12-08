@@ -51,6 +51,25 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert aft.inertia_kg_m2[2][2] != forward.inertia_kg_m2[2][2]
 
 
+def test_renamed_pack_cases_keep_workbook_station_rules(tmp_path):
+    from openpyxl import load_workbook
+
+    intent = yaml.safe_load((DESIGN / "intent.yaml").read_text(encoding="utf-8"))
+    path = tmp_path / "workbook.xlsx"
+    book = load_workbook(DESIGN / "workbook.xlsx")
+    sheet = book["Mass cases"]
+    # The case names deliberately sort in reverse physical order.
+    names = {"pack_forward": "z-front", "pack_aft": "a-rear"}
+    intent["mass_cases"] = list(reversed(tuple(names.values())))
+    for cell in sheet["A"]:
+        if cell.value in names:
+            cell.value = names[cell.value]
+    book.save(path)
+    book.close()
+    inputs = read_workbook(path, intent)
+    assert inputs.cases["z-front"].placements["battery"][0] < inputs.cases["a-rear"].placements["battery"][0]
+
+
 def test_pusher_thrust_point_height_changes_pitch_moment_by_thrust_times_height():
     thrust = 8.5
     cg = (0.12, 0.0, 0.0)

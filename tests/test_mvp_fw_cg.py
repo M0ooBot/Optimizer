@@ -86,7 +86,7 @@ def test_cg_window_skips_trim_if_pack_travel_does_not_overlap_root_chord():
 def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg():
     from types import SimpleNamespace
 
-    from planeopt.mvp_fw_study import _LEVELS, _PITCH_CASES, _Study
+    from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
 
     study = _Study.__new__(_Study)
     design, warm = SimpleNamespace(), SimpleNamespace()
@@ -96,9 +96,12 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg():
     models = {day: SimpleNamespace(atmosphere=atmosphere)
               for day, atmosphere in (("cold", design), ("warm", warm))}
     study.launch_speeds = {day: dict(zip(_LEVELS, (8, 9, 10), strict=True)) for day in models}
+    cases = {"aft": SimpleNamespace(placements={"battery": (.120, 0, 0)}),
+             "fore": SimpleNamespace(placements={"battery": (.100, 0, 0)})}
+    study.pitch_cases = _pitch_cases(cases)
     study.trim_contexts = {
         (day, phase, case, mode): (model, phase, 14, 1, (.110, 0, 0), mode)
-        for day, model in models.items() for phase, cases in _PITCH_CASES.items()
+        for day, model in models.items() for phase, cases in study.pitch_cases.items()
         for case in cases for mode in ("off", "on")
     }
     mass_pairs = {level: (
@@ -131,29 +134,34 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
     from types import SimpleNamespace
 
     from planeopt.mvp_fw_checks import pitch_trim_check, static_margin_check
-    from planeopt.mvp_fw_study import _LEVELS, _PITCH_CASES, _Study
+    from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
 
     study = _Study.__new__(_Study)
+    study.cg_musts = {"static_margin_window": "MARGIN", "pitch_trim_throw": "TRIM", "helix_angle": "ROLL"}
     atmospheres = {day: object() for day in ("warm", "cold")}
-    cases = ("pack_forward", "pack_aft")
+    cases = {name: SimpleNamespace(placements={"battery": (x, 0, 0)})
+             for name, x in (("aft", .120), ("fore", .100), ("mid", .110))}
+    study.pitch_cases = _pitch_cases(cases)
+    assert study.pitch_cases == {"launch": ("fore",), "cruise": ("fore", "mid", "aft"), "fast": ("aft",)}
     travel = {side: {"min": -20., "max": 20.} for side in ("elevon_left", "elevon_right")}
     wing = SimpleNamespace(xsecs=[SimpleNamespace(xyz_le=(ROOT_LE, 0, 0))],
                            _compute_xyz_te_of_WingXSec=lambda section: (ROOT_LE + .320, 0, 0))
 
     def mass(case, _, level, __):
         index = _LEVELS.index(level)
-        x = (.100 if case == "pack_forward" else .120) + .001 * index
-        return SimpleNamespace(cg_xyz_m=(ROOT_LE + x, 0, 0), mass_kg=.9 + .1 * index)
+        x = cases[case].placements["battery"][0] + .001 * index
+        z = .010 if case == "mid" else 0.
+        return SimpleNamespace(cg_xyz_m=(ROOT_LE + x, 0, z), mass_kg=.9 + .1 * index)
 
     study.setup = SimpleNamespace(
         candidate=SimpleNamespace(bare_airplane=SimpleNamespace(wings=[wing])),
-        mass=mass, mass_cases=cases, inputs=SimpleNamespace(cases=dict.fromkeys(cases)),
+        mass=mass, mass_cases=tuple(cases), inputs=SimpleNamespace(cases=cases),
         design_atmosphere=atmospheres["cold"],
     )
     study.trim_contexts = {
         (day, phase, case, mode): (SimpleNamespace(atmosphere=atmosphere), phase, 15, 1,
                                    (.110, 0, 0), mode)
-        for day, atmosphere in atmospheres.items() for phase, applicable in _PITCH_CASES.items()
+        for day, atmosphere in atmospheres.items() for phase, applicable in study.pitch_cases.items()
         for case in applicable for mode in ("off", "on")
     }
     study.stall_levels = {day: {level: {"v_stall_ms": 8} for level in _LEVELS}
@@ -168,6 +176,8 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
         # Controlled solver evidence exercises production bands, without depending
         # on a particular physical candidate producing coincident solver predictions.
         x_mm = 1000 * (cg[0] - ROOT_LE)
+        track_mid_mm = 110 + round((mass_kg - .9) / .1)
+        assert cg[2] == pytest.approx(.010 - .001 * abs(x_mm - track_mid_mm))
         margin = .07 + (116.83 - x_mm) * .003
         pitch = -(20 / 3 - 2) + (x_mm - 105.12) * .2 if phase == "launch" else -1.
         if phase == "launch":
@@ -187,7 +197,9 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
     assert window["status"] == "bounded"
     assert window["common_pack_domain_mm"] == pytest.approx([102, 120])
     assert (window["min_mm"], window["max_mm"]) == pytest.approx((105.2, 116.8))
-    assert window["min_governor"]["must"] == "W3"
+    assert window["min_governor"]["must"] == "TRIM"
     assert "high mass" in window["min_governor"]["case"]
-    assert window["max_governor"]["must"] == "W2"
+    assert window["max_governor"]["must"] == "MARGIN"
     assert window["cruise_trim_deg"] == pytest.approx(-1)
+    study.setup.mass_cases = ("fore", "aft")
+    assert study.recommend_cg()["status"] == "open"

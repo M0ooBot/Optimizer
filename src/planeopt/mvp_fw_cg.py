@@ -9,7 +9,7 @@ _BOUNDARY_TOLERANCE_M = .00005
 _REPORT_PRECISION_MM = .1
 
 
-def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain):
+def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain, must_ids=CG_MUSTS):
     """Find a connected set of passing samples within the pack and root-chord limits."""
     low, high = max(pack_low, root_le), min(pack_high, root_te)
     scan = dict(pack_cg_domain=domain, root_chord_domain_mm=[0., 1000 * (root_te - root_le)],
@@ -64,7 +64,7 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
             return in_margin / (in_margin - out_margin)
 
         (check, case), row = min(blockers(blocked), key=crossing)
-        return passing, dict(kind="aerodynamic", limit=CG_MUSTS[check], must=CG_MUSTS[check],
+        return passing, dict(kind="aerodynamic", limit=must_ids[check], must=must_ids[check],
                              case=case, reason=row["reason"],
                              adjacent_blocked_station_mm=1000 * (blocked - root_le))
 
@@ -124,7 +124,7 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
     except ValueError as error:
         return open_result(f"CG interval evidence is unresolved. {error}")
 
-    return dict(status="bounded", reason="W2, W3 and W5 pass at the sampled installed CG stations",
+    return dict(status="bounded", reason=f"{', '.join(must_ids.values())} pass at the sampled installed CG stations",
                 min_mm=min_mm, max_mm=max_mm, width_mm=round(max_mm - min_mm, 1), station_mm=station_mm,
                 min_governor=min_governor, max_governor=max_governor,
                 cruise_trim_deg=expected, cruise_trim_cases_deg=cruise,

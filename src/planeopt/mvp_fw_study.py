@@ -1,5 +1,6 @@
 """Hand-launch flying-wing study using check-based evaluator dispatch."""
 
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from math import isfinite
 from pathlib import Path
@@ -23,7 +24,6 @@ CHECKS = (
     "cruise_endurance", "lateral_modes",
 )
 _ERRORS = (ValueError, TypeError, RuntimeError, OSError, KeyError, np.linalg.LinAlgError)
-_PITCH_CASES = {"launch": ("pack_forward",), "cruise": ("pack_forward", "pack_aft"), "fast": ("pack_aft",)}
 _LEVELS = ("low", "expected", "high")
 _CRUISE_CL_MAX_FRACTION = .70
 _WING_TIP_RE_MIN = 90_000
@@ -52,6 +52,7 @@ class HandLaunchSetup:
     study: dict
     launch_to_stall: float
     avionics_power_w: object
+    requirement_ids: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -146,9 +147,16 @@ def _duration(power, point):
     return 3600 * energy / watts
 
 
+def _pitch_cases(mass_cases):
+    ordered = tuple(sorted(mass_cases, key=lambda name: mass_cases[name].placements["battery"][0]))
+    return {"launch": ordered[:1], "cruise": ordered, "fast": ordered[-1:]}
+
+
 class _Study:
     def __init__(self, setup, *, avl_command=None):
         self.setup = setup
+        self.pitch_cases = _pitch_cases(setup.inputs.cases)
+        self.cg_musts = {key: setup.requirement_ids.get(key, identifier) for key, identifier in CG_MUSTS.items()}
         self.rows = {key: [] for key in CHECKS}
         self.library_rows = {"cruise_lift_margin": [], "tip_reynolds": []}
         self.out = HandLaunchResult(not_checked=list(_NOT_CHECKED))
@@ -278,27 +286,32 @@ class _Study:
             )
         return sample, self.trim_rows(model, sample, phase)
 
-    def station_checks(self, cg_x, mass_pairs):
+    def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
         checks = {key: [] for key in CG_MUSTS}
         cruise = {}
         samples = {}
+        stations = {}
+        for level, track in mass_tracks.items():
+            split = bisect_right([mass.cg_xyz_m[0] for mass in track], cg_x)
+            index = max(1, min(split, len(track) - 1))
+            forward, aft = track[index - 1:index + 1]
+            cg_forward, cg_aft = forward.cg_xyz_m, aft.cg_xyz_m
+            fraction = (cg_x - cg_forward[0]) / (cg_aft[0] - cg_forward[0])
+            cg = (cg_x, *(a + fraction * (b - a) for a, b in zip(cg_forward[1:], cg_aft[1:], strict=True)))
+            stations[level] = forward.mass_kg, cg
         for (day, phase, case, mode), (model, _, speed, _, _, _) in self.trim_contexts.items():
             applicable = tuple(key for key in checks if key != "helix_angle" or phase == "launch")
-            for level, (forward, aft) in mass_pairs.items():
-                cg_forward, cg_aft = forward.cg_xyz_m, aft.cg_xyz_m
-                fraction = (cg_x - cg_forward[0]) / (cg_aft[0] - cg_forward[0])
-                cg = (cg_x, *(a + fraction * (b - a)
-                               for a, b in zip(cg_forward[1:], cg_aft[1:], strict=True)))
+            for level, (mass, cg) in stations.items():
                 actual_speed = self.launch_speeds[day][level] if phase == "launch" else speed
-                key = day, phase, actual_speed, forward.mass_kg, cg, mode
+                key = day, phase, actual_speed, mass, cg, mode
                 tag = f"{day} {case} {phase} power {mode} [{level} mass]"
                 try:
                     if key not in samples:
                         if phase != "launch" and actual_speed <= self.stall_levels[day][level]["v_stall_ms"]:
                             raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
                         seed = samples[key[:-1] + ("off",)][0] if mode == "on" else None
-                        samples[key] = self.trim_at(model, phase, actual_speed, forward.mass_kg, cg, mode,
+                        samples[key] = self.trim_at(model, phase, actual_speed, mass, cg, mode,
                                                     seed=seed, station=True)
                     sample, rows = samples[key]
                 except _ERRORS as error:
@@ -306,7 +319,7 @@ class _Study:
                 for check in applicable:
                     row = _label(rows.get(check, open_row("Case evidence is missing")), tag)
                     if not row.get("evidence_resolved"):
-                        raise ValueError(f"{CG_MUSTS[check]} {row['reason']}")
+                        raise ValueError(f"{self.cg_musts[check]} {row['reason']}")
                     checks[check].append(row)
                 if phase == "cruise":
                     cruise[tag] = sample["deflection_deg"]
@@ -315,20 +328,19 @@ class _Study:
         return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}, cruise
 
     def recommend_cg(self):
-        reason = "A recommended CG requires closed W2, W3 and W5 evidence for both installed pack cases"
+        requirements = ", ".join(self.cg_musts.values())
+        reason = f"A recommended CG requires closed {requirements} evidence for all installed pack cases"
         unavailable = dict(status="open", min_mm=None, max_mm=None, width_mm=None,
                            station_mm=None, cruise_trim_deg=None, reason=reason)
-        if set(self.setup.mass_cases) != {"pack_forward", "pack_aft"}:
-            return unavailable
-        if set(self.setup.mass_cases) != self.setup.inputs.cases.keys():
+        if len(self.setup.inputs.cases) < 2 or set(self.setup.mass_cases) != self.setup.inputs.cases.keys():
             return unavailable
         expected_tags = {(day, phase, case, mode)
                          for day in ("warm", "cold")
-                         for phase, cases in _PITCH_CASES.items()
+                         for phase, cases in self.pitch_cases.items()
                          for case in cases for mode in ("off", "on")}
         if self.trim_contexts.keys() != expected_tags or set(self.stall_levels) != {"warm", "cold"}:
             return unavailable
-        for check, must in CG_MUSTS.items():
+        for check, must in self.cg_musts.items():
             rows = self.rows[check]
             if not rows:
                 return unavailable
@@ -339,21 +351,25 @@ class _Study:
         wing = self.setup.candidate.bare_airplane.wings[0]
         root_le = float(wing.xsecs[0].xyz_le[0])
         root_te = float(wing._compute_xyz_te_of_WingXSec(0)[0])
-        mass_pairs = {}
+        mass_tracks = {}
         domain = {}
+        cases = self.pitch_cases["cruise"]
         for level in _LEVELS:
-            forward, aft = (self.setup.mass(case, 0, level, None) for case in ("pack_forward", "pack_aft"))
-            if (forward.cg_xyz_m is None or aft.cg_xyz_m is None or not forward.mass_kg
-                    or forward.mass_kg != aft.mass_kg or forward.cg_xyz_m[0] >= aft.cg_xyz_m[0]):
+            track = tuple(self.setup.mass(case, 0, level, None) for case in cases)
+            if any(mass.cg_xyz_m is None or not mass.mass_kg or mass.mass_kg != track[0].mass_kg
+                   for mass in track):
                 return {**unavailable, "reason": f"Installed CG travel is unresolved for {level} mass"}
-            mass_pairs[level] = forward, aft
-            domain[level] = dict(
-                forward_mm=1000 * (forward.cg_xyz_m[0] - root_le),
-                aft_mm=1000 * (aft.cg_xyz_m[0] - root_le),
-            )
-        low = max(forward.cg_xyz_m[0] for forward, _ in mass_pairs.values())
-        high = min(aft.cg_xyz_m[0] for _, aft in mass_pairs.values())
-        return cg_interval(lambda x: self.station_checks(x, mass_pairs), low, high, root_le, root_te, domain=domain)
+            xs = [mass.cg_xyz_m[0] for mass in track]
+            if any(a >= b for a, b in zip(xs, xs[1:])):
+                return {**unavailable, "reason": f"Installed CG travel is unordered for {level} mass"}
+            mass_tracks[level] = track
+            stations = {name: 1000 * (x - root_le) for name, x in zip(cases, xs, strict=True)}
+            domain[level] = dict(forward_mm=stations[cases[0]], aft_mm=stations[cases[-1]],
+                                 pack_case_cg_mm=stations)
+        low = max(track[0].cg_xyz_m[0] for track in mass_tracks.values())
+        high = min(track[-1].cg_xyz_m[0] for track in mass_tracks.values())
+        return cg_interval(lambda x: self.station_checks(x, mass_tracks), low, high, root_le, root_te,
+                           domain=domain, must_ids=self.cg_musts)
 
     def power_point(self, speed, atmosphere, *, power=None, avionics=None):
         unit = self.power if power is None else power
@@ -521,7 +537,7 @@ class _Study:
         self.tip_reynolds(day, atmosphere, speeds["cruise"])
         self.out.flights[day] = {"density_kg_m3": atmosphere.rho, "speeds_ms": speeds,
                                  "speed_basis": setup.study.get("speed_basis"), "cases": {}}
-        for phase, cases in _PITCH_CASES.items():
+        for phase, cases in self.pitch_cases.items():
             speed = speeds[phase]
             for case in cases:
                 mass = nominal.get(case)
@@ -574,8 +590,9 @@ class _Study:
                     else:
                         for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
                             self.add(check, f"{day} {case} cruise", open_row(pair["off"]["reason"]))
-        if "pack_forward" in nominal:
-            self.hand_launch(day, model, nominal["pack_forward"], launch_speed)
+        forward_case, = self.pitch_cases["launch"]
+        if forward_case in nominal:
+            self.hand_launch(day, model, nominal[forward_case], launch_speed)
 
     def run(self):
         # The shared setup exposes two atmosphere slots. Label and select the

@@ -613,6 +613,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             design_atmosphere=design, warm_atmosphere=warm,
             study={**study, "climb_angle_max_deg": climb_angle}, launch_to_stall=launch_ratio,
             avionics_power_w=watts,
+            requirement_ids={check: identifier for identifier, checks in declared.items() for check in checks},
         )
         result = run_hand_launch(setup)
         def confirmed_cases(verdict):
