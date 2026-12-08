@@ -1,6 +1,6 @@
 # FW-0 flying-wing spike
 
-The bundle below is the interface between the FW-1 WingBuilder exporter and the FW-2 Optimizer reader. The designer gate in the [master plan](PLAN-FLYING-WING.md#4-fw-0-spike-gate-before-anything-else) is still open. It includes FW-1 scope and STEP route, FW-2 scope, and which solver supplies pitch-trim authority for W3, W4 and the recommended CG. The solver results and proposed authority are in the [tailless solver spike](FW_SOLVER_SPIKE.md).
+The bundle below is the interface between the FW-1 WingBuilder exporter and the FW-2 Optimizer reader. The designer authorized the Optimizer implementation with full-wing AVL as the provisional pitch-trim and static-margin model and bare-wing lifting line for first-section stall. Trim and recommended CG remain open when the independent comparison is unresolved or outside the agreed model bands. The [tailless solver spike](FW_SOLVER_SPIKE.md) records the solver evidence. WingBuilder delivery and CFD validation remain external.
 
 ## WingBuilder and CFD
 
@@ -41,4 +41,4 @@ Use the existing [MVP v1 candidate layout](MVP_USAGE.md#geometry-and-evidence). 
 
 ### Before FW-1 and FW-2
 
-FW-1 and FW-2 can use the shared schema and fixture after designer approval. A FW-1 delivery includes every STEP role and Converter station file that it advertises, plus both W8 files and the W9 result. Acceptance uses a real revision from WingBuilder with matched artifacts and checked geometry. FW-2 acceptance includes the tailless end-to-end evaluation and reproducing the SAE verdicts. Run the contract tests with `uv run --extra mcp pytest tests/test_fw_bundle_contract.py` to include JSON Schema validation.
+FW-2 can use the shared schema and fixture under the designer’s approval above. An FW-1 delivery includes every STEP role and Converter station file that it advertises, plus both W8 files and the W9 result. Acceptance uses a real revision from WingBuilder with matched artifacts and checked geometry. FW-2 acceptance includes the tailless end-to-end evaluation and reproducing the SAE verdicts. Run the contract tests with `uv run --extra mcp pytest tests/test_fw_bundle_contract.py` to include JSON Schema validation.
