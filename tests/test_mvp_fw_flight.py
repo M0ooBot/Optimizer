@@ -104,6 +104,41 @@ def test_unreflexed_untwisted_wing_fails_pitch_and_static_margin_with_both_solve
     assert stability["status"] == "fail" and stability["evidence_resolved"]
 
 
+def test_ll_comparison_resolves_an_equilibrium_at_installed_travel(monkeypatch):
+    from planeopt import mvp_fw_flight
+
+    calls = []
+    airplane = SimpleNamespace(s_ref=.3, c_ref=.2)
+    sample = dict(speed_ms=12., cg_xyz_m=(.10, 0., 0.), mass_kg=.70,
+                  motor_forces_xyz_n=[], climb_angle_deg=0., thrust_pitch_nm=0.,
+                  alpha_deg=1., deflection_deg=2.)
+    target_cl = sample["mass_kg"] * mvp_fw_flight.GRAVITY / (.5 * WARM.rho * 12**2 * airplane.s_ref)
+    target_pitch = 20.
+
+    def evaluate(airplane, speed, atmosphere, cg, alpha, pitch, strips):
+        calls.append((strips, alpha, pitch))
+        assert -20. <= pitch <= 20.
+        return dict(CL=target_cl + .1 * (alpha - 2),
+                    Cm=.03 * (pitch - target_pitch) - .01 * (alpha - 2), CD=.03)
+
+    monkeypatch.setattr(mvp_fw_flight, "_ll", evaluate)
+    result = ll_comparison(airplane, WARM, None, sample, travel=TRAVEL)
+    assert result["valid"]
+    assert all(mesh["deflection_deg"] == pytest.approx(20., abs=1e-4) for mesh in result["meshes"])
+    assert all(mesh["static_margin"] == pytest.approx(.1) for mesh in result["meshes"])
+    assert len(calls) == len(set(calls))
+
+    calls.clear()
+    target_pitch = 22.
+    result = ll_comparison(airplane, WARM, None, sample, travel=TRAVEL)
+    coarse, fine = result["meshes"]
+    assert not result["valid"]
+    assert coarse["deflection_deg"] == pytest.approx(20.)
+    assert abs(coarse["pitch_coefficient_residual"]) > mvp_fw_flight.FIT_TOL
+    assert "coarse mesh did not resolve" in fine["reason"]
+    assert {strip for strip, _, _ in calls} == {mvp_fw_flight.WING_LL_STRIPS}
+
+
 def test_w2_ll_neutral_point_tracks_independent_pitch_curve_and_avl(avl_path):
     candidate = _wing(airfoil="naca4412", taper=1., sweep=0.)
     airplane = candidate.airplane
