@@ -55,7 +55,8 @@ def _valid_spar_half(half, side):
     flags = half.get("checks")
     if (not _check_flags(flags) or "min_wall_mm" not in half
             or "required_centre_socket_engagement_mm" not in half or length <= 0
-            or not 0 <= socket <= 1000 * length or min(required_tip, required_wall) < 0
+            or not 0 <= socket <= 1000 * length or tip > 1000 * length
+            or min(required_tip, required_wall) < 0
             or (required_socket is not None and (not finite_number(required_socket) or required_socket < 0))
             or (wall is not None and not finite_number(wall))
             or ("worst_skin_point_mm" in half and not finite_vector(half["worst_skin_point_mm"]))):
@@ -74,27 +75,27 @@ def flying_wing_spar_verdict(candidate, workbook_sha256):
     source = candidate.spar
     mismatch = _source_mismatch(candidate, source, workbook_sha256)
     if mismatch:
-        return None, mismatch
+        return None, mismatch, {}
     spar_map = source.get("spars")
     if not isinstance(spar_map, dict) or set(spar_map) != {"wing_spar"}:
-        return None, "WingBuilder spar results must describe wing_spar only"
+        return None, "WingBuilder spar results must describe wing_spar only", {}
     spar = spar_map["wing_spar"]
     if not isinstance(spar, dict) or not _check_flags(source.get("checks")):
-        return None, "WingBuilder spar checks are incomplete"
+        return None, "WingBuilder spar checks are incomplete", {}
     halves = spar.get("halves")
     if not isinstance(halves, dict) or set(halves) != {"left", "right"}:
-        return None, "WingBuilder spar evidence must cover both halves"
+        return None, "WingBuilder spar evidence must cover both halves", {}
     for side, half in halves.items():
         if not isinstance(half, dict) or not _cad_matches(candidate, half.get("step_sha256"), {
             "outer_panel": f"outer_panel_{side}", "centre_section": "centre_section",
             "tip_fin": f"tip_fin_{side}",
         }):
-            return None, f"WingBuilder spar evidence is stale for {side} CAD"
+            return None, f"WingBuilder spar evidence is stale for {side} CAD", {}
         if not _valid_spar_half(half, side):
-            return None, f"WingBuilder spar evidence is incomplete or inconsistent for {side}"
+            return None, f"WingBuilder spar evidence is incomplete or inconsistent for {side}", {}
     for key in _SPAR_CHECKS:
         if source["checks"][key] != all(half["checks"][key] for half in halves.values()):
-            return None, f"WingBuilder spar aggregate disagrees with the half results: {key}"
+            return None, f"WingBuilder spar aggregate disagrees with the half results: {key}", {}
     mass = candidate.manifest["mass_geometry"]
     length = spar.get("installed_length_m")
     stock = spar.get("stock")
@@ -106,12 +107,13 @@ def flying_wing_spar_verdict(candidate, workbook_sha256):
                                 abs_tol=1e-9)
             or not finite_number(stock_diameter) or not finite_number(channel_diameter)
             or not 0 < stock_diameter <= channel_diameter):
-        return None, "WingBuilder spar stock, channel or installed length evidence is inconsistent"
+        return None, "WingBuilder spar stock, channel or installed length evidence is inconsistent", {}
+    detail = dict(wing_spar=spar, checks=source["checks"])
     for side, half in halves.items():
         for key in _SPAR_CHECKS:
             if not half["checks"][key]:
-                return False, f"WingBuilder {side} spar check failed ({key}): {half['failure_reason']}"
-    return True, "WingBuilder straight-spar checks passed for both installed halves"
+                return False, f"WingBuilder {side} spar check failed ({key}): {half['failure_reason']}", detail
+    return True, "WingBuilder straight-spar checks passed for both installed halves", detail
 
 
 def _valid_clearance(result):
@@ -126,7 +128,8 @@ def _valid_clearance(result):
     )
 
 
-def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256):
+def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
+                                *, propeller_disc_clearance_min=_DISC_CLEARANCE_MM):
     if candidate is None or candidate.envelope is None:
         return None, "WingBuilder envelope evidence is missing for this revision", {}
     source = candidate.envelope
@@ -143,9 +146,10 @@ def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256):
             or not all(map(_valid_clearance, envelopes.values())) or not _valid_clearance(disc)):
         return None, "WingBuilder installation clearances are incomplete or inconsistent", {}
     detail = dict(envelopes=envelopes, propeller_disc=disc,
-                  propeller_disc_clearance_mm=disc["min_clearance_mm"])
+                  propeller_disc_clearance_mm=disc["min_clearance_mm"],
+                  propeller_disc_clearance_min_mm=propeller_disc_clearance_min)
     failures = [name for name, result in envelopes.items() if not result["pass"]]
-    if not disc["pass"] or disc["min_clearance_mm"] < _DISC_CLEARANCE_MM:
+    if not disc["pass"] or disc["min_clearance_mm"] < propeller_disc_clearance_min:
         failures.append("propeller_disc")
     if failures:
         return False, f"WingBuilder clearance checks failed for {', '.join(failures)}", detail

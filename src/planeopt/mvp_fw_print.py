@@ -78,7 +78,7 @@ def _between(stations, values, station):
     return values[index] + fraction * (values[index + 1] - values[index])
 
 
-def _panel_segments(rows):
+def _panel_segments(rows, build_volume_mm=_BUILD_MM):
     """Greedily cut each segment at the farthest feasible guide station."""
     stations, sections = zip(*rows, strict=True)
     stations = np.asarray(stations, dtype=float)
@@ -107,7 +107,7 @@ def _panel_segments(rows):
             return height, width, depth, rotation
 
         def fits(dimensions_mm):
-            return max(dimensions_mm[:3]) <= _BUILD_MM + _DIMENSION_TOLERANCE_MM
+            return max(dimensions_mm[:3]) <= build_volume_mm + _DIMENSION_TOLERANCE_MM
 
         end = tip
         final_dims = dimensions(end)
@@ -134,7 +134,7 @@ def _panel_segments(rows):
     return segments, None
 
 
-def _verified_piece_orientation(path):
+def _verified_piece_orientation(path, build_volume_mm):
     import cadquery as cq
     from OCP.Bnd import Bnd_Box, Bnd_OBB
     from OCP.BRepBndLib import BRepBndLib
@@ -165,13 +165,13 @@ def _verified_piece_orientation(path):
             dims = (np.asarray(box[3:]) - box[:3]).tolist()
             if best_dimensions is None or max(dims) < max(best_dimensions):
                 best_dimensions, best_rotation = dims, rotation.tolist()
-            if max(dims) <= _BUILD_MM + _DIMENSION_TOLERANCE_MM:
+            if max(dims) <= build_volume_mm + _DIMENSION_TOLERANCE_MM:
                 return dict(status="pass", dimensions_mm=dims, cad_to_build_rotation=rotation.tolist())
     return dict(status="open", reason="No tested orientation fits",
                 dimensions_mm=best_dimensions, cad_to_build_rotation=best_rotation)
 
 
-def _piece_fit(candidate):
+def _piece_fit(candidate, build_volume_mm):
     pieces = {}
     for role in ("centre_section", "tip_fin_left", "tip_fin_right"):
         name = f"{role}.step"
@@ -185,7 +185,7 @@ def _piece_fit(candidate):
             with TemporaryDirectory() as tmp:
                 path = Path(tmp) / name
                 path.write_bytes(data)
-                pieces[role] = _verified_piece_orientation(path)
+                pieces[role] = _verified_piece_orientation(path, build_volume_mm)
         except ImportError:
             pieces[role] = dict(status="open", reason="STEP orientation verification requires the cad extra")
         except (RuntimeError, ValueError) as error:
@@ -193,18 +193,18 @@ def _piece_fit(candidate):
     return pieces
 
 
-def flying_wing_print_fit(candidate):
+def flying_wing_print_fit(candidate, *, projected_span_min, projected_span_max, build_volume_mm):
     if candidate is None or candidate.fw_geometry is None:
         return None, "Sampled flying-wing geometry is unavailable for print fit", {}
     geometry = candidate.fw_geometry
     span = geometry.projected_span_m
-    segments, failure = _panel_segments(geometry.main_rows[geometry.centre_index:])
-    pieces = _piece_fit(candidate)
+    segments, failure = _panel_segments(geometry.main_rows[geometry.centre_index:], build_volume_mm)
+    pieces = _piece_fit(candidate, build_volume_mm)
     detail = dict(projected_span_m=span, segments=segments,
                   segments_per_half=len(segments) if failure is None else None,
-                  build_volume_mm=[_BUILD_MM] * 3, manufactured_piece_fit=pieces)
-    if not 1.00 <= span <= 1.20:
-        return False, f"Projected span {span:.3f} m is outside 1.00–1.20 m", detail
+                  build_volume_mm=[build_volume_mm] * 3, manufactured_piece_fit=pieces)
+    if not projected_span_min <= span <= projected_span_max:
+        return False, f"Projected span {span:.3f} m is outside {projected_span_min:g}–{projected_span_max:g} m", detail
     if failure:
         return False, failure, detail
     segment_reason = f"Sampled outer panel fits in {len(segments)} upright segments per half"

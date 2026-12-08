@@ -285,14 +285,16 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
                      evidence.get("envelope-result.json"), folder)
 
 
-def spar_verdict(candidate, workbook_sha256=None):
+def spar_verdict(candidate, workbook_sha256=None, *, include_detail=False):
     """Read every verdict from the original candidate-specific WingBuilder result."""
     if candidate is None or candidate.spar is None:
-        return None, "WingBuilder straight-spar evidence is missing for this revision"
+        result = None, "WingBuilder straight-spar evidence is missing for this revision"
+        return (*result, {}) if include_detail else result
     if candidate.manifest.get("tail_type") == "none":
         from .mvp_fw_evidence import flying_wing_spar_verdict
 
-        return flying_wing_spar_verdict(candidate, workbook_sha256)
+        result = flying_wing_spar_verdict(candidate, workbook_sha256)
+        return result if include_detail else result[:2]
     source = candidate.spar
     if source.get("producer") != "WingBuilder":
         return None, "Source artifact does not identify the WingBuilder checker"
@@ -318,13 +320,18 @@ def spar_verdict(candidate, workbook_sha256=None):
     return True, "WingBuilder straight-spar checks passed for the installed tube stocks and lengths"
 
 
-def envelope_verdict(candidate, workbook_sha256, catalog_sha256):
+def envelope_verdict(candidate, workbook_sha256, catalog_sha256, *, propeller_disc_clearance_min=15):
     from .mvp_fw_evidence import flying_wing_envelope_verdict
 
-    return flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256)
+    return flying_wing_envelope_verdict(
+        candidate, workbook_sha256, catalog_sha256, propeller_disc_clearance_min=propeller_disc_clearance_min,
+    )
 
 
-def print_fit(candidate):
+def print_fit(candidate, *, projected_span_min=1.00, projected_span_max=1.20, build_volume_mm=256):
     from .mvp_fw_print import flying_wing_print_fit
 
-    return flying_wing_print_fit(candidate)
+    return flying_wing_print_fit(
+        candidate, projected_span_min=projected_span_min, projected_span_max=projected_span_max,
+        build_volume_mm=build_volume_mm,
+    )

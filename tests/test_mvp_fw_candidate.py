@@ -138,6 +138,38 @@ def test_evidence_requires_matching_cad_workbook_and_catalog(bundle):
     assert envelope_verdict(candidate, workbook, catalog)[0] is None
 
 
+def test_spar_detail_preserves_measurements_and_rejects_impossible_engagement(bundle):
+    workbook, _ = _bound_evidence(bundle)
+    candidate = read_candidate(bundle)
+    passed, _, detail = spar_verdict(candidate, workbook, include_detail=True)
+    assert passed is True
+    right = detail["wing_spar"]["halves"]["right"]
+    assert right["full_diameter_stock_engagement_mm"] == 23
+    assert right["min_wall_mm"] == 2.6
+
+    candidate.spar["spars"]["wing_spar"]["halves"]["right"]["full_diameter_stock_engagement_mm"] = 500
+    passed, reason, detail = spar_verdict(candidate, workbook, include_detail=True)
+    assert passed is None
+    assert "incomplete or inconsistent for right" in reason
+    assert not detail
+
+
+def test_requirements_can_supply_print_and_disc_limits(bundle):
+    candidate = read_candidate(bundle)
+    passed, _, detail = print_fit(candidate, projected_span_min=1.4, projected_span_max=1.5)
+    assert passed is False
+    assert detail["projected_span_m"] < 1.4
+    _, _, detail = print_fit(candidate, build_volume_mm=128)
+    assert detail["build_volume_mm"] == [128] * 3
+    assert detail["segments_per_half"] is None
+
+    workbook, catalog = _bound_evidence(bundle)
+    candidate = read_candidate(bundle)
+    passed, _, detail = envelope_verdict(candidate, workbook, catalog, propeller_disc_clearance_min=100)
+    assert passed is False
+    assert detail["propeller_disc_clearance_min_mm"] == 100
+
+
 def test_current_check_failures_are_distinct_from_inconsistent_evidence(bundle):
     def failed_spar(source):
         right = source["spars"]["wing_spar"]["halves"]["right"]
@@ -149,7 +181,9 @@ def test_current_check_failures_are_distinct_from_inconsistent_evidence(bundle):
 
     workbook, catalog = _bound_evidence(bundle, edit_spar=failed_spar, edit_envelope=disc_below_floor)
     candidate = read_candidate(bundle)
-    assert spar_verdict(candidate, workbook)[0] is False
+    passed, _, detail = spar_verdict(candidate, workbook, include_detail=True)
+    assert passed is False
+    assert detail["wing_spar"]["halves"]["right"]["min_wall_mm"] == -0.2
     assert envelope_verdict(candidate, workbook, catalog)[0] is False
 
     candidate.spar["checks"]["wall_clearance"] = True
