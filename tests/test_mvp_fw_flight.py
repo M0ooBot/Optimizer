@@ -8,15 +8,17 @@ from types import SimpleNamespace
 import aerosandbox as asb
 import numpy as np
 import pytest
+from scipy.optimize import brentq
 
 from planeopt import aero
 from planeopt.atmosphere import Atmosphere
 from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from planeopt.mvp_fw_checks import (
-    fit_loading_exponent, mixing_travel_check, pitch_trim_check, roll_authority_check, wing_stall,
+    fit_loading_exponent, mixing_travel_check, pitch_trim_check, roll_authority_check,
+    static_margin_check, wing_stall,
 )
-from planeopt.mvp_fw_flight import AVLTrimModel
+from planeopt.mvp_fw_flight import AVLTrimModel, ll_comparison
 from planeopt.mvp_fw_study import _physical_travel
 
 
@@ -34,8 +36,8 @@ def avl_path():
     return str(executable)
 
 
-def _wing(*, airfoil, taper=.5, washout=0., sweep=25.):
-    section_y = (0., ELEVON_START, SEMISPAN)
+def _wing(*, airfoil, taper=.5, washout=0., sweep=25., elevon_start=ELEVON_START):
+    section_y = (0., elevon_start, SEMISPAN)
     wing = asb.Wing(name="main", symmetric=True, xsecs=[
         asb.WingXSec(
             xyz_le=[y * tan(radians(sweep)), y, 0.],
@@ -79,6 +81,53 @@ def test_w3_provisional_failure_does_not_resolve_conflicting_models():
     assert result["provisional_status"] == "fail"
     assert result["status"] == "open"
     assert "Independent AVL and lifting-line" in result["reason"]
+
+
+def test_unreflexed_untwisted_wing_fails_pitch_and_static_margin_with_both_solvers(avl_path):
+    candidate = _wing(airfoil="naca4412", taper=1., sweep=9., elevon_start=.4)
+    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
+    # The aft CG is intentional. This rejection fixture isolates the pitch
+    # throw screen and does not represent a stable candidate.
+    sample = model.trim(12., .70, (.26777, 0., 0.), 0.)
+    sample["ll_full"] = ll_comparison(candidate.airplane, WARM, None, sample, travel=TRAVEL)
+    result = pitch_trim_check(sample, PITCH, TRAVEL)
+    assert sample["ll_full"]["valid"]
+    assert all(mesh["deflection_deg"] > 20 / 3 + 2 for mesh in sample["ll_full"]["meshes"])
+    assert result["status"] == "fail" and result["provisional_status"] == "fail"
+    assert f"{sample['deflection_deg']:+.2f}°" in result["reason"]
+    ahead = model.trim(12., .70, (.075, 0., 0.), 0.)
+    assert ahead["static_margin"] > 0 > sample["static_margin"]
+    assert sample["cg_xyz_m"][0] > sample["neutral_point_x_m"]
+    stability = static_margin_check(sample, dict(static_margin_min=.04, static_margin_max=.15,
+                                                 static_margin_band=.03))
+    assert stability["status"] == "fail" and stability["evidence_resolved"]
+
+
+def test_w2_ll_neutral_point_tracks_independent_pitch_curve_and_avl(avl_path):
+    candidate = _wing(airfoil="naca4412", taper=1., sweep=0.)
+    airplane = candidate.airplane
+    speed, alpha, deflection = 9., 5.8, -13.
+    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), airplane, WARM, None)
+
+    def pitch_slope(x):
+        # Fit independent held-control Cm(alpha) at each reference location.
+        angles = alpha + np.linspace(-.5, .5, 5)
+        moments = [float(aero._run_ll(airplane, speed, attack, deflection, x, "elevon", 8,
+                                      atmosphere=WARM)["Cm"]) for attack in angles]
+        return float(np.polyfit(angles, moments, 1)[0])
+
+    ll_neutral_point = brentq(pitch_slope, .04, .10, xtol=1e-5)
+    avl = model.coefficients(speed, (.08, 0., 0.), alpha, deflection)
+    assert avl["Xnp"] == pytest.approx(ll_neutral_point, abs=.03 * airplane.c_ref)
+
+    def margin(x):
+        sample = dict(speed_ms=speed, cg_xyz_m=(x, 0., 0.), mass_kg=.70,
+                      motor_forces_xyz_n=[], climb_angle_deg=0., thrust_pitch_nm=0.,
+                      alpha_deg=alpha, deflection_deg=deflection)
+        return ll_comparison(airplane, WARM, None, sample, same_geometry=False)["meshes"][0]["static_margin"]
+
+    assert margin(.04) > margin(.10)
+    assert brentq(margin, .04, .10, xtol=1e-5) == pytest.approx(ll_neutral_point, abs=.005 * airplane.c_ref)
 
 
 def test_mixed_travel_names_governing_surface_when_separate_commands_fit():
