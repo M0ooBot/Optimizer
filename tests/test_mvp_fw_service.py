@@ -1,0 +1,154 @@
+"""Public evaluation and saved-run coverage for the flying-wing design."""
+
+import asyncio
+import json
+import shutil
+import sys
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+import yaml
+
+from planeopt.mvp_candidate import candidate_input_names, content_hash
+from planeopt.mvp_evaluate import evaluate
+from planeopt.mvp_power import catalog_parts
+from planeopt.mvp_server import compare, save_run, stall_speed_pair
+from test_fw_bundle_contract import EXAMPLE
+from test_mvp_fw_candidate import _bound_evidence
+from test_mvp_service import CATALOG, REPO, design as sae_design
+
+
+@pytest.fixture
+def fw_design(tmp_path):
+    folder = tmp_path / "flying-wing-1"
+    (folder / "geometry").mkdir(parents=True)
+    for name in ("intent.yaml", "workbook.xlsx"):
+        shutil.copy2(REPO / "designs" / folder.name / name, folder / name)
+    shutil.copytree(EXAMPLE, folder / "geometry" / EXAMPLE.name)
+    return folder
+
+
+def test_pending_selects_workbook_cases_and_keeps_screen_open(fw_design):
+    result = evaluate(fw_design, "pending", ["pack_aft"], None, CATALOG)
+    assert set(result["mass_cases"]) == {"pack_aft"}
+    assert result["departure"] == "hand_launch"
+    assert result["requirements"]["W10"]["status"] == "open"
+    assert result["primary_measure"]["eligibility"] == "open"
+    assert result["primary_measure"]["expected"] is None
+    assert result["recommended_cg"]["min_mm"] is None
+    assert "payload" not in result
+    days = result["comparison_conditions"]["atmospheres"]
+    assert days["design_day"]["temperature_k"] == pytest.approx(273.15)
+    assert days["warm_day"]["temperature_k"] == pytest.approx(293.15)
+    with pytest.raises(ValueError, match="Select distinct mass cases"):
+        evaluate(fw_design, "pending", ["loaded"], None, CATALOG)
+
+
+def test_pending_sae_accepts_subset_without_energy(sae_design):
+    path = sae_design / "intent.yaml"
+    spec = yaml.safe_load(path.read_bytes())
+    spec["requirements"] = [req for req in spec["requirements"] if req["check"] == "spar"]
+    path.write_text(yaml.safe_dump(spec), encoding="utf-8")
+    result = evaluate(sae_design, "pending", None, None, CATALOG)
+    assert list(result["requirements"]) == ["R8"]
+    assert result["requirements"]["R8"]["status"] == "cannot assess"
+
+
+def test_stall_pair_requires_eligibility_and_orders_lower_range_first():
+    first = dict(revision="one", primary_measure=dict(eligibility="eligible", low=7., expected=7.2, high=7.4))
+    second = dict(revision="two", primary_measure=dict(eligibility="eligible", low=7.5, expected=7.6, high=7.7))
+    assert stall_speed_pair(first, second)["winner"] == "one"
+    second["primary_measure"]["low"] = 7.3
+    pair = stall_speed_pair(first, second)
+    assert pair["winner"] is None and pair["status"] == "overlap"
+    assert pair["expected_order"] == ["one", "two"]
+    second["primary_measure"]["eligibility"] = "open"
+    assert stall_speed_pair(first, second)["status"] == "cannot assess"
+
+
+def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
+    pytest.importorskip("mcp")
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    # Test-only approval allows the provisional airframe to exercise its installed pusher.
+    catalog = tmp_path / "approved-parts"
+    shutil.copytree(CATALOG, catalog)
+    for path in catalog.glob("*.json"):
+        entry = json.loads(path.read_bytes())
+        entry["approval"] = "approved"
+        path.write_text(json.dumps(entry), encoding="utf-8")
+    workbook_sha256 = content_hash((fw_design / "workbook.xlsx").read_bytes())
+    catalog_sha256 = content_hash(json.dumps(catalog_parts(catalog), sort_keys=True).encode())
+    _bound_evidence(
+        fw_design / "geometry" / EXAMPLE.name,
+        edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256),
+        edit_envelope=lambda source: source.update(workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256),
+    )
+
+    async def exercise():
+        parameters = StdioServerParameters(command=sys.executable, args=[
+            "-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent),
+            "--catalog", str(catalog),
+        ])
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=5)) as client:
+                await client.initialize()
+
+                async def call(tool, **arguments):
+                    response = await client.call_tool(tool, {"design_folder": fw_design.name, **arguments})
+                    assert not response.isError, response.content
+                    return response.structuredContent
+
+                candidate = await call("evaluate_candidate", candidate_revision=EXAMPLE.name, include_detail=True)
+                pending = await call("evaluate_candidate", candidate_revision="pending")
+                # Pending intentionally has no study speed configuration. A same-condition
+                # comparison uses two distinct revisions, each with the declared speeds.
+                assert pending["primary_measure"]["eligibility"] == "open"
+                return candidate
+
+    candidate = asyncio.run(exercise())
+    assert set(candidate["mass_cases"]) == {"pack_forward", "pack_aft"}
+    assert all(case["mass_kg"] > 0 and case["cg_xyz_m"] is not None for case in candidate["mass_cases"].values())
+    assert candidate["requirements"]["W1"]["segments_per_half"] == 2
+    assert candidate["requirements"]["W8"]["status"] == candidate["requirements"]["W9"]["status"] == "passes"
+    assert candidate["requirements"]["W8"]["wing_spar"]["halves"]["right"]["full_diameter_stock_engagement_mm"] > 0
+    assert candidate["requirements"]["W10"]["status"] == "open"
+    assert candidate["primary_measure"]["expected"] > 0
+    assert candidate["primary_measure"]["eligibility"] != "eligible"
+    assert candidate["flight_evidence"]
+    assert candidate["requirements"]["W11"]["reason"]
+    assert candidate["plots"]["section_lift"]
+    run = fw_design / "runs" / candidate["run_id"]
+    frozen = run / "inputs" / "designs" / fw_design.name / "geometry" / EXAMPLE.name
+    manifest = json.loads((frozen / "candidate.json").read_bytes())
+    assert {path.name for path in frozen.iterdir()} == candidate_input_names(manifest)
+    for path in frozen.iterdir():
+        assert content_hash(path.read_bytes()) == candidate["input_hashes"][path.name]
+
+    # The immutable snapshot can be replayed after its live input is removed.
+    source = fw_design / "geometry" / EXAMPLE.name / "candidate.json"
+    source.rename(source.with_suffix(".json.bak"))
+    replay = evaluate(frozen.parents[1], EXAMPLE.name, None, None, run / "inputs" / "catalog")
+    assert replay["requirements"] == candidate["requirements"]
+
+    # Distinct revision labels are sufficient here: order must remain open
+    # even with a complete stall range when the required evidence is incomplete.
+    second = save_run(fw_design, {**candidate, "revision": "second"}, "evaluation")
+    compared = compare(fw_design, [candidate["run_id"], second["run_id"]])
+    assert compared["primary_comparisons"][0]["winner"] is None
+    html = Path(compared["html"]).read_text(encoding="utf-8")
+    assert "Stall speed (m/s)" in html and "Recommended CG" in html
+
+
+def test_missing_installed_catalog_keeps_power_checks_open(fw_design, tmp_path):
+    missing = tmp_path / "empty-catalog"
+    missing.mkdir()
+    result = evaluate(fw_design, EXAMPLE.name, ["pack_forward"], None, missing)
+    assert all(key in result["requirements"] for key in ("W7", "W10", "W11"))
+    assert result["requirements"]["W10"]["status"] == "open"
+    assert result["requirements"]["W11"]["status"] == "open"
+    assert result["requirements"]["W8"]["status"] == result["requirements"]["W9"]["status"] == "open"
+    assert any("Catalog lacks motor" in detail for detail in result["not_checked"])
+    assert result["primary_measure"]["eligibility"] != "eligible"

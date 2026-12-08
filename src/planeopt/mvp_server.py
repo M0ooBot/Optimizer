@@ -132,6 +132,9 @@ def stall_speed_pair(first, second):
         return dict(result, status="cannot assess", reason="Both candidates need confirmed eligibility")
     if any(p.get(k) is None for p in (a, b) for k in ("low", "expected", "high")):
         return dict(result, status="cannot assess", reason="A complete stall-speed range is missing")
+    result["expected_order"] = None
+    if a["expected"] != b["expected"]:
+        result["expected_order"] = revisions if a["expected"] < b["expected"] else revisions[::-1]
     if a["high"] < b["low"] or b["high"] < a["low"]:
         winner = revisions[0] if a["high"] < b["low"] else revisions[1]
         return dict(result, status="ordered", winner=winner,

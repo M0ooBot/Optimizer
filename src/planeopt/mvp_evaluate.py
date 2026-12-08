@@ -591,6 +591,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     record.pop("prediction_lb")
     record.pop("prediction_disagrees_by_factor_of_two")
     record.pop("mass_case_payload_kg")
+    complete_cases = set(selected) == inputs.cases.keys()
     record["departure"] = "hand_launch"
     record["comparison_conditions"]["atmospheres"] = {
         "design_day": design.provenance(), "warm_day": warm.provenance(),
@@ -616,7 +617,11 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
         result = run_hand_launch(setup)
         for check, verdict in result.checks.items():
             status = {"pass": "passes", "fail": "fails"}.get(verdict["status"], verdict["status"])
-            record["requirements"][check] = {**verdict, "status": status}
+            report = {**verdict, "status": status}
+            if not complete_cases and status in CONFIRMED:
+                report.update(status="open", reason="Only a subset of required mass cases was evaluated",
+                              conditional_evidence=verdict)
+            record["requirements"][check] = report
         if "hand_launch_screen" in record["requirements"]:
             record["requirements"]["hand_launch_screen"]["status"] = "open"
         record["flight_evidence"] = result.flights
@@ -642,7 +647,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     checks = record["requirements"]
     margins_closed = all(checks.get(key, {}).get("status") in CONFIRMED
                          for key in ("static_margin_window", "pitch_trim_throw", "helix_angle"))
-    if not margins_closed or set(selected) != inputs.cases.keys():
+    if not margins_closed or not complete_cases:
         cg.update(status="open", min_mm=None, max_mm=None, width_mm=None)
     record["recommended_cg"] = cg
     report = requirement_report(declared, checks)
