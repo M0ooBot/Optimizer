@@ -615,13 +615,17 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             avionics_power_w=watts,
         )
         result = run_hand_launch(setup)
-        for check, verdict in result.checks.items():
+        def confirmed_cases(verdict):
             status = {"pass": "passes", "fail": "fails"}.get(verdict["status"], verdict["status"])
             report = {**verdict, "status": status}
             if not complete_cases and status in CONFIRMED:
                 report.update(status="open", reason="Only a subset of required mass cases was evaluated",
                               conditional_evidence=verdict)
-            record["requirements"][check] = report
+            return report
+
+        record["requirements"].update({check: confirmed_cases(verdict) for check, verdict in result.checks.items()})
+        record["library_checks"] = {check: confirmed_cases(verdict)
+                                    for check, verdict in result.library_checks.items()}
         if "hand_launch_screen" in record["requirements"]:
             record["requirements"]["hand_launch_screen"]["status"] = "open"
         record["flight_evidence"] = result.flights
@@ -647,7 +651,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     checks = record["requirements"]
     report = requirement_report(declared, checks)
     specs = {spec["id"]: spec for spec in intent["requirements"]}
-    eligibility = _eligibility(report, specs, selected, inputs.cases)
+    eligibility = _eligibility(report, specs, selected, inputs.cases, record.get("library_checks"))
     cg["flight_release_status"] = {
         "eligible": "requirements_pass", "ineligible": "blocked", "open": "pending",
     }[eligibility["eligibility"]]
@@ -664,8 +668,9 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     return record
 
 
-def _eligibility(report, specs, selected, all_cases):
+def _eligibility(report, specs, selected, all_cases, library_checks=None):
     musts = {key: verdict for key, verdict in report.items() if specs[key].get("type") == "must"}
+    musts.update(library_checks or {})
     failures = [key for key, verdict in musts.items() if verdict["status"] == "fails"]
     unresolved = [key for key, verdict in musts.items() if verdict["status"] not in CONFIRMED]
     if failures:

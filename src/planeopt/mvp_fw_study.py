@@ -25,6 +25,9 @@ CHECKS = (
 _ERRORS = (ValueError, TypeError, RuntimeError, OSError, KeyError, np.linalg.LinAlgError)
 _PITCH_CASES = {"launch": ("pack_forward",), "cruise": ("pack_forward", "pack_aft"), "fast": ("pack_aft",)}
 _LEVELS = ("low", "expected", "high")
+_CRUISE_CL_MAX_FRACTION = .70
+_WING_TIP_RE_MIN = 90_000
+_FIN_MEAN_RE_MIN = 60_000
 _NOT_CHECKED = [
     "Propeller slipstream, disc normal force, transient hand-launch dynamics, and pack cold derating",
     "Fin, centre installation and hinge-gap drag in the stripped-main-wing viscous drag model",
@@ -54,6 +57,7 @@ class HandLaunchSetup:
 @dataclass
 class HandLaunchResult:
     checks: dict = field(default_factory=dict)
+    library_checks: dict = field(default_factory=dict)
     flights: dict = field(default_factory=dict)
     not_checked: list = field(default_factory=list)
     stall_measure: dict = field(default_factory=dict)
@@ -146,8 +150,10 @@ class _Study:
     def __init__(self, setup, *, avl_command=None):
         self.setup = setup
         self.rows = {key: [] for key in CHECKS}
+        self.library_rows = {"cruise_lift_margin": [], "tip_reynolds": []}
         self.out = HandLaunchResult(not_checked=list(_NOT_CHECKED))
         self.out.tracked["I24"] = {}
+        self.out.tracked["pitch_damping"] = {}
         self.stalls = {}
         self.stall_levels = {}
         self.trim_contexts = {}
@@ -382,17 +388,68 @@ class _Study:
                 raise ValueError("Mass and installed CG are needed for climb trim")
             climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
             angle_limit = self.setup.study.get("climb_angle_max_deg")
-            if angle_limit is None or abs(climb["climb_angle_deg"]) > angle_limit:
+            if self.travel is None:
+                screens["climb_rate"] = open_row(self.travel_gap or "Installed elevon travel is unavailable",
+                                                 climb=climb, full_power=point)
+            elif angle_limit is None or abs(climb["climb_angle_deg"]) > angle_limit:
                 screens["climb_rate"] = open_row("Climb equilibrium is outside the configured shallow-climb model",
                                                  climb=climb, full_power=point)
             else:
-                screens["climb_rate"] = _checked(climb["climb_rate_ms"], limits["climb_rate_min"], floor=True,
-                                                  units="m/s", name="Full-throttle climb rate",
-                                                  climb=climb, full_power=point)
+                pitch = climb["deflection_deg"]
+                minimum = max(limits["min"] for limits in self.travel.values())
+                maximum = min(limits["max"] for limits in self.travel.values())
+                if not minimum <= pitch <= maximum:
+                    screens["climb_rate"] = dict(
+                        status="fail", reason=f"Full-throttle climb requires {pitch:+.2f}° elevon travel",
+                        units="deg", margin=min(pitch - minimum, maximum - pitch),
+                        travel_range_deg=[minimum, maximum], climb=climb, full_power=point,
+                    )
+                else:
+                    screens["climb_rate"] = _checked(climb["climb_rate_ms"], limits["climb_rate_min"], floor=True,
+                                                      units="m/s", name="Full-throttle climb rate",
+                                                      climb=climb, full_power=point)
         except _ERRORS as error:
             screens["climb_rate"] = open_row(str(error))
         self.add("hand_launch_screen", day, open_row("Hand-launch screening requires designer approval",
                                                      screens=screens))
+
+    def cruise_lift_margin(self, day, case, sample):
+        tag = f"{day} {case} cruise"
+        stall = self.stall_levels.get(day)
+        if not stall or "power" not in sample:
+            row = open_row("Steady powered cruise and first-section stall estimates are required")
+        else:
+            fractions = {level: sample["aircraft_cl"] / value["cl_at_first_section_stall"]
+                         for level, value in stall.items()}
+            expected = fractions["expected"]
+            worst = _CRUISE_CL_MAX_FRACTION - max(fractions.values())
+            best = _CRUISE_CL_MAX_FRACTION - min(fractions.values())
+            row = _checked(expected, _CRUISE_CL_MAX_FRACTION, floor=False, units="ratio",
+                           name="Cruise lift as a share of first-section maximum",
+                           cruise_cl=sample["aircraft_cl"], fractions=fractions)
+            row.update(status="fail" if best < 0 else "open" if worst < 0 else "pass",
+                       expected_margin=row["margin"], margin=worst, worst_margin=worst, best_margin=best)
+        self.library_rows["cruise_lift_margin"].append(_label(row, tag))
+
+    def tip_reynolds(self, day, atmosphere, speed):
+        if speed is None or not isfinite(speed) or speed <= 0:
+            self.library_rows["tip_reynolds"].append(_label(open_row("Cruise speed is unavailable"), day))
+            return
+        candidate = self.setup.candidate
+        wing_tip = float(candidate.bare_airplane.wings[0].xsecs[-1].chord)
+        dimensions = [("wing tip", wing_tip, _WING_TIP_RE_MIN)]
+        fin_rows = candidate.fw_geometry.fin_rows
+        if fin_rows:
+            stations, sections = zip(*fin_rows, strict=True)
+            lengths = np.diff(stations)
+            chords = np.asarray([section.chord_mm / 1000 for section in sections])
+            mean_chord = float(np.average((chords[1:] + chords[:-1]) / 2, weights=lengths))
+            dimensions.append(("tip fin mean chord", mean_chord, _FIN_MEAN_RE_MIN))
+        for site, chord, floor in dimensions:
+            reynolds = float(atmosphere.reynolds(speed, chord))
+            row = _checked(reynolds, floor, floor=True, units="ratio", name=f"{site} Reynolds number",
+                           reynolds=reynolds, chord_m=chord, speed_ms=speed)
+            self.library_rows["tip_reynolds"].append(_label(row, f"{day} cruise"))
 
     def cruise(self, day, case, model, mass, off, on):
         from .mvp_fw_lateral import elevon_yaw, lateral_directional, lateral_modes
@@ -416,6 +473,9 @@ class _Study:
         sample = cruise or off
         basis = "level throttled cruise" if cruise is not None else "power-off matched-normal-force and pitch cruise"
         coeff = sample["avl"]
+        self.out.tracked["pitch_damping"][tag] = dict(
+            Cm_q=coeff.get("Cmq"), pitch_rate_basis="qc/(2V)", trim_basis=basis,
+        )
         lateral = self.thresholds("lateral_directional")
         if lateral:
             result = lateral_directional(coeff, cnb_min=lateral["cn_beta_min"], band=lateral["avl_band"])
@@ -458,6 +518,7 @@ class _Study:
         launch_speed = setup.launch_to_stall * launch["v_stall_ms"] if launch is not None else None
         speeds = {"launch": launch_speed, "cruise": setup.study.get("cruise_speed_ms"),
                   "fast": setup.study.get("fast_speed_ms")}
+        self.tip_reynolds(day, atmosphere, speeds["cruise"])
         self.out.flights[day] = {"density_kg_m3": atmosphere.rho, "speeds_ms": speeds,
                                  "speed_basis": setup.study.get("speed_basis"), "cases": {}}
         for phase, cases in _PITCH_CASES.items():
@@ -507,6 +568,7 @@ class _Study:
                         self.add("throttle_trim_change", tag, open_row(str(error)))
                 self.out.flights[day]["cases"][f"{case} {phase}"] = pair
                 if phase == "cruise":
+                    self.cruise_lift_margin(day, case, pair["on"])
                     if "deflection_deg" in pair["off"]:
                         self.cruise(day, case, model, mass, pair["off"], pair["on"])
                     else:
@@ -532,6 +594,8 @@ class _Study:
             status="bounded" if stall else "open",
         )
         self.out.recommended_cg = self.recommend_cg()
+        self.out.library_checks = {key: _aggregate(rows, "Cruise evidence is unavailable")
+                                   for key, rows in self.library_rows.items()}
         return self.out
 
 

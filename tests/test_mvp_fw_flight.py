@@ -12,6 +12,7 @@ from scipy.optimize import brentq
 
 from planeopt import aero
 from planeopt.atmosphere import Atmosphere
+from planeopt.mvp_evaluate import _eligibility
 from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from planeopt.mvp_fw_checks import (
@@ -19,7 +20,7 @@ from planeopt.mvp_fw_checks import (
     static_margin_check, wing_stall,
 )
 from planeopt.mvp_fw_flight import AVLTrimModel, ll_comparison
-from planeopt.mvp_fw_study import _physical_travel
+from planeopt.mvp_fw_study import _Study, _physical_travel
 
 
 WARM = Atmosphere.from_pressure_temperature(99500., 293.15)
@@ -159,6 +160,44 @@ def test_matching_cad_and_workbook_cannot_enlarge_locked_throw():
     ) for side, limits in travel.items()})
     with pytest.raises(ValueError, match="locked ±20° throw"):
         _physical_travel(candidate, inputs, locked_throw=20.)
+
+
+def test_library_cruise_guards_carry_into_primary_measure_qualification():
+    study = _Study.__new__(_Study)
+    study.library_rows = {"cruise_lift_margin": [], "tip_reynolds": []}
+    study.stall_levels = {"warm": {level: {"cl_at_first_section_stall": 1.}
+                                  for level in ("low", "expected", "high")}}
+    candidate = _wing(airfoil="naca4412", taper=.4)
+    candidate.fw_geometry.fin_rows = ()
+    study.setup = SimpleNamespace(candidate=candidate)
+    study.cruise_lift_margin("warm", "pack_aft", {"aircraft_cl": .75, "power": {}})
+    study.tip_reynolds("warm", WARM, 10.)
+
+    lift, = study.library_rows["cruise_lift_margin"]
+    assert lift["status"] == "fail" and lift["margin"] == pytest.approx(-.05)
+    tip, = study.library_rows["tip_reynolds"]
+    assert tip["status"] == "fail" and tip["reynolds"] == pytest.approx(WARM.reynolds(10., .128))
+    verdict = _eligibility({"W1": {"status": "passes"}}, {"W1": {"type": "must"}},
+                           ["case"], {"case": {}}, {"tip_reynolds": {"status": "fails"}})
+    assert verdict["eligibility"] == "ineligible" and verdict["blockers"] == ["tip_reynolds"]
+
+
+def test_hand_launch_climb_screen_cannot_pass_outside_installed_throw():
+    study = _Study.__new__(_Study)
+    study.travel = TRAVEL
+    study.setup = SimpleNamespace(study={"climb_angle_max_deg": 15.}, quantities={
+        "hand_launch_screen": {"launch_speed_max": 10., "thrust_to_weight_min": .5, "climb_rate_min": 1.5},
+    })
+    study.rows = {"hand_launch_screen": []}
+    study.power_point = lambda speed, atmosphere: {"motor_thrusts_n": [5.]}
+    model = SimpleNamespace(atmosphere=WARM, trim=lambda *args, **kwargs: {
+        "climb_angle_deg": 12., "climb_rate_ms": 2., "deflection_deg": 22.,
+    })
+    study.hand_launch("warm", model, SimpleNamespace(mass_kg=.70, cg_xyz_m=(.1, 0., 0.)), 9.5)
+    verdict, = study.rows["hand_launch_screen"]
+    assert verdict["status"] == "open"
+    assert verdict["screens"]["climb_rate"]["status"] == "fail"
+    assert verdict["screens"]["climb_rate"]["margin"] == -2.
 
 
 def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
