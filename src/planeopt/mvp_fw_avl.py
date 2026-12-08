@@ -159,7 +159,7 @@ class FlyingWingAVL:
                     [self.executable, "airplane.avl"], cwd=directory, text=True,
                     input="\n".join(commands), capture_output=True, check=True, timeout=20,
                 )
-                rows = (directory / "roots.eig").read_text().splitlines()
+                rows = (directory / "roots.eig").read_text(encoding="utf-8").splitlines()
                 roots = [complex(float(real), float(imag)) for _, real, imag in (
                     line.split() for line in rows if line.strip() and not line.startswith("#")
                 )]
