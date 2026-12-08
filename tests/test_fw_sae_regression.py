@@ -132,3 +132,35 @@ def test_sae_verdicts_through_mcp(design):
     assert "through_all_joints" in rejected["requirements"]["R8"]["reason"]
     assert rejected["payload"]["status"] == "no passing sample"
     assert rejected["payload"]["failing_must"] == "R2"
+
+
+
+def test_requirement_ids_do_not_select_checks(design):
+    import yaml
+
+    from planeopt.mvp_evaluate import evaluate
+
+    path = design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    original = evaluate(design, "pending", None, None, CATALOG)
+    _spar_candidate(design, "renamed-checks", spar_passes=False, liftoff_pitch_deg=20.)
+    expected = evaluate(design, "renamed-checks", None, None, CATALOG)
+    names = {}
+    for requirement in intent["requirements"]:
+        identifier = requirement["id"]
+        names[identifier] = requirement["id"] = f"criterion {identifier}"
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+
+    renamed = evaluate(design, "renamed-checks", None, None, CATALOG)
+    assert renamed["requirements"] == {
+        names[key]: evidence for key, evidence in expected["requirements"].items()
+    }
+    assert renamed["payload"]["failing_must"] == names["R2"]
+    assert renamed["flight_evidence"]["loaded"]["requirements"][names["R11"]]["status"] == "fails"
+
+    for requirement in intent["requirements"]:
+        requirement["id"] = requirement["id"].removeprefix("criterion ")
+        del requirement["check"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    legacy = evaluate(design, "pending", None, None, CATALOG)
+    assert legacy["requirements"] == original["requirements"]

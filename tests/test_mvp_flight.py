@@ -15,12 +15,12 @@ from planeopt.mvp_flight import (
     ground_departure,
     rotation_check,
 )
-from planeopt.mvp_evaluate import flight_policy, requirement_values
+from planeopt.mvp_evaluate import flight_policy, parse_requirements
 from planeopt.mvp_inputs import LandingGear, Range, evaluate_mass, read_workbook
 from planeopt.mvp_power import TwinPower, catalog_parts
 
 INTENT = yaml.safe_load((Path(__file__).resolve().parents[1] / "designs/sae-adv-2027/intent.yaml").read_bytes())
-POLICY = flight_policy(INTENT["flight_cases"], requirement_values({r["id"]: r for r in INTENT["requirements"]}))
+POLICY = flight_policy(INTENT["flight_cases"], parse_requirements(INTENT)[1])
 
 
 def run_flight(*args, **kwargs):

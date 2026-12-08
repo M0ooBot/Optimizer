@@ -1,4 +1,4 @@
-"""Evaluate the SAE design's recorded inputs and keep missing evidence visible."""
+"""Evaluate declared design checks and keep missing evidence visible."""
 
 from __future__ import annotations
 
@@ -28,7 +28,22 @@ from .mvp_study import StudyConfig
 from .reference import NEURALFOIL_MODEL_SIZE
 
 LB_KG = 0.45359237
-REQ_IDS = tuple(f"R{i}" for i in range(1, 12))
+# Compatibility adapter for the original SAE intent and longitudinal solver.
+SAE_CHECKS = {
+    "R1": "takeoff_mass",
+    "R2": "installation",
+    "R3": "ground_roll",
+    "R4": "mission_energy",
+    "R5": "static_margin_window",
+    "R6": "pitch_trim_throw",
+    "R7": "helix_angle",
+    "R8": "spar",
+    "R9": "vertical_tail_volume",
+    "R10": "control_mixing_travel",
+    "R11": "stall_speed",
+    "P1": "payload_capacity",
+}
+
 BANDS = {"drag_fraction": .15, "maximum_lift_fraction": .10, "static_margin_mac": .03,
          "pitch_trim_deg": 2., "power_fraction": .10, "avl_authority_fraction": .25}
 
@@ -113,29 +128,101 @@ def ranges(data):
     return {k: Range(*(v[level] for level in ("low", "expected", "high"))) for k, v in data.items()}
 
 
-def requirement_values(requirements):
-    """Read all numeric limits before checking partial installations or pending geometry."""
-    units = {
-        "R1": {"takeoff_mass_max": "kg", "competition_mass_max": "lb"},
-        "R2": {"span_exclusive_max": "in", "rules_motor_max": "count", "rules_propeller_max": "count",
-               "installed_motors": "count", "installed_propellers": "count", "series_cells": "count",
-               "flight_packs": "count", "capacity_max": "mAh", "thrust_line_max_absolute": "deg"},
-        "R3": {"ground_roll_max": "m", "designer_distance": "ft"},
-        "R4": {"mission_duration": "s", "usable_energy_multiplier": "ratio"},
-        "R5": {"static_margin_min": "MAC", "static_margin_max": "MAC"},
-        "R6": {"trim_throw_max": "ratio"}, "R7": {"wingtip_helix_min": "pb/(2V)"}, "R8": {},
-        "R9": {"effective_vertical_tail_volume_min": "ratio"}, "R10": {"absolute_sideslip": "deg"},
-        "R11": {"stall_speed_max": "m/s", "approach_speed_max": "m/s"}, "P1": {"takeoff_mass_cap": "lb"},
+CHECK_NUMBERS = {
+    "takeoff_mass": {"takeoff_mass_max": "kg", "competition_mass_max": "lb"},
+    "installation": {
+        "span_exclusive_max": "in", "rules_motor_max": "count", "rules_propeller_max": "count",
+        "installed_motors": "count", "installed_propellers": "count", "series_cells": "count",
+        "flight_packs": "count", "capacity_max": "mAh", "thrust_line_max_absolute": "deg",
+    },
+    "ground_roll": {"ground_roll_max": "m", "designer_distance": "ft"},
+    "mission_energy": {"mission_duration": "s", "usable_energy_multiplier": "ratio"},
+    "static_margin_window": {"static_margin_min": "MAC", "static_margin_max": "MAC"},
+    "pitch_trim_throw": {"trim_throw_max": "ratio"},
+    "helix_angle": {"wingtip_helix_min": "pb/(2V)"},
+    "spar": {},
+    "vertical_tail_volume": {"effective_vertical_tail_volume_min": "ratio"},
+    "control_mixing_travel": {"absolute_sideslip": "deg"},
+    "stall_speed": {"stall_speed_max": "m/s", "approach_speed_max": "m/s"},
+    "payload_capacity": {"takeoff_mass_cap": "lb"},
+}
+
+
+def parse_requirements(intent):
+    """Resolve criteria and validate limits independently of reporting identifiers."""
+    if not isinstance(intent, dict) or intent.get("schema_version") != 1:
+        raise ValueError("Expected a version-1 design intent")
+    specs = intent.get("requirements")
+    if not isinstance(specs, list) or not specs or any(not isinstance(spec, dict) for spec in specs):
+        raise ValueError("Intent requires a nonempty requirements list")
+    legacy = (all("check" not in spec for spec in specs)
+              and [spec.get("id") for spec in specs].count("P1") == 1
+              and {str(spec.get("id")) for spec in specs} == SAE_CHECKS.keys())
+    requirements = {}
+    quantities = {}
+    for spec in specs:
+        identifier = spec.get("id")
+        if not isinstance(identifier, str) or not identifier.strip() or identifier in requirements:
+            raise ValueError("Requirement IDs must be unique nonempty strings")
+        checks = SAE_CHECKS[identifier] if legacy else spec.get("check")
+        if isinstance(checks, str):
+            checks = [checks]
+        if not isinstance(checks, list) or not checks:
+            raise ValueError(f"Requirement {identifier!r} must declare a check")
+        numbers = spec.get("numbers", {})
+        if not isinstance(numbers, dict):
+            raise ValueError(f"Requirement {identifier!r} numbers must be a mapping")
+        for check in checks:
+            if not isinstance(check, str) or check not in CHECK_NUMBERS:
+                raise ValueError(f"Unknown check {check!r} on requirement {identifier!r}")
+            if check in quantities:
+                raise ValueError(f"Check {check!r} is declared more than once")
+            quantities[check] = {
+                key: number(numbers, key, unit) for key, unit in CHECK_NUMBERS[check].items()
+            }
+        requirements[identifier] = tuple(checks)
+    return requirements, quantities
+
+
+def requirement_report(requirements, results):
+    """Publish library results using the identifiers supplied by the designer."""
+    reports = {}
+    confidence = {
+        "fails": 0, "passes at expected, fails at an extreme": 1, "did not converge": 2,
+        "cannot assess": 3, "open": 3, "passes": 4, "passes across the range": 4,
     }
-    return {rid: {key: number(requirements[rid]["numbers"], key, unit) for key, unit in fields.items()}
-            for rid, fields in units.items()}
+    for identifier, checks in requirements.items():
+        checks = [check for check in checks if check != "payload_capacity"]
+        if not checks:
+            continue
+        evidence = {check: results.get(check, row("cannot assess", "Required evidence unavailable"))
+                    for check in checks}
+        governing = min(evidence.values(), key=lambda verdict: confidence[verdict["status"]])
+        reports[identifier] = governing if len(evidence) == 1 else {**governing, "checks": evidence}
+    return reports
+
+
+def _report_study_evidence(value, labels):
+    """Translate internal SAE solver labels in evidence and search reasons."""
+    if isinstance(value, list):
+        return [_report_study_evidence(item, labels) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_report_study_evidence(item, labels) for item in value)
+    if isinstance(value, dict):
+        return {labels.get(key, key): _report_study_evidence(item, labels)
+                for key, item in value.items()}
+    if isinstance(value, str):
+        label, sep, reason = value.partition(" ")
+        if label in labels:
+            return labels[label] + sep + reason
+    return value
 
 
 def flight_policy(days, quantities):
-    reserve = quantities["R4"]["usable_energy_multiplier"]
+    reserve = quantities["mission_energy"]["usable_energy_multiplier"]
     liftoff = number(days, "liftoff_to_stall", "ratio")
     approach = number(days, "approach_to_stall", "ratio")
-    approach_max = quantities["R11"]["approach_speed_max"]
+    approach_max = quantities["stall_speed"]["approach_speed_max"]
     climb_angle = number(days, "climb_angle_max", "deg")
     if not (0 < reserve <= 1 and liftoff >= 1 and approach >= 1 and approach_max > 0
             and 0 < climb_angle < 90):
@@ -157,14 +244,14 @@ def flight_policy(days, quantities):
     opts = dict(liftoff_to_stall=liftoff, approach_to_stall=approach, approach_speed_max_ms=approach_max,
                 climb_angle_max_deg=climb_angle, avionics_power_w=watts.expected)
     opts.update(
-        ground_roll_max_m=min(quantities["R3"]["ground_roll_max"],
-                              quantities["R3"]["designer_distance"] * .3048),
-        stall_max_ms=quantities["R11"]["stall_speed_max"],
-        mission_duration_s=quantities["R4"]["mission_duration"],
+        ground_roll_max_m=min(quantities["ground_roll"]["ground_roll_max"],
+                              quantities["ground_roll"]["designer_distance"] * .3048),
+        stall_max_ms=quantities["stall_speed"]["stall_speed_max"],
+        mission_duration_s=quantities["mission_energy"]["mission_duration"],
         climb_height_m=number(days,"climb_height","ft") * .3048,
-        static_margin_window=tuple(quantities["R5"]["static_margin_"+end]
+        static_margin_window=tuple(quantities["static_margin_window"]["static_margin_"+end]
                                    for end in ("min","max")),
-        trim_throw_fraction=quantities["R6"]["trim_throw_max"],
+        trim_throw_fraction=quantities["pitch_trim_throw"]["trim_throw_max"],
     )
     return reserve, altitudes, watts, opts, min_angle
 
@@ -280,11 +367,7 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
     intent_bytes = local_bytes(design, "intent.yaml")
     workbook_bytes = local_bytes(design, "workbook.xlsx")
     intent = yaml.safe_load(intent_bytes)
-    specs = {r["id"]: r for r in intent["requirements"]}
-    if (intent.get("schema_version") != 1 or len(specs) != len(intent["requirements"])
-        or set(specs) != {*REQ_IDS, "P1"}):
-        raise ValueError("Expected a version-1 SAE intent with R1–R11 and P1 exactly once")
-    quantities = requirement_values(specs)
+    declared, quantities = parse_requirements(intent)
     inputs = read_workbook(io.BytesIO(workbook_bytes))
     catalog = catalog_parts(catalog_dir)
     hashes = {"intent.yaml": content_hash(intent_bytes), "workbook.xlsx": content_hash(workbook_bytes),
@@ -293,9 +376,9 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
         hashes.update(candidate.hashes)
     versions = fingerprint.solver_versions()
     model_hash = fingerprint._package_digest().hex()
-    target = min(quantities["R1"]["takeoff_mass_max"],
-                 quantities["R1"]["competition_mass_max"] * LB_KG,
-                 quantities["P1"]["takeoff_mass_cap"] * LB_KG)
+    target = min(quantities["takeoff_mass"]["takeoff_mass_max"],
+                 quantities["takeoff_mass"]["competition_mass_max"] * LB_KG,
+                 quantities["payload_capacity"]["takeoff_mass_cap"] * LB_KG)
     geo_inputs = {}
     if candidate:
         props = candidate.manifest.get("mass_geometry", {})
@@ -322,11 +405,14 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
                              catalog_masses_kg=cat_masses, **geo_inputs)
 
     unknown = "Awaiting WingBuilder candidate geometry" if candidate is None else "Flight case unavailable"
-    requirements = {k: row("cannot assess", unknown) for k in REQ_IDS}
-    requirements["R1"] = empty_mass_check(mass, inputs, target)
-    requirements["R2"] = installation_check(candidate, inputs, catalog, quantities["R2"])
-    passed, reason = spar_verdict(candidate)
-    requirements["R8"] = row({True:"passes", False:"fails", None:"cannot assess"}[passed], reason)
+    requirements = {check: row("cannot assess", unknown) for check in quantities}
+    if "takeoff_mass" in quantities:
+        requirements["takeoff_mass"] = empty_mass_check(mass, inputs, target)
+    if "installation" in quantities:
+        requirements["installation"] = installation_check(candidate, inputs, catalog, quantities["installation"])
+    if "spar" in quantities:
+        passed, reason = spar_verdict(candidate)
+        requirements["spar"] = row({True: "passes", False: "fails", None: "cannot assess"}[passed], reason)
     flight_cases = intent["flight_cases"]
     policy = flight_policy(flight_cases, quantities)
     study_opts = candidate.manifest.get("study", {}) if candidate else {}
@@ -354,6 +440,14 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
     if candidate:
         _run_candidate(record, candidate, inputs, catalog, quantities, flight_cases, target, mass,
                        selected, study_opts, policy)
+    record["requirements"] = requirement_report(declared, record["requirements"])
+    check_ids = {check: identifier for identifier, checks in declared.items() for check in checks}
+    labels = {key: check_ids.get(check, check) for key, check in SAE_CHECKS.items()}
+    for field in ("flight_evidence", "payload"):
+        if field in record:
+            record[field] = _report_study_evidence(record[field], labels)
+    if "density_altitude" in record["plots"]:
+        record["plots"]["density_altitude"] = _report_study_evidence(record["plots"]["density_altitude"], labels)
     estimate = record["payload"].get("expected_lb")
     if predicted_payload_lb is not None and estimate is not None:
         record["prediction_disagrees_by_factor_of_two"] = (
@@ -396,16 +490,17 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         return ControlEvaluator(
             candidate.airplane, inputs.control_travel, atmosphere=atmosphere,
             tail_type=candidate.manifest["tail_type"],
-            helix_min=quantities["R7"]["wingtip_helix_min"],
-            sideslip_deg=quantities["R10"]["absolute_sideslip"],
-            Vv_min=quantities["R9"]["effective_vertical_tail_volume_min"],
+            helix_min=quantities["helix_angle"]["wingtip_helix_min"],
+            sideslip_deg=quantities["control_mixing_travel"]["absolute_sideslip"],
+            Vv_min=quantities["vertical_tail_volume"]["effective_vertical_tail_volume_min"],
         )
 
     settings = StudyConfig(
         airplane=candidate.airplane, inputs=inputs, mass=mass, power=None if gap else power,
         power_ranges=parameters, power_gap=gap, motors=tuple(inputs.parts[k] for k in (
             "motor_left","motor_right")), controls=controls,
-        fixed_requirements={k:record["requirements"][k] for k in ("R1","R2","R8")},
+        fixed_requirements={key: record["requirements"][SAE_CHECKS[key]] for key in ("R1", "R2", "R8")
+                            if SAE_CHECKS[key] in record["requirements"]},
         bodies=(body,) if body else (), flight_options=opts, mass_cases=tuple(cases),
         curve_da_ft=altitudes, avionics_power_w_range=watts,
         liftoff_pitch_deg=study.get("liftoff_pitch_deg"), gear_stability_min_deg=min_angle,
@@ -413,9 +508,10 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         cold_da_ft=number(days["cold_day"], "density_altitude","ft"),
         design_temperature_c=number(days["design_day"], "temperature","degC"),
         cold_temperature_c=number(days["cold_day"], "temperature","degC"),
+        active_requirements=frozenset(key for key, check in SAE_CHECKS.items() if check in quantities),
     )
     result = run_study(settings)
-    record["requirements"] = result.requirements
+    record["requirements"].update({SAE_CHECKS[key]: value for key, value in result.requirements.items()})
     record["payload"] = result.payload
     record["not_checked"] = list(result.not_checked)
     if candidate.manifest["tail_type"] != "v_tail":

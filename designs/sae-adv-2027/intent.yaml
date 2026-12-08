@@ -41,6 +41,7 @@ mass_cases:
   loaded: The same aircraft with a payload block whose station can move within the provisional pod.
 requirements:
   - id: R1
+    check: takeoff_mass
     type: must
     statement: >
       Takeoff mass at most 1.588 kg (3.50 lb) in every mass case.
@@ -51,6 +52,7 @@ requirements:
       competition_mass_max: {value: 3.50, unit: lb}
     source: Rules 3.16 and 8.1
   - id: R2
+    check: installation
     type: must
     statement: >
       Span strictly below 120 in. The rules permit up to three electric
@@ -70,6 +72,7 @@ requirements:
       thrust_line_max_absolute: {value: 10, unit: deg}
     source: Rules 8.1, 8.2 and 8.4, and designer motor-count lock
   - id: R3
+    check: ground_roll
     type: must
     statement: Airborne within 150 ft of no-wind ground roll at the design day.
     numbers:
@@ -77,6 +80,7 @@ requirements:
       designer_distance: {value: 150, unit: ft}
     source: Designer assumption. Rules Table 3.2 permits full runway use.
   - id: R4
+    check: mission_energy
     type: must
     statement: >
       Cover takeoff, climb, circuits and approach within four minutes
@@ -87,6 +91,7 @@ requirements:
       usable_energy_multiplier: {value: 0.8, unit: ratio}
     source: Rule 8.4 and landing reserve in docs/PLAN.md
   - id: R5
+    check: static_margin_window
     type: must
     statement: >
       Static margin between 8% and 15% MAC at power-on trim in both
@@ -97,6 +102,7 @@ requirements:
       static_margin_min: {value: 0.08, unit: MAC}
       static_margin_max: {value: 0.15, unit: MAC}
   - id: R6
+    check: pitch_trim_throw
     type: must
     statement: >
       Symmetric pitch trim within one third of travel at the slowest
@@ -107,20 +113,24 @@ requirements:
     numbers:
       trim_throw_max: {value: 0.3333333333333333, unit: ratio}
   - id: R7
+    check: helix_angle
     type: must
     statement: Full aileron reaches the minimum wingtip helix angle at the slowest speed, computed with AVL.
     numbers:
       wingtip_helix_min: {value: 0.07, unit: pb/(2V)}
   - id: R8
+    check: spar
     type: must
     statement: WingBuilder's straight-spar check passes on the candidate.
     numbers: {}
   - id: R9
+    check: vertical_tail_volume
     type: must
     statement: Effective vertical-tail volume meets the minimum. Use true V-tail area times sin-squared of the dihedral angle.
     numbers:
       effective_vertical_tail_volume_min: {value: 0.030, unit: ratio}
   - id: R10
+    check: control_mixing_travel
     type: must
     statement: >
       At approach, hold the specified sideslip with travel left, in
@@ -131,6 +141,7 @@ requirements:
     numbers:
       absolute_sideslip: {value: 10, unit: deg}
   - id: R11
+    check: stall_speed
     type: must
     statement: >
       At design-day takeoff mass with payload, the first-section stall
@@ -141,6 +152,7 @@ requirements:
       approach_speed_max: {value: 9.1, unit: m/s}
     source: Coordinator's value from designer direction, adjustable by designer
   - id: P1
+    check: payload_capacity
     type: primary measure
     statement: >
       Maximize payload with which all musts pass at the design day,

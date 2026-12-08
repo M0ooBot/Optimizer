@@ -66,6 +66,7 @@ class StudyConfig:
     coarse_intervals: int = 8
     mass_tolerance_kg: float = .001
     avionics_power_w_range: Range | None = None
+    active_requirements: frozenset[str] = frozenset(REQUIREMENTS)
 
 
 @dataclass
@@ -242,6 +243,7 @@ class _Study:
         self.flight = lru_cache(maxsize=4096)(self.flight)
         self.control_result = lru_cache(maxsize=1024)(self.control_result)
         self.variations = self._variations()
+        self.dynamic = DYNAMIC & config.active_requirements
         self.fixed = {
             key: _adapt(key, config.fixed_requirements.get(key, _missing("Fixed check unavailable", key)))
             for key in ("R1", "R2", "R8")
@@ -324,10 +326,11 @@ class _Study:
             liftoff_pitch_deg=cfg.liftoff_pitch_deg, **options,
         )
 
-    def case(self, atmosphere, case, payload, variation=EXPECTED, requested=DYNAMIC,
+    def case(self, atmosphere, case, payload, variation=EXPECTED, requested=None,
              *, forward=True, aft=True):
         cfg = self.config
         mass = self.mass(case, payload, variation)
+        requested = self.dynamic if requested is None else requested & self.dynamic
         checks = requested if case == "loaded" else requested - {"R11"}
         if not aft:
             checks -= {"R5"}
@@ -544,7 +547,7 @@ class _Study:
 
     def _fixed_block(self, *, runway_only=False):
         cfg = self.config
-        eligible = {key: self.fixed[key] for key in ("R2", "R8")}
+        eligible = {key: self.fixed[key] for key in ("R2", "R8") if key in cfg.active_requirements}
         for key, row in eligible.items():
             if row["status"] == "fails":
                 return "no passing sample", f"{key} {row['reason']}"
@@ -612,8 +615,10 @@ class _Study:
 
     def _payload_level(self, atmosphere, variation, *, runway_only=False):
         cfg = self.config
+        checks = {"R3"} & self.dynamic if runway_only else self.dynamic
         result = dict(payload_kg=None, payload_lb=None, non_monotonic_scan=False, failing_interval=None,
-                      failing_must=None, unassessed_sample=None, flight_checks=sorted({"R3"} if runway_only else DYNAMIC))
+                      failing_must=None, unassessed_sample=None, flight_checks=sorted(checks),
+                      runway_only=runway_only)
         if runway_only:
             result["scope"] = (
                 "Subject to fixed eligibility and the legal weight cap. Flight checks cover runway "
@@ -796,8 +801,8 @@ class _Study:
         if diagnostic and "loaded" in flights:
             flights["loaded"].setdefault("selection", diagnostic)
         nominal_rows = {key: [flight["requirements"][key] for flight in flights.values()
-                              if key in flight["requirements"]] for key in DYNAMIC}
-        extremes = {key: [] for key in DYNAMIC}
+                              if key in flight["requirements"]] for key in self.dynamic}
+        extremes = {key: [] for key in self.dynamic}
         model_variations = [
             Variation(label, level, value, units, option=option, checks=frozenset(checks), model=True)
             for label, units, low, high, option, checks in MODEL_BANDS
@@ -851,7 +856,7 @@ class _Study:
         requirements = {
             key: (_aggregate(key, nominal_rows[key], extremes[key]) if key in DYNAMIC else
                   self._fixed_report(key))
-            for key in REQUIREMENTS
+            for key in REQUIREMENTS if key in cfg.active_requirements
         }
         curve = self.curve(expected)
         cold_flights = {

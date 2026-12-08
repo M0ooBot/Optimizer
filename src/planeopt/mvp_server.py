@@ -69,8 +69,11 @@ def evidence_plot(record, kind):
     elif kind == "density_altitude":
         runway, all_musts = [], []
         for row in rows:
-            checks = row.get("payload", {}).get("flight_checks")
-            runway_only = checks == ["R3"] if checks is not None else "design day" not in row.get("markers", [])
+            payload = row.get("payload", {})
+            runway_only = payload.get("runway_only")
+            if runway_only is None:
+                checks = payload.get("flight_checks")
+                runway_only = checks == ["R3"] if checks is not None else "design day" not in row.get("markers", [])
             if runway_only:
                 runway.append(row)
             else:
