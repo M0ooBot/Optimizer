@@ -26,6 +26,8 @@ Call `evaluate_candidate` with `design_folder: flying-wing-1` and a revision fro
 
 A comparison declares a lower-stall-speed winner only when both candidates have confirmed eligibility and their reported ranges establish the order. W10 remains open for the designer's hand-launch decision. A screened candidate with incomplete evidence or a selected subset of mass cases has a diagnostic P1. Full run details include the provisional trim comparison, section loads, both flight days, installed propulsion gaps and the proposed CG window or its unresolved reason.
 
+W8 and W9 report the original WingBuilder spar and installation-clearance results. Both require evidence bound to the candidate CAD and evaluation workbook. W9 also binds the installation catalog and applies the intent's propeller-disc clearance floor. Missing, stale or inconsistent check evidence leaves the requirement open. A failed physical check in current evidence produces a fail verdict. Missing or changed bytes for an advertised artifact stop evaluation with an input error.
+
 ## Geometry and evidence
 
 Put the immutable export in `geometry/<candidate_revision>/`. The version-1 reader is on the Optimizer side. The WingBuilder service can supply its native export through a future adapter. The archived geometry probe demonstrates the section format on actual WingBuilder sources. [Exporter and source pins](../tools/mvp_geometry_spike.py)

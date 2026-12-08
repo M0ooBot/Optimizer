@@ -13,7 +13,7 @@ import yaml
 from planeopt.mvp_candidate import candidate_input_names, content_hash
 from planeopt.mvp_evaluate import evaluate
 from planeopt.mvp_power import catalog_parts
-from planeopt.mvp_server import compare, save_run, stall_speed_pair
+from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
 from test_mvp_fw_candidate import _bound_evidence
 from test_mvp_service import CATALOG, REPO, design as sae_design
@@ -55,6 +55,20 @@ def test_pending_sae_accepts_subset_without_energy(sae_design):
     assert result["requirements"]["R8"]["status"] == "cannot assess"
 
 
+def test_pending_hand_launch_uses_declared_requirement_and_measure_ids(fw_design):
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    ids = {"W10": "launch-decision", "P1": "low-speed-objective"}
+    intent["requirements"] = [{**item, "id": ids[item["id"]]}
+                              for item in intent["requirements"] if item["id"] in ids]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    result = evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+    assert list(result["requirements"]) == ["launch-decision"]
+    assert result["requirements"]["launch-decision"]["status"] == "open"
+    assert result["primary_measure"]["id"] == "low-speed-objective"
+    assert result["primary_measure"]["eligibility_reason"] == "Some required mass cases are unselected"
+
+
 def test_stall_pair_requires_eligibility_and_orders_lower_range_first():
     first = dict(revision="one", primary_measure=dict(eligibility="eligible", low=7., expected=7.2, high=7.4))
     second = dict(revision="two", primary_measure=dict(eligibility="eligible", low=7.5, expected=7.6, high=7.7))
@@ -65,6 +79,22 @@ def test_stall_pair_requires_eligibility_and_orders_lower_range_first():
     assert pair["expected_order"] == ["one", "two"]
     second["primary_measure"]["eligibility"] = "open"
     assert stall_speed_pair(first, second)["status"] == "cannot assess"
+
+
+def test_snapshot_rejects_installation_edited_during_capture(fw_design, tmp_path, monkeypatch):
+    from planeopt import mvp_candidate
+
+    read = mvp_candidate.local_bytes
+    workbook = fw_design / "workbook.xlsx"
+
+    def concurrent_edit(folder, name):
+        if name == "candidate.json":
+            workbook.write_bytes(workbook.read_bytes() + b"updated")
+        return read(folder, name)
+
+    monkeypatch.setattr(mvp_candidate, "local_bytes", concurrent_edit)
+    with pytest.raises(ValueError, match="input changed during snapshot: workbook.xlsx"):
+        snapshot_inputs(fw_design, EXAMPLE.name, CATALOG, tmp_path / "snapshot")
 
 
 def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):

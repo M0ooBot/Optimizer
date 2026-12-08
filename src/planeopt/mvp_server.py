@@ -201,17 +201,30 @@ def snapshot_inputs(design, revision, catalog, destination):
     """Freeze the bytes before evaluation so reported inputs can be replayed."""
     from .mvp_candidate import candidate_input_names, has_candidate, local_bytes
 
+    def stamp(path):
+        try:
+            info = path.stat()
+        except FileNotFoundError:
+            return None
+        return (path.resolve(), info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    def read(folder, name):
+        path = folder / name
+        observed[path] = stamp(path)
+        return local_bytes(folder, name)
+
     local = destination / "designs" / design.name
     geometry = design / "geometry"
     if geometry.resolve().parent != design.resolve():
         raise ValueError("Geometry directory leaves the design")
     source = child(geometry, revision)
+    observed = {source: stamp(source), catalog: stamp(catalog)}
     frozen = local / "geometry" / revision
     frozen.mkdir(parents=True)
     for name in ("intent.yaml", "workbook.xlsx"):
-        (local / name).write_bytes(local_bytes(design, name))
+        (local / name).write_bytes(read(design, name))
     if has_candidate(source):
-        manifest_bytes = local_bytes(source, "candidate.json")
+        manifest_bytes = read(source, "candidate.json")
         manifest = json.loads(manifest_bytes)
         if not isinstance(manifest, dict):
             raise ValueError("Candidate manifest must be an object")
@@ -222,14 +235,17 @@ def snapshot_inputs(design, revision, catalog, destination):
                          if (source / name).is_file())
         for name in sorted(names):
             try:
-                data = local_bytes(source, name)
+                data = read(source, name)
             except FileNotFoundError as error:
                 raise ValueError(f"Candidate advertises missing artifact {name}") from error
             (frozen / name).write_bytes(data)
     parts = destination / "catalog"
     parts.mkdir()
     for path in catalog.glob("*.json"):
-        (parts / path.name).write_bytes(local_bytes(catalog, path.name))
+        (parts / path.name).write_bytes(read(catalog, path.name))
+    for path, original in observed.items():
+        if stamp(path) != original:
+            raise ValueError(f"Evaluation input changed during snapshot: {path.name}")
     return local, parts
 
 
