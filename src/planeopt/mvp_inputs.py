@@ -531,6 +531,69 @@ def _provided_number(value: float, label: str, *, positive: bool = False) -> flo
     return value
 
 
+def flying_wing_mass_elements(candidate, *, workbook_sha256=None) -> tuple[MassElements, MassElements]:
+    """Integrate flat skin proxies and uniform spar centre lines in geometry axes.
+
+    The sampled main and open-fin chord planes provide true planform area,
+    including fin cant. Separate fins include cap mass through their effective
+    areal rate. Three quadrature points per triangle and two per stock length
+    preserve the respective linear and quadratic mass moments.
+    """
+    from itertools import pairwise
+
+    import numpy as np
+
+    from .mvp_fw_evidence import flying_wing_spar_verdict
+    from .wingbuilder import study_to_geometry
+
+    geometry = candidate.fw_geometry
+    offset = np.asarray(candidate.manifest["datum_offset_xyz_m"])
+    mirror = np.array([1., -1., 1.])
+    surfaces = {key: [] for key in ("centre_section", "outer_panel", "fin", "elevon")}
+
+    def chord_point(section, fraction):
+        return study_to_geometry(section.skin_mm(np.array([[fraction, 0.]]))[0])
+
+    def add_panel(group, first, second, start_fractions, end_fractions):
+        a, b = (chord_point(first, fraction) for fraction in start_fractions)
+        d, c = (chord_point(second, fraction) for fraction in end_fractions)
+        for vertices in ((a, b, c), (a, c, d)):
+            u, v, w = vertices
+            area = np.linalg.norm(np.cross(v - u, w - u)) / 2
+            if area == 0:
+                continue
+            for vertex in vertices:
+                point = (u + v + w + 3 * vertex) / 6
+                surfaces[group].append((float(area / 3), tuple(point + offset)))
+                surfaces[group].append((float(area / 3), tuple(point * mirror + offset)))
+
+    for index, ((_, first), (_, second)) in enumerate(pairwise(geometry.main_rows)):
+        h0, h1 = geometry.hinge_fractions[index:index + 2]
+        group = "centre_section" if index < geometry.centre_index else "outer_panel"
+        if h0 is not None and h1 is not None:
+            add_panel(group, first, second, (0., h0), (0., h1))
+            add_panel("elevon", first, second, (h0, 1.), (h1, 1.))
+        else:
+            add_panel(group, first, second, (0., 1.), (0., 1.))
+    for (_, first), (_, second) in pairwise(geometry.fin_rows):
+        add_panel("fin", first, second, (0., 1.), (0., 1.))
+
+    _, _, spar_evidence = flying_wing_spar_verdict(candidate, workbook_sha256)
+    spars = {}
+    if spar := spar_evidence.get("wing_spar"):
+        elements = []
+        for half in spar["halves"].values():
+            root = study_to_geometry(half["axis_root_mm"]) + offset
+            direction = study_to_geometry(half["axis_direction"])
+            direction /= np.linalg.norm(direction)
+            length = half["installed_length_m"]
+            start = root - direction * (half["centre_socket_engagement_mm"] / 1000.)
+            for gaussian in ((1 - 1 / sqrt(3)) / 2, (1 + 1 / sqrt(3)) / 2):
+                elements.append((length / 2, tuple(start + gaussian * length * direction)))
+        spars["wing_spar"] = elements
+    return surfaces, spars
+
+
 def evaluate_mass(
     inputs: WorkbookInputs,
     case_id: str,

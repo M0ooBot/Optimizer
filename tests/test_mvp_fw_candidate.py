@@ -1,6 +1,7 @@
 """Regression checks for the flying-wing reader and physical evidence."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 import shutil
 
@@ -12,6 +13,7 @@ from planeopt.mvp_candidate import (
     spar_verdict,
 )
 from planeopt.mvp_fw_print import _panel_segments
+from planeopt.mvp_inputs import flying_wing_mass_elements
 from planeopt.wingbuilder import Section
 
 
@@ -87,6 +89,35 @@ def test_geometry_is_continuous_through_fin_joint_with_bare_main_reference(bundl
     assert passed is None
     assert detail["segments_per_half"] == 2
     assert all(piece["status"] == "open" for piece in detail["manufactured_piece_fit"].values())
+
+
+def test_mass_elements_preserve_thin_sheet_and_checked_tube_moments(bundle):
+    workbook, _ = _bound_evidence(bundle)
+    candidate = read_candidate(bundle)
+    geometry = candidate.fw_geometry
+    template = geometry.main_rows[0][1]
+    # A rectangular wing, 1 m span by 0.2 m chord, with a full-length spar
+    # modeled independently by the checked, illustrative source artifact.
+    rows = tuple((y, replace(template, le_mm=(-y, 0, 0), chord_mm=200,
+                             chord_axis=(0, 0, -1))) for y in (0, 100, 400, 500))
+    candidate.fw_geometry = replace(geometry, main_rows=rows, centre_index=1,
+                                    hinge_fractions=(None, .75, .75, None))
+    surface, tube = flying_wing_mass_elements(candidate, workbook_sha256=workbook)
+    main = [element for key in ("centre_section", "outer_panel", "elevon") for element in surface[key]]
+    area = sum(weight for weight, _ in main)
+    centre = sum(weight * np.array(point) for weight, point in main) / area
+    assert area == pytest.approx(.2)
+    assert centre == pytest.approx((.1, 0, 0))
+    assert sum(weight * point[1]**2 for weight, point in main) == pytest.approx(area / 12)
+    assert sum(weight * (point[0] - .1)**2 for weight, point in main) == pytest.approx(area * .2**2 / 12)
+    assert sum(weight for weight, _ in surface["elevon"]) == pytest.approx(.6 * .05)
+    tube_points = tube["wing_spar"]
+    length = sum(weight for weight, _ in tube_points)
+    assert length == pytest.approx(.992)
+    assert sum(weight * point[1]**2 for weight, point in tube_points) == pytest.approx(
+        2 * ((.057 + .496)**3 - .057**3) / 3
+    )
+    assert flying_wing_mass_elements(candidate, workbook_sha256="stale")[1] == {}
 
 
 @pytest.mark.parametrize(("edit", "error"), [
