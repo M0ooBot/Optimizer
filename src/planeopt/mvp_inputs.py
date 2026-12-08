@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import atan2, cos, degrees, radians, sin, fsum, isclose, isfinite, pi, sqrt
 from pathlib import Path
-from typing import Literal, Mapping
+from typing import Literal, Mapping, Sequence
 
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
@@ -15,6 +15,10 @@ LEVELS = ("low", "expected", "high")
 CASE_IDS = ("empty", "loaded")
 MOTOR_IDS = ("motor_left", "motor_right")
 CONTROL_IDS = tuple(f"{kind}_{side}" for kind in ("aileron", "ruddervator") for side in ("left", "right"))
+ELEVON_IDS = ("elevon_left", "elevon_right")
+LEGACY_CHANNELS = tuple(tuple(f"{part}_{side}" for part in ("motor", "prop", "esc"))
+                        for side in ("left", "right"))
+MassElements = Mapping[str, Sequence[tuple[float, XYZ]]]
 CONTROL_FIELDS = {
     "control_id": "text", "positive_direction": "text",
     "min_deflection": "deg", "max_deflection": "deg", "travel_source": "text",
@@ -197,9 +201,22 @@ class MassCase:
 @dataclass(frozen=True)
 class WorkbookInputs:
     parts: dict[str, Part]
-    gear: LandingGear
+    gear: LandingGear | None
     cases: dict[str, MassCase]
-    pod: Pod
+    pod: Pod | None
+    power_channels: tuple[tuple[str, str, str], ...] = LEGACY_CHANNELS
+
+    @property
+    def motor_ids(self):
+        return tuple(motor for motor, _, _ in self.power_channels)
+
+    @property
+    def prop_ids(self):
+        return tuple(prop for _, prop, _ in self.power_channels)
+
+    @property
+    def esc_ids(self):
+        return tuple(esc for _, _, esc in self.power_channels)
 
     @property
     def control_travel(self) -> dict[str, ControlTravel]:
@@ -220,6 +237,7 @@ class MassResult:
     cg_xyz_m: XYZ | None
     missing: tuple[str, ...]
     components: tuple[ComponentMass, ...]
+    inertia_kg_m2: tuple[XYZ, XYZ, XYZ] | None = None
 
 
 @dataclass(frozen=True)
@@ -307,12 +325,13 @@ def _read_rows(sheet, fields: dict[str, str]) -> list[_Row]:
     return records
 
 
-def _read_control(row: _Row, component_id: str) -> ControlTravel | None:
+def _read_control(row: _Row, component_id: str, controls: tuple[str, ...]) -> ControlTravel | None:
     expected = component_id.removeprefix("servo_") if component_id.startswith("servo_") else None
-    if expected not in CONTROL_IDS:
+    if expected not in controls:
         for field in CONTROL_FIELDS:
             if row.values[field] is not None:
-                raise WorkbookError(f"{row.cell(field)} is reserved for an aileron or ruddervator servo row")
+                names = "an elevon" if controls == ELEVON_IDS else "an aileron or ruddervator"
+                raise WorkbookError(f"{row.cell(field)} is reserved for {names} servo row")
         return None
     control_id = row.text("control_id", required=True)
     if control_id != expected:
@@ -327,9 +346,14 @@ def _read_control(row: _Row, component_id: str) -> ControlTravel | None:
     return ControlTravel(control_id, direction, minimum, maximum, row.text("travel_source", required=True))
 
 
-def _read_parts(rows: list[_Row]) -> tuple[dict[str, Part], Pod]:
+def _read_parts(
+    rows: list[_Row], channels: tuple[tuple[str, str, str], ...], controls: tuple[str, ...],
+    *, has_gear: bool, has_payload: bool, has_pod: bool,
+) -> tuple[dict[str, Part], Pod | None]:
     parts = {}
     pod = None
+    motor_ids = {motor for motor, _, _ in channels}
+    installed = {part for channel in channels for part in channel}
     for row in rows:
         key = row.text("component_id", required=True)
         if key in parts:
@@ -347,7 +371,7 @@ def _read_parts(rows: list[_Row]) -> tuple[dict[str, Part], Pod]:
         thrust_point = row.xyz("thrust_point")
         if axis is not None and (not isclose(fsum(value**2 for value in axis), 1, abs_tol=1e-4) or axis[0] >= 0):
             raise WorkbookError(f"{row.cell('thrust_axis_x')} requires a forward-pointing unit vector")
-        if key not in MOTOR_IDS and (axis is not None or thrust_point is not None):
+        if key not in motor_ids and (axis is not None or thrust_point is not None):
             raise WorkbookError(f"{row.cell('thrust_axis_x')} is reserved for an installed motor")
         if (axis is None) != (thrust_point is None):
             raise WorkbookError(f"{row.cell('thrust_axis_x')} requires axis and thrust point together")
@@ -385,10 +409,14 @@ def _read_parts(rows: list[_Row]) -> tuple[dict[str, Part], Pod]:
             catalog_id=row.text("catalog_id"),
             geometry_key=geometry_key,
             rate=rate,
-            control_travel=_read_control(row, key), installation_allowance_kg=allowance,
+            control_travel=_read_control(row, key, controls), installation_allowance_kg=allowance,
         )
-    required = {"payload", "pod", "landing_gear", "battery", *MOTOR_IDS, "prop_left", "prop_right", "esc_left", "esc_right"}
-    required.update(f"servo_{control_id}" for control_id in CONTROL_IDS)
+    required = {"battery", *installed, *(f"servo_{control_id}" for control_id in controls)}
+    for key, enabled in (("payload", has_payload), ("pod", has_pod), ("landing_gear", has_gear)):
+        if enabled:
+            required.add(key)
+        elif key in parts:
+            raise WorkbookError(f"Parts includes {key!r}, which is absent from the configuration")
     if absent := required - parts.keys():
         raise WorkbookError(f"Parts is missing required components: {', '.join(sorted(absent))}")
     return parts, pod
@@ -408,19 +436,24 @@ def _read_gear(rows: list[_Row]) -> LandingGear:
     )
 
 
-def _read_cases(rows: list[_Row], parts: Mapping[str, Part]) -> dict[str, MassCase]:
-    cases = {key: {} for key in CASE_IDS}
+def _read_cases(rows: list[_Row], parts: Mapping[str, Part], case_ids: tuple[str, ...]) -> dict[str, MassCase]:
+    cases = {key: {} for key in case_ids}
     for row in rows:
         case = row.text("case_id", required=True)
         part = row.text("component_id", required=True)
         if case not in cases:
-            raise WorkbookError(f"{row.cell('case_id')} requires one of {CASE_IDS}")
+            raise WorkbookError(f"{row.cell('case_id')} requires one of {case_ids}")
         if part not in parts or part in cases[case]:
             raise WorkbookError(f"{row.cell('component_id')} has unknown or duplicate component {part!r}")
         included = row.boolean("included")
-        if included != (case == "loaded" or part != "payload"):
+        if case_ids == CASE_IDS and included != (case == "loaded" or part != "payload"):
             raise WorkbookError(f"{row.cell('included')} must include everything except payload in the empty case")
         station = row.xyz("station")
+        if case in ("pack_forward", "pack_aft"):
+            if not included or (station is not None and part != "battery"):
+                raise WorkbookError(f"{row.cell('included')} requires all parts installed and only the battery may move")
+            if part == "battery" and station is None:
+                raise WorkbookError(f"{row.cell('station_x')} requires the battery station for {case}")
         if station is not None and not included:
             raise WorkbookError(f"{row.cell('station_x')} overrides an excluded component")
         if station is not None:
@@ -429,26 +462,65 @@ def _read_cases(rows: list[_Row], parts: Mapping[str, Part]) -> dict[str, MassCa
     for case, entries in cases.items():
         if absent := parts.keys() - entries.keys():
             raise WorkbookError(f"Mass cases ({case}) is missing components: {', '.join(sorted(absent))}")
+    if {"pack_forward", "pack_aft"} <= cases.keys():
+        forward = cases["pack_forward"]["battery"][1]
+        aft = cases["pack_aft"]["battery"][1]
+        if forward[0] >= aft[0]:
+            raise WorkbookError("Mass cases requires pack_forward ahead of pack_aft")
     return {
         case: MassCase({part: station for part, (included, station) in entries.items() if included})
         for case, entries in cases.items()
     }
 
 
-def read_workbook(path: str | Path) -> WorkbookInputs:
+def read_workbook(path: str | Path, intent: Mapping | None = None) -> WorkbookInputs:
     """Validate literal inputs, SI units and component/case identities without writing."""
     book = load_workbook(path)
     try:
-        required = {"Parts", "Landing gear", "Mass cases"}
+        intent = intent or {}
+        configuration = intent.get("configuration", {})
+        hand_launch = configuration.get("departure") == "hand_launch"
+        tailless = configuration.get("tail") == "none"
+        count = configuration.get("motors", 2)
+        if type(count) is not int or count < 1 or configuration.get("propellers", count) != count:
+            raise WorkbookError("Configuration requires at least one motor and one propeller per motor")
+        raw_channels = configuration.get("power_channels")
+        if raw_channels is not None:
+            try:
+                channels = tuple(tuple(row[key] for key in ("motor", "propeller", "esc"))
+                                 for row in raw_channels)
+            except (KeyError, TypeError) as exc:
+                raise WorkbookError("Each power channel needs motor, propeller and esc component IDs") from exc
+        elif count == 1:
+            channels = (("motor", "prop", "esc"),)
+        elif count == 2:
+            channels = LEGACY_CHANNELS
+        else:
+            raise WorkbookError("Configuration requires power_channels for more than two motors")
+        channel_ids = [key for channel in channels for key in channel]
+        if (len(channels) != count or not all(isinstance(key, str) and key.strip() for key in channel_ids)
+                or len(set(channel_ids)) != len(channel_ids) or "battery" in channel_ids):
+            raise WorkbookError("Power channels require unique installed component IDs for every motor")
+        case_ids = tuple(intent.get("mass_cases", ("pack_forward", "pack_aft") if hand_launch else CASE_IDS))
+        if not case_ids:
+            raise WorkbookError("Configuration needs at least one mass case")
+        has_payload = configuration.get("payload", "loaded" in case_ids)
+        has_pod = configuration.get("pod", not tailless)
+        required = {"Parts", "Mass cases"}
+        if not hand_launch:
+            required.add("Landing gear")
         if set(book.sheetnames) != required:
             raise WorkbookError(f"Workbook requires exactly these sheets: {', '.join(sorted(required))}")
         sheet = book["Parts"]
         has_allowances = any(cell.value in ALLOWANCE_FIELDS for cell in sheet[1])
         fields = {**PART_FIELDS, **ALLOWANCE_FIELDS} if has_allowances else PART_FIELDS
-        parts, pod = _read_parts(_read_rows(sheet, fields))
-        gear = _read_gear(_read_rows(book["Landing gear"], GEAR_FIELDS))
-        cases = _read_cases(_read_rows(book["Mass cases"], CASE_FIELDS), parts)
-        return WorkbookInputs(parts, gear, cases, pod)
+        parts, pod = _read_parts(
+            _read_rows(sheet, fields), channels, ELEVON_IDS if tailless else CONTROL_IDS,
+            has_gear=not hand_launch, has_payload=has_payload, has_pod=has_pod,
+        )
+        gear = None if hand_launch else _read_gear(_read_rows(book["Landing gear"], GEAR_FIELDS))
+        cases = _read_cases(_read_rows(book["Mass cases"], CASE_FIELDS), parts, case_ids)
+        return WorkbookInputs(parts, gear, cases, pod, channels)
     finally:
         book.close()
 
@@ -468,6 +540,8 @@ def evaluate_mass(
     spar_lengths_m: Mapping[str, float] | None = None,
     geometry_stations_xyz_m: Mapping[str, XYZ] | None = None,
     spar_stock_linear_mass_kg_m: Mapping[str, Range] | None = None,
+    surface_mass_elements: MassElements | None = None,
+    spar_mass_elements: MassElements | None = None,
     catalog_masses_kg: Mapping[str, Range] | None = None,
     mass_level: Level = "expected",
     varied_component: str | None = None,
@@ -478,6 +552,8 @@ def evaluate_mass(
     stock, including overlap. Surface areas use true area counted once per
     printed panel, with winglets included when present. Catalogue masses are
     keyed by catalog ID and should come from selected, approved entries.
+    Where supplied, distributed elements provide both the geometry quantity
+    and its spatial distribution. Their centroid is the default station.
     """
     if mass_level not in LEVELS:
         raise ValueError(f"Unknown mass level {mass_level!r}")
@@ -490,12 +566,29 @@ def evaluate_mass(
             raise ValueError("The empty case excludes payload")
     missing = []
     components = []
+    inertia_elements = []
+    complete_inertia = True
     complete_mass = True
     for key, override in placements.items():
         part = inputs.parts[key]
         level = mass_level if varied_component in (None, key) else "expected"
         geometry_key = part.geometry_key
-        geometry_station = (geometry_stations_xyz_m or {}).get(geometry_key)
+        elements = None
+        if part.mass_model == "surface":
+            elements = (surface_mass_elements or {}).get(geometry_key)
+        elif part.mass_model == "spar":
+            elements = (spar_mass_elements or {}).get(geometry_key)
+        distributed_amount = None
+        centroid = None
+        if elements:
+            for quantity, position in elements:
+                _provided_number(quantity, f"{key} geometry element", positive=True)
+                if len(position) != 3 or not all(isfinite(value) for value in position):
+                    raise ValueError(f"{key} geometry element requires a finite XYZ position")
+            distributed_amount = fsum(quantity for quantity, _ in elements)
+            centroid = tuple(fsum(quantity * position[axis] for quantity, position in elements)
+                             / distributed_amount for axis in range(3))
+        geometry_station = centroid if centroid is not None else (geometry_stations_xyz_m or {}).get(geometry_key)
         station = override if override is not None else geometry_station if geometry_station is not None else part.station_xyz_m
         if station is not None and (len(station) != 3 or not all(isfinite(value) for value in station)):
             raise ValueError(f"{key} station requires three finite values")
@@ -515,9 +608,9 @@ def evaluate_mass(
             amount = None
             rate = part.rate
             if part.mass_model == "surface":
-                amount = (surface_areas_m2 or {}).get(geometry_key)
+                amount = distributed_amount if centroid else (surface_areas_m2 or {}).get(geometry_key)
             elif part.mass_model == "spar":
-                amount = (spar_lengths_m or {}).get(geometry_key)
+                amount = distributed_amount if centroid else (spar_lengths_m or {}).get(geometry_key)
                 stock_rate = (spar_stock_linear_mass_kg_m or {}).get(geometry_key)
                 if stock_rate is not None:
                     rate = stock_rate
@@ -548,6 +641,18 @@ def evaluate_mass(
         _provided_number(mass, f"{key} mass")
         if mass > 0 and station is None:
             missing.append(f"{key}: CG station")
+        if mass > 0 and station is not None:
+            if centroid is not None:
+                delta = tuple(value - origin for value, origin in zip(station, centroid, strict=True))
+                inertia_elements.extend(
+                    (mass * quantity / distributed_amount,
+                     tuple(value + offset for value, offset in zip(position, delta, strict=True)))
+                    for quantity, position in elements
+                )
+            elif part.mass_model in RATE_UNITS:
+                complete_inertia = False
+            else:
+                inertia_elements.append((mass, station))
         components.append(ComponentMass(key, mass, station, source))
     total = fsum(component.mass_kg for component in components) if complete_mass else None
     cg = None
@@ -556,4 +661,15 @@ def evaluate_mass(
             fsum(component.mass_kg * component.station_xyz_m[axis] for component in components if component.mass_kg > 0) / total
             for axis in range(3)
         )
-    return MassResult(total, cg, tuple(missing), tuple(components))
+    inertia = None
+    if cg is not None and complete_inertia:
+        relative = [(mass, tuple(value - origin for value, origin in zip(point, cg, strict=True)))
+                    for mass, point in inertia_elements]
+        inertia = tuple(
+            tuple(fsum(mass * (fsum(value**2 for k, value in enumerate(position) if k != i)
+                               if i == j else -position[i] * position[j])
+                       for mass, position in relative)
+                  for j in range(3))
+            for i in range(3)
+        )
+    return MassResult(total, cg, tuple(missing), tuple(components), inertia)
