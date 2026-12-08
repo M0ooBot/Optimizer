@@ -79,7 +79,7 @@ def catalog_power_ranges(entries, motor_id, prop_id, esc_id, battery_id):
 
 
 @dataclass(frozen=True)
-class TwinPower:
+class InstalledPower:
     train: PowertrainConfig
     resistance_ohm: float
     motor_power_w: float
@@ -95,10 +95,20 @@ class TwinPower:
     thrust_ratio: float = 1.
     bench_esc_efficiency: float | None = 1.  # None means a fitted ratio with an unknown bench ESC.
     propeller_calibration: str = "uncalibrated"
+    motor_count: int = 2
 
     @classmethod
-    def from_catalog(cls, entries, motor_id, prop_id, esc_id, battery_id, *,
-                     usable_energy_multiplier, variations=None, allow_proposed=False):
+    def from_catalog(cls, entries, channels, battery_id, **kwargs):
+        channels = tuple(tuple(channel) for channel in channels)
+        if not channels or any(len(channel) != 3 for channel in channels):
+            raise ValueError("Each installed power channel needs a motor, propeller and ESC")
+        if any(channel != channels[0] for channel in channels[1:]):
+            raise ValueError("The common-throttle model requires matching motor, propeller and ESC types")
+        return cls._from_catalog(entries, *channels[0], battery_id, motor_count=len(channels), **kwargs)
+
+    @classmethod
+    def _from_catalog(cls, entries, motor_id, prop_id, esc_id, battery_id, *,
+                      usable_energy_multiplier, variations=None, allow_proposed=False, motor_count=2):
         """A variation maps (part ID, quantity) to 'low' or 'high'."""
         ids = (motor_id, prop_id, esc_id, battery_id)
         parts = []
@@ -169,6 +179,7 @@ class TwinPower:
             (nominal, full), voltage, peak_current, peak_duration, voltage_ratio, thrust_ratio,
             bench_esc_efficiency=bench_esc_efficiency,
             propeller_calibration="static bench" if prop.get("static_calibration") else "uncalibrated",
+            motor_count=motor_count,
         )
         if variants:
             raise ValueError(f"Unknown catalog variations: {list(variants)}")
@@ -182,7 +193,7 @@ class TwinPower:
         For available thrust, find the highest modeled duty that meets the motor
         and ESC current ratings, plus the motor power, pack current and RPM limits. Unknown or unqualified segment durations use the
         continuous ESC rating. Requested thrust is assessed at the requested point.
-        The pack supplies both channels and the auxiliary bus load through one
+        The pack supplies all channels and the auxiliary bus load through one
         resistance, using the stable voltage branch.
         """
         if not math.isfinite(speed_ms) or speed_ms < 0:
@@ -235,12 +246,12 @@ class TwinPower:
         def full_duty_residual(state):
             voltage_at_full_duty = state["voltage"] / voltage_ratio
             return (voltage_at_full_duty + self.resistance_ohm
-                    * (2 * state["current_a"] + auxiliary_power_w / voltage_at_full_duty) - voc)
+                    * (self.motor_count * state["current_a"] + auxiliary_power_w / voltage_at_full_duty) - voc)
 
         def residual(n):
             state = chain(n)
             if required_thrust_n is not None:
-                return 2 * self.thrust_ratio * state["thrust_n"] - required_thrust_n
+                return self.motor_count * self.thrust_ratio * state["thrust_n"] - required_thrust_n
             return full_duty_residual(state)
 
         def motor_input_power(state):
@@ -249,7 +260,7 @@ class TwinPower:
                     * (self.bench_esc_efficiency or 1.))
 
         def bus_power(state):
-            return 2 * state["voltage"] * state["current_a"] / voltage_ratio + auxiliary_power_w
+            return self.motor_count * state["voltage"] * state["current_a"] / voltage_ratio + auxiliary_power_w
 
         pack_limit_voltage = voc - self.resistance_ohm * self.pack_current_a
         # The pack current grows with power on the stable branch. A rating beyond the
@@ -314,7 +325,9 @@ class TwinPower:
             "duty_fraction": 1 - duty,
         }
         return dict(
-            thrust_n=float(2 * self.thrust_ratio * state["thrust_n"]), rpm=n * 60, j=float(state["J"]),
+            thrust_n=float(self.motor_count * self.thrust_ratio * state["thrust_n"]),
+            motor_thrusts_n=[float(self.thrust_ratio * state["thrust_n"])] * self.motor_count,
+            rpm=n * 60, j=float(state["J"]),
             re_75=float(table.reynolds(state["J"], n, atmosphere=atmosphere)),
             electrical_power_w=float(total_power), pack_voltage_v=float(voltage),
             pack_current_a=float(pack_current), motor_current_a=float(state["current_a"]),
@@ -329,6 +342,14 @@ class TwinPower:
             esc_peak_duration_s=self.esc_peak_duration_s, esc_peak_current_a=self.esc_peak_current_a,
             proposal_ids=list(self.proposal_ids), propeller_calibration=self.propeller_calibration,
         )
+
+
+class TwinPower(InstalledPower):
+    """Compatibility entry point for a matched pair of installed motors."""
+
+    @classmethod
+    def from_catalog(cls, entries, motor_id, prop_id, esc_id, battery_id, **kwargs):
+        return cls._from_catalog(entries, motor_id, prop_id, esc_id, battery_id, **kwargs)
 
 
 def static_test_report(entries):

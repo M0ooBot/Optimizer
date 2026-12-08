@@ -1,0 +1,32 @@
+{
+  "id": "aero-naut-camcarbon-8x4-folding",
+  "kind": "propeller",
+  "maker": "aero-naut",
+  "part_number": "723413",
+  "datasheet": "https://aero-naut.de/en/Zubehoer/Flugzubehoer/Luftschrauben/CAMcarbon-Klappluftschraube/",
+  "read_date": "2026-12-07",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "diameter_in": 8,
+  "pitch_in": 4,
+  "folding": true,
+  "max_rpm": 16000,
+  "rpm_limit_source": "https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf",
+  "blade_root_mm": 8,
+  "reference_yoke_mm": 42,
+  "mass_kg": {
+    "low": 0.016,
+    "expected": 0.021,
+    "high": 0.028,
+    "basis": "Study estimate for blades, 42 mm yoke, 5 mm shaft adapter and fasteners. Weigh final assembly."
+  },
+  "installation_note": "The SKU supplies folding blades. Verify that the selected yoke, adapter and rotation install the blades in the correct orientation and allow pusher folding with positive stops. Verify soft start and the maximum RPM of the complete installed assembly.",
+  "table_key": "apc_8x4e",
+  "table_proxy_basis": "The APC fixed 8x4E tabulated fit is a matching-diameter and matching-pitch proxy. It is uncalibrated for these blades, yoke and pusher placement.",
+  "fit_domain": {
+    "j_range": [0.0, 0.6221],
+    "re_range": [8657.0, 207356.0],
+    "rpm_range": [1000, 23000]
+  }
+}

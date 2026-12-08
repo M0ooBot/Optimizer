@@ -42,10 +42,10 @@ class ThrustInstallation:
             if hasattr(motor, "thrust_axis_xyz") else motor
             for motor in motors
         ]
-        if len(pairs) != 2 or any(a is None or p is None for a, p in pairs):
-            raise ValueError("Both motor thrust axes and application points are required")
+        if not pairs or any(a is None or p is None for a, p in pairs):
+            raise ValueError("Every motor requires a thrust axis and application point")
         axes, points = (np.asarray(values, dtype=float) for values in zip(*pairs))
-        if axes.shape != (2, 3) or points.shape != (2, 3) or not (
+        if axes.shape != (len(pairs), 3) or points.shape != (len(pairs), 3) or not (
             np.isfinite(axes).all() and np.isfinite(points).all()
         ):
             raise ValueError("Motor axes and thrust points must be finite XYZ triples")
@@ -55,8 +55,13 @@ class ThrustInstallation:
         return cls(tuple(map(tuple, axes / lengths[:, None])), tuple(map(tuple, points)))
 
     def loads(self, total_thrust_n, xyz_ref_m):
-        """Return each installed force and its moment about a full XYZ point."""
-        forces = np.asarray(self.axes) * (total_thrust_n / 2)
+        """Return each installed force and moment for a shared total or per-motor thrusts."""
+        thrust = np.asarray(total_thrust_n, dtype=float)
+        if thrust.ndim == 0:
+            thrust = np.full(len(self.axes), thrust / len(self.axes))
+        if thrust.shape != (len(self.axes),) or not np.isfinite(thrust).all():
+            raise ValueError("Expected a finite thrust for each motor")
+        forces = np.asarray(self.axes) * thrust[:, None]
         moments = np.cross(np.asarray(self.points) - _xyz(xyz_ref_m), forces)
         return forces, moments
 
