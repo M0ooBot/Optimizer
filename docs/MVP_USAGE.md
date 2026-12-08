@@ -30,6 +30,8 @@ W8 and W9 report the original WingBuilder spar and installation-clearance result
 
 ## Geometry and evidence
 
+For printed LW-PLA outer panels with comparable construction, apply the [UTAT outer-panel mass preset](UTAT_LWPLA_OUTER_PANEL.md) to the intended surface component in the design workbook. The evaluation uses the literal rates and source saved in that workbook.
+
 Put the immutable export in `geometry/<candidate_revision>/`. The version-1 reader is on the Optimizer side. The WingBuilder service can supply its native export through a future adapter. The archived geometry probe demonstrates the section format on actual WingBuilder sources. [Exporter and source pins](../tools/mvp_geometry_spike.py)
 
 - `candidate.json` supplies `schema_version: 1`, `revision` equal to the directory name, `source_revision`, `sections_sha256`, `wing_key`, `tail_key`, `tail_type` and `datum_offset_xyz_m`. The offset translates both sampled surfaces into the workbook's centreline datum. The SAE study locks a V-tail. A conventional tail can still be evaluated as a diagnostic fixture.

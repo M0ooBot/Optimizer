@@ -1,9 +1,11 @@
-"""Read-only design workbook and mass/CG calculations for the MVP slice."""
+"""Design workbook inputs and mass/CG calculations for the MVP slice."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from io import BytesIO
 from math import atan2, cos, degrees, radians, sin, fsum, isclose, isfinite, pi, sqrt
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Literal, Mapping, Sequence
 
 from openpyxl import load_workbook
@@ -68,6 +70,16 @@ class Range:
 
     def at(self, level: Level) -> float:
         return getattr(self, level)
+
+
+# Versioned estimates. Source evidence and transfer assumptions are in
+# docs/UTAT_LWPLA_OUTER_PANEL.md.
+SURFACE_MASS_PRESETS = {
+    "utat-lwpla-outer-panel-v1": (
+        Range(0.72, 0.85, 1.02),
+        "UTAT UT27 v2.7/v3.0 Plane Slicer estimate",
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -524,6 +536,48 @@ def read_workbook(path: str | Path, intent: Mapping | None = None) -> WorkbookIn
         cases = _read_cases(_read_rows(book["Mass cases"], CASE_FIELDS), parts, case_ids,
                             pack_travel=hand_launch and tailless)
         return WorkbookInputs(parts, gear, cases, pod, channels)
+    finally:
+        book.close()
+
+
+def apply_surface_mass_preset(path: str | Path, component_id: str, preset_id: str) -> None:
+    """Stamp a versioned estimate on one surface row as literal workbook inputs."""
+    if preset_id not in SURFACE_MASS_PRESETS:
+        available = ", ".join(SURFACE_MASS_PRESETS)
+        raise WorkbookError(f"Unknown surface mass preset {preset_id!r}. Available presets: {available}")
+    rate, source = SURFACE_MASS_PRESETS[preset_id]
+    path = Path(path).resolve()
+    if path.suffix.lower() != ".xlsx":
+        raise WorkbookError("A surface mass preset requires a plain .xlsx workbook")
+    original = path.read_bytes()
+    book = load_workbook(BytesIO(original))
+    try:
+        if "Parts" not in book:
+            raise WorkbookError("Workbook requires a Parts sheet")
+        sheet = book["Parts"]
+        has_allowances = any(cell.value in ALLOWANCE_FIELDS for cell in sheet[1])
+        fields = {**PART_FIELDS, **ALLOWANCE_FIELDS} if has_allowances else PART_FIELDS
+        matches = [
+            row for row in _read_rows(sheet, fields)
+            if row.text("component_id", required=True) == component_id
+        ]
+        if len(matches) != 1:
+            raise WorkbookError(f"Parts requires exactly one row for component {component_id!r}")
+        row = matches[0]
+        if row.text("mass_model") != "surface" or row.text("rate_unit") != RATE_UNITS["surface"]:
+            raise WorkbookError(f"{row.cell('mass_model')} requires a surface model with a kg/m^2 rate")
+        cells: dict[str, float | str] = {f"rate_{level}": rate.at(level) for level in LEVELS}
+        cells["source"] = f"{preset_id} — {source}"
+        if all(row.values[field] == value for field, value in cells.items()):
+            return
+        for field, value in cells.items():
+            sheet.cell(row.index, row.columns.index(field) + 1).value = value
+        with TemporaryDirectory(dir=path.parent) as staging:
+            staged_path = Path(staging) / path.name
+            book.save(staged_path)
+            if path.read_bytes() != original:
+                raise WorkbookError(f"{path} changed while applying the preset. Recheck the row and retry.")
+            staged_path.replace(path)
     finally:
         book.close()
 

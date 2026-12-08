@@ -1,13 +1,16 @@
 from pathlib import Path
+from shutil import copy2
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import yaml
+from typer.testing import CliRunner
 
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
+from planeopt.cli import app
 from planeopt.mvp_flight import ThrustInstallation, ground_departure, powered_trim
-from planeopt.mvp_inputs import Range, evaluate_mass, read_workbook
+from planeopt.mvp_inputs import Range, WorkbookError, apply_surface_mass_preset, evaluate_mass, read_workbook
 from planeopt.mvp_power import InstalledPower, catalog_parts
 
 
@@ -21,6 +24,8 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert inputs.gear is None and inputs.pod is None
     assert inputs.motor_ids == ("motor",)
     assert set(inputs.control_travel) == {"elevon_left", "elevon_right"}
+    assert inputs.parts["outer_panel"].rate == Range(0.72, 0.85, 1.02)
+    assert "utat-lwpla-outer-panel-v1" in inputs.parts["outer_panel"].source
     entries = catalog_parts(ROOT / "data/catalog")
     catalog_mass = {
         key: Range(*(part["mass_kg"][level] for level in ("low", "expected", "high")))
@@ -49,6 +54,74 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert forward.inertia_kg_m2[0][0] == pytest.approx(y_squared + z_squared)
     assert np.min(np.linalg.eigvalsh(forward.inertia_kg_m2)) > 0
     assert aft.inertia_kg_m2[2][2] != forward.inertia_kg_m2[2][2]
+
+
+def test_surface_mass_preset_is_reusable_in_another_study(tmp_path):
+    from openpyxl import load_workbook
+
+    design = ROOT / "designs/sae-adv-2027"
+    intent = yaml.safe_load((design / "intent.yaml").read_text(encoding="utf-8"))
+    path = tmp_path / "workbook.xlsx"
+    copy2(design / "workbook.xlsx", path)
+    original = read_workbook(path, intent)
+    preset = "utat-lwpla-outer-panel-v1"
+    runner = CliRunner()
+    command = ["apply-surface-mass-preset", str(path)]
+
+    original_bytes = path.read_bytes()
+    result = runner.invoke(app, [*command, "wing_spar", preset])
+    assert result.exit_code != 0 and "requires a surface model" in result.output
+    assert path.read_bytes() == original_bytes
+
+    result = runner.invoke(app, [*command, "wing_print", preset])
+    assert result.exit_code == 0, result.output
+    updated = read_workbook(path, intent)
+    assert updated.parts["tail_print"] == original.parts["tail_print"]
+    wing = updated.parts["wing_print"]
+    assert wing.rate == Range(0.72, 0.85, 1.02)
+    assert preset in wing.source
+
+    def wing_mass(inputs, level="expected"):
+        result = evaluate_mass(inputs, "empty", mass_level=level, surface_areas_m2={wing.geometry_key: 0.20})
+        return next(part for part in result.components if part.component_id == "wing_print")
+
+    assert [wing_mass(updated, level).mass_kg for level in ("low", "expected", "high")] == pytest.approx(
+        [0.144, 0.170, 0.204]
+    )
+    assert preset in wing_mass(updated).source
+
+    with path.open("rb") as file:
+        book = load_workbook(file)
+    row = next(row for row in book["Parts"].iter_rows() if row[0].value == "wing_print")
+    columns = {cell.value: cell.column - 1 for cell in book["Parts"][1]}
+    row[columns["measured_mass"]].value = 0.181
+    row[columns["measurement_source"]].value = "Scale reading"
+    row[columns["rate_expected"]].value = 0.87
+    book.save(path)
+    book.close()
+    result = runner.invoke(app, [*command, "wing_print", preset])
+    assert result.exit_code == 0, result.output
+    measured = wing_mass(read_workbook(path, intent))
+    assert measured.mass_kg == pytest.approx(0.181)
+    assert measured.source == "Scale reading"
+
+
+def test_surface_mass_preset_keeps_intervening_workbook_edit(tmp_path, monkeypatch):
+    from openpyxl import Workbook
+
+    path = tmp_path / "workbook.xlsx"
+    copy2(ROOT / "designs/sae-adv-2027/workbook.xlsx", path)
+    save = Workbook.save
+    edited = (DESIGN / "workbook.xlsx").read_bytes()
+
+    def save_after_other_edit(book, target):
+        save(book, target)
+        path.write_bytes(edited)
+
+    monkeypatch.setattr(Workbook, "save", save_after_other_edit)
+    with pytest.raises(WorkbookError, match="changed while applying the preset"):
+        apply_surface_mass_preset(path, "wing_print", "utat-lwpla-outer-panel-v1")
+    assert path.read_bytes() == edited
 
 
 def test_renamed_pack_cases_keep_workbook_station_rules(tmp_path):
