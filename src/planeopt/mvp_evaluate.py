@@ -645,20 +645,22 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             record["plots"]["section_lift_basis"] = "Bare main-wing lifting-line prediction at first section stall"
 
     checks = record["requirements"]
-    margins_closed = all(checks.get(key, {}).get("status") in CONFIRMED
-                         for key in ("static_margin_window", "pitch_trim_throw", "helix_angle"))
-    if not margins_closed or not complete_cases:
-        cg.update(status="open", min_mm=None, max_mm=None, width_mm=None)
-    record["recommended_cg"] = cg
     report = requirement_report(declared, checks)
     specs = {spec["id"]: spec for spec in intent["requirements"]}
+    eligibility = _eligibility(report, specs, selected, inputs.cases)
+    cg["flight_release_status"] = {
+        "eligible": "requirements_pass", "ineligible": "blocked", "open": "pending",
+    }[eligibility["eligibility"]]
+    cg["flight_release_blockers"] = eligibility["blockers"]
+    cg["flight_release_reason"] = eligibility["eligibility_reason"]
+    record["recommended_cg"] = cg
     record["requirements"] = {key: {**verdict, "type": specs[key].get("type"),
                                     "criteria": list(declared[key])}
                               for key, verdict in report.items()}
     for identifier, criteria in declared.items():
         if criteria == ("stall_speed_measure",):
             record["primary_measure"] = dict(measure, id=identifier, direction="minimize",
-                                             **_eligibility(report, specs, selected, inputs.cases))
+                                             **eligibility)
     return record
 
 

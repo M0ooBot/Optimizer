@@ -1,7 +1,6 @@
 """Hand-launch flying-wing study using check-based evaluator dispatch."""
 
 from dataclasses import dataclass, field
-from itertools import product
 from math import isfinite
 from pathlib import Path
 import shutil
@@ -11,6 +10,7 @@ import numpy as np
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
 from .mvp_fw_avl import FlyingWingAVL
+from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
     mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
     static_margin_check, wing_stall,
@@ -151,6 +151,7 @@ class _Study:
         self.stalls = {}
         self.stall_levels = {}
         self.trim_contexts = {}
+        self.launch_speeds = {}
         self.travel = None
         self.travel_gap = None
         self.power = None
@@ -201,6 +202,8 @@ class _Study:
                                 section_factor=factor * aero.MVP_SECTION_FACTOR)
             levels[level] = sample
         self.stall_levels[day] = levels
+        self.launch_speeds[day] = {name: self.setup.launch_to_stall * sample["v_stall_ms"]
+                                   for name, sample in levels.items()}
         result = levels["expected"]
         self.stalls[day] = result
         self.out.section_lift[day] = levels
@@ -253,7 +256,7 @@ class _Study:
                     rows[name] = open_row(self.travel_gap or "Pitch model band is unavailable")
         return rows
 
-    def trim_at(self, model, phase, speed, mass_kg, cg, mode, *, seed=None):
+    def trim_at(self, model, phase, speed, mass_kg, cg, mode, *, seed=None, station=False):
         sample = model.trim(speed, mass_kg, cg, 0.) if seed is None else seed
         if mode == "on":
             if self.power is None:
@@ -263,23 +266,86 @@ class _Study:
         sample["ll_full"] = ll_comparison(
             model.airplane, model.atmosphere, self.installation, sample, travel=self.travel,
         )
-        sample["ll_main"] = ll_comparison(
-            bare, model.atmosphere, self.installation, sample, same_geometry=False, travel=self.travel,
-        )
+        if not station:
+            sample["ll_main"] = ll_comparison(
+                bare, model.atmosphere, self.installation, sample, same_geometry=False, travel=self.travel,
+            )
         return sample, self.trim_rows(model, sample, phase)
 
-    def station_checks(self, cg_x):
-        """Re-run the full W2, W3 and W5 case matrix at an installed pack CG station."""
-        checks = {key: [] for key in ("static_margin_window", "pitch_trim_throw", "helix_angle")}
-        for tag, (model, phase, speed, mass, cg, mode) in self.trim_contexts.items():
-            applicable = set(checks) - ({"helix_angle"} if phase != "launch" else set())
-            try:
-                _, rows = self.trim_at(model, phase, speed, mass, (cg_x, *cg[1:]), mode)
-            except _ERRORS as error:
-                rows = {key: open_row(str(error)) for key in applicable}
-            for key in applicable:
-                checks[key].append(_label(rows.get(key, open_row("Case evidence is missing")), tag))
-        return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}
+    def station_checks(self, cg_x, mass_pairs):
+        """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
+        checks = {key: [] for key in CG_MUSTS}
+        cruise = {}
+        samples = {}
+        for (day, phase, case, mode), (model, _, speed, _, _, _) in self.trim_contexts.items():
+            applicable = tuple(key for key in checks if key != "helix_angle" or phase == "launch")
+            for level, (forward, aft) in mass_pairs.items():
+                cg_forward, cg_aft = forward.cg_xyz_m, aft.cg_xyz_m
+                fraction = (cg_x - cg_forward[0]) / (cg_aft[0] - cg_forward[0])
+                cg = (cg_x, *(a + fraction * (b - a)
+                               for a, b in zip(cg_forward[1:], cg_aft[1:], strict=True)))
+                actual_speed = self.launch_speeds[day][level] if phase == "launch" else speed
+                key = day, phase, actual_speed, forward.mass_kg, cg, mode
+                tag = f"{day} {case} {phase} power {mode} [{level} mass]"
+                try:
+                    if key not in samples:
+                        if phase != "launch" and actual_speed <= self.stall_levels[day][level]["v_stall_ms"]:
+                            raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
+                        seed = samples[key[:-1] + ("off",)][0] if mode == "on" else None
+                        samples[key] = self.trim_at(model, phase, actual_speed, forward.mass_kg, cg, mode,
+                                                    seed=seed, station=True)
+                    sample, rows = samples[key]
+                except _ERRORS as error:
+                    raise ValueError(f"{tag}: {error}") from error
+                for check in applicable:
+                    row = _label(rows.get(check, open_row("Case evidence is missing")), tag)
+                    if not row.get("evidence_resolved"):
+                        raise ValueError(f"{CG_MUSTS[check]} {row['reason']}")
+                    checks[check].append(row)
+                if phase == "cruise":
+                    cruise[tag] = sample["deflection_deg"]
+                    if mode == "on" and level == "expected" and model.atmosphere is self.setup.design_atmosphere:
+                        cruise["design_day_power_on_expected"] = sample["deflection_deg"]
+        return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}, cruise
+
+    def recommend_cg(self):
+        reason = "A recommended CG requires closed W2, W3 and W5 evidence for both installed pack cases"
+        unavailable = dict(status="open", min_mm=None, max_mm=None, width_mm=None,
+                           station_mm=None, cruise_trim_deg=None, reason=reason)
+        if set(self.setup.mass_cases) != {"pack_forward", "pack_aft"}:
+            return unavailable
+        if set(self.setup.mass_cases) != self.setup.inputs.cases.keys():
+            return unavailable
+        expected_tags = {(day, phase, case, mode)
+                         for day in ("warm", "cold")
+                         for phase, cases in _PITCH_CASES.items()
+                         for case in cases for mode in ("off", "on")}
+        if self.trim_contexts.keys() != expected_tags or set(self.stall_levels) != {"warm", "cold"}:
+            return unavailable
+        for check, must in CG_MUSTS.items():
+            rows = self.rows[check]
+            if not rows:
+                return unavailable
+            for row in rows:
+                if not row.get("evidence_resolved"):
+                    return {**unavailable, "reason": f"{must} {row['reason']}"}
+
+        root_le = float(self.setup.candidate.bare_airplane.wings[0].xsecs[0].xyz_le[0])
+        mass_pairs = {}
+        domain = {}
+        for level in _LEVELS:
+            forward, aft = (self.setup.mass(case, 0, level, None) for case in ("pack_forward", "pack_aft"))
+            if (forward.cg_xyz_m is None or aft.cg_xyz_m is None or not forward.mass_kg
+                    or forward.mass_kg != aft.mass_kg or forward.cg_xyz_m[0] >= aft.cg_xyz_m[0]):
+                return {**unavailable, "reason": f"Installed CG travel is unresolved for {level} mass"}
+            mass_pairs[level] = forward, aft
+            domain[level] = dict(
+                forward_mm=1000 * (forward.cg_xyz_m[0] - root_le),
+                aft_mm=1000 * (aft.cg_xyz_m[0] - root_le),
+            )
+        low = max(forward.cg_xyz_m[0] for forward, _ in mass_pairs.values())
+        high = min(aft.cg_xyz_m[0] for _, aft in mass_pairs.values())
+        return cg_interval(lambda x: self.station_checks(x, mass_pairs), low, high, root_le, domain=domain)
 
     def power_point(self, speed, atmosphere, *, power=None, avionics=None):
         unit = self.power if power is None else power
@@ -411,7 +477,7 @@ class _Study:
                         args = model, phase, speed, mass.mass_kg, mass.cg_xyz_m, mode
                         off = pair.get("off", {})
                         sample, rows = self.trim_at(*args, seed=off if "deflection_deg" in off else None)
-                        self.trim_contexts[tag] = args
+                        self.trim_contexts[day, phase, case, mode] = args
                         pair[mode] = sample
                     except _ERRORS as error:
                         rows = {check: open_row(str(error)) for check in (
@@ -463,12 +529,7 @@ class _Study:
             unit="m/s", station=stall.get("expected", {}).get("critical_station"),
             status="bounded" if stall else "open",
         )
-        cruise_trim = {day: {case: modes["off"]["deflection_deg"] for case, modes in data["cases"].items()
-                             if case.endswith(" cruise") and "deflection_deg" in modes["off"]}
-                       for day, data in self.out.flights.items()}
-        self.out.recommended_cg = dict(status="open", min_mm=None, max_mm=None, width_mm=None,
-                                       cruise_trim_deg=cruise_trim,
-                                       reason="A recommended CG requires closed W2, W3 and W5 evidence")
+        self.out.recommended_cg = self.recommend_cg()
         return self.out
 
 
