@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 from itertools import product
 from math import isfinite
+from pathlib import Path
+import shutil
 
 import numpy as np
 
@@ -114,15 +116,17 @@ def _cruise_power(model, power, sample_off, auxiliary_power_w):
         if forward <= 0:
             raise ValueError("Installed thrust does not act forward at the cruise trim")
         thrust = drag / forward
+        point = power.operating_point(speed, model.atmosphere, required_thrust_n=thrust,
+                                      auxiliary_power_w=auxiliary_power_w)
+        if point["violations"]:
+            raise ValueError("Cruise power limit: " + ", ".join(point["violations"]))
+        forces, _ = model.installation.loads(point["motor_thrusts_n"], cg)
+        unit_force = forces.sum(axis=0) / point["thrust_n"]
         if abs(drag - sample["thrust_forward_n"]) <= 1e-4:
             break
-        sample = model.trim(speed, mass, cg, thrust)
+        sample = model.trim(speed, mass, cg, point["motor_thrusts_n"])
     else:
         raise ValueError("Cruise did not balance axial, normal and pitch loads")
-    point = power.operating_point(speed, model.atmosphere, required_thrust_n=thrust,
-                                  auxiliary_power_w=auxiliary_power_w)
-    if point["violations"]:
-        raise ValueError("Cruise power limit: " + ", ".join(point["violations"]))
     return {**sample, "drag_n": drag, "axial_force_residual_n": sample["thrust_forward_n"] - drag,
             "power": point}
 
@@ -136,7 +140,7 @@ def _duration(power, point):
 
 
 class _Study:
-    def __init__(self, setup):
+    def __init__(self, setup, *, avl_command=None):
         self.setup = setup
         self.rows = {key: [] for key in CHECKS}
         self.out = HandLaunchResult(not_checked=list(_NOT_CHECKED))
@@ -149,7 +153,9 @@ class _Study:
         self.power = None
         self.power_gap = setup.power_gap
         self.installation = None
-        self.avl = FlyingWingAVL(setup.candidate, setup.study.get("avl_command", "avl"))
+        self.avl = FlyingWingAVL(
+            setup.candidate, avl_command or shutil.which("avl") or str(Path.home() / ".local" / "bin" / "avl"),
+        )
         try:
             self.travel = _physical_travel(setup.candidate, setup.inputs)
         except _ERRORS as error:
@@ -242,8 +248,12 @@ class _Study:
                     rows[name] = open_row(self.travel_gap or "Pitch model band is unavailable")
         return rows
 
-    def trim_at(self, model, phase, speed, mass_kg, cg, thrust):
-        sample = model.trim(speed, mass_kg, cg, thrust)
+    def trim_at(self, model, phase, speed, mass_kg, cg, mode, *, seed=None):
+        sample = model.trim(speed, mass_kg, cg, 0.) if seed is None else seed
+        if mode == "on":
+            if self.power is None:
+                raise ValueError(self.power_gap or "Installed power model is unavailable")
+            sample = _cruise_power(model, self.power, sample, self.setup.avionics_power_w.expected)
         bare = self.setup.candidate.bare_airplane
         sample["ll_full"] = ll_comparison(
             model.airplane, model.atmosphere, self.installation, sample, travel=self.travel,
@@ -256,10 +266,10 @@ class _Study:
     def station_checks(self, cg_x):
         """Re-run the full W2, W3 and W5 case matrix at an installed pack CG station."""
         checks = {key: [] for key in ("static_margin_window", "pitch_trim_throw", "helix_angle")}
-        for tag, (model, phase, speed, mass, cg, thrust) in self.trim_contexts.items():
+        for tag, (model, phase, speed, mass, cg, mode) in self.trim_contexts.items():
             applicable = set(checks) - ({"helix_angle"} if phase != "launch" else set())
             try:
-                _, rows = self.trim_at(model, phase, speed, mass, (cg_x, *cg[1:]), thrust)
+                _, rows = self.trim_at(model, phase, speed, mass, (cg_x, *cg[1:]), mode)
             except _ERRORS as error:
                 rows = {key: open_row(str(error)) for key in applicable}
             for key in applicable:
@@ -311,17 +321,16 @@ class _Study:
         self.add("hand_launch_screen", day, open_row("Hand-launch screening requires designer approval",
                                                      screens=screens))
 
-    def cruise(self, day, case, model, mass, off):
+    def cruise(self, day, case, model, mass, off, on):
         from .mvp_fw_lateral import elevon_yaw, lateral_directional, lateral_modes
 
         tag = f"{day} {case} cruise"
         # Use axial/normal/pitch equilibrium for level, throttled cruise when
         # available. W3's OFF and full-power cases are separate fixed modes.
-        cruise = None
+        cruise = on if "power" in on else None
         try:
-            if self.power is None:
-                raise ValueError(self.power_gap or "Installed power model is unavailable")
-            cruise = _cruise_power(model, self.power, off, self.setup.avionics_power_w.expected)
+            if cruise is None:
+                raise ValueError(on["reason"])
             seconds = _duration(self.power, cruise["power"])
             limit = self.thresholds("cruise_endurance").get("cruise_duration_min")
             if limit is not None:
@@ -380,34 +389,25 @@ class _Study:
                                  "speed_basis": setup.study.get("speed_basis"), "cases": {}}
         for phase, cases in _PITCH_CASES.items():
             speed = speeds[phase]
-            try:
-                if speed is None or not isfinite(speed) or speed <= 0:
-                    raise ValueError(f"{phase.capitalize()} speed is unavailable")
-                if phase != "launch" and launch is not None and speed <= launch["v_stall_ms"]:
-                    raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
-                if phase == "fast" and speeds["cruise"] is not None and speed < speeds["cruise"]:
-                    raise ValueError("Fastest study speed is below cruise")
-                full = self.power_point(speed, atmosphere)
-                full_gap = None
-            except _ERRORS as error:
-                full, full_gap = None, str(error)
             for case in cases:
                 mass = nominal.get(case)
                 pair = {}
-                for mode in ("off", "full"):
+                for mode in ("off", "on"):
                     tag = f"{day} {case} {phase} power {mode}"
                     try:
                         if mass is None or mass.cg_xyz_m is None or mass.mass_kg is None:
                             raise ValueError("Workbook mass and CG are incomplete")
                         if speed is None or not isfinite(speed) or speed <= 0:
                             raise ValueError(f"{phase.capitalize()} speed is unavailable")
-                        if mode == "full" and full_gap:
-                            raise ValueError(full_gap)
-                        thrust = 0. if mode == "off" else full["motor_thrusts_n"]
-                        args = model, phase, speed, mass.mass_kg, mass.cg_xyz_m, thrust
-                        sample, rows = self.trim_at(*args)
+                        if phase != "launch" and launch is not None and speed <= launch["v_stall_ms"]:
+                            raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
+                        if phase == "fast" and speeds["cruise"] is not None and speed < speeds["cruise"]:
+                            raise ValueError("Fastest study speed is below cruise")
+                        args = model, phase, speed, mass.mass_kg, mass.cg_xyz_m, mode
+                        off = pair.get("off", {})
+                        sample, rows = self.trim_at(*args, seed=off if "deflection_deg" in off else None)
                         self.trim_contexts[tag] = args
-                        pair[mode] = {**sample, "power": full if mode == "full" else None}
+                        pair[mode] = sample
                     except _ERRORS as error:
                         rows = {check: open_row(str(error)) for check in (
                             "static_margin_window", "pitch_trim_throw", "control_mixing_travel",
@@ -416,18 +416,26 @@ class _Study:
                         pair[mode] = {"reason": str(error)}
                     for check, row in rows.items():
                         self.add(check, tag, row)
+                tag = f"{day} {case} {phase}"
+                if "throttle_trim_change" in self.setup.quantities:
+                    try:
+                        if "deflection_deg" not in pair["off"]:
+                            raise ValueError(pair["off"]["reason"])
+                        full = self.power_point(speed, atmosphere)
+                        sample = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, full["motor_thrusts_n"])
+                        pair["full"] = {**sample, "power": full}
+                        change = sample["deflection_deg"] - pair["off"]["deflection_deg"]
+                        self.add("throttle_trim_change", tag, dict(
+                            status="pass", reason=f"OFF to full throttle changes AVL trim by {change:+.2f}°",
+                            margin=None, change_deg=change, basis="fixed speed and altitude, axial force free",
+                        ))
+                    except _ERRORS as error:
+                        pair["full"] = {"reason": str(error)}
+                        self.add("throttle_trim_change", tag, open_row(str(error)))
                 self.out.flights[day]["cases"][f"{case} {phase}"] = pair
-                if "deflection_deg" in pair["off"] and "deflection_deg" in pair["full"]:
-                    change = pair["full"]["deflection_deg"] - pair["off"]["deflection_deg"]
-                    self.add("throttle_trim_change", f"{day} {case} {phase}",
-                             dict(status="pass", reason=f"OFF to full throttle changes AVL trim by {change:+.2f}°",
-                                  margin=None, change_deg=change))
-                else:
-                    self.add("throttle_trim_change", f"{day} {case} {phase}",
-                             open_row("Both OFF and full-throttle pitch roots are required"))
                 if phase == "cruise":
                     if "deflection_deg" in pair["off"]:
-                        self.cruise(day, case, model, mass, pair["off"])
+                        self.cruise(day, case, model, mass, pair["off"], pair["on"])
                     else:
                         for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
                             self.add(check, f"{day} {case} cruise", open_row(pair["off"]["reason"]))
@@ -459,7 +467,9 @@ class _Study:
         return self.out
 
 
-def run_hand_launch(setup):
-    return _Study(setup).run()
+def run_hand_launch(setup, *, avl_command=None):
+    return _Study(setup, avl_command=avl_command).run()
+
+
 
 

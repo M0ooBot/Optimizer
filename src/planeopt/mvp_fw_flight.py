@@ -94,12 +94,35 @@ class AVLTrimModel:
             return np.array([air["CL"] + (up - weight * cos(gamma)) / q_s,
                              air["Cm"] + pitch_nm / (q_s * self.chord)])
 
-        fit = _root(residual, (5., -3.), ((-15., -45.), (18., 45.)))
-        if np.max(np.abs(fit.fun)) > FIT_TOL:
+        low, high = np.array((-15., -45.)), np.array((18., 45.))
+        point = np.array((5., -3.))
+        if not climb:
+            for _ in range(7):
+                alpha, pitch = point
+                air, _, _, _, _, _ = state(alpha, pitch)
+                error = residual(alpha, pitch)
+                if max(abs(error)) <= FIT_TOL:
+                    break
+                inclined_up = _forward_up(force, alpha + 90)[1] / q_s
+                derivatives = np.array([
+                    [radians(air["CLa"] + inclined_up), air.get("CLd01", 0.)],
+                    [radians(air["Cma"]), air.get("Cmd01", 0.)],
+                ])
+                if abs(np.linalg.det(derivatives)) <= 1e-9:
+                    break
+                next_point = np.clip(point - np.linalg.solve(derivatives, error), low, high)
+                if np.linalg.norm(next_point - point) < 1e-5:
+                    break
+                point = next_point
+        error = residual(*point)
+        if max(abs(error)) > FIT_TOL:
+            fit = _root(residual, point, (low, high))
+            point, error = fit.x, fit.fun
+        if max(abs(error)) > FIT_TOL:
             raise ValueError(f"AVL trim unresolved at {speed:.2f} m/s: "
-                             f"CL residual {fit.fun[0]:+.5f}, Cm residual {fit.fun[1]:+.5f}, "
-                             f"elevon {fit.x[1]:+.2f}°")
-        alpha, pitch = map(float, fit.x)
+                             f"CL residual {error[0]:+.5f}, Cm residual {error[1]:+.5f}, "
+                             f"elevon {point[1]:+.2f}°")
+        alpha, pitch = map(float, point)
         air, forward, up, drag, gamma, sin_gamma = state(alpha, pitch)
         if not abs(sin_gamma) < 1:
             raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
@@ -115,8 +138,8 @@ class AVLTrimModel:
                     static_margin=static_margin, neutral_point_x_m=air.get("Xnp"),
                     thrust_forward_n=forward, thrust_up_n=up, thrust_pitch_nm=pitch_nm,
                     motor_forces_xyz_n=forces.tolist(), motor_moments_xyz_nm=moments.tolist(),
-                    normal_force_residual_n=float(q_s * fit.fun[0]),
-                    pitch_residual_nm=float(q_s * self.chord * fit.fun[1]),
+                    normal_force_residual_n=float(q_s * error[0]),
+                    pitch_residual_nm=float(q_s * self.chord * error[1]),
                     drag_n=drag, climb_angle_deg=degrees(gamma), climb_rate_ms=speed * sin_gamma,
                     avl=avl)
 
@@ -167,6 +190,7 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
             evidence["reason"] = str(error)
     report["valid"] = same_geometry and all(mesh["valid"] for mesh in report["meshes"])
     return report
+
 
 
 

@@ -100,29 +100,46 @@ def roll_authority_check(model, sample, quantities, travel, band):
         low = max(right["min"] - pitch, pitch - left["max"])
         high = min(right["max"] - pitch, pitch - left["min"])
         for helix in (-target, target):
-            def moment(roll):
-                return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)["Cl"]
+            def rolling(roll):
+                return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
 
             if low > high:
                 margin = high - low
                 roll = residual = None
             else:
-                low_cl, high_cl = moment(low), moment(high)
-                neutral_cl = moment(0.)
+                neutral = rolling(0.)
+                neutral_cl, derivative = neutral["Cl"], neutral.get("Cl_roll", 0.)
                 if neutral_cl * helix >= 0:
                     return open_row("AVL did not predict restoring roll damping at the prescribed helix")
-                if low_cl * high_cl > 0:
-                    roll = residual = None
-                    slope = abs((high_cl - low_cl) / (high - low)) if high > low else 0
-                    if slope < 1e-8:
-                        return open_row("AVL has no resolved roll effectiveness over the remaining travel")
-                    margin = -min(abs(low_cl), abs(high_cl)) / slope
+                if abs(derivative) < 1e-8:
+                    return open_row("AVL has no resolved roll effectiveness over the remaining travel")
+                roll = -neutral_cl / derivative
+                residual = float("inf")
+                for _ in range(2):
+                    if not low <= roll <= high:
+                        break
+                    residual = rolling(roll)["Cl"]
+                    if abs(residual) <= 2e-5:
+                        break
+                    roll -= residual / derivative
                 else:
-                    roll = brentq(moment, low, high, xtol=1e-4)
-                    residual = moment(roll)
-                    if abs(residual) > 2e-5:
-                        return open_row("AVL did not balance the rolling moment at the prescribed helix")
+                    residual = float("inf")
+                if low <= roll <= high and abs(residual) <= 2e-5:
                     margin = min(roll - low, high - roll)
+                else:
+                    def moment(command):
+                        return rolling(command)["Cl"]
+
+                    low_cl, high_cl = moment(low), moment(high)
+                    if low_cl * high_cl > 0:
+                        roll = residual = None
+                        margin = -min(abs(low_cl), abs(high_cl)) / abs(derivative)
+                    else:
+                        roll = brentq(moment, low, high, xtol=1e-4)
+                        residual = moment(roll)
+                        if abs(residual) > 2e-5:
+                            return open_row("AVL did not balance the rolling moment at the prescribed helix")
+                        margin = min(roll - low, high - roll)
             samples.append(dict(helix=helix, pitch_deg=pitch, band_offset_deg=delta,
                                 available_roll_range_deg=[low, high], required_roll_deg=roll,
                                 roll_residual=residual, travel_margin_deg=margin))
@@ -190,4 +207,5 @@ def span_loading(airplane, atmosphere, sample):
     gamma = np.ravel(lattice.vortex_strengths)
     return dict(**fit_loading_exponent((y - y0) / (y1 - y0), gamma),
                 geometry="bare main wing only", method="LL circulation at full-wing AVL cruise command")
+
 

@@ -1,0 +1,121 @@
+"""Production flying-wing physics screens and model-evidence behavior."""
+
+from math import tan, radians
+from pathlib import Path
+import shutil
+from types import SimpleNamespace
+
+import aerosandbox as asb
+import numpy as np
+import pytest
+
+from planeopt import aero
+from planeopt.atmosphere import Atmosphere
+from planeopt.mvp_flight import ThrustInstallation
+from planeopt.mvp_fw_avl import FlyingWingAVL
+from planeopt.mvp_fw_checks import (
+    fit_loading_exponent, mixing_travel_check, pitch_trim_check, roll_authority_check, wing_stall,
+)
+from planeopt.mvp_fw_flight import AVLTrimModel
+
+
+WARM = Atmosphere.from_pressure_temperature(99500., 293.15)
+TRAVEL = {side: {"min": -20., "max": 20.} for side in ("elevon_left", "elevon_right")}
+PITCH = {"pitch_trim_band": 2., "trim_throw_max": 1/3}
+SEMISPAN, ROOT_CHORD, ELEVON_START, HINGE = .52, .32, .208, .78
+
+
+@pytest.fixture
+def avl_path():
+    executable = shutil.which("avl") or Path.home() / ".local/bin/avl"
+    if not Path(executable).is_file():
+        pytest.skip("AVL executable unavailable")
+    return str(executable)
+
+
+def _wing(*, airfoil, taper=.5, washout=0., sweep=25.):
+    section_y = (0., ELEVON_START, SEMISPAN)
+    wing = asb.Wing(name="main", symmetric=True, xsecs=[
+        asb.WingXSec(
+            xyz_le=[y * tan(radians(sweep)), y, 0.],
+            chord=ROOT_CHORD * (1 - (1 - taper) * y / SEMISPAN),
+            twist=-washout * y / SEMISPAN, airfoil=asb.Airfoil(airfoil),
+            control_surfaces=([asb.ControlSurface(name="elevon", hinge_point=HINGE)]
+                              if index == 1 else []),
+        )
+        for index, y in enumerate(section_y)
+    ])
+    airplane = asb.Airplane(wings=[wing])
+    hinge_points = [np.asarray(section.xyz_le) + (section.chord * HINGE, 0., 0.)
+                    for section in wing.xsecs[1:]]
+    axis = hinge_points[1] - hinge_points[0]
+    geometry = SimpleNamespace(hinge_fractions=(None, HINGE, HINGE),
+                               hinge_direction_asb=axis / np.linalg.norm(axis))
+    return SimpleNamespace(airplane=airplane, bare_airplane=airplane, fw_geometry=geometry)
+
+
+def test_unreflexed_avl_wing_exceeds_pitch_limit_and_pusher_height_changes_equilibrium(avl_path):
+    candidate = _wing(airfoil="naca4412")
+    avl = FlyingWingAVL(candidate, avl_path)
+    cg = (.155, 0., 0.)
+    low = ThrustInstallation.from_motors([((-1., 0., 0.), (.45, 0., .01))])
+    high = ThrustInstallation.from_motors([((-1., 0., 0.), (.45, 0., .06))])
+    low_trim = AVLTrimModel(avl, candidate.airplane, WARM, low).trim(9., .70, cg, 3.)
+    high_trim = AVLTrimModel(avl, candidate.airplane, WARM, high).trim(9., .70, cg, 3.)
+    result = pitch_trim_check(high_trim, PITCH, TRAVEL)
+    assert result["provisional_status"] == "fail"
+    assert result["status"] == "open"
+    assert f"{high_trim['deflection_deg']:+.2f}°" in result["reason"]
+    assert high_trim["thrust_pitch_nm"] - low_trim["thrust_pitch_nm"] == pytest.approx(-3 * .05, rel=.02)
+    assert abs(low_trim["pitch_residual_nm"]) < 2e-4
+    assert abs(high_trim["normal_force_residual_n"]) < 2e-4
+    assert high_trim["deflection_deg"] < low_trim["deflection_deg"]
+
+
+def test_w3_provisional_failure_does_not_resolve_conflicting_models():
+    sample = {"deflection_deg": -10., "ll_full": {"valid": True, "meshes": [{"deflection_deg": -2.}]}}
+    result = pitch_trim_check(sample, PITCH, TRAVEL)
+    assert result["provisional_status"] == "fail"
+    assert result["status"] == "open"
+    assert "Independent AVL and lifting-line" in result["reason"]
+
+
+def test_mixed_travel_names_governing_surface_when_separate_commands_fit():
+    travel = {**TRAVEL, "elevon_left": {"min": -13., "max": 20.}}
+    sample = {"deflection_deg": -6., "ll_full": {"valid": True, "meshes": [{"deflection_deg": -6.}]}}
+    result = mixing_travel_check(sample, travel, 2., 10.)
+    assert result["status"] == "fail"
+    assert result["governing_surface"] == "elevon_left"
+    assert "elevon_left" in result["reason"] and "-16.00°" in result["reason"]
+
+
+def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
+    sample = model.trim(9., .70, (.15, 0., 0.), 0.)
+    sample["ll_full"] = {"valid": True, "meshes": [{"deflection_deg": sample["deflection_deg"]}]}
+    result = roll_authority_check(model, sample, {"wingtip_helix_min": .07}, TRAVEL, 2.)
+    assert result["status"] == "pass"
+    assert len(result["samples"]) == 6
+    assert {row["helix"] for row in result["samples"]} == {-.07, .07}
+    assert max(abs(row["roll_residual"]) for row in result["samples"]) < 2e-5
+
+
+@pytest.mark.slow
+def test_untwisted_tapered_wing_stalls_near_tip_and_washout_moves_station_inboard():
+    results = []
+    for washout in (0., 3.):
+        wing = _wing(airfoil="mh45", taper=.3, washout=washout)
+        results.append(wing_stall(wing.bare_airplane, .70, WARM, (ELEVON_START, SEMISPAN),
+                                  section_factor=aero.MVP_SECTION_FACTOR))
+    straight, washed = results
+    assert straight["critical_semispan_fraction"] > .85
+    assert straight["critical_station"]["airfoil"]
+    assert washed["critical_semispan_fraction"] < straight["critical_semispan_fraction"]
+
+
+def test_elliptical_loading_exponent():
+    eta = np.linspace(.01, .99, 50)
+    result = fit_loading_exponent(eta, 1.4 * np.sqrt(1 - eta**2))
+    assert result["exponent"] == pytest.approx(.5, abs=.05)
+    assert result["normalized_rms_error"] < .001
