@@ -11,11 +11,28 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 .wrap {overflow-x:auto} img {width:100%;min-width:16rem;max-width:30rem} th {min-width:5rem}
 </style>
 <main><h1>Candidate comparison</h1>
-{% for pair in result.payload_comparisons %}<p><strong>{{ pair.revisions|join(" / ") }}</strong> · {{ pair.reason }}.
+{% for pair in result.get("payload_comparisons", result.get("primary_comparisons", [])) %}<p><strong>{{ pair.revisions|join(" / ") }}</strong> · {{ pair.reason }}.
 {% for edge in pair.reversals %}Order reverses for {{ edge.input }} at {{ edge.level }} ({{ edge['values']|join(" / ") }}).{% endfor %}</p>{% endfor %}
 <div class="wrap"><table>
 <thead><tr><th scope="col">Measure</th>{% for record in records %}<th scope="col">{{ record.revision }}</th>{% endfor %}</tr></thead>
-<tbody><tr><th scope="row">Payload (lb)</th>{% for payload in result.payloads %}<td>
+<tbody>
+{% if result.primary_measures is defined %}
+{% if result.primary_measures|select|list %}
+<tr><th scope="row">Stall speed (m/s)</th>
+{% for measure in result.primary_measures %}<td>{% if measure %}
+{% if measure.expected is number %}{{ '%.3f'|format(measure.expected) }}{% else %}Unavailable{% endif %}
+{% if measure.low is number and measure.high is number %}<small>Range {{ '%.3f'|format(measure.low) }}–{{ '%.3f'|format(measure.high) }} m/s</small>{% endif %}
+{% if measure.station %}<small>First stall {{ measure.station.surface }}{% if measure.station.span_fraction is number %} at {{ '%.0f'|format(100 * measure.station.span_fraction) }}% semispan{% elif measure.station.y_m is number %} at {{ '%.3f'|format(measure.station.y_m) }} m spanwise{% endif %}</small>{% endif %}
+<small>{{ measure.reason }}</small><small>{{ measure.eligibility_reason }}{% if measure.blockers %} ({{ measure.blockers|join(", ") }}){% endif %}</small>
+{% else %}Unavailable{% endif %}</td>{% endfor %}</tr>
+{% endif %}
+<tr><th scope="row">Recommended CG</th>
+{% for record in records %}<td>{% set cg = record.get('recommended_cg', {}) %}
+{% if cg.min_mm is number and cg.max_mm is number %}{{ '%.1f'|format(cg.min_mm) }}–{{ '%.1f'|format(cg.max_mm) }} mm from root leading edge{% if cg.width_mm is number %}<small>{{ '%.1f'|format(cg.width_mm) }} mm wide</small>{% endif %}
+{% else %}Open{% endif %}<small>{{ cg.reason }}</small>
+{% if cg.cruise_trim_deg is number %}<small>Cruise trim {{ '%.2f'|format(cg.cruise_trim_deg) }}°</small>{% endif %}</td>{% endfor %}</tr>
+{% else %}
+<tr><th scope="row">Payload (lb)</th>{% for payload in result.payloads %}<td>
 {% if payload.expected_lb is defined and payload.expected_lb is not none %}{{ '%.3f'|format(payload.expected_lb) }}
 {% if payload.low_lb is defined and payload.high_lb is defined and payload.low_lb is not none and payload.high_lb is not none %}<small>Range {{ '%.3f'|format(payload.low_lb) }}–{{ '%.3f'|format(payload.high_lb) }} lb</small>{% else %}<small>Range unavailable</small>{% endif %}
 {% else %}Cannot assess{% endif %}<small>{{ payload.reason }}</small>
@@ -30,6 +47,7 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% if issue.unassessed_sample %}<small>{% if issue.unassessed_sample.case == 'empty' %}Empty case unassessed{% else %}Unassessed{% endif %} at {{ '%.3f'|format(issue.unassessed_sample.payload_kg / kg_per_lb) }} lb · {{ issue.unassessed_sample.reason }}</small>{% endif %}
 {% if issue.blocking_reason %}<small>{{ issue.blocking_reason }}</small>{% endif %}
 {% endif %}{% endfor %}</td>{% endfor %}</tr>
+{% endif %}
 {% for id, row in result.requirements.items() %}<tr><th scope="row">{{ id }}</th>{% for entry in row %}<td><strong>{{ entry.status }}</strong><span>{{ entry.reason }}</span>
 {% if entry.speed_basis %}<small>{{ entry.speed_basis }}</small>{% endif %}
 {% if entry.case %}<small>Case {{ entry.case }}</small>{% endif %}
@@ -37,7 +55,7 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% if entry.variation %}<small>{{ entry.variation.input }} · {{ entry.variation.level }}
 {% if entry.variation.value is number %}({{ '%.4g'|format(entry.variation.value) }} {{ entry.variation.units or '' }}){% endif %}</small>{% endif %}</td>{% endfor %}</tr>{% endfor %}
 {% for key,label in [('planform','Planform'),('density_altitude','Payload and takeoff limit'),('section_lift','Spanwise loading')] %}
-<tr><th scope="row">{{ label }}</th>{% for plot in plots[key] %}<td>{% if key == "section_lift" and records[loop.index0].get("plots", {}).get("section_lift_basis") %}<small>{{ records[loop.index0].plots.section_lift_basis }}</small>{% endif %}{% if plot %}<img alt="{{ label }} for {{ result.revisions[loop.index0] }}" src="data:image/png;base64,{{ plot }}">{% else %}Evidence unavailable{% endif %}</td>{% endfor %}</tr>
+{% if key != "density_altitude" or result.primary_measures is not defined %}<tr><th scope="row">{{ label }}</th>{% for plot in plots[key] %}<td>{% if key == "section_lift" and records[loop.index0].get("plots", {}).get("section_lift_basis") %}<small>{{ records[loop.index0].plots.section_lift_basis }}</small>{% endif %}{% if plot %}<img alt="{{ label }} for {{ result.revisions[loop.index0] }}" src="data:image/png;base64,{{ plot }}">{% else %}Evidence unavailable{% endif %}</td>{% endfor %}</tr>{% endif %}
 {% endfor %}
 <tr><th scope="row">Sampled loft discrepancy</th>{% for record in records %}<td>
 {% for surface, value in record.get('geometry_fidelity', {}).items() %}<span>{{ surface }} · {{ value.stations }} stations ·

@@ -15,14 +15,17 @@ import aerosandbox as asb
 import yaml
 
 from . import aero, fingerprint
-from .mvp_candidate import content_hash, local_bytes, read_candidate, spar_verdict
+from .atmosphere import Atmosphere
+from .mvp_candidate import (
+    content_hash, envelope_verdict, local_bytes, print_fit, read_candidate, spar_verdict,
+)
 from .mvp_controls import (
     AVL_CHORDWISE_PANELS, AVL_TAIL_TARGET_STRIPS, AVL_WING_TARGET_STRIPS,
     CG_REUSE_MAC, CL_TOLERANCE, MOMENT_TOLERANCE,
 )
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Range, evaluate_mass, read_workbook
-from .mvp_power import TwinPower, catalog_parts, catalog_power_ranges
+from .mvp_power import InstalledPower, catalog_parts, catalog_power_ranges
 from .mvp_server import child
 from .mvp_study import StudyConfig
 from .reference import NEURALFOIL_MODEL_SIZE
@@ -69,12 +72,14 @@ def _source_git(package_dir):
 
 def _reference_dimensions(candidate):
     plane = candidate.airplane if candidate else None
+    tailless = candidate is not None and candidate.manifest["tail_type"] == "none"
     return {
         "area_convention": "main wing AeroSandbox planform area (true surface area, counted once)",
         "area_m2": float(plane.s_ref) if plane is not None else None,
         "chord_convention": "main wing mean aerodynamic chord",
         "chord_m": float(plane.c_ref) if plane is not None else None,
-        "span_convention": "main wing horizontally projected span",
+        "span_convention": ("horizontally projected assembly span including fins and caps" if tailless
+                            else "main wing horizontally projected span"),
         "span_m": float(plane.b_ref) if plane is not None else None,
         "coordinate_axes": {"x": "aft", "y": "right", "z": "up"},
         "moment_reference_convention": (
@@ -148,6 +153,36 @@ CHECK_NUMBERS = {
 }
 
 
+
+HAND_LAUNCH_NUMBERS = {
+    "print_fit": {"projected_span_min": "m", "projected_span_max": "m", "build_volume_mm": "mm"},
+    "spar": {},
+    "envelope_fit": {"propeller_disc_clearance_min": "mm"},
+    "static_margin_window": {**CHECK_NUMBERS["static_margin_window"], "static_margin_band": "MAC"},
+    "pitch_trim_throw": {**CHECK_NUMBERS["pitch_trim_throw"], "pitch_trim_band": "deg", "elevon_throw": "deg"},
+    "throttle_trim_change": {},
+    "control_mixing_travel": {},
+    "helix_angle": CHECK_NUMBERS["helix_angle"],
+    "lateral_directional": {"cn_beta_min": "per rad", "avl_band": "ratio"},
+    "stall_speed": {"stall_speed_max": "m/s"},
+    "stall_location": {"stall_semispan_max": "ratio", "elevon_section_lift_fraction_max": "ratio"},
+    "hand_launch_screen": {"thrust_to_weight_min": "ratio", "launch_speed_max": "m/s", "climb_rate_min": "m/s"},
+    "cruise_endurance": {"cruise_duration_min": "s", "usable_energy_multiplier": "ratio"},
+    "lateral_modes": {
+        "dutch_roll_damping_min": "ratio", "spiral_time_to_double_min": "s", "avl_band": "ratio",
+        "dutch_roll_frequency_reference": "rad/s", "dutch_roll_damped_frequency_reference": "rad/s",
+        "roll_time_constant_reference": "s",
+    },
+    "stall_speed_measure": {},
+}
+PRIMARY_CHECKS = {"payload_capacity", "stall_speed_measure"}
+CONFIRMED = {"passes", "passes across the range"}
+
+
+def _hand_launch(intent):
+    return intent.get("configuration", {}).get("departure") == "hand_launch"
+
+
 def parse_requirements(intent):
     """Resolve criteria and validate limits independently of reporting identifiers."""
     if not isinstance(intent, dict) or intent.get("schema_version") != 1:
@@ -158,6 +193,7 @@ def parse_requirements(intent):
     legacy = (all("check" not in spec for spec in specs)
               and [spec.get("id") for spec in specs].count("P1") == 1
               and {str(spec.get("id")) for spec in specs} == SAE_CHECKS.keys())
+    check_library = HAND_LAUNCH_NUMBERS if _hand_launch(intent) else CHECK_NUMBERS
     requirements = {}
     quantities = {}
     for spec in specs:
@@ -173,14 +209,17 @@ def parse_requirements(intent):
         if not isinstance(numbers, dict):
             raise ValueError(f"Requirement {identifier!r} numbers must be a mapping")
         for check in checks:
-            if not isinstance(check, str) or check not in CHECK_NUMBERS:
+            if not isinstance(check, str) or check not in check_library:
                 raise ValueError(f"Unknown check {check!r} on requirement {identifier!r}")
             if check in quantities:
                 raise ValueError(f"Check {check!r} is declared more than once")
             quantities[check] = {
-                key: number(numbers, key, unit) for key, unit in CHECK_NUMBERS[check].items()
+                key: number(numbers, key, unit) for key, unit in check_library[check].items()
             }
         requirements[identifier] = tuple(checks)
+    for identifier, checks in requirements.items():
+        if len(checks) > 1 and PRIMARY_CHECKS.intersection(checks):
+            raise ValueError(f"Primary measure {identifier!r} must declare a single check")
     return requirements, quantities
 
 
@@ -192,7 +231,7 @@ def requirement_report(requirements, results):
         "cannot assess": 3, "open": 3, "passes": 4, "passes across the range": 4,
     }
     for identifier, checks in requirements.items():
-        checks = [check for check in checks if check != "payload_capacity"]
+        checks = [check for check in checks if check not in PRIMARY_CHECKS]
         if not checks:
             continue
         evidence = {check: results.get(check, row("cannot assess", "Required evidence unavailable"))
@@ -230,10 +269,10 @@ def _report_study_evidence(value, labels):
 
 
 def flight_policy(days, quantities):
-    reserve = quantities["mission_energy"]["usable_energy_multiplier"]
+    reserve = quantities.get("mission_energy", {}).get("usable_energy_multiplier", 1.)
     liftoff = number(days, "liftoff_to_stall", "ratio")
     approach = number(days, "approach_to_stall", "ratio")
-    approach_max = quantities["stall_speed"]["approach_speed_max"]
+    approach_max = quantities.get("stall_speed", {}).get("approach_speed_max", 1.)
     climb_angle = number(days, "climb_angle_max", "deg")
     if not (0 < reserve <= 1 and liftoff >= 1 and approach >= 1 and approach_max > 0
             and 0 < climb_angle < 90):
@@ -244,28 +283,73 @@ def flight_policy(days, quantities):
     if low > high:
         raise ValueError("Density altitude curve bounds must be ordered")
     altitudes = (low,) if low == high else tuple(low + (high-low)*i/8 for i in range(8)) + (high,)
-    aux = days.get("avionics_power", {})
-    watts = Range(*(number({key: {"value": aux.get(key), "unit": aux.get("unit")}}, key, "W")
-                    for key in ("low", "expected", "high")))
-    if not 0 <= watts.low <= watts.expected <= watts.high:
-        raise ValueError("Avionics power bounds must be nonnegative and ordered")
+    watts = _avionics_power(days)
     min_angle = number(days, "gear_stability_min", "deg")
     if not 0 < min_angle < 90:
         raise ValueError("Minimum gear stability angle must be between 0 and 90 degrees")
     opts = dict(liftoff_to_stall=liftoff, approach_to_stall=approach, approach_speed_max_ms=approach_max,
                 climb_angle_max_deg=climb_angle, avionics_power_w=watts.expected)
+    runway = quantities.get("ground_roll")
+    window = quantities.get("static_margin_window")
     opts.update(
-        ground_roll_max_m=min(quantities["ground_roll"]["ground_roll_max"],
-                              quantities["ground_roll"]["designer_distance"] * .3048),
-        stall_max_ms=quantities["stall_speed"]["stall_speed_max"],
-        mission_duration_s=quantities["mission_energy"]["mission_duration"],
-        climb_height_m=number(days,"climb_height","ft") * .3048,
-        static_margin_window=tuple(quantities["static_margin_window"]["static_margin_"+end]
-                                   for end in ("min","max")),
-        trim_throw_fraction=quantities["pitch_trim_throw"]["trim_throw_max"],
+        ground_roll_max_m=min(runway["ground_roll_max"], runway["designer_distance"] * .3048) if runway else 1.,
+        stall_max_ms=quantities.get("stall_speed", {}).get("stall_speed_max", 1.),
+        mission_duration_s=quantities.get("mission_energy", {}).get("mission_duration", 1.),
+        climb_height_m=number(days, "climb_height", "ft") * .3048,
+        static_margin_window=tuple(window["static_margin_" + end] for end in ("min", "max")) if window else (0., 1.),
+        trim_throw_fraction=quantities.get("pitch_trim_throw", {}).get("trim_throw_max", 1.),
     )
     return reserve, altitudes, watts, opts, min_angle
 
+
+
+def _avionics_power(days):
+    aux = days.get("avionics_power", {})
+    watts = Range(*(number({key: {"value": aux.get(key), "unit": aux.get("unit")}}, key, "W")
+                    for key in ("low", "expected", "high")))
+    if not 0 <= watts.low <= watts.expected <= watts.high:
+        raise ValueError("Avionics power bounds must be nonnegative and ordered")
+    return watts
+
+
+def hand_launch_policy(days):
+    elevation = number(days, "field_elevation", "m")
+    pressure = Atmosphere.from_density_altitude(elevation).pressure_pa
+    design, warm = (Atmosphere.from_pressure_temperature(
+        pressure, number(days[day], "temperature", "degC") + 273.15,
+    ) for day in ("design_day", "warm_day"))
+    launch_ratio = number(days, "launch_to_stall", "ratio")
+    climb_angle = number(days, "climb_angle_max", "deg")
+    if launch_ratio < 1 or not 0 < climb_angle < 90:
+        raise ValueError("Invalid hand-launch speed ratio or climb angle")
+    return design, warm, launch_ratio, climb_angle, _avionics_power(days)
+
+
+def _power_installation(inputs, catalog, reserve):
+    channels = tuple(tuple(inputs.parts[key].catalog_id for key in channel)
+                     for channel in inputs.power_channels)
+    battery_id = inputs.parts["battery"].catalog_id
+
+    def power(variations):
+        return InstalledPower.from_catalog(catalog, channels, battery_id,
+                                           variations=variations, usable_energy_multiplier=reserve)
+
+    gap = ""
+    try:
+        power({})
+    except ValueError as error:
+        gap = str(error)
+    parameters = {
+        (key, field): Range(*(spec[level] for level in ("low", "expected", "high")))
+        for channel in channels
+        for (key, field), spec in catalog_power_ranges(catalog, *channel, battery_id).items()
+    }
+    motors = tuple(inputs.parts[key] for key in inputs.motor_ids)
+    return (None if gap else power), parameters, gap, motors
+
+
+def _check_row(passed, reason, detail=None, *, unresolved="open"):
+    return row(unresolved if passed is None else "passes" if passed else "fails", reason, **(detail or {}))
 
 def empty_mass_check(mass, inputs, cap):
     base = mass("empty", 0., "expected", None)
@@ -337,7 +421,7 @@ def installation_check(candidate, inputs, catalog, req):
     endpoint = candidate.manifest.get("study", {}).get("liftoff_pitch_deg") if candidate else None
     if pitch is None or endpoint is None:
         gaps.append("ground or liftoff attitude unavailable for thrust-line envelope")
-    for part_id in ("motor_left", "motor_right"):
+    for part_id in inputs.motor_ids:
         axis = inputs.parts[part_id].thrust_axis_xyz
         if axis is None:
             gaps.append(f"{part_id} thrust axis missing")
@@ -363,23 +447,29 @@ def installation_check(candidate, inputs, catalog, req):
 
 
 def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_dir: Path):
-    selected = ["empty", "loaded"] if cases is None else sorted(cases)
-    if not selected or set(selected) - {"empty", "loaded"} or len(set(selected)) != len(selected):
-        raise ValueError("Select distinct empty and/or loaded mass cases")
     if predicted_payload_lb is not None and (
         not math.isfinite(predicted_payload_lb) or predicted_payload_lb < 0
     ):
         raise ValueError("Predicted payload must be a finite, nonnegative weight in pounds")
-    geometry = design / "geometry"
-    if geometry.resolve().parent != design.resolve():
-        raise ValueError("Geometry directory leaves the design")
-    directory = child(geometry, revision)
-    candidate = read_candidate(directory)
     intent_bytes = local_bytes(design, "intent.yaml")
     workbook_bytes = local_bytes(design, "workbook.xlsx")
     intent = yaml.safe_load(intent_bytes)
     declared, quantities = parse_requirements(intent)
-    inputs = read_workbook(io.BytesIO(workbook_bytes))
+    hand_launch = _hand_launch(intent)
+    if hand_launch and intent["configuration"].get("tail") != "none":
+        raise ValueError("The hand-launch study requires a tailless configuration")
+    if hand_launch and predicted_payload_lb is not None:
+        raise ValueError("Payload prediction is unavailable for a hand-launch study")
+    inputs = read_workbook(io.BytesIO(workbook_bytes), intent)
+    selected = sorted(inputs.cases if cases is None else cases)
+    if not selected or set(selected) - inputs.cases.keys() or len(set(selected)) != len(selected):
+        raise ValueError(f"Select distinct mass cases from {', '.join(inputs.cases)}")
+    geometry = design / "geometry"
+    if geometry.resolve().parent != design.resolve():
+        raise ValueError("Geometry directory leaves the design")
+    candidate = read_candidate(child(geometry, revision))
+    if candidate and (candidate.manifest["tail_type"] == "none") != hand_launch:
+        raise ValueError("Candidate tail type and the intent's departure configuration disagree")
     catalog = catalog_parts(catalog_dir)
     hashes = {"intent.yaml": content_hash(intent_bytes), "workbook.xlsx": content_hash(workbook_bytes),
               "catalog": content_hash(json.dumps(catalog, sort_keys=True).encode())}
@@ -387,9 +477,13 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
         hashes.update(candidate.hashes)
     versions = fingerprint.solver_versions()
     model_hash = fingerprint._package_digest().hex()
-    target = min(quantities["takeoff_mass"]["takeoff_mass_max"],
-                 quantities["takeoff_mass"]["competition_mass_max"] * LB_KG,
-                 quantities["payload_capacity"]["takeoff_mass_cap"] * LB_KG)
+    legal = quantities.get("takeoff_mass")
+    payload_cap = quantities.get("payload_capacity")
+    target = min(
+        legal["takeoff_mass_max"] if legal else math.inf,
+        legal["competition_mass_max"] * LB_KG if legal else math.inf,
+        payload_cap["takeoff_mass_cap"] * LB_KG if payload_cap else math.inf,
+    )
     geo_inputs = {}
     if candidate:
         props = candidate.manifest.get("mass_geometry", {})
@@ -399,6 +493,10 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
             spar_lengths_m=props.get("spar_lengths_m", {}),
             spar_stock_linear_mass_kg_m=ranges(props.get("spar_linear_mass_kg_m", {})),
         )
+        if hand_launch:
+            from .mvp_inputs import flying_wing_mass_elements
+            surfaces, spars = flying_wing_mass_elements(candidate, workbook_sha256=hashes["workbook.xlsx"])
+            geo_inputs.update(surface_mass_elements=surfaces, spar_mass_elements=spars)
     cat_masses = ranges({k: v["mass_kg"] for k, v in catalog.items()})
     mass_differences = {
         key: dict(catalog_id=part.catalog_id, workbook_kg=asdict(part.mass_kg),
@@ -421,18 +519,30 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
         requirements["takeoff_mass"] = empty_mass_check(mass, inputs, target)
     if "installation" in quantities:
         requirements["installation"] = installation_check(candidate, inputs, catalog, quantities["installation"])
-    if "spar" in quantities:
-        passed, reason = spar_verdict(candidate)
-        requirements["spar"] = row({True: "passes", False: "fails", None: "cannot assess"}[passed], reason)
+    if hand_launch:
+        for check, evaluator in {
+            "print_fit": lambda: print_fit(candidate, **quantities["print_fit"]),
+            "spar": lambda: spar_verdict(candidate, hashes["workbook.xlsx"], include_detail=True),
+            "envelope_fit": lambda: envelope_verdict(
+                candidate, hashes["workbook.xlsx"], hashes["catalog"], **quantities["envelope_fit"],
+            ),
+        }.items():
+            if check in quantities:
+                requirements[check] = _check_row(*evaluator())
+        if "hand_launch_screen" in quantities:
+            requirements["hand_launch_screen"] = row("open", "Hand launch requires designer approval")
+    elif "spar" in quantities:
+        requirements["spar"] = _check_row(*spar_verdict(candidate), unresolved="cannot assess")
     flight_cases = intent["flight_cases"]
-    policy = flight_policy(flight_cases, quantities)
+    policy = hand_launch_policy(flight_cases) if hand_launch else flight_policy(flight_cases, quantities)
     study_opts = candidate.manifest.get("study", {}) if candidate else {}
     comparison = dict(intent_sha256=hashes["intent.yaml"], flight_cases=flight_cases,
                       mass_cases=selected, model_digest=model_hash, solver_versions=versions, catalog_sha256=hashes["catalog"],
-                      runway_friction=asdict(inputs.gear.rolling_friction) if inputs.gear.rolling_friction else None,
+                      runway_friction=asdict(inputs.gear.rolling_friction) if inputs.gear and inputs.gear.rolling_friction else None,
                       model_bands=BANDS, neuralfoil=NEURALFOIL_MODEL_SIZE,
                       study_speeds={k: study_opts.get(k) for k in (
-                          "cruise_speed_ms","fast_speed_ms","climb_speed_ms","approach_s")})
+                          "cruise_speed_ms", "fast_speed_ms", "climb_speed_ms", "approach_s",
+                          "avl_command", "full_roll_deg")})
     provenance = dict(
         model_sha256=model_hash, source_git=_source_git(Path(__file__).resolve().parent),
         solver_versions=versions, reference_dimensions=_reference_dimensions(candidate),
@@ -448,6 +558,10 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
                   geometry_fidelity=candidate.fidelity if candidate else {},
                   mass_case_payload_kg=0., plots={"planform":candidate.planform() if candidate else []},
                   not_checked=[unknown, *NOT_CHECKED] if candidate is None else [])
+    if hand_launch:
+        return _evaluate_hand_launch(
+            record, intent, declared, quantities, candidate, inputs, catalog, mass, selected, study_opts, policy,
+        )
     if candidate:
         _run_candidate(record, candidate, inputs, catalog, quantities, flight_cases, target, mass,
                        selected, study_opts, policy)
@@ -466,26 +580,101 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
     return record
 
 
+
+def _evaluate_hand_launch(record, intent, declared, quantities, candidate, inputs, catalog,
+                          mass, selected, study, policy):
+    design, warm, launch_ratio, climb_angle, watts = policy
+    reserve = quantities.get("cruise_endurance", {}).get("usable_energy_multiplier", 1.)
+    if not 0 < reserve <= 1:
+        raise ValueError("Usable energy multiplier must be in (0, 1]")
+    record.pop("payload")
+    record.pop("prediction_lb")
+    record.pop("prediction_disagrees_by_factor_of_two")
+    record.pop("mass_case_payload_kg")
+    record["departure"] = "hand_launch"
+    record["comparison_conditions"]["atmospheres"] = {
+        "design_day": design.provenance(), "warm_day": warm.provenance(),
+    }
+    record["solver_settings"] = dict(study, launch_to_stall=launch_ratio, climb_angle_max_deg=climb_angle,
+                                     usable_energy_multiplier=reserve, avionics_power_w_range=asdict(watts))
+    measure = dict(expected=None, low=None, high=None, station=None, unit="m/s", status="open",
+                   reason="Warm-day stall estimate unavailable")
+    cg = dict(status="open", min_mm=None, max_mm=None, width_mm=None, cruise_trim_deg=None,
+              reason="A recommended CG requires closed static margin, trim and roll evidence")
+    record["not_checked"] = ["Awaiting WingBuilder candidate geometry"] if candidate is None else []
+    if candidate and any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
+        from .mvp_fw_study import HandLaunchSetup, run_hand_launch
+
+        power, parameters, gap, motors = _power_installation(inputs, catalog, reserve)
+        setup = HandLaunchSetup(
+            candidate=candidate, inputs=inputs, mass=mass, mass_cases=tuple(selected), power=power,
+            power_ranges=parameters, power_gap=gap, motors=motors, quantities=quantities,
+            design_atmosphere=design, warm_atmosphere=warm,
+            study={**study, "climb_angle_max_deg": climb_angle}, launch_to_stall=launch_ratio,
+            avionics_power_w=watts,
+        )
+        result = run_hand_launch(setup)
+        for check, verdict in result.checks.items():
+            status = {"pass": "passes", "fail": "fails"}.get(verdict["status"], verdict["status"])
+            record["requirements"][check] = {**verdict, "status": status}
+        if "hand_launch_screen" in record["requirements"]:
+            record["requirements"]["hand_launch_screen"]["status"] = "open"
+        record["flight_evidence"] = result.flights
+        record["not_checked"].extend(result.not_checked)
+        if gap:
+            record["not_checked"].append(gap)
+        measure.update(result.stall_measure)
+        if measure["expected"] is not None and "reason" not in result.stall_measure:
+            measure["reason"] = "Warm-day bare main-wing first-section stall estimate"
+        cg.update(result.recommended_cg)
+        record["tracked"] = result.tracked
+        stall = result.section_lift.get("warm", {}).get("expected", {})
+        record["plots"]["section_lift"] = [
+            dict(y_m=y, cl=cl, cl_max=maximum)
+            for y, cl, maximum in sorted(zip(stall.get("stations_y", []), stall.get("stations_cl_at_stall", []),
+                                              stall.get("stations_cl_max", []), strict=True))
+        ]
+        if measure["station"] and "critical_semispan_fraction" in stall:
+            measure["station"] = dict(measure["station"], span_fraction=stall["critical_semispan_fraction"])
+        if record["plots"]["section_lift"]:
+            record["plots"]["section_lift_basis"] = "Bare main-wing lifting-line prediction at first section stall"
+
+    checks = record["requirements"]
+    margins_closed = all(checks.get(key, {}).get("status") in CONFIRMED
+                         for key in ("static_margin_window", "pitch_trim_throw", "helix_angle"))
+    if not margins_closed or set(selected) != inputs.cases.keys():
+        cg.update(status="open", min_mm=None, max_mm=None, width_mm=None)
+    record["recommended_cg"] = cg
+    report = requirement_report(declared, checks)
+    specs = {spec["id"]: spec for spec in intent["requirements"]}
+    record["requirements"] = {key: {**verdict, "type": specs[key].get("type"),
+                                    "criteria": list(declared[key])}
+                              for key, verdict in report.items()}
+    for identifier, criteria in declared.items():
+        if criteria == ("stall_speed_measure",):
+            record["primary_measure"] = dict(measure, id=identifier, direction="minimize",
+                                             **_eligibility(report, specs, selected, inputs.cases))
+    return record
+
+
+def _eligibility(report, specs, selected, all_cases):
+    musts = {key: verdict for key, verdict in report.items() if specs[key].get("type") == "must"}
+    failures = [key for key, verdict in musts.items() if verdict["status"] == "fails"]
+    unresolved = [key for key, verdict in musts.items() if verdict["status"] not in CONFIRMED]
+    if failures:
+        return dict(eligibility="ineligible", blockers=failures, eligibility_reason="A must requirement failed")
+    if set(selected) != all_cases.keys():
+        return dict(eligibility="open", blockers=unresolved, eligibility_reason="Some required mass cases are unselected")
+    if unresolved or not musts:
+        return dict(eligibility="open", blockers=unresolved, eligibility_reason="All must requirements need confirmed evidence")
+    return dict(eligibility="eligible", blockers=[], eligibility_reason="Every must requirement passed")
+
 def _run_candidate(record, candidate, inputs, catalog, quantities, days, target, mass, cases, study, policy):
     from .mvp_controls import ControlEvaluator
     from .mvp_study import run_study
 
-    ids = tuple(inputs.parts[k].catalog_id for k in ("motor_left", "prop_left", "esc_left", "battery"))
     reserve, altitudes, watts, flight_opts, min_angle = policy
-    paired = tuple(inputs.parts[k].catalog_id for k in ("motor_right", "prop_right", "esc_right"))
-    def power(variations):
-        if ids[:3] != paired:
-            raise ValueError("Twin-power model requires matching installed motors, propellers and ESCs")
-        return TwinPower.from_catalog(catalog, *ids, variations=variations, usable_energy_multiplier=reserve)
-    gap = ""
-    try:
-        power({})
-    except ValueError as exc:
-        gap = str(exc)
-    parameters = {
-        (part_id, field): ranges({field: spec})[field]
-        for (part_id, field), spec in catalog_power_ranges(catalog, *ids).items()
-    }
+    power, parameters, gap, motors = _power_installation(inputs, catalog, reserve)
     opts = {k: study[k] for k in ("cruise_speed_ms", "fast_speed_ms", "climb_speed_ms",
                                   "approach_s") if k in study}
     pitch = [inputs.control_travel.get(k) for k in ("ruddervator_left", "ruddervator_right")]
@@ -495,21 +684,20 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         opts["pitch_travel_deg"] = (max(p.min_deflection_deg for p in pitch),
                                     min(p.max_deflection_deg for p in pitch))
     opts.update(flight_opts)
-    body = inputs.pod.body_terms()
+    body = inputs.pod.body_terms() if inputs.pod else None
 
     def controls(atmosphere):
         return ControlEvaluator(
             candidate.airplane, inputs.control_travel, atmosphere=atmosphere,
             tail_type=candidate.manifest["tail_type"],
-            helix_min=quantities["helix_angle"]["wingtip_helix_min"],
-            sideslip_deg=quantities["control_mixing_travel"]["absolute_sideslip"],
-            Vv_min=quantities["vertical_tail_volume"]["effective_vertical_tail_volume_min"],
+            helix_min=quantities.get("helix_angle", {}).get("wingtip_helix_min", 0.),
+            sideslip_deg=quantities.get("control_mixing_travel", {}).get("absolute_sideslip", 10.),
+            Vv_min=quantities.get("vertical_tail_volume", {}).get("effective_vertical_tail_volume_min", 0.),
         )
 
     settings = StudyConfig(
-        airplane=candidate.airplane, inputs=inputs, mass=mass, power=None if gap else power,
-        power_ranges=parameters, power_gap=gap, motors=tuple(inputs.parts[k] for k in (
-            "motor_left","motor_right")), controls=controls,
+        airplane=candidate.airplane, inputs=inputs, mass=mass, power=power,
+        power_ranges=parameters, power_gap=gap, motors=motors, controls=controls,
         fixed_requirements={key: record["requirements"][SAE_CHECKS[key]] for key in ("R1", "R2", "R8")
                             if SAE_CHECKS[key] in record["requirements"]},
         bodies=(body,) if body else (), flight_options=opts, mass_cases=tuple(cases),
@@ -520,6 +708,7 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         design_temperature_c=number(days["design_day"], "temperature","degC"),
         cold_temperature_c=number(days["cold_day"], "temperature","degC"),
         active_requirements=frozenset(key for key, check in SAE_CHECKS.items() if check in quantities),
+        payload_search_enabled="payload_capacity" in quantities,
     )
     result = run_study(settings)
     record["requirements"].update({SAE_CHECKS[key]: value for key, value in result.requirements.items()})

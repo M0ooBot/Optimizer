@@ -122,6 +122,22 @@ def payload_pair(first, second):
     return dict(result, status="overlap", reason="The reported payload ranges overlap")
 
 
+
+def stall_speed_pair(first, second):
+    """Compare complete stall-speed ranges for two candidates with confirmed musts."""
+    revisions = [first["revision"], second["revision"]]
+    a, b = first["primary_measure"], second["primary_measure"]
+    result = dict(revisions=revisions, winner=None, reversals=[])
+    if any(p["eligibility"] != "eligible" for p in (a, b)):
+        return dict(result, status="cannot assess", reason="Both candidates need confirmed eligibility")
+    if any(p.get(k) is None for p in (a, b) for k in ("low", "expected", "high")):
+        return dict(result, status="cannot assess", reason="A complete stall-speed range is missing")
+    if a["high"] < b["low"] or b["high"] < a["low"]:
+        winner = revisions[0] if a["high"] < b["low"] else revisions[1]
+        return dict(result, status="ordered", winner=winner,
+                    reason=f"{winner} stalls at a lower speed throughout its reported range")
+    return dict(result, status="overlap", reason="The reported stall-speed ranges overlap")
+
 def compare(design, run_ids):
     from .mvp_study import KG_PER_LB
 
@@ -142,7 +158,16 @@ def compare(design, run_ids):
         records.append(data)
     if len({r["revision"] for r in records}) != len(records):
         raise ValueError("Select at least two candidate revisions")
-    if any(r["comparison_conditions"] != records[0]["comparison_conditions"] for r in records[1:]):
+    def conditions(record):
+        # Older SAE runs did not record hand-launch-only study options.
+        settings = record["comparison_conditions"]
+        if record.get("departure") == "hand_launch" or "study_speeds" not in settings:
+            return settings
+        speeds = {k: v for k, v in settings["study_speeds"].items()
+                  if k not in {"avl_command", "full_roll_deg"}}
+        return {**settings, "study_speeds": speeds}
+
+    if any(conditions(r) != conditions(records[0]) for r in records[1:]):
         raise ValueError("Flight cases, model settings or requirements differ between evaluations")
     rows = {
         key: [r["requirements"][key] for r in records]
@@ -150,9 +175,15 @@ def compare(design, run_ids):
     }
     result = dict(kind="comparison", evaluation_ids=run_ids,
                   revisions=[r["revision"] for r in records],
-                  comparison_conditions=records[0]["comparison_conditions"],
-                  requirements=rows, payload_comparisons=[payload_pair(a, b) for a, b in combinations(records, 2)],
-                  payloads=[r["payload"] for r in records])
+                  comparison_conditions=records[0]["comparison_conditions"], requirements=rows)
+    pairs = list(combinations(records, 2))
+    if records[0].get("departure") == "hand_launch":
+        measures = [r.get("primary_measure") for r in records]
+        result["primary_measures"] = measures
+        result["primary_comparisons"] = [stall_speed_pair(a, b) for a, b in pairs] if all(measures) else []
+    else:
+        result["payload_comparisons"] = [payload_pair(a, b) for a, b in pairs]
+        result["payloads"] = [r["payload"] for r in records]
     env = Environment(loader=PackageLoader("planeopt", "report/templates"),
                       autoescape=select_autoescape(["html"]))
     plots = {kind: [evidence_plot(r, kind) for r in records]
@@ -165,7 +196,7 @@ def compare(design, run_ids):
 
 def snapshot_inputs(design, revision, catalog, destination):
     """Freeze the bytes before evaluation so reported inputs can be replayed."""
-    from .mvp_candidate import has_candidate, local_bytes
+    from .mvp_candidate import candidate_input_names, has_candidate, local_bytes
 
     local = destination / "designs" / design.name
     geometry = design / "geometry"
@@ -177,9 +208,21 @@ def snapshot_inputs(design, revision, catalog, destination):
     for name in ("intent.yaml", "workbook.xlsx"):
         (local / name).write_bytes(local_bytes(design, name))
     if has_candidate(source):
-        for name in ("candidate.json", "sections.json", "wing.step", "tail.step", "spar.json", "spar-result.json"):
-            if (source / name).is_file():
-                (frozen / name).write_bytes(local_bytes(source, name))
+        manifest_bytes = local_bytes(source, "candidate.json")
+        manifest = json.loads(manifest_bytes)
+        if not isinstance(manifest, dict):
+            raise ValueError("Candidate manifest must be an object")
+        (frozen / "candidate.json").write_bytes(manifest_bytes)
+        names = candidate_input_names(manifest) - {"candidate.json"}
+        if manifest.get("tail_type") != "none":
+            names.update(name for name in ("wing.step", "tail.step", "spar.json", "spar-result.json")
+                         if (source / name).is_file())
+        for name in sorted(names):
+            try:
+                data = local_bytes(source, name)
+            except FileNotFoundError as error:
+                raise ValueError(f"Candidate advertises missing artifact {name}") from error
+            (frozen / name).write_bytes(data)
     parts = destination / "catalog"
     parts.mkdir()
     for path in catalog.glob("*.json"):
@@ -198,7 +241,7 @@ def server(designs_root: Path, catalog_dir: Path):
     def evaluate_candidate(design_folder: str, candidate_revision: str,
                            cases: list[str] | None = None, predicted_payload_lb: float | None = None,
                            include_detail: bool = False) -> dict[str, Any]:
-        """Evaluate a fixed revision; select empty/loaded mass cases. Write the complete evidence."""
+        """Evaluate a fixed revision and optional subset of workbook mass cases. Save the evidence."""
         design = child(root, design_folder)
         with TemporaryDirectory() as tmp:
             snapshot = Path(tmp)
@@ -208,12 +251,14 @@ def server(designs_root: Path, catalog_dir: Path):
         if include_detail:
             return saved
         summary = {k: saved[k] for k in ("run_id", "revision", "not_checked", "prediction_lb",
-                       "prediction_disagrees_by_factor_of_two", "geometry_fidelity", "catalog_mass_differences")}
-        summary["payload"] = {k: saved["payload"].get(k) for k in
-                              ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
-                               "failing_interval", "failing_must", "unassessed_sample")}
-        summary["payload"]["scan_issues"] = saved["payload"].get("scan_issues", [])
-        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis")
+                       "prediction_disagrees_by_factor_of_two", "geometry_fidelity", "catalog_mass_differences",
+                       "departure", "primary_measure", "recommended_cg", "tracked") if k in saved}
+        if "payload" in saved:
+            summary["payload"] = {k: saved["payload"].get(k) for k in
+                                  ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
+                                   "failing_interval", "failing_must", "unassessed_sample")}
+            summary["payload"]["scan_issues"] = saved["payload"].get("scan_issues", [])
+        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type", "criteria")
         summary["requirements"] = {key: {k: row[k] for k in fields if k in row}
                                    for key, row in saved["requirements"].items()}
         return summary

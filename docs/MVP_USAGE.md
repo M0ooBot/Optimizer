@@ -1,6 +1,6 @@
 # Evaluating a fixed aircraft candidate
 
-The SAE study lives in [designs/sae-adv-2027](../designs/sae-adv-2027/). The Optimizer evaluates a named geometry revision and the current workbook. It saves the inputs' hashes, solver settings, per-case results and requirement evidence with each run. The two operations are available over MCP stdio.
+The SAE study lives in [designs/sae-adv-2027](../designs/sae-adv-2027/) and the hand-launched flying-wing study lives in [designs/flying-wing-1](../designs/flying-wing-1/). The Optimizer evaluates a named geometry revision and the current workbook. It saves the inputs' hashes, solver settings, per-case results and requirement evidence with each run. The two operations are available over MCP stdio.
 
 ## Start the server
 
@@ -11,14 +11,20 @@ uv run --locked --extra mcp --extra cad python -m planeopt.mvp_server \
   --designs-root designs --catalog data/catalog
 ```
 
-The CAD extra enables distances to supplied STEP skins. R7 and R10 use the external MIT AVL executable on the server's PATH. The [AVL setup](MVP_SPIKE_AVL.md) records the tested installation. A missing prerequisite appears on the affected check.
+The CAD extra enables distances to supplied STEP skins and manufacturing fit checks. SAE R7 and R10 and the flying-wing trim, control and stability analyses use the external MIT AVL executable on the server's PATH. The [AVL setup](MVP_SPIKE_AVL.md) records the tested installation. A missing prerequisite appears on the affected check.
 
 | Operation | Arguments | Result |
 |---|---|---|
-| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `cases`, `predicted_payload_lb`, `include_detail` | R1–R11, P1 in pounds, prediction mismatch, sampled loft evidence and the saved evaluation ID. The default cases are empty and loaded. |
-| `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, payload ranges, pairwise comparisons and an absolute path to the static HTML. |
+| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `cases`, `predicted_payload_lb`, `include_detail` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE. |
+| `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, study measures, pairwise comparisons and an absolute path to the static HTML. |
 
 A call with `{"design_folder":"sae-adv-2027","candidate_revision":"pending"}` exercises the checked-in workbook before geometry is available. The literal revision name `pending` is reserved for this operation. Every other name must identify an existing revision with a manifest. A misspelling produces an input error before a run is saved. For an issued revision, give its directory name and the prediction made before the run. Use `include_detail: true` for the full calculation, or open `runs/<run_id>/result.json`. Each MCP evaluation also saves the exact consumed workbook, intent, catalog and available candidate files in `runs/<run_id>/inputs/`. To replay it, copy that inputs directory to a new location and start the same server revision with its copied designs and catalog directories. A single selected mass case produces diagnostic results. A legal P1 requires both mass cases. Each comparison checks the intent, mass-case selection, atmosphere, runway friction, study speeds, catalog snapshot, model code and solver versions. Reevaluate older revisions under the same settings when these differ. Workbook installations can differ by candidate.
+
+## Hand-launch flying-wing study
+
+Call `evaluate_candidate` with `design_folder: flying-wing-1` and a revision from the [tailless bundle contract](FW_SPIKE.md). The workbook uses the `pack_forward` and `pack_aft` cases. Use `pending` to review the workbook before geometry arrives. The main flight day uses 0 °C and the warm day uses 20 °C at the same site elevation. The warm-day bare-wing stall prediction supplies P1 in m/s, with the first-stall station and low, expected and high estimates.
+
+A comparison declares a lower-stall-speed winner only when both candidates have confirmed eligibility and their reported ranges establish the order. W10 remains open for the designer's hand-launch decision. A screened candidate with incomplete evidence or a selected subset of mass cases has a diagnostic P1. Full run details include the provisional trim comparison, section loads, both flight days, installed propulsion gaps and the proposed CG window or its unresolved reason.
 
 ## Geometry and evidence
 
