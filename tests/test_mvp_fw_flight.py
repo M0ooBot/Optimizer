@@ -17,6 +17,7 @@ from planeopt.mvp_fw_checks import (
     fit_loading_exponent, mixing_travel_check, pitch_trim_check, roll_authority_check, wing_stall,
 )
 from planeopt.mvp_fw_flight import AVLTrimModel
+from planeopt.mvp_fw_study import _physical_travel
 
 
 WARM = Atmosphere.from_pressure_temperature(99500., 293.15)
@@ -87,6 +88,28 @@ def test_mixed_travel_names_governing_surface_when_separate_commands_fit():
     assert result["status"] == "fail"
     assert result["governing_surface"] == "elevon_left"
     assert "elevon_left" in result["reason"] and "-16.00°" in result["reason"]
+
+
+def test_mixed_travel_requires_one_pitch_offset_for_all_commands():
+    travel = {"elevon_left": {"min": -19., "max": 20.},
+              "elevon_right": {"min": -20., "max": 19.}}
+    sample = {"deflection_deg": 0., "ll_full": {"valid": True, "meshes": [{"deflection_deg": 0.}]}}
+    result = mixing_travel_check(sample, travel, 2., 19.5)
+    assert result["status"] == "fail"
+    assert result["best_margin"] == pytest.approx(-.5)
+
+
+def test_matching_cad_and_workbook_cannot_enlarge_locked_throw():
+    travel = {side: {"min": -30., "max": 30.} for side in TRAVEL}
+    candidate = SimpleNamespace(manifest={"elevons": {
+        side: {"travel_deg": limits} for side, limits in travel.items()
+    }})
+    inputs = SimpleNamespace(control_travel={side: SimpleNamespace(
+        positive_direction="trailing_edge_down", min_deflection_deg=limits["min"],
+        max_deflection_deg=limits["max"],
+    ) for side, limits in travel.items()})
+    with pytest.raises(ValueError, match="locked ±20° throw"):
+        _physical_travel(candidate, inputs, locked_throw=20.)
 
 
 def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):

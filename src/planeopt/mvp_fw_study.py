@@ -88,7 +88,7 @@ def _as_verdict(verdict):
                 reason=reason, margin=detail.get("margin"), **{k: v for k, v in detail.items() if k != "margin"})
 
 
-def _physical_travel(candidate, inputs):
+def _physical_travel(candidate, inputs, locked_throw=None):
     geometry = candidate.manifest["elevons"]
     workbook = inputs.control_travel
     travel = {}
@@ -100,6 +100,9 @@ def _physical_travel(candidate, inputs):
         if not np.allclose([control.min_deflection_deg, control.max_deflection_deg],
                            [cad["min"], cad["max"]], rtol=0, atol=1e-8):
             raise ValueError(f"Workbook and candidate travel disagree for {side}")
+        if locked_throw is not None and not np.allclose(
+                [cad["min"], cad["max"]], [-locked_throw, locked_throw], rtol=0, atol=1e-8):
+            raise ValueError(f"Installed travel for {side} disagrees with the locked ±{locked_throw:g}° throw")
         travel[side] = dict(min=control.min_deflection_deg, max=control.max_deflection_deg)
     return travel
 
@@ -157,7 +160,9 @@ class _Study:
             setup.candidate, avl_command or shutil.which("avl") or str(Path.home() / ".local" / "bin" / "avl"),
         )
         try:
-            self.travel = _physical_travel(setup.candidate, setup.inputs)
+            self.travel = _physical_travel(
+                setup.candidate, setup.inputs, self.thresholds("pitch_trim_throw").get("elevon_throw"),
+            )
         except _ERRORS as error:
             self.travel_gap = str(error)
         try:

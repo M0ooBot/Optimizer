@@ -13,7 +13,7 @@ from .mvp_fw_flight import MESH_CHECK_STRIPS
 def _band(value, minimum, maximum, width):
     expected = min(value - minimum, maximum - value)
     low = expected - width
-    best = min(maximum - minimum, expected + width)
+    best = min((maximum - minimum) / 2, expected + width)
     return expected, low, best
 
 
@@ -23,11 +23,12 @@ def _row(expected, worst, best, reason, *, units, unresolved=None, **detail):
     if status == "open" and unresolved:
         reason = f"{reason}. {unresolved}"
     return dict(status=status, reason=reason, margin=worst, expected_margin=expected,
-                worst_margin=worst, best_margin=best, units=units, provisional_status=provisional, **detail)
+                worst_margin=worst, best_margin=best, units=units, provisional_status=provisional,
+                evidence_resolved=not unresolved, **detail)
 
 
 def open_row(reason, **detail):
-    return dict(status="open", reason=reason, margin=None, **detail)
+    return dict(status="open", reason=reason, margin=None, evidence_resolved=False, **detail)
 
 
 def _comparison_gap(sample, key, band):
@@ -81,7 +82,9 @@ def mixing_travel_check(sample, travel, band, full_roll):
                                  travel_deg=limit, margins_deg=margins))
     governing = min(surfaces, key=lambda row: row["margins_deg"][1])
     command = governing["deflection_deg"]
-    return _row(*(min(row["margins_deg"][i] for row in surfaces) for i in range(3)),
+    minimum = max(row["travel_deg"]["min"] - row["roll_command_deg"] for row in surfaces)
+    maximum = min(row["travel_deg"]["max"] - row["roll_command_deg"] for row in surfaces)
+    return _row(*_band(pitch, minimum, maximum, band),
                 f"{governing['surface']} reaches {command:+.2f}° with ±{band:g}° model band",
                 unresolved=_comparison_gap(sample, "deflection_deg", band), units="deg",
                 governing_surface=governing["surface"], surfaces=surfaces)
