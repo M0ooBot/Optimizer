@@ -112,8 +112,9 @@ def _section_hinges(wing, control_name):
     return intervals[:end] + [boundary] + [None] * (len(intervals) - end)
 
 
-def _solver_surface(wing, name, nominal_strips, *, side, component=None):
+def _solver_surface(wing, name, nominal_strips, *, side, component=None, analysis_class=None):
     """Retain a continuous lattice and every sampled geometry station."""
+    analysis_class = analysis_class or _ExactControlAVL
     surface = deepcopy(wing)
     surface.name = name
     edges = np.array([section.xyz_le for section in surface.xsecs])
@@ -132,21 +133,46 @@ def _solver_surface(wing, name, nominal_strips, *, side, component=None):
     surface.symmetric = False
     # AeroSandbox looks up analysis options by the concrete class. Allocate
     # panels per interval so closely spaced samples each get a lattice strip.
-    surface.analysis_specific_options[_ExactControlAVL] = dict(
+    surface.analysis_specific_options[analysis_class] = dict(
         wing_level_spanwise_spacing=False, chordwise_resolution=AVL_CHORDWISE_PANELS,
         component=component,
     )
     for i, section in enumerate(surface.xsecs):
         section.control_surfaces = []
         if i < len(counts):
-            section.analysis_specific_options[_ExactControlAVL] = dict(
+            section.analysis_specific_options[analysis_class] = dict(
                 spanwise_resolution=int(counts[i]), spanwise_spacing="uniform",
             )
     return surface
 
 
-class _ExactControlAVL(asb.AVL):
-    """Use AeroSandbox's geometry and airfoil exporter with explicit AVL cards."""
+class _CardAVL(asb.AVL):
+    """Add explicit control cards to AeroSandbox geometry and airfoil exports."""
+
+    def write_avl(self, filepath=None):
+        content = super().write_avl(filepath)
+        if any(line.strip() == "CONTROL" for line in content.splitlines()):
+            raise ControlInputError("Unexpected extra controls in AeroSandbox AVL geometry")
+        section_cards = iter(self._cards)
+        card = []
+        lines = []
+        for line in content.splitlines():
+            keyword = line.strip()
+            if keyword in ("SECTION", "SURFACE", "BODY"):
+                lines.extend(card)
+                card = next(section_cards, []) if keyword == "SECTION" else []
+            lines.append(line)
+        lines.extend(card)
+        if next(section_cards, None) is not None:
+            raise ControlInputError("AVL section export does not match the sampled geometry")
+        content = "\n".join(lines) + "\n"
+        if filepath is not None:
+            Path(filepath).write_text(content, encoding="utf-8")
+        return content
+
+
+class _ExactControlAVL(_CardAVL):
+    """Encode the linked commands used by the conventional control evaluator."""
 
     def __init__(self, *, airplane, gains, control_kind=None, **kwargs):
         wing, tail, *other = airplane.wings
@@ -182,28 +208,6 @@ class _ExactControlAVL(asb.AVL):
         airplane = deepcopy(airplane)
         airplane.wings = parts + other
         super().__init__(airplane=airplane, **kwargs)
-
-    def write_avl(self, filepath=None):
-        content = super().write_avl(filepath)
-        if any(line.strip() == "CONTROL" for line in content.splitlines()):
-            raise ControlInputError("Unexpected extra controls in AeroSandbox AVL geometry")
-        section_cards = iter(self._cards)
-        card = []
-        lines = []
-        for line in content.splitlines():
-            keyword = line.strip()
-            if keyword in ("SECTION", "SURFACE", "BODY"):
-                lines.extend(card)
-                card = next(section_cards, []) if keyword == "SECTION" else []
-            lines.append(line)
-        lines.extend(card)
-        if next(section_cards, None) is not None:
-            raise ControlInputError("AVL section export does not match the sampled geometry")
-        content = "\n".join(lines) + "\n"
-        if filepath is not None:
-            Path(filepath).write_text(content, encoding="utf-8")
-        return content
-
 
 def _balance(run, coefficient, neutral, probe, *, minimum_slope=None):
     """Find a zero moment by secant updates and verify it in an AVL run."""
