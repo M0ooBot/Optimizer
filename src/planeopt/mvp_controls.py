@@ -41,6 +41,16 @@ def _verdict(expected, worst, detail, *, expected_strict=False, worst_strict=Fal
                 expected_margin=expected, worst_margin=worst, detail=detail, **metrics)
 
 
+def _combined_control_travel(pitch, pitch_band, differential, differential_range, minimum, maximum):
+    """Add signed commands and measure nominal and worst remaining physical travel."""
+    combined = pitch + differential
+    low = pitch - pitch_band + differential_range[0]
+    high = pitch + pitch_band + differential_range[1]
+    expected = min(combined - minimum, maximum - combined)
+    worst = min(low - minimum, maximum - high)
+    return combined, [low, high], (expected, worst)
+
+
 def _unavailable(status, detail):
     return dict(status=status, expected_margin=None, worst_margin=None, detail=detail)
 
@@ -393,21 +403,20 @@ class ControlEvaluator:
         for sample in yaw_cases:
             for key, limits in travel.items():
                 yaw = sample[f"{key.removeprefix('ruddervator_')}_yaw_deg"]
-                combined = pitch + yaw
                 # Lower control effectiveness requires larger command for
                 # the same yaw moment. Apply both ends because a pitch/yaw
                 # cancellation can make the higher effectiveness govern.
                 yaw_band = sorted(yaw / (1 + offset * AVL_AUTHORITY_BAND) for offset in (-1, 1))
-                low, high = pitch - PITCH_TRIM_BAND_DEG + yaw_band[0], pitch + PITCH_TRIM_BAND_DEG + yaw_band[1]
+                combined, deflection_band, (mixed_expected, mixed_worst) = _combined_control_travel(
+                    pitch, PITCH_TRIM_BAND_DEG, yaw, yaw_band, limits.min_deflection_deg, limits.max_deflection_deg,
+                )
                 yaw_expected = min(yaw - limits.min_deflection_deg, limits.max_deflection_deg - yaw)
                 yaw_worst = min(yaw_band[0] - limits.min_deflection_deg,
                                 limits.max_deflection_deg - yaw_band[1])
-                mixed_expected = min(combined - limits.min_deflection_deg, limits.max_deflection_deg - combined)
-                mixed_worst = min(low - limits.min_deflection_deg, limits.max_deflection_deg - high)
                 rows.append(dict(
                     surface=key, beta_deg=sample["beta_deg"], yaw_deg=yaw,
                     yaw_only_residual_deg=yaw_expected, yaw_only_worst_residual_deg=yaw_worst,
-                    expected_deflection_deg=combined, band_deflection_deg=[low, high],
+                    expected_deflection_deg=combined, band_deflection_deg=deflection_band,
                     mixed_expected_residual_deg=mixed_expected, mixed_worst_residual_deg=mixed_worst,
                     expected_margin=min(yaw_expected, mixed_expected),
                     worst_margin=min(yaw_worst, mixed_worst), travel=asdict(limits),

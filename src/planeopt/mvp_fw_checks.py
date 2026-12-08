@@ -6,6 +6,7 @@ import numpy as np
 from scipy.optimize import brentq, minimize_scalar
 
 from . import aero
+from .mvp_controls import _combined_control_travel
 from .mvp_flight import GRAVITY
 from .mvp_fw_flight import MESH_CHECK_STRIPS
 
@@ -74,12 +75,14 @@ def mixing_travel_check(sample, travel, band, full_roll):
     for direction in (-1, 1):
         for side, sign in (("elevon_right", 1), ("elevon_left", -1)):
             roll = sign * direction * full_roll
-            actual = pitch + roll
             limit = travel[side]
-            margins = _band(actual, limit["min"], limit["max"], band)
+            actual, deflection_band, (expected, worst) = _combined_control_travel(
+                pitch, band, roll, (roll, roll), limit["min"], limit["max"],
+            )
+            best = min((limit["max"] - limit["min"]) / 2, expected + band)
             surfaces.append(dict(surface=side, roll_direction=direction, roll_command_deg=roll,
-                                 deflection_deg=actual, deflection_band_deg=[actual-band, actual+band],
-                                 travel_deg=limit, margins_deg=margins))
+                                 deflection_deg=actual, deflection_band_deg=deflection_band,
+                                 travel_deg=limit, margins_deg=(expected, worst, best)))
     governing = min(surfaces, key=lambda row: row["margins_deg"][1])
     command = governing["deflection_deg"]
     minimum = max(row["travel_deg"]["min"] - row["roll_command_deg"] for row in surfaces)
