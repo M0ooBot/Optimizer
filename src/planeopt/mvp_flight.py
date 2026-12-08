@@ -1,8 +1,8 @@
 """Powered longitudinal analysis for fixed candidates.
 
 Positions and vectors use AeroSandbox geometry axes (aft, right, up). The
-positive pitching moment is nose-up. The longitudinal solution assumes
-symmetric motor output and zero sideslip, and does not solve roll/yaw trim.
+positive pitching moment is nose-up. The longitudinal solution uses the
+installed thrust vectors at zero sideslip. Roll and yaw trim are separate.
 """
 
 from __future__ import annotations
@@ -77,6 +77,14 @@ def _forward_up(force, alpha_deg):
     fx, _, fz = force
     angle = radians(alpha_deg)
     return float(-fx * cos(angle) - fz * sin(angle)), float(-fx * sin(angle) + fz * cos(angle))
+
+
+def _channel_thrusts(point):
+    return point.get("motor_thrusts_n", point["thrust_n"])
+
+
+def _thrust_projection(installation, alpha):
+    return tuple(_forward_up(axis, alpha)[0] for axis in installation.axes)
 
 
 def _wind_force_geometry(forward, up, alpha_deg):
@@ -157,7 +165,7 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
     """Solve lift, axial force and pitch together with required total thrust.
 
     Axial equilibrium eliminates the thrust variable during the root search.
-    The operating point then checks that both motors can produce that thrust.
+    Mixed channels solve the shared command needed for the projected thrust.
     Search is bounded to alpha [-15, 18] and diagnostic deflection [-45, 45]
     degrees. A root outside the installed throw is retained for the R6 check.
     Held-trim static margin holds both motor thrust and control fixed.
@@ -171,17 +179,36 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
     unit_forces, unit_moments = model.installation.loads(1., cg)
     force = unit_forces.sum(axis=0)
     moment = float(unit_moments.sum(axis=0)[1])
+    options = {} if open_circuit_v is None else {"open_circuit_v": open_circuit_v}
+    options["auxiliary_power_w"] = auxiliary_power_w
+    mixed = bool(getattr(power, "channel_models", ()))
 
-    def state(alpha, deflection, thrust=None):
+    def state(alpha, deflection, thrusts=None):
         air = model.loads(speed_ms, alpha, deflection, cg, gear_drag_xyz_m=gear_drag_xyz_m)
-        forward, up = _forward_up(force, alpha)
+        forward, unit_up = _forward_up(force, alpha)
         if forward <= 0:
             raise ValueError("Installed thrust is not forward at the trim angle")
-        total = air["drag_n"] / forward if thrust is None else thrust
-        return air, total, total * up, total * moment
+        power_point, issue = None, None
+        if thrusts is None:
+            thrusts = air["drag_n"] / forward
+            if mixed:
+                try:
+                    power_point = power.operating_point(
+                        speed_ms, model.atmosphere, required_thrust_n=air["drag_n"],
+                        thrust_projection=_thrust_projection(model.installation, alpha), **options,
+                    )
+                    thrusts = _channel_thrusts(power_point)
+                except ValueError as error:
+                    # Preserve the theoretical root when a fit cannot assess power.
+                    issue = str(error)
+        if np.isscalar(thrusts):
+            return air, thrusts, thrusts * unit_up, thrusts * moment, power_point, issue
+        forces, moments = model.installation.loads(thrusts, cg)
+        _, up = _forward_up(forces.sum(axis=0), alpha)
+        return air, thrusts, up, float(moments.sum(axis=0)[1]), power_point, issue
 
     def residual(values):
-        air, _, thrust_up, thrust_pitch = state(*values)
+        air, _, thrust_up, thrust_pitch, _, _ = state(*values)
         return [(air["lift_n"] + thrust_up - weight) / q_s,
                 (air["pitch_nm"] + thrust_pitch) / (q_s * c_ref)]
 
@@ -198,20 +225,20 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
         raise RuntimeError(f"Powered trim did not converge at {speed_ms:.3g} m/s within the LL search bounds")
 
     alpha, deflection = map(float, fit.x)
-    air, thrust, thrust_up, thrust_pitch = state(alpha, deflection)
+    air, thrusts, thrust_up, thrust_pitch, power_point, power_issue = state(alpha, deflection)
+    thrust = float(np.sum(thrusts))
     if thrust <= 0:
         raise ValueError("Trim needs a positive-thrust operating point")
-    options = {} if open_circuit_v is None else {"open_circuit_v": open_circuit_v}
-    options["auxiliary_power_w"] = auxiliary_power_w
-    power_issue, power_point = None, None
     full_throttle, thrust_margin = None, None
     power_limit_confirmed = False
-    try:
-        power_point = power.operating_point(
-            speed_ms, model.atmosphere, required_thrust_n=thrust, **options,
-        )
-    except ValueError as exc:
-        power_issue = str(exc)
+    if not mixed:
+        try:
+            power_point = power.operating_point(
+                speed_ms, model.atmosphere, required_thrust_n=thrust, **options,
+            )
+        except ValueError as exc:
+            power_issue = str(exc)
+    if power_point is None:
         # Partial duty may fall outside a fit at either end. A valid full
         # throttle calculation can confirm the upper thrust limit, but does
         # not establish that a lower-thrust point lies inside the fit.
@@ -221,10 +248,14 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
             pass
         else:
             available = full_throttle["thrust_n"]
-            thrust_margin = available - thrust
+            if mixed:
+                full_forces, _ = model.installation.loads(_channel_thrusts(full_throttle), cg)
+                available, _ = _forward_up(full_forces.sum(axis=0), alpha)
+            demand = air["drag_n"] if mixed else thrust
+            thrust_margin = available - demand
             if thrust_margin < -1e-7:
                 power_limit_confirmed = True
-                power_issue = f"Required thrust {thrust:.3g} N exceeds full-throttle thrust {available:.3g} N"
+                power_issue = f"Required thrust {demand:.3g} N exceeds full-throttle thrust {available:.3g} N"
     else:
         if power_point["violations"]:
             power_limit_confirmed = True
@@ -233,8 +264,8 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
     # case the theoretical aerodynamic root is still useful as a diagnostic.
     cls, cms, aerodynamic_cls = [], [], []
     for offset in aero.SM_ALPHA_OFFSETS:
-        point, _, up, pitch = (air, thrust, thrust_up, thrust_pitch) if offset == 0 else state(
-            alpha + offset, deflection, thrust,
+        point, _, up, pitch, _, _ = (air, thrusts, thrust_up, thrust_pitch, None, None) if offset == 0 else state(
+            alpha + offset, deflection, thrusts,
         )
         aerodynamic_cls.append(point["lift_n"] / q_s)
         cls.append((point["lift_n"] + up) / q_s)
@@ -243,7 +274,7 @@ def powered_trim(model, power, speed_ms, mass_kg, cg_xyz_m, *,
     if np.isfinite(cls).all() and np.isfinite(cms).all() and np.ptp(cls) > 1e-6:
         if aero._slope(aero.SM_ALPHA_OFFSETS, cls) > 0:
             margin = -float(aero._slope(cls, cms))
-    motor_forces, motor_moments = model.installation.loads(thrust, cg)
+    motor_forces, motor_moments = model.installation.loads(thrusts, cg)
     thrust_forward, _ = _forward_up(motor_forces.sum(axis=0), alpha)
     return {
         **air, "aircraft_cl": air["lift_n"] / q_s, "ll_reliable_cl": aero.MVP_LL_RELIABLE_CL,
@@ -335,7 +366,7 @@ def ground_departure(model, power, mass_kg, stall_ms, ground_pitch_deg, friction
     def forces(speed):
         point = power.operating_point(speed, model.atmosphere, **options)
         power_points.append((speed, point))
-        force, _ = model.installation.loads(point["thrust_n"], (0., 0., 0.))
+        force, _ = model.installation.loads(_channel_thrusts(point), (0., 0., 0.))
         forward, up = _forward_up(force.sum(axis=0), ground_pitch_deg)
         lift, drag = 0., 0.
         if speed > 0:
@@ -656,7 +687,7 @@ def evaluate_flight_case(
                 work, ("rotation", model_key, tuple(cg), v_stall, power_key, open_circuit_v, pitch_limits, liftoff_to_stall, avionics_power_w, burst_s, liftoff_pitch_deg),
                 lambda: rotation_check(
                     model, mass_kg, cg, gear.pivot_xyz_m, gear.ground_pitch_deg, liftoff_to_stall * v_stall,
-                    full_point["thrust_n"], pitch_limits, liftoff_pitch_deg=liftoff_pitch_deg,
+                    _channel_thrusts(full_point), pitch_limits, liftoff_pitch_deg=liftoff_pitch_deg,
                 ),
             )
             result["rotation"] = {**rotation, "limiting_constraints": full_point["limiting_constraints"]}
@@ -727,14 +758,20 @@ def evaluate_flight_case(
             climb = trim_point(climb_speed)
         if issue := climb.get("ll_reliability_issue"):
             raise ValueError(f"Climb trim: {issue}")
-        force, _ = model.installation.loads(climb_full["thrust_n"], cg)
+        force, _ = model.installation.loads(_channel_thrusts(climb_full), cg)
         climb_thrust, _ = _forward_up(force.sum(axis=0), climb["alpha_deg"])
         # The climb follows the shallow-path approximation at a commanded angle.
         # Reduce throttle when full power would demand a steeper path.
         max_forward = climb["drag_n"] + mass_kg * GRAVITY * sin(radians(climb_angle_max_deg))
         if climb_thrust > max_forward:
-            required = climb_full["thrust_n"] * max_forward / climb_thrust
-            climb_full = power.operating_point(climb_speed, atmosphere, required_thrust_n=required, **options)
+            if getattr(power, "channel_models", ()):
+                climb_full = power.operating_point(
+                    climb_speed, atmosphere, required_thrust_n=max_forward,
+                    thrust_projection=_thrust_projection(model.installation, climb["alpha_deg"]), **options,
+                )
+            else:
+                required = climb_full["thrust_n"] * max_forward / climb_thrust
+                climb_full = power.operating_point(climb_speed, atmosphere, required_thrust_n=required, **options)
             if climb_full["violations"]:
                 raise MissionInfeasible("Climb power limit: " + ", ".join(climb_full["violations"]))
             climb_thrust = max_forward

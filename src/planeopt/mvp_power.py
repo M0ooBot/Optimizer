@@ -119,8 +119,10 @@ class InstalledPower:
         if unused:
             raise ValueError(f"Unknown catalog variations: {list(unused)}")
         proposals = tuple(dict.fromkeys(key for channel in models for key in channel.proposal_ids))
+        peak_duration = min((model.esc_peak_duration_s for model in models
+                             if model.esc_peak_duration_s is not None), default=None)
         return replace(models[0], channel_models=tuple(models), motor_count=len(models),
-                       proposal_ids=proposals)
+                       proposal_ids=proposals, esc_peak_duration_s=peak_duration)
 
     @classmethod
     def _from_catalog(cls, entries, motor_id, prop_id, esc_id, battery_id, *,
@@ -243,18 +245,25 @@ class InstalledPower:
 
     def operating_point(self, speed_ms: float, atmosphere: Atmosphere, *,
                         required_thrust_n: float | None = None, open_circuit_v: float | None = None,
-                        segment_duration_s: float | None = None, auxiliary_power_w: float = 0.):
+                         segment_duration_s: float | None = None, auxiliary_power_w: float = 0.,
+                         thrust_projection=None):
         """Solve available or requested total thrust with a shared throttle and pack.
 
         The stable pack voltage branch serves all channels and the auxiliary
         load. Segment durations without a qualified ESC peak rating use its
         continuous rating. Requested thrust is assessed at the requested point.
+        A projection gives each channel's contribution to the requested thrust.
         """
         if not math.isfinite(speed_ms) or speed_ms < 0:
             raise ValueError("Airspeed must be finite and nonnegative")
         if required_thrust_n is not None and (not math.isfinite(required_thrust_n)
                                               or required_thrust_n <= 0):
             raise ValueError("Required thrust must be finite and positive")
+        if thrust_projection is not None and (
+            required_thrust_n is None or len(thrust_projection) != self.motor_count
+            or any(not math.isfinite(weight) or weight <= 0 for weight in thrust_projection)
+        ):
+            raise ValueError("Projected thrust requires one positive weight per motor")
         if segment_duration_s is not None and (not math.isfinite(segment_duration_s)
                                                or segment_duration_s < 0):
             raise ValueError("Segment duration must be finite and nonnegative")
@@ -266,7 +275,9 @@ class InstalledPower:
             raise ValueError("Open-circuit voltage lies outside the 4S model")
         if self.channel_models:
             return self._mixed_point(speed_ms, atmosphere, voc, required_thrust_n,
-                                     segment_duration_s, auxiliary_power_w)
+                                     segment_duration_s, auxiliary_power_w, thrust_projection)
+        if thrust_projection is not None:
+            required_thrust_n *= self.motor_count / math.fsum(thrust_projection)
         table, low, high, chain, voltage_ratio, current_limits, peak_allowed = self._channel_at_speed(
             speed_ms, atmosphere, segment_duration_s,
         )
@@ -366,7 +377,7 @@ class InstalledPower:
             proposal_ids=list(self.proposal_ids), propeller_calibration=self.propeller_calibration,
         )
 
-    def _mixed_point(self, speed, atmosphere, voc, required_thrust, duration, auxiliary):
+    def _mixed_point(self, speed, atmosphere, voc, required_thrust, duration, auxiliary, projection):
         # Search effective ESC input voltage, Vpack times duty. Every channel
         # receives the same command but solves for its own RPM and current.
         channel_windows = [model._channel_at_speed(speed, atmosphere, duration)
@@ -419,8 +430,11 @@ class InstalledPower:
             return motors, margins, total_power, voltage, pack_current
 
         if required_thrust is not None:
+            weights = (1.,) * self.motor_count if projection is None else projection
+
             def thrust_residual(command):
-                return math.fsum(motor["thrust_n"] for motor in evaluate(command)[0]) - required_thrust
+                return math.fsum(weight * motor["thrust_n"] for weight, motor in
+                                 zip(weights, evaluate(command)[0], strict=True)) - required_thrust
 
             if thrust_residual(minimum) > 0 or thrust_residual(maximum) < 0:
                 raise ValueError("Requested thrust lies outside the common fitted propeller command range")
@@ -452,6 +466,7 @@ class InstalledPower:
             open_circuit_v=voc, open_circuit_range_v=list(self.open_circuit_voltage_range_v),
             pack_loss_w=current**2 * self.resistance_ohm, chemical_power_w=voc * current,
             auxiliary_power_w=auxiliary, speed_ms=speed, limiting_constraints=limiting,
+            esc_rating="peak" if any(motor["esc_rating"] == "peak" for motor in motors) else "continuous",
             segment_duration_s=duration, proposal_ids=list(self.proposal_ids),
             propeller_calibration=[motor["propeller_calibration"] for motor in motors],
         )

@@ -1,11 +1,12 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import yaml
 
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
-from planeopt.mvp_flight import ThrustInstallation
+from planeopt.mvp_flight import ThrustInstallation, ground_departure, powered_trim
 from planeopt.mvp_inputs import Range, evaluate_mass, read_workbook
 from planeopt.mvp_power import InstalledPower, catalog_parts
 
@@ -103,3 +104,23 @@ def test_mixed_channels_share_pack_and_keep_ordered_asymmetric_motor_loads():
     left, right = state["motor_thrusts_n"]
     assert force.sum(axis=0) == pytest.approx((-left - .8 * right, 0., .6 * right))
     assert moment.sum(axis=0)[1] == pytest.approx(-.02 * left - .188 * right)
+
+    model = SimpleNamespace(
+        airplane=SimpleNamespace(s_ref=.5, c_ref=.25),
+        atmosphere=STANDARD_ATMOSPHERE, installation=installation,
+        loads=lambda speed, alpha, deflection, cg, **_: {
+            "lift_n": 5. + alpha, "drag_n": .65 * ideal_thrust, "pitch_nm": .1 * deflection,
+        },
+    )
+    trim = powered_trim(model, power, speed, 1., (.1, 0, 0), auxiliary_power_w=2.)
+    assert trim["power_issue"] is None
+    assert trim["axial_force_residual_n"] == pytest.approx(0., abs=1e-7)
+    assert trim["pitch_residual_nm"] == pytest.approx(0., abs=1e-7)
+    assert trim["normal_force_residual_n"] == pytest.approx(0., abs=1e-7)
+    thrusts = trim["power"]["motor_thrusts_n"]
+    assert abs(thrusts[0] - thrusts[1]) > .5
+    assert trim["motor_forces_xyz_n"][0] == pytest.approx((-thrusts[0], 0., 0.))
+    roll = ground_departure(model, power, 1., speed, 0., .03, stations=3,
+                            auxiliary_power_w=2., liftoff_to_stall=1.)
+    assert roll["reached_liftoff"]
+    assert roll["esc_rating"] in {"continuous", "peak"}
