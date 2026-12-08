@@ -2,7 +2,7 @@
   "schema_version": 1,
   "revision": "fw-example",
   "source_revision": "illustrative-fw-0",
-  "sections_sha256": "9458933d5c39d630bafbbfedd63671af25e22679822106a17752a5f566f87c9d",
+  "sections_sha256": "56581a197b69840868a4a3073c746f8eee2948d4853703d70e6f8c3c2c7c96de",
   "tail_type": "none",
   "datum_offset_xyz_m": [0, 0, 0],
   "wing_key": "main",
@@ -34,5 +34,6 @@
     "spar_linear_mass_kg_m": {"wing_spar": {"low": 0.015, "expected": 0.017, "high": 0.02}}
   },
   "study": {"cruise_speed_ms": 13, "fast_speed_ms": 21},
-  "envelope_sha256": "3a821acc3703abdc7a074282802e0c76890dc49f0eff4dc3d923fd6dbc72f0d1"
+  "envelope_sha256": "a6cf1cd4c08d4b20a6a3120e305a3158b52498905807e3a38da0faa6047eea1e",
+  "spar_sha256": "e1e5e7c7586b1a633628efeff4c2b36ede8b4ef68d7f34441941987ee7b59ee3"
 }

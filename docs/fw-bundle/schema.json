@@ -72,7 +72,15 @@
     },
     "sparResult": {
       "type": "object",
-      "required": ["producer", "source_revision", "sections_sha256", "checks", "spars"],
+      "required": [
+        "producer",
+        "source_revision",
+        "sections_sha256",
+        "checks",
+        "spars",
+        "datum_offset_xyz_m",
+        "workbook_sha256"
+      ],
       "properties": {
         "producer": {"const": "WingBuilder"},
         "source_revision": {"type": "string", "minLength": 1},
@@ -94,7 +102,13 @@
           "properties": {
             "wing_spar": {
               "type": "object",
-              "required": ["stock", "installed_length_m", "halves"],
+              "required": [
+                "stock",
+                "installed_length_m",
+                "halves",
+                "stock_diameter_mm",
+                "channel_diameter_mm"
+              ],
               "properties": {
                 "stock": {"type": "string", "minLength": 1},
                 "installed_length_m": {"type": "number", "exclusiveMinimum": 0},
@@ -103,20 +117,23 @@
                   "required": ["left", "right"],
                   "properties": {"left": {"$ref": "#/$defs/sparHalf"}, "right": {"$ref": "#/$defs/sparHalf"}},
                   "additionalProperties": false
-                }
+                },
+                "stock_diameter_mm": {"type": "number", "exclusiveMinimum": 0},
+                "channel_diameter_mm": {"type": "number", "exclusiveMinimum": 0}
               },
               "additionalProperties": false
             }
           },
           "additionalProperties": false
-        }
+        },
+        "datum_offset_xyz_m": {"$ref": "#/$defs/datumOffset"},
+        "workbook_sha256": {"$ref": "#/$defs/sha256"}
       },
       "additionalProperties": false
     },
     "sparHalf": {
       "type": "object",
       "required": [
-        "input_sha256",
         "installed_length_m",
         "axis_root_mm",
         "axis_direction",
@@ -125,10 +142,11 @@
         "required_full_diameter_engagement_mm",
         "min_wall_mm",
         "required_wall_mm",
-        "checks"
+        "checks",
+        "step_sha256",
+        "required_centre_socket_engagement_mm"
       ],
       "properties": {
-        "input_sha256": {"$ref": "#/$defs/sha256"},
         "installed_length_m": {"type": "number", "exclusiveMinimum": 0},
         "axis_root_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
         "axis_direction": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
@@ -149,7 +167,18 @@
           "additionalProperties": false
         },
         "failure_reason": {"type": "string", "minLength": 1},
-        "worst_skin_point_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+        "worst_skin_point_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "step_sha256": {
+          "type": "object",
+          "required": ["outer_panel", "centre_section", "tip_fin"],
+          "properties": {
+            "outer_panel": {"$ref": "#/$defs/sha256"},
+            "centre_section": {"$ref": "#/$defs/sha256"},
+            "tip_fin": {"$ref": "#/$defs/sha256"}
+          },
+          "additionalProperties": false
+        },
+        "required_centre_socket_engagement_mm": {"type": ["number", "null"], "minimum": 0}
       },
       "additionalProperties": false
     },
@@ -161,7 +190,10 @@
         "sections_sha256",
         "workbook_sha256",
         "envelopes",
-        "propeller_disc"
+        "propeller_disc",
+        "datum_offset_xyz_m",
+        "catalog_sha256",
+        "step_sha256"
       ],
       "properties": {
         "producer": {"const": "WingBuilder"},
@@ -190,7 +222,33 @@
           },
           "additionalProperties": false
         },
-        "propeller_disc": {"$ref": "#/$defs/clearance"}
+        "propeller_disc": {"$ref": "#/$defs/clearance"},
+        "datum_offset_xyz_m": {"$ref": "#/$defs/datumOffset"},
+        "catalog_sha256": {"$ref": "#/$defs/sha256"},
+        "step_sha256": {
+          "type": "object",
+          "required": [
+            "airframe",
+            "centre_section",
+            "outer_panel_left",
+            "outer_panel_right",
+            "tip_fin_left",
+            "tip_fin_right",
+            "elevon_left",
+            "elevon_right"
+          ],
+          "properties": {
+            "airframe": {"$ref": "#/$defs/sha256"},
+            "centre_section": {"$ref": "#/$defs/sha256"},
+            "outer_panel_left": {"$ref": "#/$defs/sha256"},
+            "outer_panel_right": {"$ref": "#/$defs/sha256"},
+            "tip_fin_left": {"$ref": "#/$defs/sha256"},
+            "tip_fin_right": {"$ref": "#/$defs/sha256"},
+            "elevon_left": {"$ref": "#/$defs/sha256"},
+            "elevon_right": {"$ref": "#/$defs/sha256"}
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
@@ -209,7 +267,7 @@
       "allOf": [
         {"$ref": "#/$defs/candidate"},
         {
-          "required": ["step_sha256", "converter_files_sha256", "envelope_sha256"],
+          "required": ["step_sha256", "converter_files_sha256", "envelope_sha256", "spar_sha256"],
           "properties": {
             "step_sha256": {
               "required": [
@@ -265,16 +323,7 @@
         "source_revision": {"type": "string", "minLength": 1},
         "sections_sha256": {"$ref": "#/$defs/sha256"},
         "tail_type": {"const": "none"},
-        "datum_offset_xyz_m": {
-          "type": "array",
-          "prefixItems": [
-            {"type": "number"},
-            {"type": "number", "minimum": -1e-09, "maximum": 1e-09},
-            {"type": "number"}
-          ],
-          "items": false,
-          "minItems": 3
-        },
+        "datum_offset_xyz_m": {"$ref": "#/$defs/datumOffset"},
         "wing_key": {"$ref": "#/$defs/id"},
         "wingbuilder_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
         "definition_sha256": {"$ref": "#/$defs/sha256"},
@@ -394,9 +443,20 @@
           },
           "additionalProperties": {"$ref": "#/$defs/sha256"}
         },
-        "envelope_sha256": {"$ref": "#/$defs/sha256"}
+        "envelope_sha256": {"$ref": "#/$defs/sha256"},
+        "spar_sha256": {"$ref": "#/$defs/sha256"}
       },
       "additionalProperties": false
+    },
+    "datumOffset": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "number"},
+        {"type": "number", "minimum": -1e-09, "maximum": 1e-09},
+        {"type": "number"}
+      ],
+      "items": false,
+      "minItems": 3
     }
   }
 }

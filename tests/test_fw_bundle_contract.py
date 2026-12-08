@@ -58,6 +58,8 @@ def test_delivery_requires_manufacturing_artifacts(manifest, validator_class):
         for side in ("left", "right") for suffix in (".airfoils.json", "_station.sldcrv")
     }
     validator.validate(manifest)
+    del manifest["spar_sha256"]
+    assert not validator.is_valid(manifest)
 
 
 def test_tailless_contract_rejects_legacy_tail_fields(manifest, validator_class):
@@ -80,6 +82,7 @@ def test_example_keeps_mvp_sample_and_evidence_layout(manifest):
     assert manifest["sections_sha256"] == digest("sections.json")
     assert manifest["definition_sha256"] == digest("definition.json")
     assert manifest["envelope_sha256"] == digest("envelope-result.json")
+    assert manifest["spar_sha256"] == digest("spar.json")
     assert load_file("spar.json")["artifact_sha256"] == digest("spar-result.json")
     for name in ("spar.json", "spar-result.json", "envelope-result.json"):
         result = load_file(name)
@@ -91,7 +94,13 @@ def test_example_keeps_mvp_sample_and_evidence_layout(manifest):
     wing = _sections(wing_rows)
     fin_rows = sections[manifest["tip_fin"]["sections_key"]]
     fin = _sections(fin_rows)
-    assert wing[-1].le_mm == fin[0].le_mm
+    assert wing[-1] == fin[0]
+    assert wing[-1].profile[0][1] > wing[-1].profile[-1][1]
+    plane = manifest["tip_fin"]["joint_plane_right"]
+    displacement = np.array(wing[-1].le_mm) - plane["point_mm"]
+    assert displacement @ np.array(plane["unit_normal"]) == pytest.approx(0)
+    for axis in (wing[-1].chord_axis, wing[-1].up_axis):
+        assert np.array(axis) @ np.array(plane["unit_normal"]) == pytest.approx(0)
     assert manifest["centre_section"]["outer_station_mm"] in [station for station, _ in wing_rows]
 
     left, right = (manifest["elevons"][f"elevon_{side}"] for side in ("left", "right"))
@@ -120,3 +129,63 @@ def test_example_keeps_mvp_sample_and_evidence_layout(manifest):
     result = load_file("envelope-result.json")
     for clearance in (*result["envelopes"].values(), result["propeller_disc"]):
         assert clearance["pass"] == (clearance["min_clearance_mm"] >= clearance["required_clearance_mm"])
+
+@pytest.mark.parametrize(("artifact", "definition", "field"), [
+    ("envelope-result.json", "envelopeResult", "step_sha256"),
+    ("envelope-result.json", "envelopeResult", "catalog_sha256"),
+    ("envelope-result.json", "envelopeResult", "datum_offset_xyz_m"),
+    ("spar-result.json", "sparResult", "datum_offset_xyz_m"),
+    ("spar-result.json", "sparResult", "workbook_sha256"),
+])
+def test_evidence_requires_source_binding(artifact, definition, field, validator_class):
+    validator = validator_class({**SCHEMA, "$ref": f"#/$defs/{definition}"})
+    result = load_file(artifact)
+    del result[field]
+    assert not validator.is_valid(result)
+
+
+@pytest.mark.parametrize("role", ["outer_panel", "centre_section", "tip_fin"])
+def test_spar_requires_all_part_digests(role, validator_class):
+    validator = validator_class({**SCHEMA, "$ref": "#/$defs/sparResult"})
+    result = load_file("spar-result.json")
+    del result["spars"]["wing_spar"]["halves"]["right"]["step_sha256"][role]
+    assert not validator.is_valid(result)
+
+
+@pytest.mark.parametrize(("changed", "value", "w8_current", "w9_current"), [
+    ("outer_panel_right", "new-panel", False, False),
+    ("centre_section", "new-centre-section", False, False),
+    ("tip_fin_left", "new-capped-fin", False, False),
+    ("airframe", "new-assembled-airframe", True, False),
+    ("elevon_left", "new-elevon", True, False),
+    ("datum_offset_xyz_m", [0.03, 0, 0.01], False, False),
+    ("workbook_sha256", "new-workbook", False, False),
+    ("catalog_sha256", "new-catalog", True, False),
+])
+def test_evidence_cannot_be_reused_after_source_change(
+    manifest, changed, value, w8_current, w9_current,
+):
+    spar = load_file("spar-result.json")
+    envelope = load_file("envelope-result.json")
+    halves = spar["spars"]["wing_spar"]["halves"]
+    sources = {
+        **envelope["step_sha256"],
+        "datum_offset_xyz_m": manifest["datum_offset_xyz_m"],
+        "workbook_sha256": envelope["workbook_sha256"],
+        "catalog_sha256": envelope["catalog_sha256"],
+    }
+    assert spar["datum_offset_xyz_m"] == envelope["datum_offset_xyz_m"] == sources["datum_offset_xyz_m"]
+    assert spar["workbook_sha256"] == envelope["workbook_sha256"]
+    sources[changed] = value
+    model_inputs = ("datum_offset_xyz_m", "workbook_sha256")
+    assert w8_current == (
+        all(spar[field] == sources[field] for field in model_inputs)
+        and all(
+            half["step_sha256"][role] == sources[role if role == "centre_section" else f"{role}_{side}"]
+            for side, half in halves.items() for role in half["step_sha256"]
+        )
+    )
+    assert w9_current == (
+        all(envelope[field] == sources[field] for field in (*model_inputs, "catalog_sha256"))
+        and all(digest == sources[role] for role, digest in envelope["step_sha256"].items())
+    )

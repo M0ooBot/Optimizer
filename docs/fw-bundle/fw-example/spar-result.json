@@ -1,7 +1,7 @@
 {
   "producer": "WingBuilder",
   "source_revision": "illustrative-fw-0",
-  "sections_sha256": "9458933d5c39d630bafbbfedd63671af25e22679822106a17752a5f566f87c9d",
+  "sections_sha256": "56581a197b69840868a4a3073c746f8eee2948d4853703d70e6f8c3c2c7c96de",
   "checks": {
     "straight": true,
     "through_all_joints": true,
@@ -14,7 +14,6 @@
       "installed_length_m": 0.992,
       "halves": {
         "left": {
-          "input_sha256": "360f84035942243c6a36537ae2f8673485e6c04455a0a85a0db19690f2541480",
           "installed_length_m": 0.496,
           "axis_root_mm": [75, 0, -244],
           "axis_direction": [1, 0, 0],
@@ -28,10 +27,15 @@
             "through_all_joints": true,
             "tip_engagement": true,
             "wall_clearance": true
-          }
+          },
+          "step_sha256": {
+            "outer_panel": "360f84035942243c6a36537ae2f8673485e6c04455a0a85a0db19690f2541480",
+            "centre_section": "9ec23f4a828118a0c5e6f768fea29748ad02d37eb9c1307fa497ebd85cfdfb90",
+            "tip_fin": "30c320e85d62eacb06c4f99f065ba716585a3cf98334cf77516807def866453e"
+          },
+          "required_centre_socket_engagement_mm": null
         },
         "right": {
-          "input_sha256": "27042f4e6eca7d0b2a7ee4026df2ecfa51d3339e6d122aa099118ecd8563bad9",
           "installed_length_m": 0.496,
           "axis_root_mm": [-75, 0, -244],
           "axis_direction": [-1, 0, 0],
@@ -45,9 +49,19 @@
             "through_all_joints": true,
             "tip_engagement": true,
             "wall_clearance": true
-          }
+          },
+          "step_sha256": {
+            "outer_panel": "27042f4e6eca7d0b2a7ee4026df2ecfa51d3339e6d122aa099118ecd8563bad9",
+            "centre_section": "9ec23f4a828118a0c5e6f768fea29748ad02d37eb9c1307fa497ebd85cfdfb90",
+            "tip_fin": "d253ffbdbbc1be2554cd61853d02ad59bffae28b06ae39effd7537d7ea6bf4a5"
+          },
+          "required_centre_socket_engagement_mm": null
         }
-      }
+      },
+      "stock_diameter_mm": 6,
+      "channel_diameter_mm": 6.4
     }
-  }
+  },
+  "datum_offset_xyz_m": [0, 0, 0],
+  "workbook_sha256": "a0d5ab1cf3128c0f944997a2ae0ce89ae08ce0e33722ed8be19dd5aade366c6c"
 }
