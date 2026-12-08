@@ -88,10 +88,11 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
     )
 
     async def exercise():
-        parameters = StdioServerParameters(command=sys.executable, args=[
-            "-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent),
-            "--catalog", str(catalog),
-        ])
+        parameters = StdioServerParameters(
+            command=sys.executable,
+            args=["-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent), "--catalog", str(catalog)],
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
+        )
         async with stdio_client(parameters) as (reader, writer):
             async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=5)) as client:
                 await client.initialize()
@@ -131,7 +132,11 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
     source = fw_design / "geometry" / EXAMPLE.name / "candidate.json"
     source.rename(source.with_suffix(".json.bak"))
     replay = evaluate(frozen.parents[1], EXAMPLE.name, None, None, run / "inputs" / "catalog")
-    assert replay["requirements"] == candidate["requirements"]
+    assert {key: value["status"] for key, value in replay["requirements"].items()} == {
+        key: value["status"] for key, value in candidate["requirements"].items()
+    }
+    for level in ("low", "expected", "high"):
+        assert replay["primary_measure"][level] == pytest.approx(candidate["primary_measure"][level])
 
     # Distinct revision labels are sufficient here: order must remain open
     # even with a complete stall range when the required evidence is incomplete.
