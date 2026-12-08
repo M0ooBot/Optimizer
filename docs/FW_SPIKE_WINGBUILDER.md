@@ -89,7 +89,7 @@ The four conditions for switching FW-1 to the direct route:
 
 ## Designer decisions, 2026-12-07
 
-1. **Fin shape: still open (G5).** A picture explaining raked fins was shown to the designer.
+1. **Fin shape (G5): raked fins are accepted.** The designer accepted the raked fin the winglet law gives on a swept tip, after a picture comparing it with an upright fin. Fin size comes from cant, rise and the trailing-edge sweep inside the law's checks; the chord flag tolerance (decision 2) moves those figures.
 2. **Chord flag: may get a tolerance.** The strict "chord decreases throughout" winglet flag may be given a tolerance; the value is to be proposed. For scale: the grid maxima fail by 0.7 mm or less one degree further, the approved request on an unswept tip by 0.2 to 0.6 mm, and Wing B at a 120 mm rise by 0.005 mm.
 3. **Cap tier `fail` on the 127 and 134 mm fin tips (G7): being investigated.**
 4. **Printed blunt trailing edges stay at or under about 0.65 mm.** Whether the 0.6 % rule holds (it comes from a SolidWorks Boundary refusal) is being checked, including whether the direct route has any such limit. Under the 0.6 % rule, 0.65 mm covers cap-start chords up to about 108 mm, so the 110 to 146 mm fin tips of the combined solve would be outside it; the spike built only 0.6 and 0.4 mm edges and does not show a lower limit for the direct route either way.
@@ -100,7 +100,7 @@ The four conditions for switching FW-1 to the direct route:
 
 ## Open items and investigations in progress
 
-- **Fin shape (G5).** The six choices are in [GAPS.md §4.4](https://github.com/M0ooBot/Wing-Builder/blob/flying-wing/runs/fw-gap-list/GAPS.md#44-what-this-means-and-the-choices): accept raked fins inside the flags, lower the cant, take the sweep out of the tip panel (about 8° or less), lower the whole wing's sweep (no WingBuilder change), change the law's edge rule, or use a different fin law. The last two change or replace an approved law. Whether any law-built fin meets W6 and W12 needs AVL on the exported shapes: 145 fins' sections, 73 of them passing all, are indexed in WingBuilder for FW-0 item 2.
+- **Fin shape (G5): decided, raked fins accepted.** The six choices considered are in [GAPS.md §4.4](https://github.com/M0ooBot/Wing-Builder/blob/flying-wing/runs/fw-gap-list/GAPS.md#44-what-this-means-and-the-choices): accept raked fins inside the flags, lower the cant, take the sweep out of the tip panel (about 8° or less), lower the whole wing's sweep (no WingBuilder change), change the law's edge rule, or use a different fin law. The last two change or replace an approved law. Whether any law-built fin meets W6 and W12 needs AVL on the exported shapes: 145 fins' sections, 73 of them passing all, are indexed in WingBuilder for FW-0 item 2.
 - **Why the winglet law refuses a 90° cant** (investigation at the designer's request). Known so far: `WingletDefinition` refuses any cant not strictly between 0° and 90° (`phase0_winglet.py:530`), and the build refuses a parent edge that meets the fin's span direction at more than 85° in the front view (`:869-874`). On Wing B, 85° built with a raised leading edge and failed the chord flag; 88° was refused (with Stage 1's families; GAPS.md does not record the reason).
 - **The chord flag tolerance value** (decision 2). It moves every fin-size figure above.
 - **The cap tier `fail`** on 127 and 134 mm tips (decision 3). Those two shapes are blocked until it is understood. No cap was built or drawn in the probes, so whether caps on 58 to 146 mm tips look right is also open.
