@@ -4,8 +4,11 @@ from copy import copy
 import math
 from pathlib import Path
 import shutil
+import subprocess
+import tempfile
 
 import aerosandbox as asb
+import numpy as np
 
 from .mvp_controls import ControlSolveError, _CardAVL, _solver_surface
 
@@ -44,6 +47,33 @@ class _ElevonAVL(_CardAVL):
         commands[-1:] = [f"d1 d1 {self.pitch:.12g}", f"d2 d2 {self.roll:.12g}"]
         return commands
 
+    def apparent_mass_properties(self):
+        """AVL's strip apparent mass and inertia per unit air density (APPGET)."""
+        added_mass = np.zeros((3, 3))
+        added_inertia = np.zeros((3, 3))
+        for surface in self.airplane.wings:
+            for inner, outer in zip(surface.xsecs[:-1], surface.xsecs[1:], strict=True):
+                count = inner.analysis_specific_options[type(self)]["spanwise_resolution"]
+                edge = outer.xyz_le - inner.xyz_le
+                width = np.linalg.norm(edge[1:])
+                normal = np.array([0, -edge[2], edge[1]]) / width
+                # AVL's perpendicular chord is projected off the swept
+                # mid-chord strip direction. Its moment arm is the strip center.
+                chord_change = outer.chord - inner.chord
+                sweep = edge + [chord_change / 2, 0, 0]
+                tangent = sweep / np.linalg.norm(sweep)
+                fractions = (np.arange(count) + .5) / count
+                chord = inner.chord + chord_change * fractions
+                perpendicular_chord = chord * width / np.linalg.norm(sweep)
+                mass = chord * width / count * math.pi / 4 * perpendicular_chord
+                midpoints = inner.xyz_le + fractions[:, None] * edge
+                midpoints[:, 0] += chord / 2
+                arms = np.cross(midpoints, normal)
+                added_mass += mass.sum() * np.outer(normal, normal)
+                added_inertia += (arms.T * mass) @ arms
+                added_inertia += sum(mass * perpendicular_chord**2 / 64) * np.outer(tangent, tangent)
+        return added_mass.tolist(), added_inertia.tolist()
+
 
 class FlyingWingAVL:
     """Evaluate one candidate with both tip fins and controls on a continuous lattice."""
@@ -56,6 +86,7 @@ class FlyingWingAVL:
         self.direction = geometry.hinge_direction_asb
         command = shutil.which(executable) if executable else None
         self.executable = str(Path(command).resolve()) if command else None
+        self._apparent_mass_properties = None
 
     def analysis(self, speed, atmosphere, cg, *, alpha=0., pitch=0., roll=0., helix=0.):
         if not self.executable:
@@ -76,7 +107,11 @@ class FlyingWingAVL:
             result = avl.run(None if cl is None else f"a c {cl:.12g}")
         except (OSError, ValueError, KeyError) as error:
             raise ControlSolveError(f"AVL could not evaluate the flying wing: {error}") from error
-        needed = ("alpha", "pitch", "roll", "pb/2V", "CL", "CD", "Cm", "Cl", "Cn", "CLa", "Cma", "Cld02", "Cnd02")
+        cl_roll = result.get("Cld02", result.get("Cld2"))
+        cn_roll = result.get("Cnd02", result.get("Cnd2"))
+        needed = ("alpha", "pitch", "roll", "pb/2V", "mach", "CL", "CD", "Cm", "Cl", "Cn", "CLa", "Cma")
+        if any(value is None or not math.isfinite(value) for value in (cl_roll, cn_roll)):
+            raise ControlSolveError("AVL differential-elevon derivatives are missing or nonfinite")
         if not all(key in result and math.isfinite(result[key]) for key in needed):
             raise ControlSolveError("AVL flying-wing state or control derivatives are missing or nonfinite")
         if any(abs(result[key] - prescribed) > 1e-4 for key, prescribed in (
@@ -85,5 +120,43 @@ class FlyingWingAVL:
             raise ControlSolveError("AVL did not achieve the prescribed flying-wing state")
         # AVL control derivatives are per degree. The sign interpretation is
         # independent of the selected convention for positive roll command.
-        result.update(Cl_roll=result["Cld02"], Cn_roll=result["Cnd02"])
+        if self._apparent_mass_properties is None:
+            self._apparent_mass_properties = avl.apparent_mass_properties()
+        added_mass, added_inertia = self._apparent_mass_properties
+        result.update(Cl_roll=cl_roll, Cn_roll=cn_roll,
+                      apparent_mass_per_density=added_mass, apparent_inertia_per_density=added_inertia)
         return result
+
+    def native_eigenvalues(self, speed, atmosphere, cg, *, mass, inertia, alpha=0., pitch=0.):
+        """Run AVL MODE N against the same lattice and physical mass tensor."""
+        avl = self.analysis(speed, atmosphere, cg, alpha=alpha, pitch=pitch)
+        # AVL mass files expect products of inertia, the negatives of the
+        # physical tensor's off-diagonal entries, ordered xy, xz, yz.
+        row = (mass, *cg, inertia[0][0], inertia[1][1], inertia[2][2],
+               -inertia[0][1], -inertia[0][2], -inertia[1][2])
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            avl.write_avl(directory / "airplane.avl")
+            (directory / "airplane.mass").write_text(
+                "Lunit = 1.0 m\nMunit = 1.0 kg\nTunit = 1.0 s\ng = 9.81\n"
+                f"rho = {float(atmosphere.density()):.12g}\n"
+                + " ".join(f"{value:.12g}" for value in row) + "\n",
+                encoding="utf-8",
+            )
+            commands = avl._default_keystroke_file_contents() + [
+                "x", "", "mode", "m", f"e {alpha:.12g}", "", "n", "w", "roots.eig", "", "quit", "",
+            ]
+            try:
+                process = subprocess.run(
+                    [self.executable, "airplane.avl"], cwd=directory, text=True,
+                    input="\n".join(commands), capture_output=True, check=True, timeout=20,
+                )
+                rows = (directory / "roots.eig").read_text().splitlines()
+                roots = [complex(float(real), float(imag)) for _, real, imag in (
+                    line.split() for line in rows if line.strip() and not line.startswith("#")
+                )]
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                raise ControlSolveError(f"AVL did not return native eigenvalues: {error}") from error
+            if not roots or any(not math.isfinite(abs(root)) for root in roots):
+                raise ControlSolveError(f"AVL native eigenvalues are missing or nonfinite: {process.stderr.strip()}")
+            return roots
