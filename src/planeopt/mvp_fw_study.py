@@ -330,7 +330,9 @@ class _Study:
                 if not row.get("evidence_resolved"):
                     return {**unavailable, "reason": f"{must} {row['reason']}"}
 
-        root_le = float(self.setup.candidate.bare_airplane.wings[0].xsecs[0].xyz_le[0])
+        wing = self.setup.candidate.bare_airplane.wings[0]
+        root_le = float(wing.xsecs[0].xyz_le[0])
+        root_te = float(wing._compute_xyz_te_of_WingXSec(0)[0])
         mass_pairs = {}
         domain = {}
         for level in _LEVELS:
@@ -345,7 +347,7 @@ class _Study:
             )
         low = max(forward.cg_xyz_m[0] for forward, _ in mass_pairs.values())
         high = min(aft.cg_xyz_m[0] for _, aft in mass_pairs.values())
-        return cg_interval(lambda x: self.station_checks(x, mass_pairs), low, high, root_le, domain=domain)
+        return cg_interval(lambda x: self.station_checks(x, mass_pairs), low, high, root_le, root_te, domain=domain)
 
     def power_point(self, speed, atmosphere, *, power=None, avionics=None):
         unit = self.power if power is None else power

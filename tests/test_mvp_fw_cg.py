@@ -28,7 +28,7 @@ def _rows(station, *, gap=False, disconnected=False, physical=False):
 
 
 def test_reported_cg_rechecks_inward_rounded_limits_and_trim():
-    result = cg_interval(_rows, ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, domain={})
+    result = cg_interval(_rows, ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, ROOT_LE + .320, domain={})
     assert result["status"] == "bounded"
     assert (result["min_mm"], result["max_mm"], result["width_mm"]) == pytest.approx((102.2, 105.8, 3.6))
     assert result["min_governor"]["must"] == "W3"
@@ -43,7 +43,7 @@ def test_reported_cg_rechecks_inward_rounded_limits_and_trim():
 ])
 def test_cg_window_rejects_unresolved_or_disconnected_evidence(condition, reason):
     result = cg_interval(lambda station: _rows(station, **{condition: True}),
-                         ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, domain={})
+                         ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, ROOT_LE + .320, domain={})
     assert result["status"] == "open"
     assert result["min_mm"] is None
     assert result["max_mm"] is None
@@ -53,11 +53,34 @@ def test_cg_window_rejects_unresolved_or_disconnected_evidence(condition, reason
 
 def test_cg_window_reports_physical_pack_limit():
     result = cg_interval(lambda station: _rows(station, physical=True),
-                         ROOT_LE + .100, ROOT_LE + .10787, ROOT_LE, domain={})
+                         ROOT_LE + .100, ROOT_LE + .10787, ROOT_LE, ROOT_LE + .320, domain={})
     assert result["status"] == "bounded"
     assert result["max_mm"] == pytest.approx(107.8)
     assert result["max_governor"]["must"] is None
     assert "pack travel" in result["max_governor"]["reason"]
+
+
+def test_cg_window_clips_to_physical_root_chord():
+    def checks(x):
+        assert ROOT_LE <= x <= ROOT_LE + .107
+        return _rows(x, physical=True)
+
+    result = cg_interval(checks, ROOT_LE + .100, ROOT_LE + .110, ROOT_LE,
+                         ROOT_LE + .107, domain={})
+    assert result["status"] == "bounded"
+    assert result["max_mm"] == pytest.approx(107)
+    assert result["max_governor"]["must"] is None
+    assert result["max_governor"]["limit"] == "Root trailing edge"
+    assert result["min_governor"]["must"] == "W3"
+    assert result["root_chord_domain_mm"] == pytest.approx([0, 107])
+    assert result["common_pack_domain_mm"] == pytest.approx([100, 110])
+
+
+def test_cg_window_skips_trim_if_pack_travel_does_not_overlap_root_chord():
+    result = cg_interval(None, ROOT_LE + .110, ROOT_LE + .120, ROOT_LE,
+                         ROOT_LE + .107, domain={})
+    assert result["status"] == "open"
+    assert "within the root chord" in result["reason"]
 
 
 def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg():
@@ -102,3 +125,69 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg():
     assert len(checks["pitch_trim_throw"]["cases"]) == 48
     assert len(checks["helix_angle"]["cases"]) == 12
     assert cruise["design_day_power_on_expected"] == pytest.approx(14)
+
+
+def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
+    from types import SimpleNamespace
+
+    from planeopt.mvp_fw_checks import pitch_trim_check, static_margin_check
+    from planeopt.mvp_fw_study import _LEVELS, _PITCH_CASES, _Study
+
+    study = _Study.__new__(_Study)
+    atmospheres = {day: object() for day in ("warm", "cold")}
+    cases = ("pack_forward", "pack_aft")
+    travel = {side: {"min": -20., "max": 20.} for side in ("elevon_left", "elevon_right")}
+    wing = SimpleNamespace(xsecs=[SimpleNamespace(xyz_le=(ROOT_LE, 0, 0))],
+                           _compute_xyz_te_of_WingXSec=lambda section: (ROOT_LE + .320, 0, 0))
+
+    def mass(case, _, level, __):
+        index = _LEVELS.index(level)
+        x = (.100 if case == "pack_forward" else .120) + .001 * index
+        return SimpleNamespace(cg_xyz_m=(ROOT_LE + x, 0, 0), mass_kg=.9 + .1 * index)
+
+    study.setup = SimpleNamespace(
+        candidate=SimpleNamespace(bare_airplane=SimpleNamespace(wings=[wing])),
+        mass=mass, mass_cases=cases, inputs=SimpleNamespace(cases=dict.fromkeys(cases)),
+        design_atmosphere=atmospheres["cold"],
+    )
+    study.trim_contexts = {
+        (day, phase, case, mode): (SimpleNamespace(atmosphere=atmosphere), phase, 15, 1,
+                                   (.110, 0, 0), mode)
+        for day, atmosphere in atmospheres.items() for phase, applicable in _PITCH_CASES.items()
+        for case in applicable for mode in ("off", "on")
+    }
+    study.stall_levels = {day: {level: {"v_stall_ms": 8} for level in _LEVELS}
+                          for day in atmospheres}
+    study.launch_speeds = {day: dict.fromkeys(_LEVELS, 10) for day in atmospheres}
+    resolved = dict(evidence_resolved=True, status="pass", reason="Verified", margin=1)
+    study.rows = {check: [resolved] for check in (
+        "static_margin_window", "pitch_trim_throw", "helix_angle",
+    )}
+
+    def trim_at(model, phase, speed, mass_kg, cg, mode, *, seed, station):
+        # Controlled solver evidence exercises production bands, without depending
+        # on a particular physical candidate producing coincident solver predictions.
+        x_mm = 1000 * (cg[0] - ROOT_LE)
+        margin = .07 + (116.83 - x_mm) * .003
+        pitch = -(20 / 3 - 2) + (x_mm - 105.12) * .2 if phase == "launch" else -1.
+        if phase == "launch":
+            pitch += (1.1 - mass_kg) * .1
+        values = dict(static_margin=margin, deflection_deg=pitch)
+        sample = {**values, "ll_full": {"valid": True, "meshes": [values, values]}}
+        return sample, {
+            "static_margin_window": static_margin_check(
+                sample, dict(static_margin_min=.04, static_margin_max=.15, static_margin_band=.03)),
+            "pitch_trim_throw": pitch_trim_check(
+                sample, dict(pitch_trim_band=2., trim_throw_max=1 / 3), travel),
+            "helix_angle": resolved,
+        }
+
+    study.trim_at = trim_at
+    window = study.recommend_cg()
+    assert window["status"] == "bounded"
+    assert window["common_pack_domain_mm"] == pytest.approx([102, 120])
+    assert (window["min_mm"], window["max_mm"]) == pytest.approx((105.2, 116.8))
+    assert window["min_governor"]["must"] == "W3"
+    assert "high mass" in window["min_governor"]["case"]
+    assert window["max_governor"]["must"] == "W2"
+    assert window["cruise_trim_deg"] == pytest.approx(-1)

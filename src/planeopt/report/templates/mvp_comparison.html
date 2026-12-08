@@ -30,8 +30,9 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% for record in records %}<td>{% set cg = record.get('recommended_cg', {}) %}
 {% if cg.min_mm is number and cg.max_mm is number %}{{ '%.1f'|format(cg.min_mm) }}–{{ '%.1f'|format(cg.max_mm) }} mm from root leading edge{% if cg.width_mm is number %}<small>{{ '%.1f'|format(cg.width_mm) }} mm wide</small>{% endif %}
 {% else %}Open{% endif %}<small>{{ cg.reason }}</small>
-{% if cg.min_governor and cg.max_governor %}<small>Forward limit {{ cg.min_governor.must or "pack travel" }}{% if cg.min_governor.case %} &middot; {{ cg.min_governor.case }}{% endif %}</small>
-<small>Aft limit {{ cg.max_governor.must or "pack travel" }}{% if cg.max_governor.case %} &middot; {{ cg.max_governor.case }}{% endif %}</small>{% endif %}
+{% if cg.min_governor and cg.max_governor %}<small>Forward limit {{ cg.min_governor.limit or cg.min_governor.must or "pack travel" }}{% if cg.min_governor.case %} &middot; {{ cg.min_governor.case }}{% endif %}</small>
+<small>Aft limit {{ cg.max_governor.limit or cg.max_governor.must or "pack travel" }}{% if cg.max_governor.case %} &middot; {{ cg.max_governor.case }}{% endif %}</small>{% endif %}
+{% if cg.sampling_limit %}<small>{{ cg.sampling_limit }} ({{ cg.scan_spacing_mm }} mm)</small>{% endif %}
 {% if cg.station_mm is number and cg.cruise_trim_deg is number %}<small>Design-day powered cruise trim {{ '%+.2f'|format(cg.cruise_trim_deg) }}&deg; at {{ '%.2f'|format(cg.station_mm) }} mm aft of root leading edge</small>{% endif %}
 {% if cg.flight_release_status in ("blocked", "pending") %}<small>Flight release {{ cg.flight_release_status }}{% if cg.flight_release_blockers %} &middot; {{ cg.flight_release_blockers|join(", ") }}{% endif %}</small>{% endif %}</td>{% endfor %}</tr>
 {% else %}

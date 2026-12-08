@@ -9,15 +9,22 @@ _BOUNDARY_TOLERANCE_M = .00005
 _REPORT_PRECISION_MM = .1
 
 
-def cg_interval(station_checks, low, high, root_le, *, domain):
-    """Find a contiguous, model-agreed passing interval at the declared scan resolution."""
+def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain):
+    """Find a connected set of passing samples within the pack and root-chord limits."""
+    low, high = max(pack_low, root_le), min(pack_high, root_te)
+    scan = dict(pack_cg_domain=domain, root_chord_domain_mm=[0., 1000 * (root_te - root_le)],
+                common_pack_domain_mm=[1000 * (x - root_le) for x in (pack_low, pack_high)],
+                scan_spacing_mm=1000 * _STATION_SPACING_M,
+                boundary_tolerance_mm=1000 * _BOUNDARY_TOLERANCE_M)
+
     def open_result(reason):
         return dict(status="open", reason=reason, min_mm=None, max_mm=None, width_mm=None,
-                    station_mm=None, cruise_trim_deg=None, pack_cg_domain=domain,
-                    scan_spacing_mm=1000 * _STATION_SPACING_M)
+                    station_mm=None, cruise_trim_deg=None, **scan)
 
-    if not all(map(isfinite, (low, high, root_le))) or high <= low:
-        return open_result("No common installed CG interval covers all mass levels")
+    if not all(map(isfinite, (pack_low, pack_high, root_le, root_te))) or root_te <= root_le:
+        return open_result("The installed pack travel or root chord is unresolved")
+    if high <= low:
+        return open_result("No installed CG interval covers all mass levels within the root chord")
     evaluations = {}
 
     def evaluate(station):
@@ -57,24 +64,48 @@ def cg_interval(station_checks, low, high, root_le, *, domain):
             return in_margin / (in_margin - out_margin)
 
         (check, case), row = min(blockers(blocked), key=crossing)
-        return passing, dict(must=CG_MUSTS[check], case=case, reason=row["reason"],
+        return passing, dict(kind="aerodynamic", limit=CG_MUSTS[check], must=CG_MUSTS[check],
+                             case=case, reason=row["reason"],
                              adjacent_blocked_station_mm=1000 * (blocked - root_le))
 
-    physical = dict(must=None, case=None, reason="Workbook pack travel across all mass levels")
+    def physical_limit(endpoint, root_edge, pack_edge, edge_name):
+        limits = []
+        if abs(endpoint - root_edge) <= 1e-12:
+            limits.append(edge_name)
+        if abs(endpoint - pack_edge) <= 1e-12:
+            limits.append("Workbook pack travel across all mass levels")
+        limit = " and ".join(limits)
+        return dict(kind="physical", limit=limit, must=None, case=None,
+                    reason=f"{limit} limits the search domain")
+
     try:
         count = 2 * ceil((high - low) / (2 * _STATION_SPACING_M))
         stations = [low + (high - low) * i / count for i in range(count)] + [high]
-        # Start with both ends and the centre so incomplete evidence stops an expensive scan.
-        for station in (low, high, stations[count // 2]):
-            evaluate(station)
-        passing = [i for i, station in enumerate(stations) if not blockers(station)]
+        sampled = {i: not blockers(stations[i]) for i in (0, count, count // 2)}
+        spans = [(0, count // 2), (count // 2, count)]
+        # Halve the unsampled gaps first. A coarse discontinuity or evidence gap
+        # settles an open result without finishing the expensive fine scan.
+        while True:
+            passing = sorted(i for i, passed in sampled.items() if passed)
+            if passing and any(not passed and passing[0] < i < passing[-1]
+                               for i, passed in sampled.items()):
+                return open_result("The passing CG stations form disconnected intervals")
+            if not spans:
+                break
+            subdivisions = []
+            for left, right in spans:
+                if right - left > 1:
+                    mid = (left + right) // 2
+                    sampled[mid] = not blockers(stations[mid])
+                    subdivisions.extend(((left, mid), (mid, right)))
+            spans = subdivisions
         if not passing:
-            return open_result("No verified passing stations within the installed pack travel")
+            return open_result("No verified passing stations within the installed root-chord domain")
         first, last = passing[0], passing[-1]
-        if len(passing) != last - first + 1:
-            return open_result("The passing CG stations form disconnected intervals")
-        min_x, min_governor = boundary(stations[first], stations[first - 1]) if first else (low, physical)
-        max_x, max_governor = boundary(stations[last], stations[last + 1]) if last < count else (high, physical)
+        min_x, min_governor = (boundary(stations[first], stations[first - 1]) if first else
+                               (low, physical_limit(low, root_le, pack_low, "Root leading edge")))
+        max_x, max_governor = (boundary(stations[last], stations[last + 1]) if last < count else
+                               (high, physical_limit(high, root_te, pack_high, "Root trailing edge")))
         # Round toward the safe interval before re-running the reported stations.
         forward = (min_x - root_le) * 1000 / _REPORT_PRECISION_MM
         aft = (max_x - root_le) * 1000 / _REPORT_PRECISION_MM
@@ -93,9 +124,9 @@ def cg_interval(station_checks, low, high, root_le, *, domain):
     except ValueError as error:
         return open_result(f"CG interval evidence is unresolved. {error}")
 
-    return dict(status="bounded", reason="W2, W3 and W5 pass across the sampled installed CG interval",
+    return dict(status="bounded", reason="W2, W3 and W5 pass at the sampled installed CG stations",
                 min_mm=min_mm, max_mm=max_mm, width_mm=round(max_mm - min_mm, 1), station_mm=station_mm,
                 min_governor=min_governor, max_governor=max_governor,
                 cruise_trim_deg=expected, cruise_trim_cases_deg=cruise,
-                pack_cg_domain=domain, scan_spacing_mm=1000 * _STATION_SPACING_M,
-                coordinate="mm aft of root leading edge", verified_station_count=len(evaluations))
+                sampling_limit="Intervals narrower than the scan spacing may be missed",
+                coordinate="mm aft of root leading edge", verified_station_count=len(evaluations), **scan)
