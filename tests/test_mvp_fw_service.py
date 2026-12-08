@@ -193,6 +193,14 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     assert flight["warm"]["density_kg_m3"] < flight["cold"]["density_kg_m3"]
     assert candidate["requirements"]["W11"]["reason"]
     assert candidate["plots"]["section_lift"]
+    tracked = candidate["tracked"]
+    roll = tracked["ll_elevon_roll"]
+    assert set(roll) == {f"{day} {case} cruise" for day in flight for case in candidate["mass_cases"]}
+    for tag, diagnostic in roll.items():
+        assert diagnostic["status"] == "resolved"
+        assert diagnostic["Cl_roll_per_deg"] < 0.
+        assert diagnostic["samples"][0]["Cl"] > diagnostic["samples"][2]["Cl"]
+        assert tracked["I24"][tag]["elevon_yaw"]["solver"] == "AVL"
     run = fw_design / "runs" / candidate["run_id"]
     frozen = run / "inputs" / "designs" / fw_design.name / "geometry" / EXAMPLE.name
     manifest = json.loads((frozen / "candidate.json").read_bytes())
@@ -209,6 +217,10 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     }
     for level in ("low", "expected", "high"):
         assert replay["primary_measure"][level] == pytest.approx(candidate["primary_measure"][level])
+    for tag, diagnostic in roll.items():
+        replay_roll = replay["tracked"]["ll_elevon_roll"][tag]
+        assert replay_roll["status"] == diagnostic["status"]
+        assert replay_roll["Cl_roll_per_deg"] == pytest.approx(diagnostic["Cl_roll_per_deg"])
 
     # Distinct revision labels are sufficient here: order must remain open
     # even with a complete stall range when the required evidence is incomplete.
