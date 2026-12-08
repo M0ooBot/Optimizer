@@ -17,7 +17,7 @@ from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from planeopt.mvp_fw_checks import (
     fit_loading_exponent, mixing_travel_check, pitch_trim_check, roll_authority_check,
-    static_margin_check, wing_stall,
+    span_loading, static_margin_check, wing_stall,
 )
 from planeopt.mvp_fw_flight import AVLTrimModel, ll_comparison
 from planeopt.mvp_fw_study import _Study, _physical_travel
@@ -96,8 +96,8 @@ def test_unreflexed_untwisted_wing_fails_pitch_and_static_margin_with_both_solve
     assert all(mesh["deflection_deg"] > 20 / 3 + 2 for mesh in sample["ll_full"]["meshes"])
     assert result["status"] == "fail" and result["provisional_status"] == "fail"
     assert f"{sample['deflection_deg']:+.2f}°" in result["reason"]
-    ahead = model.trim(12., .70, (.075, 0., 0.), 0.)
-    assert ahead["static_margin"] > 0 > sample["static_margin"]
+    ahead = model.coefficients(12., (.075, 0., 0.), sample["alpha_deg"], sample["deflection_deg"])
+    assert -ahead["Cma"] / ahead["CLa"] > 0 > sample["static_margin"]
     assert sample["cg_xyz_m"][0] > sample["neutral_point_x_m"]
     stability = static_margin_check(sample, dict(static_margin_min=.04, static_margin_max=.15,
                                                  static_margin_band=.03))
@@ -230,3 +230,21 @@ def test_elliptical_loading_exponent():
     result = fit_loading_exponent(eta, 1.4 * np.sqrt(1 - eta**2))
     assert result["exponent"] == pytest.approx(.5, abs=.05)
     assert result["normalized_rms_error"] < .001
+
+
+def test_untwisted_elliptical_planform_reports_near_elliptical_loading():
+    tip_ratio = .05
+    stations = np.sin(np.linspace(0., np.arccos(tip_ratio), 7))
+    root_chord, semispan = .22, .6
+    airfoil = asb.Airfoil("naca0012")
+    sections = []
+    for station in stations:
+        chord = root_chord * np.sqrt(1 - station**2)
+        controls = [asb.ControlSurface(name="elevon", hinge_point=.8)] if station > .6 else []
+        sections.append(asb.WingXSec(xyz_le=[(root_chord - chord) / 4, station * semispan, 0.],
+                                    chord=chord, airfoil=airfoil, control_surfaces=controls))
+    airplane = asb.Airplane(wings=[asb.Wing(symmetric=True, xsecs=sections)])
+    cruise = dict(cg_xyz_m=[root_chord / 4, 0., 0.], deflection_deg=0., speed_ms=18., alpha_deg=4.)
+    result = span_loading(airplane, WARM, cruise)
+    assert result["exponent"] == pytest.approx(.5, abs=.05)
+    assert result["normalized_rms_error"] < .02
