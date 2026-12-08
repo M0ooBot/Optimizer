@@ -2,9 +2,11 @@
 
 import json
 from dataclasses import replace
+from math import radians, tan
 from pathlib import Path
 import shutil
 
+import aerosandbox as asb
 import numpy as np
 import pytest
 
@@ -12,7 +14,7 @@ from planeopt.mvp_candidate import (
     FW_STEP_ROLES, candidate_input_names, content_hash, envelope_verdict, print_fit, read_candidate,
     spar_verdict,
 )
-from planeopt.mvp_fw_print import _panel_segments
+from planeopt.mvp_fw_print import _extents, _panel_segments, _sampled_outlines
 from planeopt.mvp_inputs import flying_wing_mass_elements
 from planeopt.wingbuilder import Section
 
@@ -228,6 +230,42 @@ def _panel(chord_lengths, sweep, height=500):
     profile = [[1, 0.006], [0.5, 0.035], [0, 0], [0.5, -0.035], [1, -0.006]]
     return [(s, Section([-s, 0, -s * sweep], c, [0, 0, -1], [0, 1, 0], profile))
             for s, c in zip(np.linspace(0, height, len(chord_lengths)), chord_lengths, strict=True)]
+
+
+@pytest.mark.parametrize(("chord_mm", "rotated_height_mm"), [(300, 127.5), (200, 256.)])
+def test_25_degree_untapered_airfoil_print_fit(chord_mm, rotated_height_mm):
+    profile = asb.Airfoil("naca0012").coordinates
+
+    def panel(height):
+        return [(s, Section([-s, 0, -s * tan(radians(25))], chord_mm, [0, 0, -1], [0, 1, 0], profile))
+                for s in (0., height)]
+
+    def axis_aligned_side(height):
+        _, sections = zip(*panel(height), strict=True)
+        outlines = _sampled_outlines(sections).reshape(-1, 3)
+        return max(_extents(outlines[:, [2, 1]], 0.))
+
+    if chord_mm == 300:
+        assert axis_aligned_side(0.) == pytest.approx(300.)
+    else:
+        assert axis_aligned_side(119.9) < 256 < axis_aligned_side(120.3)
+
+    segments, error = _panel_segments(panel(500.))
+    assert error is None
+    first = segments[0]
+    assert first["height_mm"] == pytest.approx(rotated_height_mm, abs=.1)
+    assert first["plate_rotation_deg"] == pytest.approx(45., abs=1.)
+    assert max(first["footprint_width_mm"], first["footprint_depth_mm"]) <= 256.000001
+
+
+def test_25_degree_untapered_rectangular_envelope_matches_shorter_print_example():
+    # A deliberately conservative 24 mm thick occupied envelope over the full chord.
+    profile = [(0., .04), (1., .04), (1., -.04), (0., -.04)]
+    rows = [(s, Section([-s, 0, -s * tan(radians(25))], 300., [0, 0, -1], [0, 1, 0], profile))
+            for s in (0., 500.)]
+    segments, error = _panel_segments(rows)
+    assert error is None
+    assert 70. <= segments[0]["height_mm"] <= 90.
 
 
 def test_rotated_swept_tapered_panel_needs_shorter_inner_segments():

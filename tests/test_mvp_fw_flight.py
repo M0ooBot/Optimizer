@@ -17,10 +17,10 @@ from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from planeopt.mvp_fw_checks import (
     fit_loading_exponent, mixing_travel_check, pitch_trim_check, roll_authority_check,
-    span_loading, static_margin_check, wing_stall,
+    span_loading, static_margin_check,
 )
 from planeopt.mvp_fw_flight import AVLTrimModel, ll_comparison
-from planeopt.mvp_fw_study import _Study, _physical_travel
+from planeopt.mvp_fw_study import HandLaunchResult, _Study, _aggregate, _physical_travel
 
 
 WARM = Atmosphere.from_pressure_temperature(99500., 293.15)
@@ -84,6 +84,17 @@ def test_w3_provisional_failure_does_not_resolve_conflicting_models():
     assert "Independent AVL and lifting-line" in result["reason"]
 
 
+def _trim_verdict(check, sample, *, day, pack, phase, mode, travel, full_roll=None):
+    study = _Study.__new__(_Study)
+    study.setup = SimpleNamespace(quantities={"pitch_trim_throw": PITCH, "control_mixing_travel": {}},
+                                  study={"full_roll_deg": full_roll})
+    study.rows = {check: []}
+    study.travel = travel
+    tag = f"{day} {pack} {phase} power {mode}"
+    study.add(check, tag, study.trim_rows(None, sample, phase)[check])
+    return _aggregate(study.rows[check], "Required flight evidence is missing")
+
+
 def test_unreflexed_untwisted_wing_fails_pitch_and_static_margin_with_both_solvers(avl_path):
     candidate = _wing(airfoil="naca4412", taper=1., sweep=9., elevon_start=.4)
     model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
@@ -91,10 +102,13 @@ def test_unreflexed_untwisted_wing_fails_pitch_and_static_margin_with_both_solve
     # throw screen and does not represent a stable candidate.
     sample = model.trim(12., .70, (.26777, 0., 0.), 0.)
     sample["ll_full"] = ll_comparison(candidate.airplane, WARM, None, sample, travel=TRAVEL)
-    result = pitch_trim_check(sample, PITCH, TRAVEL)
+    case = "warm pack_aft cruise power off"
+    result = _trim_verdict("pitch_trim_throw", sample, day="warm", pack="pack_aft", phase="cruise",
+                           mode="off", travel=TRAVEL)
     assert sample["ll_full"]["valid"]
     assert all(mesh["deflection_deg"] > 20 / 3 + 2 for mesh in sample["ll_full"]["meshes"])
     assert result["status"] == "fail" and result["provisional_status"] == "fail"
+    assert result["case"] == case and result["reason"].startswith(case)
     assert f"{sample['deflection_deg']:+.2f}°" in result["reason"]
     ahead = model.coefficients(12., (.075, 0., 0.), sample["alpha_deg"], sample["deflection_deg"])
     assert -ahead["Cma"] / ahead["CLa"] > 0 > sample["static_margin"]
@@ -169,8 +183,13 @@ def test_w2_ll_neutral_point_tracks_independent_pitch_curve_and_avl(avl_path):
 def test_mixed_travel_names_governing_surface_when_separate_commands_fit():
     travel = {**TRAVEL, "elevon_left": {"min": -13., "max": 20.}}
     sample = {"deflection_deg": -6., "ll_full": {"valid": True, "meshes": [{"deflection_deg": -6.}]}}
-    result = mixing_travel_check(sample, travel, 2., 10.)
+    for command in (sample["deflection_deg"], -10., 10.):
+        assert all(limit["min"] <= command <= limit["max"] for limit in travel.values())
+    case = "warm pack_forward launch power on"
+    result = _trim_verdict("control_mixing_travel", sample, day="warm", pack="pack_forward",
+                           phase="launch", mode="on", travel=travel, full_roll=10.)
     assert result["status"] == "fail"
+    assert result["case"] == case and result["reason"].startswith(case)
     assert result["governing_surface"] == "elevon_left"
     assert "elevon_left" in result["reason"] and "-16.00°" in result["reason"]
 
@@ -249,14 +268,25 @@ def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
 
 @pytest.mark.slow
 def test_untwisted_tapered_wing_stalls_near_tip_and_washout_moves_station_inboard():
-    results = []
+    study = _Study.__new__(_Study)
+    study.out = HandLaunchResult()
+    study.stall_levels, study.stalls, study.launch_speeds = {}, {}, {}
+    study.warm_day = "warm"
+    quantities = {"stall_speed": {"stall_speed_max": 8.},
+                  "stall_location": {"stall_semispan_max": .6, "elevon_section_lift_fraction_max": .9}}
+    verdicts = []
     for washout in (0., 3.):
-        wing = _wing(airfoil="mh45", taper=.3, washout=washout)
-        results.append(wing_stall(wing.bare_airplane, .70, WARM, (ELEVON_START, SEMISPAN),
-                                  section_factor=aero.MVP_SECTION_FACTOR))
-    straight, washed = results
+        study.rows = {"stall_speed": [], "stall_location": []}
+        study.setup = SimpleNamespace(candidate=_wing(airfoil="mh45", taper=.3, washout=washout),
+                                      quantities=quantities, launch_to_stall=1.2)
+        study.stall("warm", WARM, dict(low=.70, expected=.70, high=.70))
+        verdicts.append(_aggregate(study.rows["stall_location"], "Required flight evidence is missing"))
+    straight, washed = verdicts
+    assert straight["status"] == "fail" and straight["case"] == "warm"
     assert straight["critical_semispan_fraction"] > .85
-    assert straight["critical_station"]["airfoil"]
+    station_mm = abs(straight["critical_y"]) * 1000
+    assert straight["reason"].startswith(f"warm: First stall at {station_mm:.1f} mm")
+    assert straight["critical_station"]["airfoil"] in straight["reason"]
     assert washed["critical_semispan_fraction"] < straight["critical_semispan_fraction"]
 
 

@@ -180,6 +180,7 @@ The MVP evaluator assumes the SAE aircraft throughout, so FW-2 is mostly general
 - An untwisted wing with taper 0.3 fails W7 with a tip station named, and adding washout moves the first station inboard.
 - A pitch trim and a roll command that each fit, but together exceed one elevon's travel, fail W4, naming that elevon and the case.
 - An untapered 25° swept panel with a 300 mm chord fits no segment lined up with the plate edges, but a turned segment of roughly 70 to 90 mm, depending on its thickness. With a 200 mm chord a full 256 mm segment fits turned, against about 120 mm lined up. A tapered panel gives taller segments outboard.
+  - At 300 mm chord, a rectangular envelope 24 mm thick across the full chord fits about 81.6 mm turned. A NACA 0012 outline (12% maximum thickness) fits about 127.5 mm turned. At 200 mm chord, NACA 0012 fits 256 mm turned and about 120 mm lined up.
 - `lateral_modes` agrees with AVL's own mode analysis on the probe fixture within 5 % in Dutch roll frequency and damping ratio. Given a stated mass and inertias, the fixture with its fins pointing down reports a shorter spiral time to double than with its fins up, and inboard-cambered fins a longer one.
 - The recommended CG range lies inside the range in which W2 passes, and its ends are each set by a named must.
 - A tailless bundle in the FW-0 schema evaluates end to end with a one-motor workbook that has no Landing gear sheet.
