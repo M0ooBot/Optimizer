@@ -132,7 +132,7 @@ def _cruise_power(model, power, sample_off, auxiliary_power_w):
         unit_force = forces.sum(axis=0) / point["thrust_n"]
         if abs(drag - sample["thrust_forward_n"]) <= 1e-4:
             break
-        sample = model.trim(speed, mass, cg, point["motor_thrusts_n"])
+        sample = model.trim(speed, mass, cg, point["motor_thrusts_n"], guess=(alpha, pitch))
     else:
         raise ValueError("Cruise did not balance axial, normal and pitch loads")
     return {**sample, "drag_n": drag, "axial_force_residual_n": sample["thrust_forward_n"] - drag,

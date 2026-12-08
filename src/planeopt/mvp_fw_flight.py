@@ -1,5 +1,6 @@
 """Longitudinal loads for an installed, continuously latticed flying wing."""
 
+from functools import cache
 from math import asin, cos, degrees, isfinite, radians, sin
 
 import numpy as np
@@ -13,8 +14,7 @@ WING_LL_STRIPS = 8
 MESH_CHECK_STRIPS = 16
 
 
-def _root(load, guess, bounds):
-    """Check matched normal force and pitching moment against AVL output precision."""
+def _avl_root(load, guess, bounds):
     low, high = np.asarray(bounds)
 
     def jacobian(point):
@@ -24,10 +24,50 @@ def _root(load, guess, bounds):
             for perturbation in ((.1, 0), (0, .1))
         ])
 
-    return least_squares(
+    fit = least_squares(
         lambda point: load(*point), np.clip(guess, low + .1, high - .1),
         jac=jacobian, bounds=bounds, max_nfev=18, gtol=1e-9,
     )
+    return fit.x, fit.fun
+
+
+def _ll_root(load, guess, bounds):
+    """Find a matched lifting-line equilibrium within the installed travel."""
+    low, high = np.asarray(bounds)
+    evaluate = cache(load)
+
+    class Balanced(Exception):
+        pass
+
+    def residual(point):
+        error = evaluate(*point)
+        if np.max(np.abs(error)) <= FIT_TOL / 10:
+            raise Balanced(point.copy(), error)
+        return error
+
+    def jacobian(point):
+        current = residual(point)
+        columns = []
+        for axis in range(2):
+            sample = point.copy()
+            forward = high[axis] - point[axis]
+            backward = point[axis] - low[axis]
+            offset = min(.1, forward) if forward >= backward else -min(.1, backward)
+            sample[axis] += offset
+            columns.append((residual(sample) - current) / offset)
+        return np.column_stack(columns)
+
+    # Dogbox can take a full Newton step for this two-variable fit and can
+    # reach an active travel limit directly. The reported residual is always
+    # evaluated with the full model at the selected alpha and deflection.
+    try:
+        fit = least_squares(
+            residual, np.clip(guess, low, high), jac=jacobian, bounds=bounds,
+            method="dogbox", max_nfev=18, gtol=1e-9,
+        )
+    except Balanced as balanced:
+        return balanced.args
+    return fit.x, fit.fun
 
 
 def _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips=WING_LL_STRIPS):
@@ -51,10 +91,19 @@ class AVLTrimModel:
         self.installation = installation
         self.drag_airplane = drag_airplane
         self.chord = float(airplane.c_ref)
+        self._stationary_coefficients = {}
+        self._atmosphere_asb = atmosphere.asb()
 
     def coefficients(self, speed, cg, alpha, pitch, *, roll=0., helix=0., cl=None):
-        return self.avl.run(speed, self.atmosphere.asb(), cg, alpha=alpha, pitch=pitch,
-                            roll=roll, helix=helix, cl=cl)
+        if roll or helix or cl is not None:
+            return self.avl.run(speed, self._atmosphere_asb, cg, alpha=alpha, pitch=pitch,
+                                roll=roll, helix=helix, cl=cl)
+        key = (speed, tuple(cg), alpha, pitch)
+        if key not in self._stationary_coefficients:
+            self._stationary_coefficients[key] = self.avl.run(
+                speed, self._atmosphere_asb, cg, alpha=alpha, pitch=pitch,
+            )
+        return self._stationary_coefficients[key]
 
     def drag(self, speed, cg, alpha, pitch, q_s):
         if self.drag_airplane is None:
@@ -64,7 +113,7 @@ class AVLTrimModel:
             raise ValueError("Main-wing LL drag is outside its reliable range")
         return float(result["CD"]) * q_s
 
-    def trim(self, speed, mass_kg, cg, thrust_n, *, climb=False):
+    def trim(self, speed, mass_kg, cg, thrust_n, *, climb=False, guess=(5., -3.)):
         """Balance lift and moment at fixed thrust, including the thrust line."""
         weight = mass_kg * GRAVITY
         q_s = .5 * self.atmosphere.rho * speed**2 * float(self.airplane.s_ref)
@@ -95,7 +144,7 @@ class AVLTrimModel:
                              air["Cm"] + pitch_nm / (q_s * self.chord)])
 
         low, high = np.array((-15., -45.)), np.array((18., 45.))
-        point = np.array((5., -3.))
+        point = np.clip(guess, low, high)
         if not climb:
             for _ in range(7):
                 alpha, pitch = point
@@ -116,8 +165,7 @@ class AVLTrimModel:
                 point = next_point
         error = residual(*point)
         if max(abs(error)) > FIT_TOL:
-            fit = _root(residual, point, (low, high))
-            point, error = fit.x, fit.fun
+            point, error = _avl_root(residual, point, (low, high))
         if max(abs(error)) > FIT_TOL:
             raise ValueError(f"AVL trim unresolved at {speed:.2f} m/s: "
                              f"CL residual {error[0]:+.5f}, Cm residual {error[1]:+.5f}, "
@@ -163,15 +211,19 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
         evidence = {"strips_per_interval": strips, "valid": False}
         report["meshes"].append(evidence)
         try:
+            if weight / q_s > aero.MVP_LL_RELIABLE_CL:
+                raise ValueError("The comparison exceeds the reliable LL lift range")
+            if strips == MESH_CHECK_STRIPS and not report["meshes"][0]["valid"]:
+                raise ValueError("Finer mesh omitted because the coarse mesh did not resolve the comparison")
+
             def load(alpha, pitch):
                 point = _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips)
                 cl = float(point["CL"]) + _forward_up(force, alpha)[1] / q_s
                 return np.array([cl - weight / q_s, float(point["Cm"]) + pitch_term])
 
             if same_geometry:
-                fit = _root(load, guess, bounds)
-                alpha, pitch = map(float, fit.x)
-                residual = fit.fun
+                point, residual = _ll_root(load, guess, bounds)
+                alpha, pitch = map(float, point)
             else:
                 alpha, pitch = guess
                 residual = load(alpha, pitch)
@@ -183,14 +235,8 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
                             pitch_coefficient_residual=float(residual[1]))
             if margin is None or (same_geometry and np.max(np.abs(residual)) > FIT_TOL):
                 raise ValueError("LL force/moment equilibrium or positive lift slope is unresolved")
-            if weight / q_s > aero.MVP_LL_RELIABLE_CL:
-                raise ValueError("The comparison exceeds the reliable LL lift range")
             evidence["valid"] = True
         except (ValueError, RuntimeError, np.linalg.LinAlgError) as error:
             evidence["reason"] = str(error)
     report["valid"] = same_geometry and all(mesh["valid"] for mesh in report["meshes"])
     return report
-
-
-
-
