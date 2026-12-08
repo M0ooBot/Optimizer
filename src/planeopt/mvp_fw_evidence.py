@@ -1,0 +1,152 @@
+"""Evaluate WingBuilder's original candidate-specific physical checks."""
+
+import math
+
+from .mvp_candidate import FW_STEP_ROLES
+from .mvp_fw_geometry import finite_number, finite_vector
+
+_SPAR_CHECKS = ("straight", "through_all_joints", "tip_engagement", "wall_clearance")
+_ENVELOPES = ("pack", "esc", "receiver", "servo_left", "servo_right",
+              "tube_socket_left", "tube_socket_right")
+_DISC_CLEARANCE_MM = 15
+
+
+def _source_mismatch(candidate, source, workbook_sha256):
+    if not isinstance(source, dict) or source.get("producer") != "WingBuilder":
+        return "Source artifact does not identify the WingBuilder checker"
+    for key in ("sections_sha256", "source_revision", "datum_offset_xyz_m"):
+        if source.get(key) != candidate.manifest.get(key):
+            return f"WingBuilder evidence is stale for the candidate {key}"
+    if not workbook_sha256 or source.get("workbook_sha256") != workbook_sha256:
+        return "WingBuilder evidence is stale without a matching evaluation workbook"
+    return None
+
+
+def _cad_matches(candidate, actual, roles):
+    return isinstance(actual, dict) and set(actual) == set(roles) and all(
+        digest and candidate.hashes.get(f"{manifest_role}.step") == digest
+        for role, manifest_role in roles.items() for digest in (actual[role],)
+    )
+
+
+def _check_flags(value):
+    return (isinstance(value, dict) and set(value) == set(_SPAR_CHECKS)
+            and all(type(flag) is bool for flag in value.values()))
+
+
+def _valid_spar_half(half, side):
+    measurements = (
+        "installed_length_m", "centre_socket_engagement_mm", "full_diameter_stock_engagement_mm",
+        "required_full_diameter_engagement_mm", "required_wall_mm",
+    )
+    if (not all(finite_number(half.get(key)) for key in measurements)
+            or not finite_vector(half.get("axis_root_mm"))
+            or not finite_vector(half.get("axis_direction"))
+            or not math.isclose(math.hypot(*half["axis_direction"]), 1, abs_tol=1e-5)
+            or half["axis_direction"][0] * (-1 if side == "right" else 1) <= 0):
+        return False
+    length = half["installed_length_m"]
+    socket = half["centre_socket_engagement_mm"]
+    tip = half["full_diameter_stock_engagement_mm"]
+    required_tip = half["required_full_diameter_engagement_mm"]
+    required_wall = half["required_wall_mm"]
+    required_socket = half.get("required_centre_socket_engagement_mm")
+    wall = half.get("min_wall_mm")
+    flags = half.get("checks")
+    if (not _check_flags(flags) or "min_wall_mm" not in half
+            or "required_centre_socket_engagement_mm" not in half or length <= 0
+            or not 0 <= socket <= 1000 * length or min(required_tip, required_wall) < 0
+            or (required_socket is not None and (not finite_number(required_socket) or required_socket < 0))
+            or (wall is not None and not finite_number(wall))
+            or ("worst_skin_point_mm" in half and not finite_vector(half["worst_skin_point_mm"]))):
+        return False
+    if not all(flags.values()) and not (
+            isinstance(half.get("failure_reason"), str) and half["failure_reason"].strip()):
+        return False
+    return (
+        (not flags["through_all_joints"] or required_socket is None or socket >= required_socket)
+        and (not flags["tip_engagement"] or tip >= required_tip)
+        and (not flags["wall_clearance"] or (wall is not None and wall >= required_wall))
+    )
+
+
+def flying_wing_spar_verdict(candidate, workbook_sha256):
+    source = candidate.spar
+    mismatch = _source_mismatch(candidate, source, workbook_sha256)
+    if mismatch:
+        return None, mismatch
+    spar_map = source.get("spars")
+    if not isinstance(spar_map, dict) or set(spar_map) != {"wing_spar"}:
+        return None, "WingBuilder spar results must describe wing_spar only"
+    spar = spar_map["wing_spar"]
+    if not isinstance(spar, dict) or not _check_flags(source.get("checks")):
+        return None, "WingBuilder spar checks are incomplete"
+    halves = spar.get("halves")
+    if not isinstance(halves, dict) or set(halves) != {"left", "right"}:
+        return None, "WingBuilder spar evidence must cover both halves"
+    for side, half in halves.items():
+        if not isinstance(half, dict) or not _cad_matches(candidate, half.get("step_sha256"), {
+            "outer_panel": f"outer_panel_{side}", "centre_section": "centre_section",
+            "tip_fin": f"tip_fin_{side}",
+        }):
+            return None, f"WingBuilder spar evidence is stale for {side} CAD"
+        if not _valid_spar_half(half, side):
+            return None, f"WingBuilder spar evidence is incomplete or inconsistent for {side}"
+    for key in _SPAR_CHECKS:
+        if source["checks"][key] != all(half["checks"][key] for half in halves.values()):
+            return None, f"WingBuilder spar aggregate disagrees with the half results: {key}"
+    mass = candidate.manifest["mass_geometry"]
+    length = spar.get("installed_length_m")
+    stock = spar.get("stock")
+    stock_diameter = spar.get("stock_diameter_mm")
+    channel_diameter = spar.get("channel_diameter_mm")
+    if (not isinstance(stock, str) or not stock or stock != mass["spar_stock_ids"]["wing_spar"]
+            or not finite_number(length) or length <= 0 or length != mass["spar_lengths_m"]["wing_spar"]
+            or not math.isclose(length, sum(half["installed_length_m"] for half in halves.values()),
+                                abs_tol=1e-9)
+            or not finite_number(stock_diameter) or not finite_number(channel_diameter)
+            or not 0 < stock_diameter <= channel_diameter):
+        return None, "WingBuilder spar stock, channel or installed length evidence is inconsistent"
+    for side, half in halves.items():
+        for key in _SPAR_CHECKS:
+            if not half["checks"][key]:
+                return False, f"WingBuilder {side} spar check failed ({key}): {half['failure_reason']}"
+    return True, "WingBuilder straight-spar checks passed for both installed halves"
+
+
+def _valid_clearance(result):
+    return (
+        isinstance(result, dict)
+        and finite_number(result.get("min_clearance_mm"))
+        and finite_number(result.get("required_clearance_mm"))
+        and result["required_clearance_mm"] >= 0
+        and finite_vector(result.get("limiting_point_xyz_m"))
+        and type(result.get("pass")) is bool
+        and result["pass"] == (result["min_clearance_mm"] >= result["required_clearance_mm"])
+    )
+
+
+def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256):
+    if candidate is None or candidate.envelope is None:
+        return None, "WingBuilder envelope evidence is missing for this revision", {}
+    source = candidate.envelope
+    mismatch = _source_mismatch(candidate, source, workbook_sha256)
+    if mismatch:
+        return None, mismatch, {}
+    if not catalog_sha256 or source.get("catalog_sha256") != catalog_sha256:
+        return None, "WingBuilder envelope evidence is stale for the installation catalog", {}
+    if not _cad_matches(candidate, source.get("step_sha256"), {role: role for role in FW_STEP_ROLES}):
+        return None, "WingBuilder envelope evidence is stale for assembled or delivered STEP CAD", {}
+    envelopes = source.get("envelopes")
+    disc = source.get("propeller_disc")
+    if (not isinstance(envelopes, dict) or set(envelopes) != set(_ENVELOPES)
+            or not all(map(_valid_clearance, envelopes.values())) or not _valid_clearance(disc)):
+        return None, "WingBuilder installation clearances are incomplete or inconsistent", {}
+    detail = dict(envelopes=envelopes, propeller_disc=disc,
+                  propeller_disc_clearance_mm=disc["min_clearance_mm"])
+    failures = [name for name, result in envelopes.items() if not result["pass"]]
+    if not disc["pass"] or disc["min_clearance_mm"] < _DISC_CLEARANCE_MM:
+        failures.append("propeller_disc")
+    if failures:
+        return False, f"WingBuilder clearance checks failed for {', '.join(failures)}", detail
+    return True, "WingBuilder installation and propeller-disc clearances passed", detail

@@ -1,0 +1,203 @@
+"""Regression checks for the flying-wing reader and physical evidence."""
+
+import json
+from pathlib import Path
+import shutil
+
+import numpy as np
+import pytest
+
+from planeopt.mvp_candidate import (
+    FW_STEP_ROLES, candidate_input_names, content_hash, envelope_verdict, print_fit, read_candidate,
+    spar_verdict,
+)
+from planeopt.mvp_fw_print import _panel_segments
+from planeopt.wingbuilder import Section
+
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "docs" / "fw-bundle" / "fw-example"
+
+
+def _read(folder, name):
+    return json.loads((folder / name).read_bytes())
+
+
+def _write(folder, name, value):
+    payload = json.dumps(value).encode()
+    (folder / name).write_bytes(payload)
+    return content_hash(payload)
+
+
+@pytest.fixture
+def bundle(tmp_path):
+    return shutil.copytree(EXAMPLE, tmp_path / EXAMPLE.name)
+
+
+def _update_geometry(folder, edit):
+    manifest = _read(folder, "candidate.json")
+    sections = _read(folder, "sections.json")
+    edit(manifest, sections)
+    manifest["sections_sha256"] = _write(folder, "sections.json", sections)
+    # Geometry-only negative tests exercise the geometry reader specifically.
+    del manifest["spar_sha256"], manifest["envelope_sha256"]
+    _write(folder, "candidate.json", manifest)
+
+
+def _bound_evidence(folder, *, edit_spar=lambda item: None, edit_envelope=lambda item: None):
+    manifest = _read(folder, "candidate.json")
+    hashes = {}
+    for role in FW_STEP_ROLES:
+        # These are checksum stand-ins. The orientation test uses actual CAD.
+        data = role.encode()
+        (folder / f"{role}.step").write_bytes(data)
+        hashes[role] = content_hash(data)
+    manifest["step_sha256"] = hashes
+    source = _read(folder, "spar-result.json")
+    reference = _read(folder, "spar.json")
+    for side, half in source["spars"]["wing_spar"]["halves"].items():
+        half["step_sha256"] = {name: hashes[role] for name, role in (
+            ("outer_panel", f"outer_panel_{side}"), ("tip_fin", f"tip_fin_{side}"),
+            ("centre_section", "centre_section"),
+        )}
+    edit_spar(source)
+    reference["artifact_sha256"] = _write(folder, "spar-result.json", source)
+    manifest["spar_sha256"] = _write(folder, "spar.json", reference)
+    envelope = _read(folder, "envelope-result.json")
+    envelope["step_sha256"] = hashes
+    edit_envelope(envelope)
+    manifest["envelope_sha256"] = _write(folder, "envelope-result.json", envelope)
+    _write(folder, "candidate.json", manifest)
+    return source["workbook_sha256"], envelope["catalog_sha256"]
+
+
+def test_geometry_is_continuous_through_fin_joint_with_bare_main_reference(bundle):
+    candidate = read_candidate(bundle)
+    full, = candidate.airplane.wings
+    bare, = candidate.bare_airplane.wings
+    fw = candidate.fw_geometry
+    assert len(full.xsecs) == len(fw.main_rows) + len(fw.fin_rows) - 1
+    assert len(bare.xsecs) == len(fw.main_rows)
+    assert candidate.airplane.s_ref == pytest.approx(bare.area())
+    assert candidate.airplane.c_ref == pytest.approx(bare.mean_aerodynamic_chord())
+    assert candidate.airplane.b_ref == pytest.approx(fw.projected_span_m)
+    assert candidate.airplane.b_ref > 2 * full.xsecs[-1].xyz_le[1]
+    assert fw.hinge_fractions == pytest.approx((None, None, 0.74, 0.748165, 0.76, None))
+    assert candidate_input_names(candidate.manifest) == candidate.hashes.keys()
+    passed, _, detail = print_fit(candidate)
+    assert passed is None
+    assert detail["segments_per_half"] == 2
+    assert all(piece["status"] == "open" for piece in detail["manufactured_piece_fit"].values())
+
+
+@pytest.mark.parametrize(("edit", "error"), [
+    (lambda m, s: s["fin_open"][0][1].update(chord_mm=141), "disagree in chord"),
+    (lambda m, s: m["tip_fin"]["joint_plane_right"].update(unit_normal=[1, 0, 0]), "point from"),
+    (lambda m, s: s["main"][4][1].update(hinge_fraction=0.76), "activation"),
+    (lambda m, s: s["main"][3][1].update(hinge_fraction=0.7), "straight line"),
+    (lambda m, s: m["elevons"]["elevon_left"].update(hinge_end_mm=[480, 1, -311.88]), "mirrored"),
+])
+def test_invalid_joint_and_elevon_geometry_is_rejected(bundle, edit, error):
+    _update_geometry(bundle, edit)
+    with pytest.raises(ValueError, match=error):
+        read_candidate(bundle)
+
+
+@pytest.mark.parametrize("artifact", ["definition.json", "spar-result.json", "envelope-result.json"])
+def test_advertised_byte_changes_raise_integrity_errors(bundle, artifact):
+    (bundle / artifact).write_bytes(b"{}")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        read_candidate(bundle)
+
+
+def test_snapshot_enumerates_all_advertised_steps_and_converter_inputs(bundle):
+    _bound_evidence(bundle)
+    manifest = _read(bundle, "candidate.json")
+    name = "outer_panel_left_0300.sldcrv"
+    manifest["converter_files_sha256"] = {name: content_hash(b"sample")}
+    _write(bundle, "candidate.json", manifest)
+    assert name in candidate_input_names(manifest)
+    with pytest.raises(ValueError, match="missing artifact"):
+        read_candidate(bundle)
+    (bundle / name).write_bytes(b"sample")
+    assert read_candidate(bundle).hashes[name] == content_hash(b"sample")
+    manifest["converter_files_sha256"]["../outside.sldcrv"] = content_hash(b"sample")
+    with pytest.raises(ValueError, match="filenames"):
+        candidate_input_names(manifest)
+
+
+def test_evidence_requires_matching_cad_workbook_and_catalog(bundle):
+    workbook, catalog = _bound_evidence(bundle)
+    candidate = read_candidate(bundle)
+    assert spar_verdict(candidate, workbook)[0] is True
+    assert envelope_verdict(candidate, workbook, catalog)[0] is True
+    assert spar_verdict(candidate, "other workbook")[0] is None
+    assert envelope_verdict(candidate, workbook, "other catalog")[0] is None
+    assert envelope_verdict(candidate, "other workbook", catalog)[0] is None
+    candidate.hashes.pop("tip_fin_right.step")
+    assert spar_verdict(candidate, workbook)[0] is None
+    assert envelope_verdict(candidate, workbook, catalog)[0] is None
+
+
+def test_current_check_failures_are_distinct_from_inconsistent_evidence(bundle):
+    def failed_spar(source):
+        right = source["spars"]["wing_spar"]["halves"]["right"]
+        right.update(min_wall_mm=-0.2, failure_reason="Channel envelope breaches the skin")
+        right["checks"]["wall_clearance"] = source["checks"]["wall_clearance"] = False
+
+    def disc_below_floor(source):
+        source["propeller_disc"].update(min_clearance_mm=14.9, required_clearance_mm=12, **{"pass": True})
+
+    workbook, catalog = _bound_evidence(bundle, edit_spar=failed_spar, edit_envelope=disc_below_floor)
+    candidate = read_candidate(bundle)
+    assert spar_verdict(candidate, workbook)[0] is False
+    assert envelope_verdict(candidate, workbook, catalog)[0] is False
+
+    candidate.spar["checks"]["wall_clearance"] = True
+    candidate.envelope["envelopes"]["esc"]["min_clearance_mm"] = -2
+    assert spar_verdict(candidate, workbook)[0] is None
+    assert envelope_verdict(candidate, workbook, catalog)[0] is None
+
+
+def _panel(chord_lengths, sweep, height=500):
+    profile = [[1, 0.006], [0.5, 0.035], [0, 0], [0.5, -0.035], [1, -0.006]]
+    return [(s, Section([-s, 0, -s * sweep], c, [0, 0, -1], [0, 1, 0], profile))
+            for s, c in zip(np.linspace(0, height, len(chord_lengths)), chord_lengths, strict=True)]
+
+
+def test_rotated_swept_tapered_panel_needs_shorter_inner_segments():
+    straight, error = _panel_segments(_panel([350, 220, 150], sweep=0))
+    assert error is None
+    assert straight[0]["height_mm"] == pytest.approx(256, abs=1e-5)
+    assert straight[0]["plate_rotation_deg"] == pytest.approx(45, abs=1)
+    swept, error = _panel_segments(_panel([350, 220, 150], sweep=0.75))
+    assert error is None
+    assert len(swept) == 4
+    assert swept[0]["height_mm"] < 100 < swept[1]["height_mm"]
+    assert swept[1]["height_mm"] < swept[2]["height_mm"]
+    assert swept[2]["height_mm"] == pytest.approx(256, abs=1e-5)
+    assert swept[-1]["end_station_mm"] == 500
+    assert max(max(s["footprint_width_mm"], s["footprint_depth_mm"]) for s in swept) <= 256.000001
+
+
+def test_root_face_that_exceeds_rotated_plate_fails():
+    segments, error = _panel_segments(_panel([400, 175], sweep=0))
+    assert not segments
+    assert "root face" in error
+
+
+def test_manufactured_piece_orientation_uses_bound_step_geometry(bundle, tmp_path):
+    cq = pytest.importorskip("cadquery")
+    manifest = _read(bundle, "candidate.json")
+    step = tmp_path / "rotated.step"
+    cq.exporters.export(cq.Workplane().box(330, 20, 15).rotate((0, 0, 0), (0, 0, 1), 15), str(step))
+    data = step.read_bytes()
+    manifest["step_sha256"] = {}
+    for role in ("centre_section", "tip_fin_left", "tip_fin_right"):
+        (bundle / f"{role}.step").write_bytes(data)
+        manifest["step_sha256"][role] = content_hash(data)
+    _write(bundle, "candidate.json", manifest)
+    passed, _, detail = print_fit(read_candidate(bundle))
+    assert passed is True
+    for piece in detail["manufactured_piece_fit"].values():
+        assert max(piece["dimensions_mm"]) <= 256
+        assert not np.allclose(piece["cad_to_build_rotation"], np.eye(3))

@@ -6,8 +6,11 @@ import hashlib
 import json
 import math
 import os
+import re
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+
+from .mvp_fw_geometry import FlyingWingGeometry, flying_wing_models, read_flying_wing_geometry
 
 import aerosandbox as asb
 import numpy as np
@@ -22,9 +25,63 @@ def content_hash(data: bytes) -> str:
 
 def local_bytes(folder, name):
     path = folder / name
-    if path.resolve().parent != folder.resolve():
+    if (Path(name).name != name or PureWindowsPath(name).name != name
+            or ":" in name or path.resolve().parent != folder.resolve()):
         raise ValueError(f"Input lies outside the revision: {name}")
     return path.read_bytes()
+
+
+FW_STEP_ROLES = frozenset({
+    "airframe", "centre_section", "outer_panel_left", "outer_panel_right",
+    "tip_fin_left", "tip_fin_right", "elevon_left", "elevon_right",
+})
+_CONVERTER_FILE = re.compile(r"outer_panel_(left|right)([._-][a-z0-9_.-]+)?\.(sldcrv|airfoils\.json)")
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def _fw_file_hashes(manifest):
+    hashes = {"definition.json": manifest.get("definition_sha256")}
+    steps = manifest.get("step_sha256", {})
+    if not isinstance(steps, dict) or not steps.keys() <= FW_STEP_ROLES | {"wing"}:
+        raise ValueError("Invalid flying-wing STEP roles")
+    hashes.update({f"{role}.step": digest for role, digest in steps.items()})
+    converter = manifest.get("converter_files_sha256", {})
+    if (not isinstance(converter, dict) or not all(_CONVERTER_FILE.fullmatch(name) for name in converter)
+            or ("converter_files_sha256" in manifest and not converter)):
+        raise ValueError("Invalid flying-wing Converter filenames")
+    hashes.update(converter)
+    if "spar_sha256" in manifest:
+        hashes["spar.json"] = manifest["spar_sha256"]
+    if "envelope_sha256" in manifest:
+        hashes["envelope-result.json"] = manifest["envelope_sha256"]
+    return hashes
+
+
+def candidate_input_names(manifest):
+    """Names required by the manifest, including artifacts reached by reference."""
+    files = {"candidate.json", "sections.json"}
+    if manifest.get("tail_type") == "none":
+        hashed = _fw_file_hashes(manifest)
+        files.update(hashed)
+        if "spar.json" in hashed:
+            files.add("spar-result.json")
+    else:
+        files.update(f"{role}.step" for role in ("wing", "tail")
+                     if manifest.get("step_sha256", {}).get(role) is not None)
+    return files
+
+
+def _bound_bytes(folder, name, expected, hashes):
+    if not isinstance(expected, str) or not _SHA256.fullmatch(expected):
+        raise ValueError(f"Invalid checksum for {name}")
+    try:
+        data = local_bytes(folder, name)
+    except FileNotFoundError as error:
+        raise ValueError(f"Candidate advertises missing artifact {name}") from error
+    if content_hash(data) != expected:
+        raise ValueError(f"Candidate artifact checksum mismatch: {name}")
+    hashes[name] = expected
+    return data
 
 
 @dataclass
@@ -35,6 +92,10 @@ class Candidate:
     airplane: asb.Airplane
     spar: dict | None
     fidelity: dict
+    bare_airplane: asb.Airplane | None = None
+    fw_geometry: FlyingWingGeometry | None = None
+    envelope: dict | None = None
+    folder: Path | None = None
 
     def planform(self):
         outlines = []
@@ -99,13 +160,15 @@ def read_candidate(folder: Path) -> Candidate | None:
     if m.get("sections_sha256") != digest:
         raise ValueError("Candidate sections checksum mismatch")
     sections = json.loads(section_bytes)
-    if m.get("tail_type") not in ("conventional", "v_tail") or not m.get("source_revision"):
+    if m.get("tail_type") not in ("conventional", "v_tail", "none") or not m.get("source_revision"):
         raise ValueError("Candidate needs a source revision and supported tail type")
     offset = np.asarray(m["datum_offset_xyz_m"], dtype=float)
     if offset.shape != (3,) or not np.isfinite(offset).all() or abs(offset[1]) > 1e-9:
         raise ValueError("Expected a finite centreline aircraft datum translation")
     wings = []
     hashes = {"candidate.json": content_hash(manifest_bytes), "sections.json": digest}
+    if m["tail_type"] == "none":
+        return _read_flying_wing(folder, m, sections, offset, hashes)
     fidelity = {}
     for name, key, control in (("wing", m["wing_key"], "aileron"),
                                ("tail", m["tail_key"], "ruddervator" if m["tail_type"] == "v_tail" else "elevator")):
@@ -164,10 +227,72 @@ def read_candidate(folder: Path) -> Candidate | None:
     return Candidate(folder.name, m, hashes, plane, spar, fidelity)
 
 
-def spar_verdict(candidate):
+def _read_flying_wing(folder, manifest, sections, offset, hashes):
+    if ("tail_key" in manifest or not isinstance(manifest.get("source_revision"), str)
+            or not isinstance(manifest.get("wingbuilder_commit"), str)
+            or not re.fullmatch(r"[0-9a-f]{40}", manifest["wingbuilder_commit"])):
+        raise ValueError("Flying-wing revision needs a WingBuilder commit and no tail key")
+    mass = manifest.get("mass_geometry")
+    if (not isinstance(mass, dict) or any(not isinstance(mass.get(field), dict)
+            or set(mass[field]) != {"wing_spar"} for field in
+            ("spar_lengths_m", "spar_stock_ids", "spar_linear_mass_kg_m"))):
+        raise ValueError("Flying-wing spar mass geometry must describe wing_spar only")
+    evidence = {}
+    step = None
+    for name, expected in _fw_file_hashes(manifest).items():
+        data = _bound_bytes(folder, name, expected, hashes)
+        if name in ("spar.json", "envelope-result.json"):
+            evidence[name] = json.loads(data)
+        elif name == "wing.step":
+            step = data
+    spar = None
+    reference = evidence.get("spar.json")
+    if "spar.json" in evidence:
+        if not isinstance(reference, dict):
+            raise ValueError("Invalid flying-wing spar reference")
+        spar = json.loads(_bound_bytes(folder, "spar-result.json", reference.get("artifact_sha256"), hashes))
+        # The reference itself belongs to the chain of custody for the original result.
+        for field in ("sections_sha256", "source_revision"):
+            if reference.get(field) != manifest[field]:
+                raise ValueError("Spar reference belongs to a different candidate revision")
+    geometry = read_flying_wing_geometry(manifest, sections, _sections)
+    full, bare = flying_wing_models(folder.name, geometry, offset)
+    fidelity = {}
+    for name, rows in (("wing", geometry.main_rows), ("fin", geometry.fin_rows)):
+        guide = [station for station, _ in rows]
+        fidelity[name] = dict(
+            stations=len(rows), max_guide_interval_mm=float(max(np.diff(guide))),
+            status="cannot assess", reason="Source STEP skin unavailable",
+        )
+    if step is not None:
+        # The optional source skin represents the main wing and excludes the open fin.
+        from tempfile import TemporaryDirectory
+        from .mvp_loft import mesh_discrepancy
+        guide, sampled = zip(*geometry.main_rows, strict=True)
+        wing = build_wing("wing", sampled, control_name="elevon", symmetric_control=True)
+        try:
+            with TemporaryDirectory() as tmp:
+                path = Path(tmp) / "wing.step"
+                path.write_bytes(step)
+                workers = min(4, os.cpu_count() or 1) if len(sampled) >= 40 else 1
+                measurement = mesh_discrepancy(wing, sampled, guide, path, 21, 2, workers)
+            fidelity["wing"].update(measurement, status="measured", chord_points_per_side=21,
+                                    intervals_per_station_pair=2)
+            del fidelity["wing"]["reason"]
+        except ImportError:
+            fidelity["wing"]["reason"] = "STEP measurement requires the cad extra"
+    return Candidate(folder.name, manifest, hashes, full, spar, fidelity, bare, geometry,
+                     evidence.get("envelope-result.json"), folder)
+
+
+def spar_verdict(candidate, workbook_sha256=None):
     """Read every verdict from the original candidate-specific WingBuilder result."""
     if candidate is None or candidate.spar is None:
         return None, "WingBuilder straight-spar evidence is missing for this revision"
+    if candidate.manifest.get("tail_type") == "none":
+        from .mvp_fw_evidence import flying_wing_spar_verdict
+
+        return flying_wing_spar_verdict(candidate, workbook_sha256)
     source = candidate.spar
     if source.get("producer") != "WingBuilder":
         return None, "Source artifact does not identify the WingBuilder checker"
@@ -191,3 +316,15 @@ def spar_verdict(candidate):
                 or key not in geometry.get("spar_linear_mass_kg_m", {})):
             return None, f"Checked {key} stock or installed length does not match the mass model"
     return True, "WingBuilder straight-spar checks passed for the installed tube stocks and lengths"
+
+
+def envelope_verdict(candidate, workbook_sha256, catalog_sha256):
+    from .mvp_fw_evidence import flying_wing_envelope_verdict
+
+    return flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256)
+
+
+def print_fit(candidate):
+    from .mvp_fw_print import flying_wing_print_fit
+
+    return flying_wing_print_fit(candidate)
