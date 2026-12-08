@@ -78,7 +78,7 @@ Both rebuilds were byte-identical after the header. Every distance is inside the
 - **Patch layout.** The skin is split at the nose and the cap is a separate patch, so SolidWorks will show an edge along the whole leading edge and round the cap seam. Across those seams the normals agree to 3e-7° or better.
 - **Zebra.** At the published zoom the stripes match the Boundary's. The dotted hairline at the cap seam in the viewer images is a meshing artefact; mesh-free renders show no line. At close zoom on wb the stripes turn more sharply at the seam than the Boundary's: the direct STEP follows the approved morph law's curvature onset, which the Boundary smooths.
 - **A bug found on the way.** The cap fit fails on a skin whose profile parameter stalls at a blunt trailing edge (`span_knots` in `phase0_cap_morph_fit.py`; reproduced by the review). The spike avoids it with a chord-length loft parameter, which moves the surface by about 2e-4 mm. It was not fixed, because the fix edits the morph cap module.
-- **Not tested.** SolidWorks import (agents make no SolidWorks calls; the README has a procedure for the designer), load time in SolidWorks and Plane-Slicer, and FW-1's own candidates (reflexed tip, elevons, centre section) on this route.
+- **SolidWorks import.** On December 7, the coordinator ran the two authorized imports on SolidWorks 2024 SP5. Each exact archived STEP imported as one seven-face solid. The API found zero body faults, face faults, edge faults and diagnostic gaps. All four 2 mm native cuts produced two solids. The first imports took 5.42 and 5.79 seconds. The SolidWorks volume readings differed from the OCCT references by +97.44 and +17.44 mm³, outside the 1 mm³ criterion. Measuring the untouched SolidWorks re-exports with the original OCCT integration reproduced each volume within 0.000022 mm³. Plane-Slicer load time and FW-1 candidate geometry remain open. [Measurement record](https://github.com/M0ooBot/Wing-Builder/blob/flying-wing/runs/direct-step-spike/README.md#solidworks-import-check)
 
 The four conditions for switching FW-1 to the direct route:
 
@@ -97,6 +97,7 @@ The four conditions for switching FW-1 to the direct route:
 6. **Direct STEP route accepted for FW-1,** conditional on the designer's SolidWorks import check (condition 1) and on the geometry being fine for CFD. The decision as given does not mention conditions 2 and 4.
 7. **A leading-edge kink at the centre-section joint is acceptable (G3).** The three schema questions go to the Optimizer side, FW-0 item 4: the spar check keys `print_height` and `through_all_joints` (G18), the span's origin (G16), and the frame of the envelope boxes (G9).
 8. **This write-up lives in both repositories,** here and in WingBuilder.
+9. **The FW-1 implementation specification was approved on December 7.** Aircraft selection and changes to the approved geometry rules remain separate designer decisions.
 
 ## Open items and investigations in progress
 
@@ -106,7 +107,7 @@ The four conditions for switching FW-1 to the direct route:
 - **The cap tier `fail`** on 127 and 134 mm tips (decision 3). Those two shapes are blocked until it is understood. No cap was built or drawn in the probes, so whether caps on 58 to 146 mm tips look right is also open.
 - **The trailing-edge rule** for the Boundary and the direct route (decision 4).
 - **`span_knots`** (decision 5).
-- **The SolidWorks import check and CFD fitness** of the direct STEPs (decision 6). The STEPs and the procedure are with the designer.
+- **Direct STEP acceptance** (decision 6). The SolidWorks volume criterion failed on both cases. The route decision and CFD fitness remain open.
 - **Printer fit of raked fins (G19)**: unresolved for the three longest fins, and whether such a fin can print standing on a corner was not examined.
 - **The three schema questions** go to FW-0 item 4 (decision 7).
 - **Not examined:** fins on a B-rep (no fin, cap, panel or elevon solid of the flying wing was made), a separate low-sweep tip panel, wing sweeps above 25°, cambered fin targets, toe outside −5° to +10°, and the spar check with a fin joint or capped end. The full list is in [GAPS.md §10](https://github.com/M0ooBot/Wing-Builder/blob/flying-wing/runs/fw-gap-list/GAPS.md#10-not-settled).
