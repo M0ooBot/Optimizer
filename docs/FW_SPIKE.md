@@ -41,4 +41,4 @@ Use the existing [MVP v1 candidate layout](MVP_USAGE.md#geometry-and-evidence). 
 
 ### Before FW-1 and FW-2
 
-FW-2 can use the shared schema and fixture under the designer’s approval above. An FW-1 delivery includes every STEP role and Converter station file that it advertises, plus both W8 files and the W9 result. Acceptance uses a real revision from WingBuilder with matched artifacts and checked geometry. FW-2 acceptance includes the tailless end-to-end evaluation and reproducing the SAE verdicts. Run the contract tests with `uv run --extra mcp pytest tests/test_fw_bundle_contract.py` to include JSON Schema validation.
+FW-2 can use the shared schema and fixture under the designer's approval above. An FW-1 delivery includes every STEP role and Converter station file that it advertises, plus both W8 files and the W9 result. Acceptance uses a real revision from WingBuilder with matched artifacts and checked geometry. FW-2 acceptance includes the tailless end-to-end evaluation and reproducing the SAE verdicts. Run the contract tests with `uv run --extra mcp pytest tests/test_fw_bundle_contract.py` to include JSON Schema validation.
