@@ -1,0 +1,191 @@
+"""Flying-wing screens from measured solver and installed-control evidence."""
+
+from math import isfinite
+
+import numpy as np
+from scipy.optimize import brentq, minimize_scalar
+
+from . import aero
+from .mvp_flight import GRAVITY
+from .mvp_fw_flight import MESH_CHECK_STRIPS
+
+
+def _band(value, minimum, maximum, width):
+    expected = min(value - minimum, maximum - value)
+    low = expected - width
+    best = min(maximum - minimum, expected + width)
+    return expected, low, best
+
+
+def _row(expected, worst, best, reason, *, units, unresolved=None, **detail):
+    status = "fail" if best < 0 else "open" if unresolved or worst < 0 else "pass"
+    if status == "open" and unresolved:
+        reason = f"{reason}. {unresolved}"
+    return dict(status=status, reason=reason, margin=worst, expected_margin=expected,
+                worst_margin=worst, best_margin=best, units=units, **detail)
+
+
+def open_row(reason, **detail):
+    return dict(status="open", reason=reason, margin=None, **detail)
+
+
+def _comparison_gap(sample, key, band):
+    alternate = sample.get("ll_full", {})
+    if not alternate.get("valid"):
+        return "No usable same-geometry lifting-line comparison"
+    difference = max(abs(sample[key] - result[key]) for result in alternate["meshes"])
+    if difference > band:
+        return f"Independent AVL and lifting-line {key.replace('_', ' ')} differ by {difference:.4g}"
+    return None
+
+
+def static_margin_check(sample, quantities):
+    margin = sample["static_margin"]
+    if margin is None:
+        return open_row("No positive held-trim lift slope for static margin")
+    minimum = quantities["static_margin_min"]
+    maximum = quantities["static_margin_max"]
+    band = quantities["static_margin_band"]
+    return _row(*_band(margin, minimum, maximum, band),
+                f"AVL static margin {100*margin:+.2f}% MAC with ±{100*band:g}% MAC model band",
+                unresolved=_comparison_gap(sample, "static_margin", band), units="MAC",
+                static_margin=margin, model_band=band, required_range=[minimum, maximum])
+
+
+def pitch_trim_check(sample, quantities, travel):
+    band = quantities["pitch_trim_band"]
+    fraction = quantities["trim_throw_max"]
+    minimum = max(limit["min"] for limit in travel.values()) * fraction
+    maximum = min(limit["max"] for limit in travel.values()) * fraction
+    pitch = sample["deflection_deg"]
+    return _row(*_band(pitch, minimum, maximum, band),
+                f"AVL symmetric elevon {pitch:+.2f}° with ±{band:g}° model band",
+                unresolved=_comparison_gap(sample, "deflection_deg", band), units="deg",
+                deflection_deg=pitch, required_range_deg=[minimum, maximum], model_band_deg=band)
+
+
+def mixing_travel_check(sample, travel, band, full_roll):
+    if full_roll is None:
+        return open_row("Full-roll differential command is missing from the study")
+    pitch = sample["deflection_deg"]
+    surfaces = []
+    for direction in (-1, 1):
+        for side, sign in (("elevon_right", 1), ("elevon_left", -1)):
+            roll = sign * direction * full_roll
+            actual = pitch + roll
+            limit = travel[side]
+            margins = _band(actual, limit["min"], limit["max"], band)
+            surfaces.append(dict(surface=side, roll_direction=direction, roll_command_deg=roll,
+                                 deflection_deg=actual, deflection_band_deg=[actual-band, actual+band],
+                                 travel_deg=limit, margins_deg=margins))
+    governing = min(surfaces, key=lambda row: row["margins_deg"][1])
+    command = governing["deflection_deg"]
+    return _row(*(min(row["margins_deg"][i] for row in surfaces) for i in range(3)),
+                f"{governing['surface']} reaches {command:+.2f}° with ±{band:g}° model band",
+                unresolved=_comparison_gap(sample, "deflection_deg", band), units="deg",
+                governing_surface=governing["surface"], surfaces=surfaces)
+
+
+def roll_authority_check(model, sample, quantities, travel, band):
+    """Check both signs of target helix directly within the quasi-steady range."""
+    target = quantities["wingtip_helix_min"]
+    if not 0 < target < .10:
+        return open_row("The helix target must lie within AVL's quasi-steady range below 0.10")
+    speed, cg, cl = sample["speed_ms"], sample["cg_xyz_m"], sample["aircraft_cl"]
+    samples = []
+    for delta in (-band, 0., band):
+        pitch = sample["deflection_deg"] + delta
+        right, left = travel["elevon_right"], travel["elevon_left"]
+        low = max(right["min"] - pitch, pitch - left["max"])
+        high = min(right["max"] - pitch, pitch - left["min"])
+        for helix in (-target, target):
+            def moment(roll):
+                return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)["Cl"]
+
+            if low > high:
+                margin = high - low
+                roll = residual = None
+            else:
+                low_cl, high_cl = moment(low), moment(high)
+                neutral_cl = moment(0.)
+                if neutral_cl * helix >= 0:
+                    return open_row("AVL did not predict restoring roll damping at the prescribed helix")
+                if low_cl * high_cl > 0:
+                    roll = residual = None
+                    slope = abs((high_cl - low_cl) / (high - low)) if high > low else 0
+                    if slope < 1e-8:
+                        return open_row("AVL has no resolved roll effectiveness over the remaining travel")
+                    margin = -min(abs(low_cl), abs(high_cl)) / slope
+                else:
+                    roll = brentq(moment, low, high, xtol=1e-4)
+                    residual = moment(roll)
+                    if abs(residual) > 2e-5:
+                        return open_row("AVL did not balance the rolling moment at the prescribed helix")
+                    margin = min(roll - low, high - roll)
+            samples.append(dict(helix=helix, pitch_deg=pitch, band_offset_deg=delta,
+                                available_roll_range_deg=[low, high], required_roll_deg=roll,
+                                roll_residual=residual, travel_margin_deg=margin))
+    worst = min(row["travel_margin_deg"] for row in samples)
+    expected = min(row["travel_margin_deg"] for row in samples if row["band_offset_deg"] == 0)
+    best = max(min(row["travel_margin_deg"] for row in samples if row["band_offset_deg"] == offset)
+               for offset in (-band, 0., band))
+    return _row(expected, worst, best, f"AVL roll travel margin {worst:+.2f}° at |pb/(2V)|={target:g}",
+                unresolved=_comparison_gap(sample, "deflection_deg", band), units="deg", samples=samples)
+
+
+def wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_factor, pitch=0.):
+    result = aero.critical_stall_speed(
+        airplane, mass_kg * GRAVITY, atmosphere=atmosphere,
+        spanwise_resolution=MESH_CHECK_STRIPS, section_factor=section_factor,
+        control_deflections={"elevon": pitch},
+    )
+    wing = airplane.wings[0]
+    root, tip = (float(wing.xsecs[index].xyz_le[1]) for index in (0, -1))
+    positions = np.asarray(result["stations_y"])
+    right = np.flatnonzero(positions >= root)
+    right = right[np.argsort(positions[right])]
+    mid = sum(hinge_interval_m) / 2
+    if not len(right) or not positions[right[0]] <= mid <= positions[right[-1]]:
+        raise ValueError("No LL strips bracket the elevon's projected midspan")
+    result["elevon_mid_y_m"] = mid
+    result["critical_semispan_fraction"] = abs(result["critical_y"] - root) / (tip - root)
+    result["elevon_section_lift_fraction"] = float(np.interp(
+        mid, positions[right], np.asarray(result["ratios_at_stall"])[right],
+    ))
+    result["geometry"] = "bare main wing with elevons, omitting tip-fin blend and fins"
+    return result
+
+
+def fit_loading_exponent(eta, circulation):
+    """Least-squares fit with free circulation scale and a nonnegative exponent."""
+    eta = np.abs(np.asarray(eta, dtype=float))
+    gamma = np.asarray(circulation, dtype=float)
+    if (eta.shape != gamma.shape or len(eta) < 3 or not np.isfinite([eta, gamma]).all()
+            or np.any(eta >= 1) or np.linalg.norm(gamma) <= 1e-9):
+        raise ValueError("Span loading fit needs finite nonzero circulation within the main semispan")
+    shape = 1 - eta**2
+
+    def loss(power):
+        basis = shape**power
+        scale = (basis @ gamma) / (basis @ basis)
+        return float(np.linalg.norm(scale * basis - gamma) ** 2)
+
+    fit = minimize_scalar(loss, bounds=(0., 5.), method="bounded")
+    return dict(exponent=float(fit.x), normalized_rms_error=float(np.sqrt(fit.fun / (gamma @ gamma))),
+                main_wing_strip_count=len(eta))
+
+
+def span_loading(airplane, atmosphere, sample):
+    wing = airplane.wings[0]
+    y0, y1 = [float(wing.xsecs[i].xyz_le[1]) for i in (0, -1)]
+    cg = sample["cg_xyz_m"]
+    configured = aero.with_control_deflection(airplane, "elevon", sample["deflection_deg"])
+    lattice = aero._lifting_line_model(
+        configured, sample["speed_ms"], sample["alpha_deg"], atmosphere=atmosphere,
+        spanwise_resolution=MESH_CHECK_STRIPS, xyz_ref=cg,
+    )
+    lattice.run()
+    y = (lattice.front_left_vertices[:, 1] + lattice.front_right_vertices[:, 1]) / 2
+    gamma = np.ravel(lattice.vortex_strengths)
+    return dict(**fit_loading_exponent((y - y0) / (y1 - y0), gamma),
+                geometry="bare main wing only", method="LL circulation at full-wing AVL cruise command")
