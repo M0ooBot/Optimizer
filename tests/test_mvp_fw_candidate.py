@@ -45,12 +45,13 @@ def _update_geometry(folder, edit):
     _write(folder, "candidate.json", manifest)
 
 
-def _bound_evidence(folder, *, edit_spar=lambda item: None, edit_envelope=lambda item: None):
+def _bound_evidence(folder, *, edit_spar=lambda item: None, edit_envelope=lambda item: None,
+                    step_bytes=None):
     manifest = _read(folder, "candidate.json")
     hashes = {}
     for role in FW_STEP_ROLES:
         # These are checksum stand-ins. The orientation test uses actual CAD.
-        data = role.encode()
+        data = role.encode() if step_bytes is None else step_bytes[role]
         (folder / f"{role}.step").write_bytes(data)
         hashes[role] = content_hash(data)
     manifest["step_sha256"] = hashes

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from planeopt.mvp_candidate import candidate_input_names, content_hash
+from planeopt.mvp_candidate import FW_STEP_ROLES, candidate_input_names, content_hash
 from planeopt.mvp_evaluate import evaluate
 from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
@@ -97,8 +97,41 @@ def test_snapshot_rejects_installation_edited_during_capture(fw_design, tmp_path
         snapshot_inputs(fw_design, EXAMPLE.name, CATALOG, tmp_path / "snapshot")
 
 
-def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
+def test_mcp_routes_cad_stdout_to_diagnostics(fw_design, caplog):
     pytest.importorskip("mcp")
+    pytest.importorskip("cadquery")
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"] if item["check"] == "print_fit"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    _bound_evidence(fw_design / "geometry" / EXAMPLE.name)
+
+    async def exercise():
+        parameters = StdioServerParameters(
+            command=sys.executable,
+            args=["-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent), "--catalog", str(CATALOG)],
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
+        )
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=45)) as client:
+                await client.initialize()
+                response = await client.call_tool("evaluate_candidate", {
+                    "design_folder": fw_design.name, "candidate_revision": EXAMPLE.name,
+                })
+                assert not response.isError, response.content
+                assert response.structuredContent["requirements"]["W1"]["status"] == "open"
+
+    asyncio.run(exercise())
+    assert "Failed to parse JSONRPC message" not in caplog.text
+
+
+@pytest.mark.slow
+def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
+    pytest.importorskip("mcp")
+    cq = pytest.importorskip("cadquery")
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
 
@@ -111,10 +144,16 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
         path.write_text(json.dumps(entry), encoding="utf-8")
     workbook_sha256 = content_hash((fw_design / "workbook.xlsx").read_bytes())
     catalog_sha256 = content_hash(json.dumps(catalog_parts(catalog), sort_keys=True).encode())
+    # Synthetic single-solid STEP bodies exercise real CAD I/O. The spar and
+    # envelope results remain illustrative evidence used to test byte binding.
+    solid = tmp_path / "test-solid.step"
+    cq.exporters.export(cq.Workplane().box(100, 80, 20), str(solid))
+    step_bytes = dict.fromkeys(FW_STEP_ROLES, solid.read_bytes())
     _bound_evidence(
         fw_design / "geometry" / EXAMPLE.name,
         edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256),
         edit_envelope=lambda source: source.update(workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256),
+        step_bytes=step_bytes,
     )
 
     async def exercise():
@@ -124,7 +163,7 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
             env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
         )
         async with stdio_client(parameters) as (reader, writer):
-            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=5)) as client:
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=15)) as client:
                 await client.initialize()
 
                 async def call(tool, **arguments):
@@ -140,6 +179,7 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
                 return candidate
 
     candidate = asyncio.run(exercise())
+    assert "Failed to parse JSONRPC message" not in caplog.text
     assert set(candidate["mass_cases"]) == {"pack_forward", "pack_aft"}
     assert all(case["mass_kg"] > 0 and case["cg_xyz_m"] is not None for case in candidate["mass_cases"].values())
     assert candidate["requirements"]["W1"]["segments_per_half"] == 2
@@ -148,7 +188,9 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path):
     assert candidate["requirements"]["W10"]["status"] == "open"
     assert candidate["primary_measure"]["expected"] > 0
     assert candidate["primary_measure"]["eligibility"] != "eligible"
-    assert candidate["flight_evidence"]
+    flight = candidate["flight_evidence"]
+    assert set(flight) == {"warm", "cold"}
+    assert flight["warm"]["density_kg_m3"] < flight["cold"]["density_kg_m3"]
     assert candidate["requirements"]["W11"]["reason"]
     assert candidate["plots"]["section_lift"]
     run = fw_design / "runs" / candidate["run_id"]

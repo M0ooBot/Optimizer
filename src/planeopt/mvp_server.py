@@ -6,8 +6,10 @@ import argparse
 import base64
 import io
 import json
+import os
 import re
 import shutil
+import sys
 from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
@@ -271,7 +273,7 @@ def server(designs_root: Path, catalog_dir: Path):
             return saved
         summary = {k: saved[k] for k in ("run_id", "revision", "not_checked", "prediction_lb",
                        "prediction_disagrees_by_factor_of_two", "geometry_fidelity", "catalog_mass_differences",
-                       "departure", "primary_measure", "recommended_cg", "tracked") if k in saved}
+                       "departure", "primary_measure", "recommended_cg", "tracked", "library_checks") if k in saved}
         if "payload" in saved:
             summary["payload"] = {k: saved["payload"].get(k) for k in
                                   ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
@@ -291,11 +293,27 @@ def server(designs_root: Path, catalog_dir: Path):
 
 
 def main():
+    import anyio
+    from mcp.server.stdio import stdio_server
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--designs-root", type=Path, default=Path("designs"))
     parser.add_argument("--catalog", type=Path, default=Path("data/catalog"))
     args = parser.parse_args()
-    server(args.designs_root, args.catalog).run(transport="stdio")
+
+    # CAD readers can write native diagnostics to descriptor 1. Give MCP the
+    # original pipe directly and route incidental stdout to diagnostics.
+    sys.stdout.flush()
+    with os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8") as protocol:
+        os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+        mcp = server(args.designs_root, args.catalog)
+
+        async def serve():
+            async with stdio_server(stdout=anyio.wrap_file(protocol)) as (reader, writer):
+                low_level = mcp._mcp_server
+                await low_level.run(reader, writer, low_level.create_initialization_options())
+
+        anyio.run(serve)
 
 
 if __name__ == "__main__":
