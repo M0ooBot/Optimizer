@@ -1,10 +1,11 @@
-"""Two identical tractor motors and ESCs powered from one pack."""
+"""Installed electric motor channels powered by one battery pack."""
 
 from __future__ import annotations
 
 import json
 import math
 from dataclasses import dataclass, replace
+from functools import cache
 from itertools import product
 from pathlib import Path
 
@@ -96,15 +97,30 @@ class InstalledPower:
     bench_esc_efficiency: float | None = 1.  # None means a fitted ratio with an unknown bench ESC.
     propeller_calibration: str = "uncalibrated"
     motor_count: int = 2
+    channel_models: tuple[InstalledPower, ...] = ()
 
     @classmethod
-    def from_catalog(cls, entries, channels, battery_id, **kwargs):
+    def from_catalog(cls, entries, channels, battery_id, *, variations=None, **kwargs):
         channels = tuple(tuple(channel) for channel in channels)
         if not channels or any(len(channel) != 3 for channel in channels):
             raise ValueError("Each installed power channel needs a motor, propeller and ESC")
-        if any(channel != channels[0] for channel in channels[1:]):
-            raise ValueError("The common-throttle model requires matching motor, propeller and ESC types")
-        return cls._from_catalog(entries, *channels[0], battery_id, motor_count=len(channels), **kwargs)
+        if all(channel == channels[0] for channel in channels):
+            return cls._from_catalog(entries, *channels[0], battery_id,
+                                     motor_count=len(channels), variations=variations, **kwargs)
+        models = []
+        unused = dict(variations or {})
+        for channel in channels:
+            options = catalog_power_ranges(entries, *channel, battery_id)
+            selected = {k: v for k, v in (variations or {}).items() if k in options}
+            for key in selected:
+                unused.pop(key, None)
+            models.append(cls._from_catalog(entries, *channel, battery_id,
+                                            motor_count=1, variations=selected, **kwargs))
+        if unused:
+            raise ValueError(f"Unknown catalog variations: {list(unused)}")
+        proposals = tuple(dict.fromkeys(key for channel in models for key in channel.proposal_ids))
+        return replace(models[0], channel_models=tuple(models), motor_count=len(models),
+                       proposal_ids=proposals)
 
     @classmethod
     def _from_catalog(cls, entries, motor_id, prop_id, esc_id, battery_id, *,
@@ -185,31 +201,7 @@ class InstalledPower:
             raise ValueError(f"Unknown catalog variations: {list(variants)}")
         return model
 
-    def operating_point(self, speed_ms: float, atmosphere: Atmosphere, *,
-                        required_thrust_n: float | None = None, open_circuit_v: float | None = None,
-                        segment_duration_s: float | None = None, auxiliary_power_w: float = 0.):
-        """Solve for full duty, or for a specified *total* thrust at partial duty.
-
-        For available thrust, find the highest modeled duty that meets the motor
-        and ESC current ratings, plus the motor power, pack current and RPM limits. Unknown or unqualified segment durations use the
-        continuous ESC rating. Requested thrust is assessed at the requested point.
-        The pack supplies all channels and the auxiliary bus load through one
-        resistance, using the stable voltage branch.
-        """
-        if not math.isfinite(speed_ms) or speed_ms < 0:
-            raise ValueError("Airspeed must be finite and nonnegative")
-        if required_thrust_n is not None and (not math.isfinite(required_thrust_n)
-                                              or required_thrust_n <= 0):
-            raise ValueError("Required thrust must be finite and positive")
-        if segment_duration_s is not None and (not math.isfinite(segment_duration_s)
-                                               or segment_duration_s < 0):
-            raise ValueError("Segment duration must be finite and nonnegative")
-        if not math.isfinite(auxiliary_power_w) or auxiliary_power_w < 0:
-            raise ValueError("Auxiliary power must be finite and nonnegative")
-        voc = (self.open_circuit_voltage_v or self.train.battery.v_nominal
-               if open_circuit_v is None else open_circuit_v)
-        if not math.isfinite(voc) or not 0 < voc <= self.open_circuit_voltage_range_v[1]:
-            raise ValueError("Open-circuit voltage lies outside the 4S model")
+    def _channel_at_speed(self, speed_ms, atmosphere, segment_duration_s):
         peak_allowed = (self.esc_peak_duration_s is not None and self.esc_peak_current_a is not None
                         and segment_duration_s is not None
                         and segment_duration_s <= self.esc_peak_duration_s)
@@ -242,6 +234,42 @@ class InstalledPower:
         esc_adjustment = (self.train.esc_efficiency / self.bench_esc_efficiency
                           if self.bench_esc_efficiency is not None else 1.)
         voltage_ratio = self.effective_voltage_ratio * esc_adjustment
+        return table, low, high, chain, voltage_ratio, current_limits, peak_allowed
+
+    def _motor_input_power(self, state):
+        # Use bench input power for the rating when motor and ESC losses cannot be split.
+        return (state["voltage"] * state["current_a"] / self.effective_voltage_ratio
+                * (self.bench_esc_efficiency or 1.))
+
+    def operating_point(self, speed_ms: float, atmosphere: Atmosphere, *,
+                        required_thrust_n: float | None = None, open_circuit_v: float | None = None,
+                        segment_duration_s: float | None = None, auxiliary_power_w: float = 0.):
+        """Solve available or requested total thrust with a shared throttle and pack.
+
+        The stable pack voltage branch serves all channels and the auxiliary
+        load. Segment durations without a qualified ESC peak rating use its
+        continuous rating. Requested thrust is assessed at the requested point.
+        """
+        if not math.isfinite(speed_ms) or speed_ms < 0:
+            raise ValueError("Airspeed must be finite and nonnegative")
+        if required_thrust_n is not None and (not math.isfinite(required_thrust_n)
+                                              or required_thrust_n <= 0):
+            raise ValueError("Required thrust must be finite and positive")
+        if segment_duration_s is not None and (not math.isfinite(segment_duration_s)
+                                               or segment_duration_s < 0):
+            raise ValueError("Segment duration must be finite and nonnegative")
+        if not math.isfinite(auxiliary_power_w) or auxiliary_power_w < 0:
+            raise ValueError("Auxiliary power must be finite and nonnegative")
+        voc = (self.open_circuit_voltage_v or self.train.battery.v_nominal
+               if open_circuit_v is None else open_circuit_v)
+        if not math.isfinite(voc) or not 0 < voc <= self.open_circuit_voltage_range_v[1]:
+            raise ValueError("Open-circuit voltage lies outside the 4S model")
+        if self.channel_models:
+            return self._mixed_point(speed_ms, atmosphere, voc, required_thrust_n,
+                                     segment_duration_s, auxiliary_power_w)
+        table, low, high, chain, voltage_ratio, current_limits, peak_allowed = self._channel_at_speed(
+            speed_ms, atmosphere, segment_duration_s,
+        )
 
         def full_duty_residual(state):
             voltage_at_full_duty = state["voltage"] / voltage_ratio
@@ -253,11 +281,6 @@ class InstalledPower:
             if required_thrust_n is not None:
                 return self.motor_count * self.thrust_ratio * state["thrust_n"] - required_thrust_n
             return full_duty_residual(state)
-
-        def motor_input_power(state):
-            # Use bench input power for the rating when motor and ESC losses cannot be split.
-            return (state["voltage"] * state["current_a"] / self.effective_voltage_ratio
-                    * (self.bench_esc_efficiency or 1.))
 
         def bus_power(state):
             return self.motor_count * state["voltage"] * state["current_a"] / voltage_ratio + auxiliary_power_w
@@ -271,7 +294,7 @@ class InstalledPower:
         def throttle_margins(n, state):
             return {
                 **{key: limit - state["current_a"] for key, limit in current_limits.items()},
-                "motor_input_w": self.motor_power_w - motor_input_power(state),
+                "motor_input_w": self.motor_power_w - self._motor_input_power(state),
                 "pack_cell_rating_a": pack_limit_power - bus_power(state),
                 "propeller_rpm": self.prop_max_rpm - n * 60,
             }
@@ -318,7 +341,7 @@ class InstalledPower:
             raise ValueError("Full duty would operate on the unstable pack voltage branch")
         margins = {
             "motor_current_a": current_limits["motor_current_a"] - state["current_a"],
-            "motor_input_w": self.motor_power_w - motor_input_power(state),
+            "motor_input_w": self.motor_power_w - self._motor_input_power(state),
             "esc_current_a": current_limits["esc_current_a"] - state["current_a"],
             "pack_cell_rating_a": self.pack_current_a - pack_current,
             "propeller_rpm": self.prop_max_rpm - n * 60,
@@ -341,6 +364,96 @@ class InstalledPower:
             esc_rating="peak" if peak_allowed else "continuous",
             esc_peak_duration_s=self.esc_peak_duration_s, esc_peak_current_a=self.esc_peak_current_a,
             proposal_ids=list(self.proposal_ids), propeller_calibration=self.propeller_calibration,
+        )
+
+    def _mixed_point(self, speed, atmosphere, voc, required_thrust, duration, auxiliary):
+        # Search effective ESC input voltage, Vpack times duty. Every channel
+        # receives the same command but solves for its own RPM and current.
+        channel_windows = [model._channel_at_speed(speed, atmosphere, duration)
+                           for model in self.channel_models]
+        bounds = [(float(chain(low)["voltage"] / ratio), float(chain(high)["voltage"] / ratio))
+                  for _, low, high, chain, ratio, _, _ in channel_windows]
+        minimum = max(lo for lo, _ in bounds)
+        maximum = min(hi for _, hi in bounds)
+        if not minimum < maximum:
+            raise ValueError("Installed channels have no common fitted propeller command range")
+
+        @cache
+        def evaluate(command):
+            motors = []
+            margins = {}
+            for index, (model, window, bounds_i) in enumerate(
+                    zip(self.channel_models, channel_windows, bounds, strict=True), start=1):
+                table, low, high, chain, ratio, current_limits, peak = window
+                lower_voltage, upper_voltage = bounds_i
+                if command <= lower_voltage:
+                    n = low
+                elif command >= upper_voltage:
+                    n = high
+                else:
+                    n = brentq(lambda n: chain(n)["voltage"] / ratio - command, low, high)
+                state = chain(n)
+                current = float(state["current_a"])
+                thrust = float(state["thrust_n"] * model.thrust_ratio)
+                rpm = n * 60
+                local_margins = {
+                    **{key: limit - current for key, limit in current_limits.items()},
+                    "motor_input_w": model.motor_power_w - model._motor_input_power(state),
+                    "propeller_rpm": model.prop_max_rpm - rpm,
+                }
+                margins.update({f"motor_{index}.{key}": float(value) for key, value in local_margins.items()})
+                motors.append(dict(
+                    thrust_n=thrust, rpm=rpm, j=float(state["J"]), motor_current_a=current,
+                    re_75=float(table.reynolds(state["J"], n, atmosphere=atmosphere)),
+                    electrical_power_w=command * current, current_limits=current_limits,
+                    esc_rating="peak" if peak else "continuous", propeller_calibration=model.propeller_calibration,
+                ))
+            total_power = auxiliary + math.fsum(motor["electrical_power_w"] for motor in motors)
+            discriminant = voc**2 - 4 * self.resistance_ohm * total_power
+            voltage = (voc + math.sqrt(max(0., discriminant))) / 2
+            pack_current = total_power / voltage
+            margins.update(pack_cell_rating_a=self.pack_current_a - pack_current,
+                           duty_fraction=1 - command / voltage)
+            if self.resistance_ohm > 0:
+                margins["pack_stable_discharge_w"] = voc**2 / (4 * self.resistance_ohm) - total_power
+            return motors, margins, total_power, voltage, pack_current
+
+        if required_thrust is not None:
+            def thrust_residual(command):
+                return math.fsum(motor["thrust_n"] for motor in evaluate(command)[0]) - required_thrust
+
+            if thrust_residual(minimum) > 0 or thrust_residual(maximum) < 0:
+                raise ValueError("Requested thrust lies outside the common fitted propeller command range")
+            command = brentq(thrust_residual, minimum, maximum)
+            limiting = []
+        else:
+            lower_margins = evaluate(minimum)[1]
+            if any(value < -1e-7 for value in lower_margins.values()):
+                raise ValueError("An installed power limit lies below the common fitted propeller command range")
+            limits = {
+                key: brentq(lambda command: evaluate(command)[1][key], minimum, maximum)
+                for key, value in evaluate(maximum)[1].items() if value < 0
+            }
+            if not limits:
+                raise ValueError("Available thrust exceeds the common fitted propeller command range")
+            command = min(limits.values())
+            limiting = [key for key, voltage in limits.items()
+                        if math.isclose(voltage, command, abs_tol=1e-7) and key != "duty_fraction"]
+
+        motors, margins, power, voltage, current = evaluate(command)
+        thrusts = [motor["thrust_n"] for motor in motors]
+        if power <= 0 or math.fsum(thrusts) <= 0 or margins.get("pack_stable_discharge_w", 0.) < -1e-7:
+            raise ValueError("No positive-thrust, stable-discharge operating point")
+        return dict(
+            thrust_n=math.fsum(thrusts), motor_thrusts_n=thrusts, motor_operating_points=motors,
+            electrical_power_w=power, pack_voltage_v=voltage, pack_current_a=current,
+            duty_fraction=command / voltage, margins=margins,
+            violations=[key for key, margin in margins.items() if margin < -1e-7],
+            open_circuit_v=voc, open_circuit_range_v=list(self.open_circuit_voltage_range_v),
+            pack_loss_w=current**2 * self.resistance_ohm, chemical_power_w=voc * current,
+            auxiliary_power_w=auxiliary, speed_ms=speed, limiting_constraints=limiting,
+            segment_duration_s=duration, proposal_ids=list(self.proposal_ids),
+            propeller_calibration=[motor["propeller_calibration"] for motor in motors],
         )
 
 

@@ -72,3 +72,34 @@ def test_single_pusher_catalog_requires_approval_and_runs_as_proxy():
     assert point["motor_thrusts_n"] == [point["thrust_n"]]
     assert point["propeller_calibration"] == "uncalibrated"
     assert point["rpm"] <= 16000
+
+
+def test_mixed_channels_share_pack_and_keep_ordered_asymmetric_motor_loads():
+    entries = catalog_parts(ROOT / "data/catalog")
+    channels = [
+        ("cobra-2808-30", "apc-8x4e", "skywalker-20-mini"),
+        ("cobra-2814-16", "apc-9x6e", "skywalker-40"),
+    ]
+    power = InstalledPower.from_catalog(entries, channels, "tattu-funfly-1300",
+                                        usable_energy_multiplier=.8, allow_proposed=True,
+                                        variations={("cobra-2814-16", "resistance_ohm"): "high"})
+    speed = 7.
+    available = power.operating_point(speed, STANDARD_ATMOSPHERE, auxiliary_power_w=2.)
+    ideal_thrust = 0.8 * available["thrust_n"]
+    state = power.operating_point(speed, STANDARD_ATMOSPHERE, required_thrust_n=ideal_thrust,
+                                  auxiliary_power_w=2.)
+    assert state["violations"] == []
+    assert sum(state["motor_thrusts_n"]) == pytest.approx(ideal_thrust)
+    assert abs(np.diff(state["motor_thrusts_n"])[0]) > 0.5
+    bus_power = sum(motor["electrical_power_w"] for motor in state["motor_operating_points"]) + 2.
+    assert bus_power == pytest.approx(state["pack_voltage_v"] * state["pack_current_a"])
+    assert state["pack_voltage_v"] == pytest.approx(
+        state["open_circuit_v"] - power.resistance_ohm * state["pack_current_a"]
+    )
+    installation = ThrustInstallation.from_motors([
+        ((-1, 0, 0), (.4, -.2, .02)), ((-.8, 0, .6), (.4, .2, .01)),
+    ])
+    force, moment = installation.loads(state["motor_thrusts_n"], (.1, 0, 0))
+    left, right = state["motor_thrusts_n"]
+    assert force.sum(axis=0) == pytest.approx((-left - .8 * right, 0., .6 * right))
+    assert moment.sum(axis=0)[1] == pytest.approx(-.02 * left - .188 * right)
