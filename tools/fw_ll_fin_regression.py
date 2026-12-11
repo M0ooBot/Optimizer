@@ -62,6 +62,8 @@ def coeffs(airplane, atmosphere, cg, speed, alpha, pitch, strips, *, corrected, 
         configured = aero.with_control_deflection(airplane, "elevon", pitch)
         model = aero._lifting_line_model(configured, speed, alpha, atmosphere=atmosphere, xyz_ref=cg,
                                         spanwise_resolution=strips, vortex_core_radius=core)
+    if type(model) is not asb.LiftingLine:
+        raise RuntimeError("The fin regression requires the stock AeroSandbox lifting-line solver")
     with np.errstate(divide="ignore", invalid="ignore"):
         result = model.run()
     output = {key: float(result[key]) if np.isfinite(result[key]) else None for key in ("CL", "CD", "Cm")}

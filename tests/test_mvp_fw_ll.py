@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import aerosandbox as asb
+import aerosandbox.numpy as asb_np
 import numpy as np
 import pytest
 
@@ -24,7 +26,9 @@ def test_fin_blend_reproduces_negative_reynolds_before_vortex_solve():
 
     for strips in (8, 16):
         refined = _ruled_ll_model(geometry, 12, STANDARD_ATMOSPHERE, cg, 3, 0, strips)
+        assert type(refined) is asb.LiftingLine
         mesh = refined.airplane.wings[0]
+        assert type(mesh).mesh_thin_surface is asb.Wing.mesh_thin_surface
         for chord in (0, 1):
             original = geometry.wings[0].mesh_line(chord, add_camber=False)
             actual = mesh.mesh_line(chord, add_camber=False)
@@ -35,6 +39,20 @@ def test_fin_blend_reproduces_negative_reynolds_before_vortex_solve():
 
     bare = _ll(fin_blend_fixture(fins=False), 12, STANDARD_ATMOSPHERE, cg, 3, 0, 16)
     assert all(np.isfinite(bare[key]) for key in ("CL", "CD", "Cm"))
+
+
+def test_stock_section_inputs_cannot_reproduce_both_ruled_edges():
+    airplane = fin_blend_fixture()
+    solver = _ruled_ll_model(airplane, 12., STANDARD_ATMOSPHERE, [.106, 0., 0.], 3., 0., 16)
+    ruled = solver.airplane.wings[0]
+    stock = airplane.wings[0].subdivide_sections(16, spacing_function=asb_np.cosspace)
+    leading = np.asarray(ruled.mesh_line(0, add_camber=False))
+    trailing = np.asarray(ruled.mesh_line(1, add_camber=False))
+    np.testing.assert_allclose(leading, stock.mesh_line(0, add_camber=False), atol=1e-14)
+    span_axes = np.asarray([stock._compute_frame_of_WingXSec(i)[1] for i in range(len(stock.xsecs))])
+    stock_chords = stock.mesh_line(1, add_camber=False) - leading
+    np.testing.assert_allclose(np.sum(stock_chords * span_axes, axis=1), 0., atol=1e-14)
+    assert np.max(np.abs(np.sum((trailing - leading) * span_axes, axis=1))) > .003
 
 
 @pytest.mark.parametrize("fins", [False, True])
@@ -76,10 +94,11 @@ def test_memory_limited_comparison_keeps_coarse_mesh_and_explains_unresolved_fin
                   mass_kg=q_s * coefficients["CL"] / 9.80665, climb_angle_deg=0.,
                   thrust_pitch_nm=-q_s * geometry.c_ref * coefficients["Cm"],
                   alpha_deg=alpha, deflection_deg=pitch)
-    available = (1 << 30) + aero.LL_CENTER_CACHE_BYTES + (2 << 20)
+    available = (1 << 30) + aero.LL_WORKSPACE_ALLOWANCE_BYTES + (2 << 20)
     monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
                         lambda: SimpleNamespace(available=available, total=4 << 30))
     with EvaluationRuntime(ComputeSettings("custom", 1)).scope():
+        assert type(_ruled_ll_model(geometry, speed, atmosphere, cg, alpha, pitch, 8)) is asb.LiftingLine
         comparison = ll_comparison(geometry, atmosphere, None, sample, ruled=True)
     coarse, fine = comparison["meshes"]
     assert coarse["valid"]

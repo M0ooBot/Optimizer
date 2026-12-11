@@ -89,8 +89,8 @@ def _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips=WING_LL_STRIPS, *,
     return result
 
 
-class _RuledWing(asb.Wing):
-    """Use interpolated edges for LL's flat, subdivided thin surface."""
+class _RuledPlanform(asb.Wing):
+    """Supply exact flat-planform coordinates to AeroSandbox's geometry mesher."""
 
     def __init__(self, wing, leading, trailing):
         super().__init__(name=wing.name, symmetric=wing.symmetric, xsecs=wing.xsecs,
@@ -107,32 +107,30 @@ class _RuledWing(asb.Wing):
 def _ruled_ll_model(airplane, speed, atmosphere, cg, alpha, pitch, strips, *,
                     vortex_core_radius=aero.LL_VORTEX_CORE_RADIUS):
     configured = aero.with_control_deflection(airplane, "elevon", float(pitch))
-    if strips == 1:
-        return aero._lifting_line_model(configured, speed, alpha, atmosphere=atmosphere,
-                                        xyz_ref=cg, spanwise_resolution=1,
-                                        vortex_core_radius=vortex_core_radius)
-    configured = aero.cache_lifting_line_polars(configured)
-    wings = []
-    for wing in configured.wings:
-        # Refine the existing LE/TE ruled surface. AeroSandbox's native
-        # subdivision instead rebuilds chord frames at inserted stations.
-        # At abrupt fin turns the resulting chord jump can fold a strip.
-        leading = np.array(wing.mesh_line(0, add_camber=False))
-        trailing = np.array(wing.mesh_line(1, add_camber=False))
-        old_stations = np.arange(len(leading))
-        fractions = asb_np.cosspace(0, 1, strips + 1)
-        stations = (old_stations[:-1, None] + fractions[:-1]).ravel()
-        stations = np.append(stations, old_stations[-1])
-
-        def refine(edge):
-            return np.column_stack([np.interp(stations, old_stations, axis) for axis in edge.T])
-
-        subdivided = wing.subdivide_sections(strips, spacing_function=asb_np.cosspace)
-        wings.append(_RuledWing(subdivided, refine(leading), refine(trailing)))
-    configured.wings = wings
+    if strips > 1:
+        configured.wings = [_refine_planform(wing, strips) for wing in configured.wings]
+    # AeroSandbox consumes the already refined geometry with its stock mesh
+    # topology and stock lifting-line implementation.
     return aero._lifting_line_model(configured, speed, alpha, atmosphere=atmosphere,
                                     xyz_ref=cg, spanwise_resolution=1,
                                     vortex_core_radius=vortex_core_radius)
+
+
+def _refine_planform(wing, strips):
+    # Keep the original chord endpoints. Rebuilding the local section frames
+    # at the new cosine stations can fold a strip at the fin junction.
+    leading = np.array(wing.mesh_line(0, add_camber=False))
+    trailing = np.array(wing.mesh_line(1, add_camber=False))
+    old_stations = np.arange(len(leading))
+    fractions = asb_np.cosspace(0, 1, strips + 1)
+    stations = (old_stations[:-1, None] + fractions[:-1]).ravel()
+    stations = np.append(stations, old_stations[-1])
+
+    def refine(edge):
+        return np.column_stack([np.interp(stations, old_stations, axis) for axis in edge.T])
+
+    subdivided = wing.subdivide_sections(strips, spacing_function=asb_np.cosspace)
+    return _RuledPlanform(subdivided, refine(leading), refine(trailing))
 
 
 def _ll_elevon_airplane(airplane, pitch, roll):
