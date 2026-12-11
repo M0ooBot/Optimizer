@@ -1275,7 +1275,9 @@ class _StallSectionPolars:
         angles = np.broadcast_to(angles, (self.count, angles.shape[-1]))
         result = np.empty(angles.shape)
         width = angles.shape[1]
-        batch_size = max(1, 8192 // width)
+        # Keep NeuralFoil's hidden-layer and polar output arrays small enough
+        # to reuse CPU cache across a batch, even with several active cases.
+        batch_size = max(1, 2048 // width)
         for index, foil, surfaces in self.fallback:
             result[index] = foil.get_aero_from_neuralfoil(
                 alpha=angles[index], Re=reynolds[index], mach=mach[index], control_surfaces=surfaces,
