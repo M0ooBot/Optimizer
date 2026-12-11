@@ -1,0 +1,80 @@
+# FW-3 evaluation runtime
+
+The target is **30 seconds for a complete `evaluate_candidate` MCP round trip**. The client starts its timer after MCP initialization and stops when the completed tool response arrives. The server snapshots input bytes, evaluates the required cases and diagnostics, and publishes the full run before returning. The [benchmark client](../tools/benchmark_mvp.py) records every trial and can require both the normal flight matrix and a bounded CG scan. See [the runtime fixtures](FW_RUNTIME_FIXTURES.md) for the original and controlled inputs.
+
+## Solve device and controls
+
+Benchmarks ran in WSL2 (kernel 6.18.33.2) on an Intel Core Ultra 9 285 with 24 logical CPUs available to the process and 23 GiB of guest RAM. Python was 3.12.14, with AeroSandbox 4.2.10, NeuralFoil 0.3.3, NumPy 2.4.6, SciPy 1.18.0, CadQuery 2.8.0, MCP 1.30.0 and AVL 3.52. The resolved AVL binary was `~/fw0-avl-build/AVL3.52rel09032025/bin/avl`, SHA-256 `fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a`. The source and frozen inputs were on the guest filesystem. Windows and Plane-Slicer were active on the same device, including an independent eight-worker workload. Wall times include resource contention on this device.
+
+Each evaluation starts with fresh solver state. Geometry and exact solver results can be shared only within one evaluation. Repeated client trials can benefit from the operating-system page cache and libraries already loaded by the service. The baseline source is `4c2f56f5913324aa7d90405b7b4257ac687b6ee0`. The first optimized archive uses `6a7792bf`. The archived candidate has the 12 and 18 m/s study speeds. Its manifest, section file, workbook, intent and catalog hashes are `ad755106e9f09c13b58b296f51993fa046174b3ca7301c82236b05ca42e11caa`, `7d7ec54ec6207945d97b6a1c07bc4e0583eb804e2691eb60f9ad6c3988b75629`, `fb1f8ce07fef98f71497c892cb844f6507131e0829bfe563f9d0fab30e2bb7d2`, `1521d0759f02dbe5d7bed4785800226100541966b0d469f74f22729146aa79ad` and `28dbd225a8d97f9b605de5e93224285e1a9fabf893e410bac32e3cdf44fb87a6` respectively.
+
+Compute mode **all** uses the process CPU limit as a ceiling. Mode **custom** accepts a positive limit. Loaded BLAS pools and native solver children use one native thread per active task. Independent first-section stall tasks spawn across both days. Their worker count is limited by available memory, ready tasks, CPU budget and the Windows process-pool limit. Other independent trim pairs and CG stations use bounded thread batches. The run records the settings, peak active workers, native thread limits and CPU backend. The current stages use no hardware accelerator.
+
+The native Windows scheduler smoke used CPython 3.12.14 and the locked runtime libraries. Custom limit 2 ran four jobs across exactly two spawned worker processes with `OMP_NUM_THREADS=1` in every child. Effective and peak concurrency both recorded two. The hardware inventory reported an NVIDIA RTX 5070. The aerodynamic timings in this report were measured in WSL2.
+
+Stage counters distinguish inclusive task time from exclusive work. Independent tasks can overlap. The batch's inclusive time includes its dispatch, waits and shutdown. Its exclusive time removes the union of measured worker spans. Use the client timer for elapsed time including the atomic result publication and response.
+
+## Measured changes
+
+The baseline dense STEP comparison was serial at the archived section count. Its inputs and witness are described in the [STEP fidelity diagnosis](FW_CENTRE_SAMPLING.md). The evaluator now carries the validated export evidence and retains every source hash check. W1 omits the whole-centre orientation search under the split-centre ruling. AVL reuses its immutable lattice bytes and sidecar airfoils while writing the exact reference point for each solve. Scout timings isolated the following numerical work on the archived A geometry at one native thread.
+
+| Archived A baseline stage | Calls | Elapsed |
+|---|---:|---:|
+| Input snapshot | 1 | 0.208 s |
+| Candidate read, exclusive of the distance check | 1 | 0.425 s |
+| Dense STEP skin-distance check | 1 | 3,553.908 s |
+| W1 print-fit check | 1 | 9.110 s |
+
+The baseline candidate read totaled 3,554.333 s including the dense distance check. The flight study began after those operations.
+
+| Operation | Before | After | Numerical check |
+|---|---:|---:|---|
+| W7 expected mass, one atmosphere | 77.39 s | 39.66 s | Same stall speed of 6.771910364372177 m/s, critical strip, section lift limits, section loads, Reynolds numbers and limit ratios |
+| Full lifting line, 8 strips, 3° alpha | 7.04 s | 2.67 s | CL, CD and Cm unchanged to 6e−17 over the four states |
+| Full lifting line, 8 strips, 5° alpha | 4.72 s | 1.07 s | Same coefficients to the measured precision |
+| Full lifting line, 16 strips, 3° alpha | 12.38 s | 6.02 s | Same coefficients to the measured precision |
+| Full lifting line, 16 strips, 5° alpha | 12.90 s | 4.23 s | Same coefficients to the measured precision |
+
+The W7 calculation retained the root bracket, polar angle grid, lift-limit search and selected mesh. Batching only identical-geometry polar calls took 42.28 s, a 35.11 s reduction in the one-atmosphere sample. Batching heterogeneous airfoils with the same AeroSandbox polar took another 2.62 s off that sample. The lifting-line comparison held 12 m/s, −5° elevator and the same moment reference. Its four states were solved in order within one evaluation context. Reuse saved repeated foil blends and Kulfan preparation, and the batch passed each strip's control, Reynolds and Mach inputs to the same model. The four-state total went from 37.04 s to 13.99 s.
+
+The final W7 batch sizes also account for the CPU cache. In a controlled one-thread pass the smaller array batches took 39.05 s down from 58.09 s, with exact agreement in all 1,216 reported stations. Those passes used a different background load from the W7 optimization table.
+
+The public lifting-line velocity method also reuses the three unit-influence arrays for the same fixed panel centers, vortex legs and core radius. Tests compared two repeated points per mesh. The 8-strip times dropped from 1.07/1.28 s to 0.54/0.62 s and the 16-strip times from 3.73/3.69 s to 1.85/1.84 s. Coefficient differences remained below 1e−16. The solver retains a 128 MiB cache for those arrays, with a fresh computation for larger meshes and other point queries.
+
+An independent AVL subprocess took 2.60–2.98 s per state on this lattice. A persistent stock AVL experiment returned the same key CL, CD, Cm, Cl, CLa, Cma, roll derivative, angle and command values. After initialization it took 1.39 s for the second stationary solve and 1.79 s for each matched-CL roll state. The experiment established the saving available from retaining the loaded lattice and assembly. The production path continues to use isolated calls until the persistent protocol and portable shutdown behavior are verified.
+
+An overlapping A run spawned eleven 16-strip diagnostic workers. The maximum observed working set was 1,287,032 KiB per process, approximately 1.23 GiB. WSL available memory fell to about 210 MiB and the A process group was stopped during the diagnostic stage. The earlier per-worker estimate was 1.06 GiB. Commit `2a62f2b9` reserves about 1.65 GiB per worker on the same mesh, including the 128 MiB influence cache, and retains the greater of 1 GiB or 15% of system RAM for other work. Oversized serial meshes return unresolved diagnostics with the required and available memory. Both schedules use the same solver inputs, numerical tolerances and case matrix.
+
+### Incomplete archived A scout
+
+An intermediate build did not recover the spar CG station after detecting that the archived result predated the W8 socket floor. Its MCP trial times were **124.62 s, 123.84 s and 115.42 s**. The earlier no-dense prototype took **613.62 s** under the same missing-spar workload. These are W7 and service-path measurements. The intermediate workload omitted the nominal AVL trims, full lifting-line trim comparisons and CG scan. The final reader retains the authenticated measured spar geometry for mass while leaving W8 open for the missing socket-floor rule.
+
+The 124.62 s trial evaluated six W7 stall cases. The two successive day batches took 114.09 s elapsed. Within them, 72 CL-limit polar iterations took 251.24 s summed over workers. Six attached-flow section-load calculations took 59.18 s summed over workers, including their 12 section polar passes. W1 took 5.05 s, snapshotting 0.23 s, geometry and bound-input reads 0.25 s, and report preparation 1.54 s. The effective CPU limit was 24 and the observed peak was three. The final version batches the W7 cases for both days together when memory allows.
+
+## Complete MCP trials
+
+The trials require all reported launch, cruise and fast trims on both days and both power modes. The compact fixture covers the complete aerodynamic and CG workload, including both finned lifting-line meshes and the separate bare-wing diagnostics. Its benchmark gate also requires a verified connected CG range and records the number of verified stations. It carries the historical benchmark-only propulsion inputs, and has no bound STEP, spar or envelope evidence for W1, W8 and W9. Archived A exercises the CAD input and print-fit paths.
+
+The compact workbook puts the expected forward and aft CG at 132.113 mm and 134.801 mm from the root leading edge at 0.611858 kg. The three-level common installed domain is 132.681–134.397 mm. The low/high masses are 0.608176 and 0.616561 kg. Those values describe the installed search domain before W2, W3 and W5 screening. The physical checks and release decisions in the original design record govern flight eligibility.
+
+The first complete compact run on `982182b2` returned in **933.50 s**, **903.50 s above the goal**. It saved `evaluation-317a123e940b4f4b90ae35bbf9dc34c1`. The run evaluated all 16 reported trims on the warm and cold days, with 9.379 and 9.071 m/s nominal launch speeds, 12 m/s cruise and 18 m/s fast study speeds. Both full meshes ran for every case. Twelve cases resolved both meshes. Four launch cases reported unavailable equilibria at both meshes with their numerical reason. All 16 bare-main-wing diagnostics resolved at the held AVL state.
+
+W2–W5 passed. W4 used 15.025581° for every roll command. The left elevon reached its +20° stop at the pitch-band edge in cold, aft, fast, powered flight. The worst direct W5 allowance remained +10.529481° at the target helix. The CG scan verified five grid stations and the three rounded reporting stations. It returned **132.7–134.3 mm** with **133.5 mm** balance and **+1.272941°** expected cold-day powered cruise trim. W6 and W7 failed. W1, W8, W9, W10 and W12 remained open in this controlled geometry.
+
+| Compact first trial stage | Measured time | Work |
+|---|---:|---|
+| MCP round trip | 933.502 s wall | 24 allowed CPUs, peak 14 workers across all stages |
+| Snapshot and geometry read | 0.007 s wall | Exact compact input snapshot and sample geometry |
+| W1 print-fit evaluation | 0.012 s wall | Sampled outer panel fit and unavailable print-orientation evidence |
+| W7 batch | 5.765 s wall | Six day/weight stall calculations and 66 lift-limit polar iterations |
+| Flight-day blocks after W7 | 57.128 s wall | Nominal trims and day-level power checks |
+| Independent nominal lifting-line comparisons | 7.288 s wall | All 16 trim reports, including both full meshes and bare-wing sensitivity |
+| CG scan | 819.361 s wall | Five grid stations and three reporting stations |
+| Rounded forward, aft and balance verification | 430.711 s wall, inside CG scan | 138.313 s, 144.703 s and 147.695 s respectively |
+| AVL calls across the study | 1,485.928 s summed over workers | 2,192 actual solver calls |
+| Lifting-line calls across the study | 36.627 s summed over workers | 1,164 actual solver calls |
+| Report preparation | 0.020 s wall | Encode evidence and stage the frozen input directory |
+
+The CG station calls accounted for 2,013 AVL solves. Launch used 1,725 of these, with 1,168.520 s summed over workers. Cruise used 144, with 111.021 s summed, and fast used 144, with 86.090 s summed. Nominal and other flight stages used 179 additional calls. The benchmark summary records input binding, stage counts and timings, cache hits and the resolved CG evidence. [Compact first-trial data](../tools/data/fw_runtime_compact_982182b2.json)
+
+The launch checks must establish a trim before testing its roll command in both directions at the pitch-band edges. Powered trim uses the off-power state and rebalances thrust and aerodynamic loads. Those within-case dependencies limit parallel work. Distinct day/phase/mass pairs can run concurrently. The serialized rounded endpoints and balance are independent once the grid establishes a connected range. Even a parallel confirmation batch at the measured per-station durations would leave substantial AVL work before the 30-second target. The initial trial shared the device with the canceled A run and independent session work. Repeat trials should use the revised memory budget with one candidate service evaluation active at a time.
