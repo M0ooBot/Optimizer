@@ -5,37 +5,160 @@ import asyncio
 from collections import Counter
 from datetime import timedelta
 import json
+from math import isclose, isfinite
 import os
 from pathlib import Path
 import sys
 from time import perf_counter
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+
+def finite(value):
+    return type(value) in (int, float) and isfinite(value)
 
 
 def flight_workload(record):
-    expected = Counter(launch=1, cruise=len(record.get("mass_cases", ())), fast=1)
+    mass_cases = record.get("mass_cases") or {}
+    selected = record.get("comparison_conditions", {}).get("mass_cases", [])
+    stations = {
+        name: next((part["station_xyz_m"][0] for part in mass.get("components", [])
+                    if part.get("component_id") == "battery" and part.get("station_xyz_m")), None)
+        for name, mass in mass_cases.items()
+    }
+    if stations and all(station is not None for station in stations.values()):
+        ordered = sorted(stations, key=stations.get)
+    elif set(selected) == {"pack_forward", "pack_aft"}:
+        # Earlier JSONL retained the selected names, but omitted component stations.
+        ordered = ["pack_forward", "pack_aft"]
+    else:
+        ordered = []
+    expected = ({f"{ordered[0]} launch", f"{ordered[-1]} fast", *(f"{name} cruise" for name in ordered)}
+                if ordered else set())
     gaps, solved = [], 0
+    if len(ordered) < 2:
+        gaps.append("The expected forward/aft case roster is unresolved")
+    diagnostics = Counter()
+    unresolved = {}
+    flight = record.get("flight_evidence") or {}
     for day in ("warm", "cold"):
-        cases = record.get("flight_evidence", {}).get(day, {}).get("cases", {})
-        counts = Counter(case.rsplit(" ", 1)[-1] for case in cases)
-        if counts != expected:
-            gaps.append(f"{day} expected {dict(expected)} flight cases, received {dict(counts)}")
-        for case, modes in cases.items():
+        cases = flight.get(day, {}).get("cases", {})
+        if set(cases) != expected:
+            gaps.append(f"{day} expected {sorted(expected)} flight cases, received {sorted(cases)}")
+        for case in sorted(expected & cases.keys()):
             for mode in ("off", "on"):
-                sample = modes.get(mode, {})
-                if "deflection_deg" not in sample or mode == "on" and "power" not in sample:
-                    gaps.append(f"{day} {case} power {mode}: {sample.get('reason', 'trim or power missing')}")
-                else:
-                    solved += 1
+                tag = f"{day} {case} power {mode}"
+                sample = cases[case].get(mode, {})
+                power = sample.get("power") or {}
+                if not finite(sample.get("deflection_deg")) or (mode == "on" and not all(
+                    finite(power.get(key)) and power[key] > 0 for key in ("thrust_n", "chemical_power_w")
+                )):
+                    gaps.append(f"{tag}: {sample.get('reason', 'trim or power missing')}")
+                    continue
+                solved += 1
+                for name, geometry, strips in (("ll_full", True, [8, 16]), ("ll_main", False, [8])):
+                    report = sample.get(name, {})
+                    meshes = report.get("meshes", [])
+                    if (report.get("same_geometry") is not geometry
+                            or [mesh.get("strips_per_interval") for mesh in meshes] != strips):
+                        gaps.append(f"{tag}: missing or incorrect {name} mesh roster")
+                        continue
+                    for mesh in meshes:
+                        label = f"{tag} {name}-{mesh['strips_per_interval']}"
+                        if mesh.get("valid") is True and all(
+                            finite(mesh.get(key))
+                            for key in ("alpha_deg", "deflection_deg", "static_margin",
+                                        "normal_coefficient_residual", "pitch_coefficient_residual")
+                        ):
+                            diagnostics["valid"] += 1
+                        elif mesh.get("valid") is False and mesh.get("reason"):
+                            unresolved[label] = mesh["reason"]
+                            diagnostics["unresolved"] += 1
+                        else:
+                            gaps.append(f"{label}: no valid result or unresolved reason")
+    stall = Counter()
+    for row in (record.get("runtime") or {}).get("stages", []):
+        if row["stage"] == "first_section_stall":
+            labels = row.get("labels", {})
+            stall[labels.get("day"), labels.get("variation")] += row["calls"]
+    expected_stall = {(day, level): 1 for day in ("warm", "cold") for level in ("low", "expected", "high")}
+    if stall != expected_stall:
+        gaps.append("W7 requires one low, expected and high first-section stall solve on each day")
+    launches = [flight.get(day, {}).get("speeds_ms", {}).get("launch") for day in ("warm", "cold")]
+    if not all(finite(speed) and speed > 0 for speed in launches):
+        gaps.append("A first-section stall result did not supply the launch speed on both days")
     cg = record.get("recommended_cg") or {}
-    return dict(expected_trim_cases=4 * sum(expected.values()), solved_trim_cases=solved,
+    return dict(expected_trim_cases=4 * len(expected), solved_trim_cases=solved,
+                mesh_results=dict(diagnostics), unresolved_meshes=unresolved,
+                w7_calls={f"{day} {level}": count for (day, level), count in stall.items()},
                 required_trim_gaps=gaps, cg_status=cg.get("status"),
                 cg_stations_verified=cg.get("verified_station_count", 0))
 
 
+def read_records(path):
+    payload = path.read_text(encoding="utf-8")
+    try:
+        records = [json.loads(payload)]
+    except json.JSONDecodeError:
+        records = [json.loads(line) for line in payload.splitlines() if line.strip()]
+    if not records or not all(isinstance(record, dict) for record in records):
+        raise ValueError(f"{path}: expected MCP result objects")
+    return records
+
+
+def compare_evidence(first, second, *, atol=2e-5):
+    """Compare frozen inputs exactly and numerical evidence within coefficient tolerance."""
+    differences = []
+
+    def compare(left, right, key, *, tolerance):
+        if isinstance(left, dict) and isinstance(right, dict):
+            if left.keys() != right.keys():
+                differences.append(f"{key}: field roster differs")
+            for name in sorted(left.keys() & right.keys()):
+                compare(left[name], right[name], f"{key}.{name}", tolerance=tolerance)
+        elif isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
+            for index, (a, b) in enumerate(zip(left, right, strict=True)):
+                compare(a, b, f"{key}[{index}]", tolerance=tolerance)
+        elif type(left) in (int, float) and type(right) in (int, float) and tolerance:
+            if not isclose(left, right, rel_tol=1e-8, abs_tol=atol):
+                differences.append(f"{key}: {left} vs {right}")
+        elif type(left) is not type(right) or left != right:
+            differences.append(f"{key}: {left!r} vs {right!r}")
+
+    for key in ("input_hashes", "comparison_conditions"):
+        compare(first[key], second[key], key, tolerance=False)
+    for key in ("model_sha256", "solver_versions"):
+        compare(first["provenance"][key], second["provenance"][key], key, tolerance=False)
+    for key in ("requirements", "flight_evidence", "recommended_cg", "tracked", "not_checked"):
+        compare(first.get(key), second.get(key), key, tolerance=True)
+    return differences
+
+
+def audit(argv):
+    parser = argparse.ArgumentParser(description="Audit recorded FW flight coverage and compare frozen runs.")
+    parser.add_argument("results", type=Path, nargs="+")
+    parser.add_argument("--compare-to", type=Path)
+    parser.add_argument("--numeric-atol", type=float, default=2e-5)
+    parser.add_argument("--require-bounded-cg", action="store_true")
+    args = parser.parse_args(argv)
+    if not isfinite(args.numeric_atol) or args.numeric_atol <= 0:
+        parser.error("Numeric tolerance must be finite and positive")
+    reference = read_records(args.compare_to)[0] if args.compare_to else None
+    failed = False
+    for path in args.results:
+        for record in read_records(path):
+            coverage = flight_workload(record)
+            differences = compare_evidence(reference, record, atol=args.numeric_atol) if reference else []
+            cg_failed = args.require_bounded_cg and (
+                coverage["cg_status"] != "bounded" or not coverage["cg_stations_verified"])
+            failed |= bool(differences or coverage["required_trim_gaps"] or cg_failed)
+            print(json.dumps(dict(file=str(path), run_id=record.get("run_id"), coverage=coverage,
+                                  parity_differences=differences, bounded_cg_missing=cg_failed), allow_nan=False))
+    return int(failed)
+
+
 async def benchmark(args):
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
     server_args = (["-m", "planeopt.mvp_server"] if args.server_script is None
                    else [str(args.server_script)])
     parameters = StdioServerParameters(
@@ -65,6 +188,7 @@ async def benchmark(args):
                     trial=trial, wall_seconds=elapsed, run_id=record["run_id"],
                     input_hashes=record["input_hashes"], provenance=record["provenance"],
                     comparison_conditions=record["comparison_conditions"],
+                    mass_cases=record.get("mass_cases"),
                     requirements=record["requirements"], recommended_cg=record.get("recommended_cg"),
                     flight_evidence=record.get("flight_evidence"), tracked=record.get("tracked"),
                     not_checked=record["not_checked"], runtime=record.get("runtime"), coverage=coverage,
@@ -100,4 +224,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["audit"]:
+        sys.exit(audit(sys.argv[2:]))
     main()

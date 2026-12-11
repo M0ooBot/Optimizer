@@ -1,0 +1,74 @@
+from copy import deepcopy
+import json
+
+from tools.benchmark_mvp import audit, compare_evidence, flight_workload
+
+
+def _record():
+    sample = {
+        "deflection_deg": -1.,
+        "ll_full": {"same_geometry": True, "meshes": [
+            {"strips_per_interval": strips, "valid": False, "reason": "Elevon stop"}
+            for strips in (8, 16)
+        ]},
+        "ll_main": {"same_geometry": False, "meshes": [
+            {"strips_per_interval": 8, "valid": True, "alpha_deg": 2., "deflection_deg": -1.,
+             "static_margin": .12, "normal_coefficient_residual": .002, "pitch_coefficient_residual": .01}
+        ]},
+    }
+    modes = {"off": sample, "on": {**sample, "power": {"thrust_n": 2., "chemical_power_w": 10.}}}
+    days = ("warm", "cold")
+    roster = ("pack_forward launch", "pack_aft fast", "pack_forward cruise", "pack_aft cruise")
+    return {
+        "run_id": "sample",
+        "input_hashes": {"sections.json": "test"},
+        "provenance": {"model_sha256": "source", "solver_versions": {"avl": "3.52"}},
+        "comparison_conditions": {"mass_cases": ["pack_aft", "pack_forward"]},
+        "runtime": {"stages": [
+            {"stage": "first_section_stall", "calls": 1, "labels": {"day": day, "variation": level}}
+            for day in days for level in ("low", "expected", "high")
+        ]},
+        "flight_evidence": {
+            day: {"speeds_ms": {"launch": 8.}, "cases": {case: deepcopy(modes) for case in roster}}
+            for day in days
+        },
+        "requirements": {"W4": {"status": "passes", "full_roll_deg": 13.}},
+        "recommended_cg": {"status": "bounded", "verified_station_count": 23},
+    }
+
+
+def test_benchmark_requires_exact_roster_meshes_and_w7_coverage():
+    record = _record()
+    complete = flight_workload(record)
+    assert not complete["required_trim_gaps"]
+    assert complete["solved_trim_cases"] == 16
+    assert complete["mesh_results"] == {"valid": 16, "unresolved": 32}
+    assert len(complete["w7_calls"]) == 6
+    record["runtime"]["stages"].pop()
+    warm = record["flight_evidence"]["warm"]["cases"]
+    warm["pack_aft launch"] = warm.pop("pack_forward launch")
+    warm["pack_aft fast"]["off"]["ll_full"]["meshes"].pop()
+    gaps = flight_workload(record)["required_trim_gaps"]
+    assert any("expected" in gap and "pack_forward launch" in gap for gap in gaps)
+    assert any("mesh roster" in gap for gap in gaps)
+    assert any("W7 requires" in gap for gap in gaps)
+
+
+def test_benchmark_audit_compares_hashes_labels_and_numerical_evidence(tmp_path, capsys):
+    first = _record()
+    second = deepcopy(first)
+    second["run_id"] = "replay"
+    second["requirements"]["W4"]["full_roll_deg"] += 1e-6
+    second["runtime"]["stages"][0]["exclusive_seconds"] = .4
+    assert compare_evidence(first, second) == []
+    second["requirements"]["W4"]["full_roll_deg"] += 1e-2
+    second["requirements"]["W4"]["status"] = "open"
+    second["input_hashes"]["sections.json"] = "changed"
+    source = tmp_path / "original.json"
+    results = tmp_path / "replay.jsonl"
+    source.write_text(json.dumps(first), encoding="utf-8")
+    results.write_text(json.dumps(second) + "\n" + json.dumps(first) + "\n", encoding="utf-8")
+    assert audit([str(results), "--compare-to", str(source), "--require-bounded-cg"]) == 1
+    compared, repeated = map(json.loads, capsys.readouterr().out.splitlines())
+    assert len(compared["parity_differences"]) == 3
+    assert repeated["parity_differences"] == []

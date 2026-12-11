@@ -49,3 +49,25 @@ uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py \
 ```
 
 The benchmark saves the input hashes, per-case outputs, CG evidence and timings. Each call uses a new result ID and fresh solver state. Elapsed times include the complete MCP round trip.
+
+Audit saved JSONL trials or a full `result.json` without rerunning the solver. The audit checks the exact launch, cruise and fast case roster, the full 8- and 16-strip comparisons, the bare-wing comparison, and the six labelled W7 solves. A recorded unresolved mesh with a reason counts as covered. A missing mesh does not.
+
+```sh
+python tools/benchmark_mvp.py audit full.jsonl
+python tools/benchmark_mvp.py audit custom.jsonl serial.jsonl replay/result.json \
+  --compare-to full.jsonl --require-bounded-cg
+```
+
+The second command compares each supplied run to the first full-compute trial for the same fixture and source revision. Use the bounded-CG flag for a fixture intended to return a verified interval. The audit reports differences in hashes, solver versions, evidence labels, verdicts and numerical results. `--numeric-atol` sets the absolute numerical comparison tolerance, which defaults to 2 × 10⁻⁵ alongside a relative tolerance of 10⁻⁸.
+
+### Compact flight and CG workload
+
+The [compact input directory](../tools/data/fw3-runtime/compact) contains a separate illustrative geometry derived from `docs/fw-bundle/fw-example`. Its elevon hinge moves 32 mm forward. The aft portion of each main-wing section receives a smooth profile displacement with maximum magnitude 0.006 chord, and the open fin starts with the matching tip profile. The input preserves the 12 and 18 m/s study speeds and the same flight requirements as the two A cases. It places the pack at x = 139 and 150 mm and the thrust point at z = 4 mm.
+
+The solver uses the compact model's actual sections, mass, power, flight cases, diagnostics and CG search. This fixture supplies no manufacturing STEP bodies or installation-clearance results. Its timing covers the aerodynamic workload; A supplies the production CAD and hash-reading workload. The compact manifest SHA-256 is `b6db3d4541bcc8e87758f5350043d98b55bdc8727bea582e2e2a7a95b9a70f24` and the workbook SHA-256 is `f4854db82e78084c85cb2b638fbeb6005420da952a168bdfc7d6dcb6a6e3bcbd`.
+
+```sh
+cp -R tools/data/fw3-runtime/compact "$audit/designs/fw3-compact-fixture"
+uv run --locked --extra cad --extra mcp python tools/benchmark_mvp.py \
+  "$audit/designs" "$audit/catalog" fw3-compact-fixture fw-runtime-compact compact.jsonl --require-bounded-cg
+```
