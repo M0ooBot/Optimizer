@@ -13,6 +13,8 @@ _DISC_CLEARANCE_MM = 15
 # least five times its size (the diameter of a round tube). WingBuilder reports
 # the floor it applied; the reader holds it to this rule.
 CENTRE_SOCKET_ENGAGEMENT_DIAMETERS = 5
+# WingBuilder's round SPAR_STOCK entries, in millimetres.
+_ROUND_STOCK_DIAMETERS = {"carbon-tube-6mm": 6., "carbon-tube-10mm": 10.}
 
 
 def _source_mismatch(candidate, source, workbook_sha256):
@@ -58,7 +60,7 @@ def _valid_spar_half(half, side):
     wall = half.get("min_wall_mm")
     flags = half.get("checks")
     if (not _check_flags(flags) or "min_wall_mm" not in half
-            or "required_centre_socket_engagement_mm" not in half or length <= 0
+            or length <= 0
             or not 0 <= socket <= 1000 * length or tip > 1000 * length
             or min(required_tip, required_wall) < 0
             or (required_socket is not None and (not finite_number(required_socket) or required_socket < 0))
@@ -105,17 +107,17 @@ def flying_wing_spar_verdict(candidate, workbook_sha256):
     stock = spar.get("stock")
     stock_diameter = spar.get("stock_diameter_mm")
     channel_diameter = spar.get("channel_diameter_mm")
-    if (not isinstance(stock, str) or not stock or stock != mass["spar_stock_ids"]["wing_spar"]
+    if (not isinstance(stock, str) or stock not in _ROUND_STOCK_DIAMETERS or stock != mass["spar_stock_ids"]["wing_spar"]
             or not finite_number(length) or length <= 0 or length != mass["spar_lengths_m"]["wing_spar"]
             or not math.isclose(length, sum(half["installed_length_m"] for half in halves.values()),
                                 abs_tol=1e-9)
             or not finite_number(stock_diameter) or not finite_number(channel_diameter)
-            or not 0 < stock_diameter <= channel_diameter):
+            or stock_diameter != _ROUND_STOCK_DIAMETERS[stock] or not 0 < stock_diameter <= channel_diameter):
         return None, "WingBuilder spar stock, channel or installed length evidence is inconsistent", {}
     detail = dict(wing_spar=spar, checks=source["checks"])
     floor = CENTRE_SOCKET_ENGAGEMENT_DIAMETERS * stock_diameter
     for side, half in halves.items():
-        if half["required_centre_socket_engagement_mm"] is None:
+        if half.get("required_centre_socket_engagement_mm") is None:
             return None, (f"WingBuilder {side} spar evidence has no required centre-socket engagement: it is stale "
                           f"or predates the {CENTRE_SOCKET_ENGAGEMENT_DIAMETERS}x-diameter socket rule; "
                           "re-run WingBuilder's spar check"), {}

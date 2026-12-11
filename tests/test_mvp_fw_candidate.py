@@ -198,6 +198,20 @@ def test_spar_evidence_without_a_socket_floor_is_refused_as_stale(bundle):
     passed, reason, detail = spar_verdict(read_candidate(bundle), workbook, include_detail=True)
     assert passed is None and not detail
     assert "no required centre-socket engagement" in reason and "re-run WingBuilder's spar check" in reason
+    candidate = read_candidate(bundle)
+    del candidate.spar["spars"]["wing_spar"]["halves"]["left"]["required_centre_socket_engagement_mm"]
+    assert "stale" in spar_verdict(candidate, workbook)[1]
+
+
+@pytest.mark.parametrize(("stock", "diameter"), [("carbon-tube-6mm", 3), ("carbon-square-6mm", 6),
+                                                  ("unknown", 6)])
+def test_socket_floor_requires_known_matching_round_stock(bundle, stock, diameter):
+    workbook, _ = _bound_evidence(bundle, edit_spar=_set_socket(15, 16))
+    candidate = read_candidate(bundle)
+    candidate.manifest["mass_geometry"]["spar_stock_ids"]["wing_spar"] = stock
+    candidate.spar["spars"]["wing_spar"].update(stock=stock, stock_diameter_mm=diameter)
+    passed, reason = spar_verdict(candidate, workbook)
+    assert passed is None and "stock" in reason
 
 
 def test_spar_evidence_with_a_floor_under_five_diameters_fails(bundle):
