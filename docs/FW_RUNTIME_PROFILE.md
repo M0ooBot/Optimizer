@@ -16,7 +16,13 @@ The native Windows scheduler smoke used CPython 3.12.14 and the locked runtime l
 
 Stage counters distinguish inclusive task time from exclusive work. Independent tasks can overlap. The batch's inclusive time includes its dispatch, waits and shutdown. Its exclusive time removes the union of measured worker spans. Use the client timer for elapsed time including the atomic result publication and response.
 
-## Measured changes
+## Stock solver verification
+
+The stock-solver service uses the installed AVL 3.52 binary and AeroSandbox 4.2.10 through its public API. The fin junction offset is supplied through geometry inputs. Twenty-four independent finned coefficient cases reproduced the archived CL, CD and Cm exactly with stock AeroSandbox.
+
+W7 now groups identical section airfoil coordinates, controls and hinge fractions and sends the corresponding alpha, Reynolds and Mach vectors through the public `Airfoil.get_aero_from_neuralfoil` call. The production search and per-section report fields stay in the caller. On one CPU, the measured warm expected-mass W7 case took 3.423 s after grouping, from 5.026 s for the compact fixture. The archived A case took 33.954 s, from 38.531 s. All section records and stall results matched the ungrouped public calls within a 1e−12 absolute and relative tolerance. These measurements cover one W7 case per fixture.
+
+## Historical optimization measurements
 
 The baseline dense STEP comparison was serial at the archived section count. Its inputs and witness are described in the [STEP fidelity diagnosis](FW_CENTRE_SAMPLING.md). The evaluator now carries the validated export evidence and retains every source hash check. W1 omits the whole-centre orientation search under the split-centre ruling. AVL reuses its immutable lattice bytes and sidecar airfoils while writing the exact reference point for each solve. Scout timings isolated the following numerical work on the archived A geometry at one native thread.
 
@@ -58,7 +64,7 @@ An intermediate build did not recover the spar CG station after detecting that t
 
 The 124.62 s trial evaluated six W7 stall cases. The two successive day batches took 114.09 s elapsed. Within them, 72 CL-limit polar iterations took 251.24 s summed over workers. Six attached-flow section-load calculations took 59.18 s summed over workers, including their 12 section polar passes. W1 took 5.05 s, snapshotting 0.23 s, geometry and bound-input reads 0.25 s, and report preparation 1.54 s. The effective CPU limit was 24 and the observed peak was three. The final version batches the W7 cases for both days together when memory allows.
 
-## Complete MCP trials
+## Historical MCP trials
 
 The trials require all reported launch, cruise and fast trims on both days and both power modes. The compact fixture covers the complete aerodynamic and CG workload, including both finned lifting-line meshes and the separate bare-wing diagnostics. Its benchmark gate also requires a verified connected CG range and records the number of verified stations. It carries the historical benchmark-only propulsion inputs, and has no bound STEP, spar or envelope evidence for W1, W8 and W9. Archived A exercises the CAD input and print-fit paths.
 
