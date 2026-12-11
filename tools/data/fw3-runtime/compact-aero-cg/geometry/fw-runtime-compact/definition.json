@@ -1,0 +1,11 @@
+{
+  "purpose": "Synthetic smaller flight workload derived from Optimizer's illustrative fw-example",
+  "half_span_mm": 530,
+  "root_chord_mm": 360,
+  "tip_chord_mm": 142,
+  "centre_half_span_mm": 75,
+  "fin_cant_deg": 75,
+  "fin_open_length_mm": 85,
+  "hinge_forward_offset_mm": 32.0,
+  "aft_reflex_chord_fraction": -0.006
+}

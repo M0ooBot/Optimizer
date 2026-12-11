@@ -73,3 +73,15 @@ cp -R tools/data/fw3-runtime/compact "$audit/designs/fw3-compact-fixture"
 uv run --locked --extra cad --extra mcp python tools/benchmark_mvp.py \
   "$audit/designs" "$audit/catalog" fw3-compact-fixture fw-runtime-compact compact.jsonl --require-bounded-cg
 ```
+
+### Aerodynamically limited CG ends
+
+The [aerodynamic CG-end input directory](../tools/data/fw3-runtime/compact-aero-cg) is the compact fixture with the pack at x = 90 and 156 mm in its two mass cases. The geometry, intent and every other workbook cell are the compact inputs. The installed CG domain common to all mass levels widens from 132.7–134.4 mm to 120.8–135.9 mm aft of the root leading edge, which contains the whole range that W2, W3 and W5 allow. W3 launch trim sets the forward end of the recommended range and the W2 static-margin floor in fast powered flight sets the aft end, so `cg_interval` bisects both ends. The scan checks each station at the low, expected and high levels, and the low level launches at the lowest W7 stall estimate, so it needs the most trim. The requirement rows check the workbook pack cases at expected mass. The forward pack case lies outside the recommended range and leaves W2 open at 12.65% MAC power-off launch static margin. The workbook SHA-256 is `a5e21807b323e11ec667749db47e74c4197b29f8280d17852f67149a598f2419`. The candidate, sections, definition and intent files are identical to the compact fixture's.
+
+```sh
+cp -R tools/data/fw3-runtime/compact-aero-cg "$audit/designs/fw3-compact-aero-cg"
+uv run --locked --extra cad --extra mcp python tools/benchmark_mvp.py \
+  "$audit/designs" "$audit/catalog" fw3-compact-aero-cg fw-runtime-compact aero-cg.jsonl --require-aerodynamic-cg-ends
+```
+
+`--require-aerodynamic-cg-ends` includes the bounded-CG gate and also fails a run in which a physical limit sets either end of the range. The run's coverage records both end governors.
