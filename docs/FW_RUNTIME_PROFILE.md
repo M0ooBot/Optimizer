@@ -2,6 +2,8 @@
 
 The target is **30 seconds for a complete `evaluate_candidate` MCP round trip**. The client starts its timer after MCP initialization and stops when the completed tool response arrives. The server snapshots input bytes, evaluates the required cases and diagnostics, and publishes the full run before returning. The [benchmark client](../tools/benchmark_mvp.py) records every trial and can require both the normal flight matrix and a bounded CG scan. See [the runtime fixtures](FW_RUNTIME_FIXTURES.md) for the original and controlled inputs.
 
+This report preserves historical measurements by source commit and solver digest. Trials linked to the experimental solver integration and private OpenBLAS build are development history. The OpenBLAS archived-A trial was stopped before it returned and has no wall-time or physics result. The adopted service path uses installed stock solver executables and the public AeroSandbox API.
+
 ## Solve device and controls
 
 Benchmarks ran in WSL2 (kernel 6.18.33.2) on an Intel Core Ultra 9 285 with 24 logical CPUs available to the process and 23 GiB of guest RAM. Python was 3.12.14, with AeroSandbox 4.2.10, NeuralFoil 0.3.3, NumPy 2.4.6, SciPy 1.18.0, CadQuery 2.8.0, MCP 1.30.0 and AVL 3.52. The resolved AVL binary was `~/fw0-avl-build/AVL3.52rel09032025/bin/avl`, SHA-256 `fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a`. The source and frozen inputs were on the guest filesystem. Windows and Plane-Slicer were active on the same device, including an independent eight-worker workload. Wall times include resource contention on this device.
