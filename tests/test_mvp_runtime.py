@@ -108,6 +108,32 @@ def test_spawned_case_processes_inherit_the_cpu_budget(monkeypatch, limit):
     assert runtime.report()["stages"][0]["calls"] == 5
 
 
+def _shared_case(shared, value):
+    with stage("spawned_shared_case"):
+        if value in shared["unavailable"]:
+            raise ValueError(f"case {value} unavailable")
+        return os.getpid(), shared["scale"] * value
+
+
+@pytest.mark.parametrize("limit", [1, 3])
+def test_spawned_cases_receive_shared_state_and_raise_the_earliest_failure(monkeypatch, limit):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    runtime = EvaluationRuntime(ComputeSettings("custom", limit))
+    with runtime.scope():
+        outcomes = map_process_cases(_shared_case, [1., 2., 3., 4., 5.], worker_memory_bytes=1 << 29,
+                                     shared={"scale": 3., "unavailable": ()})
+        assert [value for _, value in outcomes] == [3., 6., 9., 12., 15.]
+        assert all((pid != os.getpid()) is (runtime.cpu_limit > 1) for pid, _ in outcomes)
+        with pytest.raises(ValueError, match="^case 2.0 unavailable$"):
+            map_process_cases(_shared_case, [1., 2., 3., 4., 5.], worker_memory_bytes=1 << 29,
+                              shared={"scale": 3., "unavailable": (4., 2.)})
+    assert runtime.report()["peak_concurrent_workers"] <= runtime.cpu_limit
+    assert sum(row["calls"] for row in runtime.report()["stages"] if row["stage"] == "spawned_shared_case") >= 7
+    assert map_process_cases(_shared_case, [2.], worker_memory_bytes=1, shared={"scale": 2., "unavailable": ()}) \
+        == [(os.getpid(), 4.)]
+
+
 @pytest.mark.parametrize(("settings", "ceiling"), [
     (ComputeSettings(), 5), (ComputeSettings("custom", 8), 5), (ComputeSettings("custom", 1), 1),
 ])

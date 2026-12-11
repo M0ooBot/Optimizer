@@ -110,6 +110,14 @@ class FlyingWingAVL:
         self._lattice_dir = None
         self._lattice_template = None
 
+    def __getstate__(self):
+        # A case worker process writes its own lattice files and state template.
+        return {**self.__dict__, "_geometry_lock": None, "_state_template": None,
+                "_lattice_dir": None, "_lattice_template": None}
+
+    def __setstate__(self, state):
+        self.__dict__.update(state, _geometry_lock=Lock())
+
     def _write_lattice(self, write_geometry, cg, path):
         # Only the CG in the header changes between normal flying-wing
         # solves. Keep immutable, shared airfoil sidecars for this candidate.

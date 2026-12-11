@@ -2,6 +2,7 @@
 
 from collections import Counter
 from contextlib import nullcontext
+import os
 from types import SimpleNamespace
 
 import pytest
@@ -39,6 +40,7 @@ class _StationStudy(_Study):
 
     # (phase, mass, mode, station) entries raise for that pair aft of the station.
     unavailable = ()
+    open_low_mass_launch = False
 
     def trim_at(self, model, phase, speed, mass, cg, mode, *, seed, station):
         # Each mass track runs from z = -10 mm at x = 100 mm to +10 mm at x = 120 mm.
@@ -51,9 +53,10 @@ class _StationStudy(_Study):
         # The margin follows the station so swapped station results cannot compare equal.
         row = dict(status="pass", reason="Both solvers agree", margin=round(1000 * cg[0] - 100, 6),
                    evidence_resolved=True)
-        return {"deflection_deg": mass * speed}, {key: row for key in (
-            "static_margin_window", "pitch_trim_throw", "helix_angle",
-        )}
+        rows = {key: row for key in ("static_margin_window", "pitch_trim_throw", "helix_angle")}
+        if self.open_low_mass_launch and phase == "launch" and mass == .9 and mode == "off":
+            rows["static_margin_window"] = dict(status="open", reason="Low mass lift slope unavailable")
+        return {"deflection_deg": mass * speed, "pid": os.getpid()}, rows
 
 
 class _LateLaunchPowerGap(_StationStudy):
@@ -64,11 +67,17 @@ class _LateLaunchGap(_StationStudy):
     unavailable = (("launch", 1.1, "off", .110),)
 
 
+class _LaunchGaps(_StationStudy):
+    unavailable = (("launch", 1.1, "off", 0.),)
+    open_low_mass_launch = True
+
+
 def _station_study(cls=_StationStudy):
     """Two days, a forward and an aft pack case and three mass levels at a station."""
     study = cls.__new__(cls)
     design, warm = SimpleNamespace(), SimpleNamespace()
-    study.setup = SimpleNamespace(design_atmosphere=design, candidate=SimpleNamespace(bare_airplane=object()))
+    study.setup = SimpleNamespace(design_atmosphere=design, candidate=SimpleNamespace(bare_airplane=object()),
+                                  quantities={}, avionics_power_w=None, study={})
     study.avl_pitch_authority = True
     study.cg_musts = mvp_fw_study.CG_MUSTS
     study.stall_levels = {day: {level: {"v_stall_ms": 7} for level in _LEVELS}
@@ -184,98 +193,67 @@ def test_cg_window_skips_trim_if_pack_travel_does_not_overlap_root_chord():
     assert "within the root chord" in result["reason"]
 
 
+def _stage_calls(runtime, name):
+    return sum(counts[0] for (stage_name, _), counts in runtime.counts.items() if stage_name == name)
+
+
 def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeypatch):
-    from types import SimpleNamespace
-
-    from planeopt import mvp_fw_study
-    from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
-    from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
-
-    study = _Study.__new__(_Study)
-    design, warm = SimpleNamespace(), SimpleNamespace()
-    study.setup = SimpleNamespace(design_atmosphere=design, candidate=SimpleNamespace(bare_airplane=object()))
-    study.avl_pitch_authority = True
     monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
-    study.stall_levels = {day: {level: {"v_stall_ms": 7} for level in _LEVELS}
-                          for day in ("cold", "warm")}
-    models = {day: SimpleNamespace(atmosphere=atmosphere)
-              for day, atmosphere in (("cold", design), ("warm", warm))}
-    study.launch_speeds = {day: dict(zip(_LEVELS, (8, 9, 10), strict=True)) for day in models}
-    cases = {"aft": SimpleNamespace(placements={"battery": (.120, 0, 0)}),
-             "fore": SimpleNamespace(placements={"battery": (.100, 0, 0)})}
-    study.pitch_cases = _pitch_cases(cases)
-    study.trim_contexts = {
-        (day, phase, case, mode): (model, phase, 14, 1, (.110, 0, 0), mode)
-        for day, model in models.items() for phase, cases in study.pitch_cases.items()
-        for case in cases for mode in ("off", "on")
-    }
-    mass_pairs = {level: (
-        SimpleNamespace(cg_xyz_m=(.100, 0, -.01), mass_kg=mass),
-        SimpleNamespace(cg_xyz_m=(.120, 0, .01), mass_kg=mass),
-    ) for level, mass in zip(_LEVELS, (.9, 1., 1.1), strict=True)}
-    recorded = []
-
-    def trim_at(model, phase, speed, mass, cg, mode, *, seed, station):
-        # Each mass track runs from z = -10 mm at x = 100 mm to +10 mm at x = 120 mm.
-        assert cg == pytest.approx((cg[0], 0, cg[0] - .110))
-        assert station
-        assert seed == ({"deflection_deg": mass * speed} if mode == "on" else None)
-        recorded.append((model, phase, speed, mass, mode, round(cg[0], 6)))
-        # The margin follows the station so swapped station results cannot compare equal.
-        row = dict(status="pass", reason="Both solvers agree", margin=round(1000 * cg[0] - 100, 6),
-                   evidence_resolved=True)
-        return {"deflection_deg": mass * speed}, {key: row for key in (
-            "static_margin_window", "pitch_trim_throw", "helix_angle",
-        )}
-
-    study.trim_at = trim_at
+    study, mass_pairs = _station_study()
     checks, cruise = study.station_checks(.110, mass_pairs)
-    assert len(recorded) == 36  # Identical forward/aft cruiser physics are shared at this station.
-    assert {station for *_, station in recorded} == {.110}
-    assert {speed for _, phase, speed, *_ in recorded if phase == "launch"} == {8, 9, 10}
     assert len(checks["static_margin_window"]["cases"]) == 48
     assert len(checks["pitch_trim_throw"]["cases"]) == 48
     assert len(checks["helix_angle"]["cases"]) == 12
     assert cruise["design_day_power_on_expected"] == pytest.approx(14)
 
+    # Identical forward/aft cruise physics share a solve, leaving 18 OFF→ON pairs.
+    pairs, _ = study._station_plan(.110, mass_pairs)
+    assert len(pairs) == 18
+    runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
+    with runtime.scope():
+        solved = study._solve_station_pairs([(None, *pair) for pair in pairs], 1)
+    assert [list(pair) for pair in solved] == [[(*physics, mode) for mode in requests] for physics, requests in pairs]
+    samples = {key: value for pair in solved for key, value in pair.items()}
+    assert len(samples) == 36
+    assert {cg[0] for _, _, _, _, cg, _ in samples} == {.110}
+    assert {speed for _, phase, speed, *_ in samples if phase == "launch"} == {8, 9, 10}
+    assert {sample["pid"] for sample, _ in samples.values()}.isdisjoint({os.getpid()})
+    assert _stage_calls(runtime, "trim_case") == 36
+    assert 1 < runtime.peak_workers <= runtime.cpu_limit
+
     ordered_serial = checks, cruise
     for setting in (ComputeSettings("custom", 1, False), ComputeSettings("custom", 4, False), ComputeSettings()):
-        recorded.clear()
         runtime = EvaluationRuntime(setting)
         with runtime.scope():
             parallel = study.station_checks(.110, mass_pairs)
         assert parallel == ordered_serial
         assert list(parallel[1]) == list(cruise)
-        assert len(recorded) == 36
+        assert _stage_calls(runtime, "trim_case") == 36
+        assert _stage_calls(runtime, "case_batch") == int(runtime.cpu_limit > 1)
         assert runtime.peak_workers <= runtime.cpu_limit
 
+    # A station inside a case worker re-trims its pairs in order without a nested batch.
     runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
     with runtime.scope():
         both = runtime.map(lambda x: study.station_checks(x, mass_pairs), [.110, .110], worker_memory_bytes=1)
     assert both == [ordered_serial, ordered_serial]
-    assert sum(counts[0] for (stage_name, _), counts in runtime.counts.items()
-               if stage_name == "case_batch") == int(runtime.cpu_limit > 1)
+    assert _stage_calls(runtime, "case_batch") == 1
 
-    recorded.clear()
     expected = [study.station_checks(x, mass_pairs) for x in (.109, .111)]
     assert expected[0] != expected[1]
-    per_station = sorted(recorded, key=repr)
-    recorded.clear()
     flat_runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
     with flat_runtime.scope():
         flat = list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
     assert flat == expected
-    assert sorted(recorded, key=repr) == per_station
-    assert Counter(station for *_, station in recorded) == {.109: 36, .111: 36}
     assert flat_runtime.peak_workers <= flat_runtime.cpu_limit
-    pair_calls = Counter()
+    pair_calls, trim_calls = Counter(), Counter()
     for (stage_name, labels), counts in flat_runtime.counts.items():
-        if stage_name == "cg_station_pair":
-            pair_calls[round(dict(labels)["cg_mm"], 6)] += counts[0]
+        if stage_name in ("cg_station_pair", "trim_case"):
+            (pair_calls if stage_name == "cg_station_pair" else trim_calls)[round(dict(labels)["cg_mm"], 6)] += counts[0]
         assert stage_name != "cg_station"
     assert pair_calls == {89.: 18, 91.: 18}
-    assert sum(counts[0] for (stage_name, _), counts in flat_runtime.counts.items()
-               if stage_name == "case_batch") == 1
+    assert trim_calls == {89.: 36, 91.: 36}
+    assert _stage_calls(flat_runtime, "case_batch") == 1
 
     with monkeypatch.context() as context:
         context.setattr(EvaluationRuntime, "available_worker_memory", staticmethod(lambda: 2))
@@ -285,16 +263,7 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
     assert limited == expected
     assert memory_limited.peak_workers <= 2
 
-    def trim_with_gaps(model, phase, speed, mass, cg, mode, *, seed, station):
-        if phase == "launch" and mass == 1.1 and mode == "off":
-            raise ValueError("High mass launch unavailable")
-        sample, rows = trim_at(model, phase, speed, mass, cg, mode, seed=seed, station=station)
-        if phase == "launch" and mass == .9 and mode == "off":
-            rows["static_margin_window"] = dict(status="open", reason="Low mass lift slope unavailable")
-        return sample, rows
-
-    study.cg_musts = mvp_fw_study.CG_MUSTS
-    study.trim_at = trim_with_gaps
+    study, _ = _station_study(_LaunchGaps)
     for setting in (ComputeSettings("custom", 1, False), ComputeSettings("custom", 4, False)):
         with EvaluationRuntime(setting).scope():
             with pytest.raises(ValueError, match=r"^W2 cold fore launch power off \[low mass\]: Low mass lift slope"):
@@ -364,6 +333,35 @@ def test_flat_coarse_scan_matches_station_by_station_scan(condition):
     assert layers and all(count > 1 for count in layers)
 
 
+@pytest.mark.parametrize("compute", [None, ComputeSettings("custom", 4, False)])
+def test_reported_stations_share_a_batch_and_are_checked_in_order(compute):
+    def checks(station):
+        x = 1000 * (station - ROOT_LE)
+        rows, cruise = _rows(station)
+        if abs(x - 102.2) < 1e-9:
+            rows["pitch_trim_throw"]["cases"][0].update(status="fail", margin=-.01)
+        elif abs(x - 105.8) < 1e-9:
+            rows["pitch_trim_throw"]["cases"][0].update(evidence_resolved=False, status="open",
+                                                        reason="later reported station gap")
+        return rows, cruise
+
+    layers = []
+
+    def coarse(stations):
+        layers.append(list(stations))
+        return map(checks, stations)
+
+    with EvaluationRuntime(compute).scope() if compute else nullcontext():
+        result = cg_interval(checks, ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, ROOT_LE + .320,
+                             domain={}, coarse_checks=coarse)
+    # The blocked forward station decides before the unresolved aft station is read.
+    assert result["status"] == "open"
+    assert result["reason"] == "A reported CG station did not pass its verification run"
+    if compute:
+        # The 104 mm balance station is a grid station that already verified.
+        assert layers[-1] == [ROOT_LE + mm / 1000 for mm in (102.2, 105.8)]
+
+
 _TRAVEL = {side: {"min": -20., "max": 20.} for side in ("elevon_left", "elevon_right")}
 _RESOLVED = dict(evidence_resolved=True, status="pass", reason="Verified", margin=1)
 
@@ -416,7 +414,7 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels(comp
     study.setup = SimpleNamespace(
         candidate=SimpleNamespace(bare_airplane=SimpleNamespace(wings=[wing])),
         mass=mass, mass_cases=tuple(cases), inputs=SimpleNamespace(cases=cases),
-        design_atmosphere=atmospheres["cold"],
+        design_atmosphere=atmospheres["cold"], quantities={}, avionics_power_w=None, study={},
     )
     study.trim_contexts = {
         (day, phase, case, mode): (SimpleNamespace(atmosphere=atmosphere), phase, 15, 1,

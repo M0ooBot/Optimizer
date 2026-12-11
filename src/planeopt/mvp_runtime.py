@@ -5,15 +5,18 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolE
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass
+from functools import partial
 from itertools import chain, islice
 from multiprocessing import get_context
 import os
+import pickle
 import platform
 from pathlib import Path
 from shutil import which
 import subprocess
 from threading import Lock
 from time import perf_counter
+from uuid import uuid4
 
 import psutil
 from threadpoolctl import threadpool_info, threadpool_limits
@@ -28,6 +31,8 @@ _NATIVE_ENV = (
     "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS",
 )
 _WORKER_MEMORY_RESERVE = 1024**3
+# Marks a process batch whose tasks take no shared worker state.
+_UNSHARED = object()
 
 
 @dataclass(frozen=True)
@@ -208,28 +213,44 @@ class EvaluationRuntime:
                     result.extend(future.result() for future in futures)
         return result
 
-    def map_processes(self, fn, values, *, worker_memory_bytes):
+    def map_processes(self, fn, values, *, worker_memory_bytes, shared=_UNSHARED):
+        """Run independent tasks in spawned processes, preserving input order.
+
+        With `shared`, each task runs as `fn(shared, value)` and each worker
+        unpickles `shared` once. A task that raises stops new submissions.
+        The running tasks finish and the earliest failure in input order is
+        raised.
+        """
+        call = fn if shared is _UNSHARED else partial(fn, shared)
         workers = self._workers(worker_memory_bytes)
         if os.name == "nt":
             workers = min(workers, 61)
         if workers == 1 or self.live_workers:
-            return list(map(fn, values))
-        result, values = {}, iter(values)
+            return list(map(call, values))
+        result, failures, values = {}, {}, iter(values)
         first = list(islice(values, workers))
         if len(first) <= 1:
-            return list(map(fn, first))
+            return list(map(call, first))
 
+        # Shared state travels with each task, pickled once here. Worker start
+        # arguments would block this thread while each new worker imports.
+        state = (None if shared is _UNSHARED else
+                 _SharedState(uuid4().hex, pickle.dumps(shared, pickle.HIGHEST_PROTOCOL)))
         with self._case_batch("spawned_processes") as (spans, labels):
             with ProcessPoolExecutor(max_workers=len(first), mp_context=get_context("spawn"),
                                      initializer=_initialize_process_runtime) as pool:
-                futures = {pool.submit(_process_case, fn, value, labels): index
+                futures = {pool.submit(_process_case, fn, value, labels, state): index
                            for index, value in enumerate(first)}
                 remaining = enumerate(values, start=len(first))
                 while futures:
                     done, _ = wait(futures, return_when=FIRST_COMPLETED)
                     for future in done:
                         index = futures.pop(future)
-                        value, tasks, hits, span = future.result()
+                        try:
+                            value, tasks, hits, span = future.result()
+                        except Exception as error:
+                            failures[index] = error
+                            continue
                         spans.append(span)
                         for key, counters in tasks.items():
                             for counter_index, count in enumerate(counters):
@@ -237,8 +258,11 @@ class EvaluationRuntime:
                         for key, count in hits.items():
                             self.cache_hits[key] += count
                         result[index] = value
-                        for next_index, next_value in islice(remaining, 1):
-                            futures[pool.submit(_process_case, fn, next_value, labels)] = next_index
+                        if not failures:
+                            for next_index, next_value in islice(remaining, 1):
+                                futures[pool.submit(_process_case, fn, next_value, labels, state)] = next_index
+        if failures:
+            raise failures[min(failures)]
         return [result[index] for index in range(len(result))]
 
     def report(self):
@@ -277,6 +301,13 @@ def map_cases(fn, values, *, worker_memory_bytes=256 * 1024**2):
 
 
 _PROCESS_RUNTIME = None
+_PROCESS_SHARED = (None, None)
+
+
+@dataclass(frozen=True)
+class _SharedState:
+    token: str
+    payload: bytes
 
 
 def _initialize_process_runtime():
@@ -284,7 +315,8 @@ def _initialize_process_runtime():
     _PROCESS_RUNTIME = EvaluationRuntime(ComputeSettings("custom", 1, False))
 
 
-def _process_case(fn, value, labels):
+def _process_case(fn, value, labels, state=None):
+    global _PROCESS_SHARED
     runtime = _PROCESS_RUNTIME
     # A pool lives for one stage of one evaluation. Reuse immutable solver
     # preparation across tasks in this process and return only each task's timings.
@@ -296,15 +328,18 @@ def _process_case(fn, value, labels):
     allocation = _CASE_ALLOCATION.set(True)
     start = perf_counter()
     try:
+        if state is not None and _PROCESS_SHARED[0] != state.token:
+            _PROCESS_SHARED = state.token, pickle.loads(state.payload)
         with runtime.scope(limit_native=False):
-            result = fn(value)
+            result = fn(value) if state is None else fn(_PROCESS_SHARED[1], value)
         return result, dict(runtime.counts), dict(runtime.cache_hits), (start, perf_counter())
     finally:
         _CASE_ALLOCATION.reset(allocation)
         _FRAME.reset(token)
 
 
-def map_process_cases(fn, values, *, worker_memory_bytes):
+def map_process_cases(fn, values, *, worker_memory_bytes, shared=_UNSHARED):
     runtime = active_runtime()
-    return (runtime.map_processes(fn, values, worker_memory_bytes=worker_memory_bytes)
-            if runtime else list(map(fn, values)))
+    if runtime:
+        return runtime.map_processes(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared)
+    return list(map(fn if shared is _UNSHARED else partial(fn, shared), values))

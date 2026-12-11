@@ -210,6 +210,14 @@ class AVLTrimModel:
         self._stationary_coefficients = {}
         self._atmosphere_asb = atmosphere.asb()
 
+    def __getstate__(self):
+        # The AeroSandbox atmosphere for a measured state is a local class.
+        # A case worker process rebuilds it from the picklable measured state.
+        return {**self.__dict__, "_atmosphere_asb": None}
+
+    def __setstate__(self, state):
+        self.__dict__.update(state, _atmosphere_asb=state["atmosphere"].asb())
+
     def coefficients(self, speed, cg, alpha, pitch, *, roll=0., helix=0., cl=None):
         if roll or helix or cl is not None:
             return self.avl.run(speed, self._atmosphere_asb, cg, alpha=alpha, pitch=pitch,

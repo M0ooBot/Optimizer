@@ -68,17 +68,36 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
     def blockers(station):
         return [(key, row) for key, row in evaluate(station)[0].items() if row["status"] != "pass"]
 
+    def pending(candidates):
+        return list(dict.fromkeys(station for station in candidates if station not in evaluations))
+
+    def shares_batch(candidates):
+        return (coarse_checks is not None and len(pending(candidates)) > 1
+                and (runtime := active_runtime()) is not None and runtime.cpu_limit > 1)
+
+    def shared_batch(candidates):
+        """Solve the pending candidates in one pair batch and yield each candidate once it is stored.
+
+        Stations are assembled in order as the caller advances, so a caller that
+        stops at a blocked station leaves the later stations unassembled.
+        """
+        assembled = coarse_checks(pending(candidates))
+        for station in candidates:
+            if station not in evaluations:
+                store(station, validate(*next(assembled)))
+            yield station
+
     def evaluate_coarse_stations(indices):
         if not (runtime := active_runtime()) or runtime.cpu_limit == 1:
             return {index: not blockers(stations[index]) for index in indices}
-        pending = list(dict.fromkeys(stations[index] for index in indices
-                                     if stations[index] not in evaluations))
-        if coarse_checks is not None and len(pending) > 1:
-            for station, checks in zip(pending, coarse_checks(pending), strict=True):
-                store(station, validate(*checks))
+        candidates = [stations[index] for index in indices]
+        if shares_batch(candidates):
+            for _ in shared_batch(candidates):
+                pass
         else:
-            results = map_cases(solve, pending, worker_memory_bytes=worker_memory_bytes)
-            for station, result in zip(pending, results, strict=True):
+            stations_to_solve = pending(candidates)
+            results = map_cases(solve, stations_to_solve, worker_memory_bytes=worker_memory_bytes)
+            for station, result in zip(stations_to_solve, results, strict=True):
                 store(station, result)
         return {index: not blockers(stations[index]) for index in indices}
 
@@ -150,8 +169,11 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
         if min_mm >= max_mm:
             return open_result("The verified interval is narrower than the reporting precision")
         station_mm = (min_mm + max_mm) / 2
-        for mm in (min_mm, max_mm, station_mm):
-            if blockers(root_le + mm / 1000):
+        reported = [root_le + mm / 1000 for mm in (min_mm, max_mm, station_mm)]
+        # The reported stations are independent once the grid has a connected
+        # range, so their pairs can share one batch. Checking stays in order.
+        for station in shared_batch(reported) if shares_batch(reported) else reported:
+            if blockers(station):
                 return open_result("A reported CG station did not pass its verification run")
         _, cruise = evaluate(root_le + station_mm / 1000)
         expected = cruise.get("design_day_power_on_expected")

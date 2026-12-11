@@ -1,6 +1,7 @@
 """Hand-launch flying-wing study using check-based evaluator dispatch."""
 
 from bisect import bisect_right
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from math import isfinite
 
@@ -200,6 +201,29 @@ def _finned_ll_diagnostics(task):
 
 def _case_worker_memory(airplane, strips):
     return aero.lifting_line_worker_memory(airplane, strips) if active_runtime() else 256 * 1024**2
+
+
+_STATION_STATE = (
+    "avl_pitch_authority", "defer_ll", "full_roll_deg", "installation", "power", "power_gap",
+    "travel", "travel_gap",
+)
+
+
+@dataclass(frozen=True)
+class _StationSetup:
+    """The setup fields a station trim reads in a spawned case worker."""
+
+    quantities: dict
+    avionics_power_w: object
+    study: dict
+
+
+def _station_pair_task(worker, task):
+    study, models = worker
+    cg_mm, physics, requests = task
+    requests = {mode: (models[model], case, level) for mode, (model, case, level) in requests.items()}
+    with stage("cg_station_pair", cg_mm=cg_mm) if cg_mm is not None else nullcontext():
+        return study._station_pair(physics, requests)
 
 
 class _Study:
@@ -458,7 +482,11 @@ class _Study:
             sample["ll_full"], sample["ll_main"] = full, main
 
     def _station_plan(self, cg_x, mass_tracks):
-        """Return a station's independent OFF→ON pairs, their solver and the ordered assembly."""
+        """Return a station's independent OFF→ON pairs and its ordered assembly.
+
+        Each pair is its physics and the model, case and mass level of every
+        requested power mode.
+        """
         checks = {key: [] for key in CG_MUSTS}
         cruise = {}
         requests = {}
@@ -480,28 +508,9 @@ class _Study:
                 tag = f"{day} {case} {phase} power {mode} [{level} mass]"
                 requests.setdefault(key, (model, case, level))
                 ordered_rows.append((key, applicable, level, tag))
-
-        def solve(key, seed):
-            day, phase, speed, mass, cg, mode = key
-            model, case, level = requests[key]
-            if phase != "launch" and speed <= self.stall_levels[day][level]["v_stall_ms"]:
-                raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
-            with stage("trim_case", day=day, phase=phase, case=case, power=mode,
-                       variation=level, speed_ms=speed):
-                return self.trim_at(model, phase, speed, mass, cg, mode, seed=seed, station=True)
-
-        def solve_pair(physics):
-            pair = {}
-            for mode in ("off", "on"):
-                key = (*physics, mode)
-                if key in requests:
-                    try:
-                        seed = pair[(*physics, "off")][0] if mode == "on" else None
-                        pair[key] = solve(key, seed)
-                    except _ERRORS as error:
-                        pair[key] = error
-                        break
-            return pair
+        pairs = {}
+        for key, request in requests.items():
+            pairs.setdefault(key[:-1], {})[key[-1]] = request
 
         def assemble(samples):
             for key, applicable, level, tag in ordered_rows:
@@ -509,7 +518,7 @@ class _Study:
                 try:
                     if key not in samples:
                         seed = samples[(*key[:-1], "off")][0] if mode == "on" else None
-                        samples[key] = solve(key, seed)
+                        samples[key] = self._station_case(key, *requests[key], seed)
                     value = samples[key]
                     if isinstance(value, Exception):
                         raise value
@@ -528,16 +537,71 @@ class _Study:
                         cruise["design_day_power_on_expected"] = sample["deflection_deg"]
             return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}, cruise
 
-        return tuple(dict.fromkeys(key[:-1] for key in requests)), solve_pair, assemble
+        return tuple(pairs.items()), assemble
+
+    def _station_case(self, key, model, case, level, seed):
+        day, phase, speed, mass, cg, mode = key
+        if phase != "launch" and speed <= self.stall_levels[day][level]["v_stall_ms"]:
+            raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
+        with stage("trim_case", day=day, phase=phase, case=case, power=mode,
+                   variation=level, speed_ms=speed):
+            return self.trim_at(model, phase, speed, mass, cg, mode, seed=seed, station=True)
+
+    def _station_pair(self, physics, requests):
+        """Solve one OFF→ON pair, keeping an unresolved case as its result."""
+        pair = {}
+        for mode in ("off", "on"):
+            if mode in requests:
+                key = (*physics, mode)
+                try:
+                    seed = pair[(*physics, "off")][0] if mode == "on" else None
+                    pair[key] = self._station_case(key, *requests[mode], seed)
+                except _ERRORS as error:
+                    pair[key] = error
+                    break
+        return pair
+
+    def _station_worker(self):
+        """Copy the state a station trim reads, for a spawned case worker."""
+        worker = type(self).__new__(type(self))
+        worker.__dict__.update({name: value for name, value in self.__dict__.items() if name in _STATION_STATE})
+        worker.setup = _StationSetup(self.setup.quantities, self.setup.avionics_power_w, self.setup.study)
+        # A station trim reads only the stall speed from the first-section stall evidence.
+        worker.stall_levels = {day: {level: {"v_stall_ms": sample["v_stall_ms"]} for level, sample in levels.items()}
+                               for day, levels in self.stall_levels.items()}
+        return worker
+
+    def _solve_station_pairs(self, jobs, memory):
+        """Solve independent OFF→ON pairs in spawned case workers and return them in job order.
+
+        Each job is an optional CG label, the pair physics and its requests.
+        The drag lifting line inside powered trim is interpreter-bound, so
+        separate processes let the pairs run concurrently.
+        """
+        models = {}
+        tasks = []
+        for cg_mm, physics, requests in jobs:
+            for model, _, _ in requests.values():
+                models.setdefault(id(model), model)
+            tasks.append((cg_mm, physics, {mode: (id(model), case, level)
+                                           for mode, (model, case, level) in requests.items()}))
+        # Launch pairs take longest. Starting them first keeps short pairs for the end of the batch.
+        order = sorted(range(len(tasks)), key=lambda index: tasks[index][1][1] != "launch")
+        solved = map_process_cases(_station_pair_task, [tasks[index] for index in order],
+                                   worker_memory_bytes=memory, shared=(self._station_worker(), models))
+        results = [None] * len(tasks)
+        for index, pair in zip(order, solved, strict=True):
+            results[index] = pair
+        return results
 
     def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
-        pairs, solve_pair, assemble = self._station_plan(cg_x, mass_tracks)
+        pairs, assemble = self._station_plan(cg_x, mass_tracks)
         runtime = active_runtime()
         samples = {}
         if self.avl_pitch_authority and runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
             memory = _case_worker_memory(self.setup.candidate.bare_airplane, WING_LL_STRIPS)
-            for pair in map_cases(solve_pair, pairs, worker_memory_bytes=memory):
+            for pair in self._solve_station_pairs([(None, *pair) for pair in pairs], memory):
                 samples.update(pair)
         return assemble(samples)
 
@@ -556,21 +620,15 @@ class _Study:
                 plans[index] = self._station_plan(station, mass_tracks)
             except ValueError as error:
                 planning_errors[index] = error
-        jobs = [(index, pair) for index, (pairs, _, _) in plans.items() for pair in pairs]
-
-        def run(job):
-            index, pair = job
-            with stage("cg_station_pair", cg_mm=1000 * (stations[index] - root_le)):
-                return plans[index][1](pair)
-
+        owners = [index for index, (pairs, _) in plans.items() for _ in pairs]
+        jobs = [(1000 * (stations[index] - root_le), *pair) for index, (pairs, _) in plans.items() for pair in pairs]
         samples = {index: {} for index in plans}
-        solved = map_cases(run, jobs, worker_memory_bytes=memory)
-        for (index, _), pair_results in zip(jobs, solved, strict=True):
-            samples[index].update(pair_results)
+        for index, pair in zip(owners, self._solve_station_pairs(jobs, memory), strict=True):
+            samples[index].update(pair)
         for index in range(len(stations)):
             if index in planning_errors:
                 raise planning_errors[index]
-            _, _, assemble = plans[index]
+            _, assemble = plans[index]
             yield assemble(samples[index])
 
     def recommend_cg(self):
@@ -614,7 +672,7 @@ class _Study:
         plane = self.setup.candidate.bare_airplane
         strips = WING_LL_STRIPS if self.avl_pitch_authority else MESH_CHECK_STRIPS
         memory = _case_worker_memory(plane, strips)
-        # Coarse stations share one pair batch. Without AVL authority a station
+        # Coarse and reported stations share pair batches. Without AVL authority a station
         # carries its own LL diagnostics and keeps the per-station batch.
         coarse_checks = (
             (lambda stations: self._coarse_station_checks(stations, mass_tracks, root_le, memory))
