@@ -457,11 +457,10 @@ class _Study:
         for sample, (full, main) in zip(samples, comparisons, strict=True):
             sample["ll_full"], sample["ll_main"] = full, main
 
-    def station_checks(self, cg_x, mass_tracks):
-        """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
+    def _station_plan(self, cg_x, mass_tracks):
+        """Return a station's independent OFF→ON pairs, their solver and the ordered assembly."""
         checks = {key: [] for key in CG_MUSTS}
         cruise = {}
-        samples = {}
         requests = {}
         ordered_rows = []
         stations = {}
@@ -504,36 +503,72 @@ class _Study:
                         break
             return pair
 
+        def assemble(samples):
+            for key, applicable, level, tag in ordered_rows:
+                _, phase, _, _, _, mode = key
+                try:
+                    if key not in samples:
+                        seed = samples[(*key[:-1], "off")][0] if mode == "on" else None
+                        samples[key] = solve(key, seed)
+                    value = samples[key]
+                    if isinstance(value, Exception):
+                        raise value
+                    sample, rows = value
+                except _ERRORS as error:
+                    raise ValueError(f"{tag}: {error}") from error
+                for check in applicable:
+                    row = _label(rows.get(check, open_row("Case evidence is missing")), tag)
+                    if not row.get("evidence_resolved"):
+                        raise ValueError(f"{self.cg_musts[check]} {row['reason']}")
+                    checks[check].append(row)
+                if phase == "cruise":
+                    cruise[tag] = sample["deflection_deg"]
+                    model = requests[key][0]
+                    if mode == "on" and level == "expected" and model.atmosphere is self.setup.design_atmosphere:
+                        cruise["design_day_power_on_expected"] = sample["deflection_deg"]
+            return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}, cruise
+
+        return tuple(dict.fromkeys(key[:-1] for key in requests)), solve_pair, assemble
+
+    def station_checks(self, cg_x, mass_tracks):
+        """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
+        pairs, solve_pair, assemble = self._station_plan(cg_x, mass_tracks)
         runtime = active_runtime()
+        samples = {}
         if self.avl_pitch_authority and runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
             memory = _case_worker_memory(self.setup.candidate.bare_airplane, WING_LL_STRIPS)
-            physics_pairs = dict.fromkeys(key[:-1] for key in requests)
-            for pair in map_cases(solve_pair, physics_pairs, worker_memory_bytes=memory):
+            for pair in map_cases(solve_pair, pairs, worker_memory_bytes=memory):
                 samples.update(pair)
+        return assemble(samples)
 
-        for key, applicable, level, tag in ordered_rows:
-            _, phase, _, _, _, mode = key
+    def _coarse_station_checks(self, stations, mass_tracks, root_le, memory):
+        """Solve several stations' pairs in one batch and yield their checks in station order.
+
+        Assembly stops at the first unresolved station, as the per-station batch does.
+        """
+        plans = {}
+        planning_errors = {}
+        for index, station in enumerate(stations):
             try:
-                if key not in samples:
-                    seed = samples[(*key[:-1], "off")][0] if mode == "on" else None
-                    samples[key] = solve(key, seed)
-                value = samples[key]
-                if isinstance(value, Exception):
-                    raise value
-                sample, rows = value
-            except _ERRORS as error:
-                raise ValueError(f"{tag}: {error}") from error
-            for check in applicable:
-                row = _label(rows.get(check, open_row("Case evidence is missing")), tag)
-                if not row.get("evidence_resolved"):
-                    raise ValueError(f"{self.cg_musts[check]} {row['reason']}")
-                checks[check].append(row)
-            if phase == "cruise":
-                cruise[tag] = sample["deflection_deg"]
-                model = requests[key][0]
-                if mode == "on" and level == "expected" and model.atmosphere is self.setup.design_atmosphere:
-                    cruise["design_day_power_on_expected"] = sample["deflection_deg"]
-        return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}, cruise
+                plans[index] = self._station_plan(station, mass_tracks)
+            except ValueError as error:
+                planning_errors[index] = error
+        jobs = [(index, pair) for index, (pairs, _, _) in plans.items() for pair in pairs]
+
+        def run(job):
+            index, pair = job
+            with stage("cg_station_pair", cg_mm=1000 * (stations[index] - root_le)):
+                return plans[index][1](pair)
+
+        samples = {index: {} for index in plans}
+        solved = map_cases(run, jobs, worker_memory_bytes=memory)
+        for (index, _), pair_results in zip(jobs, solved, strict=True):
+            samples[index].update(pair_results)
+        for index in range(len(stations)):
+            if index in planning_errors:
+                raise planning_errors[index]
+            _, _, assemble = plans[index]
+            yield assemble(samples[index])
 
     def recommend_cg(self):
         requirements = ", ".join(self.cg_musts.values())
@@ -576,8 +611,15 @@ class _Study:
         plane = self.setup.candidate.bare_airplane
         strips = WING_LL_STRIPS if self.avl_pitch_authority else MESH_CHECK_STRIPS
         memory = _case_worker_memory(plane, strips)
+        # Coarse stations share one pair batch. Without AVL authority a station
+        # carries its own LL diagnostics and keeps the per-station batch.
+        coarse_checks = (
+            (lambda stations: self._coarse_station_checks(stations, mass_tracks, root_le, memory))
+            if self.avl_pitch_authority else None
+        )
         return cg_interval(lambda x: self.station_checks(x, mass_tracks), low, high, root_le, root_te,
-                           domain=domain, must_ids=self.cg_musts, worker_memory_bytes=memory)
+                           domain=domain, must_ids=self.cg_musts, worker_memory_bytes=memory,
+                           coarse_checks=coarse_checks)
 
     def power_point(self, speed, atmosphere, *, power=None, avionics=None):
         unit = self.power if power is None else power

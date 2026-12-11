@@ -1,5 +1,7 @@
 """The reported balancing window only uses connected, verified installed stations."""
 
+from collections import Counter
+
 import pytest
 
 from planeopt.mvp_fw_cg import cg_interval
@@ -115,11 +117,14 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
     recorded = []
 
     def trim_at(model, phase, speed, mass, cg, mode, *, seed, station):
-        assert cg == pytest.approx((.110, 0, 0))
+        # Each mass track runs from z = -10 mm at x = 100 mm to +10 mm at x = 120 mm.
+        assert cg == pytest.approx((cg[0], 0, cg[0] - .110))
         assert station
         assert seed == ({"deflection_deg": mass * speed} if mode == "on" else None)
-        recorded.append((model, phase, speed, mass, mode))
-        row = dict(status="pass", reason="Both solvers agree", margin=1, evidence_resolved=True)
+        recorded.append((model, phase, speed, mass, mode, round(cg[0], 6)))
+        # The margin follows the station so swapped station results cannot compare equal.
+        row = dict(status="pass", reason="Both solvers agree", margin=round(1000 * cg[0] - 100, 6),
+                   evidence_resolved=True)
         return {"deflection_deg": mass * speed}, {key: row for key in (
             "static_margin_window", "pitch_trim_throw", "helix_angle",
         )}
@@ -127,7 +132,8 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
     study.trim_at = trim_at
     checks, cruise = study.station_checks(.110, mass_pairs)
     assert len(recorded) == 36  # Identical forward/aft cruiser physics are shared at this station.
-    assert {speed for _, phase, speed, _, _ in recorded if phase == "launch"} == {8, 9, 10}
+    assert {station for *_, station in recorded} == {.110}
+    assert {speed for _, phase, speed, *_ in recorded if phase == "launch"} == {8, 9, 10}
     assert len(checks["static_margin_window"]["cases"]) == 48
     assert len(checks["pitch_trim_throw"]["cases"]) == 48
     assert len(checks["helix_angle"]["cases"]) == 12
@@ -151,6 +157,35 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
     assert sum(counts[0] for (stage_name, _), counts in runtime.counts.items()
                if stage_name == "case_batch") == int(runtime.cpu_limit > 1)
 
+    recorded.clear()
+    expected = [study.station_checks(x, mass_pairs) for x in (.109, .111)]
+    assert expected[0] != expected[1]
+    per_station = sorted(recorded, key=repr)
+    recorded.clear()
+    flat_runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
+    with flat_runtime.scope():
+        flat = list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
+    assert flat == expected
+    assert sorted(recorded, key=repr) == per_station
+    assert Counter(station for *_, station in recorded) == {.109: 36, .111: 36}
+    assert flat_runtime.peak_workers <= flat_runtime.cpu_limit
+    pair_calls = Counter()
+    for (stage_name, labels), counts in flat_runtime.counts.items():
+        if stage_name == "cg_station_pair":
+            pair_calls[round(dict(labels)["cg_mm"], 6)] += counts[0]
+        assert stage_name != "cg_station"
+    assert pair_calls == {89.: 18, 91.: 18}
+    assert sum(counts[0] for (stage_name, _), counts in flat_runtime.counts.items()
+               if stage_name == "case_batch") == 1
+
+    with monkeypatch.context() as context:
+        context.setattr(EvaluationRuntime, "available_worker_memory", staticmethod(lambda: 2))
+        memory_limited = EvaluationRuntime(ComputeSettings("custom", 4, False))
+        with memory_limited.scope():
+            limited = list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
+    assert limited == expected
+    assert memory_limited.peak_workers <= 2
+
     def trim_with_gaps(model, phase, speed, mass, cg, mode, *, seed, station):
         if phase == "launch" and mass == 1.1 and mode == "off":
             raise ValueError("High mass launch unavailable")
@@ -165,6 +200,69 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
         with EvaluationRuntime(setting).scope():
             with pytest.raises(ValueError, match=r"^W2 cold fore launch power off \[low mass\]: Low mass lift slope"):
                 study.station_checks(.110, mass_pairs)
+
+    with EvaluationRuntime(ComputeSettings("custom", 4, False)).scope():
+        with pytest.raises(ValueError, match=r"^W2 cold fore launch power off \[low mass\]: Low mass lift slope"):
+            list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
+
+    real_plan = study._station_plan
+
+    def plan_with_gap(cg, tracks):
+        if cg == .111:
+            raise ValueError("Later station planning gap")
+        return real_plan(cg, tracks)
+
+    study._station_plan = plan_with_gap
+    with EvaluationRuntime(ComputeSettings("custom", 4, False)).scope():
+        with pytest.raises(ValueError, match="Low mass lift slope unavailable"):
+            list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
+
+
+def test_flat_coarse_scan_keeps_first_gap_and_skips_future_layers():
+    from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
+
+    low, high = ROOT_LE + .100, ROOT_LE + .108
+    layers = []
+
+    def coarse(stations):
+        layers.append(stations)
+        checks, cruise = _rows(stations[0])
+        checks["pitch_trim_throw"]["cases"][0].update(
+            evidence_resolved=False, status="open", reason="first station gap",
+        )
+        yield checks, cruise
+        pytest.fail("a later station was assembled after the first unresolved evidence")
+
+    with EvaluationRuntime(ComputeSettings("custom", 4, False)).scope():
+        result = cg_interval(_rows, low, high, ROOT_LE, ROOT_LE + .320,
+                             domain={}, coarse_checks=coarse)
+
+    assert result["status"] == "open"
+    assert result["reason"].endswith("first station gap")
+    assert len(layers) == 1
+    assert layers[0] == [low, high, (low + high) / 2]
+
+
+@pytest.mark.parametrize("condition", [None, "gap", "disconnected", "physical"])
+def test_flat_coarse_scan_matches_station_by_station_scan(condition):
+    from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
+
+    def checks(station):
+        return _rows(station, **({condition: True} if condition else {}))
+
+    layers = []
+
+    def coarse(stations):
+        layers.append(len(stations))
+        return map(checks, stations)
+
+    with EvaluationRuntime(ComputeSettings("custom", 4, False)).scope():
+        separate = cg_interval(checks, ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, ROOT_LE + .320, domain={})
+    with EvaluationRuntime(ComputeSettings("custom", 4, False)).scope():
+        flat = cg_interval(checks, ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, ROOT_LE + .320,
+                           domain={}, coarse_checks=coarse)
+    assert flat == separate
+    assert layers and all(count > 1 for count in layers)
 
 
 def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():

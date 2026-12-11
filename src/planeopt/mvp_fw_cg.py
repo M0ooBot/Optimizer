@@ -12,7 +12,7 @@ _REPORT_PRECISION_MM = .1
 
 
 def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain, must_ids=CG_MUSTS,
-                worker_memory_bytes=256 * 1024**2):
+                worker_memory_bytes=256 * 1024**2, coarse_checks=None):
     """Find a connected set of passing samples within the pack and root-chord limits."""
     low, high = max(pack_low, root_le), min(pack_high, root_te)
     scan = dict(pack_cg_domain=domain, root_chord_domain_mm=[0., 1000 * (root_te - root_le)],
@@ -30,23 +30,25 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
         return open_result("No installed CG interval covers all mass levels within the root chord")
     evaluations = {}
 
+    def validate(checks, cruise):
+        rows = {(check, row["case"]): row
+                for check in CG_MUSTS for row in checks[check].get("cases", ())}
+        if {check for check, _ in rows} != CG_MUSTS.keys():
+            reason = next((checks[key]["reason"] for key in CG_MUSTS
+                           if not checks[key].get("cases")), "Incomplete station case matrix")
+            raise ValueError(reason)
+        for row in rows.values():
+            if (not row.get("evidence_resolved") or row["margin"] is None
+                    or not isfinite(row["margin"])):
+                raise ValueError(row["reason"])
+        return rows, cruise
+
     def solve(station):
         with stage("cg_station", cg_mm=1000 * (station - root_le)):
             try:
-                checks, cruise = station_checks(station)
-                rows = {(check, row["case"]): row
-                        for check in CG_MUSTS for row in checks[check].get("cases", ())}
-                if {check for check, _ in rows} != CG_MUSTS.keys():
-                    reason = next((checks[key]["reason"] for key in CG_MUSTS
-                                   if not checks[key].get("cases")), "Incomplete station case matrix")
-                    raise ValueError(reason)
-                for row in rows.values():
-                    if (not row.get("evidence_resolved") or row["margin"] is None
-                            or not isfinite(row["margin"])):
-                        raise ValueError(row["reason"])
+                return validate(*station_checks(station))
             except ValueError as error:
                 return error
-            return rows, cruise
 
     def store(station, result):
         if isinstance(result, ValueError):
@@ -71,9 +73,13 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
             return {index: not blockers(stations[index]) for index in indices}
         pending = list(dict.fromkeys(stations[index] for index in indices
                                      if stations[index] not in evaluations))
-        results = map_cases(solve, pending, worker_memory_bytes=worker_memory_bytes)
-        for station, result in zip(pending, results, strict=True):
-            store(station, result)
+        if coarse_checks is not None and len(pending) > 1:
+            for station, checks in zip(pending, coarse_checks(pending), strict=True):
+                store(station, validate(*checks))
+        else:
+            results = map_cases(solve, pending, worker_memory_bytes=worker_memory_bytes)
+            for station, result in zip(pending, results, strict=True):
+                store(station, result)
         return {index: not blockers(stations[index]) for index in indices}
 
     def boundary(passing, blocked):

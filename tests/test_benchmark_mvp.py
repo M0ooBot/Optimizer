@@ -48,9 +48,15 @@ def test_benchmark_requires_exact_roster_meshes_and_w7_coverage():
         {"stage": "cg_station", "calls": 1, "labels": {"cg_mm": station}}
         for station in (100., 105., 100.)
     )
+    record["runtime"]["stages"].extend([
+        {"stage": "cg_station_pair", "calls": 18, "labels": {"cg_mm": 105.}},
+        {"stage": "cg_station_pair", "calls": 18, "labels": {"cg_mm": 110.}},
+        {"stage": "cg_station_pair", "calls": 18, "labels": {"cg_mm": 115.}},
+        {"stage": "cg_station_pair", "calls": 0, "labels": {"cg_mm": 120.}},
+    ])
     record["recommended_cg"] = {"status": "open"}
     coverage = flight_workload(record)
-    assert coverage["cg_stations_evaluated"] == 2
+    assert coverage["cg_stations_evaluated"] == 4
     assert coverage["cg_stations_verified"] == 0
     del record["runtime"]["stages"][0]
     warm = record["flight_evidence"]["warm"]["cases"]

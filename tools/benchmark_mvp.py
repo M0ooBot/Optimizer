@@ -81,7 +81,8 @@ def flight_workload(record):
         labels = row.get("labels", {})
         if row["stage"] == "first_section_stall":
             stall[labels.get("day"), labels.get("variation")] += row["calls"]
-        if row["stage"] == "cg_station" and finite(labels.get("cg_mm")) and row["calls"] > 0:
+        if (row["stage"] in {"cg_station", "cg_station_pair"}
+                and finite(labels.get("cg_mm")) and row["calls"] > 0):
             cg_stations.add(labels["cg_mm"])
     expected_stall = {(day, level): 1 for day in ("warm", "cold") for level in ("low", "expected", "high")}
     if stall != expected_stall:
