@@ -23,6 +23,9 @@ from types import SimpleNamespace
 
 import aerosandbox as asb
 import numpy as np
+from aerosandbox.aerodynamics.aero_3D.singularities.uniform_strength_horseshoe_singularities import (
+    calculate_induced_velocity_horseshoe,
+)
 from scipy.optimize import brentq, least_squares, root
 
 from . import geometry
@@ -176,6 +179,31 @@ class _RuntimeLiftingLine(asb.LiftingLine):
             return super().run()
         finally:
             _POLAR_BATCH.reset(token)
+
+    def get_induced_velocity_at_points(self, points, vortex_strengths=None):
+        runtime = active_runtime()
+        capacity = 128 * 1024**2
+        size = 3 * np.dtype(float).itemsize * len(points)**2
+        # Only the repeated force recovery on the solver's fixed panel centers
+        # uses this cache. Other point queries and flow-aligned wakes use ASB.
+        if (runtime is None or size > capacity or self.align_trailing_vortices_with_wind
+                or not np.array_equal(points, getattr(self, "vortex_centers", None))):
+            return super().get_induced_velocity_at_points(points, vortex_strengths)
+        left, right = self.left_vortex_vertices, self.right_vortex_vertices
+        key = points.shape, points.tobytes(), left.tobytes(), right.tobytes(), self.vortex_core_radius
+
+        def unit_influence():
+            return calculate_induced_velocity_horseshoe(
+                x_field=points[:, 0, None], y_field=points[:, 1, None], z_field=points[:, 2, None],
+                x_left=left[None, :, 0], y_left=left[None, :, 1], z_left=left[None, :, 2],
+                x_right=right[None, :, 0], y_right=right[None, :, 1], z_right=right[None, :, 2],
+                trailing_vortex_direction=np.array([1., 0., 0.]), gamma=1.,
+                vortex_core_radius=self.vortex_core_radius,
+            )
+
+        unit = runtime.reuse_arrays("ll_center_horseshoe", key, unit_influence, size=size, capacity=capacity)
+        strengths = np.ravel(self.vortex_strengths if vortex_strengths is None else vortex_strengths)
+        return np.column_stack([component @ strengths for component in unit])
 
 
 class _RuntimeAirfoil(asb.Airfoil):

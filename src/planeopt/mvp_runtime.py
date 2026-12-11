@@ -1,6 +1,6 @@
 """Per-evaluation CPU budget and nested performance measurements."""
 
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar, copy_context
@@ -85,6 +85,9 @@ class EvaluationRuntime:
         self.counts = defaultdict(lambda: [0, 0., 0.])
         self.cache_hits = defaultdict(int)
         self.reused = {}
+        self.array_cache = OrderedDict()
+        self.array_cache_bytes = 0
+        self.array_cache_lock = Lock()
         self.live_workers = 0
         self.peak_workers = 1
         self.native_pools = []
@@ -153,6 +156,23 @@ class EvaluationRuntime:
         value = build()
         with self.lock:
             return self.reused.setdefault(lookup, value)
+
+    def reuse_arrays(self, name, key, build, *, size, capacity):
+        lookup = name, key
+        with self.array_cache_lock:
+            if lookup in self.array_cache:
+                arrays, _ = self.array_cache[lookup]
+                self.array_cache.move_to_end(lookup)
+                self.hit(name)
+                return arrays
+            while self.array_cache and self.array_cache_bytes + size > capacity:
+                _, (_, evicted) = self.array_cache.popitem(last=False)
+                self.array_cache_bytes -= evicted
+            arrays = build()
+            if size <= capacity:
+                self.array_cache[lookup] = arrays, size
+                self.array_cache_bytes += size
+            return arrays
 
     def _workers(self, worker_memory_bytes):
         memory = max(0, psutil.virtual_memory().available - _WORKER_MEMORY_RESERVE)

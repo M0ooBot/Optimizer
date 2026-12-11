@@ -76,6 +76,7 @@ def test_reusing_lifting_line_polars_preserves_coefficients():
     with runtime.scope():
         assert np.array([solve(3.), solve(5.)]) == pytest.approx(np.array(expected), abs=1e-12)
     assert runtime.report()["cache_hits"]["ll_kulfan_fit"] > 0
+    assert runtime.report()["cache_hits"]["ll_center_horseshoe"] > 0
 
 
 def _spawned_case(value):
