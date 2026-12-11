@@ -10,7 +10,9 @@ from typer.testing import CliRunner
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
 from planeopt.cli import app
 from planeopt.mvp_flight import ThrustInstallation, ground_departure, powered_trim
-from planeopt.mvp_inputs import Range, WorkbookError, apply_surface_mass_preset, evaluate_mass, read_workbook
+from planeopt.mvp_inputs import (
+    SURFACE_MASS_PRESETS, Range, WorkbookError, apply_surface_mass_preset, evaluate_mass, read_workbook,
+)
 from planeopt.mvp_power import InstalledPower, catalog_parts
 
 
@@ -24,8 +26,12 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert inputs.gear is None and inputs.pod is None
     assert inputs.motor_ids == ("motor",)
     assert set(inputs.control_travel) == {"elevon_left", "elevon_right"}
-    assert inputs.parts["outer_panel"].rate == Range(0.72, 0.85, 1.02)
-    assert "utat-lwpla-outer-panel-v1" in inputs.parts["outer_panel"].source
+    # Spec 1 (2026-12-11): regular-PLA outer panels, stamped by the preset tool.
+    preset = "fw1-regular-pla-outer-panel-v1"
+    rate, source = SURFACE_MASS_PRESETS[preset]
+    assert rate == Range(1.5, 1.8, 2.15)
+    assert inputs.parts["outer_panel"].rate == rate
+    assert inputs.parts["outer_panel"].source == f"{preset} — {source}"
     entries = catalog_parts(ROOT / "data/catalog")
     catalog_mass = {
         key: Range(*(part["mass_kg"][level] for level in ("low", "expected", "high")))

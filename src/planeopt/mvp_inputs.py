@@ -73,11 +73,16 @@ class Range:
 
 
 # Versioned estimates. Source evidence and transfer assumptions are in
-# docs/UTAT_LWPLA_OUTER_PANEL.md.
+# docs/UTAT_LWPLA_OUTER_PANEL.md and docs/evidence/fw1-regular-pla-slice/README.md.
 SURFACE_MASS_PRESETS = {
     "utat-lwpla-outer-panel-v1": (
         Range(0.72, 0.85, 1.02),
         "UTAT UT27 v2.7/v3.0 Plane Slicer estimate",
+    ),
+    "fw1-regular-pla-outer-panel-v1": (
+        Range(1.5, 1.8, 2.15),
+        "Regular PLA, provisional: FW1 candidate A outer-panel Plane Slicer estimate plus spar-bore walls, "
+        "pending retune and weighed prints (docs/evidence/fw1-regular-pla-slice, 2026-12-11)",
     ),
 }
 
