@@ -327,13 +327,23 @@ def main():
 
     # CAD readers can write native diagnostics to descriptor 1. Give MCP the
     # original pipe directly and route incidental stdout to diagnostics.
+    # Child processes inherit descriptor 0, so read requests from a duplicate and
+    # give descriptor 0 the null device. On Windows a spawned case worker that
+    # inherits the request pipe blocks at start-up behind the server's pending read.
     sys.stdout.flush()
-    with os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8") as protocol:
+    with (os.fdopen(os.dup(sys.stdin.fileno()), "r", encoding="utf-8", errors="replace") as requests,
+          os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8") as protocol):
+        null = os.open(os.devnull, os.O_RDONLY)
+        try:
+            os.dup2(null, sys.stdin.fileno())
+        finally:
+            os.close(null)
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
         mcp = server(args.designs_root, args.catalog, compute)
 
         async def serve():
-            async with stdio_server(stdout=anyio.wrap_file(protocol)) as (reader, writer):
+            async with stdio_server(stdin=anyio.wrap_file(requests),
+                                    stdout=anyio.wrap_file(protocol)) as (reader, writer):
                 low_level = mcp._mcp_server
                 await low_level.run(reader, writer, low_level.create_initialization_options())
 

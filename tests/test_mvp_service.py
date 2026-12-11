@@ -254,6 +254,35 @@ def test_service_commands_never_inherit_the_protocol_stdin(tmp_path):
     assert accelerators == ["Stand-in GPU"]
 
 
+def test_server_children_inherit_a_null_stdin_while_it_serves(tmp_path):
+    """Spawned case workers and solvers inherit descriptor 0, never the request pipe."""
+    script = (
+        "import anyio, json, os, subprocess, sys\n"
+        "def serve(main):\n"
+        "    child = subprocess.run([sys.executable, '-c', 'import sys; print(len(sys.stdin.read()))'],\n"
+        "                           capture_output=True, text=True, timeout=20)\n"
+        "    print(json.dumps(dict(null=os.path.samestat(os.fstat(0), os.stat(os.devnull)),\n"
+        "                          child=child.stdout.strip())), file=sys.stderr, flush=True)\n"
+        "anyio.run = serve\n"
+        "from planeopt.mvp_server import main\n"
+        "main()\n"
+    )
+    process = subprocess.Popen(
+        [sys.executable, "-c", script, "--designs-root", str(tmp_path), "--catalog", str(CATALOG)],
+        stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+    )
+    try:
+        # The request pipe stays open, as it does under an MCP client.
+        process.stdin.write("pending request bytes\n")
+        process.stdin.flush()
+        report = json.loads(process.stderr.readline())
+    finally:
+        process.stdin.close()
+        process.wait(timeout=30)
+    assert report == {"null": True, "child": "0"}
+
+
 def test_candidate_uses_original_spar_checks_and_verifies_provenance(design):
     folder, manifest = _candidate(design)
     lengths = {"wing_spar": .7, "tail_spar": .35}
