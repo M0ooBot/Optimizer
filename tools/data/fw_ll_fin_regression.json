@@ -1,0 +1,1747 @@
+{
+  "geometry": {
+    "source_revision": "fw1-003-centre-long-nose-widest-tail15-source",
+    "wingbuilder_commit": "6d367ce326871555962af2914f50992905efa218",
+    "candidate_sha256": "313c927c34aad83bc9370279edf3c57f6b0dcdcb3c63e26605b2d9ca58a71074",
+    "sections_sha256": "7d7ec54ec6207945d97b6a1c07bc4e0583eb804e2691eb60f9ad6c3988b75629",
+    "s_ref_m2": 0.23580076206144812,
+    "mac_m": 0.2634321743521705,
+    "span_m": 1.1169903303448014,
+    "root_le_x_m": -0.03519101123595506
+  },
+  "atmosphere": {
+    "input": "pressure_temperature",
+    "density_altitude_m": null,
+    "pressure_pa": 99535.95631091257,
+    "temperature_k": 293.15,
+    "density_kg_m3": 1.1828451563007547,
+    "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+  },
+  "speed_ms": 12.0,
+  "trim_mass_kg": 0.7,
+  "elevon_travel_deg": {
+    "elevon_left": {
+      "max": 20.0,
+      "min": -20.0
+    },
+    "elevon_right": {
+      "max": 20.0,
+      "min": -20.0
+    }
+  },
+  "aerosandbox": "4.2.10",
+  "neuralfoil": "0.3.3",
+  "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "fixture": [
+    {
+      "geometry": "finned",
+      "corrected": false,
+      "core": 1e-06,
+      "strips": 16,
+      "CL": null,
+      "CD": null,
+      "Cm": null,
+      "minimum_projection": -0.5649689471042363,
+      "minimum_reynolds": -70755.24532214644,
+      "nonpositive_reynolds_strips": 4,
+      "first_invalid_strip": {
+        "zero_based_index": 31,
+        "interval": 1,
+        "projection": -0.5593704028714961,
+        "reynolds": -70054.09816589161,
+        "area_m2": 3.4789080079414845e-06,
+        "centre_xyz_m": [
+          0.21196602572096543,
+          0.49995854818492835,
+          0.0013957621204092321
+        ],
+        "nearest_wake_mm": 0.006588583101613362
+      }
+    },
+    {
+      "geometry": "finned",
+      "corrected": false,
+      "core": 0.0001,
+      "strips": 16,
+      "CL": null,
+      "CD": null,
+      "Cm": null,
+      "minimum_projection": -0.5649689471042363,
+      "minimum_reynolds": -70755.24532214644,
+      "nonpositive_reynolds_strips": 4,
+      "first_invalid_strip": {
+        "zero_based_index": 31,
+        "interval": 1,
+        "projection": -0.5593704028714961,
+        "reynolds": -70054.09816589161,
+        "area_m2": 3.4789080079414845e-06,
+        "centre_xyz_m": [
+          0.21196602572096543,
+          0.49995854818492835,
+          0.0013957621204092321
+        ],
+        "nearest_wake_mm": 0.006588583101613362
+      }
+    },
+    {
+      "geometry": "finned",
+      "corrected": true,
+      "core": 1e-06,
+      "strips": 16,
+      "CL": 0.13694652022797113,
+      "CD": 0.01626510878388297,
+      "Cm": -0.02936418300168498,
+      "minimum_projection": 0.8444047080052265,
+      "minimum_reynolds": 105750.91157243054,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "geometry": "finned",
+      "corrected": true,
+      "core": 0.0001,
+      "strips": 16,
+      "CL": 0.14073011933610927,
+      "CD": 0.01608779412301453,
+      "Cm": -0.02999129944687292,
+      "minimum_projection": 0.8444047080052265,
+      "minimum_reynolds": 105750.91157243054,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "geometry": "reduced fin cant",
+      "corrected": false,
+      "core": 1e-06,
+      "strips": 16,
+      "CL": null,
+      "CD": null,
+      "Cm": null,
+      "minimum_projection": -0.5649689471042363,
+      "minimum_reynolds": -70755.24532214644,
+      "nonpositive_reynolds_strips": 4,
+      "first_invalid_strip": {
+        "zero_based_index": 31,
+        "interval": 1,
+        "projection": -0.5593704028714961,
+        "reynolds": -70054.09816589161,
+        "area_m2": 3.4789080079414845e-06,
+        "centre_xyz_m": [
+          0.21196602572096543,
+          0.49995854818492835,
+          0.0013957621204092321
+        ],
+        "nearest_wake_mm": 0.006588583101613362
+      }
+    },
+    {
+      "geometry": "reduced fin cant",
+      "corrected": false,
+      "core": 0.0001,
+      "strips": 16,
+      "CL": null,
+      "CD": null,
+      "Cm": null,
+      "minimum_projection": -0.5649689471042363,
+      "minimum_reynolds": -70755.24532214644,
+      "nonpositive_reynolds_strips": 4,
+      "first_invalid_strip": {
+        "zero_based_index": 31,
+        "interval": 1,
+        "projection": -0.5593704028714961,
+        "reynolds": -70054.09816589161,
+        "area_m2": 3.4789080079414845e-06,
+        "centre_xyz_m": [
+          0.21196602572096543,
+          0.49995854818492835,
+          0.0013957621204092321
+        ],
+        "nearest_wake_mm": 0.006588583101613362
+      }
+    },
+    {
+      "geometry": "reduced fin cant",
+      "corrected": true,
+      "core": 1e-06,
+      "strips": 16,
+      "CL": 0.1495678084676795,
+      "CD": 0.01675998407845825,
+      "Cm": -0.03197408206750408,
+      "minimum_projection": 0.33364764191481927,
+      "minimum_reynolds": 41785.12702566773,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "geometry": "reduced fin cant",
+      "corrected": true,
+      "core": 0.0001,
+      "strips": 16,
+      "CL": 0.15390666746870177,
+      "CD": 0.01669783828879549,
+      "Cm": -0.032760845925480106,
+      "minimum_projection": 0.33364764191481927,
+      "minimum_reynolds": 41785.12702566773,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "geometry": "fin off",
+      "corrected": false,
+      "core": 1e-06,
+      "strips": 16,
+      "CL": 0.15089263561168967,
+      "CD": 0.01667187402290013,
+      "Cm": -0.02920142891925183,
+      "minimum_projection": 0.94577011223606,
+      "minimum_reynolds": 118445.80663988485,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "geometry": "fin off",
+      "corrected": false,
+      "core": 0.0001,
+      "strips": 16,
+      "CL": 0.15480394914305934,
+      "CD": 0.01659768521400237,
+      "Cm": -0.02955375376258434,
+      "minimum_projection": 0.94577011223606,
+      "minimum_reynolds": 118445.80663988485,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "geometry": "fin off",
+      "corrected": true,
+      "core": 1e-06,
+      "strips": 16,
+      "CL": 0.15089263561168967,
+      "CD": 0.01667187402290013,
+      "Cm": -0.02920142891925182,
+      "minimum_projection": 0.94577011223606,
+      "minimum_reynolds": 118445.80663988485,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "geometry": "fin off",
+      "corrected": true,
+      "core": 0.0001,
+      "strips": 16,
+      "CL": 0.15480394914305934,
+      "CD": 0.01659768521400237,
+      "Cm": -0.02955375376258435,
+      "minimum_projection": 0.94577011223606,
+      "minimum_reynolds": 118445.80663988485,
+      "nonpositive_reynolds_strips": 0
+    }
+  ],
+  "candidate_cases": [
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": 0.0,
+      "alpha_deg": 1.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.0329,
+        "CD": 0.00015,
+        "Cm": 0.01378,
+        "Xnp": 0.126122
+      },
+      "stock": {
+        "CL": 0.08911899287332414,
+        "CD": 0.01586799549430196,
+        "Cm": -0.025062674859819237,
+        "minimum_projection": 0.38989816780181347,
+        "minimum_reynolds": 26229.520605292302,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.08913247181609053,
+        "CD": 0.015868972292394024,
+        "Cm": -0.025061222239872546,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": 0.0,
+      "alpha_deg": 1.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.0329,
+        "CD": 0.00015,
+        "Cm": 0.01378,
+        "Xnp": 0.126122
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7745287583725194,
+        "minimum_reynolds": -92769.32181496054,
+        "nonpositive_reynolds_strips": 36,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7745287583725194,
+          "reynolds": -92769.32181496054,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.08943932224262346,
+        "CD": 0.01586851333472531,
+        "Cm": -0.025489837217960932,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": 0.0,
+      "alpha_deg": 3.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.19864,
+        "CD": 0.0023,
+        "Cm": -0.02118,
+        "Xnp": 0.126614
+      },
+      "stock": {
+        "CL": 0.23776941247600133,
+        "CD": 0.020313780476524886,
+        "Cm": -0.06785320344685214,
+        "minimum_projection": 0.3586030869112941,
+        "minimum_reynolds": 24124.208394250953,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.2377342369552663,
+        "CD": 0.020281563402979035,
+        "Cm": -0.06782468389326489,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": 0.0,
+      "alpha_deg": 3.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.19864,
+        "CD": 0.0023,
+        "Cm": -0.02118,
+        "Xnp": 0.126614
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7704888031277518,
+        "minimum_reynolds": -92285.435446419,
+        "nonpositive_reynolds_strips": 34,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7704888031277518,
+          "reynolds": -92285.435446419,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.23703992173644173,
+        "CD": 0.020797491584560138,
+        "Cm": -0.06853336199817993,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": 0.0,
+      "alpha_deg": 5.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.36443,
+        "CD": 0.00755,
+        "Cm": -0.05643,
+        "Xnp": 0.127011
+      },
+      "stock": {
+        "CL": 0.3967713757531033,
+        "CD": 0.030868484934030584,
+        "Cm": -0.11389304778319113,
+        "minimum_projection": 0.32687101761625853,
+        "minimum_reynolds": 21989.504551330636,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.3966660660450022,
+        "CD": 0.03086622254482022,
+        "Cm": -0.11380635215800862,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": 0.0,
+      "alpha_deg": 5.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.36443,
+        "CD": 0.00755,
+        "Cm": -0.05643,
+        "Xnp": 0.127011
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7655101259610745,
+        "minimum_reynolds": -91689.1134902675,
+        "nonpositive_reynolds_strips": 32,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7655101259610745,
+          "reynolds": -91689.1134902675,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.3953841423969461,
+        "CD": 0.03133832801500145,
+        "Cm": -0.11531592623926996,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": -5.0,
+      "alpha_deg": 1.0,
+      "strips": 8,
+      "avl": {
+        "CL": -0.10222,
+        "CD": 0.00158,
+        "Cm": 0.07204,
+        "Xnp": 0.125868
+      },
+      "stock": {
+        "CL": 0.0052254731902617434,
+        "CD": 0.01702378126884702,
+        "Cm": 0.0011746564301452335,
+        "minimum_projection": 0.38989816780181347,
+        "minimum_reynolds": 26229.520605292302,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.005249310215420455,
+        "CD": 0.017024272268198398,
+        "Cm": 0.0011682388869999017,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": -5.0,
+      "alpha_deg": 1.0,
+      "strips": 16,
+      "avl": {
+        "CL": -0.10222,
+        "CD": 0.00158,
+        "Cm": 0.07204,
+        "Xnp": 0.125868
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7745287583725194,
+        "minimum_reynolds": -92769.32181496054,
+        "nonpositive_reynolds_strips": 36,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7745287583725194,
+          "reynolds": -92769.32181496054,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.007676860554661514,
+        "CD": 0.016952555553956392,
+        "Cm": 0.0005960867741683198,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": -5.0,
+      "alpha_deg": 3.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.06327,
+        "CD": 0.00125,
+        "Cm": 0.03725,
+        "Xnp": 0.126475
+      },
+      "stock": {
+        "CL": 0.14271513135082695,
+        "CD": 0.017757839182170075,
+        "Cm": -0.03529163980553313,
+        "minimum_projection": 0.3586030869112941,
+        "minimum_reynolds": 24124.208394250953,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.14270620940306009,
+        "CD": 0.01775845104884875,
+        "Cm": -0.035288902301258786,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": -5.0,
+      "alpha_deg": 3.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.06327,
+        "CD": 0.00125,
+        "Cm": 0.03725,
+        "Xnp": 0.126475
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7704888031277518,
+        "minimum_reynolds": -92285.435446419,
+        "nonpositive_reynolds_strips": 34,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7704888031277518,
+          "reynolds": -92285.435446419,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.1441451136621737,
+        "CD": 0.017719029656491175,
+        "Cm": -0.03604510192156484,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": -5.0,
+      "alpha_deg": 5.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.22914,
+        "CD": 0.00401,
+        "Cm": 0.00204,
+        "Xnp": 0.126984
+      },
+      "stock": {
+        "CL": 0.28888653668986036,
+        "CD": 0.02491014312229041,
+        "Cm": -0.07608616554689952,
+        "minimum_projection": 0.32687101761625853,
+        "minimum_reynolds": 21989.504551330636,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.2888266855830404,
+        "CD": 0.02490396842780921,
+        "Cm": -0.07603815311717058,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "elevon_deg": -5.0,
+      "alpha_deg": 5.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.22914,
+        "CD": 0.00401,
+        "Cm": 0.00204,
+        "Xnp": 0.126984
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7655101259610745,
+        "minimum_reynolds": -91689.1134902675,
+        "nonpositive_reynolds_strips": 32,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7655101259610745,
+          "reynolds": -91689.1134902675,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.2896222317396753,
+        "CD": 0.025219146458589494,
+        "Cm": -0.07742017053711095,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": 0.0,
+      "alpha_deg": 1.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.0329,
+        "CD": 0.00015,
+        "Cm": 0.0259,
+        "Xnp": 0.126139
+      },
+      "stock": {
+        "CL": 0.08911899287332414,
+        "CD": 0.01586799549430196,
+        "Cm": 0.007849357965785496,
+        "minimum_projection": 0.38989816780181347,
+        "minimum_reynolds": 26229.520605292302,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.08913247181609053,
+        "CD": 0.015868972292394024,
+        "Cm": 0.007855779272358194,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": 0.0,
+      "alpha_deg": 1.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.0329,
+        "CD": 0.00015,
+        "Cm": 0.0259,
+        "Xnp": 0.126139
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7745287583725194,
+        "minimum_reynolds": -92769.32181496054,
+        "nonpositive_reynolds_strips": 36,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7745287583725194,
+          "reynolds": -92769.32181496054,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.08943932224262346,
+        "CD": 0.01586851333472531,
+        "Cm": 0.00754013144115986,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": 0.0,
+      "alpha_deg": 3.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.19864,
+        "CD": 0.0023,
+        "Cm": 0.05191,
+        "Xnp": 0.126799
+      },
+      "stock": {
+        "CL": 0.23776941247600133,
+        "CD": 0.020313780476524886,
+        "Cm": 0.019968832144770278,
+        "minimum_projection": 0.3586030869112941,
+        "minimum_reynolds": 24124.208394250953,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.2377342369552663,
+        "CD": 0.020281563402979035,
+        "Cm": 0.01998379639798945,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": 0.0,
+      "alpha_deg": 3.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.19864,
+        "CD": 0.0023,
+        "Cm": 0.05191,
+        "Xnp": 0.126799
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7704888031277518,
+        "minimum_reynolds": -92285.435446419,
+        "nonpositive_reynolds_strips": 34,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7704888031277518,
+          "reynolds": -92285.435446419,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.23703992173644173,
+        "CD": 0.020797491584560138,
+        "Cm": 0.019029752962083528,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": 0.0,
+      "alpha_deg": 5.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.36443,
+        "CD": 0.00755,
+        "Cm": 0.07749,
+        "Xnp": 0.127529
+      },
+      "stock": {
+        "CL": 0.3967713757531033,
+        "CD": 0.030868484934030584,
+        "Cm": 0.03263929981734655,
+        "minimum_projection": 0.32687101761625853,
+        "minimum_reynolds": 21989.504551330636,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.3966660660450022,
+        "CD": 0.03086622254482022,
+        "Cm": 0.032687293651930883,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": 0.0,
+      "alpha_deg": 5.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.36443,
+        "CD": 0.00755,
+        "Cm": 0.07749,
+        "Xnp": 0.127529
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7655101259610745,
+        "minimum_reynolds": -91689.1134902675,
+        "nonpositive_reynolds_strips": 32,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7655101259610745,
+          "reynolds": -91689.1134902675,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.3953841423969461,
+        "CD": 0.03133832801500145,
+        "Cm": 0.030722641569498,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": -5.0,
+      "alpha_deg": 1.0,
+      "strips": 8,
+      "avl": {
+        "CL": -0.10222,
+        "CD": 0.00158,
+        "Cm": 0.03441,
+        "Xnp": 0.125833
+      },
+      "stock": {
+        "CL": 0.0052254731902617434,
+        "CD": 0.01702378126884702,
+        "Cm": 0.00320786660658027,
+        "minimum_projection": 0.38989816780181347,
+        "minimum_reynolds": 26229.520605292302,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.005249310215420455,
+        "CD": 0.017024272268198398,
+        "Cm": 0.0032102280612653815,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": -5.0,
+      "alpha_deg": 1.0,
+      "strips": 16,
+      "avl": {
+        "CL": -0.10222,
+        "CD": 0.00158,
+        "Cm": 0.03441,
+        "Xnp": 0.125833
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7745287583725194,
+        "minimum_reynolds": -92769.32181496054,
+        "nonpositive_reynolds_strips": 36,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7745287583725194,
+          "reynolds": -92769.32181496054,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.007676860554661514,
+        "CD": 0.016952555553956392,
+        "Cm": 0.003531342353206924,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": -5.0,
+      "alpha_deg": 3.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.06327,
+        "CD": 0.00125,
+        "Cm": 0.06054,
+        "Xnp": 0.126613
+      },
+      "stock": {
+        "CL": 0.14271513135082695,
+        "CD": 0.017757839182170075,
+        "Cm": 0.01752857909839342,
+        "minimum_projection": 0.3586030869112941,
+        "minimum_reynolds": 24124.208394250953,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.14270620940306009,
+        "CD": 0.01775845104884875,
+        "Cm": 0.017528047690279384,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": -5.0,
+      "alpha_deg": 3.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.06327,
+        "CD": 0.00125,
+        "Cm": 0.06054,
+        "Xnp": 0.126613
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7704888031277518,
+        "minimum_reynolds": -92285.435446419,
+        "nonpositive_reynolds_strips": 34,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7704888031277518,
+          "reynolds": -92285.435446419,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.1441451136621737,
+        "CD": 0.017719029656491175,
+        "Cm": 0.017300190161805902,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": -5.0,
+      "alpha_deg": 5.0,
+      "strips": 8,
+      "avl": {
+        "CL": 0.22914,
+        "CD": 0.00401,
+        "Cm": 0.08622,
+        "Xnp": 0.127459
+      },
+      "stock": {
+        "CL": 0.28888653668986036,
+        "CD": 0.02491014312229041,
+        "Cm": 0.030681183571020766,
+        "minimum_projection": 0.32687101761625853,
+        "minimum_reynolds": 21989.504551330636,
+        "nonpositive_reynolds_strips": 0
+      },
+      "ruled": {
+        "CL": 0.2888266855830404,
+        "CD": 0.02490396842780921,
+        "Cm": 0.03070704355484763,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "elevon_deg": -5.0,
+      "alpha_deg": 5.0,
+      "strips": 16,
+      "avl": {
+        "CL": 0.22914,
+        "CD": 0.00401,
+        "Cm": 0.08622,
+        "Xnp": 0.127459
+      },
+      "stock": {
+        "CL": null,
+        "CD": null,
+        "Cm": null,
+        "minimum_projection": -0.7655101259610745,
+        "minimum_reynolds": -91689.1134902675,
+        "nonpositive_reynolds_strips": 32,
+        "first_invalid_strip": {
+          "zero_based_index": 671,
+          "interval": 41,
+          "projection": -0.7655101259610745,
+          "reynolds": -91689.1134902675,
+          "area_m2": 1.1586903841738417e-06,
+          "centre_xyz_m": [
+            0.20922647791401827,
+            0.4947341030728165,
+            0.0014807109439626829
+          ],
+          "nearest_wake_mm": 0.009729175076403068
+        }
+      },
+      "ruled": {
+        "CL": 0.2896222317396753,
+        "CD": 0.025219146458589494,
+        "Cm": 0.02962695917990953,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      }
+    }
+  ],
+  "trim_cases": [
+    {
+      "cg_mm_from_root_le": 106,
+      "avl": {
+        "speed_ms": 12.0,
+        "mass_kg": 0.7,
+        "cg_xyz_m": [
+          0.07080898876404493,
+          0.0,
+          0.0
+        ],
+        "alpha_deg": 7.5911166375884225,
+        "deflection_deg": -8.777570084058675,
+        "lift_n": 6.864809284757622,
+        "aircraft_cl": 0.34184,
+        "static_margin": 0.2156465339105971,
+        "neutral_point_x_m": 0.127617,
+        "thrust_forward_n": -0.0,
+        "thrust_up_n": 0.0,
+        "thrust_pitch_nm": 0.0,
+        "motor_forces_xyz_n": [],
+        "motor_moments_xyz_nm": [],
+        "normal_force_residual_n": 0.00015428475762253147,
+        "pitch_residual_nm": 0.0,
+        "drag_n": null,
+        "climb_angle_deg": 0.0,
+        "climb_rate_ms": 0.0,
+        "avl": {
+          "Surfaces": 2.0,
+          "Strips": 134.0,
+          "Vortices": 1608.0,
+          "Sref": 0.2358,
+          "Cref": 0.26343,
+          "Bref": 1.117,
+          "Xref": 0.070809,
+          "Yref": 0.0,
+          "Zref": 0.0,
+          "pb/2V": -0.0,
+          "p'b/2V": -0.0,
+          "qc/2V": 0.0,
+          "rb/2V": -0.0,
+          "r'b/2V": -0.0,
+          "CDvis": 0.0,
+          "CDind": 0.0094135,
+          "CLff": 0.34102,
+          "CDff": 0.0094687,
+          "CYff": 0.0,
+          "e": 0.7388,
+          "pitch": -8.77757,
+          "roll": 0.0,
+          "CLa": 4.747454,
+          "CLb": 0.0,
+          "CYa": 0.0,
+          "CYb": -0.047443,
+          "CDa": 0.185166,
+          "CDb": -0.0,
+          "Cla": -0.0,
+          "Clb": -0.083099,
+          "Cma": -1.023772,
+          "Cmb": 0.0,
+          "Cna": -0.0,
+          "Cnb": 0.009576,
+          "CLp": 0.0,
+          "CLq": 7.138171,
+          "CLr": -0.0,
+          "CYp": 0.037126,
+          "CYq": 0.0,
+          "CYr": 0.031307,
+          "CDp": -0.0,
+          "CDq": 0.282149,
+          "CDr": 0.0,
+          "Clp": -0.427213,
+          "Clq": -0.0,
+          "Clr": 0.08832,
+          "Cmp": -0.0,
+          "Cmq": -2.344612,
+          "Cmr": 0.0,
+          "Cnp": -0.020615,
+          "Cnq": -0.0,
+          "Cnr": -0.007954,
+          "CLd01": 0.027,
+          "CLd02": 0.0,
+          "CYd01": 0.0,
+          "CYd02": 0.000169,
+          "CDd01": 0.000476,
+          "CDd02": -0.0,
+          "Cld01": -0.0,
+          "Cld02": -0.005114,
+          "Cmd01": -0.011625,
+          "Cmd02": -0.0,
+          "Cnd01": -0.0,
+          "Cnd02": 5.8e-05,
+          "CDffd01": 0.000472,
+          "CDffd02": -0.0,
+          "ed01": 0.079607,
+          "ed02": 0.0,
+          "Xnp": 0.127617,
+          "alpha": 7.59112,
+          "beta": 0.0,
+          "mach": 0.0,
+          "CX": 0.03583,
+          "Cl": -0.0,
+          "Cl'": -0.0,
+          "CY": 0.0,
+          "Cm": 0.0,
+          "CZ": -0.34008,
+          "Cn": -0.0,
+          "Cn'": -0.0,
+          "CL": 0.34184,
+          "CD": 0.00941,
+          "p": -0.0,
+          "q": 0.0,
+          "r": -0.0,
+          "L": 6.864809284757622,
+          "Y": 0.0,
+          "D": 0.18897102553700335,
+          "l_b": -0.0,
+          "m_b": 0.0,
+          "n_b": -0.0,
+          "Clb Cnr / Clr Cnb": 0.7815165626740463,
+          "Cl_roll": -0.005114,
+          "Cn_roll": 5.8e-05,
+          "apparent_mass_per_density": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0004965546727707855,
+              -2.6455717531283484e-20
+            ],
+            [
+              0.0,
+              -2.6455717531283484e-20,
+              0.049453479515143256
+            ]
+          ],
+          "apparent_inertia_per_density": [
+            [
+              0.0027087377513656794,
+              -4.489274620447792e-20,
+              -5.6876166954665535e-05
+            ],
+            [
+              -1.7787691892340307e-20,
+              0.0007420096088649118,
+              1.7180880596024502e-21
+            ],
+            [
+              -5.6876166954665535e-05,
+              8.899704065117648e-22,
+              2.4279921608491985e-05
+            ]
+          ]
+        }
+      },
+      "avl_neutral_point_from_root_le_mm": 162.80801123595506,
+      "lifting_line": {
+        "geometry": "full continuous wing and fins",
+        "same_geometry": true,
+        "meshes": [
+          {
+            "strips_per_interval": 8,
+            "valid": false,
+            "alpha_deg": 9.386407512328852,
+            "deflection_deg": -20.0,
+            "normal_coefficient_residual": -0.023079654677306216,
+            "pitch_coefficient_residual": -0.07120670565330314,
+            "normal_force_residual_n": -0.46348416720621166,
+            "pitch_residual_nm": -0.37669972821467895,
+            "reason": "LL force/moment equilibrium is unresolved at the -20.00\u00b0 elevon stop"
+          },
+          {
+            "strips_per_interval": 16,
+            "valid": false,
+            "alpha_deg": 9.280814434509125,
+            "deflection_deg": -20.0,
+            "normal_coefficient_residual": -0.023818205652087143,
+            "pitch_coefficient_residual": -0.07179143114813137,
+            "normal_force_residual_n": -0.47831570122488387,
+            "pitch_residual_nm": -0.37979305956544296,
+            "reason": "LL force/moment equilibrium is unresolved at the -20.00\u00b0 elevon stop"
+          }
+        ],
+        "valid": false
+      }
+    },
+    {
+      "cg_mm_from_root_le": 185,
+      "avl": {
+        "speed_ms": 12,
+        "mass_kg": 0.7,
+        "cg_xyz_m": [
+          0.14980898876404494,
+          0,
+          0
+        ],
+        "alpha_deg": 1.9382767103616279,
+        "deflection_deg": 8.538198165268945,
+        "lift_n": 6.864608465389359,
+        "aircraft_cl": 0.34183,
+        "static_margin": -0.08736070507091606,
+        "neutral_point_x_m": 0.126795,
+        "thrust_forward_n": -0.0,
+        "thrust_up_n": 0.0,
+        "thrust_pitch_nm": 0.0,
+        "motor_forces_xyz_n": [],
+        "motor_moments_xyz_nm": [],
+        "normal_force_residual_n": -4.653461064117027e-05,
+        "pitch_residual_nm": 0.0,
+        "drag_n": null,
+        "climb_angle_deg": 0.0,
+        "climb_rate_ms": 0.0,
+        "avl": {
+          "Surfaces": 2.0,
+          "Strips": 134.0,
+          "Vortices": 1608.0,
+          "Sref": 0.2358,
+          "Cref": 0.26343,
+          "Bref": 1.117,
+          "Xref": 0.14981,
+          "Yref": 0.0,
+          "Zref": 0.0,
+          "pb/2V": -0.0,
+          "p'b/2V": -0.0,
+          "qc/2V": 0.0,
+          "rb/2V": -0.0,
+          "r'b/2V": -0.0,
+          "CDvis": 0.0,
+          "CDind": 0.0084738,
+          "CLff": 0.34135,
+          "CDff": 0.0085605,
+          "CYff": 0.0,
+          "e": 0.8188,
+          "pitch": 8.5382,
+          "roll": 0.0,
+          "CLa": 4.753224,
+          "CLb": 0.0,
+          "CYa": 0.0,
+          "CYb": -0.057391,
+          "CDa": 0.180325,
+          "CDb": -0.0,
+          "Cla": -0.0,
+          "Clb": -0.080703,
+          "Cma": 0.415245,
+          "Cmb": -0.0,
+          "Cna": -0.0,
+          "Cnb": 0.003811,
+          "CLp": 0.0,
+          "CLq": 4.300549,
+          "CLr": -0.0,
+          "CYp": -0.048592,
+          "CYq": 0.0,
+          "CYr": 0.027387,
+          "CDp": -0.0,
+          "CDq": 0.160085,
+          "CDr": 0.0,
+          "Clp": -0.426602,
+          "Clq": -0.0,
+          "Clr": 0.089104,
+          "Cmp": 0.0,
+          "Cmq": -0.458217,
+          "Cmr": 0.0,
+          "Cnp": -0.013482,
+          "Cnq": -0.0,
+          "Cnr": -0.004604,
+          "CLd01": 0.027095,
+          "CLd02": 0.0,
+          "CYd01": 0.0,
+          "CYd02": -0.000399,
+          "CDd01": 0.001503,
+          "CDd02": -0.0,
+          "Cld01": -0.0,
+          "Cld02": -0.005113,
+          "Cmd01": -0.003596,
+          "Cmd02": -0.0,
+          "Cnd01": -0.0,
+          "Cnd02": 0.000413,
+          "CDffd01": 0.001512,
+          "CDffd02": -0.0,
+          "ed01": -0.014916,
+          "ed02": 0.0,
+          "Xnp": 0.126795,
+          "alpha": 1.93828,
+          "beta": 0.0,
+          "mach": 0.0,
+          "CX": 0.00309,
+          "Cl": -0.0,
+          "Cl'": -0.0,
+          "CY": 0.0,
+          "Cm": -0.0,
+          "CZ": -0.34192,
+          "Cn": -0.0,
+          "Cn'": -0.0,
+          "CL": 0.34183,
+          "CD": 0.00847,
+          "p": -0.0,
+          "q": 0.0,
+          "r": -0.0,
+          "L": 6.864608465389359,
+          "Y": 0.0,
+          "D": 0.1700940049201295,
+          "l_b": -0.0,
+          "m_b": -0.0,
+          "n_b": -0.0,
+          "Clb Cnr / Clr Cnb": 1.0941801828815931,
+          "Cl_roll": -0.005113,
+          "Cn_roll": 0.000413,
+          "apparent_mass_per_density": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0004965546727707855,
+              -2.6455717531283484e-20
+            ],
+            [
+              0.0,
+              -2.6455717531283484e-20,
+              0.049453479515143256
+            ]
+          ],
+          "apparent_inertia_per_density": [
+            [
+              0.0027087377513656794,
+              -4.446922973085077e-20,
+              -3.4623415723994993e-05
+            ],
+            [
+              -7.157428404298838e-20,
+              0.00015805064492221193,
+              3.4863239438409278e-22
+            ],
+            [
+              -3.462341572399499e-05,
+              2.956944507678329e-22,
+              1.0172842158969934e-05
+            ]
+          ]
+        }
+      },
+      "avl_neutral_point_from_root_le_mm": 161.98601123595503,
+      "lifting_line": {
+        "geometry": "full continuous wing and fins",
+        "same_geometry": true,
+        "meshes": [
+          {
+            "strips_per_interval": 8,
+            "valid": true,
+            "alpha_deg": 3.204198360259003,
+            "deflection_deg": 4.2956413902458985,
+            "normal_coefficient_residual": -6.795555468341874e-08,
+            "pitch_coefficient_residual": -5.2399284312224405e-09,
+            "normal_force_residual_n": -1.3646791561595696e-06,
+            "pitch_residual_nm": -2.772041758983268e-08,
+            "static_margin": -0.011862859568081236,
+            "deflection_delta_vs_avl_deg": -4.242556775023046,
+            "static_margin_delta_vs_avl": 0.07549784550283482,
+            "neutral_point_x_m": 0.14668392987399084,
+            "neutral_point_from_root_le_mm": 181.8749411099459,
+            "neutral_point_delta_vs_avl_pct_mac": 7.549924348801163
+          },
+          {
+            "strips_per_interval": 16,
+            "valid": true,
+            "alpha_deg": 3.6006486739316728,
+            "deflection_deg": 2.8758319956518643,
+            "normal_coefficient_residual": -7.11149523713317e-08,
+            "pitch_coefficient_residual": -1.780696256454847e-08,
+            "normal_force_residual_n": -1.4281259809379064e-06,
+            "pitch_residual_nm": -9.420289700037832e-08,
+            "static_margin": -0.005782595336131923,
+            "deflection_delta_vs_avl_deg": -5.66236616961708,
+            "static_margin_delta_vs_avl": 0.08157810973478413,
+            "neutral_point_x_m": 0.148285667101249,
+            "neutral_point_from_root_le_mm": 183.47667833720405,
+            "neutral_point_delta_vs_avl_pct_mac": 8.157950771996099
+          }
+        ],
+        "valid": true
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "avl": {
+        "speed_ms": 12.0,
+        "mass_kg": 0.7,
+        "cg_xyz_m": [
+          0.16780898876404496,
+          0.0,
+          0.0
+        ],
+        "alpha_deg": 0.6598885773314557,
+        "deflection_deg": 12.4532782900491,
+        "lift_n": 6.864608465389359,
+        "aircraft_cl": 0.34183,
+        "static_margin": -0.1560197641973469,
+        "neutral_point_x_m": 0.126708,
+        "thrust_forward_n": -0.0,
+        "thrust_up_n": 0.0,
+        "thrust_pitch_nm": 0.0,
+        "motor_forces_xyz_n": [],
+        "motor_moments_xyz_nm": [],
+        "normal_force_residual_n": -4.653461064117027e-05,
+        "pitch_residual_nm": 0.0,
+        "drag_n": null,
+        "climb_angle_deg": 0.0,
+        "climb_rate_ms": 0.0,
+        "avl": {
+          "Surfaces": 2.0,
+          "Strips": 134.0,
+          "Vortices": 1608.0,
+          "Sref": 0.2358,
+          "Cref": 0.26343,
+          "Bref": 1.117,
+          "Xref": 0.16781,
+          "Yref": 0.0,
+          "Zref": 0.0,
+          "pb/2V": -0.0,
+          "p'b/2V": -0.0,
+          "qc/2V": 0.0,
+          "rb/2V": -0.0,
+          "r'b/2V": -0.0,
+          "CDvis": 0.0,
+          "CDind": 0.0107999,
+          "CLff": 0.34139,
+          "CDff": 0.0108887,
+          "CYff": 0.0,
+          "e": 0.6439,
+          "pitch": 12.45328,
+          "roll": 0.0,
+          "CLa": 4.758301,
+          "CLb": 0.0,
+          "CYa": 0.0,
+          "CYb": -0.059847,
+          "CDa": 0.17983,
+          "CDb": -0.0,
+          "Cla": -0.0,
+          "Clb": -0.080042,
+          "Cma": 0.742389,
+          "Cmb": -0.0,
+          "Cna": -0.0,
+          "Cnb": 0.002793,
+          "CLp": 0.0,
+          "CLq": 3.652002,
+          "CLr": -0.0,
+          "CYp": -0.067717,
+          "CYq": 0.0,
+          "CYr": 0.025269,
+          "CDp": -0.0,
+          "CDq": 0.133681,
+          "CDr": 0.0,
+          "Clp": -0.427269,
+          "Clq": -0.0,
+          "Clr": 0.089326,
+          "Cmp": 0.0,
+          "Cmq": -0.265345,
+          "Cmr": 0.0,
+          "Cnp": -0.013437,
+          "Cnq": -0.0,
+          "Cnr": -0.004715,
+          "CLd01": 0.027108,
+          "CLd02": 0.0,
+          "CYd01": 0.0,
+          "CYd02": -0.000527,
+          "CDd01": 0.001737,
+          "CDd02": -0.0,
+          "Cld01": -0.0,
+          "Cld02": -0.005116,
+          "Cmd01": -0.001737,
+          "Cmd02": -0.0,
+          "Cnd01": -0.0,
+          "Cnd02": 0.000483,
+          "CDffd01": 0.001747,
+          "CDffd02": -0.0,
+          "ed01": -0.001299,
+          "ed02": 0.0,
+          "Xnp": 0.126708,
+          "alpha": 0.65989,
+          "beta": 0.0,
+          "mach": 0.0,
+          "CX": -0.00686,
+          "Cl": -0.0,
+          "Cl'": -0.0,
+          "CY": 0.0,
+          "Cm": 0.0,
+          "CZ": -0.34193,
+          "Cn": -0.0,
+          "Cn'": -0.0,
+          "CL": 0.34183,
+          "CD": 0.0108,
+          "p": -0.0,
+          "q": 0.0,
+          "r": -0.0,
+          "L": 6.864608465389359,
+          "Y": 0.0,
+          "D": 0.21688491772578494,
+          "l_b": -0.0,
+          "m_b": 0.0,
+          "n_b": -0.0,
+          "Clb Cnr / Clr Cnb": 1.5126930318012943,
+          "Cl_roll": -0.005116,
+          "Cn_roll": 0.000483,
+          "apparent_mass_per_density": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0004965546727707855,
+              -2.6455717531283484e-20
+            ],
+            [
+              0.0,
+              -2.6455717531283484e-20,
+              0.049453479515143256
+            ]
+          ],
+          "apparent_inertia_per_density": [
+            [
+              0.0027087377513656794,
+              1.0376153603865179e-20,
+              -2.9553168608146003e-05
+            ],
+            [
+              1.249373597200093e-20,
+              0.0001113424790041509,
+              -3.8721423072858272e-22
+            ],
+            [
+              -2.9553168608146003e-05,
+              -3.839055082783706e-22,
+              7.825555350648012e-06
+            ]
+          ]
+        }
+      },
+      "avl_neutral_point_from_root_le_mm": 161.89901123595504,
+      "lifting_line": {
+        "geometry": "full continuous wing and fins",
+        "same_geometry": true,
+        "meshes": [
+          {
+            "strips_per_interval": 8,
+            "valid": false,
+            "alpha_deg": -0.511129517664632,
+            "deflection_deg": 20.0,
+            "normal_coefficient_residual": -0.0006702684250510238,
+            "pitch_coefficient_residual": 0.007423957601812348,
+            "normal_force_residual_n": -0.01346028816864655,
+            "pitch_residual_nm": 0.039274430479853024,
+            "reason": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop"
+          },
+          {
+            "strips_per_interval": 16,
+            "valid": false,
+            "alpha_deg": -0.39568257999109435,
+            "deflection_deg": 20.0,
+            "normal_coefficient_residual": -0.0004759065700498111,
+            "pitch_coefficient_residual": 0.005720950045726821,
+            "normal_force_residual_n": -0.009557125675038313,
+            "pitch_residual_nm": 0.030265131739809374,
+            "reason": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop"
+          }
+        ],
+        "valid": false
+      }
+    }
+  ],
+  "a_core_sensitivity": [
+    {
+      "core": 1e-06,
+      "CL": null,
+      "CD": null,
+      "Cm": null,
+      "minimum_projection": -0.7704888031277518,
+      "minimum_reynolds": -92285.435446419,
+      "nonpositive_reynolds_strips": 34,
+      "first_invalid_strip": {
+        "zero_based_index": 671,
+        "interval": 41,
+        "projection": -0.7704888031277518,
+        "reynolds": -92285.435446419,
+        "area_m2": 1.1586903841738417e-06,
+        "centre_xyz_m": [
+          0.20922647791401827,
+          0.4947341030728165,
+          0.0014807109439626829
+        ],
+        "nearest_wake_mm": 0.009729175076403068
+      }
+    },
+    {
+      "core": 0.0001,
+      "CL": null,
+      "CD": null,
+      "Cm": null,
+      "minimum_projection": -0.7704888031277518,
+      "minimum_reynolds": -92285.435446419,
+      "nonpositive_reynolds_strips": 34,
+      "first_invalid_strip": {
+        "zero_based_index": 671,
+        "interval": 41,
+        "projection": -0.7704888031277518,
+        "reynolds": -92285.435446419,
+        "area_m2": 1.1586903841738417e-06,
+        "centre_xyz_m": [
+          0.20922647791401827,
+          0.4947341030728165,
+          0.0014807109439626829
+        ],
+        "nearest_wake_mm": 0.009729175076403068
+      }
+    }
+  ],
+  "a_fin_off": [
+    {
+      "strips": 8,
+      "alpha_deg": 1.0,
+      "avl": {
+        "Xnp": 0.112002,
+        "Cm": 0.01297,
+        "CL": 0.03335
+      },
+      "CL": 0.08157952476290935,
+      "CD": 0.013848967955204681,
+      "Cm": -0.02033255393970317,
+      "minimum_projection": 0.8830150681755092,
+      "minimum_reynolds": 120160.00583382088,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "strips": 8,
+      "alpha_deg": 5.0,
+      "avl": {
+        "Xnp": 0.111998,
+        "Cm": -0.02901,
+        "CL": 0.3017
+      },
+      "CL": 0.34195829656039356,
+      "CD": 0.02449468531310158,
+      "Cm": -0.08353394618667659,
+      "minimum_projection": 0.8796603321085082,
+      "minimum_reynolds": 119997.17212426149,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "strips": 16,
+      "alpha_deg": 1.0,
+      "avl": {
+        "Xnp": 0.112002,
+        "Cm": 0.01297,
+        "CL": 0.03335
+      },
+      "CL": 0.08161612617889587,
+      "CD": 0.013839037285483578,
+      "Cm": -0.020568325440772344,
+      "minimum_projection": 0.8830146111202174,
+      "minimum_reynolds": 120118.89717494852,
+      "nonpositive_reynolds_strips": 0
+    },
+    {
+      "strips": 16,
+      "alpha_deg": 5.0,
+      "avl": {
+        "Xnp": 0.111998,
+        "Cm": -0.02901,
+        "CL": 0.3017
+      },
+      "CL": 0.3387017744613325,
+      "CD": 0.024504789671612046,
+      "Cm": -0.083449237678791,
+      "minimum_projection": 0.8796582620915754,
+      "minimum_reynolds": 119956.24473532986,
+      "nonpositive_reynolds_strips": 0
+    }
+  ]
+}

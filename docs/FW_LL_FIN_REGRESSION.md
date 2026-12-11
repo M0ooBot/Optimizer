@@ -46,4 +46,10 @@ At the 185 mm root-referenced CG, all three production trim calls balanced the c
 | LL-8 | 3.204° | +4.296° | 181.875 mm | +7.55% MAC | −1.36 × 10⁻⁶ N | −2.77 × 10⁻⁸ N·m |
 | LL-16 | 3.601° | +2.876° | 183.477 mm | +8.16% MAC | −1.43 × 10⁻⁶ N | −9.42 × 10⁻⁸ N·m |
 
-At 106 mm root-referenced CG, AVL reaches equilibrium at −8.778°. LL-8 and LL-16 both reach the −20° stop and remain unresolved. The best LL normal/pitch residual pairs are −0.463 N and −0.377 N·m at 8 strips, and −0.478 N and −0.380 N·m at 16 strips.
+At 106 mm root-referenced CG, AVL reaches equilibrium at −8.778°. LL-8 and LL-16 both reach the −20° stop and remain unresolved. The best LL normal/pitch residual pairs are −0.463 N and −0.377 N·m at 8 strips, and −0.478 N and −0.380 N·m at 16 strips. At 203 mm, AVL trims at +12.453°. Both LL meshes reach the +20° stop and remain unresolved, with residual pairs of −0.0135 N and +0.0393 N·m at 8 strips, and −0.00956 N and +0.0303 N·m at 16 strips.
+
+## Coefficient matrix
+
+Stock LL-8 gave finite CL, CD and Cm at all 12 points. Stock LL-16 returned NaN for all three coefficients at all 12 points. Corrected LL gave finite CL, CD and Cm and positive section Reynolds numbers at all 24 independent points. At the warm 3° baseline point, the first invalid strip on A had Re = −92,285 and lay 0.00973 mm from the nearest +x wake. Increasing the core parameter kept the invalid projection and Reynolds number unchanged. The real fin-off control returned finite coefficients at both meshes.
+
+The complete input hashes, AeroSandbox 4.2.10 and NeuralFoil 0.3.3 versions, AVL 3.52 executable hash, coefficient cases and trim residuals are recorded in the [numerical evidence](../tools/data/fw_ll_fin_regression.json).
