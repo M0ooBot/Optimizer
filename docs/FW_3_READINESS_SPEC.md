@@ -1,6 +1,6 @@
-# Proposed FW-3 readiness and lifting-line fixes
+# FW-3 readiness and lifting-line specification
 
-Implementation scope, December 10, 2026. The baseline is Optimizer `flying-wing` at `4c2f56f5`. Two changes can ship independently. Issue 14 makes the evaluator apply the approved rules and produce trustworthy evidence for the FW-3 search. Issue 15 restores an independent pitch cross-check. The search can start while issue 15 is open. [Readiness issue](https://github.com/M0ooBot/Optimizer/issues/14) · [Lifting-line issue](https://github.com/M0ooBot/Optimizer/issues/15)
+Approved implementation scope, December 10–11, 2026. The baseline is Optimizer `flying-wing` at `4c2f56f5`. Two changes can ship independently. Issue 14 makes the evaluator apply the approved rules and produce evidence for the FW-3 search. Issue 15 restores an independent pitch cross-check. The search can start while issue 15 is open. [Readiness issue](https://github.com/M0ooBot/Optimizer/issues/14) · [Lifting-line issue](https://github.com/M0ooBot/Optimizer/issues/15)
 
 ## Issue 14 · Make FW-3 evaluable
 
