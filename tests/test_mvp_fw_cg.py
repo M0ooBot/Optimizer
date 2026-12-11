@@ -83,14 +83,18 @@ def test_cg_window_skips_trim_if_pack_travel_does_not_overlap_root_chord():
     assert "within the root chord" in result["reason"]
 
 
-def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg():
+def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeypatch):
     from types import SimpleNamespace
 
+    from planeopt import mvp_fw_study
     from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
+    from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
 
     study = _Study.__new__(_Study)
     design, warm = SimpleNamespace(), SimpleNamespace()
-    study.setup = SimpleNamespace(design_atmosphere=design)
+    study.setup = SimpleNamespace(design_atmosphere=design, candidate=SimpleNamespace(bare_airplane=object()))
+    study.avl_pitch_authority = True
+    monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
     study.stall_levels = {day: {level: {"v_stall_ms": 7} for level in _LEVELS}
                           for day in ("cold", "warm")}
     models = {day: SimpleNamespace(atmosphere=atmosphere)
@@ -113,7 +117,7 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg():
     def trim_at(model, phase, speed, mass, cg, mode, *, seed, station):
         assert cg == pytest.approx((.110, 0, 0))
         assert station
-        assert (seed is not None) == (mode == "on")
+        assert seed == ({"deflection_deg": mass * speed} if mode == "on" else None)
         recorded.append((model, phase, speed, mass, mode))
         row = dict(status="pass", reason="Both solvers agree", margin=1, evidence_resolved=True)
         return {"deflection_deg": mass * speed}, {key: row for key in (
@@ -128,6 +132,39 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg():
     assert len(checks["pitch_trim_throw"]["cases"]) == 48
     assert len(checks["helix_angle"]["cases"]) == 12
     assert cruise["design_day_power_on_expected"] == pytest.approx(14)
+
+    ordered_serial = checks, cruise
+    for setting in (ComputeSettings("custom", 1, False), ComputeSettings("custom", 4, False), ComputeSettings()):
+        recorded.clear()
+        runtime = EvaluationRuntime(setting)
+        with runtime.scope():
+            parallel = study.station_checks(.110, mass_pairs)
+        assert parallel == ordered_serial
+        assert list(parallel[1]) == list(cruise)
+        assert len(recorded) == 36
+        assert runtime.peak_workers <= runtime.cpu_limit
+
+    runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
+    with runtime.scope():
+        both = runtime.map(lambda x: study.station_checks(x, mass_pairs), [.110, .110], worker_memory_bytes=1)
+    assert both == [ordered_serial, ordered_serial]
+    assert sum(counts[0] for (stage_name, _), counts in runtime.counts.items()
+               if stage_name == "case_batch") == int(runtime.cpu_limit > 1)
+
+    def trim_with_gaps(model, phase, speed, mass, cg, mode, *, seed, station):
+        if phase == "launch" and mass == 1.1 and mode == "off":
+            raise ValueError("High mass launch unavailable")
+        sample, rows = trim_at(model, phase, speed, mass, cg, mode, seed=seed, station=station)
+        if phase == "launch" and mass == .9 and mode == "off":
+            rows["static_margin_window"] = dict(status="open", reason="Low mass lift slope unavailable")
+        return sample, rows
+
+    study.cg_musts = mvp_fw_study.CG_MUSTS
+    study.trim_at = trim_with_gaps
+    for setting in (ComputeSettings("custom", 1, False), ComputeSettings("custom", 4, False)):
+        with EvaluationRuntime(setting).scope():
+            with pytest.raises(ValueError, match=r"^W2 cold fore launch power off \[low mass\]: Low mass lift slope"):
+                study.station_checks(.110, mass_pairs)
 
 
 def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():

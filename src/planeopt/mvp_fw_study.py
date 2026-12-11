@@ -9,7 +9,7 @@ import numpy as np
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
 from .mvp_fw_avl import FlyingWingAVL, default_avl_command
-from .mvp_runtime import active_runtime, map_cases, map_process_cases, stage
+from .mvp_runtime import active_runtime, map_cases, map_process_cases, reserved_case_worker, stage
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
     full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
@@ -461,6 +461,8 @@ class _Study:
         checks = {key: [] for key in CG_MUSTS}
         cruise = {}
         samples = {}
+        requests = {}
+        ordered_rows = []
         stations = {}
         for level, track in mass_tracks.items():
             split = bisect_right([mass.cg_xyz_m[0] for mass in track], cg_x)
@@ -476,27 +478,60 @@ class _Study:
                 actual_speed = self.launch_speeds[day][level] if phase == "launch" else speed
                 key = day, phase, actual_speed, mass, cg, mode
                 tag = f"{day} {case} {phase} power {mode} [{level} mass]"
-                try:
-                    if key not in samples:
-                        if phase != "launch" and actual_speed <= self.stall_levels[day][level]["v_stall_ms"]:
-                            raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
-                        seed = samples[key[:-1] + ("off",)][0] if mode == "on" else None
-                        with stage("trim_case", day=day, phase=phase, case=case, power=mode,
-                                   variation=level, speed_ms=actual_speed):
-                            samples[key] = self.trim_at(model, phase, actual_speed, mass, cg, mode,
-                                                        seed=seed, station=True)
-                    sample, rows = samples[key]
-                except _ERRORS as error:
-                    raise ValueError(f"{tag}: {error}") from error
-                for check in applicable:
-                    row = _label(rows.get(check, open_row("Case evidence is missing")), tag)
-                    if not row.get("evidence_resolved"):
-                        raise ValueError(f"{self.cg_musts[check]} {row['reason']}")
-                    checks[check].append(row)
-                if phase == "cruise":
-                    cruise[tag] = sample["deflection_deg"]
-                    if mode == "on" and level == "expected" and model.atmosphere is self.setup.design_atmosphere:
-                        cruise["design_day_power_on_expected"] = sample["deflection_deg"]
+                requests.setdefault(key, (model, case, level))
+                ordered_rows.append((key, applicable, level, tag))
+
+        def solve(key, seed):
+            day, phase, speed, mass, cg, mode = key
+            model, case, level = requests[key]
+            if phase != "launch" and speed <= self.stall_levels[day][level]["v_stall_ms"]:
+                raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
+            with stage("trim_case", day=day, phase=phase, case=case, power=mode,
+                       variation=level, speed_ms=speed):
+                return self.trim_at(model, phase, speed, mass, cg, mode, seed=seed, station=True)
+
+        def solve_pair(physics):
+            pair = {}
+            for mode in ("off", "on"):
+                key = (*physics, mode)
+                if key in requests:
+                    try:
+                        seed = pair[(*physics, "off")][0] if mode == "on" else None
+                        pair[key] = solve(key, seed)
+                    except _ERRORS as error:
+                        pair[key] = error
+                        break
+            return pair
+
+        runtime = active_runtime()
+        if self.avl_pitch_authority and runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
+            memory = _case_worker_memory(self.setup.candidate.bare_airplane, WING_LL_STRIPS)
+            physics_pairs = dict.fromkeys(key[:-1] for key in requests)
+            for pair in map_cases(solve_pair, physics_pairs, worker_memory_bytes=memory):
+                samples.update(pair)
+
+        for key, applicable, level, tag in ordered_rows:
+            _, phase, _, _, _, mode = key
+            try:
+                if key not in samples:
+                    seed = samples[(*key[:-1], "off")][0] if mode == "on" else None
+                    samples[key] = solve(key, seed)
+                value = samples[key]
+                if isinstance(value, Exception):
+                    raise value
+                sample, rows = value
+            except _ERRORS as error:
+                raise ValueError(f"{tag}: {error}") from error
+            for check in applicable:
+                row = _label(rows.get(check, open_row("Case evidence is missing")), tag)
+                if not row.get("evidence_resolved"):
+                    raise ValueError(f"{self.cg_musts[check]} {row['reason']}")
+                checks[check].append(row)
+            if phase == "cruise":
+                cruise[tag] = sample["deflection_deg"]
+                model = requests[key][0]
+                if mode == "on" and level == "expected" and model.atmosphere is self.setup.design_atmosphere:
+                    cruise["design_day_power_on_expected"] = sample["deflection_deg"]
         return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}, cruise
 
     def recommend_cg(self):
@@ -538,7 +573,7 @@ class _Study:
         low = max(track[0].cg_xyz_m[0] for track in mass_tracks.values())
         high = min(track[-1].cg_xyz_m[0] for track in mass_tracks.values())
         plane = self.setup.candidate.bare_airplane
-        strips = WING_LL_STRIPS if getattr(self, "avl_pitch_authority", False) else MESH_CHECK_STRIPS
+        strips = WING_LL_STRIPS if self.avl_pitch_authority else MESH_CHECK_STRIPS
         memory = _case_worker_memory(plane, strips)
         return cg_interval(lambda x: self.station_checks(x, mass_tracks), low, high, root_le, root_te,
                            domain=domain, must_ids=self.cg_musts, worker_memory_bytes=memory)
