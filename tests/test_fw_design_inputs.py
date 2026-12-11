@@ -27,9 +27,10 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert inputs.parts["outer_panel"].rate == Range(0.72, 0.85, 1.02)
     assert "utat-lwpla-outer-panel-v1" in inputs.parts["outer_panel"].source
     entries = catalog_parts(ROOT / "data/catalog")
+    installed_catalog_ids = {part.catalog_id for part in inputs.parts.values() if part.mass_model == "catalog"}
     catalog_mass = {
         key: Range(*(part["mass_kg"][level] for level in ("low", "expected", "high")))
-        for key, part in entries.items()
+        for key, part in entries.items() if key in installed_catalog_ids and "mass_kg" in part
     }
     surfaces = {
         key: [(0.03, (0.17, -0.25, 0.0)), (0.03, (0.17, 0.25, 0.0))]

@@ -333,6 +333,7 @@ def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
 def test_untwisted_tapered_wing_stalls_near_tip_and_washout_moves_station_inboard():
     study = _Study.__new__(_Study)
     study.out = HandLaunchResult()
+    study.precomputed_stalls = {}
     study.stall_levels, study.stalls, study.launch_speeds = {}, {}, {}
     study.warm_day = "warm"
     quantities = {"stall_speed": {"stall_speed_max": 8.},
