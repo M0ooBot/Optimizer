@@ -125,13 +125,12 @@ def mixing_travel_check(sample, travel, band, full_roll, *, avl_authoritative=Fa
                 surfaces=surfaces)
 
 
-def roll_authority_check(model, sample, quantities, travel, band, *, full_roll=None, avl_authoritative=False):
-    """Check both signs of target helix directly within the quasi-steady range."""
+def roll_settings(sample, quantities, travel, band, *, full_roll=None):
+    """The ordered pitch-band and helix settings of a direct roll check, with their roll ranges."""
     target = quantities["wingtip_helix_min"]
     if not 0 < target < .10:
-        return open_row("The helix target must lie within AVL's quasi-steady range below 0.10")
-    speed, cg, cl = sample["speed_ms"], sample["cg_xyz_m"], sample["aircraft_cl"]
-    samples = []
+        return []
+    settings = []
     for delta in (-band, 0., band):
         pitch = sample["deflection_deg"] + delta
         right, left = travel["elevon_right"], travel["elevon_left"]
@@ -141,52 +140,87 @@ def roll_authority_check(model, sample, quantities, travel, band, *, full_roll=N
             low, high = max(low, -full_roll), min(high, full_roll)
         if 0 < low - high <= _TRAVEL_TOLERANCE_DEG:
             low = high = (low + high) / 2 if full_roll is None else min(max(low, -full_roll), full_roll)
-        for helix in (-target, target):
-            def rolling(roll):
-                return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
+        settings.extend((delta, pitch, helix, low, high) for helix in (-target, target))
+    return settings
 
-            if low > high:
-                margin = high - low
+
+def roll_setting(model, sample, setting):
+    """Balance the rolling moment at one setting.
+
+    Return the setting's sample, or an open row that ends the whole check.
+    The settings are independent, so they can be solved concurrently.
+    """
+    delta, pitch, helix, low, high = setting
+    speed, cg, cl = sample["speed_ms"], sample["cg_xyz_m"], sample["aircraft_cl"]
+
+    def rolling(roll):
+        return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
+
+    if low > high:
+        margin = high - low
+        roll = residual = None
+    else:
+        neutral = rolling(0.)
+        neutral_cl, derivative = neutral["Cl"], neutral.get("Cl_roll", 0.)
+        if neutral_cl * helix >= 0:
+            return False, open_row("AVL did not predict restoring roll damping at the prescribed helix")
+        if abs(derivative) < 1e-8:
+            return False, open_row("AVL has no resolved roll effectiveness over the remaining travel")
+        roll = -neutral_cl / derivative
+        if low - _TRAVEL_TOLERANCE_DEG <= roll <= high + _TRAVEL_TOLERANCE_DEG:
+            roll = min(max(roll, low), high)
+        residual = float("inf")
+        for _ in range(2):
+            if not low <= roll <= high:
+                break
+            residual = rolling(roll)["Cl"]
+            if abs(residual) <= 2e-5:
+                break
+            roll -= residual / derivative
+        else:
+            residual = float("inf")
+        if low <= roll <= high and abs(residual) <= 2e-5:
+            margin = min(roll - low, high - roll)
+        else:
+            def moment(command):
+                return rolling(command)["Cl"]
+
+            low_cl, high_cl = moment(low), moment(high)
+            if low_cl * high_cl > 0:
                 roll = residual = None
+                margin = -min(abs(low_cl), abs(high_cl)) / abs(derivative)
             else:
-                neutral = rolling(0.)
-                neutral_cl, derivative = neutral["Cl"], neutral.get("Cl_roll", 0.)
-                if neutral_cl * helix >= 0:
-                    return open_row("AVL did not predict restoring roll damping at the prescribed helix")
-                if abs(derivative) < 1e-8:
-                    return open_row("AVL has no resolved roll effectiveness over the remaining travel")
-                roll = -neutral_cl / derivative
-                if low - _TRAVEL_TOLERANCE_DEG <= roll <= high + _TRAVEL_TOLERANCE_DEG:
-                    roll = min(max(roll, low), high)
-                residual = float("inf")
-                for _ in range(2):
-                    if not low <= roll <= high:
-                        break
-                    residual = rolling(roll)["Cl"]
-                    if abs(residual) <= 2e-5:
-                        break
-                    roll -= residual / derivative
-                else:
-                    residual = float("inf")
-                if low <= roll <= high and abs(residual) <= 2e-5:
-                    margin = min(roll - low, high - roll)
-                else:
-                    def moment(command):
-                        return rolling(command)["Cl"]
+                roll = brentq(moment, low, high, xtol=1e-4)
+                residual = moment(roll)
+                if abs(residual) > 2e-5:
+                    return False, open_row("AVL did not balance the rolling moment at the prescribed helix")
+                margin = min(roll - low, high - roll)
+    return True, dict(helix=helix, pitch_deg=pitch, band_offset_deg=delta,
+                      available_roll_range_deg=[low, high], required_roll_deg=roll,
+                      roll_residual=residual, travel_margin_deg=margin)
 
-                    low_cl, high_cl = moment(low), moment(high)
-                    if low_cl * high_cl > 0:
-                        roll = residual = None
-                        margin = -min(abs(low_cl), abs(high_cl)) / abs(derivative)
-                    else:
-                        roll = brentq(moment, low, high, xtol=1e-4)
-                        residual = moment(roll)
-                        if abs(residual) > 2e-5:
-                            return open_row("AVL did not balance the rolling moment at the prescribed helix")
-                        margin = min(roll - low, high - roll)
-            samples.append(dict(helix=helix, pitch_deg=pitch, band_offset_deg=delta,
-                                available_roll_range_deg=[low, high], required_roll_deg=roll,
-                                roll_residual=residual, travel_margin_deg=margin))
+
+def roll_authority_check(model, sample, quantities, travel, band, *, full_roll=None, avl_authoritative=False,
+                         solved=None):
+    """Check both signs of target helix directly within the quasi-steady range.
+
+    `solved` holds each setting's precomputed `roll_setting` outcome, or the
+    exception it raised, in setting order. The check reads them in order and
+    stops where the in-order solve would stop.
+    """
+    target = quantities["wingtip_helix_min"]
+    if not 0 < target < .10:
+        return open_row("The helix target must lie within AVL's quasi-steady range below 0.10")
+    settings = roll_settings(sample, quantities, travel, band, full_roll=full_roll)
+    outcomes = (roll_setting(model, sample, setting) for setting in settings) if solved is None else solved
+    samples = []
+    for outcome in outcomes:
+        if isinstance(outcome, Exception):
+            raise outcome
+        resolved, row = outcome
+        if not resolved:
+            return row
+        samples.append(row)
     worst = min(row["travel_margin_deg"] for row in samples)
     expected = min(row["travel_margin_deg"] for row in samples if row["band_offset_deg"] == 0)
     best = max(min(row["travel_margin_deg"] for row in samples if row["band_offset_deg"] == offset)

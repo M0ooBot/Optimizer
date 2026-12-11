@@ -18,7 +18,7 @@ from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from planeopt.mvp_fw_checks import (
     fit_loading_exponent, full_roll_travel, mixing_travel_check, pitch_trim_check, roll_authority_check,
-    span_loading, static_margin_check,
+    roll_setting, roll_settings, span_loading, static_margin_check,
 )
 from planeopt.mvp_fw_flight import AVLTrimModel, ll_comparison
 from planeopt.mvp_fw_study import HandLaunchResult, _Study, _aggregate, _physical_travel
@@ -319,6 +319,36 @@ def test_w5_rejects_roll_that_exceeds_the_fixed_w4_command():
         assert row["status"] == status
         assert {sample["helix"] for sample in row["samples"]} == {-.07, .07}
         assert all(sample["available_roll_range_deg"] == [-cap, cap] for sample in row["samples"])
+
+
+def test_w5_precomputed_settings_match_the_in_order_solve_and_stop_at_the_same_setting():
+    calls = []
+
+    def coefficients(speed, cg, alpha, pitch, *, roll, helix, cl):
+        calls.append((pitch, helix, roll))
+        return {"Cl": .01 * roll - helix, "Cl_roll": .01}
+
+    model = SimpleNamespace(coefficients=coefficients)
+    sample = dict(deflection_deg=1., speed_ms=8., cg_xyz_m=(.1, 0., 0.), aircraft_cl=.4)
+    quantities = {"wingtip_helix_min": .07}
+    settings = roll_settings(sample, quantities, TRAVEL, 2., full_roll=7.)
+    assert [(delta, helix) for delta, _, helix, *_ in settings] == [
+        (delta, helix) for delta in (-2., 0., 2.) for helix in (-.07, .07)]
+    serial = roll_authority_check(model, sample, quantities, TRAVEL, 2., full_roll=7., avl_authoritative=True)
+    in_order = len(calls)
+    # Settings solved out of order give the same row when read in setting order.
+    solved = [roll_setting(model, sample, setting) for setting in reversed(settings)][::-1]
+    assert roll_authority_check(model, sample, quantities, TRAVEL, 2., full_roll=7., avl_authoritative=True,
+                                solved=solved) == serial
+    assert len(calls) == 2 * in_order
+
+    # The first open row or exception in setting order decides, whatever later settings hold.
+    opened = (False, {"status": "open", "reason": "second setting"})
+    assert roll_authority_check(model, sample, quantities, TRAVEL, 2., solved=[
+        solved[0], opened, ValueError("third setting"), *solved[3:]]) is opened[1]
+    with pytest.raises(ValueError, match="^third setting$"):
+        roll_authority_check(model, sample, quantities, TRAVEL, 2., solved=[
+            solved[0], ValueError("third setting"), opened, *solved[3:]])
 
 
 @pytest.mark.parametrize("margin, status", [(.10, "pass"), (.06, "open"), (-.01, "fail"), (None, "open")])

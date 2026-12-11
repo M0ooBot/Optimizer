@@ -84,6 +84,39 @@ def test_full_comparison_tries_both_meshes_independently(monkeypatch, fins):
     assert fine["pitch_residual_nm"] == pytest.approx(0., abs=1e-8)
 
 
+def test_meshes_solved_apart_assemble_the_in_order_report(monkeypatch):
+    from planeopt.mvp_fw_study import _assemble_ll_report, _ll_mesh, _ll_report
+
+    def controlled_ll(airplane, speed, atmosphere, cg, alpha, pitch, strips, *, ruled):
+        return dict(CL=.1 * alpha, CD=.02, Cm=.01 * (alpha + pitch) + .001 * strips)
+
+    monkeypatch.setattr("planeopt.mvp_fw_flight._ll", controlled_ll)
+    geometry = fin_blend_fixture()
+    atmosphere, speed = STANDARD_ATMOSPHERE, 12
+    sample = dict(speed_ms=speed, cg_xyz_m=[.106, 0., 0.], motor_forces_xyz_n=[],
+                  mass_kg=.5 * atmosphere.rho * speed**2 * geometry.s_ref * .3 / 9.80665,
+                  climb_angle_deg=0., thrust_pitch_nm=0., alpha_deg=3., deflection_deg=-3., static_margin=-.1)
+    options = dict(same_geometry=True, travel=None)
+    serial = _ll_report(geometry, atmosphere, None, sample, avl_authority=True, **options)
+    assert [mesh["strips_per_interval"] for mesh in serial["meshes"]] == [8, 16]
+    fine, coarse = (_ll_mesh(geometry, atmosphere, None, sample, ruled=True, strips=strips, **options)
+                    for strips in (16, 8))
+    assert _assemble_ll_report([coarse, fine], sample, same_geometry=True, avl_authority=True) == serial
+
+    # The first exception in strip order decides the report, as when the comparison raised.
+    failed = _assemble_ll_report([coarse, FloatingPointError("fine mesh")], sample, same_geometry=True,
+                                 avl_authority=True)
+    assert not failed["valid"] and failed["geometry"] == "full continuous wing and fins"
+    assert [(mesh["strips_per_interval"], mesh["reason"]) for mesh in failed["meshes"]] == [
+        (8, "fine mesh"), (16, "fine mesh")]
+    with pytest.raises(AttributeError, match="^coarse mesh$"):
+        _assemble_ll_report([AttributeError("coarse mesh"), FloatingPointError("fine mesh")], sample,
+                            same_geometry=True, avl_authority=True)
+    with pytest.raises(FloatingPointError):
+        _assemble_ll_report([coarse, FloatingPointError("fine mesh")], sample, same_geometry=True,
+                            avl_authority=False)
+
+
 def test_memory_limited_comparison_keeps_coarse_mesh_and_explains_unresolved_fine_mesh(monkeypatch):
     geometry = fin_blend_fixture()
     atmosphere = STANDARD_ATMOSPHERE

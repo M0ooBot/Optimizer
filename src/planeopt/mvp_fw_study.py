@@ -10,11 +10,13 @@ import numpy as np
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
 from .mvp_fw_avl import FlyingWingAVL, default_avl_command
-from .mvp_runtime import active_runtime, map_cases, map_process_cases, reserved_case_worker, stage
+from .mvp_runtime import (
+    BACKGROUND, active_runtime, map_process_cases, reserved_case_worker, run_concurrently, stage,
+)
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
-    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
-    static_margin_check, wing_stall,
+    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, roll_setting,
+    roll_settings, span_loading, static_margin_check, wing_stall,
 )
 from .mvp_fw_flight import AVLTrimModel, MESH_CHECK_STRIPS, WING_LL_STRIPS, ll_comparison, ll_elevon_roll
 
@@ -168,18 +170,48 @@ def _stall_result(task):
         return task[1], error
 
 
-def _ll_report(airplane, atmosphere, installation, sample, *, same_geometry, travel, avl_authority):
+def _ll_strips(same_geometry):
+    return (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
+
+
+def _ll_mesh(airplane, atmosphere, installation, sample, *, same_geometry, travel, ruled, strips):
+    """Return one mesh's comparison evidence, or the exception the comparison raised."""
     try:
-        comparison = ll_comparison(airplane, atmosphere, installation, sample,
-                                   same_geometry=same_geometry, travel=travel,
-                                   ruled=same_geometry and avl_authority)
-    except (*_ERRORS, ArithmeticError) as error:
-        if not avl_authority:
-            raise
-        geometry = "full continuous wing and fins" if same_geometry else "bare main wing only"
-        strips = (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
-        return dict(geometry=geometry, same_geometry=same_geometry, valid=False,
-                    meshes=[dict(strips_per_interval=strip, valid=False, reason=str(error)) for strip in strips])
+        return ll_comparison(airplane, atmosphere, installation, sample, same_geometry=same_geometry,
+                             travel=travel, ruled=ruled, meshes=(strips,))["meshes"][0]
+    except Exception as error:
+        return error
+
+
+def _ll_report(airplane, atmosphere, installation, sample, *, same_geometry, travel, avl_authority):
+    ruled = same_geometry and avl_authority
+    meshes = (_ll_mesh(airplane, atmosphere, installation, sample, same_geometry=same_geometry, travel=travel,
+                       ruled=ruled, strips=strips) for strips in _ll_strips(same_geometry))
+    return _assemble_ll_report(meshes, sample, same_geometry=same_geometry, avl_authority=avl_authority)
+
+
+def _assemble_ll_report(meshes, sample, *, same_geometry, avl_authority):
+    """Assemble a comparison report from each mesh's `_ll_mesh` result in strip order.
+
+    The first exception in strip order decides the report, as when the meshes
+    are solved in order and the comparison raises.
+    """
+    ruled = same_geometry and avl_authority
+    evidence = []
+    for mesh in meshes:
+        if isinstance(mesh, Exception):
+            if not avl_authority or not isinstance(mesh, (*_ERRORS, ArithmeticError)):
+                raise mesh
+            geometry = "full continuous wing and fins" if same_geometry else "bare main wing only"
+            return dict(geometry=geometry, same_geometry=same_geometry, valid=False,
+                        meshes=[dict(strips_per_interval=strip, valid=False, reason=str(mesh))
+                                for strip in _ll_strips(same_geometry)])
+        evidence.append(mesh)
+    geometry = "bare main wing only"
+    if same_geometry:
+        geometry = "full continuous wing and fins" if ruled else "full wing"
+    comparison = {"geometry": geometry, "same_geometry": same_geometry, "meshes": evidence,
+                  "valid": same_geometry and all(mesh["valid"] for mesh in evidence)}
     if same_geometry:
         for mesh in comparison["meshes"]:
             for key, delta in (("deflection_deg", "deflection_delta_vs_avl_deg"),
@@ -189,33 +221,49 @@ def _ll_report(airplane, atmosphere, installation, sample, *, same_geometry, tra
                     mesh.setdefault(delta, ll - avl)
     return comparison
 
-def _finned_ll_diagnostics(task):
-    labels, full, bare, atmosphere, installation, sample, travel = task
-    with stage("ll_diagnostic_case", **labels):
-        full_report = _ll_report(full, atmosphere, installation, sample, same_geometry=True,
-                                 travel=travel, avl_authority=True)
-        main_report = _ll_report(bare, atmosphere, installation, sample, same_geometry=False,
-                                 travel=travel, avl_authority=True)
-    return full_report, main_report
-
 
 def _case_worker_memory(airplane, strips):
     return aero.lifting_line_worker_memory(airplane, strips) if active_runtime() else 256 * 1024**2
 
 
-_STATION_STATE = (
+_WORKER_STATE = (
     "avl_pitch_authority", "defer_ll", "full_roll_deg", "installation", "power", "power_gap",
     "travel", "travel_gap",
 )
+_TRACKED_CRUISE = ("I24", "ll_elevon_roll", "pitch_damping")
 
 
 @dataclass(frozen=True)
-class _StationSetup:
-    """The setup fields a station trim reads in a spawned case worker."""
+class _WorkerCandidate:
+    """The candidate geometry a case worker reads."""
+
+    bare_airplane: object
+
+
+@dataclass(frozen=True)
+class _WorkerSetup:
+    """The setup fields a trim, screen or diagnostic reads in a spawned case worker."""
 
     quantities: dict
     avionics_power_w: object
     study: dict
+    candidate: _WorkerCandidate | None
+
+
+def _study_task(worker, task):
+    """Run one study method on a case worker's copy of the study.
+
+    The method gets its day's trim model. Rows and tracked evidence it records
+    return with its value, and the evaluation adds them in case order.
+    """
+    study, models = worker
+    method, day, args = task
+    study.rows = {key: [] for key in CHECKS}
+    study.out = HandLaunchResult(tracked={name: {} for name in _TRACKED_CRUISE})
+    value = getattr(study, method)(day, models[day], *args)
+    rows = {key: rows for key, rows in study.rows.items() if rows}
+    tracked = {name: entries for name, entries in study.out.tracked.items() if entries}
+    return value, rows, tracked
 
 
 def _station_pair_task(worker, task):
@@ -363,11 +411,11 @@ class _Study:
                 required_station_max=station_limit, required_elevon_lift_fraction_max=elevon_limit, **result,
             ))
 
-    def roll_row(self, model, sample, band, *, full_roll=None):
+    def roll_row(self, model, sample, band, *, full_roll=None, solved=None):
         try:
             return roll_authority_check(
                 model, sample, self.thresholds("helix_angle"), self.travel, band,
-                full_roll=full_roll, avl_authoritative=self.avl_pitch_authority,
+                full_roll=full_roll, avl_authoritative=self.avl_pitch_authority, solved=solved,
             )
         except _ERRORS as error:
             return open_row(str(error))
@@ -407,7 +455,7 @@ class _Study:
                 for phase, cases in self.pitch_cases.items()
                 for case in cases for mode in ("off", "on"))
 
-    def finish_finned_roll_checks(self):
+    def finish_finned_roll_checks(self, worker, memory):
         """Fix the W4 command once, before testing launch and the installed CG range."""
         band = self.thresholds("pitch_trim_throw").get("pitch_trim_band")
         samples = []
@@ -422,7 +470,7 @@ class _Study:
             except _ERRORS as error:
                 gap = open_row(sample.get("reason") or self.travel_gap or str(error))
             else:
-                samples.append((phase, tag, model, sample, available))
+                samples.append((day, phase, tag, model, sample, available))
                 continue
             self.add("control_mixing_travel", tag, gap)
             self.add("helix_angle", tag, open_row(f"W4 command is unresolved. {gap['reason']}"))
@@ -430,12 +478,39 @@ class _Study:
         if not samples:
             return
         self.full_roll_deg = max(0., min(available for *_, available in samples))
-        for phase, tag, model, sample, _ in samples:
+        launches = [(day, sample) for day, phase, *_, sample, _ in samples
+                    if phase == "launch" and self.thresholds("helix_angle")]
+        solved = iter(self._solve_roll_settings(launches, band, worker, memory))
+        for day, phase, tag, model, sample, _ in samples:
             self.add("control_mixing_travel", tag, mixing_travel_check(
                 sample, self.travel, band, self.full_roll_deg, avl_authoritative=True,
             ))
             if phase == "launch" and self.thresholds("helix_angle"):
-                self.add("helix_angle", tag, self.roll_row(model, sample, band, full_roll=self.full_roll_deg))
+                self.add("helix_angle", tag, self.roll_row(model, sample, band, full_roll=self.full_roll_deg,
+                                                           solved=next(solved)))
+
+    def _solve_roll_settings(self, launches, band, worker, memory):
+        """Solve every launch case's direct roll settings in one batch and return them by case."""
+        plans = []
+        for day, sample in launches:
+            try:
+                settings = roll_settings(sample, self.thresholds("helix_angle"), self.travel, band,
+                                         full_roll=self.full_roll_deg)
+            except _ERRORS:
+                # The check raises the same error again where it builds its settings.
+                settings = []
+            plans.append([("_roll_setting", day, (sample, setting)) for setting in settings])
+        with stage("roll_authority"):
+            outcomes = iter(map_process_cases(_study_task, [task for tasks in plans for task in tasks],
+                                              worker_memory_bytes=memory, shared=worker))
+        return [[next(outcomes)[0] for _ in tasks] for tasks in plans]
+
+    def _roll_setting(self, day, model, sample, setting):
+        try:
+            return roll_setting(model, sample, setting)
+        except Exception as error:
+            # The check raises it at this setting's place in the in-order solve.
+            return error
 
     def trim_at(self, model, phase, speed, mass_kg, cg, mode, *, seed=None, station=False):
         sample = seed
@@ -462,24 +537,40 @@ class _Study:
         return _ll_report(airplane, atmosphere, self.installation, sample, same_geometry=same_geometry,
                           travel=self.travel, avl_authority=self.avl_pitch_authority)
 
-    def _complete_finned_ll(self):
-        bare = self.setup.candidate.bare_airplane
-        pending, samples = [], []
+    def _finned_ll_tasks(self):
+        """List the nominal LL diagnostics by mesh, with the order that starts the longest first."""
+        cases, tasks = [], []
         for key in self.required_trim_cases():
             if key not in self.trim_contexts:
                 continue
             day, phase, case, mode = key
-            model, *_ = self.trim_contexts[key]
             sample = self.out.flights[day]["cases"][f"{case} {phase}"][mode]
             labels = dict(day=day, phase=phase, case=case, power=mode,
                           speed_ms=sample["speed_ms"], variation="expected")
-            pending.append((labels, model.airplane, bare, model.atmosphere, self.installation, sample, self.travel))
-            samples.append(sample)
-        memory = _case_worker_memory(self.avl.airplane, MESH_CHECK_STRIPS)
-        with stage("nominal_ll_diagnostics"):
-            comparisons = map_process_cases(_finned_ll_diagnostics, pending, worker_memory_bytes=memory)
-        for sample, (full, main) in zip(samples, comparisons, strict=True):
-            sample["ll_full"], sample["ll_main"] = full, main
+            cases.append(sample)
+            tasks.extend(("_ll_diagnostic_mesh", day, (labels, same_geometry, strips, sample))
+                         for same_geometry in (True, False) for strips in _ll_strips(same_geometry))
+        # Launch cases make the most LL calls and the finer mesh costs most.
+        order = sorted(range(len(tasks)), key=lambda index: (tasks[index][2][0]["phase"] != "launch",
+                                                              -tasks[index][2][2]))
+        return cases, tasks, order
+
+    def _ll_diagnostic_mesh(self, day, model, labels, same_geometry, strips, sample):
+        airplane = model.airplane if same_geometry else self.setup.candidate.bare_airplane
+        mesh = f"{'full' if same_geometry else 'bare'} {strips}"
+        with stage("ll_diagnostic_case", **labels, mesh=mesh):
+            return _ll_mesh(airplane, model.atmosphere, self.installation, sample, same_geometry=same_geometry,
+                            travel=self.travel, ruled=same_geometry, strips=strips)
+
+    def _attach_finned_ll(self, cases, meshes):
+        """Add each nominal case's full-geometry and bare-wing LL reports."""
+        meshes = iter(meshes)
+        for sample in cases:
+            sample["ll_full"], sample["ll_main"] = (
+                _assemble_ll_report([next(meshes)[0] for _ in _ll_strips(same_geometry)], sample,
+                                    same_geometry=same_geometry, avl_authority=True)
+                for same_geometry in (True, False)
+            )
 
     def _station_plan(self, cg_x, mass_tracks):
         """Return a station's independent OFF→ON pairs and its ordered assembly.
@@ -561,11 +652,16 @@ class _Study:
                     break
         return pair
 
-    def _station_worker(self):
-        """Copy the state a station trim reads, for a spawned case worker."""
+    def _station_worker(self, *, geometry=True):
+        """Copy the state a trim, screen or diagnostic reads, for a spawned case worker.
+
+        Without `geometry` the copy omits the bare wing, which only cruise
+        evidence and nominal LL diagnostics read.
+        """
         worker = type(self).__new__(type(self))
-        worker.__dict__.update({name: value for name, value in self.__dict__.items() if name in _STATION_STATE})
-        worker.setup = _StationSetup(self.setup.quantities, self.setup.avionics_power_w, self.setup.study)
+        worker.__dict__.update({name: value for name, value in self.__dict__.items() if name in _WORKER_STATE})
+        candidate = _WorkerCandidate(self.setup.candidate.bare_airplane) if geometry else None
+        worker.setup = _WorkerSetup(self.setup.quantities, self.setup.avionics_power_w, self.setup.study, candidate)
         # A station trim reads only the stall speed from the first-section stall evidence.
         worker.stall_levels = {day: {level: {"v_stall_ms": sample["v_stall_ms"]} for level, sample in levels.items()}
                                for day, levels in self.stall_levels.items()}
@@ -589,7 +685,7 @@ class _Study:
         # A failure is still reported in job order.
         order = sorted(range(len(tasks)), key=lambda index: tasks[index][1][1] != "launch")
         return map_process_cases(_station_pair_task, tasks, worker_memory_bytes=memory,
-                                 shared=(self._station_worker(), models), order=order)
+                                 shared=(self._station_worker(geometry=False), models), order=order)
 
     def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
@@ -831,7 +927,8 @@ class _Study:
             roll = open_row(str(error))
         self.out.tracked["ll_elevon_roll"][tag] = {**roll, "trim_basis": basis}
 
-    def day(self, day, atmosphere):
+    def _day_start(self, day, atmosphere):
+        """Record a day's stall evidence and speeds. Return its trim model, nominal masses, speeds and stall speed."""
         setup = self.setup
         model = AVLTrimModel(self.avl, self.avl.airplane, atmosphere, self.installation,
                              drag_airplane=setup.candidate.bare_airplane, travel=self.travel)
@@ -848,35 +945,27 @@ class _Study:
         self.tip_reynolds(day, atmosphere, speeds["cruise"])
         self.out.flights[day] = {"density_kg_m3": atmosphere.rho, "speeds_ms": speeds,
                                  "speed_basis": setup.study.get("speed_basis"), "cases": {}}
-        def solve(task):
-            phase, case = task
-            return self.flight_case(day, atmosphere, model, speeds, launch, phase, case, nominal.get(case))
+        return model, nominal, speeds, None if launch is None else launch["v_stall_ms"]
 
-        tasks = [(phase, case) for phase, cases in self.pitch_cases.items() for case in cases]
-        memory = _case_worker_memory(self.avl.airplane, MESH_CHECK_STRIPS)
-        for phase, case, pair, evidence, contexts in map_cases(solve, tasks, worker_memory_bytes=memory):
-            mass = nominal.get(case)
-            self.trim_contexts.update(contexts)
-            for check, tag, row in evidence:
-                self.add(check, tag, row)
-            self.out.flights[day]["cases"][f"{case} {phase}"] = pair
-            if phase == "cruise":
-                self.cruise_lift_margin(day, case, pair["on"])
-                if "deflection_deg" in pair["off"]:
-                    self.cruise(day, case, model, mass, pair["off"], pair["on"])
-                else:
-                    self.out.tracked["ll_elevon_roll"][f"{day} {case} cruise"] = open_row(
-                        pair["off"]["reason"],
-                    )
-                    for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
-                        self.add(check, f"{day} {case} cruise", open_row(pair["off"]["reason"]))
-        forward_case, = self.pitch_cases["launch"]
-        if forward_case in nominal:
-            self.hand_launch(day, model, nominal[forward_case], launch_speed)
+    def _background(self, name, worker, memory, tasks, order=None):
+        """Start a batch whose results only add evidence, on CPU slots that critical work leaves free."""
+        def solve():
+            with stage(name):
+                return map_process_cases(_study_task, tasks, worker_memory_bytes=memory, shared=worker,
+                                         order=order, priority=BACKGROUND)
 
-    def flight_case(self, day, atmosphere, model, speeds, launch, phase, case, mass):
+        return run_concurrently(solve)
+
+    def _add_journal(self, rows, tracked):
+        for check, added in rows.items():
+            self.rows[check].extend(added)
+        for name, entries in tracked.items():
+            self.out.tracked[name].update(entries)
+
+    def _trim_pair(self, day, model, phase, case, mass, speeds, stall_speed):
+        """Trim one nominal case power off, then powered. Return the pair, its evidence and the solved modes."""
         speed = speeds[phase]
-        pair, evidence, contexts = {}, [], {}
+        pair, evidence, solved = {}, [], []
         for mode in ("off", "on"):
             tag = f"{day} {case} {phase} power {mode}"
             try:
@@ -884,16 +973,16 @@ class _Study:
                     raise ValueError("Workbook mass and CG are incomplete")
                 if speed is None or not isfinite(speed) or speed <= 0:
                     raise ValueError(f"{phase.capitalize()} speed is unavailable")
-                if phase != "launch" and launch is not None and speed <= launch["v_stall_ms"]:
+                if phase != "launch" and stall_speed is not None and speed <= stall_speed:
                     raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
                 if phase == "fast" and speeds["cruise"] is not None and speed < speeds["cruise"]:
                     raise ValueError("Fastest study speed is below cruise")
-                args = model, phase, speed, mass.mass_kg, mass.cg_xyz_m, mode
                 off = pair.get("off", {})
                 with stage("trim_case", day=day, phase=phase, case=case, power=mode,
                            speed_ms=speed, variation="expected"):
-                    sample, rows = self.trim_at(*args, seed=off if "deflection_deg" in off else None)
-                contexts[day, phase, case, mode] = args
+                    sample, rows = self.trim_at(model, phase, speed, mass.mass_kg, mass.cg_xyz_m, mode,
+                                                seed=off if "deflection_deg" in off else None)
+                solved.append(mode)
                 pair[mode] = sample
             except _ERRORS as error:
                 checks = ["static_margin_window", "pitch_trim_throw"]
@@ -905,25 +994,42 @@ class _Study:
                 pair[mode] = {"reason": str(error)}
             for check, row in rows.items():
                 evidence.append((check, tag, row))
+        return pair, evidence, solved
+
+    def _full_trim(self, day, model, phase, case, mass, speed):
+        """Trim one nominal case at full throttle. Return the sample, or the exception that stopped it.
+
+        It runs beside the power-off trim. Its result is used only once that
+        trim succeeds, as when it followed the power-off trim.
+        """
+        try:
+            full = self.power_point(speed, model.atmosphere)
+            with (stage("trim_case", day=day, phase=phase, case=case, power="full",
+                        speed_ms=speed, variation="expected"), stage("avl_trim")):
+                sample = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, full["motor_thrusts_n"])
+            return {**sample, "power": full}
+        except Exception as error:
+            return error
+
+    def _add_full_trim(self, day, phase, case, pair, value):
         tag = f"{day} {case} {phase}"
-        if "throttle_trim_change" in self.setup.quantities:
-            try:
-                if "deflection_deg" not in pair["off"]:
-                    raise ValueError(pair["off"]["reason"])
-                full = self.power_point(speed, atmosphere)
-                with (stage("trim_case", day=day, phase=phase, case=case, power="full",
-                            speed_ms=speed, variation="expected"), stage("avl_trim")):
-                    sample = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, full["motor_thrusts_n"])
-                pair["full"] = {**sample, "power": full}
-                change = sample["deflection_deg"] - pair["off"]["deflection_deg"]
-                evidence.append(("throttle_trim_change", tag, dict(
-                    status="pass", reason=f"OFF to full throttle changes AVL trim by {change:+.2f}°",
-                    margin=None, change_deg=change, basis="fixed speed and altitude, axial force free",
-                )))
-            except _ERRORS as error:
-                pair["full"] = {"reason": str(error)}
-                evidence.append(("throttle_trim_change", tag, open_row(str(error))))
-        return phase, case, pair, evidence, contexts
+        try:
+            if "deflection_deg" not in pair["off"]:
+                raise ValueError(pair["off"]["reason"])
+            if isinstance(value, Exception):
+                raise value
+            pair["full"] = value
+            change = value["deflection_deg"] - pair["off"]["deflection_deg"]
+            self.add("throttle_trim_change", tag, dict(
+                status="pass", reason=f"OFF to full throttle changes AVL trim by {change:+.2f}°",
+                margin=None, change_deg=change, basis="fixed speed and altitude, axial force free",
+            ))
+        except _ERRORS as error:
+            pair["full"] = {"reason": str(error)}
+            self.add("throttle_trim_change", tag, open_row(str(error)))
+
+    def _cruise_evidence(self, day, model, case, mass, off, on):
+        self.cruise(day, case, model, mass, off, on)
 
     def run(self):
         # The shared setup exposes two atmosphere slots. Label and select the
@@ -935,15 +1041,52 @@ class _Study:
         if active_runtime():
             self.defer_ll = self.avl_pitch_authority
             self._precompute_stall(days)
-        for name, atmosphere in days:
-            with stage("flight_day", day=name):
-                self.day(name, atmosphere)
+        plans = {name: self._day_start(name, atmosphere) for name, atmosphere in days}
+        worker = self._station_worker(), {day: plan[0] for day, plan in plans.items()}
+        memory = _case_worker_memory(self.avl.airplane, MESH_CHECK_STRIPS)
+        cases = [(day, phase, case) for day in plans for phase, names in self.pitch_cases.items() for case in names]
+        # Full-throttle trims and the hand-launch screen need no nominal trim, and no
+        # other check reads them. They run beside the critical work.
+        full = None
+        if "throttle_trim_change" in self.setup.quantities:
+            full = self._background("full_throttle_trims", worker, memory, [
+                ("_full_trim", day, (phase, case, plans[day][1].get(case), plans[day][2][phase]))
+                for day, phase, case in cases
+            ])
+        forward_case, = self.pitch_cases["launch"]
+        screens = self._background("hand_launch_screens", worker, memory, [
+            ("hand_launch", day, (nominal[forward_case], speeds["launch"]))
+            for day, (_, nominal, speeds, _) in plans.items() if forward_case in nominal
+        ])
+        with stage("nominal_trims"):
+            trims = map_process_cases(_study_task, [
+                ("_trim_pair", day, (phase, case, plans[day][1].get(case), plans[day][2], plans[day][3]))
+                for day, phase, case in cases
+            ], worker_memory_bytes=memory, shared=worker)
+        cruise_cases = []
+        for (day, phase, case), ((pair, evidence, solved), *_) in zip(cases, trims, strict=True):
+            model, nominal, speeds, _ = plans[day]
+            mass = nominal.get(case)
+            for mode in solved:
+                self.trim_contexts[day, phase, case, mode] = (
+                    model, phase, speeds[phase], mass.mass_kg, mass.cg_xyz_m, mode,
+                )
+            for check, tag, row in evidence:
+                self.add(check, tag, row)
+            self.out.flights[day]["cases"][f"{case} {phase}"] = pair
+            if phase == "cruise":
+                self.cruise_lift_margin(day, case, pair["on"])
+                cruise_cases.append((day, case, mass, pair))
+        cruise = self._background("cruise_evidence", worker, memory, [
+            ("_cruise_evidence", day, (case, mass, pair["off"], pair["on"]))
+            for day, case, mass, pair in cruise_cases if "deflection_deg" in pair["off"]
+        ])
+        diagnostics = None
+        if self.defer_ll:
+            ll_cases, ll_tasks, ll_order = self._finned_ll_tasks()
+            diagnostics = self._background("nominal_ll_diagnostics", worker, memory, ll_tasks, ll_order)
         if self.avl_pitch_authority:
-            self.finish_finned_roll_checks()
-            if self.defer_ll:
-                self._complete_finned_ll()
-        self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
-                           for key, rows in self.rows.items() if key in self.setup.quantities}
+            self.finish_finned_roll_checks(worker, memory)
         stall = self.stall_levels.get("warm", {})
         self.out.stall_measure = {level: stall.get(level, {}).get("v_stall_ms") for level in _LEVELS}
         self.out.stall_measure.update(
@@ -952,10 +1095,33 @@ class _Study:
         )
         with stage("cg_scan"):
             self.out.recommended_cg = self.recommend_cg()
+        # Add the evidence that ran beside the CG scan, in case order.
+        if full is not None:
+            for (day, phase, case), (value, *_) in zip(cases, full.result(), strict=True):
+                self._add_full_trim(day, phase, case, self.out.flights[day]["cases"][f"{case} {phase}"], value)
+        cruise_results = iter(cruise.result())
+        for day, case, _, pair in cruise_cases:
+            tag = f"{day} {case} cruise"
+            if "deflection_deg" in pair["off"]:
+                _, rows, tracked = next(cruise_results)
+                # The endurance row holds the powered cruise sample itself, which
+                # also receives that case's LL diagnostics. A case worker returned a copy.
+                for row in rows.get("cruise_endurance", ()):
+                    if "trim" in row:
+                        row["trim"] = pair["on"]
+                self._add_journal(rows, tracked)
+                continue
+            self.out.tracked["ll_elevon_roll"][tag] = open_row(pair["off"]["reason"])
+            for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
+                self.add(check, tag, open_row(pair["off"]["reason"]))
+        for _, rows, tracked in screens.result():
+            self._add_journal(rows, tracked)
+        if diagnostics is not None:
+            self._attach_finned_ll(ll_cases, diagnostics.result())
+        self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
+                           for key, rows in self.rows.items() if key in self.setup.quantities}
         self.out.library_checks = {key: _aggregate(rows, "Cruise evidence is unavailable")
                                    for key, rows in self.library_rows.items()}
         return self.out
-
-
 def run_hand_launch(setup, *, avl_command=None):
     return _Study(setup, avl_command=avl_command).run()

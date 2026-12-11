@@ -2,6 +2,7 @@
 
 import os
 from threading import Barrier
+from time import perf_counter, sleep
 from types import SimpleNamespace
 
 import aerosandbox as asb
@@ -9,7 +10,9 @@ import numpy as np
 import pytest
 from threadpoolctl import threadpool_info
 
-from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_cases, map_process_cases, stage
+from planeopt.mvp_runtime import (
+    BACKGROUND, ComputeSettings, EvaluationRuntime, map_cases, map_process_cases, run_concurrently, stage,
+)
 from planeopt import aero
 
 
@@ -160,6 +163,69 @@ def test_spawned_cases_report_the_input_order_failure_and_keep_failed_timings(mo
     assert {row["labels"]["value"] for row in rows} >= {1., 2., 3., 5.}
     # A failed case worker's timings stay in the report, marked failed.
     assert failed == (set() if runtime.cpu_limit == 1 else {2., 4.})
+
+
+def _timed_case(value):
+    kind, seconds = value
+    start = perf_counter()
+    sleep(seconds)
+    return kind, start, os.getpid()
+
+
+def test_background_batches_take_only_the_slots_foreground_work_leaves(monkeypatch):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
+    with runtime.scope():
+        background = run_concurrently(map_process_cases, _timed_case, [("background", .4)] * 6,
+                                      worker_memory_bytes=1 << 29, priority=BACKGROUND)
+        sleep(.2)
+        foreground = map_process_cases(_timed_case, [("foreground", .1)] * 3, worker_memory_bytes=1 << 29)
+        background = background.result()
+    assert [kind for kind, *_ in foreground] == ["foreground"] * 3
+    assert [kind for kind, *_ in background] == ["background"] * 6
+    later = sorted(start for _, start, _ in background)[2:]
+    # Two background tasks held both slots. Every later one waited for the foreground batch.
+    assert min(later) >= max(start for _, start, _ in foreground)
+    assert len({pid for *_, pid in foreground + background} - {os.getpid()}) <= 2
+    assert runtime.report()["peak_concurrent_workers"] == 2
+
+
+def test_case_tasks_start_only_within_the_memory_budget(monkeypatch):
+    # 3.5 GiB available less the 1.2 GiB system reserve leaves two 1 GiB tasks.
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=7 << 29, total=1 << 33))
+    runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
+    with runtime.scope():
+        outcomes = map_process_cases(_timed_case, [("case", .3)] * 6, worker_memory_bytes=1 << 30)
+    assert len(outcomes) == 6
+    assert runtime.report()["peak_concurrent_workers"] == 2
+
+
+def test_concurrent_stages_run_in_place_without_spare_cpus():
+    order = []
+    with EvaluationRuntime(ComputeSettings("custom", 1, False)).scope():
+        first = run_concurrently(order.append, "first")
+        order.append("second")
+        failed = run_concurrently(int, "not a number")
+    assert first.done() and order == ["first", "second"]
+    with pytest.raises(ValueError):
+        failed.result()
+    assert run_concurrently(sum, [1, 2]).result() == 3
+
+
+def test_leaving_the_evaluation_stops_queued_case_tasks(monkeypatch):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
+    with pytest.raises(KeyError, match="evaluation failed"), runtime.scope():
+        background = run_concurrently(map_process_cases, _timed_case, [("background", .3)] * 40,
+                                      worker_memory_bytes=1 << 29, priority=BACKGROUND)
+        sleep(.5)
+        raise KeyError("evaluation failed")
+    # The scope waited for the running tasks and the stage thread.
+    with pytest.raises(RuntimeError, match="shut down"):
+        background.result(timeout=0)
 
 
 @pytest.mark.parametrize(("settings", "ceiling"), [

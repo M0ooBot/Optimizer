@@ -337,8 +337,12 @@ class AVLTrimModel:
                     avl=avl)
 
 
-def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=True, travel=None, ruled=False):
-    """Match normal force and pitch independently and check LL local slopes by mesh."""
+def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=True, travel=None, ruled=False,
+                  meshes=None):
+    """Match normal force and pitch independently and check LL local slopes by mesh.
+
+    `meshes` selects strip counts from the default roster. Each mesh is solved independently.
+    """
     speed, cg = sample["speed_ms"], sample["cg_xyz_m"]
     q_s = .5 * atmosphere.rho * speed**2 * float(airplane.s_ref)
     force = np.asarray(sample["motor_forces_xyz_n"], dtype=float).reshape(-1, 3).sum(axis=0)
@@ -356,6 +360,8 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
         geometry = "full continuous wing and fins" if ruled else "full wing"
     report = {"geometry": geometry, "same_geometry": same_geometry, "meshes": []}
     strips_to_test = (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
+    if meshes is not None:
+        strips_to_test = tuple(strips for strips in strips_to_test if strips in meshes)
     for strips in strips_to_test:
         evidence = {"strips_per_interval": strips, "valid": False}
         report["meshes"].append(evidence)

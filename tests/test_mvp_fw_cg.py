@@ -508,14 +508,15 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
         def coefficients(self, speed, cg, alpha, pitch, *, roll, helix, cl):
             return dict(Cl=.01 * roll - helix, Cl_roll=.01)
 
-    def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry, travel, ruled):
+    def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry, travel, ruled, meshes):
         assert ruled is same_geometry
-        calls.append(same_geometry)
+        strips, = meshes
+        calls.append((same_geometry, strips))
         if diagnostic[0] == "failure":
             raise FloatingPointError("Nonfinite LL strip result")
         offset = 0. if diagnostic[0] == "agreement" else 1.
         return dict(valid=True, geometry="full" if same_geometry else "bare", meshes=[dict(
-            deflection_deg=sample["deflection_deg"] + 10 * offset,
+            strips_per_interval=strips, valid=True, deflection_deg=sample["deflection_deg"] + 10 * offset,
             static_margin=sample["static_margin"] + offset,
         )])
 
@@ -562,7 +563,8 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     quantities["pitch_trim_throw"]["trim_throw_max"] = .4
     calls.clear()
     baseline = mvp_fw_study.run_hand_launch(setup)
-    assert calls.count(True) == calls.count(False) == 16  # No interior CG LL solves.
+    # Each full mesh and the bare wing are solved once per nominal case. No interior CG LL solves.
+    assert Counter(calls) == {(True, 8): 16, (True, 16): 16, (False, 8): 16}
     window = baseline.recommended_cg
     assert window["status"] == "bounded"
     assert window["min_mm"] == 100.
