@@ -9,6 +9,10 @@ _SPAR_CHECKS = ("straight", "through_all_joints", "tip_engagement", "wall_cleara
 _ENVELOPES = ("pack", "esc", "receiver", "servo_left", "servo_right",
               "tube_socket_left", "tube_socket_right")
 _DISC_CLEARANCE_MM = 15
+# Designer ruling (2026-12-10): the spar sticks into the centre section by at
+# least five times its size (the diameter of a round tube). WingBuilder reports
+# the floor it applied; the reader holds it to this rule.
+CENTRE_SOCKET_ENGAGEMENT_DIAMETERS = 5
 
 
 def _source_mismatch(candidate, source, workbook_sha256):
@@ -109,6 +113,18 @@ def flying_wing_spar_verdict(candidate, workbook_sha256):
             or not 0 < stock_diameter <= channel_diameter):
         return None, "WingBuilder spar stock, channel or installed length evidence is inconsistent", {}
     detail = dict(wing_spar=spar, checks=source["checks"])
+    floor = CENTRE_SOCKET_ENGAGEMENT_DIAMETERS * stock_diameter
+    for side, half in halves.items():
+        if half["required_centre_socket_engagement_mm"] is None:
+            return None, (f"WingBuilder {side} spar evidence has no required centre-socket engagement: it is stale "
+                          f"or predates the {CENTRE_SOCKET_ENGAGEMENT_DIAMETERS}x-diameter socket rule; "
+                          "re-run WingBuilder's spar check"), {}
+    for side, half in halves.items():
+        required = half["required_centre_socket_engagement_mm"]
+        if required < floor * (1 - 1e-9):
+            return False, (f"WingBuilder {side} spar evidence requires {required:g} mm of centre-socket engagement, "
+                           f"under {floor:g} mm ({CENTRE_SOCKET_ENGAGEMENT_DIAMETERS} x the {stock_diameter:g} mm "
+                           "stock, designer 2026-12-10)"), detail
     for side, half in halves.items():
         for key in _SPAR_CHECKS:
             if not half["checks"][key]:

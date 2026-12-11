@@ -116,9 +116,9 @@ def test_mass_elements_preserve_thin_sheet_and_checked_tube_moments(bundle):
     assert sum(weight for weight, _ in surface["elevon"]) == pytest.approx(.6 * .05)
     tube_points = tube["wing_spar"]
     length = sum(weight for weight, _ in tube_points)
-    assert length == pytest.approx(.992)
+    assert length == pytest.approx(1.02)
     assert sum(weight * point[1]**2 for weight, point in tube_points) == pytest.approx(
-        2 * ((.057 + .496)**3 - .057**3) / 3
+        2 * ((.043 + .51)**3 - .043**3) / 3
     )
     assert flying_wing_mass_elements(candidate, workbook_sha256="stale")[1] == {}
 
@@ -182,6 +182,31 @@ def test_envelope_not_checked_items_reach_the_verdict(bundle):
     assert envelope_verdict(candidate, workbook, catalog)[0] is None
 
 
+def _set_socket(required, measured=None):
+    def edit(source):
+        for half in source["spars"]["wing_spar"]["halves"].values():
+            half["required_centre_socket_engagement_mm"] = required
+            if measured is not None:
+                half["centre_socket_engagement_mm"] = measured
+    return edit
+
+
+def test_spar_evidence_without_a_socket_floor_is_refused_as_stale(bundle):
+    workbook, _ = _bound_evidence(bundle, edit_spar=_set_socket(None))
+    passed, reason, detail = spar_verdict(read_candidate(bundle), workbook, include_detail=True)
+    assert passed is None and not detail
+    assert "no required centre-socket engagement" in reason and "re-run WingBuilder's spar check" in reason
+
+
+def test_spar_evidence_with_a_floor_under_five_diameters_fails(bundle):
+    workbook, _ = _bound_evidence(bundle, edit_spar=_set_socket(18, 18))
+    passed, reason, _ = spar_verdict(read_candidate(bundle), workbook, include_detail=True)
+    assert passed is False
+    assert "requires 18 mm of centre-socket engagement, under 30 mm (5 x the 6 mm stock" in reason
+    workbook, _ = _bound_evidence(bundle, edit_spar=_set_socket(30, 30))
+    assert spar_verdict(read_candidate(bundle), workbook)[0] is True
+
+
 def test_spar_detail_preserves_measurements_and_rejects_impossible_engagement(bundle):
     workbook, _ = _bound_evidence(bundle)
     candidate = read_candidate(bundle)
@@ -191,7 +216,7 @@ def test_spar_detail_preserves_measurements_and_rejects_impossible_engagement(bu
     assert right["full_diameter_stock_engagement_mm"] == 23
     assert right["min_wall_mm"] == 2.6
 
-    candidate.spar["spars"]["wing_spar"]["halves"]["right"]["full_diameter_stock_engagement_mm"] = 500
+    candidate.spar["spars"]["wing_spar"]["halves"]["right"]["full_diameter_stock_engagement_mm"] = 600
     passed, reason, detail = spar_verdict(candidate, workbook, include_detail=True)
     assert passed is None
     assert "incomplete or inconsistent for right" in reason

@@ -29,11 +29,11 @@
     }
   },
   "mass_geometry": {
-    "spar_lengths_m": {"wing_spar": 0.992},
+    "spar_lengths_m": {"wing_spar": 1.02},
     "spar_stock_ids": {"wing_spar": "carbon-tube-6mm"},
     "spar_linear_mass_kg_m": {"wing_spar": {"low": 0.015, "expected": 0.017, "high": 0.02}}
   },
   "study": {"cruise_speed_ms": 13, "fast_speed_ms": 21},
   "envelope_sha256": "a6cf1cd4c08d4b20a6a3120e305a3158b52498905807e3a38da0faa6047eea1e",
-  "spar_sha256": "e1e5e7c7586b1a633628efeff4c2b36ede8b4ef68d7f34441941987ee7b59ee3"
+  "spar_sha256": "a11b17baaff726a6f3d53e25de85ece69ae5a5de9391a09ce4d645b0661fdbf0"
 }
