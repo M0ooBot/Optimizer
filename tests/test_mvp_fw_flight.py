@@ -122,14 +122,16 @@ def test_ll_comparison_resolves_an_equilibrium_at_installed_travel(monkeypatch):
     from planeopt import mvp_fw_flight
 
     calls = []
-    airplane = SimpleNamespace(s_ref=.3, c_ref=.2)
+    root = SimpleNamespace(xyz_le=(0., 0., 0.))
+    airplane = SimpleNamespace(s_ref=.3, c_ref=.2, wings=[SimpleNamespace(xsecs=[root])])
     sample = dict(speed_ms=12., cg_xyz_m=(.10, 0., 0.), mass_kg=.70,
                   motor_forces_xyz_n=[], climb_angle_deg=0., thrust_pitch_nm=0.,
                   alpha_deg=1., deflection_deg=2.)
     target_cl = sample["mass_kg"] * mvp_fw_flight.GRAVITY / (.5 * WARM.rho * 12**2 * airplane.s_ref)
     target_pitch = 20.
 
-    def evaluate(airplane, speed, atmosphere, cg, alpha, pitch, strips):
+    def evaluate(airplane, speed, atmosphere, cg, alpha, pitch, strips, *, ruled):
+        assert ruled
         calls.append((strips, alpha, pitch))
         assert -20. <= pitch <= 20.
         return dict(CL=target_cl + .1 * (alpha - 2),
@@ -147,10 +149,13 @@ def test_ll_comparison_resolves_an_equilibrium_at_installed_travel(monkeypatch):
     result = ll_comparison(airplane, WARM, None, sample, travel=TRAVEL)
     coarse, fine = result["meshes"]
     assert not result["valid"]
-    assert coarse["deflection_deg"] == pytest.approx(20.)
-    assert abs(coarse["pitch_coefficient_residual"]) > mvp_fw_flight.FIT_TOL
-    assert "coarse mesh did not resolve" in fine["reason"]
-    assert {strip for strip, _, _ in calls} == {mvp_fw_flight.WING_LL_STRIPS}
+    for mesh in (coarse, fine):
+        assert mesh["deflection_deg"] == pytest.approx(20.)
+        assert abs(mesh["pitch_coefficient_residual"]) > mvp_fw_flight.FIT_TOL
+        assert "elevon stop" in mesh["reason"]
+    assert {strip for strip, _, _ in calls} == {
+        mvp_fw_flight.WING_LL_STRIPS, mvp_fw_flight.MESH_CHECK_STRIPS,
+    }
 
 
 def test_w2_ll_neutral_point_tracks_independent_pitch_curve_and_avl(avl_path):

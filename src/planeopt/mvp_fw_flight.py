@@ -4,12 +4,15 @@ from copy import copy
 from functools import cache
 from math import asin, cos, degrees, isfinite, radians, sin
 
+import aerosandbox as asb
+import aerosandbox.numpy as asb_np
 import numpy as np
 from scipy.optimize import least_squares
 
 from . import aero
 from .mvp_controls import _oriented_half_surface
 from .mvp_flight import GRAVITY, _forward_up
+from .mvp_runtime import stage
 
 FIT_TOL = 2e-5
 WING_LL_STRIPS = 8
@@ -72,15 +75,63 @@ def _ll_root(load, guess, bounds):
     return fit.x, fit.fun
 
 
-def _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips=WING_LL_STRIPS):
-    with np.errstate(divide="ignore", invalid="ignore"):
-        result = aero._run_ll(
-            airplane, speed, alpha, pitch, cg[0], "elevon", strips,
-            y_cg=cg[1], z_cg=cg[2], atmosphere=atmosphere,
-        )
+def _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips=WING_LL_STRIPS, *, ruled=False):
+    with stage("lifting_line", speed_ms=speed, strips=strips), np.errstate(divide="ignore", invalid="ignore"):
+        if ruled:
+            result = _ruled_ll_model(airplane, speed, atmosphere, cg, alpha, pitch, strips).run()
+        else:
+            result = aero._run_ll(
+                airplane, speed, alpha, pitch, cg[0], "elevon", strips,
+                y_cg=cg[1], z_cg=cg[2], atmosphere=atmosphere,
+            )
     if not np.isfinite([result[key] for key in ("CL", "CD", "Cm")]).all():
         raise ValueError("Lifting line returned nonfinite coefficients")
     return result
+
+
+class _RuledWing(asb.Wing):
+    """Use interpolated edges for LL's flat, subdivided thin surface."""
+
+    def __init__(self, wing, leading, trailing):
+        super().__init__(name=wing.name, symmetric=wing.symmetric, xsecs=wing.xsecs,
+                         analysis_specific_options=wing.analysis_specific_options)
+        self.leading = leading
+        self.trailing = trailing
+
+    def mesh_line(self, x_nondim=.25, z_nondim=0, add_camber=True):
+        if add_camber or np.any(np.asarray(z_nondim) != 0):
+            return super().mesh_line(x_nondim, z_nondim, add_camber)
+        return list(self.leading + np.asarray(x_nondim)[..., None] * (self.trailing - self.leading))
+
+
+def _ruled_ll_model(airplane, speed, atmosphere, cg, alpha, pitch, strips, *,
+                    vortex_core_radius=aero.LL_VORTEX_CORE_RADIUS):
+    configured = aero.with_control_deflection(airplane, "elevon", float(pitch))
+    if strips == 1:
+        return aero._lifting_line_model(configured, speed, alpha, atmosphere=atmosphere,
+                                        xyz_ref=cg, spanwise_resolution=1,
+                                        vortex_core_radius=vortex_core_radius)
+    wings = []
+    for wing in configured.wings:
+        # Refine the existing LE/TE ruled surface. AeroSandbox's native
+        # subdivision instead rebuilds chord frames at inserted stations.
+        # At abrupt fin turns the resulting chord jump can fold a strip.
+        leading = np.array(wing.mesh_line(0, add_camber=False))
+        trailing = np.array(wing.mesh_line(1, add_camber=False))
+        old_stations = np.arange(len(leading))
+        fractions = asb_np.cosspace(0, 1, strips + 1)
+        stations = (old_stations[:-1, None] + fractions[:-1]).ravel()
+        stations = np.append(stations, old_stations[-1])
+
+        def refine(edge):
+            return np.column_stack([np.interp(stations, old_stations, axis) for axis in edge.T])
+
+        subdivided = wing.subdivide_sections(strips, spacing_function=asb_np.cosspace)
+        wings.append(_RuledWing(subdivided, refine(leading), refine(trailing)))
+    configured.wings = wings
+    return aero._lifting_line_model(configured, speed, alpha, atmosphere=atmosphere,
+                                    xyz_ref=cg, spanwise_resolution=1,
+                                    vortex_core_radius=vortex_core_radius)
 
 
 def _ll_elevon_airplane(airplane, pitch, roll):
@@ -122,7 +173,8 @@ def ll_elevon_roll(airplane, atmosphere, sample, travel, *, strips=WING_LL_STRIP
     samples = []
     for roll in (-probe, 0., probe):
         configured = _ll_elevon_airplane(airplane, pitch, roll)
-        with np.errstate(divide="ignore", invalid="ignore"):
+        with (stage("lifting_line", speed_ms=speed, strips=strips, basis="bare_wing_roll"),
+              np.errstate(divide="ignore", invalid="ignore")):
             result = aero._lifting_line_model(
                 configured, speed, alpha, atmosphere=atmosphere,
                 spanwise_resolution=strips, xyz_ref=cg,
@@ -261,6 +313,8 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
     weight = sample["mass_kg"] * GRAVITY * cos(radians(sample["climb_angle_deg"]))
     pitch_term = sample["thrust_pitch_nm"] / (q_s * float(airplane.c_ref))
     guess = sample["alpha_deg"], sample["deflection_deg"]
+    avl_margin = sample.get("static_margin")
+    avl_neutral_point = sample.get("neutral_point_x_m")
     bounds = ((-15., -45.), (18., 45.)) if travel is None else (
         (-15., max(limit["min"] for limit in travel.values())),
         (18., min(limit["max"] for limit in travel.values())),
@@ -274,11 +328,8 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
         try:
             if weight / q_s > aero.MVP_LL_RELIABLE_CL:
                 raise ValueError("The comparison exceeds the reliable LL lift range")
-            if strips == MESH_CHECK_STRIPS and not report["meshes"][0]["valid"]:
-                raise ValueError("Finer mesh omitted because the coarse mesh did not resolve the comparison")
-
             def load(alpha, pitch):
-                point = _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips)
+                point = _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips, ruled=same_geometry)
                 cl = float(point["CL"]) + _forward_up(force, alpha)[1] / q_s
                 return np.array([cl - weight / q_s, float(point["Cm"]) + pitch_term])
 
@@ -289,13 +340,36 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
                 alpha, pitch = guess
                 residual = load(alpha, pitch)
                 evidence["basis"] = "AVL alpha and command held for same-CG stripped-wing sensitivity"
-            derivatives = load(alpha + .5, pitch) - load(alpha - .5, pitch)
-            margin = -derivatives[1] / derivatives[0] if derivatives[0] > 1e-6 else None
-            evidence.update(alpha_deg=alpha, deflection_deg=pitch, static_margin=margin,
+            evidence.update(alpha_deg=alpha, deflection_deg=pitch,
                             normal_coefficient_residual=float(residual[0]),
-                            pitch_coefficient_residual=float(residual[1]))
-            if margin is None or (same_geometry and np.max(np.abs(residual)) > FIT_TOL):
-                raise ValueError("LL force/moment equilibrium or positive lift slope is unresolved")
+                            pitch_coefficient_residual=float(residual[1]),
+                            normal_force_residual_n=float(residual[0] * q_s),
+                            pitch_residual_nm=float(residual[1] * q_s * airplane.c_ref))
+            if same_geometry and np.max(np.abs(residual)) > FIT_TOL:
+                limit = min(abs(pitch - bounds[0][1]), abs(pitch - bounds[1][1]))
+                suffix = f" at the {pitch:+.2f}° elevon stop" if limit < 1e-5 else ""
+                raise ValueError(f"LL force/moment equilibrium is unresolved{suffix}")
+            derivatives = load(alpha + .5, pitch) - load(alpha - .5, pitch)
+            if derivatives[0] <= 1e-6:
+                raise ValueError("LL positive lift slope is unresolved")
+            margin = float(-derivatives[1] / derivatives[0])
+            evidence["static_margin"] = margin
+            if same_geometry:
+                root_le = airplane.wings[0].xsecs[0].xyz_le[0]
+                thrust_derivative = (_forward_up(force, alpha + .5)[1]
+                                     - _forward_up(force, alpha - .5)[1]) / q_s
+                lift_derivative = derivatives[0] - thrust_derivative
+                evidence.update(
+                    deflection_delta_vs_avl_deg=pitch - guess[1],
+                    static_margin_delta_vs_avl=None if avl_margin is None else margin - avl_margin,
+                )
+                if lift_derivative > 1e-6:
+                    neutral = float(cg[0] - derivatives[1] / lift_derivative * airplane.c_ref)
+                    evidence.update(
+                        neutral_point_x_m=neutral, neutral_point_from_root_le_mm=1000 * (neutral - root_le),
+                        neutral_point_delta_vs_avl_pct_mac=None if avl_neutral_point is None else
+                        100 * (neutral - avl_neutral_point) / airplane.c_ref,
+                    )
             evidence["valid"] = True
         except (ValueError, RuntimeError, np.linalg.LinAlgError) as error:
             evidence["reason"] = str(error)
