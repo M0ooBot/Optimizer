@@ -1,6 +1,6 @@
 # FW-0 flying-wing spike
 
-The bundle below is the interface between the FW-1 WingBuilder exporter and the FW-2 Optimizer reader. The designer authorized the Optimizer implementation with full-wing AVL as the provisional pitch-trim and static-margin model and bare-wing lifting line for first-section stall. Trim and recommended CG remain open when the independent comparison is unresolved or outside the agreed model bands. The [tailless solver spike](FW_SOLVER_SPIKE.md) records the solver evidence. WingBuilder delivery and CFD validation remain external.
+The bundle below is the interface between the FW-1 WingBuilder exporter and the Optimizer reader. For flying wings with fins, the designer's December 10 ruling makes full-geometry AVL authoritative for pitch trim, static margin, launch roll and recommended CG. The result reports the independent 8- and 16-strip lifting-line comparisons, including disagreements and unresolved trim. Bare-wing lifting line supplies first-section stall. The original FW-2 comparison rule applies to runs made under that revision. [Tailless solver record](FW_SOLVER_SPIKE.md)
 
 ## WingBuilder and CFD
 
