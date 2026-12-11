@@ -55,6 +55,29 @@ The 124.62 s trial evaluated six W7 stall cases. The two successive day batches 
 
 The trials require all reported launch, cruise and fast trims on both days and both power modes. The compact fixture covers the complete aerodynamic and CG workload, including both finned lifting-line meshes and the separate bare-wing diagnostics. Its benchmark gate also requires a verified connected CG range and records the number of verified stations. It carries the historical benchmark-only propulsion inputs, and has no bound STEP, spar or envelope evidence for W1, W8 and W9. Archived A exercises the CAD input and print-fit paths.
 
+### Archived candidate A
+
+The first complete archived A run on `2a62f2b9` returned in **1,310.84 s**, **1,280.84 s above the goal**. It saved `evaluation-9204ae71c1ce40078ff166385a866572`. The run closed all 16 reported trims with both propulsion modes, nominal warm/cold launch speeds of 8.303/7.937 m/s and the frozen 12/18 m/s cruise/fast speeds. It returned 32 full-mesh results, one at each required mesh for each trim. Twenty-four reported an unresolved equilibrium at +20° installed travel and eight launch results reported an unresolved balance. All 16 separate bare-wing sensitivities resolved. The 21-station CG scan found no passing station in the common installed domain of 239.412–248.860 mm aft of the adapted root leading edge.
+
+W1 passed. W2–W7 and W12 failed. The worst reported AVL pitch reached +33.99° nominal and +35.99° at the band edge. The resulting W4 differential command was 0°, and the launch roll screen failed. W6's directional result, W7's first stall location and W12's Dutch roll result remain physical design findings. W8 stayed open because the original bundle predates the required centre-socket floor entry. W9 stayed open for its older catalog binding, W10 remained a designer decision and W11 passed.
+
+| Archived A first trial stage | Measured time | Work |
+|---|---:|---|
+| MCP round trip | 1,310.840 s wall | 24 allowed CPUs, peak 8 active workers |
+| Snapshot and geometry read | 0.417 s wall | Read and hash the original stored candidate inputs |
+| W1 print-fit | 3.223 s wall | Outer-panel fit and both capped fins |
+| W7 batch | 20.574 s wall | Six day/weight stall calculations, 66 lift-limit polar iterations |
+| Flight-day blocks after W7 | 231.267 s wall | Nominal trims and day-level power checks |
+| Nominal lifting-line comparisons | 134.341 s wall | 32 full-mesh and 16 bare-wing reports |
+| CG scan | 918.259 s wall | 21 stations, zero passing |
+| AVL calls | 3,775.313 s summed over workers | 1,835 direct solver calls |
+| Lifting-line calls | 1,182.038 s summed over workers | 2,093 solver calls |
+| Report preparation | 0.772 s wall | Encode evidence and stage the frozen input directory |
+
+The CG scan made 1,699 AVL calls. Launch made 802, cruise 519 and fast 378. Independent coarse groups waited for the previous group's case evidence before advancing. No endpoint refinement or confirmation was necessary because every grid station was blocked. The device still ran the original baseline evaluation and unrelated session work during this run. [Archived A first-trial data](../tools/data/fw_runtime_archived_a_2a62f2b9.json)
+
+### Compact bounded-CG fixture
+
 The compact workbook puts the expected forward and aft CG at 132.113 mm and 134.801 mm from the root leading edge at 0.611858 kg. The three-level common installed domain is 132.681–134.397 mm. The low/high masses are 0.608176 and 0.616561 kg. Those values describe the installed search domain before W2, W3 and W5 screening. The physical checks and release decisions in the original design record govern flight eligibility.
 
 The first complete compact run on `982182b2` returned in **933.50 s**, **903.50 s above the goal**. It saved `evaluation-317a123e940b4f4b90ae35bbf9dc34c1`. The run evaluated all 16 reported trims on the warm and cold days, with 9.379 and 9.071 m/s nominal launch speeds, 12 m/s cruise and 18 m/s fast study speeds. Both full meshes ran for every case. Twelve cases resolved both meshes. Four launch cases reported unavailable equilibria at both meshes with their numerical reason. All 16 bare-main-wing diagnostics resolved at the held AVL state.
