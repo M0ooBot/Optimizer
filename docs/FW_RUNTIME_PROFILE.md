@@ -36,6 +36,20 @@ One complete compact call at `d7b299af` took **498.982 s**. It used stock AVL an
 
 The run allowed 24 CPUs and observed 18 peak workers. [Stock runtime reference data](../tools/data/fw_runtime_stock_reference_d7b299af.json)
 
+### Final stock-solver compact trials
+
+The `c7136fba` public-API evaluator made three all-compute calls on the frozen compact fixture. The frozen MCP QA replay ran at low priority with four-CPU affinity during this set. The measured round trips were **488.760, 494.793 and 493.025 s**. The median was 493.025 s, and the fastest result remained 458.760 s above the target.
+
+| Compact run | Round trip (s) | W7 batch (s) | Nominal LL (s) | CG scan (s) | AVL task sum (s) | LL task sum (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| `evaluation-71a6743284734e0092c51b160caca7ea` | 488.760 | 5.005 | 33.657 | 360.695 | 1,070.191 | 1,048.267 |
+| `evaluation-e2adb1f8919f4bd4a069c1c4e2aace3b` | 494.793 | 4.911 | 34.601 | 366.567 | 1,068.604 | 1,044.077 |
+| `evaluation-a896df146a654cf789ce8455d942cb4f` | 493.025 | 4.616 | 31.767 | 367.849 | 1,078.532 | 1,013.812 |
+
+Each trial made 2,192 AVL and 1,164 lifting-line calls, with 18 peak workers. All six W7 jobs and 16 nominal trims returned. Both finned meshes and the bare-wing diagnostic were reported for every trim. Eight launch mesh reports recorded an unresolved full-aircraft balance, and 40 other mesh reports were valid. All eight CG stations verified, including the rounded recommended range of 132.7–134.3 mm. The strict audit found zero differences between the final runs. Comparison against the public pre-grouping reference reported only the two expected model-digest fields. This fixture leaves the missing CAD-bound checks open. [Final compact stock trial data](../tools/data/fw_runtime_stock_compact_c7136fba.json)
+
+The lowest measured nominal lifting-line batch took 31.767 s on its own. For the fastest complete trial, W7 and nominal lifting-line consumed 38.662 s between them on the measured schedule. The same trial spent an average of 0.488 s per AVL state, which would take 44.59 s over 24 slots at perfect occupancy. A budget of 30 s with 24 slots would allow at most 0.328 s per AVL state if all other costs were zero. Keeping the measured 5.005 s W7 batch further reduces that allowance to 0.274 s, even with instant lifting-line and other work. These estimates hold the observed work counts and per-state timing assumptions fixed.
+
 ## Historical optimization measurements
 
 The baseline dense STEP comparison was serial at the archived section count. Its inputs and witness are described in the [STEP fidelity diagnosis](FW_CENTRE_SAMPLING.md). The evaluator now carries the validated export evidence and retains every source hash check. W1 omits the whole-centre orientation search under the split-centre ruling. AVL reuses its immutable lattice bytes and sidecar airfoils while writing the exact reference point for each solve. Scout timings isolated the following numerical work on the archived A geometry at one native thread.
