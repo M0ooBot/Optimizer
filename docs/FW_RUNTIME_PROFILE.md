@@ -22,6 +22,20 @@ The stock-solver service uses the installed AVL 3.52 binary and AeroSandbox 4.2.
 
 W7 now groups identical section airfoil coordinates, controls and hinge fractions and sends the corresponding alpha, Reynolds and Mach vectors through the public `Airfoil.get_aero_from_neuralfoil` call. The production search and per-section report fields stay in the caller. On one CPU, the measured warm expected-mass W7 case took 3.423 s after grouping, from 5.026 s for the compact fixture. The archived A case took 33.954 s, from 38.531 s. All section records and stall results matched the ungrouped public calls within a 1e−12 absolute and relative tolerance. These measurements cover one W7 case per fixture.
 
+### Public-API reference before the W7 grouping
+
+One complete compact call at `d7b299af` took **498.982 s**. It used stock AVL and stock AeroSandbox. The coordinator's single-core coefficient check overlapped the start of this trial. The strict compact audit passed with 16 nominal trims, 48 mesh reports including eight unresolved launch balance reports, all six W7 jobs, and eight verified stations within a bounded CG result. The remaining table covers elapsed stages and parallel task sums from this run.
+
+| Compact reference stage | Seconds | Work |
+|---|---:|---:|
+| W7 batch elapsed | 6.436 | Six calls |
+| Nominal lifting-line comparisons elapsed | 33.471 | 48 mesh reports |
+| CG scan elapsed | 370.223 | Eight verified stations |
+| AVL task sum | 1,064.600 | 2,192 states |
+| Lifting-line task sum | 1,071.492 | 1,164 states |
+
+The run allowed 24 CPUs and observed 18 peak workers. [Stock runtime reference data](../tools/data/fw_runtime_stock_reference_d7b299af.json)
+
 ## Historical optimization measurements
 
 The baseline dense STEP comparison was serial at the archived section count. Its inputs and witness are described in the [STEP fidelity diagnosis](FW_CENTRE_SAMPLING.md). The evaluator now carries the validated export evidence and retains every source hash check. W1 omits the whole-centre orientation search under the split-centre ruling. AVL reuses its immutable lattice bytes and sidecar airfoils while writing the exact reference point for each solve. Scout timings isolated the following numerical work on the archived A geometry at one native thread.
