@@ -130,7 +130,8 @@ def test_hand_launch_record_carries_the_envelope_not_checked_items(fw_design):
     )
     result = evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
     assert result["departure"] == "hand_launch"
-    assert result["requirements"]["W9"]["status"] == "passes"
+    assert result["requirements"]["W9"]["status"] == "open"
+    assert "provisional" in result["requirements"]["W9"]["reason"]
     assert result["not_checked"] == items
 
 
@@ -248,7 +249,8 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     assert set(candidate["mass_cases"]) == {"pack_forward", "pack_aft"}
     assert all(case["mass_kg"] > 0 and case["cg_xyz_m"] is not None for case in candidate["mass_cases"].values())
     assert candidate["requirements"]["W1"]["segments_per_half"] == 2
-    assert candidate["requirements"]["W8"]["status"] == candidate["requirements"]["W9"]["status"] == "passes"
+    assert candidate["requirements"]["W8"]["status"] == "passes"
+    assert candidate["requirements"]["W9"]["status"] == "open"
     assert candidate["requirements"]["W8"]["wing_spar"]["halves"]["right"]["full_diameter_stock_engagement_mm"] > 0
     assert candidate["requirements"]["W10"]["status"] == "open"
     assert candidate["primary_measure"]["expected"] > 0

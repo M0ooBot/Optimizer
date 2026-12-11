@@ -97,3 +97,33 @@ def test_motor_catalog_derives_envelope_and_signed_shaft_in_step_axes(tmp_path):
     source["output_shaft"]["diameter_mm"] = 3
     with pytest.raises(ValueError, match="no cylindrical face"):
         validate_entry(entry, tmp_path)
+
+
+def test_propeller_approval_requires_a_measured_deployed_assembly(tmp_path):
+    import math
+
+    cq = pytest.importorskip("cadquery")
+    entry = json.loads((DEFAULT_CATALOG / "aero-naut-camcarbon-8x4-folding.json").read_bytes())
+    relative = f"sources/{entry['id']}/deployed.step"
+    path = tmp_path / relative
+    path.parent.mkdir(parents=True)
+    blades = cq.Workplane("XY").box(40., 4., 2., centered=(True, True, False))
+    hub = cq.Workplane("XY").circle(2.).extrude(4.)
+    cq.exporters.export(blades.union(hub), str(path))
+    entry["geometry_source"] = dict(
+        file=relative, supplied="Synthetic installed assembly", identity_basis="Unit test flight position",
+        maker=entry["maker"], part_number=entry["part_number"],
+        sha256=hashlib.sha256(path.read_bytes()).hexdigest(), derivation="tools/validate_catalog_geometry.py",
+        hub_axis={"direction": [0, 0, 1], "through_mm": [0, 0, 0], "diameter_mm": 4},
+    )
+    entry["approval"] = "approved"
+    entry["geometry_mm"] = dict(frame="Synthetic native STEP axes", **derive_geometry(entry, tmp_path))
+    with pytest.raises(ValueError, match="blades at the flight position"):
+        validate_entry(entry, tmp_path)
+
+    entry["geometry_source"]["deployed_assembly"] = True
+    measured = derive_geometry(entry, tmp_path)
+    actual_diameter = 2 * math.hypot(20., 2.)
+    assert actual_diameter <= measured["swept_diameter_mm"] < actual_diameter + .1
+    entry["geometry_mm"].update(measured)
+    validate_entry(entry, tmp_path)

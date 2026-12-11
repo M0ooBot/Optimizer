@@ -326,11 +326,13 @@ def spar_verdict(candidate, workbook_sha256=None, *, include_detail=False):
     return True, "WingBuilder straight-spar checks passed for the installed tube stocks and lengths"
 
 
-def envelope_verdict(candidate, workbook_sha256, catalog_sha256, *, propeller_disc_clearance_min=15):
+def envelope_verdict(candidate, workbook_sha256, catalog_sha256, *, propeller_disc_clearance_min=15,
+                     inputs=None, catalog=None):
     from .mvp_fw_evidence import flying_wing_envelope_verdict
 
     return flying_wing_envelope_verdict(
         candidate, workbook_sha256, catalog_sha256, propeller_disc_clearance_min=propeller_disc_clearance_min,
+        inputs=inputs, catalog=catalog,
     )
 
 

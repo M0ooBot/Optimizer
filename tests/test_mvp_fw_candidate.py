@@ -5,6 +5,7 @@ from dataclasses import replace
 from math import radians, tan
 from pathlib import Path
 import shutil
+from types import SimpleNamespace
 
 import aerosandbox as asb
 import numpy as np
@@ -185,7 +186,9 @@ def test_evidence_requires_matching_cad_workbook_and_catalog(bundle):
     workbook, catalog = _bound_evidence(bundle)
     candidate = read_candidate(bundle)
     assert spar_verdict(candidate, workbook)[0] is True
-    assert envelope_verdict(candidate, workbook, catalog)[0] is True
+    passed, reason, detail = envelope_verdict(candidate, workbook, catalog)
+    assert passed is None and "provisional" in reason
+    assert all(item["pass"] for item in detail["envelopes"].values())
     assert spar_verdict(candidate, "other workbook")[0] is None
     assert envelope_verdict(candidate, workbook, "other catalog")[0] is None
     assert envelope_verdict(candidate, "other workbook", catalog)[0] is None
@@ -199,9 +202,60 @@ def test_envelope_not_checked_items_reach_the_verdict(bundle):
     workbook, catalog = _bound_evidence(bundle, edit_envelope=lambda source: source.update(not_checked=items))
     candidate = read_candidate(bundle)
     passed, _, detail = envelope_verdict(candidate, workbook, catalog)
-    assert passed is True and detail["not_checked"] == items
+    assert passed is None and detail["not_checked"] == items
     candidate.envelope["not_checked"] = [""]
     assert envelope_verdict(candidate, workbook, catalog)[0] is None
+
+
+def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle):
+    roles = {
+        "pack": ("battery", "battery"), "esc": ("esc", "esc"), "receiver": ("receiver", "receiver"),
+        "servo_left": ("servo_elevon_left", "servo"), "servo_right": ("servo_elevon_right", "servo"),
+        "motor": ("motor", "motor"), "propeller": ("prop", "propeller"),
+    }
+    parts, entries, measured = {}, {}, {}
+    diameter = 210.
+    for role, (component, kind) in roles.items():
+        parts[component] = SimpleNamespace(catalog_id=component)
+        geometry = dict(units="mm", frame="test STEP axes",
+                        envelope={"min": [-1, -2, -3], "max": [1, 2, 3]})
+        basis = "catalog_envelope"
+        if role == "propeller":
+            geometry.update(swept_diameter_mm=diameter, hub_axis={"direction": [0, 0, 1], "base": [0, 0, 0]})
+            basis = "catalog_hub_and_swept_disc"
+        if role == "motor":
+            geometry.update(output_shaft={"direction": [0, 0, 1], "base": [0, 0, 0]})
+            basis = "catalog_shaft_axis"
+        entries[component] = dict(
+            maker="Fixture", part_number=component, kind=kind, approval="approved", geometry_mm=geometry,
+            geometry_source=dict(maker="Fixture", part_number=component, sha256="a" * 64, file="fixture.step",
+                                 derivation="test", identity_basis="test", supplied="test",
+                                 deployed_assembly=role == "propeller"),
+        )
+        measured[role] = dict(catalog_id=component, basis=basis, step_sha256="a" * 64, approved_geometry=True)
+    inputs = SimpleNamespace(parts=parts, power_channels=(("motor", "prop", "esc"),))
+
+    def edit(source):
+        source.update(catalog_geometry=measured)
+        source["propeller_disc"]["diameter_mm"] = diameter
+
+    workbook, catalog = _bound_evidence(bundle, edit_envelope=edit)
+    candidate = read_candidate(bundle)
+
+    def verdict():
+        return envelope_verdict(candidate, workbook, catalog, inputs=inputs, catalog=entries)
+
+    assert verdict()[0] is True
+    candidate.envelope["catalog_geometry"]["receiver"]["catalog_id"] = "other"
+    assert verdict()[2]["catalog_geometry_gaps"] == ["receiver does not identify the installed catalog part"]
+    candidate.envelope["catalog_geometry"]["receiver"]["catalog_id"] = "receiver"
+    entries["receiver"]["approval"] = "proposed"
+    assert verdict()[0] is None
+    entries["receiver"]["approval"] = "approved"
+    candidate.envelope["propeller_disc"]["diameter_mm"] -= 1.
+    assert verdict()[0] is None
+    candidate.envelope["envelopes"]["pack"].update({"pass": False, "min_clearance_mm": -1.})
+    assert verdict()[0] is False
 
 
 def _set_socket(required, measured=None):

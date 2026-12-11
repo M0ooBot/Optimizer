@@ -540,7 +540,8 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
             "print_fit": lambda: print_fit(candidate, **quantities["print_fit"]),
             "spar": lambda: spar_verdict(candidate, hashes["workbook.xlsx"], include_detail=True),
             "envelope_fit": lambda: envelope_verdict(
-                candidate, hashes["workbook.xlsx"], hashes["catalog"], **quantities["envelope_fit"],
+                candidate, hashes["workbook.xlsx"], hashes["catalog"], inputs=inputs, catalog=catalog,
+                **quantities["envelope_fit"],
             ),
         }.items():
             if check in quantities:

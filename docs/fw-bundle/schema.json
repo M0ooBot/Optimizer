@@ -223,6 +223,21 @@
           "additionalProperties": false
         },
         "propeller_disc": {"$ref": "#/$defs/clearance"},
+        "catalog_geometry": {
+          "type": "object",
+          "propertyNames": {"enum": ["pack", "esc", "receiver", "servo_left", "servo_right", "motor", "propeller"]},
+          "additionalProperties": {
+            "type": "object",
+            "required": ["catalog_id", "basis", "step_sha256", "approved_geometry"],
+            "properties": {
+              "catalog_id": {"type": ["string", "null"]},
+              "basis": {"type": "string", "minLength": 1},
+              "step_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+              "approved_geometry": {"type": "boolean"}
+            },
+            "additionalProperties": false
+          }
+        },
         "datum_offset_xyz_m": {"$ref": "#/$defs/datumOffset"},
         "catalog_sha256": {"$ref": "#/$defs/sha256"},
         "step_sha256": {
@@ -260,7 +275,8 @@
         "pass": {"type": "boolean"},
         "min_clearance_mm": {"type": "number"},
         "required_clearance_mm": {"type": "number", "minimum": 0},
-        "limiting_point_xyz_m": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+        "limiting_point_xyz_m": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "diameter_mm": {"type": "number", "exclusiveMinimum": 0}
       },
       "additionalProperties": false
     },

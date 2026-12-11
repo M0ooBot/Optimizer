@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 
@@ -78,6 +79,25 @@ def _shaft_axis(compound, selector):
     return dict(base=base, tip=tip, direction=direction, radius=round(matching[0][2], DIGITS))
 
 
+def _swept_diameter(compound, hub):
+    """Bound the deployed assembly's diameter around the reviewed hub axis."""
+    from tools.derive_servo_geometry import DIGITS, _bounds
+
+    base, tip = hub["base"], hub["tip"]
+    transverse = [i for i, value in enumerate(hub["direction"]) if value == 0]
+    steps = 16
+    support = max(
+        abs(extreme[i] - base[i])
+        for step in range(steps)
+        for extreme in _bounds(compound.rotate(tuple(base), tuple(tip), step * 90 / steps))
+        for i in transverse
+    )
+    # Rotated AABBs measure support uniformly around the axis. Inflate by the
+    # worst angle to the nearest measured direction to enclose every point.
+    diameter = 2 * support / math.cos(math.pi / (4 * steps))
+    return math.ceil(diameter * 10**DIGITS) / 10**DIGITS
+
+
 def _measure_part(path, entry):
     import cadquery as cq
 
@@ -101,6 +121,8 @@ def _measure_part(path, entry):
         if selector is None:
             raise ValueError(f"The review must identify the STEP {feature}")
         result[feature] = _shaft_axis(compound, selector)
+    if entry["kind"] == "propeller" and entry["geometry_source"].get("deployed_assembly") is True:
+        result["swept_diameter_mm"] = _swept_diameter(compound, result["hub_axis"])
     return result
 
 
@@ -120,6 +142,8 @@ def validate_entry(entry, catalog):
     if not (stored := entry.get("geometry_mm")) or not stored.get("frame"):
         raise ValueError("The catalog needs regenerated geometry and a named installation frame")
     measured = derive_geometry(entry, catalog)
+    if entry["kind"] == "propeller" and entry.get("approval") == "approved" and "swept_diameter_mm" not in measured:
+        raise ValueError("Propeller approval requires the STEP assembly with blades at the flight position")
     if measured != {key: value for key, value in stored.items() if key != "frame"}:
         raise ValueError("Stored numeric geometry disagrees with the reviewed STEP source")
 

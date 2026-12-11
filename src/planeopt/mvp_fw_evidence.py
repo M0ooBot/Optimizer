@@ -1,6 +1,7 @@
 """Evaluate WingBuilder's original candidate-specific physical checks."""
 
 import math
+import re
 
 from .mvp_candidate import FW_STEP_ROLES
 from .mvp_fw_geometry import finite_number, finite_vector
@@ -9,6 +10,10 @@ _SPAR_CHECKS = ("straight", "through_all_joints", "tip_engagement", "wall_cleara
 _ENVELOPES = ("pack", "esc", "receiver", "servo_left", "servo_right",
               "tube_socket_left", "tube_socket_right")
 _DISC_CLEARANCE_MM = 15
+_BOX_PARTS = {
+    "pack": ("battery", "battery"), "receiver": ("receiver", "receiver"),
+    "servo_left": ("servo_elevon_left", "servo"), "servo_right": ("servo_elevon_right", "servo"),
+}
 # Designer ruling (2026-12-10): the spar sticks into the centre section by at
 # least five times its size (the diameter of a round tube). WingBuilder reports
 # the floor it applied; the reader holds it to this rule.
@@ -146,8 +151,68 @@ def _valid_clearance(result):
     )
 
 
+def _valid_catalog_axis(value):
+    return (isinstance(value, dict) and finite_vector(value.get("direction"))
+            and finite_vector(value.get("base"))
+            and math.isclose(math.hypot(*value["direction"]), 1., abs_tol=1e-6))
+
+
+def _valid_catalog_envelope(value):
+    return (isinstance(value, dict) and finite_vector(value.get("min")) and finite_vector(value.get("max"))
+            and all(low < high for low, high in zip(value["min"], value["max"], strict=True)))
+
+
+def _installation_geometry_gaps(measured, disc, inputs, catalog):
+    if not isinstance(measured, dict) or not measured:
+        return ["WingBuilder did not record the catalog geometry used"]
+    if inputs is None or catalog is None or len(inputs.power_channels) != 1:
+        return ["The installed parts for the single-pusher clearance evidence are unresolved"]
+    motor, propeller, esc = inputs.power_channels[0]
+    roles = _BOX_PARTS | {"esc": (esc, "esc"), "motor": (motor, "motor"),
+                         "propeller": (propeller, "propeller")}
+    gaps = []
+    for role, (component, kind) in roles.items():
+        part = inputs.parts.get(component)
+        catalog_id = part.catalog_id if part else None
+        part_evidence = measured.get(role)
+        entry = catalog.get(catalog_id, {})
+        if not catalog_id or not isinstance(part_evidence, dict) or part_evidence.get("catalog_id") != catalog_id:
+            gaps.append(f"{role} does not identify the installed catalog part")
+            continue
+        geometry = entry.get("geometry_mm") or {}
+        source = entry.get("geometry_source") or {}
+        if not isinstance(geometry, dict) or not isinstance(source, dict):
+            gaps.append(f"{role} lacks approved, matching STEP-derived catalog geometry")
+            continue
+        digest = source.get("sha256")
+        if (entry.get("approval") != "approved" or entry.get("kind") != kind
+                or geometry.get("units") != "mm" or not geometry.get("frame")
+                or not entry.get("maker") or not entry.get("part_number")
+                or source.get("maker") != entry["maker"] or source.get("part_number") != entry["part_number"]
+                or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                or digest != part_evidence.get("step_sha256") or part_evidence.get("approved_geometry") is not True
+                or not all(source.get(field) for field in ("file", "derivation", "identity_basis"))
+                or not (source.get("url") or source.get("supplied"))):
+            gaps.append(f"{role} lacks approved, matching STEP-derived catalog geometry")
+            continue
+        basis = part_evidence.get("basis")
+        if role == "motor":
+            if basis != "catalog_shaft_axis" or not _valid_catalog_axis(geometry.get("output_shaft")):
+                gaps.append("motor thrust axis is unverified against the installed shaft geometry")
+        elif role == "propeller":
+            diameter = geometry.get("swept_diameter_mm")
+            if (basis != "catalog_hub_and_swept_disc" or not finite_number(diameter) or diameter <= 0
+                    or (source.get("deployed_assembly") is not True)
+                    or disc.get("diameter_mm") != diameter
+                    or not _valid_catalog_axis(geometry.get("hub_axis"))):
+                gaps.append("propeller disc is unverified against the installed hub and swept diameter")
+        elif basis != "catalog_envelope" or not _valid_catalog_envelope(geometry.get("envelope")):
+            gaps.append(f"{role} clearance was measured using a provisional envelope")
+    return gaps
+
+
 def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
-                                *, propeller_disc_clearance_min=_DISC_CLEARANCE_MM):
+                                *, propeller_disc_clearance_min=_DISC_CLEARANCE_MM, inputs=None, catalog=None):
     if candidate is None or candidate.envelope is None:
         return None, "WingBuilder envelope evidence is missing for this revision", {}
     source = candidate.envelope
@@ -172,9 +237,17 @@ def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
     if not_checked:
         # For example a catalog servo's horn, which leaves the skin by design.
         detail["not_checked"] = list(not_checked)
+    measured = source.get("catalog_geometry")
+    gaps = _installation_geometry_gaps(measured, disc, inputs, catalog)
+    if isinstance(measured, dict):
+        detail["catalog_geometry"] = measured
+    if gaps:
+        detail["catalog_geometry_gaps"] = gaps
     failures = [name for name, result in envelopes.items() if not result["pass"]]
     if not disc["pass"] or disc["min_clearance_mm"] < propeller_disc_clearance_min:
         failures.append("propeller_disc")
     if failures:
         return False, f"WingBuilder clearance checks failed for {', '.join(failures)}", detail
+    if gaps:
+        return None, "WingBuilder clearances are provisional. " + ". ".join(gaps), detail
     return True, "WingBuilder installation and propeller-disc clearances passed", detail
