@@ -214,6 +214,10 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     assert candidate["requirements"]["W11"]["reason"]
     assert candidate["plots"]["section_lift"]
     tracked = candidate["tracked"]
+    assert tracked["pitch_authority"]["solver"] == "full-geometry AVL"
+    assert tracked["pitch_authority"]["lifting_line"] == "diagnostic comparison on reported flight cases"
+    assert [mesh["strips_per_interval"] for mesh in
+            flight["warm"]["cases"]["pack_forward launch"]["off"]["ll_full"]["meshes"]] == [8, 16]
     roll = tracked["ll_elevon_roll"]
     assert set(roll) == {f"{day} {case} cruise" for day in flight for case in candidate["mass_cases"]}
     for tag, diagnostic in roll.items():
@@ -235,6 +239,9 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     assert {key: value["status"] for key, value in replay["requirements"].items()} == {
         key: value["status"] for key, value in candidate["requirements"].items()
     }
+    assert replay["tracked"]["pitch_authority"] == tracked["pitch_authority"]
+    assert json.loads(json.dumps(replay["requirements"]["W4"])) == candidate["requirements"]["W4"]
+    assert replay["recommended_cg"] == candidate["recommended_cg"]
     for level in ("low", "expected", "high"):
         assert replay["primary_measure"][level] == pytest.approx(candidate["primary_measure"][level])
     for tag, diagnostic in roll.items():

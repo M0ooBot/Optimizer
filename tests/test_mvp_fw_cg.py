@@ -203,3 +203,125 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
     assert window["cruise_trim_deg"] == pytest.approx(-1)
     study.setup.mass_cases = ("fore", "aft")
     assert study.recommend_cg()["status"] == "open"
+
+
+def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypatch):
+    from types import SimpleNamespace
+
+    from planeopt import mvp_fw_study
+
+    cases = {name: SimpleNamespace(placements={"battery": (x, 0., 0.)})
+             for name, x in (("fore", .100), ("aft", .108))}
+    quantities = dict(
+        static_margin_window=dict(static_margin_min=.04, static_margin_max=.15, static_margin_band=.03),
+        pitch_trim_throw=dict(elevon_throw=20., pitch_trim_band=2., trim_throw_max=1 / 3),
+        control_mixing_travel={}, helix_angle=dict(wingtip_helix_min=.07),
+    )
+    controls = {side: SimpleNamespace(positive_direction="trailing_edge_down",
+                                      min_deflection_deg=-20., max_deflection_deg=20.)
+                for side in ("elevon_left", "elevon_right")}
+    wing = SimpleNamespace(xsecs=[SimpleNamespace(xyz_le=(ROOT_LE, 0, 0))],
+                           _compute_xyz_te_of_WingXSec=lambda section: (ROOT_LE + .320, 0, 0))
+    design = SimpleNamespace(temperature_k=273., rho=1.29)
+    warm = SimpleNamespace(temperature_k=293., rho=1.20)
+    power = [True]
+    missing_avl = [False]
+    diagnostic = ["agreement"]
+    calls = []
+
+    class TrimModel:
+        def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane):
+            self.airplane = airplane
+            self.atmosphere = atmosphere
+
+        def trim(self, speed, mass, cg, thrust):
+            if missing_avl[0] and self.atmosphere is design and speed == 18.:
+                raise ValueError("AVL case missing")
+            x_mm = 1000 * (cg[0] - ROOT_LE)
+            pitch = -1. if speed < 18. else -5.
+            margin = .07 + (106.8 - x_mm) * .005
+            return dict(deflection_deg=pitch, static_margin=margin, speed_ms=speed, cg_xyz_m=cg,
+                        aircraft_cl=.4)
+
+        def coefficients(self, speed, cg, alpha, pitch, *, roll, helix, cl):
+            return dict(Cl=.01 * roll - helix, Cl_roll=.01)
+
+    def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry, travel):
+        calls.append(same_geometry)
+        if diagnostic[0] == "failure":
+            raise FloatingPointError("Nonfinite LL strip result")
+        offset = 0. if diagnostic[0] == "agreement" else 1.
+        return dict(valid=True, geometry="full" if same_geometry else "bare", meshes=[dict(
+            deflection_deg=sample["deflection_deg"] + 10 * offset,
+            static_margin=sample["static_margin"] + offset,
+        )])
+
+    def stall(study, day, atmosphere, masses):
+        evidence = dict(v_stall_ms=7., critical_station="fixture", cl_at_first_section_stall=.9)
+        study.stalls[day] = evidence
+        study.stall_levels[day] = dict.fromkeys(mvp_fw_study._LEVELS, evidence)
+        study.launch_speeds[day] = dict.fromkeys(mvp_fw_study._LEVELS, 8.4)
+
+    def mass(case, *_):
+        x = ROOT_LE + cases[case].placements["battery"][0]
+        return SimpleNamespace(mass_kg=1., cg_xyz_m=(x, 0., 0.))
+
+    monkeypatch.setattr(mvp_fw_study, "FlyingWingAVL", lambda *args: SimpleNamespace(airplane=object()))
+    monkeypatch.setattr(mvp_fw_study, "AVLTrimModel", TrimModel)
+    monkeypatch.setattr(mvp_fw_study, "ll_comparison", ll_comparison)
+    monkeypatch.setattr(mvp_fw_study, "_cruise_power", lambda *args: {**args[2], "power": {}})
+    monkeypatch.setattr(mvp_fw_study.ThrustInstallation, "from_motors", lambda motors: object())
+    monkeypatch.setattr(mvp_fw_study._Study, "stall", stall)
+    monkeypatch.setattr(mvp_fw_study._Study, "tip_reynolds", lambda *args: None)
+    monkeypatch.setattr(mvp_fw_study._Study, "cruise", lambda *args: None)
+    setup = mvp_fw_study.HandLaunchSetup(
+        candidate=SimpleNamespace(
+            bare_airplane=SimpleNamespace(wings=[wing]), fw_geometry=SimpleNamespace(fin_rows=(object(),)),
+            manifest={"elevons": dict.fromkeys(controls, {"travel_deg": {"min": -20., "max": 20.}})},
+        ),
+        inputs=SimpleNamespace(cases=cases, control_travel=controls),
+        mass=mass, mass_cases=tuple(cases), power=lambda _: object() if power[0] else None,
+        power_ranges={}, power_gap="Installed power evidence missing", motors=(object(),), quantities=quantities,
+        design_atmosphere=design, warm_atmosphere=warm, study=dict(cruise_speed_ms=12., fast_speed_ms=18.),
+        launch_to_stall=1.2, avionics_power_w=SimpleNamespace(expected=0.),
+    )
+    baseline = mvp_fw_study.run_hand_launch(setup)
+    assert baseline.checks["control_mixing_travel"]["full_roll_deg"] == 13.
+    assert baseline.checks["control_mixing_travel"]["governing_deflection_deg"] == -20.
+    assert baseline.checks["helix_angle"]["full_roll_deg"] == 13.
+    # The fixture deliberately places fast pitch outside W3's robust band.
+    assert baseline.recommended_cg["status"] == "open"
+    assert "No verified passing stations" in baseline.recommended_cg["reason"]
+
+    # A wider W3 requirement isolates the passing connected interval and W2's aft limit.
+    quantities["pitch_trim_throw"]["trim_throw_max"] = .4
+    calls.clear()
+    baseline = mvp_fw_study.run_hand_launch(setup)
+    assert calls.count(True) == calls.count(False) == 16  # No interior CG LL solves.
+    window = baseline.recommended_cg
+    assert window["status"] == "bounded"
+    assert window["min_mm"] == 100.
+    assert window["max_mm"] == pytest.approx(106.7, abs=.1)
+    assert window["station_mm"] == pytest.approx((window["max_mm"] + window["min_mm"]) / 2)
+    assert window["cruise_trim_deg"] == -1.
+    assert window["verified_station_count"] > 3
+
+    def ll(result):
+        return result.flights["warm"]["cases"]["fore launch"]["off"]["ll_full"]
+
+    for sensitivity in ("disagreement", "failure"):
+        diagnostic[0] = sensitivity
+        alternative = mvp_fw_study.run_hand_launch(setup)
+        assert alternative.checks == baseline.checks
+        assert alternative.recommended_cg == window
+        assert ll(alternative) != ll(baseline)
+    assert [m["strips_per_interval"] for m in ll(alternative)["meshes"]] == [8, 16]
+    assert "Nonfinite" in ll(alternative)["meshes"][1]["reason"]
+
+    for evidence in (power, missing_avl):
+        evidence[0] = not evidence[0]
+        incomplete = mvp_fw_study.run_hand_launch(setup)
+        assert incomplete.checks["control_mixing_travel"]["status"] == "open"
+        assert incomplete.checks["helix_angle"]["status"] == "open"
+        assert incomplete.recommended_cg["status"] == "open"
+        evidence[0] = not evidence[0]

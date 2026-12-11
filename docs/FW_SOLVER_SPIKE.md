@@ -1,6 +1,6 @@
 # FW-0 tailless solver investigation
 
-This is the solver record for [FW-0 item 2](PLAN-FLYING-WING.md#4-fw-0-spike-gate-before-anything-else). The fixture isolates solver behaviour. The provisional recommendation is full-wing AVL for static margin and pitch trim, with main-wing lifting line for first-section stall. The planned bands and acceptance tests still govern. The designer authorized this provisional authority for FW-2 implementation, with trim and recommended CG open whenever the independent comparison is unresolved or outside the model bands. WingBuilder delivery and FW-4 CFD validation remain external.
+This is the solver record for [FW-0 item 2](PLAN-FLYING-WING.md#4-fw-0-spike-gate-before-anything-else). The fixture isolates solver behaviour. For FW-2 the designer provisionally authorized full-wing AVL for static margin and pitch trim, with trim and recommended CG open when the independent comparison was unresolved or outside the model bands. The FW-3 rule below supersedes that gate for wings with tip fins. FW-4 CFD validation remains external.
 
 ## Reproduce
 
@@ -30,7 +30,13 @@ The tests use `avl` from PATH or `~/.local/bin/avl` and skip the real AVL test i
 
 The chosen route sets a testable prediction for FW-4. The CFD ±2.5° angles at neutral elevon can compare Cm and the neutral-point slope. A small matched angle and deflection perturbation in CFD would help distinguish the control slopes, subject to the designer-approved scope. Until an independent check exists, the fixture establishes sensitivity and disagreement between models.
 
-## Approved provisional FW-2 authority
+## Approved FW-3 authority for wings with tip fins
+
+Full-geometry AVL governs W2 static margin, the pitch trim used by W3 and W4, and W5 launch roll and the recommended CG. Apply W2's ±3 percentage-point MAC band and the ±2° pitch band. W4 derives one differential command across the required trim cases. W5 directly solves both signed launch helix targets within that command and the installed stops. The same command bounds W5 throughout the CG scan. Missing required AVL trim, installation, power or case data leaves the affected checks open.
+
+Reported flights carry same-geometry lifting-line meshes at 8 and 16 strips, their validity, residuals and differences from AVL where available, and reasons when unresolved. These are diagnostic under the FW-3 authority. The bare-main-wing lifting-line result is separately labelled and W7 still uses its first-section stall method. W6 retains its AVL rule. Wings without tip fins keep the existing comparison gate. [Designer ruling](https://github.com/M0ooBot/Optimizer/issues/14)
+
+## Archived provisional FW-2 authority
 
 Use full continuous-wing AVL provisionally for W2 static margin and the symmetric trim that feeds W3 and W4 and constrains the recommended CG. Use the same AVL geometry for W5 and W6 as planned. Retain the stripped main-wing LL for aerodynamic and load evidence and the W7 calculation, explicitly labelling the omitted blend and fins. Even when the main-wing LL converges, its different geometry means it cannot stand in for a like-for-like W2 cross-check.
 

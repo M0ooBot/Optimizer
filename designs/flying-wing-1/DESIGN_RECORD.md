@@ -10,7 +10,11 @@ The workbook's `outer_panel` row uses `utat-lwpla-outer-panel-v1`, with low, exp
 
 The centre section, fins and elevons use distinct regular-PLA engineering estimates. Every printed rate is stated per square metre of planform area measured in the panel's own plane, including canted fins. The fins' effective rate includes the caps, with mass distributed over the sampled open fin. Candidate spar stock and installed length supersede the provisional linear rate when the candidate supplies them. The mass model uses verified spar axes for distributed inertia. Catalog and equipment masses are located at their workbook stations.
 
-The starting avionics allowance is 1–4 W, expected 2 W. The endurance calculation applies a provisional 80% study reserve multiplier to catalog usable energy. P1 uses first-section stall speed. The designer confirms the formula and worked example before candidate ranking. Use the FW-2 solver authority recorded in the plan and solver spike. Carry the model and cold-pack limitations beside run verdicts.
+The starting avionics allowance is 1–4 W, expected 2 W. The endurance calculation applies a provisional 80% study reserve multiplier to catalog usable energy. P1 uses first-section stall speed. The designer confirms the formula and worked example before candidate ranking. Carry the model and cold-pack limitations beside run verdicts.
+
+## FW-3 pitch, roll and balance evidence
+
+For the fixed-tip-fin design, full-geometry AVL governs W2, W3, the pitch input to W4, W5 and the recommended CG. Apply the ±3 percentage-point MAC band to W2 and the ±2° pitch band to trim and travel. Earlier FW-2 runs could leave pitch and CG open because the independent lifting-line result was unavailable or disagreed. FW-3 runs retain the 8- and 16-strip comparison as diagnostic evidence. W4 derives one command across the prescribed cases and W5 tests both launch roll directions under that command, including throughout the CG search. W10 stays open for the designer's case-by-case launch decision. [Solver record](../../docs/FW_SOLVER_SPIKE.md)
 
 ## Elevon servos: SG90, mounted flat (2026-12-10)
 

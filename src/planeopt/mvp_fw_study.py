@@ -13,10 +13,10 @@ from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
 from .mvp_fw_avl import FlyingWingAVL
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
-    mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
+    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
     static_margin_check, wing_stall,
 )
-from .mvp_fw_flight import AVLTrimModel, ll_comparison, ll_elevon_roll
+from .mvp_fw_flight import AVLTrimModel, MESH_CHECK_STRIPS, WING_LL_STRIPS, ll_comparison, ll_elevon_roll
 
 CHECKS = (
     "static_margin_window", "pitch_trim_throw", "throttle_trim_change", "control_mixing_travel",
@@ -31,7 +31,6 @@ _FIN_MEAN_RE_MIN = 60_000
 _NOT_CHECKED = [
     "Propeller slipstream, disc normal force, transient hand-launch dynamics, and pack cold derating",
     "Fin, centre installation and hinge-gap drag in the stripped-main-wing viscous drag model",
-    "W2 and W3 independent comparison requires converged, uncalibrated full-wing lifting-line evidence",
     "W7 predicts first-section stall from main-wing lifting line with the tip-fin blend and fins omitted",
 ]
 
@@ -153,13 +152,26 @@ def _pitch_cases(mass_cases):
 
 
 class _Study:
+    avl_pitch_authority = False
+
     def __init__(self, setup, *, avl_command=None):
         self.setup = setup
+        self.avl_pitch_authority = bool(setup.candidate.fw_geometry.fin_rows)
+        self.full_roll_deg = None
         self.pitch_cases = _pitch_cases(setup.inputs.cases)
         self.cg_musts = {key: setup.requirement_ids.get(key, identifier) for key, identifier in CG_MUSTS.items()}
         self.rows = {key: [] for key in CHECKS}
         self.library_rows = {"cruise_lift_margin": [], "tip_reynolds": []}
         self.out = HandLaunchResult(not_checked=list(_NOT_CHECKED))
+        if self.avl_pitch_authority:
+            self.out.tracked["pitch_authority"] = dict(
+                solver="full-geometry AVL", applies_to=["W2", "W3", "W4 pitch", "W5", "recommended CG"],
+                lifting_line="diagnostic comparison on reported flight cases",
+            )
+        else:
+            self.out.not_checked.append(
+                "W2 and W3 independent comparison requires converged, uncalibrated full-wing lifting-line evidence",
+            )
         self.out.tracked["I24"] = {}
         self.out.tracked["ll_elevon_roll"] = {}
         self.out.tracked["pitch_damping"] = {}
@@ -248,28 +260,79 @@ class _Study:
                 required_station_max=station_limit, required_elevon_lift_fraction_max=elevon_limit, **result,
             ))
 
-    def trim_rows(self, model, sample, phase):
+    def roll_row(self, model, sample, band, *, full_roll=None):
+        try:
+            return roll_authority_check(
+                model, sample, self.thresholds("helix_angle"), self.travel, band,
+                full_roll=full_roll, avl_authoritative=self.avl_pitch_authority,
+            )
+        except _ERRORS as error:
+            return open_row(str(error))
+
+    def trim_rows(self, model, sample, phase, *, station=False):
         band = self.thresholds("pitch_trim_throw").get("pitch_trim_band")
         rows = {}
+        authority = {"avl_authoritative": self.avl_pitch_authority}
         if self.thresholds("static_margin_window"):
-            rows["static_margin_window"] = static_margin_check(sample, self.thresholds("static_margin_window"))
+            rows["static_margin_window"] = static_margin_check(
+                sample, self.thresholds("static_margin_window"), **authority,
+            )
         if self.travel is not None and band is not None:
-            rows["pitch_trim_throw"] = pitch_trim_check(sample, self.thresholds("pitch_trim_throw"), self.travel)
+            rows["pitch_trim_throw"] = pitch_trim_check(
+                sample, self.thresholds("pitch_trim_throw"), self.travel, **authority,
+            )
+        else:
+            rows["pitch_trim_throw"] = open_row(self.travel_gap or "Pitch model band is unavailable")
+        if self.avl_pitch_authority:
+            if station and phase == "launch" and self.thresholds("helix_angle"):
+                rows["helix_angle"] = (open_row("W4 command is unresolved") if self.full_roll_deg is None else
+                                       self.roll_row(model, sample, band, full_roll=self.full_roll_deg))
+        elif self.travel is not None and band is not None:
             rows["control_mixing_travel"] = mixing_travel_check(
                 sample, self.travel, band, self.setup.study.get("full_roll_deg"),
             )
             if phase == "launch" and self.thresholds("helix_angle"):
-                try:
-                    rows["helix_angle"] = roll_authority_check(
-                        model, sample, self.thresholds("helix_angle"), self.travel, band,
-                    )
-                except _ERRORS as error:
-                    rows["helix_angle"] = open_row(str(error))
+                rows["helix_angle"] = self.roll_row(model, sample, band)
         else:
-            for name in ("pitch_trim_throw", "control_mixing_travel", "helix_angle"):
+            for name in ("control_mixing_travel", "helix_angle"):
                 if name != "helix_angle" or phase == "launch":
                     rows[name] = open_row(self.travel_gap or "Pitch model band is unavailable")
         return rows
+
+    def required_trim_cases(self):
+        return ((day, phase, case, mode) for day in ("warm", "cold")
+                for phase, cases in self.pitch_cases.items()
+                for case in cases for mode in ("off", "on"))
+
+    def finish_finned_roll_checks(self):
+        """Fix the W4 command once, before testing launch and the installed CG range."""
+        band = self.thresholds("pitch_trim_throw").get("pitch_trim_band")
+        samples = []
+        for day, phase, case, mode in self.required_trim_cases():
+            tag = f"{day} {case} {phase} power {mode}"
+            try:
+                sample = self.out.flights[day]["cases"][f"{case} {phase}"][mode]
+                available = full_roll_travel(sample, self.travel, band)
+                model = self.trim_contexts[day, phase, case, mode][0]
+            except KeyError:
+                gap = open_row("Required trim case evidence is missing")
+            except _ERRORS as error:
+                gap = open_row(sample.get("reason") or self.travel_gap or str(error))
+            else:
+                samples.append((phase, tag, model, sample, available))
+                continue
+            self.add("control_mixing_travel", tag, gap)
+            self.add("helix_angle", tag, open_row(f"W4 command is unresolved. {gap['reason']}"))
+            return
+        if not samples:
+            return
+        self.full_roll_deg = max(0., min(available for *_, available in samples))
+        for phase, tag, model, sample, _ in samples:
+            self.add("control_mixing_travel", tag, mixing_travel_check(
+                sample, self.travel, band, self.full_roll_deg, avl_authoritative=True,
+            ))
+            if phase == "launch" and self.thresholds("helix_angle"):
+                self.add("helix_angle", tag, self.roll_row(model, sample, band, full_roll=self.full_roll_deg))
 
     def trim_at(self, model, phase, speed, mass_kg, cg, mode, *, seed=None, station=False):
         sample = model.trim(speed, mass_kg, cg, 0.) if seed is None else seed
@@ -277,15 +340,33 @@ class _Study:
             if self.power is None:
                 raise ValueError(self.power_gap or "Installed power model is unavailable")
             sample = _cruise_power(model, self.power, sample, self.setup.avionics_power_w.expected)
-        bare = self.setup.candidate.bare_airplane
-        sample["ll_full"] = ll_comparison(
-            model.airplane, model.atmosphere, self.installation, sample, travel=self.travel,
-        )
+        if not station or not self.avl_pitch_authority:
+            sample["ll_full"] = self.compare_ll(model.airplane, model.atmosphere, sample, same_geometry=True)
         if not station:
-            sample["ll_main"] = ll_comparison(
-                bare, model.atmosphere, self.installation, sample, same_geometry=False, travel=self.travel,
+            sample["ll_main"] = self.compare_ll(
+                self.setup.candidate.bare_airplane, model.atmosphere, sample, same_geometry=False,
             )
-        return sample, self.trim_rows(model, sample, phase)
+        return sample, self.trim_rows(model, sample, phase, station=station)
+
+    def compare_ll(self, airplane, atmosphere, sample, *, same_geometry):
+        try:
+            comparison = ll_comparison(airplane, atmosphere, self.installation, sample,
+                                       same_geometry=same_geometry, travel=self.travel)
+        except (*_ERRORS, ArithmeticError) as error:
+            if not self.avl_pitch_authority:
+                raise
+            geometry = "full continuous wing and fins" if same_geometry else "bare main wing only"
+            strips = (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
+            return dict(geometry=geometry, same_geometry=same_geometry, valid=False,
+                        meshes=[dict(strips_per_interval=strip, valid=False, reason=str(error)) for strip in strips])
+        if same_geometry:
+            for mesh in comparison["meshes"]:
+                for key, delta in (("deflection_deg", "deflection_delta_vs_avl_deg"),
+                                   ("static_margin", "static_margin_delta_vs_avl")):
+                    ll, avl = mesh.get(key), sample.get(key)
+                    if ll is not None and avl is not None and isfinite(ll) and isfinite(avl):
+                        mesh.setdefault(delta, ll - avl)
+        return comparison
 
     def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
@@ -335,10 +416,7 @@ class _Study:
                            station_mm=None, cruise_trim_deg=None, reason=reason)
         if len(self.setup.inputs.cases) < 2 or set(self.setup.mass_cases) != self.setup.inputs.cases.keys():
             return unavailable
-        expected_tags = {(day, phase, case, mode)
-                         for day in ("warm", "cold")
-                         for phase, cases in self.pitch_cases.items()
-                         for case in cases for mode in ("off", "on")}
+        expected_tags = set(self.required_trim_cases())
         if self.trim_contexts.keys() != expected_tags or set(self.stall_levels) != {"warm", "cold"}:
             return unavailable
         for check, must in self.cg_musts.items():
@@ -567,10 +645,12 @@ class _Study:
                         self.trim_contexts[day, phase, case, mode] = args
                         pair[mode] = sample
                     except _ERRORS as error:
-                        rows = {check: open_row(str(error)) for check in (
-                            "static_margin_window", "pitch_trim_throw", "control_mixing_travel",
-                            *(("helix_angle",) if phase == "launch" else ()),
-                        )}
+                        checks = ["static_margin_window", "pitch_trim_throw"]
+                        if not self.avl_pitch_authority:
+                            checks.append("control_mixing_travel")
+                            if phase == "launch":
+                                checks.append("helix_angle")
+                        rows = {check: open_row(str(error)) for check in checks}
                         pair[mode] = {"reason": str(error)}
                     for check, row in rows.items():
                         self.add(check, tag, row)
@@ -613,6 +693,8 @@ class _Study:
         self.warm_day = "warm"
         for name, atmosphere in zip(("warm", "cold"), days, strict=True):
             self.day(name, atmosphere)
+        if self.avl_pitch_authority:
+            self.finish_finned_roll_checks()
         self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
                            for key, rows in self.rows.items() if key in self.setup.quantities}
         stall = self.stall_levels.get("warm", {})

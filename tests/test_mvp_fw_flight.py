@@ -16,7 +16,7 @@ from planeopt.mvp_evaluate import _eligibility
 from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from planeopt.mvp_fw_checks import (
-    fit_loading_exponent, mixing_travel_check, pitch_trim_check, roll_authority_check,
+    fit_loading_exponent, full_roll_travel, mixing_travel_check, pitch_trim_check, roll_authority_check,
     span_loading, static_margin_check,
 )
 from planeopt.mvp_fw_flight import AVLTrimModel, ll_comparison
@@ -201,6 +201,64 @@ def test_mixed_travel_requires_one_pitch_offset_for_all_commands():
     result = mixing_travel_check(sample, travel, 2., 19.5)
     assert result["status"] == "fail"
     assert result["best_margin"] == pytest.approx(-.5)
+
+
+@pytest.mark.parametrize("pitch, travel, command, side, edge", [
+    (-5., TRAVEL, 13., "elevon_right", -20.),
+    (5., TRAVEL, 13., "elevon_left", 20.),
+    (-5.17, {**TRAVEL, "elevon_left": {"min": -13.28, "max": 20.}}, 6.11, "elevon_left", -13.28),
+])
+def test_finned_w4_derives_signed_limit_and_accepts_exact_stops(pitch, travel, command, side, edge):
+    sample = {"deflection_deg": pitch}
+    full_roll = full_roll_travel(sample, travel, 2.)
+    assert full_roll == pytest.approx(command)
+    row = mixing_travel_check(sample, travel, 2., full_roll, avl_authoritative=True)
+    assert row["status"] == "pass"
+    assert row["margin"] == 0.
+    assert row["governing_surface"] == side
+    assert row["governing_roll_direction"] in (-1, 1)
+    assert row["governing_deflection_deg"] == pytest.approx(edge)
+
+
+@pytest.mark.parametrize("pitch, margin, verdict", [(-19., -1., "open"), (-23., -5., "fail")])
+def test_w4_overrun_preserves_signed_margin_and_band_verdict(pitch, margin, verdict):
+    sample = {"deflection_deg": pitch}
+    signed_travel = full_roll_travel(sample, TRAVEL, 2.)
+    assert signed_travel == margin
+    row = mixing_travel_check(sample, TRAVEL, 2., 0., avl_authoritative=True)
+    assert row["status"] == verdict
+    assert row["margin"] == margin
+    assert row["evidence_resolved"]
+
+
+@pytest.mark.parametrize("sample, travel", [({}, TRAVEL), ({"deflection_deg": 5.}, None)])
+def test_w4_opens_for_unavailable_trim_or_travel(sample, travel):
+    assert mixing_travel_check(sample, travel, 2., 0., avl_authoritative=True)["status"] == "open"
+    with pytest.raises(ValueError, match="unavailable"):
+        full_roll_travel(sample, travel, 2.)
+
+
+def test_w5_rejects_roll_that_exceeds_the_fixed_w4_command():
+    def coefficients(speed, cg, alpha, pitch, *, roll, helix, cl):
+        return {"Cl": .01 * roll - helix, "Cl_roll": .01}
+
+    model = SimpleNamespace(coefficients=coefficients)
+    sample = dict(deflection_deg=1., speed_ms=8., cg_xyz_m=(.1, 0., 0.), aircraft_cl=.4)
+    quantities = {"wingtip_helix_min": .07}
+    for cap, status in [(7., "pass"), (6.5, "fail")]:
+        row = roll_authority_check(model, sample, quantities, TRAVEL, 2.,
+                                   full_roll=cap, avl_authoritative=True)
+        assert row["status"] == status
+        assert {sample["helix"] for sample in row["samples"]} == {-.07, .07}
+        assert all(sample["available_roll_range_deg"] == [-cap, cap] for sample in row["samples"])
+
+
+@pytest.mark.parametrize("margin, status", [(.10, "pass"), (.06, "open"), (-.01, "fail"), (None, "open")])
+def test_finned_w2_retains_the_three_percentage_point_band(margin, status):
+    row = static_margin_check({"static_margin": margin}, dict(static_margin_min=.04, static_margin_max=.15,
+                                                              static_margin_band=.03), avl_authoritative=True)
+    assert row["status"] == status
+    assert row["evidence_resolved"] == (margin is not None)
 
 
 def test_matching_cad_and_workbook_cannot_enlarge_locked_throw():

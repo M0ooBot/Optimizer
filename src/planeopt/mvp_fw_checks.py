@@ -11,6 +11,9 @@ from .mvp_flight import GRAVITY
 from .mvp_fw_flight import MESH_CHECK_STRIPS
 
 
+_TRAVEL_TOLERANCE_DEG = 1e-12
+
+
 def _band(value, minimum, maximum, width):
     expected = min(value - minimum, maximum - value)
     low = expected - width
@@ -19,6 +22,9 @@ def _band(value, minimum, maximum, width):
 
 
 def _row(expected, worst, best, reason, *, units, unresolved=None, **detail):
+    if units == "deg":
+        expected, worst, best = (0. if abs(margin) <= _TRAVEL_TOLERANCE_DEG else margin
+                                 for margin in (expected, worst, best))
     provisional = "fail" if best < 0 else "open" if worst < 0 else "pass"
     status = "open" if unresolved else provisional
     if status == "open" and unresolved:
@@ -42,35 +48,56 @@ def _comparison_gap(sample, key, band):
     return None
 
 
-def static_margin_check(sample, quantities):
-    margin = sample["static_margin"]
-    if margin is None:
+def _pitch_comparison_gap(sample, key, band, avl_authoritative):
+    return None if avl_authoritative else _comparison_gap(sample, key, band)
+
+
+def static_margin_check(sample, quantities, *, avl_authoritative=False):
+    margin = sample.get("static_margin")
+    if margin is None or not isfinite(margin):
         return open_row("No positive held-trim lift slope for static margin")
     minimum = quantities["static_margin_min"]
     maximum = quantities["static_margin_max"]
     band = quantities["static_margin_band"]
     return _row(*_band(margin, minimum, maximum, band),
                 f"AVL static margin {100*margin:+.2f}% MAC with ±{100*band:g}% MAC model band",
-                unresolved=_comparison_gap(sample, "static_margin", band), units="MAC",
+                unresolved=_pitch_comparison_gap(sample, "static_margin", band, avl_authoritative), units="MAC",
                 static_margin=margin, model_band=band, required_range=[minimum, maximum])
 
 
-def pitch_trim_check(sample, quantities, travel):
+def pitch_trim_check(sample, quantities, travel, *, avl_authoritative=False):
     band = quantities["pitch_trim_band"]
     fraction = quantities["trim_throw_max"]
     minimum = max(limit["min"] for limit in travel.values()) * fraction
     maximum = min(limit["max"] for limit in travel.values()) * fraction
-    pitch = sample["deflection_deg"]
+    pitch = sample.get("deflection_deg")
+    if pitch is None or not isfinite(pitch):
+        return open_row("AVL pitch trim is unavailable")
     return _row(*_band(pitch, minimum, maximum, band),
                 f"AVL symmetric elevon {pitch:+.2f}° with ±{band:g}° model band",
-                unresolved=_comparison_gap(sample, "deflection_deg", band), units="deg",
+                unresolved=_pitch_comparison_gap(sample, "deflection_deg", band, avl_authoritative), units="deg",
                 deflection_deg=pitch, required_range_deg=[minimum, maximum], model_band_deg=band)
 
 
-def mixing_travel_check(sample, travel, band, full_roll):
+def full_roll_travel(sample, travel, band):
+    """Signed space for a differential command in either direction at either pitch-band edge."""
+    pitch = sample.get("deflection_deg")
+    if pitch is None or not isfinite(pitch):
+        raise ValueError("AVL pitch trim is unavailable")
+    if travel is None or band is None:
+        raise ValueError("Installed elevon travel or pitch model band is unavailable")
+    return min(min(pitch - band - travel[side]["min"], travel[side]["max"] - (pitch + band))
+               for side in ("elevon_right", "elevon_left"))
+
+
+def mixing_travel_check(sample, travel, band, full_roll, *, avl_authoritative=False):
     if full_roll is None:
         return open_row("Full-roll differential command is missing from the study")
-    pitch = sample["deflection_deg"]
+    if travel is None or band is None:
+        return open_row("Installed elevon travel or pitch model band is unavailable")
+    pitch = sample.get("deflection_deg")
+    if pitch is None or not isfinite(pitch):
+        return open_row("AVL pitch trim is unavailable")
     surfaces = []
     for direction in (-1, 1):
         for side, sign in (("elevon_right", 1), ("elevon_left", -1)):
@@ -84,16 +111,21 @@ def mixing_travel_check(sample, travel, band, full_roll):
                                  deflection_deg=actual, deflection_band_deg=deflection_band,
                                  travel_deg=limit, margins_deg=(expected, worst, best)))
     governing = min(surfaces, key=lambda row: row["margins_deg"][1])
-    command = governing["deflection_deg"]
+    lower, upper = governing["deflection_band_deg"]
+    limit = governing["travel_deg"]
+    edge = lower if lower - limit["min"] <= limit["max"] - upper else upper
     minimum = max(row["travel_deg"]["min"] - row["roll_command_deg"] for row in surfaces)
     maximum = min(row["travel_deg"]["max"] - row["roll_command_deg"] for row in surfaces)
     return _row(*_band(pitch, minimum, maximum, band),
-                f"{governing['surface']} reaches {command:+.2f}° with ±{band:g}° model band",
-                unresolved=_comparison_gap(sample, "deflection_deg", band), units="deg",
-                governing_surface=governing["surface"], surfaces=surfaces)
+                f"{governing['surface']} reaches {edge:+.2f}° at the model-band edge "
+                f"({governing['deflection_deg']:+.2f}° nominal)",
+                unresolved=_pitch_comparison_gap(sample, "deflection_deg", band, avl_authoritative), units="deg",
+                full_roll_deg=full_roll, governing_surface=governing["surface"],
+                governing_roll_direction=governing["roll_direction"], governing_deflection_deg=edge,
+                surfaces=surfaces)
 
 
-def roll_authority_check(model, sample, quantities, travel, band):
+def roll_authority_check(model, sample, quantities, travel, band, *, full_roll=None, avl_authoritative=False):
     """Check both signs of target helix directly within the quasi-steady range."""
     target = quantities["wingtip_helix_min"]
     if not 0 < target < .10:
@@ -105,6 +137,10 @@ def roll_authority_check(model, sample, quantities, travel, band):
         right, left = travel["elevon_right"], travel["elevon_left"]
         low = max(right["min"] - pitch, pitch - left["max"])
         high = min(right["max"] - pitch, pitch - left["min"])
+        if full_roll is not None:
+            low, high = max(low, -full_roll), min(high, full_roll)
+        if 0 < low - high <= _TRAVEL_TOLERANCE_DEG:
+            low = high = (low + high) / 2 if full_roll is None else min(max(low, -full_roll), full_roll)
         for helix in (-target, target):
             def rolling(roll):
                 return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
@@ -120,6 +156,8 @@ def roll_authority_check(model, sample, quantities, travel, band):
                 if abs(derivative) < 1e-8:
                     return open_row("AVL has no resolved roll effectiveness over the remaining travel")
                 roll = -neutral_cl / derivative
+                if low - _TRAVEL_TOLERANCE_DEG <= roll <= high + _TRAVEL_TOLERANCE_DEG:
+                    roll = min(max(roll, low), high)
                 residual = float("inf")
                 for _ in range(2):
                     if not low <= roll <= high:
@@ -154,7 +192,8 @@ def roll_authority_check(model, sample, quantities, travel, band):
     best = max(min(row["travel_margin_deg"] for row in samples if row["band_offset_deg"] == offset)
                for offset in (-band, 0., band))
     return _row(expected, worst, best, f"AVL roll travel margin {worst:+.2f}° at |pb/(2V)|={target:g}",
-                unresolved=_comparison_gap(sample, "deflection_deg", band), units="deg", samples=samples)
+                unresolved=_pitch_comparison_gap(sample, "deflection_deg", band, avl_authoritative), units="deg",
+                full_roll_deg=full_roll, samples=samples)
 
 
 def wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_factor, pitch=0.):
