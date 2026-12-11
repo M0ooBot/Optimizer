@@ -27,16 +27,6 @@ _SESSIONS = ContextVar("avl_sessions", default=None)
 # graphics, enter OPER and toggle body-axis rates, so a session sends them once.
 _SESSION_PREFIX = ["plop", "g", "", "oper", "o", "r", ""]
 _SESSION_POLL_SECONDS = .002
-# AeroSandbox 4.2.10's `AVL.run` error when AVL writes no stability output.
-_NO_OUTPUT_MESSAGE = (
-    "It appears AVL didn't produce an output file, probably because it crashed.\n"
-    "To troubleshoot, try some combination of the following:\n"
-    "\t - In the AVL constructor, verify that either AVL is on PATH or that the `avl_command` parameter is set.\n"
-    "\t - In the AVL constructor, run with `verbose=True`.\n"
-    "\t - In the AVL constructor, set the `working_directory` parameter to a known folder to see the AVL input and output files.\n"
-    "\t - In the AVL constructor, set the `timeout` parameter to a large number to see if AVL is just taking a long time to run.\n"
-    "\t - On Windows, use `avl.open_interactive()` to run AVL interactively in a new window.\n"
-)
 
 
 def avl_sessions_enabled():
@@ -60,7 +50,9 @@ class _AVLSession:
     stability output under a new name, which avoids AVL's overwrite prompt.
     A run-case file saved after it marks the end of the state. AVL saves that
     file with or without a solution, so a marker without output means that
-    AVL found no solution, as an unconverged trim does.
+    AVL found no solution, as an unconverged trim does. AVL starts each
+    state's iteration from the previous state's alpha and controls, while a
+    fresh process starts from zero, so a fresh run decides such a state.
     """
 
     def __init__(self, executable, lattice):
@@ -87,10 +79,12 @@ class _AVLSession:
     def run(self, executable, lattice, keystrokes, timeout):
         """Execute one state's keystrokes after the OPER prefix and return AVL's stability output.
 
-        Return None when AVL stops, times out or leaves no marker. The caller
-        then discards the session. Raise AeroSandbox's missing-output error
-        when AVL finished the state without a solution. The session's input
-        stays in step, since a refused `st` reads no further line.
+        Return None when AVL stops, times out, leaves no marker or finishes
+        the state without a solution. The caller then discards the session
+        and runs the state in a fresh subprocess. After a state without a
+        solution the session's input stays in step, since a refused `st`
+        reads no further line, but its operating variables do not start
+        where a fresh run's do.
         """
         if (executable, lattice) != self.key:
             raise RuntimeError("An AVL session serves only its own lattice and moment reference")
@@ -110,8 +104,8 @@ class _AVLSession:
                 return None
             sleep(_SESSION_POLL_SECONDS)
         if not output.exists():
-            # A fresh run fails the same way, so the state is not repeated there.
-            raise FileNotFoundError(_NO_OUTPUT_MESSAGE)
+            # A fresh run starts from zero and may still converge, so it decides.
+            return None
         try:
             return output.read_text(encoding="utf-8")
         except OSError:

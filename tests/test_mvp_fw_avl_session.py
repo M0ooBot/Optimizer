@@ -162,16 +162,40 @@ def test_unconverged_trim_gives_todays_error_and_a_fresh_session(avl_path, monke
         begun = perf_counter()
         with pytest.raises(ControlSolveError) as session_error:
             _run(avl, impossible)
-        # The session reports AVL's missing solution at once instead of waiting
-        # for its timeout and repeating the state in a fresh subprocess.
+        # The session sees AVL's missing solution at once instead of waiting
+        # for its timeout, and one fresh subprocess decides the state.
         assert perf_counter() - begun < 5
-        assert not fresh_runs
+        assert len(fresh_runs) == 1
         assert str(session_error.value) == str(fresh_error.value)
-        # The rejected state closed its session, so the next state starts from a fresh AVL.
+        # The unsolved state closed its session, so the next state starts from a fresh AVL.
         assert started[0].poll() is not None
         _assert_identical(_run(avl, _states()[2]), expected)
     assert len(started) == 2
-    assert not fresh_runs
+    assert len(fresh_runs) == 1
+    assert not _avl_children()
+
+
+@pytest.mark.parametrize("warm, cl", [
+    (dict(alpha=10., pitch=-5.), 2.76),
+    (dict(alpha=-5., pitch=5.), 2.76),
+    (dict(alpha=-20., pitch=20.), 2.70),
+    (dict(alpha=-20., pitch=20.), 2.75),
+])
+def test_a_trim_the_session_cannot_solve_gets_the_fresh_result(avl_path, monkeypatch, warm, cl):
+    """AVL iterates from the previous state, so a fresh start may solve a trim the session does not."""
+    candidate = _wing(airfoil="mh45", washout=3.)
+    target = dict(speed=12., atmosphere=WARM, cg=CG, cl=cl, cm=0.)
+    expected = _run(FlyingWingAVL(candidate, avl_path), target)
+    started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        _run(avl, dict(speed=12., atmosphere=WARM, cg=CG, **warm))
+        _assert_identical(_run(avl, target), expected)
+        # The warm session found no solution, so it closed and a fresh run decided.
+        assert len(fresh_runs) == 1
+        assert started[0].poll() is not None
+    assert len(started) == 1
     assert not _avl_children()
 
 
@@ -182,22 +206,30 @@ def test_a_session_stays_in_step_after_an_unconverged_state(avl_path, monkeypatc
         _run(FlyingWingAVL(candidate, avl_path), impossible)
     following = [_states()[index] for index in (0, 2, 4, 0)]
     fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in following]
-    # Production closes a session after a rejected state. Keep it here to show
-    # that the refused output leaves no keystroke for the next state to misread.
-    monkeypatch.setattr(mvp_fw_avl, "discard_avl_session", lambda: None)
+    # Production closes a session after an unsolved or rejected state and lets a
+    # fresh run decide. Keep it open here, until the scope ends, to show that the
+    # refused output leaves no keystroke for the next state to misread.
+    keep = [True]
+    close = mvp_fw_avl._Sessions.close
+    monkeypatch.setattr(mvp_fw_avl._Sessions, "close", lambda self: None if keep[0] else close(self))
     started = _sessions(monkeypatch)
     fresh_runs = _fresh_runs(monkeypatch)
     avl = FlyingWingAVL(candidate, avl_path)
     with avl_session_scope():
-        for _ in range(2):
-            with pytest.raises(ControlSolveError) as session_error:
-                _run(avl, impossible)
-            assert str(session_error.value) == str(fresh_error.value)
-        for actual, expected in zip([_run(avl, state) for state in following], fresh, strict=True):
-            _assert_identical(actual, expected)
-        assert started[0].poll() is None
+        try:
+            for _ in range(2):
+                with pytest.raises(ControlSolveError) as session_error:
+                    _run(avl, impossible)
+                assert str(session_error.value) == str(fresh_error.value)
+            # Each unsolved state went to one fresh subprocess and no valid state did.
+            assert len(fresh_runs) == 2
+            for actual, expected in zip([_run(avl, state) for state in following], fresh, strict=True):
+                _assert_identical(actual, expected)
+            assert started[0].poll() is None
+        finally:
+            keep[0] = False
     assert len(started) == 1
-    assert not fresh_runs
+    assert len(fresh_runs) == 2
     assert not _avl_children()
 
 
