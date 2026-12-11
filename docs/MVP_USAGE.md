@@ -33,6 +33,8 @@ uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py \
 
 ## Hand-launch flying-wing study
 
+The study sends its inputs to the installed AVL executable and the stock AeroSandbox solvers. The Optimizer prepares geometry, selects the prescribed cases, drives trim, checks the returned forces and moments, and schedules independent work within the chosen compute budget. The run records the selected AVL executable's SHA-256.
+
 Call `evaluate_candidate` with `design_folder: flying-wing-1` and a revision from the [tailless bundle contract](FW_SPIKE.md). The workbook uses the `pack_forward` and `pack_aft` cases. Use `pending` to review the workbook before geometry arrives. The main flight day uses 0 °C and the warm day uses 20 °C at the same site elevation. The warm-day bare-wing stall prediction supplies P1 in m/s, with the first-stall station and low, expected and high estimates.
 
 A comparison declares a lower-stall-speed winner only when both candidates have confirmed eligibility and their reported ranges establish the order. W10 remains open for the designer's hand-launch decision. A screened candidate with incomplete evidence or a selected subset of mass cases has a diagnostic P1. Full run details include the trim comparison, section loads, both flight days, installed propulsion gaps and the proposed CG window or its unresolved reason.
