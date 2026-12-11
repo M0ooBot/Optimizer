@@ -142,12 +142,18 @@ def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
         return None, "WingBuilder envelope evidence is stale for assembled or delivered STEP CAD", {}
     envelopes = source.get("envelopes")
     disc = source.get("propeller_disc")
+    not_checked = source.get("not_checked", [])
     if (not isinstance(envelopes, dict) or set(envelopes) != set(_ENVELOPES)
-            or not all(map(_valid_clearance, envelopes.values())) or not _valid_clearance(disc)):
+            or not all(map(_valid_clearance, envelopes.values())) or not _valid_clearance(disc)
+            or not isinstance(not_checked, list)
+            or not all(isinstance(item, str) and item.strip() for item in not_checked)):
         return None, "WingBuilder installation clearances are incomplete or inconsistent", {}
     detail = dict(envelopes=envelopes, propeller_disc=disc,
                   propeller_disc_clearance_mm=disc["min_clearance_mm"],
                   propeller_disc_clearance_min_mm=propeller_disc_clearance_min)
+    if not_checked:
+        # For example a catalog servo's horn, which leaves the skin by design.
+        detail["not_checked"] = list(not_checked)
     failures = [name for name, result in envelopes.items() if not result["pass"]]
     if not disc["pass"] or disc["min_clearance_mm"] < propeller_disc_clearance_min:
         failures.append("propeller_disc")

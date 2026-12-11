@@ -603,6 +603,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     cg = dict(status="open", min_mm=None, max_mm=None, width_mm=None, cruise_trim_deg=None,
               reason="A recommended CG requires closed static margin, trim and roll evidence")
     record["not_checked"] = ["Awaiting WingBuilder candidate geometry"] if candidate is None else []
+    record["not_checked"].extend(record["requirements"].get("envelope_fit", {}).get("not_checked", []))
     if candidate and any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
         from .mvp_fw_study import HandLaunchSetup, run_hand_launch
 

@@ -172,6 +172,16 @@ def test_evidence_requires_matching_cad_workbook_and_catalog(bundle):
     assert envelope_verdict(candidate, workbook, catalog)[0] is None
 
 
+def test_envelope_not_checked_items_reach_the_verdict(bundle):
+    horn = "servo horn and pushrod path (exits the lower skin by design)"
+    workbook, catalog = _bound_evidence(bundle, edit_envelope=lambda source: source.update(not_checked=[horn]))
+    candidate = read_candidate(bundle)
+    passed, _, detail = envelope_verdict(candidate, workbook, catalog)
+    assert passed is True and detail["not_checked"] == [horn]
+    candidate.envelope["not_checked"] = [""]
+    assert envelope_verdict(candidate, workbook, catalog)[0] is None
+
+
 def test_spar_detail_preserves_measurements_and_rejects_impossible_engagement(bundle):
     workbook, _ = _bound_evidence(bundle)
     candidate = read_candidate(bundle)

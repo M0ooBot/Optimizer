@@ -12,6 +12,14 @@ The centre section, fins and elevons use distinct regular-PLA engineering estima
 
 The starting avionics allowance is 1–4 W, expected 2 W. The endurance calculation applies a provisional 80% study reserve multiplier to catalog usable energy. P1 uses first-section stall speed. The designer confirms the formula and worked example before candidate ranking. Use the FW-2 solver authority recorded in the plan and solver spike. Carry the model and cold-pack limitations beside run verdicts.
 
+## Elevon servos: SG90, mounted flat (2026-12-10)
+
+The placeholder servo boxes are replaced by the designer's SG90. The catalog entry `sg90` stores its simplified geometry as plain numbers in the servo's own frame: case, mounting tabs, gear tower, output shaft and the overall envelope (11.8 × 29.92 × 32 mm). `tools/derive_servo_geometry.py` measured them once from the designer's STEP, which is kept as the source reference at `data/catalog/sources/sg90/SG90.STEP` with its sha256; no check reads the STEP. The frame's origin is the case centre, +y runs out along the output shaft, x across the 11.8 mm width and z along the tabs, with the shaft toward +z. Mass is the listed 9 g nominal, ±5 % pending weighing.
+
+Both servo rows now use `mass_model` catalog, `catalog_id` sg90 and no workbook envelope. The station locates the servo frame's origin, and `rotation_x/y/z` turn the frame into workbook axes (extrinsic about x, then y, then z, in degrees). Default (designer ruling): flat, at the old stations x 0.213 m, y ±0.052 m, z 0. The 11.8 mm width is vertical, the output shaft points outboard along the span with the shaft at the case's aft end, and the horn exits through the lower skin. Right (0°, 90°, 0°); left (180°, −90°, 0°), the right servo turned half a turn about the chord, not mirrored, so both shafts sit aft. The agent may move and re-orient the servos.
+
+WingBuilder checks the servo envelope box at the workbook station and rotation with the 1 mm clearance. The horn and pushrod path leave the skin by design and are reported as not checked. Full solid collision is not modelled.
+
 ## FW-3 and later evidence
 
 Record candidate predictions and results here, followed by the selected CG window, elevon trim, main-wing span-loading exponent and the sign of yaw due to elevon roll. Enter CFD results, as-built measured masses, the flown CG and observed trim and handling when available.
