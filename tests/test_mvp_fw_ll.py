@@ -1,11 +1,14 @@
 """Regression for the continuous-wing fin blend that folded under LL refinement."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
 from planeopt import aero
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
 from planeopt.mvp_fw_flight import _ll, _ruled_ll_model, ll_comparison
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
 from tools.fw_ll_fin_regression import fin_blend_fixture
 
 
@@ -61,3 +64,25 @@ def test_full_comparison_tries_both_meshes_independently(monkeypatch, fins):
     assert fine["static_margin_delta_vs_avl"] == pytest.approx(0.)
     assert fine["normal_force_residual_n"] == pytest.approx(0., abs=1e-8)
     assert fine["pitch_residual_nm"] == pytest.approx(0., abs=1e-8)
+
+
+def test_memory_limited_comparison_keeps_coarse_mesh_and_explains_unresolved_fine_mesh(monkeypatch):
+    geometry = fin_blend_fixture()
+    atmosphere = STANDARD_ATMOSPHERE
+    speed, alpha, pitch, cg = 12., 3., 0., [.106, 0., 0.]
+    coefficients = _ll(geometry, speed, atmosphere, cg, alpha, pitch, 8, ruled=True)
+    q_s = .5 * atmosphere.rho * speed**2 * geometry.s_ref
+    sample = dict(speed_ms=speed, cg_xyz_m=cg, motor_forces_xyz_n=[],
+                  mass_kg=q_s * coefficients["CL"] / 9.80665, climb_angle_deg=0.,
+                  thrust_pitch_nm=-q_s * geometry.c_ref * coefficients["Cm"],
+                  alpha_deg=alpha, deflection_deg=pitch)
+    available = (1 << 30) + aero.LL_CENTER_CACHE_BYTES + (2 << 20)
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=available, total=4 << 30))
+    with EvaluationRuntime(ComputeSettings("custom", 1)).scope():
+        comparison = ll_comparison(geometry, atmosphere, None, sample, ruled=True)
+    coarse, fine = comparison["meshes"]
+    assert coarse["valid"]
+    assert not comparison["valid"] and not fine["valid"]
+    assert "128 panels needs about" in fine["reason"]
+    assert "available after the system reserve" in fine["reason"]
