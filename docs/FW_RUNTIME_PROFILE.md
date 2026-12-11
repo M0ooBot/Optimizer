@@ -10,7 +10,7 @@ Benchmarks ran in WSL2 (kernel 6.18.33.2) on an Intel Core Ultra 9 285 with 24 l
 
 Each evaluation starts with fresh solver state. Geometry and exact solver results can be shared only within one evaluation. Repeated client trials can benefit from the operating-system page cache and libraries already loaded by the service. The baseline source is `4c2f56f5913324aa7d90405b7b4257ac687b6ee0`. The first optimized archive uses `6a7792bf`. The archived candidate has the 12 and 18 m/s study speeds. Its manifest, section file, workbook, intent and catalog hashes are `ad755106e9f09c13b58b296f51993fa046174b3ca7301c82236b05ca42e11caa`, `7d7ec54ec6207945d97b6a1c07bc4e0583eb804e2691eb60f9ad6c3988b75629`, `fb1f8ce07fef98f71497c892cb844f6507131e0829bfe563f9d0fab30e2bb7d2`, `1521d0759f02dbe5d7bed4785800226100541966b0d469f74f22729146aa79ad` and `28dbd225a8d97f9b605de5e93224285e1a9fabf893e410bac32e3cdf44fb87a6` respectively.
 
-Compute mode **all** uses the process CPU limit as a ceiling. Mode **custom** accepts a positive limit. Loaded BLAS pools and native solver children use one native thread per active task. Independent first-section stall tasks spawn across both days. Their worker count is limited by available memory, ready tasks, CPU budget and the Windows process-pool limit. Other independent trim pairs and CG stations use bounded thread batches. The run records the settings, peak active workers, native thread limits and CPU backend. The current stages use no hardware accelerator.
+Compute mode **all** uses the process CPU limit as a ceiling. Mode **custom** accepts a positive limit. Loaded BLAS pools and native solver children use one native thread per active task. Independent first-section stall tasks spawn across both days. Their worker count is limited by available memory, ready tasks, CPU budget and the Windows process-pool limit. Flight-day trim cases use bounded thread batches. CG trim pairs and the nominal lifting-line comparisons spawn processes under the same limits. The run records the settings, peak active workers, native thread limits and CPU backend. The current stages use no hardware accelerator.
 
 The native Windows scheduler smoke used CPython 3.12.14 and the locked runtime libraries. Custom limit 2 ran four jobs across exactly two spawned worker processes with `OMP_NUM_THREADS=1` in every child. Effective and peak concurrency both recorded two. The hardware inventory reported an NVIDIA RTX 5070. The aerodynamic timings in this report were measured in WSL2.
 
@@ -79,6 +79,46 @@ The lifting-line task sum doubled with an unchanged call count. The 446 LL drag 
 | CG rounded confirmations | 74.777 | Three stations in sequence, 18 pairs each |
 
 The CG scan remains the largest stage at 60.7% of the round trip. Its pair tasks are limited by single-interpreter LL work and by batch barriers. The 124.8 s before the scan runs unchanged code. In the control's CPU trace, that span kept about one core busy for roughly 80 s.
+
+### Spawned CG pair workers
+
+The `7fffe8a6` CG pairs ran as threads in the service process. Each powered trim calls the bare-wing lifting line for drag, and that call is mostly interpreter work. In the shared-pool trials the 446 CG drag calls averaged 3.76 s against 0.204 s alone. `65083b1c` sends the independent OFF→ON pairs of coarse layers, isolated stations and the rounded reporting stations to spawned processes through the existing memory-aware process batch. Each worker receives the station trim state and the two day models once per batch. Launch pairs start first. Results return in job order and are assembled in station order with the same reasons. The three reporting stations share one batch once the grid has a connected range. They are still checked forward, aft, then balance. A blocked forward station therefore ends the check before the aft station is read, although its pairs were already solved. One CPU and nested case workers keep the in-order solve. A failing process task now stops new submissions, and the batch raises the earliest failure in input order. `465a0eaa` also caps OpenMP in each thread case worker, because the evaluation scope's limit applied only to the evaluation thread.
+
+Three all-compute calls on the frozen compact fixture returned in **188.08, 189.02 and 188.10 s**. A same-source `7fffe8a6` control on the same device state took 321.76 s. Only one evaluation ran at a time, and no other benchmark or test suite was active.
+
+| Compact run | Source | Round trip (s) | CG scan (s) | Peak workers | AVL task sum (s) | LL task sum (s) |
+|---|---|---:|---:|---:|---:|---:|
+| `evaluation-58235e390c0440beb2672a8363409c3e` | `465a0eaa` | 188.078 | 61.303 | 24 | 1,069.14 | 442.13 |
+| `evaluation-ef0b2cd2458444cf820b9ee87e906abf` | `465a0eaa` | 189.015 | 61.464 | 24 | 1,068.81 | 444.42 |
+| `evaluation-241a42b7a3fc4d2490dd6e21d239b861` | `465a0eaa` | 188.098 | 61.220 | 24 | 1,070.56 | 443.28 |
+| `evaluation-7d8425a4e78e470280e6a5a189f006d1` | `465a0eaa`, custom six CPUs | 320.663 | 181.383 | 6 | 1,061.94 | 367.94 |
+| `evaluation-ceb9573a625f424d8e84611959608fe4` | `7fffe8a6` control | 321.759 | 195.550 | 24 | 1,118.76 | 2,024.28 |
+
+Each trial made 2,192 AVL and 1,164 lifting-line calls. Compared with the `c7136fba` compact reference, the strict audit reported only the two model-digest fields for all four `465a0eaa` records. The four records matched each other with zero differences, and the control matched the earlier `7fffe8a6` record with zero differences. All 16 trims, 48 mesh reports and six W7 jobs returned, and all eight CG stations verified the 132.7–134.3 mm range.
+
+The 446 CG drag calls took 130.8 task-seconds, or 0.293 s per call, compared with 3.84 s in the control. Over the CG scan the mean count of live AVL processes rose from 4.90 to 15.82–15.92. Idle AVL slots fell from 79.6% to 33.7–34.1%. The scan now runs three process batches: the two coarse layers and the reporting stations. Each lasts about as long as its slowest launch pair, which took 18.2–19.4 s in the fastest trial. The five process batches of a trial, including W7 and the nominal LL comparisons, spent 6.28 s in total with no task running while workers started and the last tasks finished.
+
+The six-CPU call never exceeded six live AVL processes or six workers. Its CG scan took 181.38 s. On the native Windows scheduler the batch uses the same spawn start method and 61-worker cap as the W7 and nominal LL batches. The workers rebuild the AVL file lock, lattice files and measured-state AeroSandbox atmosphere after unpickling. Shared worker state travels with each task, so starting a worker does not wait for the previous worker's imports. These points were checked in code only. The Windows path was not run.
+
+| Process | Peak memory |
+|---|---:|
+| Spawned case worker, high-water RSS | 198 MiB |
+| AVL child | 70 MiB |
+| Service process | 264 MiB |
+| Whole benchmark process tree | 6,041 MiB |
+| Lowest available system memory | 18,203 MiB |
+
+The batch reserves 672,931,840 bytes per worker, about 2.4 times the measured worker and AVL child together. The fastest trial saved 133.68 s against the same-day control. It finished **158.08 s above the target**. The spawned pair workers are kept. [Spawned CG pair data](../tools/data/fw_runtime_compact_465a0eaa_process_cg_pairs.json)
+
+| Fastest spawned-pair trial | Elapsed (s) | Measured schedule |
+|---|---:|---|
+| W7 batch | 4.41 | Six spawned stall calculations |
+| Warm and cold flight days | 57.77 | Days in sequence. Each runs a 5.6 s thread batch, then 27–38 AVL and 34–45 LL calls on the evaluation thread |
+| W4 command and launch W5 rows | 33.29 | 64 AVL calls in sequence on the evaluation thread |
+| Nominal lifting-line comparisons | 30.94 | 16 spawned cases; the longest launch case made 69 LL calls in 29.81 s |
+| CG scan | 61.30 | Three process batches, each waiting for its slowest launch pair |
+
+The CG scan is now 32.6% of the round trip. The 126.4 s of study time before it runs unchanged code. Apart from the W7 and nominal LL process batches and two 5.6 s thread batches, that span runs on the evaluation thread. The 1,069.14 AVL task-seconds averaged 0.488 s per state. Spread perfectly across 24 slots they would take 44.55 s, and with the lifting-line task time 63.0 s. A 30-second call at perfect packing has 720 slot-seconds. With lifting-line and W7 work unchanged, that leaves 257 s for AVL: 0.117 s per state for all 2,192 states, or at most 527 states at the measured cost. The longest dependent chains are already near the target on their own: a launch pair takes 18–19 s, the four W5 launch rows 33.29 s in sequence and the longest nominal LL case 29.81 s. Reaching 30 s requires cheaper AVL states and shorter dependent chains, in addition to running the independent flight days, W5 rows and LL comparisons concurrently.
 
 ## Historical optimization measurements
 
