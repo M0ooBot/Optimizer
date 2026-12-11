@@ -1,0 +1,41 @@
+# FW-3 bought-part CAD evidence
+
+The small regular-PLA first flyer needs a bought motor with a usable detailed CAD model for the exact product and variant. Verify original geometry before recommending the motor and verify each installed bought part's geometry before approving it for export. Keep the small build and the larger D3548 900 KV, 4S 4000 mAh, 10 mm tube design on separate parts lists and workbooks.
+
+## Small regular-PLA first flyer
+
+| Item | Exact product | What remains open |
+| --- | --- | --- |
+| Motor proposal | KDE Direct KDE2315XF-965 | Maker STEP downloaded and imported, with the source and measured data bound in the catalog. The exact fitted adapter and folding hub still need their own CAD evidence. Confirm installed airflow and power with the selected folding propeller before approving the motor. [Product and STEP listing](https://www.kdedirect.com/products/kde2315xf-965) |
+| Receiver proposal with detailed CAD | ModalAI M0184 Rev A, `MDK-M0184-1-01` | The four PWM outputs are 3.3 V solder pads. Requires a compatible 900 MHz ExpressLRS transmitter module with matching firmware major version. Verify compatibility with the actual ESC and servo signals, harness and connectors. The source lacks external antennas and leads. [Manufacturer specification and CAD listing](https://docs.modalai.com/M0184/) · [Exact buyable kit](https://www.modalai.com/products/m0184) |
+| 2.4 GHz receiver lead | RadioMaster ER4, `HP0157.RX-ER4` | Four PWM channels for throttle and both elevons and a 2.4 GHz ExpressLRS transmitter. The maker gives a 30 × 15 × 5 mm body and 3 g nominal mass. This remains an unapproved lead while exact CAD is missing. [Manufacturer specification](https://radiomasterrc.com/collections/er-series-receivers/products/er4-2-4ghz-elrs-pwm-receiver) |
+| ESC carried from FW-2 | Hobbywing Skywalker 20A V2 Mini, `30205201` | No matching detailed STEP located. The larger Skywalker V2 and the 30 A Mini are different parts. Validate the proposed power train and select an ESC before finalizing the workbook. [Manufacturer SKU list](https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc) |
+| Battery carried from FW-2 | Tattu FunFly 1300 mAh 4S 100C XT60, `TA-FF13004SP` | No matching detailed STEP located for the pack with its plugs and leads. [Manufacturer specification](https://www.grepow.com/fpv/5-inch-fpv-drone.html) |
+| Folding propeller carried from FW-2 | aero-naut CAMcarbon 8×4 blade pair, `723413` | No matching detailed STEP located for the blades and installed yoke and shaft adapter. The APC aerodynamic surrogate cannot establish installation fit. [Exact blade identification](https://www.modellbau-berlinski.de/rc-planes-and-accessories/accessories/propellers/electric-folding-propellers/cam-carbon-blades-8x4---folding-airscrew) |
+| Elevon servos | Tower Pro SG90, `SG90` | Designer-supplied original STEP and regenerated dimensions. The 9 g installed mass is the designer's value. The output horn and the cable beyond the case exit require separate installation checks. [Catalog record](../data/catalog/sg90.json) |
+
+The official KDE archive contains `KDE2315XF-SERIES.STEP`. The maker links the same mechanical model on the exact 965 KV product page. The ISO AP214 file identifies SolidWorks 2016 as its authoring application. CadQuery imported eight valid solids and 971 faces. The case measures 28.3 mm in diameter and 28.5 mm in length. The full assembly envelope including the shaft measures 28.30 × 28.30 × 35.25 mm and the output axis is +z in the file, with a measured shaft diameter of 4.0 mm. The STEP omits the external leads, bullets and prop adapter. [Original manufacturer download](https://cdn.shopify.com/s/files/1/0496/8205/files/KDE2315XF-SERIES-STEP.rar?2869962491249612108=) · [Numeric record and source digest](../data/catalog/kde2315xf-965.json)
+
+Keep the original archive and extracted STEP unmodified. For offline validation place the extracted original at `data/catalog/sources/kde2315xf-965/KDE2315XF-SERIES.STEP`. Use the manufacturer's download to obtain the bytes. The public repository records the source and digest because the maker's site reserves redistribution rights. [Maker terms](https://www.kdedirect.com/pages/terms-of-service)
+
+The T-Motor AT2308 Long Shaft CAD listing was also checked. Its download returned bytes headed `%TSD-Header-###%` and could not serve as an ISO 10303 STEP original. [Manufacturer listing](https://uav-en.tmotor.com/2019/Motors_0226/210.html)
+
+The official ModalAI download is `M0184_RevA.step`. It imported as 475 valid solids and has a populated-board envelope of 33.00 × 23.00 × 3.69 mm. Verify the designer's transmitter frequency, firmware and protocol before selecting the receiver. A 2.4 GHz-only transmitter cannot bind to this variant. For offline verification, place the maker's original at `data/catalog/sources/modalai-m0184/M0184_RevA.step`. [Original manufacturer download](https://storage.googleapis.com/modalai_public/modal_drawings/M0184_RevA.step) · [Numeric record and source digest](../data/catalog/modalai-m0184.json)
+
+## Larger 10 mm tube wing
+
+Record the exact manufacturer and model of the D3548 900 KV motor before matching CAD. DongYang `D3548-05` is one manufacturer model with those headline numbers. The same general designation also appears on other products. Record the ESC, propeller and receiver separately once chosen. [DongYang product reference](https://www.dys.hk/product/D3548.html)
+
+## Validate before approval and export
+
+1. Match the manufacturer's part number and variant to the model. Preserve the original STEP under `sources/<catalog-id>/`, record its SHA-256, source and exact-match basis, and document what the source omits. A part remains proposed while its identity, source or geometry is unresolved. A simple envelope box does not establish exact model detail.
+2. Derive geometry from the installed part model using the CAD extra. `--derive` emits the STEP-frame dimensions, tight envelope and, for motors and propellers, the reviewed cylindrical shaft or hub feature. Add a text `frame` to explain how the workbook places the part. The SG90 keeps its dedicated feature derivation.
+3. Validate the numeric entry against the original STEP and obtain the designer's approval before changing `approval`. The default command verifies every approved catalog entry. Repeat `--part` to verify proposed entries ahead of approval. Current-repository tests check the source for every approved entry and also regenerate geometry when the CAD extra is installed.
+
+```sh
+uv run --extra cad python -m tools.validate_catalog_geometry --derive kde2315xf-965
+uv run --extra cad python -m tools.validate_catalog_geometry --part kde2315xf-965 --part modalai-m0184 --part sg90
+uv run --extra cad python -m tools.validate_catalog_geometry
+```
+
+Evaluation and replay use the numeric catalog records and preserve older catalog inputs. When approving a part or changing its numeric record, refresh the WingBuilder export and use the corresponding catalog digest for W9. Changing the workbook also requires fresh W8 and W9 evidence.

@@ -507,7 +507,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
             from .mvp_inputs import flying_wing_mass_elements
             surfaces, spars = flying_wing_mass_elements(candidate, workbook_sha256=hashes["workbook.xlsx"])
             geo_inputs.update(surface_mass_elements=surfaces, spar_mass_elements=spars)
-    cat_masses = ranges({k: v["mass_kg"] for k, v in catalog.items()})
+    cat_masses = ranges({key: entry["mass_kg"] for key, entry in catalog.items() if "mass_kg" in entry})
     mass_differences = {
         key: dict(catalog_id=part.catalog_id, workbook_kg=asdict(part.mass_kg),
                   catalog_kg=asdict(cat_masses[part.catalog_id]),

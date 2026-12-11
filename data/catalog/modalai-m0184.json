@@ -1,0 +1,40 @@
+{
+  "id": "modalai-m0184",
+  "kind": "receiver",
+  "maker": "ModalAI",
+  "part_number": "MDK-M0184-1-01",
+  "product": "M0184 Rev A 915 MHz Gemini ExpressLRS receiver with antennas and cable kit",
+  "datasheet": "https://docs.modalai.com/M0184/",
+  "read_date": "2026-12-11",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "maker_board_mass_kg": 0.00263,
+  "maker_board_dimensions_mm": [33, 23, 1.03],
+  "input_voltage_v": 5,
+  "pwm_outputs": 4,
+  "geometry_mm": {
+    "frame": "Native maker STEP coordinates in mm. x and y lie along the rectangular board edges, from the board corner at x = y = 0. z is normal to the board. The envelope includes the populated board and its connectors. Locate the external antennas and harness separately.",
+    "units": "mm",
+    "envelope": {"min": [0, 0, -1.45], "max": [33, 23, 2.24]},
+    "dimensions_xyz": [33, 23, 3.69],
+    "source_axes": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    "solid_count": 475,
+    "face_count": 5987
+  },
+  "geometry_source": {
+    "file": "sources/modalai-m0184/M0184_RevA.step",
+    "sha256": "7c152772256a336be195a3d829ef7517360567ca317a563f48f7dc60840fb108",
+    "maker": "ModalAI",
+    "part_number": "MDK-M0184-1-01",
+    "url": "https://storage.googleapis.com/modalai_public/modal_drawings/M0184_RevA.step",
+    "identity_basis": "The M0184 maker documentation links the M0184 Rev A board assembly, and the maker's MDK-M0184-1-01 product page identifies this board with antennas and cable kit.",
+    "derivation": "tools/validate_catalog_geometry.py"
+  },
+  "not_in_geometry": ["separate antennas", "separate leads and PWM solder harness"],
+  "approval_gaps": [
+    "Requires a compatible 900 MHz ExpressLRS module and matching firmware major version",
+    "Confirm installed cable and antenna masses and geometry",
+    "Verify 3.3 V PWM signal compatibility and the supplied or soldered harness"
+  ]
+}

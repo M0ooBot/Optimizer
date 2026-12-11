@@ -4,6 +4,7 @@ import asyncio
 import json
 import shutil
 import sys
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -43,6 +44,23 @@ def test_pending_selects_workbook_cases_and_keeps_screen_open(fw_design):
     assert days["warm_day"]["temperature_k"] == pytest.approx(293.15)
     with pytest.raises(ValueError, match="Select distinct mass cases"):
         evaluate(fw_design, "pending", ["loaded"], None, CATALOG)
+
+
+def test_installing_a_proposed_receiver_without_its_mass_leaves_mass_open(fw_design, monkeypatch):
+    from planeopt import mvp_evaluate
+
+    read_workbook = mvp_evaluate.read_workbook
+
+    def read_with_proposed_receiver(*args, **kwargs):
+        inputs = read_workbook(*args, **kwargs)
+        inputs.parts["receiver"] = replace(inputs.parts["receiver"], mass_model="catalog", catalog_id="modalai-m0184")
+        return inputs
+
+    monkeypatch.setattr(mvp_evaluate, "read_workbook", read_with_proposed_receiver)
+    result = evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+    mass = result["mass_cases"]["pack_forward"]
+    assert mass["mass_kg"] is None
+    assert "receiver: mass inputs" in mass["missing"]
 
 
 def test_pending_sae_accepts_subset_without_energy(sae_design):
@@ -133,7 +151,7 @@ def test_mcp_routes_cad_stdout_to_diagnostics(fw_design, caplog):
         parameters = StdioServerParameters(
             command=sys.executable,
             args=["-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent), "--catalog", str(CATALOG)],
-            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONPATH": str(REPO / "src")},
         )
         async with stdio_client(parameters) as (reader, writer):
             async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=45)) as client:
@@ -180,7 +198,7 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
         parameters = StdioServerParameters(
             command=sys.executable,
             args=["-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent), "--catalog", str(catalog)],
-            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONPATH": str(REPO / "src")},
         )
         async with stdio_client(parameters) as (reader, writer):
             async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=15)) as client:

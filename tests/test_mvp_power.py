@@ -72,9 +72,9 @@ def test_available_thrust_caps_current_and_preserves_the_requested_thrust_failur
 def test_all_catalog_bench_points_match_calibration_and_stay_inside_band():
     parts = catalog_parts(CATALOG)
     reports = static_test_report(parts)
-    assert {row["motor_id"] for row in reports} == {
-        key for key, part in parts.items() if part["kind"] == "motor"
-    }
+    reported = {row["motor_id"] for row in reports}
+    assert {"cobra-2808-30", "cobra-2814-16", "cobra-2814-20"} <= reported
+    assert reported == {key for key, part in parts.items() if part["kind"] == "motor" and "static_test" in part}
     for row in reports:
         for metric in row["metrics"].values():
             assert metric["low"] <= metric["measured"] <= metric["high"], row

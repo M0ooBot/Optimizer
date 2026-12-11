@@ -89,6 +89,9 @@
     "file": "sources/sg90/SG90.STEP",
     "sha256": "7aea2f087950e254d79c98648cb05fe6682f60ac3936e5143af2e2ccb77985a8",
     "product": "SG90",
+    "maker": "Tower Pro",
+    "part_number": "SG90",
+    "identity_basis": "Designer identified this STEP as the standard SG90 used for the installed servos on 2026-12-10. The nominal case dimensions reproduce the SG90 catalog geometry.",
     "schema": "AP214 (AUTOMOTIVE_DESIGN), 4 solids, written by SolidWorks 2026",
     "supplied": "Designer, 2026-12-10, as a standard SG90. Reference only: no check reads it.",
     "derivation": "tools/derive_servo_geometry.py"
