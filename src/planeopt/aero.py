@@ -30,7 +30,7 @@ from scipy.optimize import brentq, least_squares, root
 
 from . import geometry
 from .atmosphere import Atmosphere, STANDARD_ATMOSPHERE
-from .mvp_runtime import active_runtime, stage
+from .mvp_runtime import active_runtime, reserved_case_worker, stage
 from .reference import NEURALFOIL_MODEL_SIZE, moment_reference
 
 EXCRESCENCE = 1.08  # saddle, hatch lips, wires, hinge gaps (section 3.1)
@@ -106,6 +106,18 @@ def _foil_key(foil):
 
 
 _POLAR_BATCH = ContextVar("lifting_line_polar_batch", default=None)
+LL_CENTER_CACHE_BYTES = 128 * 1024**2
+
+
+def _panel_count(airplane, strips):
+    return strips * sum((len(wing.xsecs) - 1) * (2 if wing.symmetric else 1)
+                        for wing in airplane.wings)
+
+
+def lifting_line_worker_memory(airplane, strips):
+    # Dense work arrays and the private panel cache are in addition to the
+    # interpreter and solver data. A 1,952-panel worker reached 1.29 GiB RSS.
+    return 512 * 1024**2 + LL_CENTER_CACHE_BYTES + 36 * 8 * _panel_count(airplane, strips)**2
 
 
 class _PolarCoefficient:
@@ -182,7 +194,7 @@ class _RuntimeLiftingLine(asb.LiftingLine):
 
     def get_induced_velocity_at_points(self, points, vortex_strengths=None):
         runtime = active_runtime()
-        capacity = 128 * 1024**2
+        capacity = LL_CENTER_CACHE_BYTES
         size = 3 * np.dtype(float).itemsize * len(points)**2
         # Only the repeated force recovery on the solver's fixed panel centers
         # uses this cache. Other point queries and flow-aligned wakes use ASB.
@@ -280,7 +292,18 @@ def _lifting_line_model(
     atmosphere=STANDARD_ATMOSPHERE, vortex_core_radius=LL_VORTEX_CORE_RADIUS,
 ):
     mesh = {} if spanwise_resolution is None else {"spanwise_resolution": spanwise_resolution}
-    solver = _RuntimeLiftingLine if active_runtime() else asb.LiftingLine
+    runtime = active_runtime()
+    if runtime and not reserved_case_worker():
+        panels = _panel_count(airplane, spanwise_resolution if spanwise_resolution is not None else 4)
+        # The current interpreter is already resident. Estimate additional
+        # dense arrays and the full optional velocity cache for this solve.
+        required = 36 * 8 * panels**2 + LL_CENTER_CACHE_BYTES
+        available = runtime.available_worker_memory()
+        if required > available:
+            raise ValueError(f"Lifting-line mesh of {panels} panels needs about {required / 1024**2:.0f} MiB "
+                             f"of free solver memory; {available / 1024**2:.0f} MiB is available after the system "
+                             "reserve. Free memory and rerun this mesh.")
+    solver = _RuntimeLiftingLine if runtime else asb.LiftingLine
     return solver(
         airplane=cache_lifting_line_polars(airplane),
         op_point=asb.OperatingPoint(atmosphere=atmosphere.asb(), velocity=V, alpha=float(alpha)),

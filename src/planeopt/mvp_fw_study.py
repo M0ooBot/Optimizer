@@ -198,16 +198,8 @@ def _finned_ll_diagnostics(task):
     return full_report, main_report
 
 
-def _ll_worker_memory(airplane, strips):
-    panels = strips * sum((len(wing.xsecs) - 1) * (2 if wing.symmetric else 1)
-                         for wing in airplane.wings)
-    # The vortex influence and dense linear solve allocate several panel-square
-    # double arrays at once. Reserve room for their temporaries and polar data.
-    return 384 * 1024**2 + 24 * 8 * panels**2
-
-
 def _case_worker_memory(airplane, strips):
-    return _ll_worker_memory(airplane, strips) if active_runtime() else 256 * 1024**2
+    return aero.lifting_line_worker_memory(airplane, strips) if active_runtime() else 256 * 1024**2
 
 
 class _Study:

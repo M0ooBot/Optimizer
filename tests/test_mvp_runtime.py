@@ -22,7 +22,8 @@ def test_invalid_compute_settings(compute):
 
 @pytest.mark.parametrize("limit", [1, 2])
 def test_native_threads_share_the_case_worker_budget(limit, monkeypatch):
-    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory", lambda: SimpleNamespace(available=1 << 32))
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=1 << 32, total=1 << 33))
     np.linalg.solve(np.eye(2), np.ones(2))
     before = {pool["filepath"]: pool["num_threads"] for pool in threadpool_info()}
     variables = {name: os.environ.get(name) for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")}
@@ -85,13 +86,39 @@ def _spawned_case(value):
         return os.getpid(), np.linalg.norm([value, 0.])
 
 
-def test_spawned_case_processes_inherit_the_cpu_budget(monkeypatch):
-    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory", lambda: SimpleNamespace(available=1 << 32))
-    runtime = EvaluationRuntime(ComputeSettings("custom", 2))
+@pytest.mark.parametrize("limit", [1, 2])
+def test_spawned_case_processes_inherit_the_cpu_budget(monkeypatch, limit):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    runtime = EvaluationRuntime(ComputeSettings("custom", limit))
     with runtime.scope():
-        outcomes = map_process_cases(_spawned_case, [1., 2.], worker_memory_bytes=1 << 28)
-    assert [value for _, value in outcomes] == [1., 2.]
+        outcomes = map_process_cases(_spawned_case, [1., 2., 3., 4., 5.], worker_memory_bytes=3 << 29)
+    assert [value for _, value in outcomes] == [1., 2., 3., 4., 5.]
     if runtime.cpu_limit == 2:
         assert all(pid != os.getpid() for pid, _ in outcomes)
+    else:
+        assert all(pid == os.getpid() for pid, _ in outcomes)
     assert runtime.report()["peak_concurrent_workers"] <= runtime.cpu_limit
-    assert runtime.report()["stages"][0]["calls"] == 2
+    assert runtime.report()["stages"][0]["calls"] == 5
+
+
+@pytest.mark.parametrize(("settings", "ceiling"), [
+    (ComputeSettings(), 5), (ComputeSettings("custom", 8), 5), (ComputeSettings("custom", 1), 1),
+])
+def test_worker_budget_reserves_memory_for_archived_a(settings, ceiling, monkeypatch):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=12 << 30, total=24 << 30))
+    representative = SimpleNamespace(wings=[SimpleNamespace(xsecs=[None] * 62, symmetric=True)])
+    worker_bytes = aero.lifting_line_worker_memory(representative, 16)  # Archived A has 1,952 panels.
+    assert worker_bytes > 1.29 * (1 << 30)
+    runtime = EvaluationRuntime(settings)
+    assert runtime._workers(worker_bytes) == min(runtime.cpu_limit, ceiling)
+
+
+def test_ll_reports_an_unaffordable_serial_mesh_before_allocating(monkeypatch):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=3 << 30, total=24 << 30))
+    refined = SimpleNamespace(wings=[SimpleNamespace(xsecs=[None] * 128, symmetric=True)])
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1))
+    with runtime.scope(), pytest.raises(ValueError, match="Lifting-line mesh of 4064 panels needs about"):
+        aero._lifting_line_model(refined, 12., 3., spanwise_resolution=16)

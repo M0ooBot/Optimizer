@@ -21,12 +21,13 @@ from threadpoolctl import threadpool_info, threadpool_limits
 
 _RUN = ContextVar("evaluation_runtime", default=None)
 _FRAME = ContextVar("evaluation_stage", default=None)
+_CASE_ALLOCATION = ContextVar("evaluation_case_has_memory_allocation", default=False)
 _NATIVE_BUDGET = Lock()
 _NATIVE_ENV = (
     "OMP_NUM_THREADS", "OMP_THREAD_LIMIT", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS",
 )
-_WORKER_MEMORY_RESERVE = 512 * 1024**2
+_WORKER_MEMORY_RESERVE = 1024**3
 
 
 @dataclass(frozen=True)
@@ -65,6 +66,10 @@ def _nvidia_accelerator_models():
 
 def active_runtime():
     return _RUN.get()
+
+
+def reserved_case_worker():
+    return _CASE_ALLOCATION.get()
 
 
 @dataclass
@@ -174,9 +179,14 @@ class EvaluationRuntime:
                 self.array_cache_bytes += size
             return arrays
 
+    @staticmethod
+    def available_worker_memory():
+        memory = psutil.virtual_memory()
+        reserve = max(_WORKER_MEMORY_RESERVE, 15 * memory.total // 100)
+        return max(0, memory.available - reserve)
+
     def _workers(self, worker_memory_bytes):
-        memory = max(0, psutil.virtual_memory().available - _WORKER_MEMORY_RESERVE)
-        return min(self.cpu_limit, max(1, memory // worker_memory_bytes))
+        return min(self.cpu_limit, max(1, self.available_worker_memory() // worker_memory_bytes))
 
     @contextmanager
     def _case_batch(self, backend):
@@ -209,6 +219,7 @@ class EvaluationRuntime:
 
         def run(value):
             token = _FRAME.set(_Span(labels))
+            allocation = _CASE_ALLOCATION.set(True)
             start = perf_counter()
             with self.lock:
                 self.live_workers += 1
@@ -218,6 +229,7 @@ class EvaluationRuntime:
                 with self.lock:
                     spans.append((start, perf_counter()))
                     self.live_workers -= 1
+                _CASE_ALLOCATION.reset(allocation)
                 _FRAME.reset(token)
 
         with self._case_batch("threads") as (spans, labels):
@@ -312,12 +324,14 @@ def _process_case(fn, value, labels):
     # The server capped the native pools in the inherited environment before
     # spawn. The local scope collects timings and keeps reuse inside this case.
     token = _FRAME.set(_Span(labels))
+    allocation = _CASE_ALLOCATION.set(True)
     start = perf_counter()
     try:
         with runtime.scope(limit_native=False):
             result = fn(value)
         return result, dict(runtime.counts), dict(runtime.cache_hits), (start, perf_counter())
     finally:
+        _CASE_ALLOCATION.reset(allocation)
         _FRAME.reset(token)
 
 
