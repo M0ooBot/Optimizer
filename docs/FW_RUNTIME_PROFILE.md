@@ -98,7 +98,7 @@ The two repeat trials at `336a4125` used the same frozen A inputs and default AV
 | `evaluation-ff80bb662e0744349219a7699725948a` | 1,240.742 | 12.072 | 78.782 | 931.203 | 3,920.025 |
 | `evaluation-4a19162ae53e44c1a970cdfcd57d9d90` | 1,238.427 | 12.659 | 78.196 | 927.528 | 3,921.965 |
 
-Each trial ran 1,835 AVL calls and 2,093 lifting-line calls, and included all six W7 jobs, 16 nominal trims, 32 full-mesh records, 16 valid bare-wing diagnostics, and the 21-station CG scan. The 32 full-mesh records identify their unresolved balance conditions. Every CG station remained blocked. The best of these stock A trials took 20 min 38.43 s, approximately 5.33× faster than the original archived A evaluation. The original benchmark had stopped before the CG scan under historical trim authority and did less flight work.
+Each trial ran 1,835 AVL calls and 2,093 lifting-line calls, and included all six W7 jobs, 16 nominal trims, 32 full-mesh records, 16 valid bare-wing diagnostics, and the 21-station CG scan. The 32 full-mesh records identify their unresolved balance conditions. Every CG station remained blocked. The best of these stock A trials took 20 min 38.43 s, approximately 5.33× faster than the original archived A evaluation. The original benchmark had stopped before the CG scan under historical trim authority and did less flight work. [Archived A stock-repeat data](../tools/data/fw_runtime_archived_a_336a4125_stock.json)
 
 ### Compact bounded-CG fixture
 
