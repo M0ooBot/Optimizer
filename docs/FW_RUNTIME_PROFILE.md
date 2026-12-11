@@ -213,6 +213,19 @@ The session saved 22.90 s against the same-day control and is kept. [Persistent 
 
 **Remaining costs.** In the fastest session trial the solver calls took 1,172.8 task-seconds: CG AVL states 611.1 s over 2,013 calls, the nominal LL diagnostics 351.5 s, the CG drag lifting line 129.3 s, the W5 rows and hand-launch climb trims 58.3 s, and the other nominal work 22.6 s. Spread perfectly over 24 slots after the 4.16 s W7 batch, this work takes **53.0 s**. The measured 60.03 s is 7.0 s above that floor.
 
+### Aerodynamically limited CG ends
+
+When W2, W3 or W5 sets an end of the recommended range, `cg_interval` bisects that end one isolated station at a time. The compact fixture never reaches that path, because its pack travel sets both ends. The [aerodynamic CG-end fixture](FW_RUNTIME_FIXTURES.md#aerodynamically-limited-cg-ends) widens the installed domain to 120.8–135.9 mm and keeps every other input. At `af82901d` every trial returned the bounded range 122.6–134.7 mm. W3 set the forward end in the warm power-off launch at the low level, at −4.67° nominal trim. W2 set the aft end in warm powered fast flight at the low level, at 7.00% MAC static margin. The scan verified 44 stations: 33 grid stations 0.471 mm apart, four bisection stations at each end and three rounded reporting stations. Only one evaluation ran at a time.
+
+| Aerodynamic CG-end run | AVL execution | Round trip (s) | CG scan (s) | Eight bisection stations (s) | AVL task sum (s) | LL task sum (s) |
+|---|---|---:|---:|---:|---:|---:|
+| `evaluation-e392783a43c74191816730e51ea8ca43` | Sessions | 285.01 | 274.20 | 96.85 | 3,694.3 | 1,156.3 |
+| `evaluation-70f5e85285464fdda7a9de3714d73b32` | Sessions | 284.05 | 273.58 | 97.11 | 3,650.9 | 1,186.9 |
+| `evaluation-0c5f4a660edc468291df6cdf8d090891` | Sessions | 287.47 | 277.44 | 97.96 | 3,714.7 | 1,200.8 |
+| `evaluation-e75c9bbae079416db5d9ff6ceb6a64e7` | Sessions off | 431.85 | 419.20 | 155.64 | 5,951.9 | 1,170.2 |
+
+Each trial made 11,371 AVL and 3,263 lifting-line calls with 24 peak workers. Sessions served 10,537 AVL states, 92.7%. The bisection stations run in sequence. Each took 11.5–13.0 s with sessions and 18.8–20.1 s with them off, so the eight took 35–37% of the scan. The 33 grid stations in shared pair batches and the rounded stations in one batch took the remaining 176–179 s with sessions. Against the median session trial, switching sessions off added 146.8 s, 58.5 s of it in the bisection. The strict audit with `--require-aerodynamic-cg-ends` found zero differences among the three session trials and the sessions-off trial. The compared sections were also identical as sorted JSON. [Aerodynamic CG-end data](../tools/data/fw_runtime_compact_aero_cg_af82901d.json)
+
 ## Historical optimization measurements
 
 The baseline dense STEP comparison was serial at the archived section count. Its inputs and witness are described in the [STEP fidelity diagnosis](FW_CENTRE_SAMPLING.md). The evaluator now carries the validated export evidence and retains every source hash check. W1 omits the whole-centre orientation search under the split-centre ruling. AVL reuses its immutable lattice bytes and sidecar airfoils while writing the exact reference point for each solve. Scout timings isolated the following numerical work on the archived A geometry at one native thread.
