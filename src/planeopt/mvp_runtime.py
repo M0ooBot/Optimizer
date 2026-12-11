@@ -198,7 +198,10 @@ class EvaluationRuntime:
             with self.lock:
                 self.live_workers += 1
             try:
-                return fn(value)
+                # OpenMP thread counts belong to the calling thread. The scope
+                # capped the evaluation thread, so cap each worker thread too.
+                with threadpool_limits(limits=1, user_api="openmp"):
+                    return fn(value)
             finally:
                 with self.lock:
                     spans.append((start, perf_counter()))
