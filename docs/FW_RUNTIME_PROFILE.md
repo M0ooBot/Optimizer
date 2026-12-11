@@ -10,7 +10,7 @@ Benchmarks ran in WSL2 (kernel 6.18.33.2) on an Intel Core Ultra 9 285 with 24 l
 
 Each evaluation starts with fresh solver state. Geometry and exact solver results can be shared only within one evaluation. Repeated client trials can benefit from the operating-system page cache and libraries already loaded by the service. The baseline source is `4c2f56f5913324aa7d90405b7b4257ac687b6ee0`. The first optimized archive uses `6a7792bf`. The archived candidate has the 12 and 18 m/s study speeds. Its manifest, section file, workbook, intent and catalog hashes are `ad755106e9f09c13b58b296f51993fa046174b3ca7301c82236b05ca42e11caa`, `7d7ec54ec6207945d97b6a1c07bc4e0583eb804e2691eb60f9ad6c3988b75629`, `fb1f8ce07fef98f71497c892cb844f6507131e0829bfe563f9d0fab30e2bb7d2`, `1521d0759f02dbe5d7bed4785800226100541966b0d469f74f22729146aa79ad` and `28dbd225a8d97f9b605de5e93224285e1a9fabf893e410bac32e3cdf44fb87a6` respectively.
 
-Compute mode **all** uses the process CPU limit as a ceiling. Mode **custom** accepts a positive limit. Loaded BLAS pools and native solver children use one native thread per active task. Independent first-section stall tasks spawn across both days. Their worker count is limited by available memory, ready tasks, CPU budget and the Windows process-pool limit. Flight-day trim cases use bounded thread batches. CG trim pairs and the nominal lifting-line comparisons spawn processes under the same limits. The run records the settings, peak active workers, native thread limits and CPU backend. The current stages use no hardware accelerator.
+Compute mode **all** uses the process CPU limit as a ceiling. Mode **custom** accepts a positive limit. Loaded BLAS pools and native solver children use one native thread per active task. Since `2389a140` the case work of an evaluation runs in one pool of spawned workers. A task starts when a CPU slot is free and its memory reservation fits beside the running tasks and idle workers, within the Windows process-pool limit. Critical batches start before background batches, whose evidence no other check reads. The run records the settings, peak active workers, native thread limits and CPU backend. The current stages use no hardware accelerator.
 
 The native Windows scheduler smoke used CPython 3.12.14 and the locked runtime libraries. Custom limit 2 ran four jobs across exactly two spawned worker processes with `OMP_NUM_THREADS=1` in every child. Effective and peak concurrency both recorded two. The hardware inventory reported an NVIDIA RTX 5070. The aerodynamic timings in this report were measured in WSL2.
 
@@ -119,6 +119,54 @@ The batch reserves 672,931,840 bytes per worker, about 2.4 times the measured wo
 | CG scan | 61.30 | Three process batches, each waiting for its slowest launch pair |
 
 The CG scan is now 32.6% of the round trip. The 126.4 s of study time before it runs unchanged code. Apart from the W7 and nominal LL process batches and two 5.6 s thread batches, that span runs on the evaluation thread. The 1,069.14 AVL task-seconds averaged 0.488 s per state. Spread perfectly across 24 slots they would take 44.55 s, and with the lifting-line task time 63.0 s. A 30-second call at perfect packing has 720 slot-seconds. With lifting-line and W7 work unchanged, that leaves 257 s for AVL: 0.117 s per state for all 2,192 states, or at most 527 states at the measured cost. The longest dependent chains are already near the target on their own: a launch pair takes 18–19 s, the four W5 launch rows 33.29 s in sequence and the longest nominal LL case 29.81 s. Reaching 30 s requires cheaper AVL states and shorter dependent chains, in addition to running the independent flight days, W5 rows and LL comparisons concurrently.
+
+### Overlapped pre-scan work
+
+At `465a0eaa` the 126 s before the CG scan ran in sequence: the W7 batch, each flight day's trim batch followed by its cruise evidence and hand-launch screen on the evaluation thread, the W4 command and the four W5 launch rows with 64 AVL calls in order, then the nominal LL batch. The measured data dependencies are narrower.
+
+| Work | Needs | Read by |
+|---|---|---|
+| W7 first-section stall, 6 tasks | Masses and atmospheres | Launch speeds, stall speeds, W7 rows, cruise lift margin, CG station validity |
+| Nominal OFF→ON trim pair, 8 tasks | W7 launch or stall speed. Powered trim starts from the OFF trim | W2 and W3 rows, W4, W5, LL diagnostics, cruise evidence, CG trim contexts |
+| Full-throttle trim, 8 tasks | W7 speed and power | Throttle row only, used once the OFF trim succeeds |
+| Hand-launch screen, 2 tasks | W7 launch speed, forward mass and power | Its own row only |
+| Cruise evidence, 4 tasks | The cruise OFF and powered trims | W6, W11, W12, I24 and LL roll rows only |
+| Nominal LL diagnostics, 16 cases × 3 meshes | Each case's trim | The report only. Under AVL authority no check, W4, W5 or CG reads them |
+| W4 command | All 16 nominal trims | W4 rows, W5 and CG launch limits |
+| W5 rows, 4 cases × 6 settings | W4 and the launch trims. Settings are independent | The CG gate |
+| CG scan | W4, W7 speeds, trim contexts and resolved W2, W3 and W5 rows | Recommended CG. Coarse layers, boundaries and reported stations depend on earlier layers |
+
+The critical chain is therefore W7, the nominal trim pairs, W5 and the CG scan. `2389a140` runs the pairs of both days in one process batch. Full-throttle trims and the hand-launch screens start beside them. Cruise evidence and the LL diagnostics, now one task per mesh, start when the trims return and run on background priority beside W5 and the CG scan. W5 solves the 24 roll settings in one batch. Each row reads its settings in order and stops where the in-order solve stops. Rows and tracked evidence are added in the original case order, so the record and the first reported error are unchanged. All of it runs in one spawned worker pool per evaluation, so later batches reuse the workers' imports. One CPU and nested case workers run the same work in place and in order. `924176e2` also reports a process batch failure in job order when launch pairs start first, keeps a failed case worker's timings with a failed label, and counts a CG station read as reuse only after its first read. The compact count fell from 9 to 1, the balance station's second read, as on one CPU.
+
+Three all-compute calls on the frozen compact fixture returned in **83.64, 83.52 and 84.20 s**. A same-day `465a0eaa` control took 189.77 s. Only one evaluation ran at a time.
+
+| Compact run | Source | Round trip (s) | CG scan (s) | Peak workers | AVL task sum (s) | LL task sum (s) |
+|---|---|---:|---:|---:|---:|---:|
+| `evaluation-2b4faf8e3ccc425cb6e500f44f4f6111` | `2389a140` | 83.64 | 71.90 | 24 | 1,125.1 | 527.3 |
+| `evaluation-1518aa134027400f82b69969942bd19b` | `2389a140` | 83.52 | 72.00 | 24 | 1,122.5 | 526.0 |
+| `evaluation-f794b79178b84d629989283668eee404` | `2389a140` | 84.20 | 72.27 | 24 | 1,128.1 | 529.2 |
+| `evaluation-59dce2c198d244ce866cfe264bb75351` | `2389a140`, custom six CPUs | 243.20 | 206.92 | 6 | 1,062.8 | 354.8 |
+| `evaluation-bf4124ff4678447b84fa16defbd7c7df` | `465a0eaa` control | 189.77 | 61.63 | 24 | — | — |
+
+Each `2389a140` trial made 2,194 AVL and 1,164 lifting-line calls. The two extra AVL calls are the hand-launch climb trims' first states, which the full-throttle trims solved first in the same process at `465a0eaa`. Compared with the `c7136fba` compact reference and with the `465a0eaa` records, the strict audit reported only the two model-digest fields for all four `2389a140` records. The four records matched each other with zero differences, and the control matched the earlier `465a0eaa` record with zero differences. All 16 trims, 48 mesh reports and six W7 jobs returned, and all eight CG stations verified the 132.7–134.3 mm range.
+
+| Fastest overlapped trial | Elapsed (s) | Measured schedule |
+|---|---:|---|
+| W7 batch | 4.25 | Six spawned stall calculations |
+| Nominal trim pairs | 3.23 | Eight OFF→ON pairs of both days in one batch |
+| W5 launch rows | 3.24 | 24 roll settings in one batch |
+| CG scan | 72.00 | Three process batches, sharing slots with the background work |
+| Background: nominal LL diagnostics | 40.84 | 48 mesh tasks beside W5 and the CG scan |
+| Background: hand-launch screens | 30.90 | Two climb trims beside everything from the trim pairs on |
+| Background: full-throttle trims and cruise evidence | 2.12 and 1.66 | Beside the trim pairs and W5 |
+
+The span before the CG scan fell from 128.0 s to 11.4–11.8 s. The CG scan grew from 61.6 s in the control to 72.0 s because the background diagnostics share its CPU slots. The six-CPU call took 243.20 s, against 320.66 s at `465a0eaa`, and kept six workers and six AVL processes. Its CG scan ran first, and the LL diagnostics finished 18 s after it. Each evaluation started 24 workers, against 87 in the control. The workers peaked at 195 MiB, AVL children at 70 MiB and the service at 232 MiB. The whole process tree peaked at 6,400 MiB, and available memory never fell below 17,990 MiB. The overlap saved 106.25 s against the same-day control and is kept. [Overlapped schedule data](../tools/data/fw_runtime_compact_2389a140_overlap.json)
+
+**Boundary bisection.** The compact range ends are physical limits, so the benchmark never bisects a boundary. When an aerodynamic limit sets an end, each bisection step evaluates one isolated station as its own batch of 18 pairs, and up to four steps run in sequence per end. An in-process probe ran the compact study to its CG scan and then evaluated three off-grid stations in sequence. With a fresh process batch per station at `924176e2` each took 18.83–19.17 s. With the persistent pool at `2389a140`, after the background work had finished, each took 18.08–18.22 s. Each step waits for its slowest launch pair, so a fixture with two aerodynamic ends can add about 73 s per end.
+
+**Remaining costs.** In the fastest trial the solver calls took 1,648.5 task-seconds. CG AVL states took 1,035.8 s over 2,013 calls at 0.515 s each. The nominal LL diagnostics took 363.1 s over 615 calls, the CG drag lifting line 133.1 s over 446 calls, the W5 rows and hand-launch climb trims 65.9 s of AVL and 20.4 s of LL, the nominal trims 26.2 s and cruise evidence 4.1 s. Spread perfectly over 24 slots after the W7 batch, which every later stage waits for, this work takes 4.25 + 68.69 = **72.9 s**. The measured 83.52 s is 10.6 s above that floor. On the critical chain each CG batch also waits for a launch pair of about 18 s: an OFF trim, six roll settings in order, the powered trim and six more settings. A 30-second call would leave 618 slot-seconds after W7. The lifting line alone uses 526 of them, so all 2,194 AVL states would have to cost 0.042 s each. At the current workload, cheaper AVL states cannot reach the target alone.
+
+**Persistent stock AVL session, measured only.** On the compact lattice with the same AVL binary, 20 recorded states took 0.486–0.489 s each as fresh subprocesses. One session fed the same AeroSandbox keystrokes without the menu prefix. Its first state took 0.48–0.50 s, and later states averaged 0.296–0.303 s: 0.34–0.36 s for CL-matched roll states with helix, and 0.17–0.27 s for stationary and native trim states. Every raw field AVL printed matched the fresh result exactly, and `quit` closed the session in 3–7 ms. Loading a lattice with a moved moment reference inside the session took 0.47 s and kept the old reference: Cm, Cma, Cmq and CLq differed in proportion to the shift. A session therefore serves one lattice and CG, such as a CG pair task's trims and roll checks. If about 85% of states reused a session, AVL work would fall to about 750 task-seconds, the floor to about 57 s, and a CG launch-pair chain to about 11 s. Before adoption, the next step must verify every parsed field and the AeroSandbox derived forces for all production state kinds; reset of every run-case setting between states, including the toggling body-axis option and native trim constraints; the moment reference across CG changes; the output handshake and unique file names, since an existing output file adds an overwrite prompt; timeouts, crashes and a non-converged trim, each giving today's error message and a fresh session afterwards; and Windows stdin newlines, output-file locking, shutdown and cleanup of sessions in spawned workers. The strict audit over complete trials remains the acceptance test.
 
 ## Historical optimization measurements
 
