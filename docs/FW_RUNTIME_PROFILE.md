@@ -50,6 +50,36 @@ Each trial made 2,192 AVL and 1,164 lifting-line calls, with 18 peak workers. Al
 
 The lowest measured nominal lifting-line batch took 31.767 s on its own. For the fastest complete trial, W7 and nominal lifting-line consumed 38.662 s between them on the measured schedule. The same trial spent an average of 0.488 s per AVL state, which would take 44.59 s over 24 slots at perfect occupancy. A budget of 30 s with 24 slots would allow at most 0.328 s per AVL state if all other costs were zero. Keeping the measured 5.005 s W7 batch further reduces that allowance to 0.274 s, even with instant lifting-line and other work. These estimates hold the observed work counts and per-state timing assumptions fixed.
 
+### Shared CG pair pool
+
+At `c7136fba` each coarse CG layer ran its stations as separate thread tasks, and each station then solved its 18 OFF→ON pairs in order. The compact scan's first layer has three stations and its second has two, so those layers kept two or three AVL processes busy on 24 allowed CPUs. `7fffe8a6` plans the pairs of every pending station in a coarse layer and sends them to one thread batch under the existing per-worker memory reservation. Station checks are still assembled in station order, and the first unresolved station ends the layer with the same reason. Isolated stations, endpoint bisection and the rounded confirmations keep the per-station pair batch. Evaluations without AVL pitch authority keep the per-station schedule.
+
+Three all-compute calls on the frozen compact fixture returned in **320.355, 317.140 and 318.343 s**. A single same-source `c7136fba` control on the same device state took 499.478 s. Only one evaluation ran at a time, and no other benchmark or replay was active.
+
+| Compact run | Source | Round trip (s) | CG scan (s) | Coarse layers (s) | Rounded confirmations (s) | Peak workers | AVL task sum (s) | LL task sum (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `evaluation-3b02a6ebe727460ca5196786f5b4829d` | `7fffe8a6` | 320.355 | 195.541 | 119.667 | 75.870 | 24 | 1,108.658 | 2,070.944 |
+| `evaluation-b6c9ecc64f5346e3bdca930734d62651` | `7fffe8a6` | 317.140 | 192.360 | 117.579 | 74.777 | 24 | 1,102.070 | 1,985.635 |
+| `evaluation-483779c7374046dcb660068e53ea1321` | `7fffe8a6` | 318.343 | 193.456 | 117.625 | 75.826 | 24 | 1,107.846 | 2,003.713 |
+| `evaluation-3d8ad2f0b93e45f58995b37e7d78e067` | `c7136fba` control | 499.478 | 374.813 | 299.628 | 75.182 | 18 | 1,073.888 | 971.911 |
+
+Each trial made 2,192 AVL and 1,164 lifting-line calls. Compared with the `c7136fba` compact reference, the strict audit reported only the two expected model-digest fields for all three records. The three new records matched each other with zero differences, and the control matched the reference with zero differences. All 16 trims, 48 mesh reports and six W7 jobs returned, and all eight CG stations verified the 132.7–134.3 mm range.
+
+A sampler counted live AVL processes every 0.25 s. Over the CG scan, the mean rose from 2.58 in the control to 4.82–4.92. The share of time with two or fewer AVL processes fell from 56.2% to 34.0–35.5%, and idle AVL slots fell from 89.2% to 79.5–79.9%. The two coarse layers fell from 299.628 s to 117.579–119.667 s. The confirmations stayed at about 75 s. The fastest trial saved 182.34 s against the same-day control and 171.62 s against the fastest reference trial. It finished **287.14 s above the target**. The shared pool is kept. [Shared CG pool data](../tools/data/fw_runtime_compact_7fffe8a6_shared_cg_pool.json)
+
+The lifting-line task sum doubled with an unchanged call count. The 446 LL drag calls inside CG powered trims took 1,678.1 task-seconds, or 3.762 s per call, compared with 1.486 s in the control. The same bare-wing call took 0.204 s on one thread in isolation. These pair tasks run as threads in the service process. In the control, the service process never exceeded 1.16 cores while AVL children ran beside it. An isolated probe of that call reached 3.76–3.95 calls/s with 3, 6, 12 or 18 threads, at 1.08–1.12 cores. Six and 18 spawned processes reached 31.42 and 64.92 calls/s. At that per-call cost, about 91 s of the 192.360 s scan is LL work that runs one call at a time, whatever the number of thread workers. The longest launch pair grew from 20.1–20.5 s in the control to 30.5–30.9 s in the shared batch.
+
+| Fastest shared-pool trial | Elapsed (s) | Measured schedule |
+|---|---:|---|
+| W7 batch | 4.400 | Six spawned stall calculations |
+| Warm and cold flight days | 56.636 | Days in sequence; one AVL process and one busy core for most of the span |
+| W4 command and launch W5 rows | 33.0 | 64 AVL calls in sequence on the evaluation thread |
+| Nominal lifting-line comparisons | 30.506 | 16 spawned cases; the longest launch case made 69 LL calls in 29.4 s |
+| CG coarse layers | 117.579 | Five thread batches of up to 24 pairs, each waiting for its slowest launch pair |
+| CG rounded confirmations | 74.777 | Three stations in sequence, 18 pairs each |
+
+The CG scan remains the largest stage at 60.7% of the round trip. Its pair tasks are limited by single-interpreter LL work and by batch barriers. The 124.8 s before the scan runs unchanged code. In the control's CPU trace, that span kept about one core busy for roughly 80 s.
+
 ## Historical optimization measurements
 
 The baseline dense STEP comparison was serial at the archived section count. Its inputs and witness are described in the [STEP fidelity diagnosis](FW_CENTRE_SAMPLING.md). The evaluator now carries the validated export evidence and retains every source hash check. W1 omits the whole-centre orientation search under the split-centre ruling. AVL reuses its immutable lattice bytes and sidecar airfoils while writing the exact reference point for each solve. Scout timings isolated the following numerical work on the archived A geometry at one native thread.
