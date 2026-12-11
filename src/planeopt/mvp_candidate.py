@@ -54,6 +54,8 @@ def _fw_file_hashes(manifest):
         hashes["spar.json"] = manifest["spar_sha256"]
     if "envelope_sha256" in manifest:
         hashes["envelope-result.json"] = manifest["envelope_sha256"]
+    if "checks_sha256" in manifest:
+        hashes["checks.json"] = manifest["checks_sha256"]
     return hashes
 
 
@@ -197,6 +199,10 @@ def read_candidate(folder: Path) -> Candidate | None:
                     path = Path(tmp) / step_name
                     path.write_bytes(step)
                     workers = min(4, os.cpu_count() or 1) if len(sampled) >= 40 else 1
+                    from .mvp_runtime import active_runtime
+                    runtime = active_runtime()
+                    if runtime is not None:
+                        workers = min(workers, runtime.cpu_limit)
                     measurement = mesh_discrepancy(wing, sampled, guide_mm, path, 21, 2, workers)
                 fidelity[name].update(measurement, status="measured", chord_points_per_side=21,
                                       intervals_per_station_pair=2)
@@ -238,13 +244,10 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
             ("spar_lengths_m", "spar_stock_ids", "spar_linear_mass_kg_m"))):
         raise ValueError("Flying-wing spar mass geometry must describe wing_spar only")
     evidence = {}
-    step = None
     for name, expected in _fw_file_hashes(manifest).items():
         data = _bound_bytes(folder, name, expected, hashes)
-        if name in ("spar.json", "envelope-result.json"):
+        if name in ("spar.json", "envelope-result.json", "checks.json"):
             evidence[name] = json.loads(data)
-        elif name == "wing.step":
-            step = data
     spar = None
     reference = evidence.get("spar.json")
     if "spar.json" in evidence:
@@ -262,25 +265,28 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
         guide = [station for station, _ in rows]
         fidelity[name] = dict(
             stations=len(rows), max_guide_interval_mm=float(max(np.diff(guide))),
-            status="cannot assess", reason="Source STEP skin unavailable",
+            status="cannot assess", reason="Bundle contains no bound WingBuilder loft-to-law measurement",
         )
-    if step is not None:
-        # The optional source skin represents the main wing and excludes the open fin.
-        from tempfile import TemporaryDirectory
-        from .mvp_loft import mesh_discrepancy
-        guide, sampled = zip(*geometry.main_rows, strict=True)
-        wing = build_wing("wing", sampled, control_name="elevon", symmetric_control=True)
-        try:
-            with TemporaryDirectory() as tmp:
-                path = Path(tmp) / "wing.step"
-                path.write_bytes(step)
-                workers = min(4, os.cpu_count() or 1) if len(sampled) >= 40 else 1
-                measurement = mesh_discrepancy(wing, sampled, guide, path, 21, 2, workers)
-            fidelity["wing"].update(measurement, status="measured", chord_points_per_side=21,
-                                    intervals_per_station_pair=2)
-            del fidelity["wing"]["reason"]
-        except ImportError:
-            fidelity["wing"]["reason"] = "STEP measurement requires the cad extra"
+    if "checks.json" in evidence:
+        checks = evidence["checks.json"]
+        report = checks.get("cad") if isinstance(checks, dict) else None
+        if not isinstance(report, dict):
+            raise ValueError("Bound WingBuilder export has no CAD report")
+        for key, label in (("centre_skin_fidelity", "centre"), ("skin_fidelity", "outer wing and open fin")):
+            measurement = report.get(key)
+            if not isinstance(measurement, dict):
+                raise ValueError(f"Missing bound WingBuilder loft-to-law measurement for {label}")
+            maximum, limit = measurement.get("maximum_sample_error_mm"), measurement.get("limit_mm")
+            count = measurement.get("sampled_stations")
+            if not (type(maximum) in (float, int) and type(limit) in (float, int)
+                    and 0 <= maximum <= limit <= 0.012 and limit > 0 and type(count) is int and count > 0):
+                raise ValueError(f"Invalid bound WingBuilder loft-to-law measurement for {label}")
+        for surface, keys in (("wing", ("centre_skin_fidelity", "skin_fidelity")), ("fin", ("skin_fidelity",))):
+            upstream = {key: report[key] for key in keys}
+            maximum = max(row["maximum_sample_error_mm"] for row in upstream.values())
+            fidelity[surface].update(status="measured at export", measurements=upstream,
+                                     reason=f"WingBuilder loft to law, {maximum:.6g} mm maximum "
+                                            "across the reported surfaces (0.012 mm gate)")
     return Candidate(folder.name, manifest, hashes, full, spar, fidelity, bare, geometry,
                      evidence.get("envelope-result.json"), folder)
 

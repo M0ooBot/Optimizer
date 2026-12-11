@@ -96,6 +96,26 @@ def test_geometry_is_continuous_through_fin_joint_with_bare_main_reference(bundl
     assert all(pieces[role]["status"] == "open" for role in ("tip_fin_left", "tip_fin_right"))
 
 
+def test_bound_upstream_skin_check_is_optional_and_replayable(bundle):
+    manifest = _read(bundle, "candidate.json")
+    assert read_candidate(bundle).fidelity["wing"]["status"] == "cannot assess"
+    measured = dict(maximum_sample_error_mm=.001, limit_mm=.012, sampled_stations=9)
+    checks = {"cad": dict(centre_skin_fidelity=measured, skin_fidelity=measured)}
+    manifest["checks_sha256"] = _write(bundle, "checks.json", checks)
+    _write(bundle, "candidate.json", manifest)
+    candidate = read_candidate(bundle)
+    assert "checks.json" in candidate_input_names(manifest)
+    assert candidate.fidelity["wing"]["status"] == "measured at export"
+    assert candidate.fidelity["wing"]["measurements"] == checks["cad"]
+    checks["cad"]["skin_fidelity"] = {**measured, "maximum_sample_error_mm": .02}
+    new_hash = _write(bundle, "checks.json", checks)
+    with pytest.raises(ValueError, match="checksum"):
+        read_candidate(bundle)
+    _write(bundle, "candidate.json", {**manifest, "checks_sha256": new_hash})
+    with pytest.raises(ValueError, match="Invalid bound WingBuilder"):
+        read_candidate(bundle)
+
+
 def test_mass_elements_preserve_thin_sheet_and_checked_tube_moments(bundle):
     workbook, _ = _bound_evidence(bundle)
     candidate = read_candidate(bundle)

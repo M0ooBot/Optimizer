@@ -327,6 +327,7 @@
         "datum_offset_xyz_m": {"$ref": "#/$defs/datumOffset"},
         "wing_key": {"$ref": "#/$defs/id"},
         "wingbuilder_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "checks_sha256": {"$ref": "#/$defs/sha256"},
         "definition_sha256": {"$ref": "#/$defs/sha256"},
         "centre_section": {
           "type": "object",
