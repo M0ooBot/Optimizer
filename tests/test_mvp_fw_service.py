@@ -222,14 +222,15 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
         step_bytes=step_bytes,
     )
 
-    async def exercise():
+    async def exercise(designs_root, catalog_dir, *, check_pending=False):
         parameters = StdioServerParameters(
             command=sys.executable,
-            args=["-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent), "--catalog", str(catalog)],
+            args=["-m", "planeopt.mvp_server", "--designs-root", str(designs_root), "--catalog", str(catalog_dir)],
             env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONPATH": str(REPO / "src")},
         )
         async with stdio_client(parameters) as (reader, writer):
-            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=15)) as client:
+            # Transport deadline for the full solver and replay regression. Performance is benchmarked separately.
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=90)) as client:
                 await client.initialize()
 
                 async def call(tool, **arguments):
@@ -238,13 +239,12 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
                     return response.structuredContent
 
                 candidate = await call("evaluate_candidate", candidate_revision=EXAMPLE.name, include_detail=True)
-                pending = await call("evaluate_candidate", candidate_revision="pending")
-                # Pending intentionally has no study speed configuration. A same-condition
-                # comparison uses two distinct revisions, each with the declared speeds.
-                assert pending["primary_measure"]["eligibility"] == "open"
+                if check_pending:
+                    pending = await call("evaluate_candidate", candidate_revision="pending")
+                    assert pending["primary_measure"]["eligibility"] == "open"
                 return candidate
 
-    candidate = asyncio.run(exercise())
+    candidate = asyncio.run(exercise(fw_design.parent, catalog, check_pending=True))
     assert "Failed to parse JSONRPC message" not in caplog.text
     assert set(candidate["mass_cases"]) == {"pack_forward", "pack_aft"}
     assert all(case["mass_kg"] > 0 and case["cg_xyz_m"] is not None for case in candidate["mass_cases"].values())
@@ -282,12 +282,15 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     # The immutable snapshot can be replayed after its live input is removed.
     source = fw_design / "geometry" / EXAMPLE.name / "candidate.json"
     source.rename(source.with_suffix(".json.bak"))
-    replay = evaluate(frozen.parents[1], EXAMPLE.name, None, None, run / "inputs" / "catalog")
+    replay_inputs = tmp_path / "replay-inputs"
+    shutil.copytree(run / "inputs", replay_inputs)
+    replay = asyncio.run(exercise(replay_inputs / "designs", replay_inputs / "catalog"))
+    assert replay["input_hashes"] == candidate["input_hashes"]
     assert {key: value["status"] for key, value in replay["requirements"].items()} == {
         key: value["status"] for key, value in candidate["requirements"].items()
     }
     assert replay["tracked"]["pitch_authority"] == tracked["pitch_authority"]
-    assert json.loads(json.dumps(replay["requirements"]["W4"])) == candidate["requirements"]["W4"]
+    assert replay["requirements"]["W4"] == candidate["requirements"]["W4"]
     assert replay["recommended_cg"] == candidate["recommended_cg"]
     for level in ("low", "expected", "high"):
         assert replay["primary_measure"][level] == pytest.approx(candidate["primary_measure"][level])
