@@ -1,7 +1,7 @@
 from copy import deepcopy
 import json
 
-from tools.benchmark_mvp import audit, compare_evidence, flight_workload
+from tools.benchmark_mvp import audit, cg_gate_failure, compare_evidence, flight_workload
 
 
 def _record():
@@ -102,3 +102,26 @@ def test_benchmark_build_comparison_requires_two_known_digests():
     second["provenance"]["avl_executable_sha256"] = None
     assert any("requires two identified" in diff
                for diff in compare_evidence(first, second, allow_avl_build_difference=True))
+
+
+def test_benchmark_records_cg_governors_and_gates_aerodynamic_ends(tmp_path, capsys):
+    record = _record()
+    physical = {"kind": "physical", "limit": "Workbook pack travel across all mass levels", "must": None, "case": None}
+    aerodynamic = {"kind": "aerodynamic", "limit": "W2", "must": "W2", "case": "warm pack_aft fast power on [low mass]"}
+    record["recommended_cg"].update(min_governor=physical, max_governor=aerodynamic)
+    coverage = flight_workload(record)
+    assert coverage["cg_governors"] == {
+        "min": {"kind": "physical", "limit": physical["limit"], "case": None},
+        "max": {"kind": "aerodynamic", "limit": "W2", "case": aerodynamic["case"]},
+    }
+    assert cg_gate_failure(coverage, bounded=True) is None
+    assert cg_gate_failure(coverage, aerodynamic_ends=True) == "A CG range end is not set by an aerodynamic must"
+    path = tmp_path / "physical.jsonl"
+    path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+    assert audit([str(path), "--require-bounded-cg"]) == 0
+    assert audit([str(path), "--require-aerodynamic-cg-ends"]) == 1
+    record["recommended_cg"]["min_governor"] = {**aerodynamic, "limit": "W3", "must": "W3"}
+    assert cg_gate_failure(flight_workload(record), aerodynamic_ends=True) is None
+    record["recommended_cg"] = {"status": "open"}
+    assert cg_gate_failure(flight_workload(record), aerodynamic_ends=True) == "No bounded CG scan"
+    capsys.readouterr()

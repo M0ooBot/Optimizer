@@ -91,12 +91,23 @@ def flight_workload(record):
     if not all(finite(speed) and speed > 0 for speed in launches):
         gaps.append("A first-section stall result did not supply the launch speed on both days")
     cg = record.get("recommended_cg") or {}
+    governors = {end: {key: (cg.get(f"{end}_governor") or {}).get(key) for key in ("kind", "limit", "case")}
+                 for end in ("min", "max")}
     return dict(expected_trim_cases=4 * len(expected), solved_trim_cases=solved,
                 mesh_results=dict(diagnostics), unresolved_meshes=unresolved,
                 w7_calls={f"{day} {level}": count for (day, level), count in stall.items()},
                 required_trim_gaps=gaps, cg_status=cg.get("status"),
                 cg_stations_verified=cg.get("verified_station_count", 0),
-                cg_stations_evaluated=len(cg_stations))
+                cg_stations_evaluated=len(cg_stations), cg_governors=governors)
+
+
+def cg_gate_failure(coverage, *, bounded=False, aerodynamic_ends=False):
+    """Name why a run misses the requested CG gate, or return None."""
+    if (bounded or aerodynamic_ends) and (coverage["cg_status"] != "bounded" or not coverage["cg_stations_verified"]):
+        return "No bounded CG scan"
+    if aerodynamic_ends and any(governor["kind"] != "aerodynamic" for governor in coverage["cg_governors"].values()):
+        return "A CG range end is not set by an aerodynamic must"
+    return None
 
 
 def read_records(path):
@@ -163,6 +174,7 @@ def audit(argv):
                         help="Compare evidence across two explicitly identified AVL executable digests")
     parser.add_argument("--numeric-atol", type=float, default=2e-5)
     parser.add_argument("--require-bounded-cg", action="store_true")
+    parser.add_argument("--require-aerodynamic-cg-ends", action="store_true")
     args = parser.parse_args(argv)
     if not isfinite(args.numeric_atol) or args.numeric_atol <= 0:
         parser.error("Numeric tolerance must be finite and positive")
@@ -175,13 +187,14 @@ def audit(argv):
             coverage = flight_workload(record)
             differences = compare_evidence(reference, record, atol=args.numeric_atol,
                                            allow_avl_build_difference=args.allow_avl_build_difference) if reference else []
-            cg_failed = args.require_bounded_cg and (
-                coverage["cg_status"] != "bounded" or not coverage["cg_stations_verified"])
+            cg_failed = cg_gate_failure(coverage, bounded=args.require_bounded_cg,
+                                        aerodynamic_ends=args.require_aerodynamic_cg_ends)
             failed |= bool(differences or coverage["required_trim_gaps"] or cg_failed)
             print(json.dumps(dict(file=str(path), run_id=record.get("run_id"), coverage=coverage,
                                   avl_executable_sha256=_avl_build(record),
                                   reference_avl_executable_sha256=_avl_build(reference) if reference else None,
-                                  parity_differences=differences, bounded_cg_missing=cg_failed), allow_nan=False))
+                                  parity_differences=differences, bounded_cg_missing=bool(cg_failed),
+                                  cg_gate_failure=cg_failed), allow_nan=False))
     return int(failed)
 
 
@@ -227,11 +240,12 @@ async def benchmark(args):
                 with args.output.open("a", encoding="utf-8") as output:
                     output.write(json.dumps(evidence, allow_nan=False) + "\n")
                 print(f"Trial {trial}: {elapsed:.2f} s ({record['run_id']})", flush=True)
-                if (args.require_flight_workload or args.require_bounded_cg) and coverage["required_trim_gaps"]:
+                if ((args.require_flight_workload or args.require_bounded_cg or args.require_aerodynamic_cg_ends)
+                        and coverage["required_trim_gaps"]):
                     raise RuntimeError(f"Incomplete flight workload: {coverage['required_trim_gaps']}")
-                if args.require_bounded_cg and (coverage["cg_status"] != "bounded"
-                                                or not coverage["cg_stations_verified"]):
-                    raise RuntimeError(f"No bounded CG scan: {record.get('recommended_cg')}")
+                if failure := cg_gate_failure(coverage, bounded=args.require_bounded_cg,
+                                              aerodynamic_ends=args.require_aerodynamic_cg_ends):
+                    raise RuntimeError(f"{failure}: {record.get('recommended_cg')}")
 
 
 def main():
@@ -247,6 +261,8 @@ def main():
     parser.add_argument("--server-script", type=Path)
     parser.add_argument("--require-flight-workload", action="store_true")
     parser.add_argument("--require-bounded-cg", action="store_true")
+    parser.add_argument("--require-aerodynamic-cg-ends", action="store_true",
+                        help="Also require both ends of the bounded CG range to be set by W2, W3 or W5")
     args = parser.parse_args()
     if args.repeats < 1 or args.timeout_minutes < 1 or args.cpu_limit is not None and args.cpu_limit < 1:
         parser.error("Repeat count, timeout and CPU limit must be positive")
