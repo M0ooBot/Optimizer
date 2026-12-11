@@ -126,3 +126,11 @@ Spreading the measured 1,485.928 AVL task-seconds perfectly across the 24 availa
 The first end-to-end trial on `feaf7184` returned in **446.73 s**, **416.73 s above the goal**. It saved `evaluation-9de6b80d41784875afe3e4957812dd70`, with 24 CPUs allowed and a peak of 18 active workers. The comparison with `982182b2` found agreement within the benchmark tolerance in every reported case, requirement verdict, W4 command, independent mesh report and CG result. The two recorded model digests changed with the scheduling revision. All 2,192 AVL and 1,164 lifting-line calls remained in the workload.
 
 The CG scan took 359.444 s. Its three rounded confirmations took 22.168, 22.761 and 24.807 s, for 69.736 s in total. The five grid stations used the outer multi-station schedule and took 289.705 s of the scan. The original baseline was the only concurrent evaluator. Independent device workloads remained active.
+
+| Stock AVL all-compute trial | Complete MCP wall time | CG scan | Rounded confirmations | Peak workers |
+|---|---:|---:|---:|---:|
+| 1 | 446.73 s | 359.44 s | 69.74 s | 18 |
+| 2 | 450.57 s | 362.98 s | 73.42 s | 18 |
+| 3 | 418.42 s | 333.08 s | 58.55 s | 18 |
+
+The three trials produced the same frozen-input evidence within the strict audit tolerance. The original baseline completed during the third trial, which had the shortest round trip at 418.42 s. That leaves a 388.42 s gap to the target for this full aerodynamic and CG workload. [Compact all-compute trial data](../tools/data/fw_runtime_compact_feaf7184_all.json)
