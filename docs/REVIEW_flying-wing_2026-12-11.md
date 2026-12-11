@@ -56,7 +56,7 @@ I found no remaining correctness blockers in the hybrid CG scheduler at Optimize
 | Optimizer `feaf7184`, core | 864 passed, 63 skipped, 18 deselected | 334.27 s |
 | Wing-Builder `a481cf39`, `test_fw_candidate.py` and `test_fw_checks.py`, pinned converter | 40 passed | 241.77 s |
 
-The two slow checks and frozen-input replay are tracked separately.
+The two slow flying-wing checks passed on the isolated `6586c6dc` checkout in 2,724.83 s, with four CPUs available to the service. This included a second real MCP session evaluating the first session's frozen inputs after removal of the live manifest. The replay reproduced all input hashes, requirement verdicts, governing solver labels, W4 detail and CG result. Both sessions also checked the independent lifting-line roll diagnostics and primary measure. The synthetic CAD fixture exercises real OCCT input and output and does not represent manufactured A. [Slow MCP test](../tests/test_mvp_fw_service.py)
 
 ### AVL executable identity follow-up
 
