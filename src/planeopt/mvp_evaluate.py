@@ -57,8 +57,12 @@ def _source_git(package_dir):
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
 
     def git(*args):
+        # The MCP server reads its requests from stdin. A child that inherits that pipe
+        # can steal protocol bytes, and on Windows its start-up blocks behind the
+        # server's pending read until the timeout, after which run() waits forever
+        # for the pipes Git's wrapper left to its own child.
         return subprocess.run(
-            ["git", *args], cwd=package_dir, env=env, capture_output=True,
+            ["git", *args], cwd=package_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True,
             check=True, timeout=3,
         ).stdout.strip()
 

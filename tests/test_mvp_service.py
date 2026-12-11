@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -216,6 +217,41 @@ def test_source_git_follows_tracked_package_and_checks_source_dirtiness(tmp_path
     assert _source_git(package) == {"commit": commit, "package_dirty": False}
     module.write_text("# changed")
     assert _source_git(package) == {"commit": commit, "package_dirty": True}
+
+
+def test_service_commands_never_inherit_the_protocol_stdin(tmp_path):
+    """The MCP server reads requests from stdin, so its helper commands must not inherit it.
+
+    Stand-ins read stdin to its end. With the server's open protocol pipe they would
+    wait until the timeout and report nothing.
+    """
+    if sys.platform == "win32":
+        pytest.skip("The stand-in commands are POSIX shell scripts")
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    for name, output in (("git", "0123abcd"), ("nvidia-smi", "Stand-in GPU")):
+        path = commands / name
+        path.write_text(f"#!/bin/sh\ncat > /dev/null\necho {output}\n", encoding="utf-8")
+        path.chmod(0o755)
+    script = (
+        "import json, pathlib, planeopt\n"
+        "from planeopt.mvp_evaluate import _source_git\n"
+        "from planeopt.mvp_runtime import _nvidia_accelerator_models\n"
+        "print(json.dumps([_source_git(pathlib.Path(planeopt.__file__).parent), _nvidia_accelerator_models()]),"
+        " flush=True)\n"
+    )
+    environment = {**os.environ, "PATH": os.pathsep.join([str(commands), os.environ.get("PATH", "")]),
+                   "PYTHONPATH": os.pathsep.join(sys.path)}
+    process = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               text=True, env=environment)
+    try:
+        # Keep stdin open while the child runs, as an MCP client does.
+        source, accelerators = json.loads(process.stdout.readline())
+    finally:
+        process.stdin.close()
+        process.wait(timeout=30)
+    assert source == {"commit": "0123abcd", "package_dirty": True}
+    assert accelerators == ["Stand-in GPU"]
 
 
 def test_candidate_uses_original_spar_checks_and_verifies_provenance(design):

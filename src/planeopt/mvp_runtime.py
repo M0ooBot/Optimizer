@@ -72,7 +72,8 @@ def _nvidia_accelerator_models():
     try:
         result = subprocess.run(
             [command, "--query-gpu=name", "--format=csv,noheader"],
-            capture_output=True, encoding="utf-8", errors="replace", timeout=2, check=True,
+            # Never inherit the MCP server's protocol stdin; see mvp_evaluate._source_git.
+            stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=2, check=True,
         )
     except (OSError, subprocess.SubprocessError):
         return []
