@@ -83,6 +83,15 @@ The CG scan made 1,699 AVL calls. Launch made 802, cruise 519 and fast 378. Inde
 
 A's W7 and nominal LL stages took 154.915 s on the measured schedule. W7 supplies the launch speeds. The LL reports need the resulting force and moment conditions from the nominal trims. At the measured W7 time of 20.574 s, a 30-second budget would leave 9.426 s for everything else. That would require cutting the 134.341 s LL batch by at least 14.25× even with zero AVL, CG, input and reporting time. A's direct AVL calls also accounted for 3,775.313 task-seconds, equivalent to 157.30 s spread perfectly across all 24 slots at the measured costs. The measured schedule and call costs are assumptions in these projections. Faster native state solves would address only part of the remaining work.
 
+The two repeat trials at `336a4125` used the same frozen A inputs and default AVL 3.52 binary. Both passed strict numerical parity for the complete cases and recorded eight peak workers with 24 CPUs allowed.
+
+| Archived A stock AVL repeat | Round trip (s) | W7 batch (s) | Nominal LL (s) | CG scan (s) | AVL summed seconds |
+|---|---:|---:|---:|---:|---:|
+| `evaluation-ff80bb662e0744349219a7699725948a` | 1,240.742 | 12.072 | 78.782 | 931.203 | 3,920.025 |
+| `evaluation-4a19162ae53e44c1a970cdfcd57d9d90` | 1,238.427 | 12.659 | 78.196 | 927.528 | 3,921.965 |
+
+Each trial ran 1,835 AVL calls and 2,093 lifting-line calls, and included all six W7 jobs, 16 nominal trims, 32 full-mesh records, 16 valid bare-wing diagnostics, and the 21-station CG scan. The 32 full-mesh records identify their unresolved balance conditions. Every CG station remained blocked. The best of these stock A trials took 20 min 38.43 s, approximately 5.33× faster than the original archived A evaluation. The original benchmark had stopped before the CG scan under historical trim authority and did less flight work.
+
 ### Compact bounded-CG fixture
 
 The compact workbook puts the expected forward and aft CG at 132.113 mm and 134.801 mm from the root leading edge at 0.611858 kg. The three-level common installed domain is 132.681–134.397 mm. The low/high masses are 0.608176 and 0.616561 kg. Those values describe the installed search domain before W2, W3 and W5 screening. The physical checks and release decisions in the original design record govern flight eligibility.
