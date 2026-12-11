@@ -221,8 +221,11 @@ def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle
                         envelope={"min": [-1, -2, -3], "max": [1, 2, 3]})
         basis = "catalog_envelope"
         if role == "propeller":
-            geometry.update(swept_diameter_mm=diameter, hub_axis={"direction": [0, 0, 1], "base": [0, 0, 0]})
-            basis = "catalog_hub_and_swept_disc"
+            parts[component].station_xyz_m = (.401, 0., .016)
+            parts[component].rotation_xyz_deg = (0., -90., 0.)
+            geometry.update(swept_diameter_mm=diameter, swept_axial_limits_mm=[-35., -20.],
+                            hub_axis={"direction": [0, 0, -1], "base": [0, 0, 35]})
+            basis = "catalog_hub_and_swept_cylinder"
         if role == "motor":
             geometry.update(output_shaft={"direction": [0, 0, 1], "base": [0, 0, 0]})
             basis = "catalog_shaft_axis"
@@ -237,7 +240,8 @@ def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle
 
     def edit(source):
         source.update(catalog_geometry=measured)
-        source["propeller_disc"]["diameter_mm"] = diameter
+        source["propeller_disc"].update(diameter_mm=diameter, coverage="swept_cylinder_lower_bound",
+                                        sweep_endpoints_xyz_m=[[.366, 0., .016], [.381, 0., .016]])
 
     workbook, catalog = _bound_evidence(bundle, edit_envelope=edit)
     candidate = read_candidate(bundle)
@@ -246,6 +250,15 @@ def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle
         return envelope_verdict(candidate, workbook, catalog, inputs=inputs, catalog=entries)
 
     assert verdict()[0] is True
+    disc = candidate.envelope["propeller_disc"]
+    disc["sweep_endpoints_xyz_m"][0][0] += .02
+    assert verdict()[0] is None
+    disc["sweep_endpoints_xyz_m"][0][0] = .366
+    clearance = disc["min_clearance_mm"]
+    disc.update({"pass": False, "min_clearance_mm": 0.})
+    assert verdict()[0] is None
+    assert "does not prove" in verdict()[1]
+    disc.update({"pass": True, "min_clearance_mm": clearance})
     candidate.envelope["catalog_geometry"]["receiver"]["catalog_id"] = "other"
     assert verdict()[2]["catalog_geometry_gaps"] == ["receiver does not identify the installed catalog part"]
     candidate.envelope["catalog_geometry"]["receiver"]["catalog_id"] = "receiver"

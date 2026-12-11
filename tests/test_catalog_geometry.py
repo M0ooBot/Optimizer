@@ -109,12 +109,12 @@ def test_propeller_approval_requires_a_measured_deployed_assembly(tmp_path):
     path.parent.mkdir(parents=True)
     blades = cq.Workplane("XY").box(40., 4., 2., centered=(True, True, False))
     hub = cq.Workplane("XY").circle(2.).extrude(4.)
-    cq.exporters.export(blades.union(hub), str(path))
+    cq.exporters.export(blades.union(hub).translate((0, 0, 27)), str(path))
     entry["geometry_source"] = dict(
         file=relative, supplied="Synthetic installed assembly", identity_basis="Unit test flight position",
         maker=entry["maker"], part_number=entry["part_number"],
         sha256=hashlib.sha256(path.read_bytes()).hexdigest(), derivation="tools/validate_catalog_geometry.py",
-        hub_axis={"direction": [0, 0, 1], "through_mm": [0, 0, 0], "diameter_mm": 4},
+        hub_axis={"direction": [0, 0, -1], "through_mm": [0, 0, 0], "diameter_mm": 4},
     )
     entry["approval"] = "approved"
     entry["geometry_mm"] = dict(frame="Synthetic native STEP axes", **derive_geometry(entry, tmp_path))
@@ -125,5 +125,6 @@ def test_propeller_approval_requires_a_measured_deployed_assembly(tmp_path):
     measured = derive_geometry(entry, tmp_path)
     actual_diameter = 2 * math.hypot(20., 2.)
     assert actual_diameter <= measured["swept_diameter_mm"] < actual_diameter + .1
+    assert measured["swept_axial_limits_mm"] == pytest.approx([-31., -27.], abs=.0001)
     entry["geometry_mm"].update(measured)
     validate_entry(entry, tmp_path)

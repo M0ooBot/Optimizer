@@ -276,7 +276,14 @@
         "min_clearance_mm": {"type": "number"},
         "required_clearance_mm": {"type": "number", "minimum": 0},
         "limiting_point_xyz_m": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
-        "diameter_mm": {"type": "number", "exclusiveMinimum": 0}
+        "diameter_mm": {"type": "number", "exclusiveMinimum": 0},
+        "coverage": {"const": "swept_cylinder_lower_bound"},
+        "sweep_endpoints_xyz_m": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+        }
       },
       "additionalProperties": false
     },

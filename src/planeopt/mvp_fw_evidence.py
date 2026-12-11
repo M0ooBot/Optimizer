@@ -3,6 +3,9 @@
 import math
 import re
 
+import numpy as np
+from scipy.spatial.transform import Rotation
+
 from .mvp_candidate import FW_STEP_ROLES
 from .mvp_fw_geometry import finite_number, finite_vector
 
@@ -162,6 +165,24 @@ def _valid_catalog_envelope(value):
             and all(low < high for low, high in zip(value["min"], value["max"], strict=True)))
 
 
+def _valid_propeller_sweep(disc, geometry, part):
+    hub = geometry.get("hub_axis")
+    limits = geometry.get("swept_axial_limits_mm")
+    centres = disc.get("sweep_endpoints_xyz_m")
+    if (disc.get("coverage") != "swept_cylinder_lower_bound" or not _valid_catalog_axis(hub)
+            or not isinstance(limits, list) or len(limits) != 2
+            or not all(map(finite_number, limits)) or limits[0] >= limits[1]
+            or not isinstance(centres, list) or len(centres) != 2 or not all(map(finite_vector, centres))
+            or part.station_xyz_m is None):
+        return False
+    axis = np.asarray(hub["direction"])
+    base = np.asarray(hub["base"])
+    perpendicular = base - (base @ axis) * axis
+    rotation = Rotation.from_euler("xyz", part.rotation_xyz_deg or (0., 0., 0.), degrees=True)
+    expected = rotation.apply((perpendicular + np.outer(limits, axis)) / 1000) + part.station_xyz_m
+    return np.allclose(centres, expected, atol=1e-9, rtol=0)
+
+
 def _installation_geometry_gaps(measured, disc, inputs, catalog):
     if not isinstance(measured, dict) or not measured:
         return ["WingBuilder did not record the catalog geometry used"]
@@ -201,11 +222,11 @@ def _installation_geometry_gaps(measured, disc, inputs, catalog):
                 gaps.append("motor thrust axis is unverified against the installed shaft geometry")
         elif role == "propeller":
             diameter = geometry.get("swept_diameter_mm")
-            if (basis != "catalog_hub_and_swept_disc" or not finite_number(diameter) or diameter <= 0
+            if (basis != "catalog_hub_and_swept_cylinder" or not finite_number(diameter) or diameter <= 0
                     or (source.get("deployed_assembly") is not True)
                     or disc.get("diameter_mm") != diameter
-                    or not _valid_catalog_axis(geometry.get("hub_axis"))):
-                gaps.append("propeller disc is unverified against the installed hub and swept diameter")
+                    or not _valid_propeller_sweep(disc, geometry, part)):
+                gaps.append("propeller clearance does not verify the installed swept diameter and axial bounds")
         elif basis != "catalog_envelope" or not _valid_catalog_envelope(geometry.get("envelope")):
             gaps.append(f"{role} clearance was measured using a provisional envelope")
     return gaps
@@ -241,11 +262,14 @@ def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
     gaps = _installation_geometry_gaps(measured, disc, inputs, catalog)
     if isinstance(measured, dict):
         detail["catalog_geometry"] = measured
-    if gaps:
-        detail["catalog_geometry_gaps"] = gaps
     failures = [name for name, result in envelopes.items() if not result["pass"]]
     if not disc["pass"] or disc["min_clearance_mm"] < propeller_disc_clearance_min:
-        failures.append("propeller_disc")
+        if disc.get("coverage") == "swept_cylinder_lower_bound":
+            gaps.append("The swept cylinder lower bound does not prove the required propeller clearance")
+        else:
+            failures.append("propeller_disc")
+    if gaps:
+        detail["catalog_geometry_gaps"] = gaps
     if failures:
         return False, f"WingBuilder clearance checks failed for {', '.join(failures)}", detail
     if gaps:

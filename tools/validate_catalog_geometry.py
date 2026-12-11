@@ -94,7 +94,10 @@ def _swept_diameter(compound, hub):
     )
     # Rotated AABBs measure support uniformly around the axis. Inflate by the
     # worst angle to the nearest measured direction to enclose every point.
-    diameter = 2 * support / math.cos(math.pi / (4 * steps))
+    # Use the rounded recorded hub axis to mount the clearance bound. Allow
+    # the largest displacement of a point rotated about the unrounded axis.
+    axis_rounding = math.sqrt(2) * .5 * 10**-DIGITS
+    diameter = 2 * (support / math.cos(math.pi / (4 * steps)) + 2 * axis_rounding)
     return math.ceil(diameter * 10**DIGITS) / 10**DIGITS
 
 
@@ -110,7 +113,8 @@ def _measure_part(path, entry):
     faces = compound.Faces()
     if len(solids) == 1 and len(faces) == 6 and all(face.geomType() == "PLANE" for face in faces):
         raise ValueError("A six-face envelope box does not establish detailed part geometry")
-    envelope = _rounded(_bounds(compound))
+    bounds = _bounds(compound)
+    envelope = _rounded(bounds)
     span = [round(b - a, DIGITS) for a, b in zip(envelope["min"], envelope["max"], strict=True)]
     result = dict(units="mm", envelope=envelope, dimensions_xyz=span,
                   source_axes=[[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]],
@@ -122,7 +126,12 @@ def _measure_part(path, entry):
             raise ValueError(f"The review must identify the STEP {feature}")
         result[feature] = _shaft_axis(compound, selector)
     if entry["kind"] == "propeller" and entry["geometry_source"].get("deployed_assembly") is True:
-        result["swept_diameter_mm"] = _swept_diameter(compound, result["hub_axis"])
+        hub = result["hub_axis"]
+        result["swept_diameter_mm"] = _swept_diameter(compound, hub)
+        axis_index = next(i for i, value in enumerate(hub["direction"]) if value)
+        low, high = sorted(bound[axis_index] * hub["direction"][axis_index] for bound in bounds)
+        scale = 10**DIGITS
+        result["swept_axial_limits_mm"] = [math.floor(low * scale) / scale, math.ceil(high * scale) / scale]
     return result
 
 
