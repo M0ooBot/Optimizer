@@ -6,11 +6,13 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from threading import Lock
 
 import aerosandbox as asb
 import numpy as np
 
 from .mvp_controls import ControlSolveError, _CardAVL, _solver_surface
+from .mvp_runtime import active_runtime, stage
 
 
 class _ElevonAVL(_CardAVL):
@@ -19,6 +21,7 @@ class _ElevonAVL(_CardAVL):
         airplane = copy(airplane)
         airplane.wings = []
         self.pitch, self.roll = pitch, roll
+        self.lattice_writer = None
         self._cards = []
         for side in ("right", "left"):
             airplane.wings.append(_solver_surface(
@@ -39,6 +42,12 @@ class _ElevonAVL(_CardAVL):
                 for hinge in (reversed(hinges) if left else hinges)
             )
         super().__init__(airplane=airplane, **kwargs)
+
+    def write_avl(self, filepath=None):
+        if self.lattice_writer is None or filepath is None:
+            return super().write_avl(filepath)
+        with stage("avl_lattice_write"):
+            return self.lattice_writer(super().write_avl, self.xyz_ref, filepath)
 
     def _default_keystroke_file_contents(self):
         commands = super()._default_keystroke_file_contents()
@@ -87,14 +96,44 @@ class FlyingWingAVL:
         command = shutil.which(executable) if executable else None
         self.executable = str(Path(command).resolve()) if command else None
         self._apparent_mass_properties = {}
+        self._geometry_lock = Lock()
+        self._state_template = None
+        self._lattice_dir = None
+        self._lattice_template = None
+
+    def _write_lattice(self, write_geometry, cg, path):
+        # Only the CG in the header changes between normal flying-wing
+        # solves. Keep immutable, shared airfoil sidecars for this candidate.
+        with self._geometry_lock:
+            if self._lattice_template is None:
+                directory = tempfile.TemporaryDirectory(prefix="fw-avl-")
+                try:
+                    content = write_geometry(Path(directory.name) / "airplane.avl")
+                    before, separator, rest = content.partition("#Xref    Yref    Zref\n")
+                    reference, newline, after = rest.partition("\n")
+                    if not separator or not newline or len(reference.split()) != 3:
+                        raise ValueError("AVL reference coordinates are missing from the lattice")
+                except BaseException:
+                    directory.cleanup()
+                    raise
+                self._lattice_dir = directory
+                self._lattice_template = before + separator, newline + after
+            elif runtime := active_runtime():
+                runtime.hit("avl_lattice")
+            before, after = self._lattice_template
+        reference = " ".join(str(coordinate) for coordinate in cg)
+        Path(path).write_text(before + reference + after, encoding="utf-8")
+
+    def _point(self, speed, atmosphere, alpha, helix):
+        return asb.OperatingPoint(
+            velocity=speed, atmosphere=atmosphere, alpha=alpha,
+            p=helix * 2 * speed / self.airplane.b_ref,
+        )
 
     def analysis(self, speed, atmosphere, cg, *, alpha=0., pitch=0., roll=0., helix=0.):
         if not self.executable:
             raise ControlSolveError("AVL executable is unavailable")
-        point = asb.OperatingPoint(
-            velocity=speed, atmosphere=atmosphere, alpha=alpha,
-            p=helix * 2 * speed / self.airplane.b_ref,
-        )
+        point = self._point(speed, atmosphere, alpha, helix)
         return _ElevonAVL(
             airplane=self.airplane, op_point=point, xyz_ref=cg, hinges=self.hinges,
             direction=self.direction, pitch=pitch, roll=roll, avl_command=self.executable,
@@ -102,9 +141,17 @@ class FlyingWingAVL:
         )
 
     def run(self, speed, atmosphere, cg, *, alpha=0., pitch=0., roll=0., helix=0., cl=None):
-        avl = self.analysis(speed, atmosphere, cg, alpha=alpha, pitch=pitch, roll=roll, helix=helix)
+        with stage("avl_lattice_setup", speed_ms=speed):
+            with self._geometry_lock:
+                if self._state_template is None:
+                    self._state_template = self.analysis(speed, atmosphere, cg)
+                avl = copy(self._state_template)
+            avl.op_point = self._point(speed, atmosphere, alpha, helix)
+            avl.xyz_ref, avl.pitch, avl.roll = cg, pitch, roll
+        avl.lattice_writer = self._write_lattice
         try:
-            result = avl.run(None if cl is None else f"a c {cl:.12g}")
+            with stage("avl_call", speed_ms=speed):
+                result = avl.run(None if cl is None else f"a c {cl:.12g}")
         except (OSError, ValueError, KeyError) as error:
             raise ControlSolveError(f"AVL could not evaluate the flying wing: {error}") from error
         cl_roll = result.get("Cld02", result.get("Cld2"))
@@ -155,10 +202,11 @@ class FlyingWingAVL:
                 "x", "", "mode", "m", f"e {alpha:.12g}", "", "n", "w", "roots.eig", "", "quit", "",
             ]
             try:
-                process = subprocess.run(
-                    [self.executable, "airplane.avl"], cwd=directory, text=True,
-                    input="\n".join(commands), capture_output=True, check=True, timeout=20,
-                )
+                with stage("avl_native_modes", speed_ms=speed):
+                    process = subprocess.run(
+                        [self.executable, "airplane.avl"], cwd=directory, text=True,
+                        input="\n".join(commands), capture_output=True, check=True, timeout=20,
+                    )
                 rows = (directory / "roots.eig").read_text(encoding="utf-8").splitlines()
                 roots = [complex(float(real), float(imag)) for _, real, imag in (
                     line.split() for line in rows if line.strip() and not line.startswith("#")

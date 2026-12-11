@@ -19,6 +19,8 @@ from uuid import uuid4
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
+from .mvp_runtime import ComputeSettings, EvaluationRuntime, active_runtime, stage as runtime_stage
+
 
 def child(directory: Path, name: str) -> Path:
     if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", name):
@@ -41,11 +43,18 @@ def save_run(design, record, prefix, html=None, inputs=None):
     with TemporaryDirectory(dir=runs) as tmp:
         stage = Path(tmp) / "run"
         stage.mkdir()
-        (stage / "result.json").write_text(json.dumps(record, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-        if html is not None:
-            (stage / "comparison.html").write_text(html, encoding="utf-8")
-        if inputs is not None:
-            shutil.copytree(inputs, stage / "inputs")
+        with runtime_stage("report_preparation"):
+            if html is not None:
+                (stage / "comparison.html").write_text(html, encoding="utf-8")
+            if inputs is not None:
+                shutil.copytree(inputs, stage / "inputs")
+            payload = json.dumps(record, indent=2, allow_nan=False)
+        runtime = active_runtime()
+        if runtime:
+            record["runtime"] = runtime.report()
+            metrics = json.dumps(record["runtime"], indent=2, allow_nan=False).replace("\n", "\n  ")
+            payload = payload[:-2] + ',\n  "runtime": ' + metrics + "\n}"
+        (stage / "result.json").write_text(payload + "\n", encoding="utf-8")
         stage.rename(runs / run_id)
     return record
 
@@ -251,29 +260,32 @@ def snapshot_inputs(design, revision, catalog, destination):
     return local, parts
 
 
-def server(designs_root: Path, catalog_dir: Path):
+def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None):
     from mcp.server.fastmcp import FastMCP
     from .mvp_evaluate import evaluate
 
     root = designs_root.resolve(strict=True)
     mcp = FastMCP("Aircraft design studies")
+    settings = compute or ComputeSettings()
 
     @mcp.tool()
     def evaluate_candidate(design_folder: str, candidate_revision: str,
                            cases: list[str] | None = None, predicted_payload_lb: float | None = None,
-                           include_detail: bool = False) -> dict[str, Any]:
-        """Evaluate a fixed revision and optional subset of workbook mass cases. Save the evidence."""
+                           include_detail: bool = False,
+                           compute: ComputeSettings | None = None) -> dict[str, Any]:
+        """Save a revision evaluation. Omit cases for a complete run and compute for the server default."""
         design = child(root, design_folder)
-        with TemporaryDirectory() as tmp:
+        with EvaluationRuntime(compute or settings).scope(), TemporaryDirectory() as tmp:
             snapshot = Path(tmp)
-            local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot)
+            with runtime_stage("input_snapshot"):
+                local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot)
             result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts)
             saved = save_run(design, result, "evaluation", inputs=snapshot)
         if include_detail:
             return saved
         summary = {k: saved[k] for k in ("run_id", "revision", "not_checked", "prediction_lb",
                        "prediction_disagrees_by_factor_of_two", "geometry_fidelity", "catalog_mass_differences",
-                       "departure", "primary_measure", "recommended_cg", "tracked", "library_checks") if k in saved}
+                       "departure", "runtime", "primary_measure", "recommended_cg", "tracked", "library_checks") if k in saved}
         if "payload" in saved:
             summary["payload"] = {k: saved["payload"].get(k) for k in
                                   ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
@@ -299,14 +311,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--designs-root", type=Path, default=Path("designs"))
     parser.add_argument("--catalog", type=Path, default=Path("data/catalog"))
+    parser.add_argument("--compute-mode", choices=("all", "custom"), default="all")
+    parser.add_argument("--cpu-limit", type=int)
+    parser.add_argument("--no-accelerators", action="store_true")
     args = parser.parse_args()
+    try:
+        compute = ComputeSettings(args.compute_mode, args.cpu_limit, not args.no_accelerators)
+    except ValueError as error:
+        parser.error(str(error))
 
     # CAD readers can write native diagnostics to descriptor 1. Give MCP the
     # original pipe directly and route incidental stdout to diagnostics.
     sys.stdout.flush()
     with os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8") as protocol:
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
-        mcp = server(args.designs_root, args.catalog)
+        mcp = server(args.designs_root, args.catalog, compute)
 
         async def serve():
             async with stdio_server(stdout=anyio.wrap_file(protocol)) as (reader, writer):

@@ -2,6 +2,8 @@
 
 from math import ceil, floor, isfinite, ulp
 
+from .mvp_runtime import active_runtime, map_cases, stage
+
 
 CG_MUSTS = {"static_margin_window": "W2", "pitch_trim_throw": "W3", "helix_angle": "W5"}
 _STATION_SPACING_M = .0005
@@ -27,26 +29,50 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
         return open_result("No installed CG interval covers all mass levels within the root chord")
     evaluations = {}
 
+    def solve(station):
+        with stage("cg_station", cg_mm=1000 * (station - root_le)):
+            try:
+                checks, cruise = station_checks(station)
+                rows = {(check, row["case"]): row
+                        for check in CG_MUSTS for row in checks[check].get("cases", ())}
+                if {check for check, _ in rows} != CG_MUSTS.keys():
+                    reason = next((checks[key]["reason"] for key in CG_MUSTS
+                                   if not checks[key].get("cases")), "Incomplete station case matrix")
+                    raise ValueError(reason)
+                for row in rows.values():
+                    if (not row.get("evidence_resolved") or row["margin"] is None
+                            or not isfinite(row["margin"])):
+                        raise ValueError(row["reason"])
+            except ValueError as error:
+                return error
+            return rows, cruise
+
+    def store(station, result):
+        if isinstance(result, ValueError):
+            raise result
+        rows, _ = result
+        if evaluations and rows.keys() != next(iter(evaluations.values()))[0].keys():
+            raise ValueError("The station case matrix changed within the installed CG range")
+        evaluations[station] = result
+
     def evaluate(station):
         if station not in evaluations:
-            checks, cruise = station_checks(station)
-            rows = {(check, row["case"]): row
-                    for check in CG_MUSTS for row in checks[check].get("cases", ())}
-            if {check for check, _ in rows} != CG_MUSTS.keys():
-                reason = next((checks[key]["reason"] for key in CG_MUSTS
-                               if not checks[key].get("cases")), "Incomplete station case matrix")
-                raise ValueError(reason)
-            if evaluations and rows.keys() != next(iter(evaluations.values()))[0].keys():
-                raise ValueError("The station case matrix changed within the installed CG range")
-            for row in rows.values():
-                if (not row.get("evidence_resolved") or row["margin"] is None
-                        or not isfinite(row["margin"])):
-                    raise ValueError(row["reason"])
-            evaluations[station] = rows, cruise
+            store(station, solve(station))
+        elif runtime := active_runtime():
+            runtime.hit("cg_station")
         return evaluations[station]
 
     def blockers(station):
         return [(key, row) for key, row in evaluate(station)[0].items() if row["status"] != "pass"]
+
+    def evaluate_coarse_stations(indices):
+        if not (runtime := active_runtime()) or runtime.cpu_limit == 1:
+            return {index: not blockers(stations[index]) for index in indices}
+        pending = list(dict.fromkeys(stations[index] for index in indices
+                                     if stations[index] not in evaluations))
+        for station, result in zip(pending, map_cases(solve, pending), strict=True):
+            store(station, result)
+        return {index: not blockers(stations[index]) for index in indices}
 
     def boundary(passing, blocked):
         while abs(blocked - passing) > _BOUNDARY_TOLERANCE_M:
@@ -81,7 +107,7 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
     try:
         count = 2 * ceil((high - low) / (2 * _STATION_SPACING_M))
         stations = [low + (high - low) * i / count for i in range(count)] + [high]
-        sampled = {i: not blockers(stations[i]) for i in (0, count, count // 2)}
+        sampled = evaluate_coarse_stations((0, count, count // 2))
         spans = [(0, count // 2), (count // 2, count)]
         # Halve the unsampled gaps first. A coarse discontinuity or evidence gap
         # settles an open result without finishing the expensive fine scan.
@@ -93,11 +119,13 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
             if not spans:
                 break
             subdivisions = []
+            midpoints = []
             for left, right in spans:
                 if right - left > 1:
                     mid = (left + right) // 2
-                    sampled[mid] = not blockers(stations[mid])
+                    midpoints.append(mid)
                     subdivisions.extend(((left, mid), (mid, right)))
+            sampled.update(evaluate_coarse_stations(midpoints))
             spans = subdivisions
         if not passing:
             return open_result("No verified passing stations within the installed root-chord domain")

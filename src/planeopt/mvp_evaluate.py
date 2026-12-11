@@ -26,6 +26,7 @@ from .mvp_controls import (
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Range, evaluate_mass, read_workbook
 from .mvp_power import InstalledPower, catalog_parts, catalog_power_ranges
+from .mvp_runtime import stage
 from .mvp_server import child
 from .mvp_study import StudyConfig
 from .reference import NEURALFOIL_MODEL_SIZE
@@ -447,34 +448,43 @@ def installation_check(candidate, inputs, catalog, req):
 
 
 def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_dir: Path):
+    with stage("evaluation"):
+        return _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir)
+
+
+def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
     if predicted_payload_lb is not None and (
         not math.isfinite(predicted_payload_lb) or predicted_payload_lb < 0
     ):
         raise ValueError("Predicted payload must be a finite, nonnegative weight in pounds")
-    intent_bytes = local_bytes(design, "intent.yaml")
-    workbook_bytes = local_bytes(design, "workbook.xlsx")
-    intent = yaml.safe_load(intent_bytes)
-    declared, quantities = parse_requirements(intent)
+    with stage("intent_workbook_read"):
+        intent_bytes = local_bytes(design, "intent.yaml")
+        workbook_bytes = local_bytes(design, "workbook.xlsx")
+        intent = yaml.safe_load(intent_bytes)
+        declared, quantities = parse_requirements(intent)
     hand_launch = _hand_launch(intent)
     if hand_launch and intent["configuration"].get("tail") != "none":
         raise ValueError("The hand-launch study requires a tailless configuration")
     if hand_launch and predicted_payload_lb is not None:
         raise ValueError("Payload prediction is unavailable for a hand-launch study")
-    inputs = read_workbook(io.BytesIO(workbook_bytes), intent)
+    with stage("workbook_parse"):
+        inputs = read_workbook(io.BytesIO(workbook_bytes), intent)
     selected = sorted(inputs.cases if cases is None else cases)
     if not selected or set(selected) - inputs.cases.keys() or len(set(selected)) != len(selected):
         raise ValueError(f"Select distinct mass cases from {', '.join(inputs.cases)}")
     geometry = design / "geometry"
     if geometry.resolve().parent != design.resolve():
         raise ValueError("Geometry directory leaves the design")
-    candidate = read_candidate(child(geometry, revision))
+    with stage("geometry_read"):
+        candidate = read_candidate(child(geometry, revision))
     if candidate and (candidate.manifest["tail_type"] == "none") != hand_launch:
         raise ValueError("Candidate tail type and the intent's departure configuration disagree")
-    catalog = catalog_parts(catalog_dir)
-    hashes = {"intent.yaml": content_hash(intent_bytes), "workbook.xlsx": content_hash(workbook_bytes),
-              "catalog": content_hash(json.dumps(catalog, sort_keys=True).encode())}
-    if candidate:
-        hashes.update(candidate.hashes)
+    with stage("catalog_and_input_hashes"):
+        catalog = catalog_parts(catalog_dir)
+        hashes = {"intent.yaml": content_hash(intent_bytes), "workbook.xlsx": content_hash(workbook_bytes),
+                  "catalog": content_hash(json.dumps(catalog, sort_keys=True).encode())}
+        if candidate:
+            hashes.update(candidate.hashes)
     versions = fingerprint.solver_versions()
     model_hash = fingerprint._package_digest().hex()
     legal = quantities.get("takeoff_mass")
@@ -528,7 +538,8 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
             ),
         }.items():
             if check in quantities:
-                requirements[check] = _check_row(*evaluator())
+                with stage(check):
+                    requirements[check] = _check_row(*evaluator())
         if "hand_launch_screen" in quantities:
             requirements["hand_launch_screen"] = row("open", "Hand launch requires designer approval")
     elif "spar" in quantities:
@@ -616,7 +627,8 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             avionics_power_w=watts,
             requirement_ids={check: identifier for identifier, checks in declared.items() for check in checks},
         )
-        result = run_hand_launch(setup)
+        with stage("hand_launch_study"):
+            result = run_hand_launch(setup)
         def confirmed_cases(verdict):
             status = {"pass": "passes", "fail": "fails"}.get(verdict["status"], verdict["status"])
             report = {**verdict, "status": status}
