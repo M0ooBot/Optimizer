@@ -308,7 +308,7 @@ class AVLTrimModel:
                     avl=avl)
 
 
-def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=True, travel=None):
+def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=True, travel=None, ruled=False):
     """Match normal force and pitch independently and check LL local slopes by mesh."""
     speed, cg = sample["speed_ms"], sample["cg_xyz_m"]
     q_s = .5 * atmosphere.rho * speed**2 * float(airplane.s_ref)
@@ -322,8 +322,10 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
         (-15., max(limit["min"] for limit in travel.values())),
         (18., min(limit["max"] for limit in travel.values())),
     )
-    report = {"geometry": "full continuous wing and fins" if same_geometry else "bare main wing only",
-              "same_geometry": same_geometry, "meshes": []}
+    geometry = "bare main wing only"
+    if same_geometry:
+        geometry = "full continuous wing and fins" if ruled else "full wing"
+    report = {"geometry": geometry, "same_geometry": same_geometry, "meshes": []}
     strips_to_test = (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
     for strips in strips_to_test:
         evidence = {"strips_per_interval": strips, "valid": False}
@@ -332,7 +334,7 @@ def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=T
             if weight / q_s > aero.MVP_LL_RELIABLE_CL:
                 raise ValueError("The comparison exceeds the reliable LL lift range")
             def load(alpha, pitch):
-                point = _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips, ruled=same_geometry)
+                point = _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips, ruled=ruled)
                 cl = float(point["CL"]) + _forward_up(force, alpha)[1] / q_s
                 return np.array([cl - weight / q_s, float(point["Cm"]) + pitch_term])
 

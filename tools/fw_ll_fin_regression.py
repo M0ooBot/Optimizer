@@ -154,7 +154,7 @@ def report(bundle, executable, mass):
         if not all(limit["min"] <= sample["deflection_deg"] <= limit["max"]
                    for limit in travel.values()):
             raise ValueError(f"AVL trim exceeds installed travel: {sample['deflection_deg']}")
-        comparison = ll_comparison(full, atmosphere, None, sample, travel=travel)
+        comparison = ll_comparison(full, atmosphere, None, sample, travel=travel, ruled=True)
         output["trim_cases"].append(dict(
             cg_mm_from_root_le=cg_mm, avl=sample,
             avl_neutral_point_from_root_le_mm=1000 * (sample["neutral_point_x_m"] - root_x),

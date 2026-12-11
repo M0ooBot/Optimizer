@@ -485,7 +485,13 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
                   "catalog": content_hash(json.dumps(catalog, sort_keys=True).encode())}
         if candidate:
             hashes.update(candidate.hashes)
-    versions = fingerprint.solver_versions()
+    if hand_launch:
+        from .mvp_fw_avl import default_avl_command
+
+        avl_command = default_avl_command()
+        versions = fingerprint.solver_versions(avl_command)
+    else:
+        versions = fingerprint.solver_versions()
     model_hash = fingerprint._package_digest().hex()
     legal = quantities.get("takeoff_mass")
     payload_cap = quantities.get("payload_capacity")
@@ -572,6 +578,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
     if hand_launch:
         return _evaluate_hand_launch(
             record, intent, declared, quantities, candidate, inputs, catalog, mass, selected, study_opts, policy,
+            avl_command=avl_command,
         )
     if candidate:
         _run_candidate(record, candidate, inputs, catalog, quantities, flight_cases, target, mass,
@@ -593,7 +600,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
 
 
 def _evaluate_hand_launch(record, intent, declared, quantities, candidate, inputs, catalog,
-                          mass, selected, study, policy):
+                          mass, selected, study, policy, *, avl_command):
     design, warm, launch_ratio, climb_angle, watts = policy
     reserve = quantities.get("cruise_endurance", {}).get("usable_energy_multiplier", 1.)
     if not 0 < reserve <= 1:
@@ -628,7 +635,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             requirement_ids={check: identifier for identifier, checks in declared.items() for check in checks},
         )
         with stage("hand_launch_study"):
-            result = run_hand_launch(setup)
+            result = run_hand_launch(setup, avl_command=avl_command)
         def confirmed_cases(verdict):
             status = {"pass": "passes", "fail": "fails"}.get(verdict["status"], verdict["status"])
             report = {**verdict, "status": status}

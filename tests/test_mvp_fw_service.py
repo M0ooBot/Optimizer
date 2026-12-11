@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from planeopt.mvp_candidate import FW_STEP_ROLES, candidate_input_names, content_hash
+from planeopt import fingerprint
 from planeopt.mvp_evaluate import evaluate
 from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
@@ -44,6 +45,32 @@ def test_pending_selects_workbook_cases_and_keeps_screen_open(fw_design):
     assert days["warm_day"]["temperature_k"] == pytest.approx(293.15)
     with pytest.raises(ValueError, match="Select distinct mass cases"):
         evaluate(fw_design, "pending", ["loaded"], None, CATALOG)
+
+
+def test_hand_launch_records_default_avl_from_local_bin(fw_design, tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    executable = home / ".local" / "bin" / "avl"
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    which = shutil.which
+
+    def find_command(command, *args, **kwargs):
+        if command == "avl":
+            return None
+        if command == str(executable):
+            return str(executable)
+        return which(command, *args, **kwargs)
+
+    def avl_banner(path, mtime_ns, size):
+        assert Path(path) == executable.resolve()
+        return "3.52"
+
+    monkeypatch.setattr(Path, "home", lambda: home)
+    monkeypatch.setattr(shutil, "which", find_command)
+    monkeypatch.setattr(fingerprint, "_avl_version", avl_banner)
+    result = evaluate(fw_design, "pending", None, None, CATALOG)
+    assert result["provenance"]["solver_versions"]["avl"] == "3.52"
+    assert result["comparison_conditions"]["solver_versions"]["avl"] == "3.52"
 
 
 def test_installing_a_proposed_receiver_without_its_mass_leaves_mass_open(fw_design, monkeypatch):

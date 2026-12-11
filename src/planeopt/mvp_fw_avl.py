@@ -15,6 +15,11 @@ from .mvp_controls import ControlSolveError, _CardAVL, _solver_surface
 from .mvp_runtime import active_runtime, stage
 
 
+def default_avl_command():
+    """Resolve the flying-wing study's default AVL command."""
+    return shutil.which("avl") or str(Path.home() / ".local" / "bin" / "avl")
+
+
 class _ElevonAVL(_CardAVL):
     def __init__(self, *, airplane, hinges, direction, pitch, roll, **kwargs):
         wing, = airplane.wings

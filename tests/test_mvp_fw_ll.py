@@ -34,15 +34,16 @@ def test_fin_blend_reproduces_negative_reynolds_before_vortex_solve():
     assert all(np.isfinite(bare[key]) for key in ("CL", "CD", "Cm"))
 
 
-def test_full_comparison_tries_both_meshes_independently(monkeypatch):
+@pytest.mark.parametrize("fins", [False, True])
+def test_full_comparison_tries_both_meshes_independently(monkeypatch, fins):
     def controlled_ll(airplane, speed, atmosphere, cg, alpha, pitch, strips, *, ruled):
-        assert ruled
+        assert ruled is fins
         if strips == 8:
             raise ValueError("coarse-mesh error")
         return dict(CL=.1 * alpha, CD=.02, Cm=.01 * (alpha + pitch))
 
     monkeypatch.setattr("planeopt.mvp_fw_flight._ll", controlled_ll)
-    geometry = fin_blend_fixture()
+    geometry = fin_blend_fixture(fins=fins)
     atmosphere = STANDARD_ATMOSPHERE
     speed = 12
     target_cl = .3
@@ -51,7 +52,9 @@ def test_full_comparison_tries_both_meshes_independently(monkeypatch):
                   climb_angle_deg=0., thrust_pitch_nm=0., alpha_deg=3., deflection_deg=-3.,
                   static_margin=-.1, neutral_point_x_m=.09)
     travel = {"left": {"min": -20, "max": 20}, "right": {"min": -20, "max": 20}}
-    coarse, fine = ll_comparison(geometry, atmosphere, None, sample, travel=travel)["meshes"]
+    comparison = ll_comparison(geometry, atmosphere, None, sample, travel=travel, ruled=fins)
+    assert comparison["geometry"] == ("full continuous wing and fins" if fins else "full wing")
+    coarse, fine = comparison["meshes"]
     assert coarse["reason"] == "coarse-mesh error"
     assert fine["valid"]
     assert fine["deflection_delta_vs_avl_deg"] == pytest.approx(0., abs=1e-6)

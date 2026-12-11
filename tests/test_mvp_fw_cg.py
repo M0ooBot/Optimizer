@@ -246,7 +246,8 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
         def coefficients(self, speed, cg, alpha, pitch, *, roll, helix, cl):
             return dict(Cl=.01 * roll - helix, Cl_roll=.01)
 
-    def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry, travel):
+    def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry, travel, ruled):
+        assert ruled is same_geometry
         calls.append(same_geometry)
         if diagnostic[0] == "failure":
             raise FloatingPointError("Nonfinite LL strip result")

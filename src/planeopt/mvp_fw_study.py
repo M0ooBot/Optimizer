@@ -3,14 +3,12 @@
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from math import isfinite
-from pathlib import Path
-import shutil
 
 import numpy as np
 
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
-from .mvp_fw_avl import FlyingWingAVL
+from .mvp_fw_avl import FlyingWingAVL, default_avl_command
 from .mvp_runtime import active_runtime, map_cases, map_process_cases, stage
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
@@ -215,9 +213,7 @@ class _Study:
         self.power = None
         self.power_gap = setup.power_gap
         self.installation = None
-        self.avl = FlyingWingAVL(
-            setup.candidate, avl_command or shutil.which("avl") or str(Path.home() / ".local" / "bin" / "avl"),
-        )
+        self.avl = FlyingWingAVL(setup.candidate, avl_command or default_avl_command())
         try:
             self.travel = _physical_travel(
                 setup.candidate, setup.inputs, self.thresholds("pitch_trim_throw").get("elevon_throw"),
@@ -415,7 +411,8 @@ class _Study:
     def compare_ll(self, airplane, atmosphere, sample, *, same_geometry):
         try:
             comparison = ll_comparison(airplane, atmosphere, self.installation, sample,
-                                       same_geometry=same_geometry, travel=self.travel)
+                                       same_geometry=same_geometry, travel=self.travel,
+                                       ruled=same_geometry and self.avl_pitch_authority)
         except (*_ERRORS, ArithmeticError) as error:
             if not self.avl_pitch_authority:
                 raise

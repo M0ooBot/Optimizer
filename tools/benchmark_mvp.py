@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+from collections import Counter
 from datetime import timedelta
 import json
 import os
@@ -11,6 +12,27 @@ from time import perf_counter
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+
+
+def flight_workload(record):
+    expected = Counter(launch=1, cruise=len(record.get("mass_cases", ())), fast=1)
+    gaps, solved = [], 0
+    for day in ("warm", "cold"):
+        cases = record.get("flight_evidence", {}).get(day, {}).get("cases", {})
+        counts = Counter(case.rsplit(" ", 1)[-1] for case in cases)
+        if counts != expected:
+            gaps.append(f"{day} expected {dict(expected)} flight cases, received {dict(counts)}")
+        for case, modes in cases.items():
+            for mode in ("off", "on"):
+                sample = modes.get(mode, {})
+                if "deflection_deg" not in sample or mode == "on" and "power" not in sample:
+                    gaps.append(f"{day} {case} power {mode}: {sample.get('reason', 'trim or power missing')}")
+                else:
+                    solved += 1
+    cg = record.get("recommended_cg") or {}
+    return dict(expected_trim_cases=4 * sum(expected.values()), solved_trim_cases=solved,
+                required_trim_gaps=gaps, cg_status=cg.get("status"),
+                cg_stations_verified=cg.get("verified_station_count", 0))
 
 
 async def benchmark(args):
@@ -38,17 +60,24 @@ async def benchmark(args):
                 if result.isError or result.structuredContent is None:
                     raise RuntimeError(result.content)
                 record = result.structuredContent
+                coverage = flight_workload(record)
                 evidence = dict(
                     trial=trial, wall_seconds=elapsed, run_id=record["run_id"],
                     input_hashes=record["input_hashes"], provenance=record["provenance"],
                     comparison_conditions=record["comparison_conditions"],
                     requirements=record["requirements"], recommended_cg=record.get("recommended_cg"),
-                    not_checked=record["not_checked"], runtime=record.get("runtime"),
+                    flight_evidence=record.get("flight_evidence"), tracked=record.get("tracked"),
+                    not_checked=record["not_checked"], runtime=record.get("runtime"), coverage=coverage,
                     cache_state="fresh per-evaluation model; frozen input and OS caches retained",
                 )
                 with args.output.open("a", encoding="utf-8") as output:
                     output.write(json.dumps(evidence, allow_nan=False) + "\n")
                 print(f"Trial {trial}: {elapsed:.2f} s ({record['run_id']})", flush=True)
+                if (args.require_flight_workload or args.require_bounded_cg) and coverage["required_trim_gaps"]:
+                    raise RuntimeError(f"Incomplete flight workload: {coverage['required_trim_gaps']}")
+                if args.require_bounded_cg and (coverage["cg_status"] != "bounded"
+                                                or not coverage["cg_stations_verified"]):
+                    raise RuntimeError(f"No bounded CG scan: {record.get('recommended_cg')}")
 
 
 def main():
@@ -62,6 +91,8 @@ def main():
     parser.add_argument("--timeout-minutes", type=int, default=90)
     parser.add_argument("--cpu-limit", type=int)
     parser.add_argument("--server-script", type=Path)
+    parser.add_argument("--require-flight-workload", action="store_true")
+    parser.add_argument("--require-bounded-cg", action="store_true")
     args = parser.parse_args()
     if args.repeats < 1 or args.timeout_minutes < 1 or args.cpu_limit is not None and args.cpu_limit < 1:
         parser.error("Repeat count, timeout and CPU limit must be positive")

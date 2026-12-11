@@ -138,7 +138,7 @@ def test_ll_comparison_resolves_an_equilibrium_at_installed_travel(monkeypatch):
                     Cm=.03 * (pitch - target_pitch) - .01 * (alpha - 2), CD=.03)
 
     monkeypatch.setattr(mvp_fw_flight, "_ll", evaluate)
-    result = ll_comparison(airplane, WARM, None, sample, travel=TRAVEL)
+    result = ll_comparison(airplane, WARM, None, sample, travel=TRAVEL, ruled=True)
     assert result["valid"]
     assert all(mesh["deflection_deg"] == pytest.approx(20., abs=1e-4) for mesh in result["meshes"])
     assert all(mesh["static_margin"] == pytest.approx(.1) for mesh in result["meshes"])
@@ -146,7 +146,7 @@ def test_ll_comparison_resolves_an_equilibrium_at_installed_travel(monkeypatch):
 
     calls.clear()
     target_pitch = 22.
-    result = ll_comparison(airplane, WARM, None, sample, travel=TRAVEL)
+    result = ll_comparison(airplane, WARM, None, sample, travel=TRAVEL, ruled=True)
     coarse, fine = result["meshes"]
     assert not result["valid"]
     for mesh in (coarse, fine):
