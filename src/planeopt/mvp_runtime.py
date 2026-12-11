@@ -9,6 +9,9 @@ from itertools import chain, islice
 from multiprocessing import get_context
 import os
 import platform
+from pathlib import Path
+from shutil import which
+import subprocess
 from threading import Lock
 from time import perf_counter
 
@@ -40,6 +43,24 @@ class ComputeSettings:
             raise ValueError("Compute CPU limit must be a positive integer")
         if self.mode == "all" and (self.cpu_limit is not None or not self.use_accelerators):
             raise ValueError("Use custom compute mode to set a CPU limit or disable accelerators")
+
+
+def _nvidia_accelerator_models():
+    command = which("nvidia-smi")
+    # WSL can expose the device utility in this directory without adding it to PATH.
+    wsl_command = Path("/usr/lib/wsl/lib/nvidia-smi")
+    if command is None and platform.system() == "Linux" and wsl_command.is_file():
+        command = str(wsl_command)
+    if command is None:
+        return []
+    try:
+        result = subprocess.run(
+            [command, "--query-gpu=name", "--format=csv,noheader"],
+            capture_output=True, encoding="utf-8", errors="replace", timeout=2, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [name.strip() for name in result.stdout.splitlines() if name.strip()]
 
 
 def active_runtime():
@@ -213,12 +234,14 @@ class EvaluationRuntime:
         return result
 
     def report(self):
+        accelerator_models = _nvidia_accelerator_models()
         return dict(
             setting={"mode": self.settings.mode, "cpu_limit": self.settings.cpu_limit,
                      "use_accelerators": self.settings.use_accelerators},
             effective_cpu_limit=self.cpu_limit, peak_concurrent_workers=self.peak_workers,
             native_pools=self.native_pools, child_solver_threads=1,
-            accelerator_model=None, accelerated_stages=[],
+            accelerator_model=accelerator_models[0] if accelerator_models else None,
+            detected_accelerator_models=accelerator_models, accelerated_stages=[],
             accelerator_reason=("Disabled by compute setting" if not self.settings.use_accelerators else
                                 "Current evaluation backends use the CPU"),
             machine={"platform": platform.platform(), "node": platform.node()},
