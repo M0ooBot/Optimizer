@@ -53,3 +53,14 @@ At 106 mm root-referenced CG, AVL reaches equilibrium at −8.778°. LL-8 and LL
 Stock LL-8 gave finite CL, CD and Cm at all 12 points. Stock LL-16 returned NaN for all three coefficients at all 12 points. Corrected LL gave finite CL, CD and Cm and positive section Reynolds numbers at all 24 independent points. At the warm 3° baseline point, the first invalid strip on A had Re = −92,285 and lay 0.00973 mm from the nearest +x wake. Increasing the core parameter kept the invalid projection and Reynolds number unchanged. The real fin-off control returned finite coefficients at both meshes.
 
 The complete input hashes, AeroSandbox 4.2.10 and NeuralFoil 0.3.3 versions, AVL 3.52 executable hash, coefficient cases and trim residuals are recorded in the [numerical evidence](../tools/data/fw_ll_fin_regression.json).
+
+## Check on the refined A export
+
+The genuine 116-section main wing and its 24-section open fin were also checked after Wing-Builder refined the centre sampling. At 12 m/s, 3° angle of attack, −5° symmetric elevon and a CG 106 mm aft of the root leading edge, both full meshes returned finite coefficients. Every strip had a positive local Reynolds number.
+
+| Strips per interval | Panels | CL | CD | Cm | Minimum local Re |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 2,208 | 0.137452 | 0.017861 | −0.034246 | 24,124 |
+| 16 | 4,416 | 0.140829 | 0.017804 | −0.035274 | 24,115 |
+
+Each mesh ran in a fresh process with one native thread. The archived A matrix above covers the original issue geometry. This additional point checks that the repaired fin mesh also works with the denser producer output. [Frozen export identity and measured coefficients](../tools/data/fw3-runtime/A-refined-ll.json)
