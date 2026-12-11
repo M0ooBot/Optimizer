@@ -209,6 +209,7 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     from types import SimpleNamespace
 
     from planeopt import mvp_fw_study
+    from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
 
     cases = {name: SimpleNamespace(placements={"battery": (x, 0., 0.)})
              for name, x in (("fore", .100), ("aft", .108))}
@@ -220,7 +221,7 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     controls = {side: SimpleNamespace(positive_direction="trailing_edge_down",
                                       min_deflection_deg=-20., max_deflection_deg=20.)
                 for side in ("elevon_left", "elevon_right")}
-    wing = SimpleNamespace(xsecs=[SimpleNamespace(xyz_le=(ROOT_LE, 0, 0))],
+    wing = SimpleNamespace(xsecs=[SimpleNamespace(xyz_le=(ROOT_LE, 0, 0))], symmetric=True,
                            _compute_xyz_te_of_WingXSec=lambda section: (ROOT_LE + .320, 0, 0))
     design = SimpleNamespace(temperature_k=273., rho=1.29)
     warm = SimpleNamespace(temperature_k=293., rho=1.20)
@@ -267,12 +268,14 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
         x = ROOT_LE + cases[case].placements["battery"][0]
         return SimpleNamespace(mass_kg=1., cg_xyz_m=(x, 0., 0.))
 
-    monkeypatch.setattr(mvp_fw_study, "FlyingWingAVL", lambda *args: SimpleNamespace(airplane=object()))
+    monkeypatch.setattr(mvp_fw_study, "FlyingWingAVL",
+                        lambda *args: SimpleNamespace(airplane=SimpleNamespace(wings=[wing])))
     monkeypatch.setattr(mvp_fw_study, "AVLTrimModel", TrimModel)
     monkeypatch.setattr(mvp_fw_study, "ll_comparison", ll_comparison)
     monkeypatch.setattr(mvp_fw_study, "_cruise_power", lambda *args: {**args[2], "power": {}})
     monkeypatch.setattr(mvp_fw_study.ThrustInstallation, "from_motors", lambda motors: object())
     monkeypatch.setattr(mvp_fw_study._Study, "stall", stall)
+    monkeypatch.setattr(mvp_fw_study._Study, "_precompute_stall", lambda *args: None)
     monkeypatch.setattr(mvp_fw_study._Study, "tip_reynolds", lambda *args: None)
     monkeypatch.setattr(mvp_fw_study._Study, "cruise", lambda *args: None)
     setup = mvp_fw_study.HandLaunchSetup(
@@ -306,6 +309,12 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     assert window["station_mm"] == pytest.approx((window["max_mm"] + window["min_mm"]) / 2)
     assert window["cruise_trim_deg"] == -1.
     assert window["verified_station_count"] > 3
+
+    with EvaluationRuntime(ComputeSettings("custom", 1)).scope():
+        deferred = mvp_fw_study.run_hand_launch(setup)
+    assert deferred.flights == baseline.flights
+    assert deferred.checks == baseline.checks
+    assert deferred.recommended_cg == baseline.recommended_cg
 
     def ll(result):
         return result.flights["warm"]["cases"]["fore launch"]["off"]["ll_full"]

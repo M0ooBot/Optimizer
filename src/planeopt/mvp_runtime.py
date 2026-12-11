@@ -1,7 +1,7 @@
 """Per-evaluation CPU budget and nested performance measurements."""
 
 from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass
@@ -213,25 +213,32 @@ class EvaluationRuntime:
             workers = min(workers, 61)
         if workers == 1 or self.live_workers:
             return list(map(fn, values))
-        result, values = [], iter(values)
+        result, values = {}, iter(values)
         first = list(islice(values, workers))
         if len(first) <= 1:
             return list(map(fn, first))
 
         with self._case_batch("spawned_processes") as (spans, labels):
-            with ProcessPoolExecutor(max_workers=len(first), mp_context=get_context("spawn")) as pool:
-                for batch in chain((first,), iter(lambda: list(islice(values, workers)), [])):
-                    futures = [pool.submit(_process_case, fn, value, labels) for value in batch]
-                    for future in futures:
+            with ProcessPoolExecutor(max_workers=len(first), mp_context=get_context("spawn"),
+                                     initializer=_initialize_process_runtime) as pool:
+                futures = {pool.submit(_process_case, fn, value, labels): index
+                           for index, value in enumerate(first)}
+                remaining = enumerate(values, start=len(first))
+                while futures:
+                    done, _ = wait(futures, return_when=FIRST_COMPLETED)
+                    for future in done:
+                        index = futures.pop(future)
                         value, tasks, hits, span = future.result()
                         spans.append(span)
                         for key, counters in tasks.items():
-                            for index, count in enumerate(counters):
-                                self.counts[key][index] += count
+                            for counter_index, count in enumerate(counters):
+                                self.counts[key][counter_index] += count
                         for key, count in hits.items():
                             self.cache_hits[key] += count
-                        result.append(value)
-        return result
+                        result[index] = value
+                        for next_index, next_value in islice(remaining, 1):
+                            futures[pool.submit(_process_case, fn, next_value, labels)] = next_index
+        return [result[index] for index in range(len(result))]
 
     def report(self):
         accelerator_models = _nvidia_accelerator_models()
@@ -268,8 +275,20 @@ def map_cases(fn, values, *, worker_memory_bytes=256 * 1024**2):
     return runtime.map(fn, values, worker_memory_bytes=worker_memory_bytes) if runtime else list(map(fn, values))
 
 
+_PROCESS_RUNTIME = None
+
+
+def _initialize_process_runtime():
+    global _PROCESS_RUNTIME
+    _PROCESS_RUNTIME = EvaluationRuntime(ComputeSettings("custom", 1, False))
+
+
 def _process_case(fn, value, labels):
-    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
+    runtime = _PROCESS_RUNTIME
+    # A pool lives for one stage of one evaluation. Reuse immutable solver
+    # preparation across tasks in this process and return only each task's timings.
+    runtime.counts.clear()
+    runtime.cache_hits.clear()
     # The server capped the native pools in the inherited environment before
     # spawn. The local scope collects timings and keeps reuse inside this case.
     token = _FRAME.set(_Span(labels))

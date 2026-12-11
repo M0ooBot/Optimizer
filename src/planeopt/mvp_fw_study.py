@@ -167,6 +167,37 @@ def _stall_result(task):
         return task[1], error
 
 
+def _ll_report(airplane, atmosphere, installation, sample, *, same_geometry, travel, avl_authority):
+    try:
+        comparison = ll_comparison(airplane, atmosphere, installation, sample,
+                                   same_geometry=same_geometry, travel=travel,
+                                   ruled=same_geometry and avl_authority)
+    except (*_ERRORS, ArithmeticError) as error:
+        if not avl_authority:
+            raise
+        geometry = "full continuous wing and fins" if same_geometry else "bare main wing only"
+        strips = (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
+        return dict(geometry=geometry, same_geometry=same_geometry, valid=False,
+                    meshes=[dict(strips_per_interval=strip, valid=False, reason=str(error)) for strip in strips])
+    if same_geometry:
+        for mesh in comparison["meshes"]:
+            for key, delta in (("deflection_deg", "deflection_delta_vs_avl_deg"),
+                               ("static_margin", "static_margin_delta_vs_avl")):
+                ll, avl = mesh.get(key), sample.get(key)
+                if ll is not None and avl is not None and isfinite(ll) and isfinite(avl):
+                    mesh.setdefault(delta, ll - avl)
+    return comparison
+
+def _finned_ll_diagnostics(task):
+    labels, full, bare, atmosphere, installation, sample, travel = task
+    with stage("ll_diagnostic_case", **labels):
+        full_report = _ll_report(full, atmosphere, installation, sample, same_geometry=True,
+                                 travel=travel, avl_authority=True)
+        main_report = _ll_report(bare, atmosphere, installation, sample, same_geometry=False,
+                                 travel=travel, avl_authority=True)
+    return full_report, main_report
+
+
 def _ll_worker_memory(airplane, strips):
     panels = strips * sum((len(wing.xsecs) - 1) * (2 if wing.symmetric else 1)
                          for wing in airplane.wings)
@@ -206,6 +237,7 @@ class _Study:
         self.stalls = {}
         self.stall_levels = {}
         self.precomputed_stalls = {}
+        self.defer_ll = False
         self.trim_contexts = {}
         self.launch_speeds = {}
         self.travel = None
@@ -400,34 +432,37 @@ class _Study:
                 raise ValueError(self.power_gap or "Installed power model is unavailable")
             with stage("powered_trim"):
                 sample = _cruise_power(model, self.power, sample, self.setup.avionics_power_w.expected)
-        if not station or not self.avl_pitch_authority:
-            sample["ll_full"] = self.compare_ll(model.airplane, model.atmosphere, sample, same_geometry=True)
-        if not station:
-            sample["ll_main"] = self.compare_ll(
-                self.setup.candidate.bare_airplane, model.atmosphere, sample, same_geometry=False,
-            )
+        if not self.defer_ll:
+            if not station or not self.avl_pitch_authority:
+                sample["ll_full"] = self.compare_ll(model.airplane, model.atmosphere, sample, same_geometry=True)
+            if not station:
+                sample["ll_main"] = self.compare_ll(
+                    self.setup.candidate.bare_airplane, model.atmosphere, sample, same_geometry=False,
+                )
         return sample, self.trim_rows(model, sample, phase, station=station)
 
     def compare_ll(self, airplane, atmosphere, sample, *, same_geometry):
-        try:
-            comparison = ll_comparison(airplane, atmosphere, self.installation, sample,
-                                       same_geometry=same_geometry, travel=self.travel,
-                                       ruled=same_geometry and self.avl_pitch_authority)
-        except (*_ERRORS, ArithmeticError) as error:
-            if not self.avl_pitch_authority:
-                raise
-            geometry = "full continuous wing and fins" if same_geometry else "bare main wing only"
-            strips = (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
-            return dict(geometry=geometry, same_geometry=same_geometry, valid=False,
-                        meshes=[dict(strips_per_interval=strip, valid=False, reason=str(error)) for strip in strips])
-        if same_geometry:
-            for mesh in comparison["meshes"]:
-                for key, delta in (("deflection_deg", "deflection_delta_vs_avl_deg"),
-                                   ("static_margin", "static_margin_delta_vs_avl")):
-                    ll, avl = mesh.get(key), sample.get(key)
-                    if ll is not None and avl is not None and isfinite(ll) and isfinite(avl):
-                        mesh.setdefault(delta, ll - avl)
-        return comparison
+        return _ll_report(airplane, atmosphere, self.installation, sample, same_geometry=same_geometry,
+                          travel=self.travel, avl_authority=self.avl_pitch_authority)
+
+    def _complete_finned_ll(self):
+        bare = self.setup.candidate.bare_airplane
+        pending, samples = [], []
+        for key in self.required_trim_cases():
+            if key not in self.trim_contexts:
+                continue
+            day, phase, case, mode = key
+            model, *_ = self.trim_contexts[key]
+            sample = self.out.flights[day]["cases"][f"{case} {phase}"][mode]
+            labels = dict(day=day, phase=phase, case=case, power=mode,
+                          speed_ms=sample["speed_ms"], variation="expected")
+            pending.append((labels, model.airplane, bare, model.atmosphere, self.installation, sample, self.travel))
+            samples.append(sample)
+        memory = _case_worker_memory(self.avl.airplane, MESH_CHECK_STRIPS)
+        with stage("nominal_ll_diagnostics"):
+            comparisons = map_process_cases(_finned_ll_diagnostics, pending, worker_memory_bytes=memory)
+        for sample, (full, main) in zip(samples, comparisons, strict=True):
+            sample["ll_full"], sample["ll_main"] = full, main
 
     def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
@@ -770,12 +805,15 @@ class _Study:
         days = list(zip(("warm", "cold"), ordered, strict=True))
         self.warm_day = "warm"
         if active_runtime():
+            self.defer_ll = self.avl_pitch_authority
             self._precompute_stall(days)
         for name, atmosphere in days:
             with stage("flight_day", day=name):
                 self.day(name, atmosphere)
         if self.avl_pitch_authority:
             self.finish_finned_roll_checks()
+            if self.defer_ll:
+                self._complete_finned_ll()
         self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
                            for key, rows in self.rows.items() if key in self.setup.quantities}
         stall = self.stall_levels.get("warm", {})
