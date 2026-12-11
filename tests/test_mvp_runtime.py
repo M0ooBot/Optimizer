@@ -1,17 +1,20 @@
 """Compute limits must apply to independent jobs and loaded native math pools."""
 
+from contextvars import copy_context
 import os
-from threading import Barrier
+import threading
 from time import perf_counter, sleep
 from types import SimpleNamespace
 
 import aerosandbox as asb
 import numpy as np
+import psutil
 import pytest
 from threadpoolctl import threadpool_info
 
 from planeopt.mvp_runtime import (
-    BACKGROUND, ComputeSettings, EvaluationRuntime, map_cases, map_process_cases, run_concurrently, stage,
+    BACKGROUND, ComputeSettings, EvaluationRuntime, _Job, _ProcessScheduler, map_process_cases, stage,
+    submit_cases,
 )
 from planeopt import aero
 
@@ -23,6 +26,14 @@ def test_invalid_compute_settings(compute):
         ComputeSettings(**compute)
 
 
+def _native_case(number):
+    with stage("test_solver", case=number):
+        assert os.environ["OMP_NUM_THREADS"] == os.environ["OPENBLAS_NUM_THREADS"] == "1"
+        assert all(pool["num_threads"] == 1 for pool in threadpool_info())
+        sleep(.2)
+        return float(np.linalg.solve(np.eye(2), np.full(2, number)).sum())
+
+
 @pytest.mark.parametrize("limit", [1, 2])
 def test_native_threads_share_the_case_worker_budget(limit, monkeypatch):
     monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
@@ -31,22 +42,15 @@ def test_native_threads_share_the_case_worker_budget(limit, monkeypatch):
     before = {pool["filepath"]: pool["num_threads"] for pool in threadpool_info()}
     variables = {name: os.environ.get(name) for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")}
     runtime = EvaluationRuntime(ComputeSettings("custom", limit, False))
-    barrier = Barrier(runtime.cpu_limit)
-
-    def case(number):
-        with stage("test_solver", case=number):
-            assert os.environ["OMP_NUM_THREADS"] == os.environ["OPENBLAS_NUM_THREADS"] == "1"
-            assert all(pool["num_threads"] == 1 for pool in threadpool_info())
-            barrier.wait(timeout=10)
-            return float(np.linalg.solve(np.eye(2), np.full(2, number)).sum())
 
     with runtime.scope(), stage("test_scan", day="cold"):
-        assert map_cases(case, range(runtime.cpu_limit)) == [2. * n for n in range(runtime.cpu_limit)]
+        assert map_process_cases(_native_case, range(4), worker_memory_bytes=1 << 28) == [2. * n for n in range(4)]
 
     report = runtime.report()
     assert report["peak_concurrent_workers"] == runtime.cpu_limit <= limit
     assert report["accelerated_stages"] == []
-    assert sum(row["calls"] for row in report["stages"] if row["stage"] == "test_solver") == runtime.cpu_limit
+    assert sum(row["calls"] for row in report["stages"] if row["stage"] == "test_solver") == 4
+    # Case workers carry the labels of the stage that submitted their batch.
     assert all(row["labels"]["day"] == "cold" for row in report["stages"])
     assert all(os.environ.get(name) == value for name, value in variables.items())
     assert before == {pool["filepath"]: pool["num_threads"] for pool in threadpool_info()}
@@ -177,11 +181,11 @@ def test_background_batches_take_only_the_slots_foreground_work_leaves(monkeypat
                         lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
     runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
     with runtime.scope():
-        background = run_concurrently(map_process_cases, _timed_case, [("background", .4)] * 6,
-                                      worker_memory_bytes=1 << 29, priority=BACKGROUND)
+        background = submit_cases(_timed_case, [("background", .4)] * 6, worker_memory_bytes=1 << 29,
+                                  priority=BACKGROUND)
         sleep(.2)
         foreground = map_process_cases(_timed_case, [("foreground", .1)] * 3, worker_memory_bytes=1 << 29)
-        background = background.result()
+        background = background.values()
     assert [kind for kind, *_ in foreground] == ["foreground"] * 3
     assert [kind for kind, *_ in background] == ["background"] * 6
     later = sorted(start for _, start, _ in background)[2:]
@@ -202,16 +206,24 @@ def test_case_tasks_start_only_within_the_memory_budget(monkeypatch):
     assert runtime.report()["peak_concurrent_workers"] == 2
 
 
-def test_concurrent_stages_run_in_place_without_spare_cpus():
+def test_batches_run_in_place_without_spare_cpus():
     order = []
     with EvaluationRuntime(ComputeSettings("custom", 1, False)).scope():
-        first = run_concurrently(order.append, "first")
-        order.append("second")
-        failed = run_concurrently(int, "not a number")
-    assert first.done() and order == ["first", "second"]
+        first = submit_cases(order.append, ["first", "second"], worker_memory_bytes=1, priority=BACKGROUND)
+        order.append("third")
+        # A plain batch stops at its first failure, as a loop would.
+        failed = submit_cases(int, ["1", "not a number", "3"], worker_memory_bytes=1)
+        # A speculative batch runs a task only when it is read.
+        lazy = submit_cases(order.append, ["read", "unread"], worker_memory_bytes=1, speculative=True)
+        assert lazy.take(0) is None
+        lazy.close()
+    assert first.values() == [None, None] and order == ["first", "second", "third", "read"]
+    assert failed.prefix()[0] == [1]
     with pytest.raises(ValueError):
-        failed.result()
-    assert run_concurrently(sum, [1, 2]).result() == 3
+        failed.values()
+    with pytest.raises(ValueError):
+        failed.take(2)
+    assert submit_cases(sum, [[1, 2]], worker_memory_bytes=1).values() == [3]
 
 
 def test_leaving_the_evaluation_stops_queued_case_tasks(monkeypatch):
@@ -219,13 +231,115 @@ def test_leaving_the_evaluation_stops_queued_case_tasks(monkeypatch):
                         lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
     runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
     with pytest.raises(KeyError, match="evaluation failed"), runtime.scope():
-        background = run_concurrently(map_process_cases, _timed_case, [("background", .3)] * 40,
-                                      worker_memory_bytes=1 << 29, priority=BACKGROUND)
+        background = submit_cases(_timed_case, [("background", .3)] * 40, worker_memory_bytes=1 << 29,
+                                  priority=BACKGROUND)
         sleep(.5)
         raise KeyError("evaluation failed")
-    # The scope waited for the running tasks and the stage thread.
+    # The scope cancelled the queued tasks and waited for the running ones.
+    completed, failure = background.prefix()
+    assert 0 < len(completed) < 40
+    assert isinstance(failure, RuntimeError) and "shut down" in str(failure)
+
+
+def _own_processes():
+    return [child for child in psutil.Process().children(recursive=True) if child.is_running()]
+
+
+def test_no_case_workers_start_after_the_evaluation_shuts_down(monkeypatch):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    before = {child.pid for child in _own_processes()}
+    runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
+    late = []
+
+    def stage_thread():
+        # A thread that had not reached the scheduler when the evaluation failed.
+        sleep(.4)
+        try:
+            map_process_cases(_timed_case, [("late", .1)] * 4, worker_memory_bytes=1 << 28)
+        except RuntimeError as error:
+            late.append(error)
+
+    with pytest.raises(KeyError, match="evaluation failed"), runtime.scope():
+        assert len(map_process_cases(_timed_case, [("early", .1)] * 2, worker_memory_bytes=1 << 28)) == 2
+        thread = threading.Thread(target=copy_context().run, args=(stage_thread,))
+        thread.start()
+        raise KeyError("evaluation failed")
+    thread.join(timeout=30)
+    assert [str(error) for error in late] == ["The evaluation's case workers have shut down"]
+    assert runtime._scheduler is None
     with pytest.raises(RuntimeError, match="shut down"):
-        background.result(timeout=0)
+        runtime._process_scheduler()
+    sleep(.2)
+    assert {child.pid for child in _own_processes()} <= before
+    assert not any(thread.name == "case-dispatch" for thread in threading.enumerate())
+
+
+def _read_shared(shared, value):
+    return shared["scale"] * value, shared["note"]
+
+
+def test_batches_encode_their_inputs_when_submitted(monkeypatch):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    shared = {"scale": 2., "note": "submitted"}
+    values = [1., 2., 3.]
+    with EvaluationRuntime(ComputeSettings("custom", 2, False)).scope():
+        batch = submit_cases(_read_shared, values, worker_memory_bytes=1 << 28, shared=shared,
+                             priority=BACKGROUND)
+        # Changes after submission, such as a later stage filling a cache, do not
+        # reach the batch, and nothing encodes the objects while they change.
+        shared.update(scale=5., note="changed", extra=1)
+        values[0] = 10.
+        assert batch.values() == [(2., "submitted"), (4., "submitted"), (6., "submitted")]
+
+
+def _counted_case(value):
+    with stage("counted_case", value=value):
+        sleep(.05)
+        return value
+
+
+@pytest.mark.parametrize("limit", [1, 3])
+def test_speculative_work_nobody_reads_is_counted_apart(monkeypatch, limit):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    runtime = EvaluationRuntime(ComputeSettings("custom", limit, False))
+    with runtime.scope():
+        batch = submit_cases(_counted_case, range(6), worker_memory_bytes=1 << 28, speculative=True,
+                             name="speculative_cases")
+        assert [batch.take(index) for index in (0, 2)] == [0, 2]
+        batch.close()
+    calls = {}
+    for (name, labels), (count, *_) in runtime.counts.items():
+        if name == "counted_case":
+            labels = dict(labels)
+            calls[labels["value"], labels.get("case_outcome")] = count
+    assert {key: count for key, count in calls.items() if key[1] is None} == {(0, None): 1, (2, None): 1}
+    assert all(outcome == "unused" for _, outcome in calls if outcome) and calls
+    assert (limit == 1) is (len(calls) == 2)
+    assert sum(count for (name, _), (count, *_) in runtime.counts.items() if name == "speculative_cases") == (
+        2 if limit == 1 else 1)
+
+
+def test_overlapping_children_leave_the_parent_its_own_time():
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
+
+    def child():
+        with stage("child"):
+            sleep(.2)
+
+    with runtime.scope(), stage("parent"):
+        threads = [threading.Thread(target=copy_context().run, args=(child,)) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        sleep(.2)
+    (_, inclusive, exclusive), = [counts for (name, _), counts in runtime.counts.items() if name == "parent"]
+    # Two concurrent 0.2 s children cover 0.2 s of the parent, not 0.4 s.
+    assert inclusive == pytest.approx(.4, abs=.08)
+    assert exclusive == pytest.approx(.2, abs=.08)
 
 
 @pytest.mark.parametrize(("settings", "ceiling"), [
@@ -238,7 +352,20 @@ def test_worker_budget_reserves_memory_for_archived_a(settings, ceiling, monkeyp
     worker_bytes = aero.lifting_line_worker_memory(representative, 16)  # Archived A has 1,952 panels.
     assert worker_bytes > 1.29 * (1 << 30)
     runtime = EvaluationRuntime(settings)
-    assert runtime._workers(worker_bytes) == min(runtime.cpu_limit, ceiling)
+    scheduler = _ProcessScheduler(runtime)
+    try:
+        job = _Job((0, 0, 0), worker_bytes, None)
+        admitted = 0
+        while admitted < 64 and scheduler._fits(job):
+            # Admit a task on a fresh worker, as the dispatcher does.
+            scheduler.running += 1
+            scheduler.started = max(scheduler.started, scheduler.running)
+            scheduler.reserved += worker_bytes
+            admitted += 1
+    finally:
+        scheduler.running = scheduler.reserved = 0
+        scheduler.close()
+    assert admitted == min(runtime.cpu_limit, ceiling)
 
 
 def test_ll_reports_an_unaffordable_serial_mesh_before_allocating(monkeypatch):

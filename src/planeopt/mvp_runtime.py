@@ -1,13 +1,13 @@
 """Per-evaluation CPU budget and nested performance measurements."""
 
-from collections import defaultdict
-from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, ThreadPoolExecutor, wait
+from collections import OrderedDict, defaultdict
+from concurrent.futures import Future, ProcessPoolExecutor
 from contextlib import contextmanager, nullcontext
-from contextvars import ContextVar, copy_context
-from dataclasses import dataclass
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from functools import partial
 from heapq import heappop, heappush
-from itertools import chain, count, islice
+from itertools import count
 from multiprocessing import get_context
 import os
 import pickle
@@ -15,7 +15,7 @@ import platform
 from pathlib import Path
 from shutil import which
 import subprocess
-from threading import Condition, Lock, Thread
+from threading import Condition, Event, Lock, Thread
 from time import perf_counter
 from traceback import format_exception
 from uuid import uuid4
@@ -42,6 +42,7 @@ FOREGROUND = 0
 BACKGROUND = 1
 # Marks a process batch whose tasks take no shared worker state.
 _UNSHARED = object()
+_SHUT_DOWN = "The evaluation's case workers have shut down"
 
 
 @dataclass(frozen=True)
@@ -89,7 +90,19 @@ def reserved_case_worker():
 @dataclass
 class _Span:
     labels: dict
-    child_seconds: float = 0.
+    # The start and end of each finished direct child. Children can overlap.
+    children: list = field(default_factory=list)
+
+
+def _covered(intervals, start, end):
+    """Return the time within [start, end] that at least one interval covers."""
+    total, reach = 0., start
+    for began, ended in sorted(intervals):
+        began, ended = max(began, reach), min(ended, end)
+        if ended > began:
+            total += ended - began
+            reach = ended
+    return total
 
 
 class EvaluationRuntime:
@@ -103,12 +116,11 @@ class EvaluationRuntime:
         self.lock = Lock()
         self.counts = defaultdict(lambda: [0, 0., 0.])
         self.cache_hits = defaultdict(int)
-        self.live_workers = 0
         self.peak_workers = 1
         self.native_pools = []
         self.wall_start = perf_counter()
         self._scheduler = None
-        self._threads = []
+        self._closed = False
 
     @contextmanager
     def scope(self, *, limit_native=True):
@@ -152,17 +164,19 @@ class EvaluationRuntime:
         try:
             yield
         finally:
-            elapsed = perf_counter() - start
             _FRAME.reset(token)
-            with self.lock:
-                # Stage threads can close children of one parent at the same time.
-                if parent is not None:
-                    parent.child_seconds += elapsed
-                key = (name, tuple(sorted(frame.labels.items())))
-                counter = self.counts[key]
-                counter[0] += 1
-                counter[1] += elapsed
-                counter[2] += max(0., elapsed - frame.child_seconds)
+            self._record(name, frame, parent, start, perf_counter())
+
+    def _record(self, name, frame, parent, start, end):
+        """Count a finished stage. Its exclusive time is the time no child covered."""
+        with self.lock:
+            if parent is not None:
+                parent.children.append((start, end))
+            key = (name, tuple(sorted(frame.labels.items())))
+            counter = self.counts[key]
+            counter[0] += 1
+            counter[1] += end - start
+            counter[2] += max(0., end - start - _covered(frame.children, start, end))
 
     def hit(self, name):
         with self.lock:
@@ -174,163 +188,60 @@ class EvaluationRuntime:
         reserve = max(_WORKER_MEMORY_RESERVE, 15 * memory.total // 100)
         return max(0, memory.available - reserve)
 
-    def _workers(self, worker_memory_bytes):
-        return min(self.cpu_limit, max(1, self.available_worker_memory() // worker_memory_bytes))
+    def submit(self, fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None, priority=FOREGROUND,
+               name=None, speculative=False):
+        """Start independent tasks in the evaluation's spawned workers and return their batch.
 
-    @contextmanager
-    def _case_batch(self, backend):
-        spans = []
-        with self.stage("case_batch", {"worker_backend": backend}):
-            frame = _FRAME.get()
-            try:
-                yield spans, frame.labels
-            finally:
-                active = 0
-                previous = None
-                boundaries = sorted((when, delta) for began, ended in spans
-                                    for when, delta in ((began, 1), (ended, -1)))
-                for when, delta in boundaries:
-                    if active and previous is not None:
-                        frame.child_seconds += when - previous
-                    active += delta
-                    self.peak_workers = max(self.peak_workers, active)
-                    previous = when
-
-    def map(self, fn, values, *, worker_memory_bytes=256 * 1024**2):
-        """Run independent CPU tasks, preserving input order and limiting live work."""
-        workers = self._workers(worker_memory_bytes)
-        if workers == 1 or self.live_workers:
-            return list(map(fn, values))
-        result, values = [], iter(values)
-        first = list(islice(values, workers))
-        if len(first) <= 1:
-            return list(map(fn, first))
-
-        def run(value):
-            token = _FRAME.set(_Span(labels))
-            allocation = _CASE_ALLOCATION.set(True)
-            start = perf_counter()
-            with self.lock:
-                self.live_workers += 1
-            try:
-                # OpenMP thread counts belong to the calling thread. The scope
-                # capped the evaluation thread, so cap each worker thread too.
-                with threadpool_limits(limits=1, user_api="openmp"):
-                    return fn(value)
-            finally:
-                with self.lock:
-                    spans.append((start, perf_counter()))
-                    self.live_workers -= 1
-                _CASE_ALLOCATION.reset(allocation)
-                _FRAME.reset(token)
-
-        with self._case_batch("threads") as (spans, labels):
-            with ThreadPoolExecutor(max_workers=len(first)) as executor:
-                for batch in chain((first,), iter(lambda: list(islice(values, workers)), [])):
-                    futures = [executor.submit(copy_context().run, run, value) for value in batch]
-                    result.extend(future.result() for future in futures)
-        return result
-
-    def map_processes(self, fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None,
-                      priority=FOREGROUND):
-        """Run independent tasks in the evaluation's spawned workers, preserving input order.
-
-        With `shared`, each task runs as `fn(shared, value)` and each worker
-        unpickles `shared` once per batch. `order` lists the input indices in
-        start order, and `priority` places the batch among concurrent batches.
-        Results return in input order. A task that raises cancels every task
-        after it in input order that has not started, while the tasks before it
-        still run. The raised failure is therefore the earliest in input order,
-        as when the tasks run one at a time.
+        With `shared`, each task runs as `fn(shared, value)`. The shared state and every
+        task are pickled before this returns, so a batch sees the objects as they
+        were here, whatever the caller changes later. `order` lists the input indices
+        in start order and `priority` places the batch among concurrent batches. With
+        `name` the batch records a stage of that name from submission to its last
+        task. A speculative batch's results are read one at a time with
+        `take`, and the tasks nobody read are counted apart when it closes.
         """
         call = fn if shared is _UNSHARED else partial(fn, shared)
         values = list(values)
         order = list(range(len(values))) if order is None else list(order)
         if sorted(order) != list(range(len(values))):
             raise ValueError("The submission order must list every task index once")
-        if self.cpu_limit == 1 or self.live_workers or _CASE_ALLOCATION.get():
-            return list(map(call, values))
-        if not values:
-            return []
-        rank = {index: position for position, index in enumerate(order)}
-        # Shared state travels with each task, pickled once here. Worker start
-        # arguments would block this thread while each new worker imports.
-        state = (None if shared is _UNSHARED else
-                 _SharedState(uuid4().hex, pickle.dumps(shared, pickle.HIGHEST_PROTOCOL)))
-        scheduler = self._process_scheduler()
-        result, failures = {}, {}
-        with self._case_batch("spawned_processes") as (spans, labels):
-            futures = {scheduler.submit((_process_case, fn, value, labels, state), memory=worker_memory_bytes,
-                                        priority=priority, rank=rank[index]): index
-                       for index, value in enumerate(values)}
-            outstanding = set(futures)
-            while outstanding:
-                done, outstanding = wait(outstanding, return_when=FIRST_COMPLETED)
-                for future in done:
-                    index = futures[future]
-                    if future.cancelled():
-                        continue
-                    try:
-                        value, failed, tasks, hits, span = future.result()
-                    except Exception as error:
-                        failures[index] = error
-                        continue
-                    self._merge_process_case(tasks, hits, failed)
-                    spans.append(span)
-                    if failed:
-                        failures[index] = value.error()
-                    else:
-                        result[index] = value
-                if failures:
-                    # Later tasks in input order cannot change the raised failure.
-                    for future in list(outstanding):
-                        if futures[future] > min(failures) and future.cancel():
-                            outstanding.discard(future)
-        if failures:
-            raise failures[min(failures)]
-        if len(result) != len(values):
-            raise RuntimeError("The evaluation's case workers shut down before the batch finished")
-        return [result[index] for index in range(len(values))]
+        if self.cpu_limit == 1 or _CASE_ALLOCATION.get() or not values:
+            return _InPlaceBatch(call, values, name, lazy=speculative)
+        return _ProcessBatch(self, fn, values, shared, order, worker_memory_bytes=worker_memory_bytes,
+                             priority=priority, name=name, speculative=speculative)
+
+    def map_processes(self, fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None,
+                      priority=FOREGROUND):
+        """Run independent tasks in the evaluation's spawned workers, preserving input order.
+
+        A task that raises cancels every task after it in input order that has
+        not started, while the tasks before it still run. The raised failure is
+        therefore the earliest in input order, as when the tasks run one at a time.
+        """
+        return self.submit(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared, order=order,
+                           priority=priority).values()
 
     def _process_scheduler(self):
         with self.lock:
+            if self._closed:
+                raise RuntimeError(_SHUT_DOWN)
             if self._scheduler is None:
                 self._scheduler = _ProcessScheduler(self)
             return self._scheduler
 
-    def start(self, fn, *args, **kwargs):
-        """Run `fn` in a thread beside the caller and return its future."""
-        future = Future()
-        context = copy_context()
-
-        def run():
-            if future.set_running_or_notify_cancel():
-                try:
-                    future.set_result(context.run(fn, *args, **kwargs))
-                except BaseException as error:
-                    future.set_exception(error)
-
-        thread = Thread(target=run, name="evaluation-stage", daemon=True)
-        with self.lock:
-            self._threads.append(thread)
-        thread.start()
-        return future
-
     def _shutdown(self):
-        """Stop queued case tasks, wait for running ones and for stage threads."""
+        """Stop queued case tasks and wait for running ones. Later batches cannot start."""
         with self.lock:
+            self._closed = True
             scheduler, self._scheduler = self._scheduler, None
-            threads, self._threads = self._threads, []
         if scheduler is not None:
             scheduler.close()
-        for thread in threads:
-            thread.join()
 
-    def _merge_process_case(self, tasks, hits, failed):
-        """Add a case worker's stage counters, labelling those of a failed case."""
+    def _merge_process_case(self, tasks, hits, outcome=None):
+        """Add a case worker's stage counters, labelling those of a failed or unused case."""
         with self.lock:
             for (name, labels), counters in tasks.items():
-                key = (name, tuple(sorted((*labels, ("case_outcome", "failed"))))) if failed else (name, labels)
+                key = (name, tuple(sorted((*labels, ("case_outcome", outcome))))) if outcome else (name, labels)
                 for counter_index, value in enumerate(counters):
                     self.counts[key][counter_index] += value
             for key, hit_count in hits.items():
@@ -359,6 +270,210 @@ class EvaluationRuntime:
             ],
             cache_hits=dict(self.cache_hits),
         )
+
+
+class _InPlaceBatch:
+    """A batch run in the calling process, with one CPU or inside a case worker.
+
+    Tasks run in input order when the batch is submitted, stopping at the
+    first failure, as a plain loop would. A lazy batch runs each task only when
+    it is read, so tasks nobody reads never run.
+    """
+
+    def __init__(self, call, values, name, *, lazy):
+        self.call, self.values_in, self.name = call, values, name
+        self.outcomes = {}
+        self.failure = None
+        if not lazy:
+            with self._stage():
+                for index in range(len(values)):
+                    if not self._run(index):
+                        break
+
+    def _stage(self):
+        return stage(self.name) if self.name else nullcontext()
+
+    def _run(self, index):
+        try:
+            self.outcomes[index] = self.call(self.values_in[index]), None
+        except Exception as error:
+            self.outcomes[index] = None, error
+            if self.failure is None or index < self.failure:
+                self.failure = index
+            return False
+        return True
+
+    def take(self, index):
+        if index not in self.outcomes:
+            if self.failure is not None and index > self.failure:
+                raise self.outcomes[self.failure][1]
+            with self._stage():
+                self._run(index)
+        value, error = self.outcomes[index]
+        if error is not None:
+            raise error
+        return value
+
+    def prefix(self):
+        """Return the values before the first failure in input order, and that failure or None."""
+        result = []
+        for index in range(len(self.values_in)):
+            try:
+                result.append(self.take(index))
+            except Exception as error:
+                return result, error
+        return result, None
+
+    def values(self):
+        result, failure = self.prefix()
+        if failure is not None:
+            raise failure
+        return result
+
+    def close(self):
+        pass
+
+
+class _ProcessBatch:
+    """Tasks submitted to the evaluation's spawned workers.
+
+    Results are read in input order whatever the start order. A task that
+    raises cancels every later task in input order that has not started.
+    """
+
+    def __init__(self, runtime, fn, values, shared, order, *, worker_memory_bytes, priority, name, speculative):
+        self.runtime, self.name, self.speculative = runtime, name, speculative
+        self.parent = _FRAME.get()
+        parent_labels = self.parent.labels if self.parent else {}
+        self.labels = {**parent_labels, "worker_backend": "spawned_processes"}
+        self.start = self.end = perf_counter()
+        # Shared state and tasks are pickled here, in the caller's thread, so no
+        # other thread can change them while they are encoded.
+        state = (None if shared is _UNSHARED else
+                 _SharedState(uuid4().hex, pickle.dumps(shared, pickle.HIGHEST_PROTOCOL)))
+        payloads = [pickle.dumps((fn, value, self.labels), pickle.HIGHEST_PROTOCOL) for value in values]
+        self.lock = Lock()
+        self.settled_once = Condition(self.lock)
+        self.settled = set()
+        self.done = Event()
+        self.remaining = len(values)
+        self.results, self.errors, self.counters, self.spans = {}, {}, {}, {}
+        self.failure = None
+        self.read = set()
+        self.closed = False
+        scheduler = runtime._process_scheduler()
+        self.futures = [None] * len(values)
+        for rank, index in enumerate(order):
+            future = scheduler.submit((_process_case, payloads[index], state), memory=worker_memory_bytes,
+                                      priority=priority, rank=rank)
+            self.futures[index] = future
+        for index, future in enumerate(self.futures):
+            future.add_done_callback(partial(self._finished, index))
+
+    def _finished(self, index, future):
+        cancel = []
+        with self.lock:
+            if not future.cancelled():
+                try:
+                    value, failed, tasks, hits, span = future.result()
+                except Exception as error:
+                    self.errors[index] = error
+                else:
+                    self.counters[index] = tasks, hits, failed
+                    self.spans[index] = span
+                    if failed:
+                        self.errors[index] = value.error()
+                    else:
+                        self.results[index] = value
+                if index in self.errors and (self.failure is None or index < self.failure):
+                    self.failure = index
+                    # Later tasks in input order cannot change the earliest failure.
+                    cancel = self.futures[index + 1:]
+            self.end = max(self.end, perf_counter())
+            self.settled.add(index)
+            self.settled_once.notify_all()
+            self.remaining -= 1
+            if not self.remaining:
+                self.done.set()
+        for later in cancel:
+            later.cancel()
+
+    def _outcome(self, index):
+        with self.lock:
+            # A future cancelled in the queue is notified only when it is dequeued,
+            # so wait for this batch's own record of the task.
+            self.settled_once.wait_for(lambda: index in self.settled)
+            if index in self.errors:
+                error = self.errors[index]
+            elif index in self.results:
+                error = None
+            elif self.failure is not None and index > self.failure:
+                error = self.errors[self.failure]
+            else:
+                error = RuntimeError(_SHUT_DOWN)
+            fresh = index not in self.read
+            self.read.add(index)
+            counters = self.counters.get(index) if fresh else None
+        if counters is not None:
+            tasks, hits, failed = counters
+            self.runtime._merge_process_case(tasks, hits, "failed" if failed else None)
+        return self.results.get(index), error
+
+    def take(self, index):
+        """Return one task's value, or raise its failure, and count its work."""
+        value, error = self._outcome(index)
+        if error is not None:
+            raise error
+        return value
+
+    def prefix(self):
+        """Return the values before the first failure in input order, and that failure or None."""
+        self.done.wait()
+        result = []
+        failure = None
+        for index in range(len(self.futures)):
+            value, error = self._outcome(index)
+            if error is not None:
+                failure = error
+                break
+            result.append(value)
+        self.close()
+        return result, failure
+
+    def values(self):
+        result, failure = self.prefix()
+        if failure is not None:
+            raise failure
+        return result
+
+    def close(self):
+        """Wait for the batch, stopping unread speculative tasks that have not started.
+
+        The work of tasks nobody read is counted with an unused outcome label.
+        """
+        with self.lock:
+            if self.closed:
+                return
+            self.closed = True
+            unread = [future for index, future in enumerate(self.futures) if index not in self.read]
+        if self.speculative:
+            for future in unread:
+                future.cancel()
+        self.done.wait()
+        with self.lock:
+            leftovers = [self.counters[index] for index in range(len(self.futures))
+                         if index not in self.read and index in self.counters]
+            self.read.update(range(len(self.futures)))
+        for tasks, hits, failed in leftovers:
+            self.runtime._merge_process_case(tasks, hits, "failed" if failed else "unused")
+        runtime = self.runtime
+        batch = _Span(self.labels, list(self.spans.values()))
+        if self.name:
+            named = _Span(self.parent.labels if self.parent else {})
+            runtime._record("case_batch", batch, named, self.start, self.end)
+            runtime._record(self.name, named, self.parent, self.start, self.end)
+        else:
+            runtime._record("case_batch", batch, self.parent, self.start, self.end)
 
 
 class _Job:
@@ -405,7 +520,7 @@ class _ProcessScheduler:
         job = _Job((priority, rank, next(self.sequence)), memory, call)
         with self.condition:
             if self.closed:
-                raise RuntimeError("The evaluation's case workers have shut down")
+                raise RuntimeError(_SHUT_DOWN)
             heappush(self.pending, job)
             self.condition.notify_all()
         return job.future
@@ -440,7 +555,7 @@ class _ProcessScheduler:
 
     def _done(self, job, submitted):
         if submitted.cancelled():
-            self._finish(job, error=RuntimeError("The evaluation's case workers have shut down"))
+            self._finish(job, error=RuntimeError(_SHUT_DOWN))
         elif (error := submitted.exception()) is not None:
             self._finish(job, error=error)
         else:
@@ -474,13 +589,11 @@ def stage(name, **labels):
     return runtime.stage(name, labels) if runtime else nullcontext()
 
 
-def map_cases(fn, values, *, worker_memory_bytes=256 * 1024**2):
-    runtime = active_runtime()
-    return runtime.map(fn, values, worker_memory_bytes=worker_memory_bytes) if runtime else list(map(fn, values))
-
-
 _PROCESS_RUNTIME = None
-_PROCESS_SHARED = (None, None)
+# The shared state of the latest batches this worker served, by batch token.
+# Concurrent batches interleave their tasks on the same workers.
+_PROCESS_SHARED = OrderedDict()
+_SHARED_STATES_KEPT = 4
 
 
 @dataclass(frozen=True)
@@ -511,23 +624,33 @@ def _initialize_process_runtime():
     _PROCESS_RUNTIME = EvaluationRuntime(ComputeSettings("custom", 1, False))
 
 
-def _process_case(fn, value, labels, state=None):
-    global _PROCESS_SHARED
+def _shared(state):
+    """Unpickle a batch's shared state on this worker's first task of the batch."""
+    if state.token in _PROCESS_SHARED:
+        _PROCESS_SHARED.move_to_end(state.token)
+    else:
+        _PROCESS_SHARED[state.token] = pickle.loads(state.payload)
+        while len(_PROCESS_SHARED) > _SHARED_STATES_KEPT:
+            _PROCESS_SHARED.popitem(last=False)
+    return _PROCESS_SHARED[state.token]
+
+
+def _process_case(payload, state=None):
     runtime = _PROCESS_RUNTIME
-    # A pool lives for one stage of one evaluation. Reuse immutable solver
-    # preparation across tasks in this process and return only each task's timings.
+    # The worker serves every batch of one evaluation. Solver preparation in the
+    # shared state is reused across a batch's tasks here. Each task returns only
+    # its own timings.
     runtime.counts.clear()
     runtime.cache_hits.clear()
+    fn, value, labels = pickle.loads(payload)
     # The server capped the native pools in the inherited environment before
     # spawn. The local scope collects timings and keeps reuse inside this case.
     token = _FRAME.set(_Span(labels))
     allocation = _CASE_ALLOCATION.set(True)
     start = perf_counter()
     try:
-        if state is not None and _PROCESS_SHARED[0] != state.token:
-            _PROCESS_SHARED = state.token, pickle.loads(state.payload)
         with runtime.scope(limit_native=False):
-            result = fn(value) if state is None else fn(_PROCESS_SHARED[1], value)
+            result = fn(value) if state is None else fn(_shared(state), value)
         failed = False
     except Exception as error:
         # Return the failure with the case's timings, which the parent keeps.
@@ -539,28 +662,17 @@ def _process_case(fn, value, labels, state=None):
         _FRAME.reset(token)
 
 
-def map_process_cases(fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None, priority=FOREGROUND):
+def submit_cases(fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None, priority=FOREGROUND,
+                 name=None, speculative=False):
+    """Start a batch of independent tasks. Without a multi-CPU runtime it runs in place."""
     runtime = active_runtime()
     if runtime:
-        return runtime.map_processes(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared,
-                                     order=order, priority=priority)
-    return list(map(fn if shared is _UNSHARED else partial(fn, shared), values))
+        return runtime.submit(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared, order=order,
+                              priority=priority, name=name, speculative=speculative)
+    return _InPlaceBatch(fn if shared is _UNSHARED else partial(fn, shared), list(values), None,
+                         lazy=speculative)
 
 
-def run_concurrently(fn, *args, **kwargs):
-    """Start `fn` beside the calling thread and return its future.
-
-    `fn` must reach the CPU through process batches, which share the
-    evaluation's CPU and memory budget. Without a multi-CPU runtime, and inside
-    a case worker, `fn` runs before this returns.
-    """
-    runtime = active_runtime()
-    if runtime is None or runtime.cpu_limit == 1 or runtime.live_workers or _CASE_ALLOCATION.get():
-        future = Future()
-        future.set_running_or_notify_cancel()
-        try:
-            future.set_result(fn(*args, **kwargs))
-        except Exception as error:
-            future.set_exception(error)
-        return future
-    return runtime.start(fn, *args, **kwargs)
+def map_process_cases(fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None, priority=FOREGROUND):
+    return submit_cases(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared, order=order,
+                        priority=priority).values()

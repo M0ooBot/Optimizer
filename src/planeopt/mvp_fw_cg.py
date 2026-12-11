@@ -2,7 +2,7 @@
 
 from math import ceil, floor, isfinite, ulp
 
-from .mvp_runtime import active_runtime, map_cases, stage
+from .mvp_runtime import active_runtime, stage
 
 
 CG_MUSTS = {"static_margin_window": "W2", "pitch_trim_throw": "W3", "helix_angle": "W5"}
@@ -12,8 +12,12 @@ _REPORT_PRECISION_MM = .1
 
 
 def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain, must_ids=CG_MUSTS,
-                worker_memory_bytes=256 * 1024**2, coarse_checks=None):
-    """Find a connected set of passing samples within the pack and root-chord limits."""
+                coarse_checks=None):
+    """Find a connected set of passing samples within the pack and root-chord limits.
+
+    `coarse_checks` solves several stations together and yields their checks in
+    station order. Without it, or with one CPU, stations are evaluated one at a time.
+    """
     low, high = max(pack_low, root_le), min(pack_high, root_te)
     scan = dict(pack_cg_domain=domain, root_chord_domain_mm=[0., 1000 * (root_te - root_le)],
                 common_pack_domain_mm=[1000 * (x - root_le) for x in (pack_low, pack_high)],
@@ -93,18 +97,10 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
             yield station
 
     def evaluate_coarse_stations(indices):
-        if not (runtime := active_runtime()) or runtime.cpu_limit == 1:
-            return {index: not blockers(stations[index]) for index in indices}
         candidates = [stations[index] for index in indices]
         if shares_batch(candidates):
             for _ in shared_batch(candidates):
                 pass
-        else:
-            stations_to_solve = pending(candidates)
-            results = map_cases(solve, stations_to_solve, worker_memory_bytes=worker_memory_bytes)
-            for station, result in zip(stations_to_solve, results, strict=True):
-                store(station, result)
-                unread.add(station)
         return {index: not blockers(stations[index]) for index in indices}
 
     def boundary(passing, blocked):

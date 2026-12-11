@@ -11,7 +11,7 @@ from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
 from .mvp_fw_avl import FlyingWingAVL, default_avl_command
 from .mvp_runtime import (
-    BACKGROUND, active_runtime, map_process_cases, reserved_case_worker, run_concurrently, stage,
+    BACKGROUND, active_runtime, map_process_cases, reserved_case_worker, stage, submit_cases,
 )
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
@@ -455,8 +455,13 @@ class _Study:
                 for phase, cases in self.pitch_cases.items()
                 for case in cases for mode in ("off", "on"))
 
-    def finish_finned_roll_checks(self, worker, memory):
-        """Fix the W4 command once, before testing launch and the installed CG range."""
+    def start_finned_roll_checks(self, worker, memory):
+        """Fix the W4 command once and start the launch roll settings, before the installed CG range.
+
+        Return the call that adds the W4 and W5 rows in case order, and the settings
+        batch, or None once the rows are added. Submitting the settings first lets
+        them take free CPU slots before later background work.
+        """
         band = self.thresholds("pitch_trim_throw").get("pitch_trim_band")
         samples = []
         for day, phase, case, mode in self.required_trim_cases():
@@ -474,24 +479,35 @@ class _Study:
                 continue
             self.add("control_mixing_travel", tag, gap)
             self.add("helix_angle", tag, open_row(f"W4 command is unresolved. {gap['reason']}"))
-            return
+            return None
         if not samples:
-            return
+            return None
         self.full_roll_deg = max(0., min(available for *_, available in samples))
         launches = [(day, sample) for day, phase, *_, sample, _ in samples
                     if phase == "launch" and self.thresholds("helix_angle")]
-        solved = iter(self._solve_roll_settings(launches, band, worker, memory))
-        for day, phase, tag, model, sample, _ in samples:
-            self.add("control_mixing_travel", tag, mixing_travel_check(
-                sample, self.travel, band, self.full_roll_deg, avl_authoritative=True,
-            ))
-            if phase == "launch" and self.thresholds("helix_angle"):
-                self.add("helix_angle", tag, self.roll_row(model, sample, band, full_roll=self.full_roll_deg,
-                                                           solved=next(solved)))
+        plans, settings = self._submit_roll_settings(launches, band, worker, memory)
 
-    def _solve_roll_settings(self, launches, band, worker, memory):
-        """Solve every launch case's direct roll settings in one batch and return them by case."""
-        plans = []
+        def finish():
+            try:
+                for day, phase, tag, model, sample, _ in samples:
+                    self.add("control_mixing_travel", tag, mixing_travel_check(
+                        sample, self.travel, band, self.full_roll_deg, avl_authoritative=True,
+                    ))
+                    if phase == "launch" and self.thresholds("helix_angle"):
+                        # The check reads the settings in order and stops where the in-order
+                        # solve stops. Settings it never reads are not counted as its work.
+                        solved = (settings.take(index)[0] for index in next(plans))
+                        self.add("helix_angle", tag, self.roll_row(
+                            model, sample, band, full_roll=self.full_roll_deg, solved=solved,
+                        ))
+            finally:
+                settings.close()
+
+        return finish, settings
+
+    def _submit_roll_settings(self, launches, band, worker, memory):
+        """Start every launch case's direct roll settings in one batch. Return each case's task indices and the batch."""
+        plans, tasks = [], []
         for day, sample in launches:
             try:
                 settings = roll_settings(sample, self.thresholds("helix_angle"), self.travel, band,
@@ -499,11 +515,11 @@ class _Study:
             except _ERRORS:
                 # The check raises the same error again where it builds its settings.
                 settings = []
-            plans.append([("_roll_setting", day, (sample, setting)) for setting in settings])
-        with stage("roll_authority"):
-            outcomes = iter(map_process_cases(_study_task, [task for tasks in plans for task in tasks],
-                                              worker_memory_bytes=memory, shared=worker))
-        return [[next(outcomes)[0] for _ in tasks] for tasks in plans]
+            plans.append(range(len(tasks), len(tasks) + len(settings)))
+            tasks.extend(("_roll_setting", day, (sample, setting)) for setting in settings)
+        batch = submit_cases(_study_task, tasks, worker_memory_bytes=memory, shared=worker,
+                             name="roll_authority", speculative=True)
+        return iter(plans), batch
 
     def _roll_setting(self, day, model, sample, setting):
         try:
@@ -687,14 +703,18 @@ class _Study:
         return map_process_cases(_station_pair_task, tasks, worker_memory_bytes=memory,
                                  shared=(self._station_worker(geometry=False), models), order=order)
 
+    def _station_memory(self):
+        """A station case worker's reservation. Without AVL authority a station trim carries its full-wing LL."""
+        strips = WING_LL_STRIPS if self.avl_pitch_authority else MESH_CHECK_STRIPS
+        return _case_worker_memory(self.setup.candidate.bare_airplane, strips)
+
     def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
         pairs, assemble = self._station_plan(cg_x, mass_tracks)
         runtime = active_runtime()
         samples = {}
-        if self.avl_pitch_authority and runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
-            memory = _case_worker_memory(self.setup.candidate.bare_airplane, WING_LL_STRIPS)
-            for pair in self._solve_station_pairs([(None, *pair) for pair in pairs], memory):
+        if runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
+            for pair in self._solve_station_pairs([(None, *pair) for pair in pairs], self._station_memory()):
                 samples.update(pair)
         return assemble(samples)
 
@@ -762,18 +782,13 @@ class _Study:
                                  pack_case_cg_mm=stations)
         low = max(track[0].cg_xyz_m[0] for track in mass_tracks.values())
         high = min(track[-1].cg_xyz_m[0] for track in mass_tracks.values())
-        plane = self.setup.candidate.bare_airplane
-        strips = WING_LL_STRIPS if self.avl_pitch_authority else MESH_CHECK_STRIPS
-        memory = _case_worker_memory(plane, strips)
-        # Coarse and reported stations share pair batches. Without AVL authority a station
-        # carries its own LL diagnostics and keeps the per-station batch.
-        coarse_checks = (
-            (lambda stations: self._coarse_station_checks(stations, mass_tracks, root_le, memory))
-            if self.avl_pitch_authority else None
-        )
+        memory = self._station_memory()
+        # Coarse and reported stations share pair batches, which run in the evaluation's
+        # case workers with every other batch, within one CPU budget.
         return cg_interval(lambda x: self.station_checks(x, mass_tracks), low, high, root_le, root_te,
-                           domain=domain, must_ids=self.cg_musts, worker_memory_bytes=memory,
-                           coarse_checks=coarse_checks)
+                           domain=domain, must_ids=self.cg_musts,
+                           coarse_checks=lambda stations: self._coarse_station_checks(
+                               stations, mass_tracks, root_le, memory))
 
     def power_point(self, speed, atmosphere, *, power=None, avionics=None):
         unit = self.power if power is None else power
@@ -949,12 +964,8 @@ class _Study:
 
     def _background(self, name, worker, memory, tasks, order=None):
         """Start a batch whose results only add evidence, on CPU slots that critical work leaves free."""
-        def solve():
-            with stage(name):
-                return map_process_cases(_study_task, tasks, worker_memory_bytes=memory, shared=worker,
-                                         order=order, priority=BACKGROUND)
-
-        return run_concurrently(solve)
+        return submit_cases(_study_task, tasks, worker_memory_bytes=memory, shared=worker, order=order,
+                            priority=BACKGROUND, name=name)
 
     def _add_journal(self, rows, tracked):
         for check, added in rows.items():
@@ -999,7 +1010,7 @@ class _Study:
     def _full_trim(self, day, model, phase, case, mass, speed):
         """Trim one nominal case at full throttle. Return the sample, or the exception that stopped it.
 
-        It runs beside the power-off trim. Its result is used only once that
+        It runs beside the power-off trim. Its result is read only once that
         trim succeeds, as when it followed the power-off trim.
         """
         try:
@@ -1011,11 +1022,12 @@ class _Study:
         except Exception as error:
             return error
 
-    def _add_full_trim(self, day, phase, case, pair, value):
+    def _add_full_trim(self, day, phase, case, pair, read):
         tag = f"{day} {case} {phase}"
         try:
             if "deflection_deg" not in pair["off"]:
                 raise ValueError(pair["off"]["reason"])
+            value = read()
             if isinstance(value, Exception):
                 raise value
             pair["full"] = value
@@ -1045,83 +1057,155 @@ class _Study:
         worker = self._station_worker(), {day: plan[0] for day, plan in plans.items()}
         memory = _case_worker_memory(self.avl.airplane, MESH_CHECK_STRIPS)
         cases = [(day, phase, case) for day in plans for phase, names in self.pitch_cases.items() for case in names]
-        # Full-throttle trims and the hand-launch screen need no nominal trim, and no
-        # other check reads them. They run beside the critical work.
-        full = None
-        if "throttle_trim_change" in self.setup.quantities:
-            full = self._background("full_throttle_trims", worker, memory, [
-                ("_full_trim", day, (phase, case, plans[day][1].get(case), plans[day][2][phase]))
-                for day, phase, case in cases
-            ])
-        forward_case, = self.pitch_cases["launch"]
-        screens = self._background("hand_launch_screens", worker, memory, [
-            ("hand_launch", day, (nominal[forward_case], speeds["launch"]))
-            for day, (_, nominal, speeds, _) in plans.items() if forward_case in nominal
-        ])
-        with stage("nominal_trims"):
-            trims = map_process_cases(_study_task, [
+        batches = []
+        # An unexpected error is reported in the order of the in-order study: each
+        # day's trims and full-throttle trims by case, then its cases' evidence
+        # including cruise, then its hand-launch screen; then W4 and W5, the LL
+        # diagnostics and the CG scan. Work beside a failed stage still finishes
+        # so that an earlier error in that order is the one raised.
+        position = {}
+        for day_index, day in enumerate(plans):
+            for case_index, key in enumerate(key for key in cases if key[0] == day):
+                position[key] = day_index, case_index
+        failures = []
+        try:
+            # Critical work is submitted before the background work beside it, so
+            # it takes the free CPU slots first.
+            trims = submit_cases(_study_task, [
                 ("_trim_pair", day, (phase, case, plans[day][1].get(case), plans[day][2], plans[day][3]))
                 for day, phase, case in cases
-            ], worker_memory_bytes=memory, shared=worker)
-        cruise_cases = []
-        for (day, phase, case), ((pair, evidence, solved), *_) in zip(cases, trims, strict=True):
-            model, nominal, speeds, _ = plans[day]
-            mass = nominal.get(case)
-            for mode in solved:
-                self.trim_contexts[day, phase, case, mode] = (
-                    model, phase, speeds[phase], mass.mass_kg, mass.cg_xyz_m, mode,
+            ], worker_memory_bytes=memory, shared=worker, name="nominal_trims")
+            batches.append(trims)
+            # Full-throttle trims need no nominal trim, and only the throttle row reads
+            # them, once the power-off trim has succeeded.
+            full = None
+            if "throttle_trim_change" in self.setup.quantities:
+                full = submit_cases(_study_task, [
+                    ("_full_trim", day, (phase, case, plans[day][1].get(case), plans[day][2][phase]))
+                    for day, phase, case in cases
+                ], worker_memory_bytes=memory, shared=worker, priority=BACKGROUND, name="full_throttle_trims",
+                    speculative=True)
+                batches.append(full)
+            solved, failure = trims.prefix()
+            if failure is not None:
+                day_index, case_index = position[cases[len(solved)]]
+                failures.append(((day_index, 0, case_index, 0), failure))
+            cruise_cases = []
+            for key, ((pair, evidence, modes), *_) in zip(cases, solved):
+                day, phase, case = key
+                try:
+                    model, nominal, speeds, _ = plans[day]
+                    mass = nominal.get(case)
+                    for mode in modes:
+                        self.trim_contexts[day, phase, case, mode] = (
+                            model, phase, speeds[phase], mass.mass_kg, mass.cg_xyz_m, mode,
+                        )
+                    for check, tag, row in evidence:
+                        self.add(check, tag, row)
+                    self.out.flights[day]["cases"][f"{case} {phase}"] = pair
+                    if phase == "cruise":
+                        self.cruise_lift_margin(day, case, pair["on"])
+                        cruise_cases.append((key, mass, pair))
+                except Exception as error:
+                    failures.append(((position[key][0], 1, position[key][1], 0), error))
+                    break
+            critical = not failures
+            finish_roll = None
+            if critical and self.avl_pitch_authority:
+                try:
+                    started = self.start_finned_roll_checks(worker, memory)
+                except Exception as error:
+                    failures.append(((2,), error))
+                else:
+                    if started is not None:
+                        finish_roll, settings = started
+                        batches.append(settings)
+            cruise_tasks = [(key, ("_cruise_evidence", key[0], (key[2], mass, pair["off"], pair["on"])))
+                            for key, mass, pair in cruise_cases if "deflection_deg" in pair["off"]]
+            cruise = self._background("cruise_evidence", worker, memory, [task for _, task in cruise_tasks])
+            batches.append(cruise)
+            diagnostics = None
+            if critical and self.defer_ll:
+                ll_cases, ll_tasks, ll_order = self._finned_ll_tasks()
+                diagnostics = self._background("nominal_ll_diagnostics", worker, memory, ll_tasks, ll_order)
+                batches.append(diagnostics)
+            forward_case, = self.pitch_cases["launch"]
+            screen_days = [day for day, (_, nominal, _, _) in plans.items() if forward_case in nominal]
+            screens = self._background("hand_launch_screens", worker, memory, [
+                ("hand_launch", day, (plans[day][1][forward_case], plans[day][2]["launch"])) for day in screen_days
+            ])
+            batches.append(screens)
+            if not failures:
+                try:
+                    if finish_roll is not None:
+                        finish_roll()
+                except Exception as error:
+                    failures.append(((2,), error))
+            if not failures:
+                stall = self.stall_levels.get("warm", {})
+                self.out.stall_measure = {level: stall.get(level, {}).get("v_stall_ms") for level in _LEVELS}
+                self.out.stall_measure.update(
+                    unit="m/s", station=stall.get("expected", {}).get("critical_station"),
+                    status="bounded" if stall else "open",
                 )
-            for check, tag, row in evidence:
-                self.add(check, tag, row)
-            self.out.flights[day]["cases"][f"{case} {phase}"] = pair
-            if phase == "cruise":
-                self.cruise_lift_margin(day, case, pair["on"])
-                cruise_cases.append((day, case, mass, pair))
-        cruise = self._background("cruise_evidence", worker, memory, [
-            ("_cruise_evidence", day, (case, mass, pair["off"], pair["on"]))
-            for day, case, mass, pair in cruise_cases if "deflection_deg" in pair["off"]
-        ])
-        diagnostics = None
-        if self.defer_ll:
-            ll_cases, ll_tasks, ll_order = self._finned_ll_tasks()
-            diagnostics = self._background("nominal_ll_diagnostics", worker, memory, ll_tasks, ll_order)
-        if self.avl_pitch_authority:
-            self.finish_finned_roll_checks(worker, memory)
-        stall = self.stall_levels.get("warm", {})
-        self.out.stall_measure = {level: stall.get(level, {}).get("v_stall_ms") for level in _LEVELS}
-        self.out.stall_measure.update(
-            unit="m/s", station=stall.get("expected", {}).get("critical_station"),
-            status="bounded" if stall else "open",
-        )
-        with stage("cg_scan"):
-            self.out.recommended_cg = self.recommend_cg()
-        # Add the evidence that ran beside the CG scan, in case order.
-        if full is not None:
-            for (day, phase, case), (value, *_) in zip(cases, full.result(), strict=True):
-                self._add_full_trim(day, phase, case, self.out.flights[day]["cases"][f"{case} {phase}"], value)
-        cruise_results = iter(cruise.result())
-        for day, case, _, pair in cruise_cases:
-            tag = f"{day} {case} cruise"
-            if "deflection_deg" in pair["off"]:
-                _, rows, tracked = next(cruise_results)
-                # The endurance row holds the powered cruise sample itself, which
-                # also receives that case's LL diagnostics. A case worker returned a copy.
-                for row in rows.get("cruise_endurance", ()):
-                    if "trim" in row:
-                        row["trim"] = pair["on"]
+                try:
+                    with stage("cg_scan"):
+                        self.out.recommended_cg = self.recommend_cg()
+                except Exception as error:
+                    failures.append(((4,), error))
+            # Add the evidence that ran beside the CG scan, in case order.
+            if full is not None:
+                for index, (key, ((pair, *_), *_)) in enumerate(zip(cases, solved)):
+                    day, phase, case = key
+                    try:
+                        self._add_full_trim(day, phase, case, pair, lambda index=index: full.take(index)[0])
+                    except Exception as error:
+                        failures.append(((position[key][0], 0, position[key][1], 1), error))
+                full.close()
+            values, failure = cruise.prefix()
+            if failure is not None:
+                key = cruise_tasks[len(values)][0]
+                failures.append(((position[key][0], 1, position[key][1], 1), failure))
+            evidence = iter(values)
+            for key, _, pair in cruise_cases:
+                day, _, case = key
+                tag = f"{day} {case} cruise"
+                if "deflection_deg" in pair["off"]:
+                    try:
+                        _, rows, tracked = next(evidence)
+                    except StopIteration:
+                        break
+                    # The endurance row holds the powered cruise sample itself, which
+                    # also receives that case's LL diagnostics. A case worker returned a copy.
+                    for row in rows.get("cruise_endurance", ()):
+                        if "trim" in row:
+                            row["trim"] = pair["on"]
+                    self._add_journal(rows, tracked)
+                    continue
+                self.out.tracked["ll_elevon_roll"][tag] = open_row(pair["off"]["reason"])
+                for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
+                    self.add(check, tag, open_row(pair["off"]["reason"]))
+            values, failure = screens.prefix()
+            if failure is not None:
+                failures.append(((list(plans).index(screen_days[len(values)]), 2), failure))
+            for _, rows, tracked in values:
                 self._add_journal(rows, tracked)
-                continue
-            self.out.tracked["ll_elevon_roll"][tag] = open_row(pair["off"]["reason"])
-            for check in ("lateral_directional", "lateral_modes", "cruise_endurance"):
-                self.add(check, tag, open_row(pair["off"]["reason"]))
-        for _, rows, tracked in screens.result():
-            self._add_journal(rows, tracked)
-        if diagnostics is not None:
-            self._attach_finned_ll(ll_cases, diagnostics.result())
+            if diagnostics is not None:
+                try:
+                    self._attach_finned_ll(ll_cases, diagnostics.values())
+                except Exception as error:
+                    failures.append(((3,), error))
+        finally:
+            for batch in batches:
+                batch.close()
+        if failures:
+            raise min(failures, key=lambda failure: failure[0])[1]
         self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
                            for key, rows in self.rows.items() if key in self.setup.quantities}
         self.out.library_checks = {key: _aggregate(rows, "Cruise evidence is unavailable")
                                    for key, rows in self.library_rows.items()}
         return self.out
+
+
 def run_hand_launch(setup, *, avl_command=None):
     return _Study(setup, avl_command=avl_command).run()

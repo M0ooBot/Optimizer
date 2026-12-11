@@ -10,7 +10,7 @@ import pytest
 from planeopt import mvp_fw_study
 from planeopt.mvp_fw_cg import cg_interval
 from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
-from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases
 
 
 ROOT_LE = .020
@@ -197,6 +197,11 @@ def _stage_calls(runtime, name):
     return sum(counts[0] for (stage_name, _), counts in runtime.counts.items() if stage_name == name)
 
 
+def _station_checks_task(shared, station):
+    study, mass_pairs = shared
+    return study.station_checks(station, mass_pairs)
+
+
 def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeypatch):
     monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
     study, mass_pairs = _station_study()
@@ -235,9 +240,11 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
     # A station inside a case worker re-trims its pairs in order without a nested batch.
     runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
     with runtime.scope():
-        both = runtime.map(lambda x: study.station_checks(x, mass_pairs), [.110, .110], worker_memory_bytes=1)
+        both = map_process_cases(_station_checks_task, [.110, .110], worker_memory_bytes=1,
+                                 shared=(study, mass_pairs))
     assert both == [ordered_serial, ordered_serial]
     assert _stage_calls(runtime, "case_batch") == 1
+    assert _stage_calls(runtime, "trim_case") == 72
 
     expected = [study.station_checks(x, mass_pairs) for x in (.109, .111)]
     assert expected[0] != expected[1]
@@ -403,11 +410,13 @@ class _BandStudy(_Study):
         }
 
 
-@pytest.mark.parametrize("compute", [None, ComputeSettings("custom", 4, False)])
-def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels(compute, monkeypatch):
+@pytest.mark.parametrize(("compute", "authority"), [
+    (None, False), (ComputeSettings("custom", 4, False), True), (ComputeSettings("custom", 4, False), False),
+])
+def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels(compute, authority, monkeypatch):
     study = _BandStudy.__new__(_BandStudy)
-    # The shared coarse batch is used with AVL pitch authority under a multi-CPU runtime.
-    study.avl_pitch_authority = compute is not None
+    # Under a multi-CPU runtime the stations share pair batches with or without AVL pitch authority.
+    study.avl_pitch_authority = authority
     monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
     study.cg_musts = {"static_margin_window": "MARGIN", "pitch_trim_throw": "TRIM", "helix_angle": "ROLL"}
     atmospheres = {day: object() for day in ("warm", "cold")}
