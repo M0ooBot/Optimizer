@@ -544,7 +544,10 @@ class _Study:
     def _coarse_station_checks(self, stations, mass_tracks, root_le, memory):
         """Solve several stations' pairs in one batch and yield their checks in station order.
 
-        Assembly stops at the first unresolved station, as the per-station batch does.
+        Every pair of every station is solved before assembly begins, so a layer
+        with an unresolved station does more solver work than the per-station
+        batch. Assembly stops at the first unresolved station with the same
+        reason, so the resulting checks are unchanged.
         """
         plans = {}
         planning_errors = {}

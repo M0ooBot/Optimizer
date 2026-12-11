@@ -1,10 +1,15 @@
 """The reported balancing window only uses connected, verified installed stations."""
 
 from collections import Counter
+from contextlib import nullcontext
+from types import SimpleNamespace
 
 import pytest
 
+from planeopt import mvp_fw_study
 from planeopt.mvp_fw_cg import cg_interval
+from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
 
 
 ROOT_LE = .020
@@ -27,6 +32,100 @@ def _rows(station, *, gap=False, disconnected=False, physical=False):
             margin=margin,
         )]}
     return checks, {"design_day_power_on_expected": (x - 100) / 2}
+
+
+class _StationStudy(_Study):
+    """Controlled station trims, defined at module level so a case worker can rebuild them."""
+
+    # (phase, mass, mode, station) entries raise for that pair aft of the station.
+    unavailable = ()
+
+    def trim_at(self, model, phase, speed, mass, cg, mode, *, seed, station):
+        # Each mass track runs from z = -10 mm at x = 100 mm to +10 mm at x = 120 mm.
+        assert cg == pytest.approx((cg[0], 0, cg[0] - .110))
+        assert station
+        assert (seed or {}).get("deflection_deg") == (mass * speed if mode == "on" else None)
+        for gap_phase, gap_mass, gap_mode, after in self.unavailable:
+            if (phase, mass, mode) == (gap_phase, gap_mass, gap_mode) and cg[0] > after:
+                raise ValueError(f"{phase} power {mode} unavailable aft of {1000 * after:g} mm")
+        # The margin follows the station so swapped station results cannot compare equal.
+        row = dict(status="pass", reason="Both solvers agree", margin=round(1000 * cg[0] - 100, 6),
+                   evidence_resolved=True)
+        return {"deflection_deg": mass * speed}, {key: row for key in (
+            "static_margin_window", "pitch_trim_throw", "helix_angle",
+        )}
+
+
+class _LateLaunchPowerGap(_StationStudy):
+    unavailable = (("launch", 1.1, "on", .110),)
+
+
+class _LateLaunchGap(_StationStudy):
+    unavailable = (("launch", 1.1, "off", .110),)
+
+
+def _station_study(cls=_StationStudy):
+    """Two days, a forward and an aft pack case and three mass levels at a station."""
+    study = cls.__new__(cls)
+    design, warm = SimpleNamespace(), SimpleNamespace()
+    study.setup = SimpleNamespace(design_atmosphere=design, candidate=SimpleNamespace(bare_airplane=object()))
+    study.avl_pitch_authority = True
+    study.cg_musts = mvp_fw_study.CG_MUSTS
+    study.stall_levels = {day: {level: {"v_stall_ms": 7} for level in _LEVELS}
+                          for day in ("cold", "warm")}
+    models = {day: SimpleNamespace(atmosphere=atmosphere)
+              for day, atmosphere in (("cold", design), ("warm", warm))}
+    study.launch_speeds = {day: dict(zip(_LEVELS, (8, 9, 10), strict=True)) for day in models}
+    cases = {"aft": SimpleNamespace(placements={"battery": (.120, 0, 0)}),
+             "fore": SimpleNamespace(placements={"battery": (.100, 0, 0)})}
+    study.pitch_cases = _pitch_cases(cases)
+    study.trim_contexts = {
+        (day, phase, case, mode): (model, phase, 14, 1, (.110, 0, 0), mode)
+        for day, model in models.items() for phase, cases in study.pitch_cases.items()
+        for case in cases for mode in ("off", "on")
+    }
+    mass_pairs = {level: (
+        SimpleNamespace(cg_xyz_m=(.100, 0, -.01), mass_kg=mass),
+        SimpleNamespace(cg_xyz_m=(.120, 0, .01), mass_kg=mass),
+    ) for level, mass in zip(_LEVELS, (.9, 1., 1.1), strict=True)}
+    return study, mass_pairs
+
+
+def test_shared_coarse_batch_yields_a_passing_station_before_a_later_failure(monkeypatch):
+    monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
+    study, mass_pairs = _station_study(_LateLaunchPowerGap)
+    expected = study.station_checks(.109, mass_pairs)
+    with pytest.raises(ValueError) as serial:
+        study.station_checks(.111, mass_pairs)
+    assert str(serial.value) == "cold fore launch power on [high mass]: launch power on unavailable aft of 110 mm"
+
+    runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
+    with runtime.scope():
+        layer = study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1)
+        assert next(layer) == expected
+        with pytest.raises(ValueError) as shared:
+            next(layer)
+    assert str(shared.value) == str(serial.value)
+    # Both stations were solved in the one batch before the first was assembled.
+    pair_calls = Counter(round(dict(labels)["cg_mm"], 6) for (name, labels), counts in runtime.counts.items()
+                         for _ in range(counts[0]) if name == "cg_station_pair")
+    assert pair_calls == {89.: 18, 91.: 18}
+
+
+def test_shared_coarse_batch_reports_an_earlier_planning_gap_before_a_later_solve_gap(monkeypatch):
+    monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
+    study, mass_pairs = _station_study(_LateLaunchGap)
+    real_plan = study._station_plan
+
+    def plan_with_gap(cg, tracks):
+        if cg == .109:
+            raise ValueError("Earlier station planning gap")
+        return real_plan(cg, tracks)
+
+    study._station_plan = plan_with_gap
+    with EvaluationRuntime(ComputeSettings("custom", 4, False)).scope():
+        with pytest.raises(ValueError, match="^Earlier station planning gap$"):
+            list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
 
 
 def test_reported_cg_rechecks_inward_rounded_limits_and_trim():
@@ -265,20 +364,46 @@ def test_flat_coarse_scan_matches_station_by_station_scan(condition):
     assert layers and all(count > 1 for count in layers)
 
 
-def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
-    from types import SimpleNamespace
+_TRAVEL = {side: {"min": -20., "max": 20.} for side in ("elevon_left", "elevon_right")}
+_RESOLVED = dict(evidence_resolved=True, status="pass", reason="Verified", margin=1)
 
-    from planeopt.mvp_fw_checks import pitch_trim_check, static_margin_check
-    from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
 
-    study = _Study.__new__(_Study)
+class _BandStudy(_Study):
+    def trim_at(self, model, phase, speed, mass_kg, cg, mode, *, seed, station):
+        # Controlled solver evidence exercises production bands, without depending
+        # on a particular physical candidate producing coincident solver predictions.
+        from planeopt.mvp_fw_checks import pitch_trim_check, static_margin_check
+
+        x_mm = 1000 * (cg[0] - ROOT_LE)
+        track_mid_mm = 110 + round((mass_kg - .9) / .1)
+        assert cg[2] == pytest.approx(.010 - .001 * abs(x_mm - track_mid_mm))
+        margin = .07 + (116.83 - x_mm) * .003
+        pitch = -(20 / 3 - 2) + (x_mm - 105.12) * .2 if phase == "launch" else -1.
+        if phase == "launch":
+            pitch += (1.1 - mass_kg) * .1
+        values = dict(static_margin=margin, deflection_deg=pitch)
+        sample = {**values, "ll_full": {"valid": True, "meshes": [values, values]}}
+        return sample, {
+            "static_margin_window": static_margin_check(
+                sample, dict(static_margin_min=.04, static_margin_max=.15, static_margin_band=.03)),
+            "pitch_trim_throw": pitch_trim_check(
+                sample, dict(pitch_trim_band=2., trim_throw_max=1 / 3), _TRAVEL),
+            "helix_angle": _RESOLVED,
+        }
+
+
+@pytest.mark.parametrize("compute", [None, ComputeSettings("custom", 4, False)])
+def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels(compute, monkeypatch):
+    study = _BandStudy.__new__(_BandStudy)
+    # The shared coarse batch is used with AVL pitch authority under a multi-CPU runtime.
+    study.avl_pitch_authority = compute is not None
+    monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
     study.cg_musts = {"static_margin_window": "MARGIN", "pitch_trim_throw": "TRIM", "helix_angle": "ROLL"}
     atmospheres = {day: object() for day in ("warm", "cold")}
     cases = {name: SimpleNamespace(placements={"battery": (x, 0, 0)})
              for name, x in (("aft", .120), ("fore", .100), ("mid", .110))}
     study.pitch_cases = _pitch_cases(cases)
     assert study.pitch_cases == {"launch": ("fore",), "cruise": ("fore", "mid", "aft"), "fast": ("aft",)}
-    travel = {side: {"min": -20., "max": 20.} for side in ("elevon_left", "elevon_right")}
     wing = SimpleNamespace(xsecs=[SimpleNamespace(xyz_le=(ROOT_LE, 0, 0))],
                            _compute_xyz_te_of_WingXSec=lambda section: (ROOT_LE + .320, 0, 0))
 
@@ -302,33 +427,13 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
     study.stall_levels = {day: {level: {"v_stall_ms": 8} for level in _LEVELS}
                           for day in atmospheres}
     study.launch_speeds = {day: dict.fromkeys(_LEVELS, 10) for day in atmospheres}
-    resolved = dict(evidence_resolved=True, status="pass", reason="Verified", margin=1)
-    study.rows = {check: [resolved] for check in (
+    study.rows = {check: [_RESOLVED] for check in (
         "static_margin_window", "pitch_trim_throw", "helix_angle",
     )}
 
-    def trim_at(model, phase, speed, mass_kg, cg, mode, *, seed, station):
-        # Controlled solver evidence exercises production bands, without depending
-        # on a particular physical candidate producing coincident solver predictions.
-        x_mm = 1000 * (cg[0] - ROOT_LE)
-        track_mid_mm = 110 + round((mass_kg - .9) / .1)
-        assert cg[2] == pytest.approx(.010 - .001 * abs(x_mm - track_mid_mm))
-        margin = .07 + (116.83 - x_mm) * .003
-        pitch = -(20 / 3 - 2) + (x_mm - 105.12) * .2 if phase == "launch" else -1.
-        if phase == "launch":
-            pitch += (1.1 - mass_kg) * .1
-        values = dict(static_margin=margin, deflection_deg=pitch)
-        sample = {**values, "ll_full": {"valid": True, "meshes": [values, values]}}
-        return sample, {
-            "static_margin_window": static_margin_check(
-                sample, dict(static_margin_min=.04, static_margin_max=.15, static_margin_band=.03)),
-            "pitch_trim_throw": pitch_trim_check(
-                sample, dict(pitch_trim_band=2., trim_throw_max=1 / 3), travel),
-            "helix_angle": resolved,
-        }
-
-    study.trim_at = trim_at
-    window = study.recommend_cg()
+    runtime = EvaluationRuntime(compute) if compute else None
+    with runtime.scope() if runtime else nullcontext():
+        window = study.recommend_cg()
     assert window["status"] == "bounded"
     assert window["common_pack_domain_mm"] == pytest.approx([102, 120])
     assert (window["min_mm"], window["max_mm"]) == pytest.approx((105.2, 116.8))
@@ -336,6 +441,16 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels():
     assert "high mass" in window["min_governor"]["case"]
     assert window["max_governor"]["must"] == "MARGIN"
     assert window["cruise_trim_deg"] == pytest.approx(-1)
+    if runtime:
+        shared = {round(dict(labels)["cg_mm"], 6) for (name, labels), counts in runtime.counts.items()
+                  if name == "cg_station_pair"}
+        isolated = {round(dict(labels)["cg_mm"], 6) for (name, labels), counts in runtime.counts.items()
+                    if name == "cg_station"}
+        # Coarse layers share a batch; boundary and reporting stations run alone.
+        assert len(shared) > 3 and isolated and not shared & isolated
+        assert window["verified_station_count"] == len(shared | isolated)
+        assert any(name == "case_batch" for name, _ in runtime.counts)
+        assert runtime.peak_workers <= runtime.cpu_limit
     study.setup.mass_cases = ("fore", "aft")
     assert study.recommend_cg()["status"] == "open"
 
