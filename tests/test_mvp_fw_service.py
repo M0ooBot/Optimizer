@@ -69,6 +69,26 @@ def test_pending_hand_launch_uses_declared_requirement_and_measure_ids(fw_design
     assert result["primary_measure"]["eligibility_reason"] == "Some required mass cases are unselected"
 
 
+def test_hand_launch_record_carries_the_envelope_not_checked_items(fw_design):
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"] if item["check"] == "envelope_fit"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    items = ["servo horn and pushrod path (the horn exits the skin by design)", "servo cable beyond the case exit"]
+    workbook_sha256 = content_hash((fw_design / "workbook.xlsx").read_bytes())
+    catalog_sha256 = content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode())
+    _bound_evidence(
+        fw_design / "geometry" / EXAMPLE.name,
+        edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256),
+        edit_envelope=lambda source: source.update(
+            workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256, not_checked=items),
+    )
+    result = evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
+    assert result["departure"] == "hand_launch"
+    assert result["requirements"]["W9"]["status"] == "passes"
+    assert result["not_checked"] == items
+
+
 def test_stall_pair_requires_eligibility_and_orders_lower_range_first():
     first = dict(revision="one", primary_measure=dict(eligibility="eligible", low=7., expected=7.2, high=7.4))
     second = dict(revision="two", primary_measure=dict(eligibility="eligible", low=7.5, expected=7.6, high=7.7))

@@ -173,11 +173,11 @@ def test_evidence_requires_matching_cad_workbook_and_catalog(bundle):
 
 
 def test_envelope_not_checked_items_reach_the_verdict(bundle):
-    horn = "servo horn and pushrod path (exits the lower skin by design)"
-    workbook, catalog = _bound_evidence(bundle, edit_envelope=lambda source: source.update(not_checked=[horn]))
+    items = ["servo horn and pushrod path (the horn exits the skin by design)", "servo cable beyond the case exit"]
+    workbook, catalog = _bound_evidence(bundle, edit_envelope=lambda source: source.update(not_checked=items))
     candidate = read_candidate(bundle)
     passed, _, detail = envelope_verdict(candidate, workbook, catalog)
-    assert passed is True and detail["not_checked"] == [horn]
+    assert passed is True and detail["not_checked"] == items
     candidate.envelope["not_checked"] = [""]
     assert envelope_verdict(candidate, workbook, catalog)[0] is None
 
