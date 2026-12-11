@@ -146,7 +146,9 @@ def report(bundle, executable, mass):
     ]
 
     model = AVLTrimModel(avl, full, atmosphere, None)
-    for cg_mm in (106, 203):
+    # Keep both audit stations and include an interior CG for an attainable
+    # comparison even if an endpoint reaches the installed stops.
+    for cg_mm in (106, 185, 203):
         cg = [root_x + cg_mm / 1000, 0., 0.]
         sample = model.trim(speed, mass, cg, [])
         if not all(limit["min"] <= sample["deflection_deg"] <= limit["max"]
@@ -168,9 +170,10 @@ if __name__ == "__main__":
     parser.add_argument("--mass", type=float, default=.7, help="Common OFF reference mass in kg")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if not args.avl:
+    executable = shutil.which(args.avl) if args.avl else None
+    if executable is None:
         parser.error("Provide the AVL 3.52 executable with --avl")
-    output = json.dumps(report(args.bundle, shutil.which(args.avl), args.mass), indent=2, allow_nan=False)
+    output = json.dumps(report(args.bundle, executable, args.mass), indent=2, allow_nan=False)
     if args.output:
         args.output.write_text(output + "\n", encoding="utf-8")
     else:
