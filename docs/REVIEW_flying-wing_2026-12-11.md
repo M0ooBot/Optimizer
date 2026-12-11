@@ -45,3 +45,15 @@ CG coarse-station batches already preserve the prescribed rows and store results
 ### Controlled automated-must handoff
 
 The [software assembly fixture](../tests/test_mvp_fw_handoff.py) enters through `evaluate` using the unchanged intent, both workbook cases and the example candidate. It supplies controlled CAD verdicts, installed masses and solver evidence. The production W2–W7 and W12 checks, library limits, CG scan and eligibility aggregation remain active. All automated musts and library checks pass together and the verified CG range is 100–105 mm aft of root leading edge. All W10 numerical screens pass on both days. W10 is the sole pending release blocker and overall eligibility stays open for designer approval. The controlled inputs establish software behavior. They supply no physical release evidence for Candidate A or the example geometry.
+
+## Final QA
+
+I found no remaining correctness blockers in the hybrid CG scheduler at Optimizer `feaf7184`. A coarse station that already holds a worker reservation runs its trim pairs inline. An isolated finned station can schedule independent pairs under the same CPU and memory budget. Each powered trim still uses its own off-power result, duplicate pack labels retain their rows, and results are applied in the original order so the first unresolved case is deterministic. The three rounded endpoint and balance confirmations are still sequential between stations. The focused test checks that an outer station batch starts no inner batch. The frozen compact-station probe reproduced the ordered evidence and all 251 AVL calls at one CPU, six CPUs and all available compute. [Isolated-station measurements](FW_RUNTIME_PROFILE.md#isolated-cg-station-case-scheduling)
+
+| Clean QA run | Result | Wall time |
+| --- | --- | ---: |
+| Optimizer `feaf7184`, all extras | 981 passed, 12 skipped, 18 deselected | 388.07 s |
+| Optimizer `feaf7184`, core | 864 passed, 63 skipped, 18 deselected | 334.27 s |
+| Wing-Builder `a481cf39`, `test_fw_candidate.py` and `test_fw_checks.py`, pinned converter | 40 passed | 241.77 s |
+
+The two slow checks and frozen-input replay are tracked separately.
