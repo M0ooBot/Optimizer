@@ -145,7 +145,11 @@ class FlyingWingAVL:
             timeout=20,
         )
 
-    def run(self, speed, atmosphere, cg, *, alpha=0., pitch=0., roll=0., helix=0., cl=None):
+    def trim_coefficients(self, speed, atmosphere, cg, *, cl, cm):
+        """Let AVL vary alpha and symmetric elevon for fixed lift and pitch moment."""
+        return self.run(speed, atmosphere, cg, cl=cl, cm=cm)
+
+    def run(self, speed, atmosphere, cg, *, alpha=0., pitch=0., roll=0., helix=0., cl=None, cm=None):
         with stage("avl_lattice_setup", speed_ms=speed):
             with self._geometry_lock:
                 if self._state_template is None:
@@ -154,10 +158,15 @@ class FlyingWingAVL:
             avl.op_point = self._point(speed, atmosphere, alpha, helix)
             avl.xyz_ref, avl.pitch, avl.roll = cg, pitch, roll
         avl.lattice_writer = self._write_lattice
+        commands = []
+        if cl is not None:
+            commands.append(f"a c {cl:.12g}")
+        if cm is not None:
+            commands.append(f"d1 pm {cm:.12g}")
         try:
             with stage("avl_call", speed_ms=speed):
-                result = avl.run(None if cl is None else f"a c {cl:.12g}")
-        except (OSError, ValueError, KeyError) as error:
+                result = avl.run("\n".join(commands) or None)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
             raise ControlSolveError(f"AVL could not evaluate the flying wing: {error}") from error
         cl_roll = result.get("Cld02", result.get("Cld2"))
         cn_roll = result.get("Cnd02", result.get("Cnd2"))
@@ -167,9 +176,18 @@ class FlyingWingAVL:
         if not all(key in result and math.isfinite(result[key]) for key in needed):
             raise ControlSolveError("AVL flying-wing state or control derivatives are missing or nonfinite")
         if any(abs(result[key] - prescribed) > 1e-4 for key, prescribed in (
-            ("alpha", alpha) if cl is None else ("CL", cl), ("pitch", pitch), ("roll", roll), ("pb/2V", helix), ("mach", 0.),
+            ("alpha", alpha) if cl is None else ("CL", cl),
+            ("pitch", pitch) if cm is None else ("Cm", cm),
+            ("roll", roll), ("pb/2V", helix), ("mach", 0.),
         )):
             raise ControlSolveError("AVL did not achieve the prescribed flying-wing state")
+        if cm is not None:
+            # AeroSandbox transforms wind/body vectors at the input alpha,
+            # which differs from the solved alpha for native trim.
+            point = self._point(speed, atmosphere, result["alpha"], helix)
+            result["F_b"] = point.convert_axes(*result["F_w"], from_axes="wind", to_axes="body")
+            result["F_g"] = point.convert_axes(*result["F_w"], from_axes="wind", to_axes="geometry")
+            result["M_w"] = point.convert_axes(*result["M_b"], from_axes="body", to_axes="wind")
         # AVL control derivatives are per degree. The sign interpretation is
         # independent of the selected convention for positive roll command.
         reference = tuple(cg)

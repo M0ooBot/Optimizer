@@ -12,6 +12,7 @@ from scipy.optimize import brentq
 
 from planeopt import aero
 from planeopt.atmosphere import Atmosphere
+from planeopt.mvp_controls import ControlSolveError
 from planeopt.mvp_evaluate import _eligibility
 from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import FlyingWingAVL
@@ -74,6 +75,68 @@ def test_unreflexed_avl_wing_exceeds_pitch_limit_and_pusher_height_changes_equil
     assert abs(low_trim["pitch_residual_nm"]) < 2e-4
     assert abs(high_trim["normal_force_residual_n"]) < 2e-4
     assert high_trim["deflection_deg"] < low_trim["deflection_deg"]
+
+
+def test_native_avl_trim_uses_one_call_and_matches_iterative_equilibrium(avl_path, monkeypatch):
+    candidate = _wing(airfoil="naca0012")
+    avl = FlyingWingAVL(candidate, avl_path)
+    run = avl.run
+    calls = []
+
+    def count(*args, **kwargs):
+        calls.append(kwargs)
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(avl, "run", count)
+    cg = (.10, 0., 0.)
+    native = AVLTrimModel(avl, candidate.airplane, WARM, None).trim(12., .70, cg, 0.)
+    assert len(calls) == 1 and calls[0]["cm"] == 0.
+    monkeypatch.setattr(avl, "trim_coefficients", None)
+    calls.clear()
+    iterative = AVLTrimModel(avl, candidate.airplane, WARM, None).trim(12., .70, cg, 0.)
+    assert len(calls) > 1
+    for key in ("alpha_deg", "deflection_deg"):
+        assert native[key] == pytest.approx(iterative[key], abs=.01)
+    for key in ("static_margin", "neutral_point_x_m", "aircraft_cl"):
+        assert native[key] == pytest.approx(iterative[key], abs=2e-5)
+    for key in ("normal_force_residual_n", "pitch_residual_nm"):
+        assert native[key] == pytest.approx(0., abs=2e-4)
+
+
+@pytest.mark.parametrize("mode", ("unsupported", "residual", "numerical bounds", "installed travel", "powered", "climb"))
+def test_native_avl_trim_falls_back_to_physical_balance(mode):
+    from planeopt.mvp_flight import GRAVITY
+
+    speed, mass = 12., .7
+    s_ref = .25
+    target = mass * GRAVITY / (.5 * WARM.rho * speed**2 * s_ref)
+    calls = []
+
+    def run(*args, alpha, pitch):
+        calls.append("fixed")
+        return dict(CL=target + .08 * (alpha - 5.), Cm=.02 * (pitch + 3.),
+                    CLa=.08 / radians(1), Cma=0., Cmd01=.02, Xnp=.1)
+
+    def trim_coefficients(*args, **kwargs):
+        calls.append("native")
+        if mode == "unsupported":
+            raise ControlSolveError("AVL does not support PM")
+        alpha = 19. if mode == "numerical bounds" else 5.
+        pitch = 21. if mode == "installed travel" else -3.
+        cl = target + 3e-5 if mode == "residual" else target
+        return dict(alpha=alpha, pitch=pitch, CL=cl, Cm=0.)
+
+    installation = None
+    if mode == "powered":
+        installation = ThrustInstallation.from_motors([((-1., 0., 0.), (.2, 0., 0.))])
+    model = AVLTrimModel(SimpleNamespace(run=run, trim_coefficients=trim_coefficients),
+                         SimpleNamespace(s_ref=s_ref, c_ref=.2), WARM, installation, travel=TRAVEL)
+    model.drag = lambda *args: 0.
+    result = model.trim(speed, mass, (.1, 0., 0.), .25 if installation else 0., climb=mode == "climb")
+    assert calls[-1] == "fixed"
+    assert ("native" in calls) == (mode not in ("powered", "climb"))
+    assert result["deflection_deg"] == pytest.approx(-3.)
+    assert abs(result["normal_force_residual_n"]) < 2e-5
 
 
 def test_w3_provisional_failure_does_not_resolve_conflicting_models():

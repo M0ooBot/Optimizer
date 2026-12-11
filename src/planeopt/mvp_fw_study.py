@@ -706,7 +706,7 @@ class _Study:
     def day(self, day, atmosphere):
         setup = self.setup
         model = AVLTrimModel(self.avl, self.avl.airplane, atmosphere, self.installation,
-                             drag_airplane=setup.candidate.bare_airplane)
+                             drag_airplane=setup.candidate.bare_airplane, travel=self.travel)
         nominal = {name: setup.mass(name, 0, "expected", None) for name in setup.mass_cases}
         try:
             self.stall(day, atmosphere, {} if day in self.precomputed_stalls else self._stall_masses())

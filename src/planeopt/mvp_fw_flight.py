@@ -10,7 +10,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from . import aero
-from .mvp_controls import _oriented_half_surface
+from .mvp_controls import ControlSolveError, _oriented_half_surface
 from .mvp_flight import GRAVITY, _forward_up
 from .mvp_runtime import active_runtime, stage
 
@@ -198,12 +198,16 @@ def ll_elevon_roll(airplane, atmosphere, sample, travel, *, strips=WING_LL_STRIP
 class AVLTrimModel:
     """Use full-geometry AVL lift and pitch and stripped-main-wing LL drag."""
 
-    def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane=None):
+    def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane=None, travel=None):
         self.avl = avl
         self.airplane = airplane
         self.atmosphere = atmosphere
         self.installation = installation
         self.drag_airplane = drag_airplane
+        self.installed_pitch_range = (
+            (max(limit["min"] for limit in travel.values()), min(limit["max"] for limit in travel.values()))
+            if travel else None
+        )
         self.chord = float(airplane.c_ref)
         self._stationary_coefficients = {}
         self._atmosphere_asb = atmosphere.asb()
@@ -243,10 +247,11 @@ class AVLTrimModel:
         pitch_nm = float(moments.sum(axis=0)[1])
         cache = {}
 
-        def state(alpha, pitch):
+        def state(alpha, pitch, air=None):
             key = (float(alpha), float(pitch))
             if key not in cache:
-                air = self.coefficients(speed, cg, alpha, pitch)
+                if air is None:
+                    air = self.coefficients(speed, cg, alpha, pitch)
                 forward, up = _forward_up(force, alpha)
                 drag = self.drag(speed, cg, alpha, pitch, q_s) if climb else None
                 sin_gamma = (forward - drag) / weight if climb else 0.
@@ -261,6 +266,24 @@ class AVLTrimModel:
 
         low, high = np.array((-15., -45.)), np.array((18., 45.))
         point = np.clip(guess, low, high)
+        native = getattr(self.avl, "trim_coefficients", None)
+        if native is not None and not climb and not np.any(force):
+            # With no net thrust the normal force target is independent of
+            # attitude. An installation moment can still provide a Cm target.
+            try:
+                air = native(speed, self._atmosphere_asb, cg, cl=weight / q_s,
+                             cm=-pitch_nm / (q_s * self.chord))
+                solved = np.array([air["alpha"], air["pitch"]])
+                pitch_allowed = (self.installed_pitch_range is None
+                                 or self.installed_pitch_range[0] <= solved[1] <= self.installed_pitch_range[1])
+                if pitch_allowed and np.all((low <= solved) & (solved <= high)):
+                    state(*solved, air=air)
+                    if max(abs(residual(*solved))) <= FIT_TOL:
+                        point = solved
+                    else:
+                        del cache[tuple(solved)]
+            except ControlSolveError:
+                pass
         if not climb:
             for _ in range(7):
                 alpha, pitch = point
