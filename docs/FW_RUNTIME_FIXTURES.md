@@ -1,6 +1,6 @@
 # Reproducing the flying-wing timing workloads
 
-Both workloads use the same Wing-Builder candidate, `fw1-003-centre-long-nose-widest-tail15`, and the same archived catalog. The source commit was `6d367ce326871555962af2914f50992905efa218`. The audit's manifest adds the 12 m/s cruise and 18 m/s fast study conditions. The archive includes the original parts, section data, complete CAD, and an isolated copy of the historical catalog in which the power system could run. The current production catalog records approvals separately. [Candidate A's geometry investigation](FW_CENTRE_SAMPLING.md)
+The audit and rebalanced workloads use the same Wing-Builder candidate, `fw1-003-centre-long-nose-widest-tail15`, and the same archived catalog. The source commit was `6d367ce326871555962af2914f50992905efa218`. The audit's manifest adds the 12 m/s cruise and 18 m/s fast study conditions. The archive includes the original parts, section data, complete CAD, and an isolated copy of the historical catalog in which the power system could run. The current production catalog records approvals separately. [Candidate A's geometry investigation](FW_CENTRE_SAMPLING.md)
 
 | Frozen input | SHA-256 |
 | --- | --- |
@@ -21,6 +21,8 @@ Start from the `inputs` directory of the audit evaluation `evaluation-9f805149ce
 The [controlled workbook](../tools/data/fw3-runtime/rebalanced-workbook.xlsx) changes mass placement and uncertainty so the solver can exercise the CG scan. Catalog and fixed masses use a benchmark x station of −5 mm. The pack goes to x = 93 and 116 mm in its two cases. Its mass and other catalog component masses use the historical expected values as fixture inputs. Fixed mass and construction-rate ranges extend ±0.5% around their expected values. The spar uses its measured centre at (224.760, 0, 4.366) mm. These coordinates are in workbook axes. The expected total is 0.605913 kg with forward/aft CG x = 106.909/112.584 mm. The complete low-to-high mass ranges overlap over x = 107.424–112.228 mm.
 
 The fixture keeps the original intent values, both flight days, model-error bands and installed stops. W8 and W9 detect the changed workbook and cannot confirm the physical installation from the old export. The equipment arrangement and synthetic mass measurements exercise software. A buildable installation needs a separate design and export.
+
+This rebalancing trial found conflicting physical limits. At low mass on the warm day, launch speed was 7.973 m/s. At x = 107.50 mm the powered launch needed −5.056° of pitch. W3 permits a nominal magnitude of 4.667° once its ±2° band is included. At x = 107.75 mm the powered launch still needed −4.949°, while powered fast flight already had only 6.996% MAC static margin against the 7% robust lower limit. Local slopes put the W2 and W3 crossings about 0.67 mm apart. These are solver feasibility probes. The original placement remains a reference case even when it does not provide a passing CG interval.
 
 In a fresh copy of the audit inputs, create the second design alongside the first. Run these commands from the Optimizer worktree, in a shell with the locked project environment available. Set `audit` to the absolute path of that fresh inputs directory.
 
@@ -43,7 +45,7 @@ revision=fw1-003-centre-long-nose-widest-tail15
 uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py \
   "$audit/designs" "$audit/catalog" flying-wing-1 "$revision" A.jsonl --require-flight-workload
 uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py \
-  "$audit/designs" "$audit/catalog" fw3-bounded-fixture "$revision" rebalanced.jsonl --require-bounded-cg
+  "$audit/designs" "$audit/catalog" fw3-bounded-fixture "$revision" rebalanced.jsonl --require-flight-workload
 ```
 
 The benchmark saves the input hashes, per-case outputs, CG evidence and timings. Each call uses a new result ID and fresh solver state. Elapsed times include the complete MCP round trip.
