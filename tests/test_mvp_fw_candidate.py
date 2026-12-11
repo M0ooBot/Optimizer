@@ -91,7 +91,9 @@ def test_geometry_is_continuous_through_fin_joint_with_bare_main_reference(bundl
     passed, _, detail = print_fit(candidate)
     assert passed is None
     assert detail["segments_per_half"] == 2
-    assert all(piece["status"] == "open" for piece in detail["manufactured_piece_fit"].values())
+    pieces = detail["manufactured_piece_fit"]
+    assert pieces["centre_section"]["status"] == "information"
+    assert all(pieces[role]["status"] == "open" for role in ("tip_fin_left", "tip_fin_right"))
 
 
 def test_mass_elements_preserve_thin_sheet_and_checked_tube_moments(bundle):
@@ -337,6 +339,9 @@ def test_manufactured_piece_orientation_uses_bound_step_geometry(bundle, tmp_pat
     _write(bundle, "candidate.json", manifest)
     passed, _, detail = print_fit(read_candidate(bundle))
     assert passed is True
-    for piece in detail["manufactured_piece_fit"].values():
+    pieces = detail["manufactured_piece_fit"]
+    assert pieces["centre_section"]["status"] == "information"
+    assert max(pieces["centre_section"]["dimensions_mm"]) > 256
+    for piece in (pieces["tip_fin_left"], pieces["tip_fin_right"]):
         assert max(piece["dimensions_mm"]) <= 256
         assert not np.allclose(piece["cad_to_build_rotation"], np.eye(3))

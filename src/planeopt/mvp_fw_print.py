@@ -172,8 +172,17 @@ def _verified_piece_orientation(path, build_volume_mm):
 
 
 def _piece_fit(candidate, build_volume_mm):
-    pieces = {}
-    for role in ("centre_section", "tip_fin_left", "tip_fin_right"):
+    # The designer splits the centre for printing. Its sampled extents are
+    # reported in the native CAD frame, including the mirrored half.
+    geometry = candidate.fw_geometry
+    centre = np.concatenate([section.skin_mm(np.asarray(section.profile))
+                             for _, section in geometry.main_rows[:geometry.centre_index + 1]])
+    centre_extents = np.ptp(centre, axis=0)
+    centre_extents[0] = 2 * np.abs(centre[:, 0]).max()
+    pieces = {"centre_section": dict(status="information", reason="Designer splits for printing",
+                                     dimensions_mm=centre_extents.tolist(),
+                                     frame="WingBuilder CAD xyz, full centre, sampled section outlines")}
+    for role in ("tip_fin_left", "tip_fin_right"):
         name = f"{role}.step"
         if candidate.folder is None or name not in candidate.hashes:
             pieces[role] = dict(status="open", reason="Bound STEP piece unavailable")
@@ -208,7 +217,7 @@ def flying_wing_print_fit(candidate, *, projected_span_min, projected_span_max, 
     if failure:
         return False, failure, detail
     segment_reason = f"Sampled outer panel fits in {len(segments)} upright segments per half"
-    if any(piece["status"] != "pass" for piece in pieces.values()):
-        missing = ", ".join(role for role, result in pieces.items() if result["status"] != "pass")
-        return None, f"{segment_reason}. CAD orientation remains open for {missing}", detail
-    return True, f"{segment_reason}. The centre and both capped fins fit", detail
+    missing = [role for role in ("tip_fin_left", "tip_fin_right") if pieces[role]["status"] != "pass"]
+    if missing:
+        return None, f"{segment_reason}. CAD orientation remains open for {', '.join(missing)}", detail
+    return True, f"{segment_reason}. Both capped fins fit. The designer splits the centre for printing", detail

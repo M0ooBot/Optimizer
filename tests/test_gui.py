@@ -702,7 +702,7 @@ def test_a_shared_live_dir_from_an_old_queue_file_is_not_carried_forward(tmp_pat
 
 def test_resuming_a_job_without_a_live_dir_reserves_one(tmp_path):
     """The other half: dropping the path must not silently cost the live view."""
-    from planeopt.gui.runner import RunQueue
+    RunQueue = _gui("runner").RunQueue
 
     job = _job(tmp_path, live_dir=None)
     job.state = jobs.JobState.PAUSED

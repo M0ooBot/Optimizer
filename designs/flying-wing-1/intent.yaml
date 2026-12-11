@@ -42,7 +42,8 @@ requirements:
     statement: >
       Projected span includes the fins and caps. Check the outer-panel footprint and
       height with the root face on a Bambu P1S plate. Report the segments per half.
-      The centre section and fins must fit the build volume in a chosen orientation.
+      Each capped fin must fit the build volume in a chosen orientation. Report the
+      full centre-section extents for information. The designer splits it for printing.
     numbers:
       projected_span_min: {value: 1.00, unit: m}
       projected_span_max: {value: 1.20, unit: m}
