@@ -3,7 +3,6 @@
 import asyncio
 import json
 import shutil
-import sys
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
@@ -18,7 +17,7 @@ from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
 from test_mvp_fw_candidate import _bound_evidence
-from test_mvp_service import CATALOG, REPO, design as sae_design
+from test_mvp_service import CATALOG, REPO, assert_server_source, design as sae_design, server_parameters
 
 
 @pytest.fixture
@@ -185,7 +184,7 @@ def test_snapshot_rejects_installation_edited_during_capture(fw_design, tmp_path
 def test_mcp_routes_cad_stdout_to_diagnostics(fw_design, caplog):
     pytest.importorskip("mcp")
     pytest.importorskip("cadquery")
-    from mcp import ClientSession, StdioServerParameters
+    from mcp import ClientSession
     from mcp.client.stdio import stdio_client
 
     path = fw_design / "intent.yaml"
@@ -195,19 +194,20 @@ def test_mcp_routes_cad_stdout_to_diagnostics(fw_design, caplog):
     _bound_evidence(fw_design / "geometry" / EXAMPLE.name)
 
     async def exercise():
-        parameters = StdioServerParameters(
-            command=sys.executable,
-            args=["-m", "planeopt.mvp_server", "--designs-root", str(fw_design.parent), "--catalog", str(CATALOG)],
-            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONPATH": str(REPO / "src")},
+        parameters = server_parameters(
+            "--designs-root", str(fw_design.parent), "--catalog", str(CATALOG),
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
         )
         async with stdio_client(parameters) as (reader, writer):
             async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=45)) as client:
                 await client.initialize()
                 response = await client.call_tool("evaluate_candidate", {
                     "design_folder": fw_design.name, "candidate_revision": EXAMPLE.name,
+                    "include_detail": True,
                 })
                 assert not response.isError, response.content
                 assert response.structuredContent["requirements"]["W1"]["status"] == "open"
+                assert_server_source(response.structuredContent)
 
     asyncio.run(exercise())
     assert "Failed to parse JSONRPC message" not in caplog.text
@@ -217,7 +217,7 @@ def test_mcp_routes_cad_stdout_to_diagnostics(fw_design, caplog):
 def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     pytest.importorskip("mcp")
     cq = pytest.importorskip("cadquery")
-    from mcp import ClientSession, StdioServerParameters
+    from mcp import ClientSession
     from mcp.client.stdio import stdio_client
 
     # Test-only approval allows the provisional airframe to exercise its installed pusher.
@@ -242,10 +242,9 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     )
 
     async def exercise(designs_root, catalog_dir, *, check_pending=False):
-        parameters = StdioServerParameters(
-            command=sys.executable,
-            args=["-m", "planeopt.mvp_server", "--designs-root", str(designs_root), "--catalog", str(catalog_dir)],
-            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONPATH": str(REPO / "src")},
+        parameters = server_parameters(
+            "--designs-root", str(designs_root), "--catalog", str(catalog_dir),
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
         )
         async with stdio_client(parameters) as (reader, writer):
             # Transport deadline for the full solver and replay regression. Performance is benchmarked separately.
@@ -258,6 +257,7 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
                     return response.structuredContent
 
                 candidate = await call("evaluate_candidate", candidate_revision=EXAMPLE.name, include_detail=True)
+                assert_server_source(candidate)
                 if check_pending:
                     pending = await call("evaluate_candidate", candidate_revision="pending")
                     assert pending["primary_measure"]["eligibility"] == "open"

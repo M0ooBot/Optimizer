@@ -4,8 +4,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from time import sleep
+from time import perf_counter, sleep
 
+import aerosandbox as asb
 import numpy as np
 import psutil
 import pytest
@@ -86,6 +87,19 @@ def _sessions(monkeypatch):
     return started
 
 
+def _fresh_runs(monkeypatch):
+    """Count states that fall back to AeroSandbox's fresh subprocess."""
+    calls = []
+    original = asb.AVL.run
+
+    def counted(self, *args, **kwargs):
+        calls.append(self)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(asb.AVL, "run", counted)
+    return calls
+
+
 def test_session_states_match_fresh_subprocess_results(avl_path, monkeypatch):
     candidate = _wing(airfoil="mh45", washout=3.)
     fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in _states()]
@@ -141,16 +155,49 @@ def test_unconverged_trim_gives_todays_error_and_a_fresh_session(avl_path, monke
         _run(FlyingWingAVL(candidate, avl_path), impossible)
     expected = _run(FlyingWingAVL(candidate, avl_path), _states()[2])
     started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
     avl = FlyingWingAVL(candidate, avl_path)
     with avl_session_scope():
         _run(avl, _states()[0])
+        begun = perf_counter()
         with pytest.raises(ControlSolveError) as session_error:
             _run(avl, impossible)
+        # The session reports AVL's missing solution at once instead of waiting
+        # for its timeout and repeating the state in a fresh subprocess.
+        assert perf_counter() - begun < 5
+        assert not fresh_runs
         assert str(session_error.value) == str(fresh_error.value)
         # The rejected state closed its session, so the next state starts from a fresh AVL.
         assert started[0].poll() is not None
         _assert_identical(_run(avl, _states()[2]), expected)
     assert len(started) == 2
+    assert not fresh_runs
+    assert not _avl_children()
+
+
+def test_a_session_stays_in_step_after_an_unconverged_state(avl_path, monkeypatch):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    impossible = dict(speed=12., atmosphere=WARM, cg=CG, cl=4., cm=0.)
+    with pytest.raises(ControlSolveError) as fresh_error:
+        _run(FlyingWingAVL(candidate, avl_path), impossible)
+    following = [_states()[index] for index in (0, 2, 4, 0)]
+    fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in following]
+    # Production closes a session after a rejected state. Keep it here to show
+    # that the refused output leaves no keystroke for the next state to misread.
+    monkeypatch.setattr(mvp_fw_avl, "discard_avl_session", lambda: None)
+    started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        for _ in range(2):
+            with pytest.raises(ControlSolveError) as session_error:
+                _run(avl, impossible)
+            assert str(session_error.value) == str(fresh_error.value)
+        for actual, expected in zip([_run(avl, state) for state in following], fresh, strict=True):
+            _assert_identical(actual, expected)
+        assert started[0].poll() is None
+    assert len(started) == 1
+    assert not fresh_runs
     assert not _avl_children()
 
 
@@ -163,6 +210,7 @@ def _fake_avl(tmp_path, body):
 
 @pytest.mark.parametrize("body", ["exit 3", "cat > /dev/null"])
 def test_crashes_and_timeouts_give_todays_error_without_orphans(tmp_path, monkeypatch, body):
+    """An AVL that exits before its setup keystrokes, or never answers, gives today's error."""
     if sys.platform == "win32":
         pytest.skip("The stand-in AVL is a POSIX shell script")
     candidate = _wing(airfoil="naca0012")
@@ -175,6 +223,20 @@ def test_crashes_and_timeouts_give_todays_error_without_orphans(tmp_path, monkey
         return state
 
     monkeypatch.setattr(FlyingWingAVL, "analysis", quick)
+    broken = []
+    if body == "exit 3":
+        send = _AVLSession._send
+
+        def send_after_exit(self, keystrokes):
+            # Write the session's first keystrokes only after the stand-in has exited.
+            self.process.wait(timeout=10)
+            try:
+                send(self, keystrokes)
+            except BrokenPipeError:
+                broken.append(keystrokes)
+                raise
+
+        monkeypatch.setattr(_AVLSession, "_send", send_after_exit)
     state = _states()[0]
     messages = []
     for enabled in ("0", "1"):
@@ -184,6 +246,7 @@ def test_crashes_and_timeouts_give_todays_error_without_orphans(tmp_path, monkey
             _run(avl, state)
         messages.append(str(error.value))
         assert not _avl_children()
+    assert broken == ([mvp_fw_avl._SESSION_PREFIX] if body == "exit 3" else [])
     assert messages[0] == messages[1]
     assert messages[0].startswith("AVL could not evaluate the flying wing: It appears AVL didn't produce an output file")
 

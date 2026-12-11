@@ -11,6 +11,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+import planeopt
+from planeopt import fingerprint
 from planeopt.mvp_candidate import read_candidate, spar_verdict
 from planeopt.mvp_evaluate import _source_git, empty_mass_check, evaluate
 from planeopt.mvp_inputs import ComponentMass, MassResult, read_workbook
@@ -20,6 +22,29 @@ REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "data" / "catalog"
 PROFILE = ((1., 0.), (.5, .08), (0., 0.), (.5, -.08), (1., 0.))
 SPAR_CHECKS = ("straight", "through_all_joints", "tip_engagement", "wall_clearance", "print_height")
+
+
+def server_parameters(*arguments, env=None):
+    """MCP stdio parameters that run the study server on the planeopt this test imported.
+
+    MCP gives its child only a few variables, such as HOME and PATH. Without
+    PYTHONPATH the server would import whatever planeopt the interpreter's
+    site-packages names, which can be another checkout.
+    """
+    from mcp import StdioServerParameters
+
+    source = Path(planeopt.__file__).resolve().parents[1]
+    return StdioServerParameters(
+        command=sys.executable, args=["-m", "planeopt.mvp_server", *arguments],
+        env={**(env or {}), "PYTHONPATH": str(source)}, cwd=source,
+    )
+
+
+def assert_server_source(record):
+    """The server that wrote the record ran the planeopt source under test."""
+    package = Path(planeopt.__file__).resolve().parent
+    assert record["provenance"]["model_sha256"] == fingerprint._package_digest().hex()
+    assert record["provenance"]["source_git"] == _source_git(package)
 
 
 def _write_json(path, data):
@@ -61,7 +86,7 @@ def _candidate(design, revision="sampled"):
 
 def test_mvp_service_stdio_writes_immutable_evidence(design):
     pytest.importorskip("mcp")
-    from mcp import ClientSession, StdioServerParameters
+    from mcp import ClientSession
     from mcp.client.stdio import stdio_client
 
     _candidate(design)
@@ -70,10 +95,7 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     initial_inputs = {path: path.read_bytes() for path in input_files}
 
     async def exercise():
-        params = StdioServerParameters(
-            command=sys.executable, args=["-m", "planeopt.mvp_server", "--designs-root",
-                                          str(design.parent), "--catalog", str(CATALOG)],
-        )
+        params = server_parameters("--designs-root", str(design.parent), "--catalog", str(CATALOG))
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=30)) as client:
                 await client.initialize()
@@ -120,6 +142,8 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert initial_inputs == {path: path.read_bytes() for path in input_files}
     assert json.loads((html_path.parent / "result.json").read_text(encoding="utf-8")) == comparison
 
+    for record in (first, sampled):
+        assert_server_source(record)
     pending_provenance = first["provenance"]
     sampled_provenance = sampled["provenance"]
     assert sampled_provenance["model_sha256"] == sampled["comparison_conditions"]["model_digest"]

@@ -27,6 +27,16 @@ _SESSIONS = ContextVar("avl_sessions", default=None)
 # graphics, enter OPER and toggle body-axis rates, so a session sends them once.
 _SESSION_PREFIX = ["plop", "g", "", "oper", "o", "r", ""]
 _SESSION_POLL_SECONDS = .002
+# AeroSandbox 4.2.10's `AVL.run` error when AVL writes no stability output.
+_NO_OUTPUT_MESSAGE = (
+    "It appears AVL didn't produce an output file, probably because it crashed.\n"
+    "To troubleshoot, try some combination of the following:\n"
+    "\t - In the AVL constructor, verify that either AVL is on PATH or that the `avl_command` parameter is set.\n"
+    "\t - In the AVL constructor, run with `verbose=True`.\n"
+    "\t - In the AVL constructor, set the `working_directory` parameter to a known folder to see the AVL input and output files.\n"
+    "\t - In the AVL constructor, set the `timeout` parameter to a large number to see if AVL is just taking a long time to run.\n"
+    "\t - On Windows, use `avl.open_interactive()` to run AVL interactively in a new window.\n"
+)
 
 
 def avl_sessions_enabled():
@@ -48,7 +58,9 @@ class _AVLSession:
     session never serves another lattice or CG. Each state resets every
     run-case setting and operating constraint, executes, and writes its
     stability output under a new name, which avoids AVL's overwrite prompt.
-    A second new file written after it marks the output complete.
+    A run-case file saved after it marks the end of the state. AVL saves that
+    file with or without a solution, so a marker without output means that
+    AVL found no solution, as an unconverged trim does.
     """
 
     def __init__(self, executable, lattice):
@@ -75,8 +87,10 @@ class _AVLSession:
     def run(self, executable, lattice, keystrokes, timeout):
         """Execute one state's keystrokes after the OPER prefix and return AVL's stability output.
 
-        Return None when AVL stops, times out or leaves no output. The caller
-        then discards the session.
+        Return None when AVL stops, times out or leaves no marker. The caller
+        then discards the session. Raise AeroSandbox's missing-output error
+        when AVL finished the state without a solution. The session's input
+        stays in step, since a refused `st` reads no further line.
         """
         if (executable, lattice) != self.key:
             raise RuntimeError("An AVL session serves only its own lattice and moment reference")
@@ -86,13 +100,18 @@ class _AVLSession:
             raise RuntimeError("AVL session output names must be new")
         deadline = perf_counter() + timeout
         try:
-            self._send([*keystrokes, "x", "st", output.name, "ft", marker.name])
+            # ST writes only after a solution and takes its file name inline. S
+            # saves the run cases unconditionally and reads its name from the next line.
+            self._send([*keystrokes, "x", f"st {output.name}", "s", marker.name])
         except OSError:
             return None
         while not marker.exists():
             if self.process.poll() is not None or perf_counter() > deadline:
                 return None
             sleep(_SESSION_POLL_SECONDS)
+        if not output.exists():
+            # A fresh run fails the same way, so the state is not repeated there.
+            raise FileNotFoundError(_NO_OUTPUT_MESSAGE)
         try:
             return output.read_text(encoding="utf-8")
         except OSError:
@@ -120,7 +139,11 @@ class _Sessions:
         reused = self.session is not None and self.session.key == (executable, lattice)
         if not reused:
             self.close()
-            self.session = _AVLSession(executable, lattice)
+            try:
+                self.session = _AVLSession(executable, lattice)
+            except OSError:
+                # AVL did not start or exited before its setup keystrokes.
+                return None
         output = self.session.run(executable, lattice, keystrokes, timeout)
         if output is None:
             self.close()

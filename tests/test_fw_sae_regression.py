@@ -2,12 +2,13 @@
 
 import asyncio
 import json
-import sys
 from datetime import timedelta
 
 import pytest
 
-from test_mvp_service import CATALOG, SPAR_CHECKS, _candidate, _write_json, design
+from test_mvp_service import (
+    CATALOG, SPAR_CHECKS, _candidate, _write_json, assert_server_source, design, server_parameters,
+)
 
 
 # Captured through MCP at origin/main 549cec9b using the checked-in SAE
@@ -73,7 +74,7 @@ def _assert_candidate_evidence(record):
 
 def test_sae_verdicts_through_mcp(design):
     pytest.importorskip("mcp")
-    from mcp import ClientSession, StdioServerParameters
+    from mcp import ClientSession
     from mcp.client.stdio import stdio_client
 
     _spar_candidate(design, "spar-passes", spar_passes=True, liftoff_pitch_deg=8.)
@@ -81,10 +82,7 @@ def test_sae_verdicts_through_mcp(design):
 
     async def evaluate_revisions():
         records = {}
-        params = StdioServerParameters(command=sys.executable, args=[
-            "-m", "planeopt.mvp_server", "--designs-root", str(design.parent),
-            "--catalog", str(CATALOG),
-        ])
+        params = server_parameters("--designs-root", str(design.parent), "--catalog", str(CATALOG))
         async with stdio_client(params) as (reader, writer):
             async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=30)) as client:
                 await client.initialize()
@@ -99,6 +97,7 @@ def test_sae_verdicts_through_mcp(design):
                     assert record["revision"] == revision
                     saved = design / "runs" / record["run_id"] / "result.json"
                     assert json.loads(saved.read_bytes()) == record
+                    assert_server_source(record)
                     records[revision] = record
         return records
 
