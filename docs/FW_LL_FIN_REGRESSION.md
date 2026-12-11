@@ -56,7 +56,7 @@ Stock LL-8 gave finite CL, CD and Cm at all 12 points. Stock LL-16 returned NaN 
 
 The complete input hashes, AeroSandbox 4.2.10 and NeuralFoil 0.3.3 versions, AVL 3.52 executable hash, coefficient cases and trim residuals are recorded in the [numerical evidence](../tools/data/fw_ll_fin_regression.json).
 
-A one-thread stock-solver follow-up loaded the same hashed section geometry and verified the 16-strip matrix point at 106 mm CG, 3° alpha and zero elevon, reproducing CL, CD and Cm exactly. At both archived 185 mm matched-trim states it reproduced the normal-force and pitching-moment residuals within 8 × 10⁻¹⁶ in their reported units. Each spot check returned positive section Reynolds numbers. The archived matrix and trim comparison contain the full run.
+The stock-solver follow-up ran all 24 coefficient points inside an evaluation runtime using AeroSandbox's released `LiftingLine` class. All 72 lift, drag and pitching-moment coefficient values matched the archived values exactly. The minimum local Reynolds number across the matrix was 21,990 at 8 strips and 21,982 at 16 strips. The same geometry also reproduced the normal-force and pitch-moment residuals at both archived 185 mm matched-trim states within 8 × 10⁻¹⁶ in their reported units. The 24-point check took 112.07 seconds using one native thread. [Stock-solver coefficient results](../tools/data/fw3-runtime/A-stock-ll-matrix.json)
 
 ## Check on the refined A export
 

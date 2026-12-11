@@ -1,0 +1,473 @@
+{
+  "solver": "stock aerosandbox.LiftingLine",
+  "source": "d7b299af",
+  "geometry": {
+    "source_revision": "fw1-003-centre-long-nose-widest-tail15-source",
+    "wingbuilder_commit": "6d367ce326871555962af2914f50992905efa218",
+    "candidate_sha256": "ad755106e9f09c13b58b296f51993fa046174b3ca7301c82236b05ca42e11caa",
+    "sections_sha256": "7d7ec54ec6207945d97b6a1c07bc4e0583eb804e2691eb60f9ad6c3988b75629",
+    "s_ref_m2": 0.23580076206144812,
+    "mac_m": 0.2634321743521705,
+    "span_m": 1.1169903303448014,
+    "root_le_x_m": -0.03519101123595506
+  },
+  "elapsed_s": 112.06669320698711,
+  "rows": [
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 1.0,
+      "elevon_deg": 0.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.08913247181609053,
+        "CD": 0.015868972292394024,
+        "Cm": -0.025061222239872546,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 1.0,
+      "elevon_deg": 0.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.08943932224262346,
+        "CD": 0.01586851333472531,
+        "Cm": -0.025489837217960932,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 3.0,
+      "elevon_deg": 0.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.2377342369552663,
+        "CD": 0.020281563402979035,
+        "Cm": -0.06782468389326489,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 3.0,
+      "elevon_deg": 0.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.23703992173644173,
+        "CD": 0.020797491584560138,
+        "Cm": -0.06853336199817993,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 5.0,
+      "elevon_deg": 0.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.3966660660450022,
+        "CD": 0.03086622254482022,
+        "Cm": -0.11380635215800862,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 5.0,
+      "elevon_deg": 0.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.3953841423969461,
+        "CD": 0.03133832801500145,
+        "Cm": -0.11531592623926996,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 1.0,
+      "elevon_deg": -5.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.005249310215420455,
+        "CD": 0.017024272268198398,
+        "Cm": 0.0011682388869999017,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 1.0,
+      "elevon_deg": -5.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.007676860554661514,
+        "CD": 0.016952555553956392,
+        "Cm": 0.0005960867741683198,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 3.0,
+      "elevon_deg": -5.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.14270620940306009,
+        "CD": 0.01775845104884875,
+        "Cm": -0.035288902301258786,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 3.0,
+      "elevon_deg": -5.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.1441451136621737,
+        "CD": 0.017719029656491175,
+        "Cm": -0.03604510192156484,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 5.0,
+      "elevon_deg": -5.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.2888266855830404,
+        "CD": 0.02490396842780921,
+        "Cm": -0.07603815311717058,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 106,
+      "alpha_deg": 5.0,
+      "elevon_deg": -5.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.2896222317396753,
+        "CD": 0.025219146458589494,
+        "Cm": -0.07742017053711095,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 1.0,
+      "elevon_deg": 0.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.08913247181609053,
+        "CD": 0.015868972292394024,
+        "Cm": 0.007855779272358194,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 1.0,
+      "elevon_deg": 0.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.08943932224262346,
+        "CD": 0.01586851333472531,
+        "Cm": 0.00754013144115986,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 3.0,
+      "elevon_deg": 0.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.2377342369552663,
+        "CD": 0.020281563402979035,
+        "Cm": 0.01998379639798945,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 3.0,
+      "elevon_deg": 0.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.23703992173644173,
+        "CD": 0.020797491584560138,
+        "Cm": 0.019029752962083528,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 5.0,
+      "elevon_deg": 0.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.3966660660450022,
+        "CD": 0.03086622254482022,
+        "Cm": 0.032687293651930883,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 5.0,
+      "elevon_deg": 0.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.3953841423969461,
+        "CD": 0.03133832801500145,
+        "Cm": 0.030722641569498,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 1.0,
+      "elevon_deg": -5.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.005249310215420455,
+        "CD": 0.017024272268198398,
+        "Cm": 0.0032102280612653815,
+        "minimum_projection": 0.38989828153482364,
+        "minimum_reynolds": 26229.520435580136,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 1.0,
+      "elevon_deg": -5.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.007676860554661514,
+        "CD": 0.016952555553956392,
+        "Cm": 0.003531342353206924,
+        "minimum_projection": 0.3898982808693065,
+        "minimum_reynolds": 26220.027389804574,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 3.0,
+      "elevon_deg": -5.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.14270620940306009,
+        "CD": 0.01775845104884875,
+        "Cm": 0.017528047690279384,
+        "minimum_projection": 0.35860310728662814,
+        "minimum_reynolds": 24124.20873929155,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 3.0,
+      "elevon_deg": -5.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.1441451136621737,
+        "CD": 0.017719029656491175,
+        "Cm": 0.017300190161805902,
+        "minimum_projection": 0.358603105288775,
+        "minimum_reynolds": 24115.477559369872,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 5.0,
+      "elevon_deg": -5.0,
+      "strips": 8,
+      "result": {
+        "CL": 0.2888266855830404,
+        "CD": 0.02490396842780921,
+        "Cm": 0.03070704355484763,
+        "minimum_projection": 0.3268710303907779,
+        "minimum_reynolds": 21989.505410703612,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    },
+    {
+      "cg_mm_from_root_le": 203,
+      "alpha_deg": 5.0,
+      "elevon_deg": -5.0,
+      "strips": 16,
+      "result": {
+        "CL": 0.2896222317396753,
+        "CD": 0.025219146458589494,
+        "Cm": 0.02962695917990953,
+        "minimum_projection": 0.3268710270630228,
+        "minimum_reynolds": 21981.546734233627,
+        "nonpositive_reynolds_strips": 0
+      },
+      "difference": {
+        "CL": 0.0,
+        "CD": 0.0,
+        "Cm": 0.0
+      }
+    }
+  ]
+}
