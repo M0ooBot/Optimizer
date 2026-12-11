@@ -15,10 +15,21 @@ The CAD extra enables distances to supplied STEP skins and manufacturing fit che
 
 | Operation | Arguments | Result |
 |---|---|---|
-| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `cases`, `predicted_payload_lb`, `include_detail` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE. |
+| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE. |
 | `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, study measures, pairwise comparisons and an absolute path to the static HTML. |
 
 A call with `{"design_folder":"sae-adv-2027","candidate_revision":"pending"}` exercises the checked-in workbook before geometry is available. The literal revision name `pending` is reserved for this operation. Every other name must identify an existing revision with a manifest. A misspelling produces an input error before a run is saved. For an issued revision, give its directory name and the prediction made before the run. Use `include_detail: true` for the full calculation, or open `runs/<run_id>/result.json`. Each MCP evaluation also saves the exact consumed workbook, intent, catalog and available candidate files in `runs/<run_id>/inputs/`. To replay it, copy that inputs directory to a new location and start the same server revision with its copied designs and catalog directories. A single selected mass case produces diagnostic results. A legal P1 requires both mass cases. Each comparison checks the intent, mass-case selection, atmosphere, runway friction, study speeds, catalog snapshot, model code and solver versions. Reevaluate older revisions under the same settings when these differ. Workbook installations can differ by candidate.
+
+### Choose the compute budget
+
+The server starts in `--compute-mode all`. A solve may use every CPU available to the process. The number of simultaneous cases also depends on available memory and independent work. Current solver backends use the CPU. To reserve capacity for other applications, start the server with, for example, `--compute-mode custom --cpu-limit 4 --no-accelerators`.
+
+To override the server setting for one call, pass `"compute": {"mode": "custom", "cpu_limit": 1, "use_accelerators": false}` or `"compute": {"mode": "all"}` to `evaluate_candidate`. The saved `result.json` records the requested setting, effective CPU limit, peak workers, native thread pools, accelerator use, cache hits and stage timings under `runtime`. Parallel tasks' times can overlap. To measure the 30-second goal, time the complete MCP request including report persistence. The benchmark starts a service and submits three fresh evaluations by default.
+
+```sh
+uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py \
+  designs data/catalog flying-wing-1 REVISION timings.jsonl
+```
 
 ## Hand-launch flying-wing study
 
