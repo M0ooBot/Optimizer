@@ -68,6 +68,24 @@ def test_runtime_uses_the_stock_lifting_line_with_identical_coefficients():
         assert np.array([solve(3.), solve(5.)]) == pytest.approx(np.array(expected), abs=1e-12)
 
 
+def test_public_section_polar_vectors_preserve_geometry_controls_and_strip_order():
+    foils = [asb.Airfoil(name) for name in ("naca0012", "naca2412", "naca0012", "naca0012")]
+    controls = [[], [], [], [asb.ControlSurface(deflection=3., hinge_point=.77)]]
+    angles = np.array([[-4., 1., 10., 22.], [-1., 4., 13., 21.], [-6., 2., 9., 20.], [-2., 3., 12., 23.]])
+    reynolds = np.array([75e3, 105e3, 90e3, 80e3])
+    mach = np.array([.03, .05, .04, .02])
+    polars = aero._SectionFoilPolars(foils, controls)
+    assert [len(indices) for _, _, indices in polars.groups] == [2, 1, 1]
+    for vector in (angles[0], angles):
+        rows = np.broadcast_to(vector, angles.shape)
+        expected = np.array([
+            foil.get_aero_from_neuralfoil(alpha=row, Re=re, mach=m, control_surfaces=flaps,
+                                         model_size=aero.NEURALFOIL_MODEL_SIZE)["CL"]
+            for foil, row, re, m, flaps in zip(foils, rows, reynolds, mach, controls, strict=True)
+        ])
+        assert polars.lift(vector, reynolds, mach) == pytest.approx(expected, abs=1e-12, rel=0.)
+
+
 def _spawned_case(value):
     with stage("spawned_native_solver"):
         assert all(pool["num_threads"] == 1 for pool in threadpool_info())

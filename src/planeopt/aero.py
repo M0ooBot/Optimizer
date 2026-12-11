@@ -1112,6 +1112,47 @@ def critical_stall_speed(
     }
 
 
+class _SectionFoilPolars:
+    """Group equal section inputs for AeroSandbox's public vector polar call."""
+
+    def __init__(self, foils, controls):
+        self.count = len(foils)
+        groups = {}
+        for index, (foil, surfaces) in enumerate(zip(foils, controls, strict=True)):
+            if type(foil) is asb.Airfoil and all(
+                type(surface) is asb.ControlSurface and not surface.analysis_specific_options for surface in surfaces
+            ):
+                coordinates = np.asarray(foil.coordinates)
+                controls_key = tuple((surface.name, surface.symmetric, surface.deflection,
+                                      surface.hinge_point, surface.trailing_edge) for surface in surfaces)
+                key = (foil.name, coordinates.shape, coordinates.dtype.str, coordinates.tobytes(), controls_key)
+            else:
+                key = index  # Preserve custom foil and surface behavior in the original one-strip call.
+            groups.setdefault(key, (foil, surfaces, []))[2].append(index)
+        self.groups = tuple(groups.values())
+
+    def lift(self, angles, reynolds, mach):
+        width = angles.shape[-1]
+        angles = np.broadcast_to(angles, (self.count, width))
+        values = np.empty(angles.shape)
+        rows_per_call = max(1, 2048 // width)
+        # Airfoil.get_aero_from_neuralfoil accepts matching vector inputs for
+        # alpha, Reynolds number and Mach. Every batch shares one foil and control list.
+        for foil, surfaces, indices in self.groups:
+            for start in range(0, len(indices), rows_per_call):
+                rows = indices[start:start + rows_per_call]
+                if len(rows) == 1:
+                    index, = rows
+                    alpha, re, m = angles[index], reynolds[index], mach[index]
+                else:
+                    alpha = angles[rows].ravel()
+                    re, m = np.repeat(reynolds[rows], width), np.repeat(mach[rows], width)
+                polar = foil.get_aero_from_neuralfoil(alpha=alpha, Re=re, mach=m, control_surfaces=surfaces,
+                                                      model_size=NEURALFOIL_MODEL_SIZE)
+                values[rows] = np.asarray(polar["CL"]).reshape(len(rows), width)
+        return values
+
+
 def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution):
     """Fit local cl = basic + additional * aircraft CL on the trim mesh."""
     mesh = [
@@ -1140,14 +1181,13 @@ def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution)
             direction = lattice.steady_freestream_direction
             incidence = np.degrees(np.arcsin(np.clip(lattice.normal_directions @ direction, -1., 1.)))
             projection = -lattice.local_forward_direction @ direction
-            for i, alpha in enumerate(incidence):
-                reynolds = atmosphere.reynolds(speed, lattice.chords[i] * projection[i])
-                mach = lattice.op_point.mach() * projection[i]
-                angles = np.r_[probe, alpha - 1., alpha, alpha + 1.]
-                cl = np.asarray(lattice.airfoils[i].get_aero_from_neuralfoil(
-                    alpha=angles, Re=reynolds, mach=mach, control_surfaces=lattice.control_surfaces[i],
-                    model_size=NEURALFOIL_MODEL_SIZE,
-                )["CL"]).ravel()
+            reynolds = atmosphere.reynolds(speed, lattice.chords * projection)
+            mach = lattice.op_point.mach() * projection
+            angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
+                                      incidence[:, None] + [-1., 0., 1.]])
+            polars = _SectionFoilPolars(lattice.airfoils, lattice.control_surfaces)
+            lift = polars.lift(angles, reynolds, mach)
+            for i, (alpha, cl) in enumerate(zip(incidence, lift, strict=True)):
                 polar = cl[:len(probe)]
                 if (not np.isfinite(cl).all() or not np.all(np.diff(cl[-3:]) > 0)
                         or not probe[polar.argmin()] + 1 < alpha < probe[polar.argmax()] - 1):
@@ -1203,7 +1243,7 @@ def _lifting_line_stall_speed(
     chord_normal_fraction = -lattice.local_forward_direction[panels] @ lattice.steady_freestream_direction
     chord_normal_chords = lattice.chords[panels] * chord_normal_fraction
     foils = lattice.airfoils[panels]
-    controls = lattice.control_surfaces[panels]
+    polars = _SectionFoilPolars(foils, lattice.control_surfaces[panels])
     alphas = np.arange(-20., 24.01, .25)
     sound_speed = float(atmosphere.asb().speed_of_sound())
 
@@ -1214,13 +1254,7 @@ def _lifting_line_stall_speed(
         reynolds = atmosphere.reynolds(speed, chord_normal_chords)
         mach = speed / sound_speed * chord_normal_fraction
         with stage("section_stall_polars"):
-            limits = np.array([
-                np.max(foil.get_aero_from_neuralfoil(
-                    alpha=alphas, Re=re, mach=m, control_surfaces=surfaces,
-                    model_size=NEURALFOIL_MODEL_SIZE,
-                )["CL"])
-                for foil, re, m, surfaces in zip(foils, reynolds, mach, controls, strict=True)
-            ])
+            limits = polars.lift(alphas, reynolds, mach).max(axis=1)
         if not np.isfinite(limits).all() or np.any(limits <= 0):
             raise ValueError("A wing section has no finite positive NeuralFoil lift limit")
         return cl, local_cl, reynolds, limits, local_cl / (section_factor * limits)
