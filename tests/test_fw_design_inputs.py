@@ -32,6 +32,11 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert rate == Range(1.5, 1.8, 2.15)
     assert inputs.parts["outer_panel"].rate == rate
     assert inputs.parts["outer_panel"].source == f"{preset} — {source}"
+    assert {key: inputs.parts[key].rate for key in ("centre_section", "fin", "elevon")} == {
+        "centre_section": Range(1.8, 2.5, 3.2), "fin": Range(0.95, 1.15, 1.4), "elevon": Range(0.95, 1.1, 1.35),
+    }
+    assert all(inputs.parts[key].source.startswith("Regular PLA, provisional (spec 1, 2026-12-11)")
+               for key in ("centre_section", "fin", "elevon"))
     entries = catalog_parts(ROOT / "data/catalog")
     catalog_mass = {
         key: Range(*(part["mass_kg"][level] for level in ("low", "expected", "high")))
@@ -222,3 +227,14 @@ def test_mixed_channels_share_pack_and_keep_ordered_asymmetric_motor_loads():
                             auxiliary_power_w=2., liftoff_to_stall=1.)
     assert roll["reached_liftoff"]
     assert roll["esc_rating"] in {"continuous", "peak"}
+
+
+def test_w1_span_cap_is_read_from_the_intent():
+    from planeopt.mvp_evaluate import parse_requirements
+
+    intent = yaml.safe_load((DESIGN / "intent.yaml").read_text(encoding="utf-8"))
+    w1, = (spec for spec in intent["requirements"] if spec["id"] == "W1")
+    assert "spec 1" in w1["numbers"]["projected_span_max"]["source"]
+    requirements, quantities = parse_requirements(intent)
+    assert requirements["W1"] == ("print_fit",)
+    assert quantities["print_fit"] == {"projected_span_min": 1.0, "projected_span_max": 1.3, "build_volume_mm": 256}

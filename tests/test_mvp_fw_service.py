@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 from planeopt.mvp_candidate import FW_STEP_ROLES, candidate_input_names, content_hash
+from planeopt import mvp_evaluate
 from planeopt.mvp_evaluate import evaluate
 from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
@@ -43,6 +44,25 @@ def test_pending_selects_workbook_cases_and_keeps_screen_open(fw_design):
     assert days["warm_day"]["temperature_k"] == pytest.approx(293.15)
     with pytest.raises(ValueError, match="Select distinct mass cases"):
         evaluate(fw_design, "pending", ["loaded"], None, CATALOG)
+
+
+def test_w1_print_fit_uses_the_intent_span_cap(fw_design, monkeypatch):
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"] if item["check"] == "print_fit"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    _bound_evidence(fw_design / "geometry" / EXAMPLE.name)
+    limits = {}
+    real = mvp_evaluate.print_fit
+
+    def recording_print_fit(candidate, **kwargs):
+        limits.update(kwargs)
+        return real(candidate, **kwargs)
+
+    monkeypatch.setattr(mvp_evaluate, "print_fit", recording_print_fit)
+    result = evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
+    assert limits == {"projected_span_min": 1.0, "projected_span_max": 1.3, "build_volume_mm": 256}
+    assert result["requirements"]["W1"]["status"] == "open"
 
 
 def test_pending_sae_accepts_subset_without_energy(sae_design):
