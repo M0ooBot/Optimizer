@@ -42,7 +42,7 @@ The regular-PLA job is the LW-PLA job with the filament swapped, not a tuned reg
 
 ## Preset
 
-`fw1-regular-pla-outer-panel-v1` in `src/planeopt/mvp_inputs.py` (`SURFACE_MASS_PRESETS`) carries the spec-1 rate, **1.5 / 1.8 / 2.15 kg/m²** low / expected / high, provisional: expected is the 1.775 slice plus the bore walls, low allows for the retune opening the lattice, high is about +20 %, as the LW-PLA preset's band ([DESIGN_RECORD spec 1](../../../designs/flying-wing-1/DESIGN_RECORD.md#spec-1-regular-pla-throughout-span-cap-13-m-2026-12-11)). The flying-wing workbook's `outer_panel` row was stamped with it by
+`fw1-regular-pla-outer-panel-v1` in `src/planeopt/mvp_inputs.py` (`SURFACE_MASS_PRESETS`) carries the spec-1 rate, **1.5 / 1.8 / 2.15 kg/m²** low / expected / high, provisional: expected is the slice at 1.24 g/cm³ (1.747) plus the bore walls (about 0.056), rounded to 1.8; at the template's 1.26 g/cm³ it would be about 1.83, low allows for the retune opening the lattice, high is about +20 %, as the LW-PLA preset's band ([DESIGN_RECORD spec 1](../../../designs/flying-wing-1/DESIGN_RECORD.md#spec-1-regular-pla-throughout-span-cap-13-m-2026-12-11)). The flying-wing workbook's `outer_panel` row was stamped with it by
 
 ```sh
 uv run --locked planeopt apply-surface-mass-preset designs/flying-wing-1/workbook.xlsx outer_panel fw1-regular-pla-outer-panel-v1
