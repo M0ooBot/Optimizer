@@ -237,7 +237,8 @@ class _Study:
         self.power = None
         self.power_gap = setup.power_gap
         self.installation = None
-        self.avl = FlyingWingAVL(setup.candidate, avl_command or default_avl_command())
+        command = default_avl_command() if avl_command is None else avl_command
+        self.avl = FlyingWingAVL(setup.candidate, command)
         try:
             self.travel = _physical_travel(
                 setup.candidate, setup.inputs, self.thresholds("pitch_trim_throw").get("elevon_throw"),

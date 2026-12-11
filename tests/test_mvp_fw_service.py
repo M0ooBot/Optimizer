@@ -48,29 +48,48 @@ def test_pending_selects_workbook_cases_and_keeps_screen_open(fw_design):
 
 
 def test_hand_launch_records_default_avl_from_local_bin(fw_design, tmp_path, monkeypatch):
+    from planeopt import mvp_evaluate
+
     home = tmp_path / "home"
     executable = home / ".local" / "bin" / "avl"
     executable.parent.mkdir(parents=True)
-    executable.touch()
+    executable.write_bytes(b"first build")
     which = shutil.which
+    hand_launch = mvp_evaluate._evaluate_hand_launch
+    commands = []
 
     def find_command(command, *args, **kwargs):
         if command == "avl":
             return None
         if command == str(executable):
-            return str(executable)
+            return str(executable) if executable.is_file() else None
         return which(command, *args, **kwargs)
 
     def avl_banner(path, mtime_ns, size):
         assert Path(path) == executable.resolve()
         return "3.52"
 
+    def record_command(*args, avl_command):
+        commands.append(avl_command)
+        return hand_launch(*args, avl_command=avl_command)
+
     monkeypatch.setattr(Path, "home", lambda: home)
     monkeypatch.setattr(shutil, "which", find_command)
     monkeypatch.setattr(fingerprint, "_avl_version", avl_banner)
-    result = evaluate(fw_design, "pending", None, None, CATALOG)
-    assert result["provenance"]["solver_versions"]["avl"] == "3.52"
-    assert result["comparison_conditions"]["solver_versions"]["avl"] == "3.52"
+    monkeypatch.setattr(mvp_evaluate, "_evaluate_hand_launch", record_command)
+    first = evaluate(fw_design, "pending", None, None, CATALOG)
+    executable.write_bytes(b"second build")
+    second = evaluate(fw_design, "pending", None, None, CATALOG)
+    executable.unlink()
+    absent = evaluate(fw_design, "pending", None, None, CATALOG)
+
+    assert commands == [str(executable.resolve()), str(executable.resolve()), ""]
+    for section in ("provenance", "comparison_conditions"):
+        assert first[section]["solver_versions"]["avl"] == second[section]["solver_versions"]["avl"] == "3.52"
+        assert first[section]["avl_executable_sha256"] == content_hash(b"first build")
+        assert second[section]["avl_executable_sha256"] == content_hash(b"second build")
+        assert absent[section]["solver_versions"]["avl"] is None
+        assert absent[section]["avl_executable_sha256"] is None
 
 
 def test_installing_a_proposed_receiver_without_its_mass_leaves_mass_open(fw_design, monkeypatch):

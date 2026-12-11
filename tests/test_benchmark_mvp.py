@@ -44,7 +44,15 @@ def test_benchmark_requires_exact_roster_meshes_and_w7_coverage():
     assert complete["solved_trim_cases"] == 16
     assert complete["mesh_results"] == {"valid": 16, "unresolved": 32}
     assert len(complete["w7_calls"]) == 6
-    record["runtime"]["stages"].pop()
+    record["runtime"]["stages"].extend(
+        {"stage": "cg_station", "calls": 1, "labels": {"cg_mm": station}}
+        for station in (100., 105., 100.)
+    )
+    record["recommended_cg"] = {"status": "open"}
+    coverage = flight_workload(record)
+    assert coverage["cg_stations_evaluated"] == 2
+    assert coverage["cg_stations_verified"] == 0
+    del record["runtime"]["stages"][0]
     warm = record["flight_evidence"]["warm"]["cases"]
     warm["pack_aft launch"] = warm.pop("pack_forward launch")
     warm["pack_aft fast"]["off"]["ll_full"]["meshes"].pop()
@@ -72,3 +80,19 @@ def test_benchmark_audit_compares_hashes_labels_and_numerical_evidence(tmp_path,
     compared, repeated = map(json.loads, capsys.readouterr().out.splitlines())
     assert len(compared["parity_differences"]) == 3
     assert repeated["parity_differences"] == []
+
+
+def test_benchmark_build_comparison_requires_two_known_digests():
+    first = _record()
+    second = deepcopy(first)
+    assert compare_evidence(first, second) == []
+    for section in ("provenance", "comparison_conditions"):
+        first[section]["avl_executable_sha256"] = "a" * 64
+        second[section]["avl_executable_sha256"] = "b" * 64
+    assert all("avl_executable_sha256" in diff for diff in compare_evidence(first, second))
+    assert compare_evidence(first, second, allow_avl_build_difference=True) == []
+    second["input_hashes"]["sections.json"] = "different"
+    assert any("input_hashes" in diff for diff in compare_evidence(first, second, allow_avl_build_difference=True))
+    second["provenance"]["avl_executable_sha256"] = None
+    assert any("requires two identified" in diff
+               for diff in compare_evidence(first, second, allow_avl_build_difference=True))

@@ -488,7 +488,13 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
     if hand_launch:
         from .mvp_fw_avl import default_avl_command
 
-        avl_command = default_avl_command()
+        avl_command = default_avl_command() or ""
+        avl_sha256 = None
+        if avl_command:
+            try:
+                avl_sha256 = content_hash(Path(avl_command).read_bytes())
+            except OSError:
+                avl_command = ""
         versions = fingerprint.solver_versions(avl_command)
     else:
         versions = fingerprint.solver_versions()
@@ -566,6 +572,9 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
         solver_versions=versions, reference_dimensions=_reference_dimensions(candidate),
         model_settings=_model_settings(),
     )
+    if hand_launch:
+        comparison["avl_executable_sha256"] = avl_sha256
+        provenance["avl_executable_sha256"] = avl_sha256
     record = dict(kind="evaluation", revision=revision, input_hashes=hashes,
                   provenance=provenance, catalog_mass_differences=mass_differences,
                   comparison_conditions=comparison, requirements=requirements,

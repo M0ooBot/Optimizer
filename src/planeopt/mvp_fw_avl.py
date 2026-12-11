@@ -15,9 +15,14 @@ from .mvp_controls import ControlSolveError, _CardAVL, _solver_surface
 from .mvp_runtime import active_runtime, stage
 
 
+def _resolve_avl_command(command):
+    executable = shutil.which(command) if command else None
+    return str(Path(executable).resolve()) if executable else None
+
+
 def default_avl_command():
     """Resolve the flying-wing study's default AVL command."""
-    return shutil.which("avl") or str(Path.home() / ".local" / "bin" / "avl")
+    return _resolve_avl_command("avl") or _resolve_avl_command(str(Path.home() / ".local" / "bin" / "avl"))
 
 
 class _ElevonAVL(_CardAVL):
@@ -98,8 +103,7 @@ class FlyingWingAVL:
         wing, = self.airplane.wings
         self.hinges = geometry.hinge_fractions + (None,) * (len(wing.xsecs) - len(geometry.hinge_fractions))
         self.direction = geometry.hinge_direction_asb
-        command = shutil.which(executable) if executable else None
-        self.executable = str(Path(command).resolve()) if command else None
+        self.executable = _resolve_avl_command(executable)
         self._apparent_mass_properties = {}
         self._geometry_lock = Lock()
         self._state_template = None

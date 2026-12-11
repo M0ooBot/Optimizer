@@ -8,6 +8,7 @@ import json
 from math import isclose, isfinite
 import os
 from pathlib import Path
+import re
 import sys
 from time import perf_counter
 
@@ -75,10 +76,13 @@ def flight_workload(record):
                         else:
                             gaps.append(f"{label}: no valid result or unresolved reason")
     stall = Counter()
+    cg_stations = set()
     for row in (record.get("runtime") or {}).get("stages", []):
+        labels = row.get("labels", {})
         if row["stage"] == "first_section_stall":
-            labels = row.get("labels", {})
             stall[labels.get("day"), labels.get("variation")] += row["calls"]
+        if row["stage"] == "cg_station" and finite(labels.get("cg_mm")) and row["calls"] > 0:
+            cg_stations.add(labels["cg_mm"])
     expected_stall = {(day, level): 1 for day in ("warm", "cold") for level in ("low", "expected", "high")}
     if stall != expected_stall:
         gaps.append("W7 requires one low, expected and high first-section stall solve on each day")
@@ -90,7 +94,8 @@ def flight_workload(record):
                 mesh_results=dict(diagnostics), unresolved_meshes=unresolved,
                 w7_calls={f"{day} {level}": count for (day, level), count in stall.items()},
                 required_trim_gaps=gaps, cg_status=cg.get("status"),
-                cg_stations_verified=cg.get("verified_station_count", 0))
+                cg_stations_verified=cg.get("verified_station_count", 0),
+                cg_stations_evaluated=len(cg_stations))
 
 
 def read_records(path):
@@ -104,7 +109,15 @@ def read_records(path):
     return records
 
 
-def compare_evidence(first, second, *, atol=2e-5):
+def _avl_build(record):
+    digest = record.get("provenance", {}).get("avl_executable_sha256")
+    comparison = record.get("comparison_conditions", {}).get("avl_executable_sha256")
+    if isinstance(digest, str) and digest == comparison and re.fullmatch(r"[a-f0-9]{64}", digest):
+        return digest
+    return None
+
+
+def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=False):
     """Compare frozen inputs exactly and numerical evidence within coefficient tolerance."""
     differences = []
 
@@ -123,8 +136,17 @@ def compare_evidence(first, second, *, atol=2e-5):
         elif type(left) is not type(right) or left != right:
             differences.append(f"{key}: {left!r} vs {right!r}")
 
-    for key in ("input_hashes", "comparison_conditions"):
-        compare(first[key], second[key], key, tolerance=False)
+    compare(first["input_hashes"], second["input_hashes"], "input_hashes", tolerance=False)
+    conditions = [record["comparison_conditions"] for record in (first, second)]
+    if allow_avl_build_difference and all(_avl_build(record) for record in (first, second)):
+        conditions = [{key: value for key, value in condition.items() if key != "avl_executable_sha256"}
+                      for condition in conditions]
+    else:
+        if allow_avl_build_difference:
+            differences.append("AVL build comparison requires two identified executable SHA-256 digests")
+        compare(first["provenance"].get("avl_executable_sha256"), second["provenance"].get("avl_executable_sha256"),
+                "provenance.avl_executable_sha256", tolerance=False)
+    compare(*conditions, "comparison_conditions", tolerance=False)
     for key in ("model_sha256", "solver_versions"):
         compare(first["provenance"][key], second["provenance"][key], key, tolerance=False)
     for key in ("requirements", "flight_evidence", "recommended_cg", "tracked", "not_checked"):
@@ -136,21 +158,28 @@ def audit(argv):
     parser = argparse.ArgumentParser(description="Audit recorded FW flight coverage and compare frozen runs.")
     parser.add_argument("results", type=Path, nargs="+")
     parser.add_argument("--compare-to", type=Path)
+    parser.add_argument("--allow-avl-build-difference", action="store_true",
+                        help="Compare evidence across two explicitly identified AVL executable digests")
     parser.add_argument("--numeric-atol", type=float, default=2e-5)
     parser.add_argument("--require-bounded-cg", action="store_true")
     args = parser.parse_args(argv)
     if not isfinite(args.numeric_atol) or args.numeric_atol <= 0:
         parser.error("Numeric tolerance must be finite and positive")
+    if args.allow_avl_build_difference and args.compare_to is None:
+        parser.error("--allow-avl-build-difference requires --compare-to")
     reference = read_records(args.compare_to)[0] if args.compare_to else None
     failed = False
     for path in args.results:
         for record in read_records(path):
             coverage = flight_workload(record)
-            differences = compare_evidence(reference, record, atol=args.numeric_atol) if reference else []
+            differences = compare_evidence(reference, record, atol=args.numeric_atol,
+                                           allow_avl_build_difference=args.allow_avl_build_difference) if reference else []
             cg_failed = args.require_bounded_cg and (
                 coverage["cg_status"] != "bounded" or not coverage["cg_stations_verified"])
             failed |= bool(differences or coverage["required_trim_gaps"] or cg_failed)
             print(json.dumps(dict(file=str(path), run_id=record.get("run_id"), coverage=coverage,
+                                  avl_executable_sha256=_avl_build(record),
+                                  reference_avl_executable_sha256=_avl_build(reference) if reference else None,
                                   parity_differences=differences, bounded_cg_missing=cg_failed), allow_nan=False))
     return int(failed)
 
