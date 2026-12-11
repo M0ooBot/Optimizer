@@ -108,7 +108,11 @@ requirements:
     type: must
     statement: >
       One straight spar tube per half passes WingBuilder's check through the
-      root and fin joints. Report full-diameter engagement and the wall margin.
+      root and fin joints. The tube sticks into the centre section's socket by
+      at least five times its size: the diameter of a round tube, the side of
+      a square one (designer, 2026-12-10). The sockets may move with the other
+      equipment, but this floor always applies. Report the socket engagement
+      against the floor, full-diameter engagement and the wall margin.
   - id: W9
     check: envelope_fit
     type: must
