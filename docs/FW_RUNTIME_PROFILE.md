@@ -22,10 +22,15 @@ The baseline dense STEP comparison was serial at the archived section count. Its
 |---|---:|---:|
 | Input snapshot | 1 | 0.208 s |
 | Candidate read, exclusive of the distance check | 1 | 0.425 s |
-| Dense STEP skin-distance check | 1 | 3,553.908 s |
+| Dense STEP skin-distance check | 1 | 3,553.908 s over 3,157 points |
 | W1 print-fit check | 1 | 9.110 s |
+| Hand-launch study | 1 | 3,036.155 s inclusive |
+| Lifting-line coefficient solves captured by `_run_ll` | 479 | 2,308.680 s |
+| AVL calls | 134 | 266.950 s |
+| Trim searches | 37 | 569.740 s inclusive |
+| Report persistence | 1 | 0.592 s |
 
-The baseline candidate read totaled 3,554.333 s including the dense distance check. The flight study began after those operations.
+The baseline MCP call returned in **6,602.417 s** (110 min 2.42 s), with saved run `evaluation-ad8fa249e89644a48d42256baebf6c1e`. The candidate read totaled 3,554.333 s including the dense check. Inclusive flight and trim times overlap solver time. The flight study's 460.446 exclusive seconds include W7 load and stall calculations and evaluator overhead. Historical authority left W2–W5 open when the independent trim could not be established, so the CG scan stopped at its evidence gate. The baseline trace records the complete device run. [Archived A baseline data](../tools/data/fw_runtime_archived_a_baseline_4c2f56f5.json)
 
 | Operation | Before | After | Numerical check |
 |---|---:|---:|---|
@@ -57,7 +62,7 @@ The trials require all reported launch, cruise and fast trims on both days and b
 
 ### Archived candidate A
 
-The first complete archived A run on `2a62f2b9` returned in **1,310.84 s**, **1,280.84 s above the goal**. It saved `evaluation-9204ae71c1ce40078ff166385a866572`. The run closed all 16 reported trims with both propulsion modes, nominal warm/cold launch speeds of 8.303/7.937 m/s and the frozen 12/18 m/s cruise/fast speeds. It returned 32 full-mesh results, one at each required mesh for each trim. Twenty-four reported an unresolved equilibrium at +20° installed travel and eight launch results reported an unresolved balance. All 16 separate bare-wing sensitivities resolved. The 21-station CG scan found no passing station in the common installed domain of 239.412–248.860 mm aft of the adapted root leading edge.
+The first complete archived A run on `2a62f2b9` returned in **1,310.84 s**, **1,280.84 s above the goal**. It saved `evaluation-9204ae71c1ce40078ff166385a866572`. With the same input hashes and stock AVL executable, this was a 5.04× wall-time speedup over the baseline. The run closed all 16 reported trims with both propulsion modes, nominal warm/cold launch speeds of 8.303/7.937 m/s and the frozen 12/18 m/s cruise/fast speeds. It returned 32 full-mesh results, one at each required mesh for each trim. Twenty-four reported an unresolved equilibrium at +20° installed travel and eight launch results reported an unresolved balance. All 16 separate bare-wing sensitivities resolved. The 21-station CG scan found no passing station in the common installed domain of 239.412–248.860 mm aft of the adapted root leading edge.
 
 W1 passed. W2–W7 and W12 failed. The worst reported AVL pitch reached +33.99° nominal and +35.99° at the band edge. The resulting W4 differential command was 0°, and the launch roll screen failed. W6's directional result, W7's first stall location and W12's Dutch roll result remain physical design findings. W8 stayed open because the original bundle predates the required centre-socket floor entry. W9 stayed open for its older catalog binding, W10 remained a designer decision and W11 passed.
 
@@ -115,3 +120,9 @@ The compact fixture's reported 133.5 mm balance station was re-evaluated with th
 The runs shared the device with the locked archived A trial. The station budget reserved 672,931,840 bytes per worker. Available memory limited the all-compute run to five workers during that attempt. These are isolated-stage measurements, separate from end-to-end MCP timing and the 30-second target. The implementation keeps coarse multi-station batches and uses the shared budget for independent OFF→ON pairs at isolated stations, including boundary and rounded reporting checks. A station that already holds a worker reservation evaluates its pairs serially. Forward and aft cruise labels share a solve when their physics matches.
 
 Spreading the measured 1,485.928 AVL task-seconds perfectly across the 24 available CPU slots gives an idealized 61.91 s of AVL slot time for this fixture. CG launch alone accounts for 48.69 s under the same arithmetic. These estimates assume the observed per-call costs and perfect scheduling. The measured task times include subprocess overhead and background load. The MCP round trip also carries lifting-line work, within-case dependencies, input reads and report persistence. Approaching 30 seconds therefore requires reducing the cost of each direct AVL state as well as scheduling more independent cases.
+
+### Full compact check with isolated-station parallelism
+
+The first end-to-end trial on `feaf7184` returned in **446.73 s**, **416.73 s above the goal**. It saved `evaluation-9de6b80d41784875afe3e4957812dd70`, with 24 CPUs allowed and a peak of 18 active workers. The comparison with `982182b2` found agreement within the benchmark tolerance in every reported case, requirement verdict, W4 command, independent mesh report and CG result. The two recorded model digests changed with the scheduling revision. All 2,192 AVL and 1,164 lifting-line calls remained in the workload.
+
+The CG scan took 359.444 s. Its three rounded confirmations took 22.168, 22.761 and 24.807 s, for 69.736 s in total. The five grid stations used the outer multi-station schedule and took 289.705 s of the scan. The original baseline was the only concurrent evaluator. Independent device workloads remained active.
