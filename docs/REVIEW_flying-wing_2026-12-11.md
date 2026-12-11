@@ -57,3 +57,9 @@ I found no remaining correctness blockers in the hybrid CG scheduler at Optimize
 | Wing-Builder `a481cf39`, `test_fw_candidate.py` and `test_fw_checks.py`, pinned converter | 40 passed | 241.77 s |
 
 The two slow checks and frozen-input replay are tracked separately.
+
+### AVL executable identity follow-up
+
+Independent review signs off Optimizer `336a4125` for resolved AVL executable identity. A normal flying-wing evaluation records the same SHA-256 in provenance and comparison conditions. An unavailable or unreadable executable leaves identity unknown and the study receives an unavailable command. In an independent live metadata check, the default and optional executables both reported AVL 3.52 and produced distinct digests. Strict evidence comparison reported both digest differences. The explicit build audit accepted the two known identities while checking the other frozen evidence. Archived comparisons still accept pairs of records with the original condition fields. Four focused metadata and benchmark audit tests passed.
+
+The optional measured ELF is `/home/m0obot/opt/avl-3.52-openblas-o3/libexec/avl`, SHA-256 `c9dc0d4116c7d4bc57af9edeadc9f0880b1b725e4c7c82d640ba2ebc26752e88`. In the standard service compute scope, direct process inspection observed one OS thread and the staged OpenBLAS library with SHA-256 `be2e7d119279836105e0361be92c78dbcd8a6e7357e74339bdbb32a5195ee35e`. Inherited OpenBLAS and OpenMP limits of seven became one in the child. The verified A state matched CL 0.61806 at body helix +0.07 and differential roll −5.9959°, with zero body rolling-moment residual at AVL's output precision. Executable identity is captured at evaluation start. Keep the chosen executable and runtime libraries fixed throughout an evaluation. [Optional build and verification](FW_AVL_OPENBLAS.md)
