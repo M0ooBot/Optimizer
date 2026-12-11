@@ -586,13 +586,10 @@ class _Study:
             tasks.append((cg_mm, physics, {mode: (id(model), case, level)
                                            for mode, (model, case, level) in requests.items()}))
         # Launch pairs take longest. Starting them first keeps short pairs for the end of the batch.
+        # A failure is still reported in job order.
         order = sorted(range(len(tasks)), key=lambda index: tasks[index][1][1] != "launch")
-        solved = map_process_cases(_station_pair_task, [tasks[index] for index in order],
-                                   worker_memory_bytes=memory, shared=(self._station_worker(), models))
-        results = [None] * len(tasks)
-        for index, pair in zip(order, solved, strict=True):
-            results[index] = pair
-        return results
+        return map_process_cases(_station_pair_task, tasks, worker_memory_bytes=memory,
+                                 shared=(self._station_worker(), models), order=order)
 
     def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""

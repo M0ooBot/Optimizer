@@ -362,6 +362,19 @@ def test_reported_stations_share_a_batch_and_are_checked_in_order(compute):
         assert layers[-1] == [ROOT_LE + mm / 1000 for mm in (102.2, 105.8)]
 
 
+def test_station_reuse_counts_match_across_schedules():
+    hits = []
+    for compute in (ComputeSettings("custom", 1, False), ComputeSettings("custom", 4, False)):
+        runtime = EvaluationRuntime(compute)
+        with runtime.scope():
+            result = cg_interval(_rows, ROOT_LE + .100, ROOT_LE + .108, ROOT_LE, ROOT_LE + .320, domain={},
+                                 coarse_checks=lambda stations: map(_rows, stations))
+        assert result["status"] == "bounded"
+        hits.append(runtime.cache_hits["cg_station"])
+    # Reading a station that a shared batch stored is not a reuse. Only later reads count.
+    assert hits[0] == hits[1] > 0
+
+
 _TRAVEL = {side: {"min": -20., "max": 20.} for side in ("elevon_left", "elevon_right")}
 _RESOLVED = dict(evidence_resolved=True, status="pass", reason="Verified", margin=1)
 
@@ -444,7 +457,7 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels(comp
                   if name == "cg_station_pair"}
         isolated = {round(dict(labels)["cg_mm"], 6) for (name, labels), counts in runtime.counts.items()
                     if name == "cg_station"}
-        # Coarse layers share a batch; boundary and reporting stations run alone.
+        # Coarse layers and the reported stations share pair batches; boundary stations run alone.
         assert len(shared) > 3 and isolated and not shared & isolated
         assert window["verified_station_count"] == len(shared | isolated)
         assert any(name == "case_batch" for name, _ in runtime.counts)

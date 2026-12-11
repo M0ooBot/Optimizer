@@ -16,6 +16,7 @@ from shutil import which
 import subprocess
 from threading import Lock
 from time import perf_counter
+from traceback import format_exception
 from uuid import uuid4
 
 import psutil
@@ -216,24 +217,28 @@ class EvaluationRuntime:
                     result.extend(future.result() for future in futures)
         return result
 
-    def map_processes(self, fn, values, *, worker_memory_bytes, shared=_UNSHARED):
+    def map_processes(self, fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None):
         """Run independent tasks in spawned processes, preserving input order.
 
         With `shared`, each task runs as `fn(shared, value)` and each worker
-        unpickles `shared` once. A task that raises stops new submissions.
-        The running tasks finish and the earliest failure in input order is
-        raised.
+        unpickles `shared` once. `order` lists the input indices in
+        submission order. Results return in input order. A task that raises
+        stops the submission of every task after it in input order, while the
+        tasks before it still run. The raised failure is therefore the earliest
+        in input order, as when the tasks run one at a time.
         """
         call = fn if shared is _UNSHARED else partial(fn, shared)
+        values = list(values)
+        order = list(range(len(values))) if order is None else list(order)
+        if sorted(order) != list(range(len(values))):
+            raise ValueError("The submission order must list every task index once")
         workers = self._workers(worker_memory_bytes)
         if os.name == "nt":
             workers = min(workers, 61)
-        if workers == 1 or self.live_workers:
+        if workers == 1 or self.live_workers or len(values) <= 1:
             return list(map(call, values))
-        result, failures, values = {}, {}, iter(values)
-        first = list(islice(values, workers))
-        if len(first) <= 1:
-            return list(map(call, first))
+        result, failures = {}, {}
+        first, queued = order[:workers], iter(order[workers:])
 
         # Shared state travels with each task, pickled once here. Worker start
         # arguments would block this thread while each new worker imports.
@@ -242,31 +247,42 @@ class EvaluationRuntime:
         with self._case_batch("spawned_processes") as (spans, labels):
             with ProcessPoolExecutor(max_workers=len(first), mp_context=get_context("spawn"),
                                      initializer=_initialize_process_runtime) as pool:
-                futures = {pool.submit(_process_case, fn, value, labels, state): index
-                           for index, value in enumerate(first)}
-                remaining = enumerate(values, start=len(first))
+                futures = {pool.submit(_process_case, fn, values[index], labels, state): index
+                           for index in first}
                 while futures:
                     done, _ = wait(futures, return_when=FIRST_COMPLETED)
                     for future in done:
                         index = futures.pop(future)
                         try:
-                            value, tasks, hits, span = future.result()
+                            value, failed, tasks, hits, span = future.result()
                         except Exception as error:
                             failures[index] = error
-                            continue
-                        spans.append(span)
-                        for key, counters in tasks.items():
-                            for counter_index, count in enumerate(counters):
-                                self.counts[key][counter_index] += count
-                        for key, count in hits.items():
-                            self.cache_hits[key] += count
-                        result[index] = value
-                        if not failures:
-                            for next_index, next_value in islice(remaining, 1):
-                                futures[pool.submit(_process_case, fn, next_value, labels, state)] = next_index
+                        else:
+                            self._merge_process_case(tasks, hits, failed)
+                            spans.append(span)
+                            if failed:
+                                failures[index] = value.error()
+                            else:
+                                result[index] = value
+                        # Later tasks in input order cannot change the raised failure.
+                        limit = min(failures, default=len(values))
+                        for next_index in queued:
+                            if next_index < limit:
+                                futures[pool.submit(_process_case, fn, values[next_index], labels, state)] = next_index
+                                break
         if failures:
             raise failures[min(failures)]
-        return [result[index] for index in range(len(result))]
+        return [result[index] for index in range(len(values))]
+
+    def _merge_process_case(self, tasks, hits, failed):
+        """Add a case worker's stage counters, labelling those of a failed case."""
+        with self.lock:
+            for (name, labels), counters in tasks.items():
+                key = (name, tuple(sorted((*labels, ("case_outcome", "failed"))))) if failed else (name, labels)
+                for counter_index, count in enumerate(counters):
+                    self.counts[key][counter_index] += count
+            for key, count in hits.items():
+                self.cache_hits[key] += count
 
     def report(self):
         accelerator_models = _nvidia_accelerator_models()
@@ -313,6 +329,23 @@ class _SharedState:
     payload: bytes
 
 
+class _RemoteTraceback(Exception):
+    def __str__(self):
+        return self.args[0]
+
+
+@dataclass(frozen=True)
+class _CaseFailure:
+    """A case worker's exception with its formatted traceback."""
+
+    exception: BaseException
+    traceback: str
+
+    def error(self):
+        self.exception.__cause__ = _RemoteTraceback(self.traceback)
+        return self.exception
+
+
 def _initialize_process_runtime():
     global _PROCESS_RUNTIME
     _PROCESS_RUNTIME = EvaluationRuntime(ComputeSettings("custom", 1, False))
@@ -335,14 +368,20 @@ def _process_case(fn, value, labels, state=None):
             _PROCESS_SHARED = state.token, pickle.loads(state.payload)
         with runtime.scope(limit_native=False):
             result = fn(value) if state is None else fn(_PROCESS_SHARED[1], value)
-        return result, dict(runtime.counts), dict(runtime.cache_hits), (start, perf_counter())
+        failed = False
+    except Exception as error:
+        # Return the failure with the case's timings, which the parent keeps.
+        result, failed = _CaseFailure(error, "".join(format_exception(error))), True
+    try:
+        return result, failed, dict(runtime.counts), dict(runtime.cache_hits), (start, perf_counter())
     finally:
         _CASE_ALLOCATION.reset(allocation)
         _FRAME.reset(token)
 
 
-def map_process_cases(fn, values, *, worker_memory_bytes, shared=_UNSHARED):
+def map_process_cases(fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None):
     runtime = active_runtime()
     if runtime:
-        return runtime.map_processes(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared)
+        return runtime.map_processes(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared,
+                                     order=order)
     return list(map(fn if shared is _UNSHARED else partial(fn, shared), values))

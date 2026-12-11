@@ -29,6 +29,8 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
     if high <= low:
         return open_result("No installed CG interval covers all mass levels within the root chord")
     evaluations = {}
+    # Stations a batch stored before anyone read them. Their first read is not a reuse.
+    unread = set()
 
     def validate(checks, cruise):
         rows = {(check, row["case"]): row
@@ -61,6 +63,8 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
     def evaluate(station):
         if station not in evaluations:
             store(station, solve(station))
+        elif station in unread:
+            unread.discard(station)
         elif runtime := active_runtime():
             runtime.hit("cg_station")
         return evaluations[station]
@@ -85,6 +89,7 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
         for station in candidates:
             if station not in evaluations:
                 store(station, validate(*next(assembled)))
+                unread.add(station)
             yield station
 
     def evaluate_coarse_stations(indices):
@@ -99,6 +104,7 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
             results = map_cases(solve, stations_to_solve, worker_memory_bytes=worker_memory_bytes)
             for station, result in zip(stations_to_solve, results, strict=True):
                 store(station, result)
+                unread.add(station)
         return {index: not blockers(stations[index]) for index in indices}
 
     def boundary(passing, blocked):

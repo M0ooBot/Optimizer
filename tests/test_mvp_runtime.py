@@ -134,6 +134,34 @@ def test_spawned_cases_receive_shared_state_and_raise_the_earliest_failure(monke
         == [(os.getpid(), 4.)]
 
 
+def _ordered_case(value):
+    with stage("ordered_case", value=value):
+        if value in (2., 4.):
+            raise ValueError(f"case {value} unavailable")
+        return value
+
+
+@pytest.mark.parametrize("limit", [1, 3])
+def test_spawned_cases_report_the_input_order_failure_and_keep_failed_timings(monkeypatch, limit):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=5 << 30, total=1 << 33))
+    runtime = EvaluationRuntime(ComputeSettings("custom", limit))
+    with runtime.scope():
+        assert map_process_cases(_ordered_case, [1., 3., 5.], worker_memory_bytes=1 << 29,
+                                 order=[2, 0, 1]) == [1., 3., 5.]
+        # Submitted last first, the failures are still reported in input order.
+        with pytest.raises(ValueError, match="^case 2.0 unavailable$"):
+            map_process_cases(_ordered_case, [1., 2., 3., 4., 5.], worker_memory_bytes=1 << 29,
+                              order=[4, 3, 2, 1, 0])
+        with pytest.raises(ValueError, match="submission order"):
+            map_process_cases(_ordered_case, [1., 3.], worker_memory_bytes=1 << 29, order=[0, 0])
+    rows = [row for row in runtime.report()["stages"] if row["stage"] == "ordered_case"]
+    failed = {row["labels"]["value"] for row in rows if row["labels"].get("case_outcome") == "failed"}
+    assert {row["labels"]["value"] for row in rows} >= {1., 2., 3., 5.}
+    # A failed case worker's timings stay in the report, marked failed.
+    assert failed == (set() if runtime.cpu_limit == 1 else {2., 4.})
+
+
 @pytest.mark.parametrize(("settings", "ceiling"), [
     (ComputeSettings(), 5), (ComputeSettings("custom", 8), 5), (ComputeSettings("custom", 1), 1),
 ])
