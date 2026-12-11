@@ -145,3 +145,18 @@ The three trials produced the same frozen-input evidence within the strict audit
 | All available, fastest of three | 18 | 418.42 s | 333.08 s | 2.67× |
 
 The strict audit compared the five complete `feaf7184` records and found matching input hashes, solver provenance, W1–W12 verdicts, trim and mesh evidence, W4 command and CG result within tolerance. Both custom runs made the same 2,192 AVL and 1,164 lifting-line calls as the all-compute trials. Their measured native BLAS pools used one thread each. The six-CPU rounded checks took 38.830, 38.895 and 39.002 s. The historical baseline had already completed when the custom calls began. [Compact compute-mode trial data](../tools/data/fw_runtime_compact_feaf7184_modes.json)
+
+### Stock and OpenBLAS builds on the same evaluator
+
+The `336a4125` trials used the same frozen compact inputs, model code, checks, both LL meshes and eight CG stations. The optional binary builds AVL 3.52 with OpenBLAS and records ELF SHA-256 `c9dc0d4116c7d4bc57af9edeadc9f0880b1b725e4c7c82d640ba2ebc26752e88` and library SHA-256 `be2e7d119279836105e0361be92c78dbcd8a6e7357e74339bdbb32a5195ee35e`. The versioned files and single-thread solver policy are documented in the [AVL OpenBLAS build notes](FW_AVL_OPENBLAS.md).
+
+| Compact all-compute build | MCP wall time | CG scan | Summed AVL task time |
+|---|---:|---:|---:|
+| Stock reference | 380.14 s | 306.88 s | 1,079.55 s |
+| OpenBLAS 1 | 307.59 s | 246.26 s | 847.44 s |
+| OpenBLAS 2 | 306.58 s | 246.53 s | 849.09 s |
+| OpenBLAS 3 | 306.05 s | 245.86 s | 847.25 s |
+
+The build-aware audit found matching evidence at all three repetitions. Each made 2,192 AVL and 1,164 lifting-line calls, with 18 peak workers. The best result saved 74.09 s against the same-source stock trial and finished 276.05 s above the target. [Compact solver-build trial data](../tools/data/fw_runtime_compact_336a4125_builds.json)
+
+The best compact OpenBLAS run averaged 0.387 s per AVL state. Its 847.25 summed AVL seconds would occupy 35.30 s at perfect 24-slot utilization. The measured W7 and nominal LL batches took 2.292 and 2.364 s. A 30-second budget with those batches and 24 slots would allow about 0.277 s per AVL state if every slot stayed busy and all other costs were zero. Independent cases run in parallel, while each powered trim and direct roll check still has dependent solves. The 30-second budget requires further reductions in both the per-state cost and idle solver time.
