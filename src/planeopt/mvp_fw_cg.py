@@ -11,7 +11,8 @@ _BOUNDARY_TOLERANCE_M = .00005
 _REPORT_PRECISION_MM = .1
 
 
-def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain, must_ids=CG_MUSTS):
+def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain, must_ids=CG_MUSTS,
+                worker_memory_bytes=256 * 1024**2):
     """Find a connected set of passing samples within the pack and root-chord limits."""
     low, high = max(pack_low, root_le), min(pack_high, root_te)
     scan = dict(pack_cg_domain=domain, root_chord_domain_mm=[0., 1000 * (root_te - root_le)],
@@ -70,7 +71,8 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
             return {index: not blockers(stations[index]) for index in indices}
         pending = list(dict.fromkeys(stations[index] for index in indices
                                      if stations[index] not in evaluations))
-        for station, result in zip(pending, map_cases(solve, pending), strict=True):
+        results = map_cases(solve, pending, worker_memory_bytes=worker_memory_bytes)
+        for station, result in zip(pending, results, strict=True):
             store(station, result)
         return {index: not blockers(stations[index]) for index in indices}
 

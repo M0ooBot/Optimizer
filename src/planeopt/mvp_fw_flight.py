@@ -12,7 +12,7 @@ from scipy.optimize import least_squares
 from . import aero
 from .mvp_controls import _oriented_half_surface
 from .mvp_flight import GRAVITY, _forward_up
-from .mvp_runtime import stage
+from .mvp_runtime import active_runtime, stage
 
 FIT_TOL = 2e-5
 WING_LL_STRIPS = 8
@@ -111,6 +111,7 @@ def _ruled_ll_model(airplane, speed, atmosphere, cg, alpha, pitch, strips, *,
         return aero._lifting_line_model(configured, speed, alpha, atmosphere=atmosphere,
                                         xyz_ref=cg, spanwise_resolution=1,
                                         vortex_core_radius=vortex_core_radius)
+    configured = aero.cache_lifting_line_polars(configured)
     wings = []
     for wing in configured.wings:
         # Refine the existing LE/TE ruled surface. AeroSandbox's native
@@ -216,6 +217,8 @@ class AVLTrimModel:
             self._stationary_coefficients[key] = self.avl.run(
                 speed, self._atmosphere_asb, cg, alpha=alpha, pitch=pitch,
             )
+        elif runtime := active_runtime():
+            runtime.hit("avl_stationary_state")
         return self._stationary_coefficients[key]
 
     def drag(self, speed, cg, alpha, pitch, q_s):

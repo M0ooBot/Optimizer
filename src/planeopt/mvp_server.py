@@ -53,7 +53,7 @@ def save_run(design, record, prefix, html=None, inputs=None):
         if runtime:
             record["runtime"] = runtime.report()
             metrics = json.dumps(record["runtime"], indent=2, allow_nan=False).replace("\n", "\n  ")
-            payload = payload[:-2] + ',\n  "runtime": ' + metrics + "\n}"
+            payload = payload.removesuffix("\n}") + ',\n  "runtime": ' + metrics + "\n}"
         (stage / "result.json").write_text(payload + "\n", encoding="utf-8")
         stage.rename(runs / run_id)
     return record
@@ -273,7 +273,12 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                            cases: list[str] | None = None, predicted_payload_lb: float | None = None,
                            include_detail: bool = False,
                            compute: ComputeSettings | None = None) -> dict[str, Any]:
-        """Save a revision evaluation. Omit cases for a complete run and compute for the server default."""
+        """Save a revision evaluation. Omit cases for a complete run.
+
+        Omit compute for the server default. Mode 'all' allows all process
+        CPUs. Use mode 'custom' with a positive cpu_limit to cap concurrency
+        or use_accelerators=false to request CPU-only backends.
+        """
         design = child(root, design_folder)
         with EvaluationRuntime(compute or settings).scope(), TemporaryDirectory() as tmp:
             snapshot = Path(tmp)

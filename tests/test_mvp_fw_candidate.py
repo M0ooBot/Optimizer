@@ -213,14 +213,22 @@ def _set_socket(required, measured=None):
     return edit
 
 
-def test_spar_evidence_without_a_socket_floor_is_refused_as_stale(bundle):
+def test_missing_socket_floor_leaves_w8_open_but_preserves_bound_spar_mass_geometry(bundle):
+    from planeopt.mvp_inputs import flying_wing_mass_elements
+
     workbook, _ = _bound_evidence(bundle, edit_spar=_set_socket(None))
-    passed, reason, detail = spar_verdict(read_candidate(bundle), workbook, include_detail=True)
-    assert passed is None and not detail
-    assert "no required centre-socket engagement" in reason and "re-run WingBuilder's spar check" in reason
     candidate = read_candidate(bundle)
+    passed, reason, detail = spar_verdict(candidate, workbook, include_detail=True)
+    assert passed is None
+    assert detail["wing_spar"]["installed_length_m"] == pytest.approx(1.02)
+    assert "no required centre-socket engagement" in reason and "re-run WingBuilder's spar check" in reason
     del candidate.spar["spars"]["wing_spar"]["halves"]["left"]["required_centre_socket_engagement_mm"]
     assert "stale" in spar_verdict(candidate, workbook)[1]
+    _, spars = flying_wing_mass_elements(candidate, workbook_sha256=workbook)
+    assert sum(length for length, _ in spars["wing_spar"]) == pytest.approx(1.02)
+    assert flying_wing_mass_elements(candidate, workbook_sha256="wrong-workbook")[1] == {}
+    candidate.spar["spars"]["wing_spar"]["halves"]["left"]["step_sha256"]["outer_panel"] = "wrong-step"
+    assert flying_wing_mass_elements(candidate, workbook_sha256=workbook)[1] == {}
 
 
 @pytest.mark.parametrize(("stock", "diameter"), [("carbon-tube-6mm", 3), ("carbon-square-6mm", 6),

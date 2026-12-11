@@ -11,7 +11,7 @@ import numpy as np
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
 from .mvp_fw_avl import FlyingWingAVL
-from .mvp_runtime import map_cases, stage
+from .mvp_runtime import active_runtime, map_cases, map_process_cases, stage
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
     full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, span_loading,
@@ -132,7 +132,8 @@ def _cruise_power(model, power, sample_off, auxiliary_power_w):
         unit_force = forces.sum(axis=0) / point["thrust_n"]
         if abs(drag - sample["thrust_forward_n"]) <= 1e-4:
             break
-        sample = model.trim(speed, mass, cg, point["motor_thrusts_n"], guess=(alpha, pitch))
+        with stage("avl_trim"):
+            sample = model.trim(speed, mass, cg, point["motor_thrusts_n"], guess=(alpha, pitch))
     else:
         raise ValueError("Cruise did not balance axial, normal and pitch loads")
     return {**sample, "drag_n": drag, "axial_force_residual_n": sample["thrust_forward_n"] - drag,
@@ -150,6 +151,34 @@ def _duration(power, point):
 def _pitch_cases(mass_cases):
     ordered = tuple(sorted(mass_cases, key=lambda name: mass_cases[name].placements["battery"][0]))
     return {"launch": ordered[:1], "cruise": ordered, "fast": ordered[-1:]}
+
+
+def _stall_estimate(task):
+    day, level, bare, mass_kg, atmosphere, interval, section_factor = task
+    if mass_kg is None or mass_kg <= 0:
+        raise ValueError(f"{level} mass is unavailable for stall")
+    with stage("first_section_stall", day=day, variation=level):
+        sample = wing_stall(bare, mass_kg, atmosphere, interval, section_factor=section_factor)
+    return level, sample
+
+
+def _stall_result(task):
+    try:
+        return _stall_estimate(task)
+    except _ERRORS as error:
+        return task[1], error
+
+
+def _ll_worker_memory(airplane, strips):
+    panels = strips * sum((len(wing.xsecs) - 1) * (2 if wing.symmetric else 1)
+                         for wing in airplane.wings)
+    # The vortex influence and dense linear solve allocate several panel-square
+    # double arrays at once. Reserve room for their temporaries and polar data.
+    return 384 * 1024**2 + 24 * 8 * panels**2
+
+
+def _case_worker_memory(airplane, strips):
+    return _ll_worker_memory(airplane, strips) if active_runtime() else 256 * 1024**2
 
 
 class _Study:
@@ -178,6 +207,7 @@ class _Study:
         self.out.tracked["pitch_damping"] = {}
         self.stalls = {}
         self.stall_levels = {}
+        self.precomputed_stalls = {}
         self.trim_contexts = {}
         self.launch_speeds = {}
         self.travel = None
@@ -212,7 +242,7 @@ class _Study:
     def thresholds(self, check):
         return self.setup.quantities.get(check, {})
 
-    def stall(self, day, atmosphere, masses):
+    def _stall_tasks(self, day, atmosphere, masses):
         bare = self.setup.candidate.bare_airplane
         geometry = self.setup.candidate.fw_geometry
         interval = tuple(float(section.xyz_le[1]) for section, fraction in
@@ -221,17 +251,41 @@ class _Study:
             raise ValueError("Main wing has no elevon endpoints")
         interval = min(interval), max(interval)
         self.hinge_interval = interval
-        def estimate(item):
-            level, factor = item
-            mass_kg = masses[level]
-            if mass_kg is None or mass_kg <= 0:
-                raise ValueError(f"{level} mass is unavailable for stall")
-            with stage("first_section_stall", day=day, variation=level):
-                sample = wing_stall(bare, mass_kg, atmosphere, interval,
-                                    section_factor=factor * aero.MVP_SECTION_FACTOR)
-            return level, sample
+        return [(day, level, bare, masses[level], atmosphere, interval, factor * aero.MVP_SECTION_FACTOR)
+                for level, factor in zip(_LEVELS, (1.1, 1., .9), strict=True)]
 
-        levels = dict(map_cases(estimate, zip(_LEVELS, (1.1, 1., .9), strict=True)))
+    def _stall_masses(self):
+        masses = {}
+        for level in _LEVELS:
+            values = [self.setup.mass(name, 0, level, None).mass_kg for name in self.setup.mass_cases]
+            masses[level] = max(values) if values and all(value is not None for value in values) else None
+        return masses
+
+    def _precompute_stall(self, days):
+        masses = self._stall_masses()
+        tasks = []
+        for name, atmosphere in days:
+            try:
+                tasks.extend(self._stall_tasks(name, atmosphere, masses))
+            except _ERRORS as error:
+                self.precomputed_stalls[name] = error
+        memory = _case_worker_memory(self.setup.candidate.bare_airplane, MESH_CHECK_STRIPS)
+        with stage("stall_batch"):
+            results = map_process_cases(_stall_result, tasks, worker_memory_bytes=memory)
+        for (day, *_), (level, result) in zip(tasks, results, strict=True):
+            if isinstance(self.precomputed_stalls.get(day), Exception):
+                continue
+            if isinstance(result, Exception):
+                self.precomputed_stalls[day] = result
+            else:
+                self.precomputed_stalls.setdefault(day, {})[level] = result
+
+    def stall(self, day, atmosphere, masses):
+        levels = self.precomputed_stalls.get(day)
+        if isinstance(levels, Exception):
+            raise levels
+        if levels is None:
+            levels = dict(map(_stall_estimate, self._stall_tasks(day, atmosphere, masses)))
         self.stall_levels[day] = levels
         self.launch_speeds[day] = {name: self.setup.launch_to_stall * sample["v_stall_ms"]
                                    for name, sample in levels.items()}
@@ -339,8 +393,12 @@ class _Study:
                 self.add("helix_angle", tag, self.roll_row(model, sample, band, full_roll=self.full_roll_deg))
 
     def trim_at(self, model, phase, speed, mass_kg, cg, mode, *, seed=None, station=False):
-        with stage("avl_trim"):
-            sample = model.trim(speed, mass_kg, cg, 0.) if seed is None else seed
+        sample = seed
+        if seed is None:
+            with stage("avl_trim"):
+                sample = model.trim(speed, mass_kg, cg, 0.)
+        elif runtime := active_runtime():
+            runtime.hit("trim_power_off_seed")
         if mode == "on":
             if self.power is None:
                 raise ValueError(self.power_gap or "Installed power model is unavailable")
@@ -455,8 +513,11 @@ class _Study:
                                  pack_case_cg_mm=stations)
         low = max(track[0].cg_xyz_m[0] for track in mass_tracks.values())
         high = min(track[-1].cg_xyz_m[0] for track in mass_tracks.values())
+        plane = self.setup.candidate.bare_airplane
+        strips = WING_LL_STRIPS if getattr(self, "avl_pitch_authority", False) else MESH_CHECK_STRIPS
+        memory = _case_worker_memory(plane, strips)
         return cg_interval(lambda x: self.station_checks(x, mass_tracks), low, high, root_le, root_te,
-                           domain=domain, must_ids=self.cg_musts)
+                           domain=domain, must_ids=self.cg_musts, worker_memory_bytes=memory)
 
     def power_point(self, speed, atmosphere, *, power=None, avionics=None):
         unit = self.power if power is None else power
@@ -615,12 +676,8 @@ class _Study:
         model = AVLTrimModel(self.avl, self.avl.airplane, atmosphere, self.installation,
                              drag_airplane=setup.candidate.bare_airplane)
         nominal = {name: setup.mass(name, 0, "expected", None) for name in setup.mass_cases}
-        stall_mass = {}
-        for level in _LEVELS:
-            values = [setup.mass(name, 0, level, None).mass_kg for name in setup.mass_cases]
-            stall_mass[level] = max(values) if values and all(value is not None for value in values) else None
         try:
-            self.stall(day, atmosphere, stall_mass)
+            self.stall(day, atmosphere, {} if day in self.precomputed_stalls else self._stall_masses())
         except _ERRORS as error:
             for key in ("stall_speed", "stall_location"):
                 self.add(key, day, open_row(str(error)))
@@ -636,7 +693,8 @@ class _Study:
             return self.flight_case(day, atmosphere, model, speeds, launch, phase, case, nominal.get(case))
 
         tasks = [(phase, case) for phase, cases in self.pitch_cases.items() for case in cases]
-        for phase, case, pair, evidence, contexts in map_cases(solve, tasks):
+        memory = _case_worker_memory(self.avl.airplane, MESH_CHECK_STRIPS)
+        for phase, case, pair, evidence, contexts in map_cases(solve, tasks, worker_memory_bytes=memory):
             mass = nominal.get(case)
             self.trim_contexts.update(contexts)
             for check, tag, row in evidence:
@@ -693,8 +751,8 @@ class _Study:
                 if "deflection_deg" not in pair["off"]:
                     raise ValueError(pair["off"]["reason"])
                 full = self.power_point(speed, atmosphere)
-                with stage("trim_case", day=day, phase=phase, case=case, power="full",
-                           speed_ms=speed, variation="expected"):
+                with (stage("trim_case", day=day, phase=phase, case=case, power="full",
+                            speed_ms=speed, variation="expected"), stage("avl_trim")):
                     sample = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, full["motor_thrusts_n"])
                 pair["full"] = {**sample, "power": full}
                 change = sample["deflection_deg"] - pair["off"]["deflection_deg"]
@@ -710,10 +768,13 @@ class _Study:
     def run(self):
         # The shared setup exposes two atmosphere slots. Label and select the
         # warmer by physical temperature even when the design day is cold.
-        days = sorted((self.setup.design_atmosphere, self.setup.warm_atmosphere),
-                      key=lambda atmosphere: -atmosphere.temperature_k)
+        ordered = sorted((self.setup.design_atmosphere, self.setup.warm_atmosphere),
+                         key=lambda atmosphere: -atmosphere.temperature_k)
+        days = list(zip(("warm", "cold"), ordered, strict=True))
         self.warm_day = "warm"
-        for name, atmosphere in zip(("warm", "cold"), days, strict=True):
+        if active_runtime():
+            self._precompute_stall(days)
+        for name, atmosphere in days:
             with stage("flight_day", day=name):
                 self.day(name, atmosphere)
         if self.avl_pitch_authority:

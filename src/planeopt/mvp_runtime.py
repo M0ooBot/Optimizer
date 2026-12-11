@@ -1,11 +1,12 @@
 """Per-evaluation CPU budget and nested performance measurements."""
 
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass
-from itertools import islice
+from itertools import chain, islice
+from multiprocessing import get_context
 import os
 import platform
 from threading import Lock
@@ -22,6 +23,7 @@ _NATIVE_ENV = (
     "OMP_NUM_THREADS", "OMP_THREAD_LIMIT", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS",
 )
+_WORKER_MEMORY_RESERVE = 512 * 1024**2
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,7 @@ class EvaluationRuntime:
         self.lock = Lock()
         self.counts = defaultdict(lambda: [0, 0., 0.])
         self.cache_hits = defaultdict(int)
+        self.reused = {}
         self.live_workers = 0
         self.peak_workers = 1
         self.native_pools = []
@@ -120,39 +123,93 @@ class EvaluationRuntime:
         with self.lock:
             self.cache_hits[name] += 1
 
+    def reuse(self, name, key, build):
+        lookup = (name, key)
+        with self.lock:
+            if lookup in self.reused:
+                self.cache_hits[name] += 1
+                return self.reused[lookup]
+        value = build()
+        with self.lock:
+            return self.reused.setdefault(lookup, value)
+
+    def _workers(self, worker_memory_bytes):
+        memory = max(0, psutil.virtual_memory().available - _WORKER_MEMORY_RESERVE)
+        return min(self.cpu_limit, max(1, memory // worker_memory_bytes))
+
+    @contextmanager
+    def _case_batch(self, backend):
+        spans = []
+        with self.stage("case_batch", {"worker_backend": backend}):
+            frame = _FRAME.get()
+            try:
+                yield spans, frame.labels
+            finally:
+                active = 0
+                previous = None
+                boundaries = sorted((when, delta) for began, ended in spans
+                                    for when, delta in ((began, 1), (ended, -1)))
+                for when, delta in boundaries:
+                    if active and previous is not None:
+                        frame.child_seconds += when - previous
+                    active += delta
+                    self.peak_workers = max(self.peak_workers, active)
+                    previous = when
+
     def map(self, fn, values, *, worker_memory_bytes=256 * 1024**2):
         """Run independent CPU tasks, preserving input order and limiting live work."""
-        memory = max(0, psutil.virtual_memory().available - 512 * 1024**2)
-        workers = min(self.cpu_limit, max(1, memory // worker_memory_bytes))
+        workers = self._workers(worker_memory_bytes)
         if workers == 1 or self.live_workers:
             return list(map(fn, values))
-        parent = _FRAME.get()
+        result, values = [], iter(values)
+        first = list(islice(values, workers))
+        if len(first) <= 1:
+            return list(map(fn, first))
 
         def run(value):
-            # Tasks inherit case labels, while each branch has its own timing
-            # stack. The caller's scope records overall elapsed wall time.
-            token = _FRAME.set(_Span(dict(parent.labels)) if parent else None)
+            token = _FRAME.set(_Span(labels))
+            start = perf_counter()
             with self.lock:
                 self.live_workers += 1
-                self.peak_workers = max(self.peak_workers, self.live_workers)
             try:
                 return fn(value)
             finally:
                 with self.lock:
+                    spans.append((start, perf_counter()))
                     self.live_workers -= 1
                 _FRAME.reset(token)
 
-        result = []
-        values = iter(values)
-        start = perf_counter()
-        try:
-            with ThreadPoolExecutor(max_workers=workers) as executor:
-                while batch := list(islice(values, workers)):
+        with self._case_batch("threads") as (spans, labels):
+            with ThreadPoolExecutor(max_workers=len(first)) as executor:
+                for batch in chain((first,), iter(lambda: list(islice(values, workers)), [])):
                     futures = [executor.submit(copy_context().run, run, value) for value in batch]
                     result.extend(future.result() for future in futures)
-        finally:
-            if parent is not None:
-                parent.child_seconds += perf_counter() - start
+        return result
+
+    def map_processes(self, fn, values, *, worker_memory_bytes):
+        workers = self._workers(worker_memory_bytes)
+        if os.name == "nt":
+            workers = min(workers, 61)
+        if workers == 1 or self.live_workers:
+            return list(map(fn, values))
+        result, values = [], iter(values)
+        first = list(islice(values, workers))
+        if len(first) <= 1:
+            return list(map(fn, first))
+
+        with self._case_batch("spawned_processes") as (spans, labels):
+            with ProcessPoolExecutor(max_workers=len(first), mp_context=get_context("spawn")) as pool:
+                for batch in chain((first,), iter(lambda: list(islice(values, workers)), [])):
+                    futures = [pool.submit(_process_case, fn, value, labels) for value in batch]
+                    for future in futures:
+                        value, tasks, hits, span = future.result()
+                        spans.append(span)
+                        for key, counters in tasks.items():
+                            for index, count in enumerate(counters):
+                                self.counts[key][index] += count
+                        for key, count in hits.items():
+                            self.cache_hits[key] += count
+                        result.append(value)
         return result
 
     def report(self):
@@ -167,7 +224,8 @@ class EvaluationRuntime:
             machine={"platform": platform.platform(), "node": platform.node()},
             wall_seconds=perf_counter() - self.wall_start,
             timing_basis=("Per-stage inclusive and exclusive task time in seconds. "
-                          "Parallel task times can overlap. Use the MCP round trip for total wall time."),
+                          "Parallel task times can overlap. The recorded wall time ends before the "
+                          "final result write. Use the MCP round trip for end-to-end wall time."),
             stages=[
                 {"stage": name, "labels": dict(labels), "calls": calls,
                  "inclusive_seconds": inclusive, "exclusive_seconds": exclusive, "backend": "CPU"}
@@ -182,6 +240,26 @@ def stage(name, **labels):
     return runtime.stage(name, labels) if runtime else nullcontext()
 
 
-def map_cases(fn, values):
+def map_cases(fn, values, *, worker_memory_bytes=256 * 1024**2):
     runtime = active_runtime()
-    return runtime.map(fn, values) if runtime else list(map(fn, values))
+    return runtime.map(fn, values, worker_memory_bytes=worker_memory_bytes) if runtime else list(map(fn, values))
+
+
+def _process_case(fn, value, labels):
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
+    # The server capped the native pools in the inherited environment before
+    # spawn. The local scope collects timings and keeps reuse inside this case.
+    token = _FRAME.set(_Span(labels))
+    start = perf_counter()
+    try:
+        with runtime.scope(limit_native=False):
+            result = fn(value)
+        return result, dict(runtime.counts), dict(runtime.cache_hits), (start, perf_counter())
+    finally:
+        _FRAME.reset(token)
+
+
+def map_process_cases(fn, values, *, worker_memory_bytes):
+    runtime = active_runtime()
+    return (runtime.map_processes(fn, values, worker_memory_bytes=worker_memory_bytes)
+            if runtime else list(map(fn, values)))

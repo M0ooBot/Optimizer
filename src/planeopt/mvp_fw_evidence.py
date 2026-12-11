@@ -120,7 +120,7 @@ def flying_wing_spar_verdict(candidate, workbook_sha256):
         if half.get("required_centre_socket_engagement_mm") is None:
             return None, (f"WingBuilder {side} spar evidence has no required centre-socket engagement: it is stale "
                           f"or predates the {CENTRE_SOCKET_ENGAGEMENT_DIAMETERS}x-diameter socket rule; "
-                          "re-run WingBuilder's spar check"), {}
+                          "re-run WingBuilder's spar check"), detail
     for side, half in halves.items():
         required = half["required_centre_socket_engagement_mm"]
         if required < floor * (1 - 1e-9):

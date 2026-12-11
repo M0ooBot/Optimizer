@@ -16,12 +16,18 @@ M1 implementation (numeric, fixed design):
 
 from __future__ import annotations
 
+from copy import copy
+from contextvars import ContextVar
+from functools import cache
+from types import SimpleNamespace
+
 import aerosandbox as asb
 import numpy as np
 from scipy.optimize import brentq, least_squares, root
 
 from . import geometry
 from .atmosphere import Atmosphere, STANDARD_ATMOSPHERE
+from .mvp_runtime import active_runtime, stage
 from .reference import NEURALFOIL_MODEL_SIZE, moment_reference
 
 EXCRESCENCE = 1.08  # saddle, hatch lips, wires, hinge gaps (section 3.1)
@@ -91,13 +97,164 @@ def with_control_deflection(airplane, control_name: str, deflection):
     return airplane.with_control_deflections({control_name: deflection})
 
 
+def _foil_key(foil):
+    coordinates = np.asarray(foil.coordinates)
+    return foil.name, coordinates.shape, coordinates.dtype.str, coordinates.tobytes()
+
+
+_POLAR_BATCH = ContextVar("lifting_line_polar_batch", default=None)
+
+
+class _PolarCoefficient:
+    def __init__(self, batch, query, coefficient):
+        self.batch, self.query, self.coefficient = batch, query, coefficient
+
+    def __array__(self, dtype=None, copy=None):
+        self.batch.flush()
+        value = self.query[self.coefficient]
+        return np.array([value], dtype=dtype, copy=copy)
+
+
+class _LiftingLinePolarBatch:
+    """Collect a numeric LL polar pass until AeroSandbox assembles its coefficient array."""
+
+    def __init__(self):
+        self.pending = []
+
+    def enqueue(self, foil, request):
+        result = {}
+        self.pending.append((foil, request, result))
+        return {key: _PolarCoefficient(self, result, key) for key in ("CL", "CD", "CM")}
+
+    def flush(self):
+        if not self.pending:
+            return
+        pending, self.pending = self.pending, []
+        for offset in range(0, len(pending), 1024):
+            self.evaluate(pending[offset:offset + 1024])
+
+    @staticmethod
+    def evaluate(entries):
+        foils, requests, output = zip(*entries, strict=True)
+        normalization = [foil.normalize(return_dict=True) for foil in foils]
+        fitted = [item["airfoil"].to_kulfan_airfoil(n_weights_per_side=8, normalize_coordinates=False)
+                  for item in normalization]
+        weights = np.asarray([np.r_[foil.lower_weights, foil.upper_weights, foil.leading_edge_weight,
+                                    foil.TE_thickness] for foil in fitted]).T
+        batch = asb.KulfanAirfoil(lower_weights=weights[:8], upper_weights=weights[8:16],
+                                 leading_edge_weight=weights[16], TE_thickness=weights[17])
+        batch.max_thickness = lambda: np.asarray([foil.max_thickness() for foil in fitted])
+        rotation = np.asarray([item["rotation_angle"] for item in normalization])
+        scale = np.asarray([item["scale_factor"] for item in normalization])
+        controls = [request["control_surfaces"] for request in requests]
+        flaps = []
+        for index in range(max(map(len, controls))):
+            values = [row[index] if index < len(row) else None for row in controls]
+            flaps.append(SimpleNamespace(
+                hinge_point=np.asarray([surface.hinge_point if surface is not None else 0. for surface in values]),
+                deflection=np.asarray([surface.deflection if surface is not None else 0. for surface in values]),
+            ))
+        result = batch.get_aero_from_neuralfoil(
+            alpha=np.asarray([np.asarray(request["alpha"]).item() for request in requests]) + rotation,
+            Re=np.asarray([request["Re"] for request in requests]) / scale,
+            mach=np.asarray([request["mach"] for request in requests]), control_surfaces=flaps,
+            model_size=NEURALFOIL_MODEL_SIZE,
+        )
+        translation_x = np.asarray([item["x_translation"] for item in normalization])
+        translation_y = np.asarray([item["y_translation"] for item in normalization])
+        qc_x = -translation_x + .25 * (1 / scale * asb.numpy.cosd(rotation)) - .25
+        qc_y = -translation_y + .25 * (1 / scale * asb.numpy.sind(-rotation))
+        result["CM"] = result["CM"] + (-result["CL"] * qc_x + result["CD"] * qc_y)
+        for index, point in enumerate(output):
+            point.update({key: result[key][index] for key in ("CL", "CD", "CM")})
+
+
+class _RuntimeLiftingLine(asb.LiftingLine):
+    def run(self):
+        token = _POLAR_BATCH.set(_LiftingLinePolarBatch())
+        try:
+            return super().run()
+        finally:
+            _POLAR_BATCH.reset(token)
+
+
+class _RuntimeAirfoil(asb.Airfoil):
+    """Reuse only the invariant geometry work from AeroSandbox's polar wrapper."""
+
+    def get_aero_from_neuralfoil(self, *args, **kwargs):
+        batch = _POLAR_BATCH.get()
+        if (batch is None or args or kwargs.keys() != {"alpha", "Re", "mach", "control_surfaces", "model_size"}
+                or kwargs["model_size"] != NEURALFOIL_MODEL_SIZE):
+            return super().get_aero_from_neuralfoil(*args, **kwargs)
+        return batch.enqueue(self, kwargs)
+
+    def normalize(self, return_dict=False):
+        runtime = active_runtime()
+        if not runtime or not return_dict:
+            return super().normalize(return_dict)
+        original = super().normalize
+
+        def prepare():
+            normalization = original(return_dict=True)
+            normalization["airfoil"] = _runtime_foil(normalization["airfoil"])
+            return normalization
+
+        return runtime.reuse("ll_foil_normalization", _foil_key(self), prepare)
+
+    def to_kulfan_airfoil(self, n_weights_per_side=8, N1=.5, N2=1.,
+                         normalize_coordinates=True, use_leading_edge_modification=True):
+        original = super().to_kulfan_airfoil
+        arguments = n_weights_per_side, N1, N2, normalize_coordinates, use_leading_edge_modification
+
+        def prepare():
+            foil = original(*arguments)
+            thickness = foil.max_thickness()
+            foil.max_thickness = lambda: thickness
+            return foil
+
+        runtime = active_runtime()
+        if not runtime:
+            return original(*arguments)
+        return runtime.reuse("ll_kulfan_fit", (_foil_key(self), arguments), prepare)
+
+    def blend_with_another_airfoil(self, airfoil, blend_fraction=.5, n_points_per_side=100):
+        original = super().blend_with_another_airfoil
+        runtime = active_runtime()
+        if not runtime or type(airfoil) not in (asb.Airfoil, _RuntimeAirfoil):
+            return original(airfoil, blend_fraction, n_points_per_side)
+        key = _foil_key(self), _foil_key(airfoil), blend_fraction, n_points_per_side
+        return runtime.reuse("ll_foil_blend", key,
+                             lambda: _runtime_foil(original(airfoil, blend_fraction, n_points_per_side)))
+
+
+def _runtime_foil(foil):
+    return _RuntimeAirfoil(name=foil.name, coordinates=foil.coordinates) if type(foil) is asb.Airfoil else foil
+
+
+def cache_lifting_line_polars(airplane):
+    if not active_runtime():
+        return airplane
+    configured = copy(airplane)
+    configured.wings = []
+    for source in airplane.wings:
+        wing = copy(source)
+        wing.xsecs = []
+        for original in source.xsecs:
+            section = copy(original)
+            section.airfoil = _runtime_foil(original.airfoil)
+            wing.xsecs.append(section)
+        configured.wings.append(wing)
+    return configured
+
+
 def _lifting_line_model(
     airplane, V, alpha, *, spanwise_resolution=None, xyz_ref=None,
     atmosphere=STANDARD_ATMOSPHERE, vortex_core_radius=LL_VORTEX_CORE_RADIUS,
 ):
     mesh = {} if spanwise_resolution is None else {"spanwise_resolution": spanwise_resolution}
-    return asb.LiftingLine(
-        airplane=airplane,
+    solver = _RuntimeLiftingLine if active_runtime() else asb.LiftingLine
+    return solver(
+        airplane=cache_lifting_line_polars(airplane),
         op_point=asb.OperatingPoint(atmosphere=atmosphere.asb(), velocity=V, alpha=float(alpha)),
         xyz_ref=xyz_ref,
         model_size=NEURALFOIL_MODEL_SIZE,
@@ -1084,7 +1241,75 @@ def critical_stall_speed(
     }
 
 
-def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution):
+class _StallSectionPolars:
+    """Batch the AeroSandbox polar, including heterogeneous strip airfoils."""
+
+    def __init__(self, foils, controls, normalized):
+        self.groups, self.fallback = {}, []
+        for index, (foil, surfaces) in enumerate(zip(foils, controls, strict=True)):
+            if type(foil) not in (asb.Airfoil, _RuntimeAirfoil):
+                # Preserve any custom polar method verbatim.
+                self.fallback.append((index, foil, surfaces))
+                continue
+            coordinates = np.asarray(foil.coordinates)
+            geometry = (coordinates.shape, coordinates.dtype.str, coordinates.tobytes())
+            if geometry not in normalized:
+                definition = foil.normalize(return_dict=True)
+                kulfan = definition["airfoil"].to_kulfan_airfoil(
+                    n_weights_per_side=8, normalize_coordinates=False,
+                )
+                coefficients = np.r_[kulfan.lower_weights, kulfan.upper_weights,
+                                     kulfan.leading_edge_weight, kulfan.TE_thickness]
+                normalized[geometry] = (coefficients, definition["rotation_angle"],
+                                        definition["scale_factor"], kulfan.max_thickness())
+            surfaces = [surface for surface in surfaces if surface.deflection != 0.]
+            key = tuple((surface.hinge_point, surface.deflection) for surface in surfaces)
+            if key not in self.groups:
+                self.groups[key] = ([], [], surfaces)
+            self.groups[key][0].append(index)
+            self.groups[key][1].append(normalized[geometry])
+        self.count = len(foils)
+
+    def lift(self, angles, reynolds, mach):
+        common_angles = angles.ndim == 1
+        angles = np.broadcast_to(angles, (self.count, angles.shape[-1]))
+        result = np.empty(angles.shape)
+        width = angles.shape[1]
+        batch_size = max(1, 8192 // width)
+        for index, foil, surfaces in self.fallback:
+            result[index] = foil.get_aero_from_neuralfoil(
+                alpha=angles[index], Re=reynolds[index], mach=mach[index], control_surfaces=surfaces,
+                model_size=NEURALFOIL_MODEL_SIZE,
+            )["CL"]
+        for indices, geometry, surfaces in self.groups.values():
+            weights, rotation, scale, thickness = map(np.asarray, zip(*geometry, strict=True))
+            requests = np.column_stack([weights, rotation, scale, thickness, reynolds[indices], mach[indices]])
+            if not common_angles:
+                requests = np.column_stack([requests, angles[indices]])
+            _, unique, inverse = np.unique(requests, axis=0, return_index=True, return_inverse=True)
+            coefficients = np.empty((len(unique), width))
+            for offset in range(0, len(unique), batch_size):
+                take = unique[offset:offset + batch_size]
+                rows = np.asarray(indices)[take]
+                parameters = np.repeat(weights[take].T, width, axis=1)
+                # NeuralFoil accepts one set of Kulfan weights per input.
+                # ASB's polar corrections also vectorize with Mach, alpha and
+                # the precomputed thickness. The origin correction only affects CM.
+                foil = asb.KulfanAirfoil(lower_weights=parameters[:8], upper_weights=parameters[8:16],
+                                        leading_edge_weight=parameters[16], TE_thickness=parameters[17])
+                foil.max_thickness = lambda: np.repeat(thickness[take], width)
+                polar = foil.get_aero_from_neuralfoil(
+                    alpha=(angles[rows] + rotation[take, None]).ravel(),
+                    Re=np.repeat(reynolds[rows] / scale[take], width),
+                    mach=np.repeat(mach[rows], width), control_surfaces=surfaces,
+                    model_size=NEURALFOIL_MODEL_SIZE,
+                )
+                coefficients[offset:offset + len(take)] = np.asarray(polar["CL"]).reshape(len(take), width)
+            result[indices] = coefficients[inverse]
+        return result
+
+
+def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution, normalized=None):
     """Fit local cl = basic + additional * aircraft CL on the trim mesh."""
     mesh = [
         _lifting_line_model(
@@ -1107,23 +1332,27 @@ def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution)
     # A positive aircraft lift slope can hide a locally separated, twisted
     # or deflected strip. Check both unit-load solves against each local polar.
     probe = np.arange(-25., 26.)
+    normalized = {} if normalized is None else normalized
     for lattice in mesh:
         direction = lattice.steady_freestream_direction
         incidence = np.degrees(np.arcsin(np.clip(lattice.normal_directions @ direction, -1., 1.)))
         projection = -lattice.local_forward_direction @ direction
-        for i, alpha in enumerate(incidence):
-            reynolds = atmosphere.reynolds(speed, lattice.chords[i] * projection[i])
-            mach = lattice.op_point.mach() * projection[i]
-            angles = np.r_[probe, alpha - 1., alpha, alpha + 1.]
-            cl = np.asarray(lattice.airfoils[i].get_aero_from_neuralfoil(
-                alpha=angles, Re=reynolds, mach=mach, control_surfaces=lattice.control_surfaces[i],
-                model_size=NEURALFOIL_MODEL_SIZE,
-            )["CL"]).ravel()
-            polar = cl[:len(probe)]
-            if (not np.isfinite(cl).all() or not np.all(np.diff(cl[-3:]) > 0)
-                    or not probe[polar.argmin()] + 1 < alpha < probe[polar.argmax()] - 1):
-                raise ValueError(f"Panel {i} at {alpha:.2f}° is outside the attached-flow "
-                                 "range for the linear loading samples")
+        reynolds = atmosphere.reynolds(speed, lattice.chords * projection)
+        mach = lattice.op_point.mach() * projection
+        angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
+                                  incidence[:, None] + [-1., 0., 1.]])
+        with stage("attached_flow_polars"):
+            cl = _StallSectionPolars(lattice.airfoils, lattice.control_surfaces, normalized).lift(
+                angles, reynolds, mach,
+            )
+        polar = cl[:, :len(probe)]
+        attached = (np.isfinite(cl).all(axis=1) & (np.diff(cl[:, -3:], axis=1) > 0).all(axis=1)
+                    & (probe[polar.argmin(axis=1)] + 1 < incidence)
+                    & (incidence < probe[polar.argmax(axis=1)] - 1))
+        if not attached.all():
+            index = np.flatnonzero(~attached)[0]
+            raise ValueError(f"Panel {index} at {incidence[index]:.2f}° is outside the attached-flow "
+                             "range for the linear loading samples")
 
     def panel_load(lattice):
         # Invert the Kutta–Joukowski normalization used in the circulation
@@ -1164,9 +1393,11 @@ def _lifting_line_stall_speed(
 
     speed_at_unit_cl = np.sqrt(2 * weight_n / (atmosphere.rho * area))
     sample_speed = 1.25 * speed_at_unit_cl
-    wing, lattice, panels, basic, additional, aircraft_cl = _lifting_line_section_load(
-        airplane, sample_speed, atmosphere, spanwise_resolution,
-    )
+    normalized = {}
+    with stage("section_load", speed_ms=float(sample_speed), strips=spanwise_resolution):
+        wing, lattice, panels, basic, additional, aircraft_cl = _lifting_line_section_load(
+            airplane, sample_speed, atmosphere, spanwise_resolution, normalized,
+        )
     locations = (lattice.front_left_vertices[panels] + lattice.front_right_vertices[panels]) / 2
     # Hold the chord-normal projection of the first attached sample while
     # varying speed, local Reynolds number and Mach for the section polars.
@@ -1174,21 +1405,18 @@ def _lifting_line_stall_speed(
     chord_normal_chords = lattice.chords[panels] * chord_normal_fraction
     foils = lattice.airfoils[panels]
     controls = lattice.control_surfaces[panels]
+    polars = _StallSectionPolars(foils, controls, normalized)
     alphas = np.arange(-20., 24.01, .25)
     sound_speed = float(atmosphere.asb().speed_of_sound())
 
+    @cache
     def conditions(speed):
         cl = (speed_at_unit_cl / speed)**2
         local_cl = basic + additional * cl
         reynolds = atmosphere.reynolds(speed, chord_normal_chords)
         mach = speed / sound_speed * chord_normal_fraction
-        limits = np.array([
-            np.max(foil.get_aero_from_neuralfoil(
-                alpha=alphas, Re=re, mach=m, control_surfaces=surfaces,
-                model_size=NEURALFOIL_MODEL_SIZE,
-            )["CL"])
-            for foil, re, m, surfaces in zip(foils, reynolds, mach, controls, strict=True)
-        ])
+        with stage("section_stall_polars"):
+            limits = polars.lift(alphas, reynolds, mach).max(axis=1)
         if not np.isfinite(limits).all() or np.any(limits <= 0):
             raise ValueError("A wing section has no finite positive NeuralFoil lift limit")
         return cl, local_cl, reynolds, limits, local_cl / (section_factor * limits)
