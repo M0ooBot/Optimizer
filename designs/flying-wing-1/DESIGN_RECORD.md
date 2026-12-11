@@ -34,3 +34,18 @@ The WingBuilder branch must merge with or before this workbook. Older WingBuilde
 ## FW-3 and later evidence
 
 Record candidate predictions and results here, followed by the selected CG window, elevon trim, main-wing span-loading exponent and the sign of yaw due to elevon roll. Enter CFD results, as-built measured masses, the flown CG and observed trim and handling when available.
+
+## Spec 1: regular PLA throughout, span cap 1.3 m (2026-12-11)
+
+Designer ruling: the first aircraft is a small flyer to prove the design before a larger one is committed to. Every printed part is regular PLA, the outer panels included. The designer buys a small motor and new spars; the spar stays `carbon-tube-6mm` with the five-diameter socket floor, the pack stays the 4S 1300 mAh class, and the SG90 servos stay at 9 g. W1's projected span cap rises from 1.20 to 1.30 m. The stall limit (8 m/s on the warm day) and every other requirement are unchanged.
+
+Evidence. Candidate A's left outer panel (fw1-005 `outer_panel_left.step`, sha256 `1f0e436a…`) was sliced through Plane-Slicer twice in two 162.75 mm segments, once with the UT27 LW-PLA job and once with the same geometry and lattice on Plane-Slicer's PLA Basic template. The G-code weights over the projected area (notch excluded, the preset's basis) are 0.82 kg/m² in LW-PLA, in line with the 0.85 preset, and 1.75–1.78 kg/m² in regular PLA (×2.15, almost all of it flow: 0.98 against LW-PLA's 0.45). The panel STEP has no spar bore; its walls add about 3 g a panel. [Slice evidence](../../docs/evidence/fw1-regular-pla-slice/README.md)
+
+Rates (provisional, kg/m², low / expected / high):
+- Outer panels 1.5 / 1.8 / 2.15. Expected is the slice plus the bore walls; low allows for the retune opening the lattice; high is about +20 %, as the LW-PLA preset's band.
+- Centre section 1.8 / 2.5 / 3.2. A single closed 0.4 mm regular-PLA skin alone is about 0.94 kg/m² of projected area; the slice's lattice and caps added about 0.97 kg/m² on the 33–48 mm deep root segment, and the 73 mm deep centre built the same way comes to about 2.5. This is a projection from the slice's breakdown, not a slice of the centre. The old 1.2 sat barely above the skin floor.
+- Fins 0.95 / 1.15 / 1.4 and elevons 0.95 / 1.1 / 1.35. The old expected values (0.85, 0.8) sat below the skin floor. These are coordinator estimates from the skin floor, not slices.
+
+A rough sum on A's areas gives an airframe of about 450–520 g and an aircraft of about 0.80–0.87 kg, which puts the stall speed near 8 m/s at 1.2 m; the higher cap gives the search room. The rates need Plane-Slicer's regular-PLA retune (solid flow 1, no hole or contour compensation, PLA temperatures, a wider lattice pitch) and weighed prints; until then they carry the provisional band.
+
+The fw1-005 evidence predates these rates and the workbook hash, so it reads stale until the next export.

@@ -1,7 +1,7 @@
 schema_version: 1
 design_id: flying-wing-1
 title: Winter flying wing
-brief: Build a simple 1.0–1.2 m flying wing and demonstrate controllable flight.
+brief: Build a simple 1.0–1.3 m flying wing and demonstrate controllable flight.
 sources:
   - docs/PLAN-FLYING-WING.md section 2
   - docs/FW_SOLVER_SPIKE.md
@@ -14,7 +14,7 @@ configuration:
   landing: belly
   payload: false
   pod: false
-  construction: LW-PLA outer panels, carbon tubes, separate Bambu Studio centre section, fins and elevons
+  construction: regular PLA throughout (Plane-Slicer outer panels and a separate Bambu Studio centre section, fins and elevons) with carbon tubes
   propulsion: centreline folding pusher
   excluded: [flight control and stabilisation, landing loads, structural strength, gust response, launch dynamics, bounded numerical search]
 flight_cases:
@@ -45,7 +45,7 @@ requirements:
       The centre section and fins must fit the build volume in a chosen orientation.
     numbers:
       projected_span_min: {value: 1.00, unit: m}
-      projected_span_max: {value: 1.20, unit: m}
+      projected_span_max: {value: 1.30, unit: m, source: Designer 2026-12-11 spec 1 (regular PLA), raised from 1.20}
       build_volume_mm: {value: 256, unit: mm}
   - id: W2
     check: static_margin_window
