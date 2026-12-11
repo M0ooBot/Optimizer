@@ -81,6 +81,8 @@ W1 passed. W2–W7 and W12 failed. The worst reported AVL pitch reached +33.99°
 
 The CG scan made 1,699 AVL calls. Launch made 802, cruise 519 and fast 378. Independent coarse groups waited for the previous group's case evidence before advancing. No endpoint refinement or confirmation was necessary because every grid station was blocked. The device still ran the original baseline evaluation and unrelated session work during this run. [Archived A first-trial data](../tools/data/fw_runtime_archived_a_2a62f2b9.json)
 
+A's W7 and nominal LL stages took 154.915 s on the measured schedule. W7 supplies the launch speeds. The LL reports need the resulting force and moment conditions from the nominal trims. At the measured W7 time of 20.574 s, a 30-second budget would leave 9.426 s for everything else. That would require cutting the 134.341 s LL batch by at least 14.25× even with zero AVL, CG, input and reporting time. A's direct AVL calls also accounted for 3,775.313 task-seconds, equivalent to 157.30 s spread perfectly across all 24 slots at the measured costs. The measured schedule and call costs are assumptions in these projections. Faster native state solves would address only part of the remaining work.
+
 ### Compact bounded-CG fixture
 
 The compact workbook puts the expected forward and aft CG at 132.113 mm and 134.801 mm from the root leading edge at 0.611858 kg. The three-level common installed domain is 132.681–134.397 mm. The low/high masses are 0.608176 and 0.616561 kg. Those values describe the installed search domain before W2, W3 and W5 screening. The physical checks and release decisions in the original design record govern flight eligibility.
@@ -134,3 +136,12 @@ The CG scan took 359.444 s. Its three rounded confirmations took 22.168, 22.761 
 | 3 | 418.42 s | 333.08 s | 58.55 s | 18 |
 
 The three trials produced the same frozen-input evidence within the strict audit tolerance. The original baseline completed during the third trial, which had the shortest round trip at 418.42 s. That leaves a 388.42 s gap to the target for this full aerodynamic and CG workload. [Compact all-compute trial data](../tools/data/fw_runtime_compact_feaf7184_all.json)
+
+| Complete stock compact setting | Observed peak workers | MCP wall time | CG scan | Speedup from one CPU |
+|---|---:|---:|---:|---:|
+| Custom, one CPU | 1 | 1,117.66 s | 1,016.80 s | 1.00× |
+| Custom, six CPUs | 6 | 451.73 s | 373.73 s | 2.47× |
+| All available, median of three | 18 | 446.73 s | 359.44 s | 2.50× |
+| All available, fastest of three | 18 | 418.42 s | 333.08 s | 2.67× |
+
+The strict audit compared the five complete `feaf7184` records and found matching input hashes, solver provenance, W1–W12 verdicts, trim and mesh evidence, W4 command and CG result within tolerance. Both custom runs made the same 2,192 AVL and 1,164 lifting-line calls as the all-compute trials. Their measured native BLAS pools used one thread each. The six-CPU rounded checks took 38.830, 38.895 and 39.002 s. The historical baseline had already completed when the custom calls began. [Compact compute-mode trial data](../tools/data/fw_runtime_compact_feaf7184_modes.json)
