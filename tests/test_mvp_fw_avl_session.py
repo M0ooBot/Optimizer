@@ -1,0 +1,227 @@
+"""A persistent stock AVL session must reproduce the fresh-subprocess result of every state."""
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+from time import sleep
+
+import numpy as np
+import psutil
+import pytest
+
+from planeopt import mvp_fw_avl
+from planeopt.atmosphere import Atmosphere
+from planeopt.mvp_controls import ControlSolveError
+from planeopt.mvp_fw_avl import (
+    AVL_SESSIONS_ENV, FlyingWingAVL, _AVLSession, avl_execution, avl_session_scope,
+)
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
+from tests.test_mvp_fw_flight import WARM, _wing
+
+COLD = Atmosphere.from_pressure_temperature(101325., 268.15)
+CG = (.15, 0., 0.)
+
+
+@pytest.fixture
+def avl_path():
+    executable = mvp_fw_avl.default_avl_command()
+    if executable is None:
+        pytest.skip("AVL executable unavailable")
+    return executable
+
+
+def _states(cg=CG):
+    """Every kind of state production asks for, in an order that changes each setting."""
+    return [
+        # Stationary pitch states, as trims, W2 and the lateral checks use them.
+        dict(speed=12., atmosphere=WARM, cg=cg, alpha=3., pitch=-2.),
+        dict(speed=12., atmosphere=WARM, cg=cg, alpha=3.1, pitch=-2.),
+        # Native trim to a lift and pitch moment target, then a stationary state.
+        dict(speed=12., atmosphere=WARM, cg=cg, cl=.35, cm=0.),
+        dict(speed=9., atmosphere=COLD, cg=cg, alpha=5., pitch=-4.),
+        # CL-matched roll states at both helix signs, with and without a roll command.
+        dict(speed=9., atmosphere=COLD, cg=cg, pitch=-4., roll=0., helix=.07, cl=.5),
+        dict(speed=9., atmosphere=COLD, cg=cg, pitch=-4., roll=-6., helix=-.07, cl=.5),
+        dict(speed=9., atmosphere=COLD, cg=cg, pitch=-2., roll=4.5, helix=.07, cl=.5),
+        # Native trim with a nonzero moment target, then plain states again.
+        dict(speed=18., atmosphere=WARM, cg=cg, cl=.15, cm=.004),
+        dict(speed=18., atmosphere=WARM, cg=cg, alpha=0., pitch=0.),
+        dict(speed=12., atmosphere=WARM, cg=cg, alpha=3., pitch=-2.),
+    ]
+
+
+def _run(avl, state):
+    state = dict(state)
+    return avl.run(state.pop("speed"), state.pop("atmosphere").asb(), state.pop("cg"), **state)
+
+
+def _assert_identical(session, fresh):
+    assert session.keys() == fresh.keys()
+    for key, value in fresh.items():
+        if np.ndim(value) or isinstance(value, (list, tuple)):
+            np.testing.assert_array_equal(np.asarray(session[key], dtype=float), np.asarray(value, dtype=float),
+                                          err_msg=key)
+        elif isinstance(value, float) and np.isnan(value):
+            assert np.isnan(session[key]), key
+        else:
+            assert session[key] == value, key
+            assert type(session[key]) is type(value), key
+
+
+def _avl_children():
+    return [child for child in psutil.Process().children(recursive=True)
+            if child.is_running() and child.status() != psutil.STATUS_ZOMBIE and child.name().startswith("avl")]
+
+
+def _sessions(monkeypatch):
+    started = []
+    original = _AVLSession.__init__
+
+    def counted(self, *args):
+        original(self, *args)
+        started.append(self.process)
+
+    monkeypatch.setattr(_AVLSession, "__init__", counted)
+    return started
+
+
+def test_session_states_match_fresh_subprocess_results(avl_path, monkeypatch):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in _states()]
+    started = _sessions(monkeypatch)
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
+    avl = FlyingWingAVL(candidate, avl_path)
+    with runtime.scope(), avl_session_scope():
+        session = [_run(avl, state) for state in _states()]
+        assert len(_avl_children()) == 1
+    for index, (actual, expected) in enumerate(zip(session, fresh, strict=True)):
+        _assert_identical(actual, expected)
+        assert actual["alpha"] == expected["alpha"], index
+    # One process served every state of the lattice and CG.
+    assert len(started) == 1
+    assert runtime.cache_hits["avl_session_state"] == len(fresh) - 1
+    assert not _avl_children()
+
+
+def test_a_session_serves_one_lattice_and_moment_reference(avl_path, monkeypatch):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    aft = (.17, 0., .004)
+    order = [CG, aft, CG]
+    fresh = {cg: [_run(FlyingWingAVL(candidate, avl_path), state) for state in _states(cg)[:3]] for cg in (CG, aft)}
+    # The moment reference changes the pitching moment and its derivatives.
+    assert fresh[CG][0]["Cm"] != fresh[aft][0]["Cm"] and fresh[CG][0]["Cmq"] != fresh[aft][0]["Cmq"]
+    started = _sessions(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        for cg in order:
+            for actual, expected in zip([_run(avl, state) for state in _states(cg)[:3]], fresh[cg], strict=True):
+                _assert_identical(actual, expected)
+            # A new CG starts a new session and the previous one has quit.
+            assert sum(process.poll() is None for process in started) == 1
+    assert len(started) == len(order)
+    assert all(process.poll() is not None for process in started)
+
+    session = _AVLSession(avl.executable, "lattice")
+    try:
+        with pytest.raises(RuntimeError, match="only its own lattice"):
+            session.run(avl.executable, "other lattice", [], 1.)
+        Path(session.directory.name, "state0.st").write_text("", encoding="utf-8")
+        with pytest.raises(RuntimeError, match="must be new"):
+            session.run(avl.executable, "lattice", [], 1.)
+    finally:
+        session.close()
+    assert not Path(session.directory.name).exists()
+
+
+def test_unconverged_trim_gives_todays_error_and_a_fresh_session(avl_path, monkeypatch):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    impossible = dict(speed=12., atmosphere=WARM, cg=CG, cl=4., cm=0.)
+    with pytest.raises(ControlSolveError) as fresh_error:
+        _run(FlyingWingAVL(candidate, avl_path), impossible)
+    expected = _run(FlyingWingAVL(candidate, avl_path), _states()[2])
+    started = _sessions(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        _run(avl, _states()[0])
+        with pytest.raises(ControlSolveError) as session_error:
+            _run(avl, impossible)
+        assert str(session_error.value) == str(fresh_error.value)
+        # The rejected state closed its session, so the next state starts from a fresh AVL.
+        assert started[0].poll() is not None
+        _assert_identical(_run(avl, _states()[2]), expected)
+    assert len(started) == 2
+    assert not _avl_children()
+
+
+def _fake_avl(tmp_path, body):
+    path = tmp_path / "avl"
+    path.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+    path.chmod(0o755)
+    return str(path)
+
+
+@pytest.mark.parametrize("body", ["exit 3", "cat > /dev/null"])
+def test_crashes_and_timeouts_give_todays_error_without_orphans(tmp_path, monkeypatch, body):
+    if sys.platform == "win32":
+        pytest.skip("The stand-in AVL is a POSIX shell script")
+    candidate = _wing(airfoil="naca0012")
+    executable = _fake_avl(tmp_path, body)
+    analysis = FlyingWingAVL.analysis
+
+    def quick(self, *args, **kwargs):
+        state = analysis(self, *args, **kwargs)
+        state.timeout = 1
+        return state
+
+    monkeypatch.setattr(FlyingWingAVL, "analysis", quick)
+    state = _states()[0]
+    messages = []
+    for enabled in ("0", "1"):
+        monkeypatch.setenv(AVL_SESSIONS_ENV, enabled)
+        avl = FlyingWingAVL(candidate, executable)
+        with avl_session_scope(), pytest.raises(ControlSolveError) as error:
+            _run(avl, state)
+        messages.append(str(error.value))
+        assert not _avl_children()
+    assert messages[0] == messages[1]
+    assert messages[0].startswith("AVL could not evaluate the flying wing: It appears AVL didn't produce an output file")
+
+
+def test_avl_quits_when_its_worker_exits(avl_path, tmp_path):
+    record = tmp_path / "avl.pid"
+    script = f"""
+import os
+from planeopt.mvp_fw_avl import FlyingWingAVL, avl_session_scope, _SESSIONS
+from tests.test_mvp_fw_flight import WARM, _wing
+avl = FlyingWingAVL(_wing(airfoil="naca0012"), {avl_path!r})
+with avl_session_scope():
+    avl.run(12., WARM.asb(), (.15, 0., 0.), alpha=3., pitch=-2.)
+    open({str(record)!r}, "w").write(str(_SESSIONS.get().session.process.pid))
+    os._exit(0)
+"""
+    environment = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
+    subprocess.run([sys.executable, "-c", script], check=True, timeout=60, env=environment,
+                   cwd=Path(__file__).parent.parent)
+    pid = int(record.read_text())
+    for _ in range(100):
+        if not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE:
+            break
+        sleep(.05)
+    else:
+        pytest.fail("AVL kept running after its worker exited")
+
+
+def test_the_switch_runs_fresh_subprocesses_and_is_recorded(avl_path, monkeypatch):
+    started = _sessions(monkeypatch)
+    candidate = _wing(airfoil="naca0012")
+    monkeypatch.setenv(AVL_SESSIONS_ENV, "0")
+    assert avl_execution() == "fresh stock AVL subprocess per state"
+    with avl_session_scope():
+        fresh = _run(FlyingWingAVL(candidate, avl_path), _states()[0])
+    assert not started
+    monkeypatch.delenv(AVL_SESSIONS_ENV)
+    assert avl_execution().startswith("persistent stock AVL session")
+    with avl_session_scope():
+        _assert_identical(_run(FlyingWingAVL(candidate, avl_path), _states()[0]), fresh)
+    assert len(started) == 1

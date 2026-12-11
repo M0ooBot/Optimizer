@@ -486,7 +486,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
         if candidate:
             hashes.update(candidate.hashes)
     if hand_launch:
-        from .mvp_fw_avl import default_avl_command
+        from .mvp_fw_avl import avl_execution, default_avl_command
 
         avl_command = default_avl_command() or ""
         avl_sha256 = None
@@ -575,6 +575,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
     if hand_launch:
         comparison["avl_executable_sha256"] = avl_sha256
         provenance["avl_executable_sha256"] = avl_sha256
+        provenance["avl_execution"] = avl_execution()
     record = dict(kind="evaluation", revision=revision, input_hashes=hashes,
                   provenance=provenance, catalog_mass_differences=mass_differences,
                   comparison_conditions=comparison, requirements=requirements,

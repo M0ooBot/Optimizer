@@ -9,7 +9,7 @@ import numpy as np
 
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
-from .mvp_fw_avl import FlyingWingAVL, default_avl_command
+from .mvp_fw_avl import FlyingWingAVL, avl_session_scope, default_avl_command
 from .mvp_runtime import (
     BACKGROUND, active_runtime, map_process_cases, reserved_case_worker, stage, submit_cases,
 )
@@ -260,7 +260,8 @@ def _study_task(worker, task):
     method, day, args = task
     study.rows = {key: [] for key in CHECKS}
     study.out = HandLaunchResult(tracked={name: {} for name in _TRACKED_CRUISE})
-    value = getattr(study, method)(day, models[day], *args)
+    with avl_session_scope():
+        value = getattr(study, method)(day, models[day], *args)
     rows = {key: rows for key, rows in study.rows.items() if rows}
     tracked = {name: entries for name, entries in study.out.tracked.items() if entries}
     return value, rows, tracked
@@ -270,7 +271,7 @@ def _station_pair_task(worker, task):
     study, models = worker
     cg_mm, physics, requests = task
     requests = {mode: (models[model], case, level) for mode, (model, case, level) in requests.items()}
-    with stage("cg_station_pair", cg_mm=cg_mm) if cg_mm is not None else nullcontext():
+    with stage("cg_station_pair", cg_mm=cg_mm) if cg_mm is not None else nullcontext(), avl_session_scope():
         return study._station_pair(physics, requests)
 
 
@@ -716,7 +717,8 @@ class _Study:
         if runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
             for pair in self._solve_station_pairs([(None, *pair) for pair in pairs], self._station_memory()):
                 samples.update(pair)
-        return assemble(samples)
+        with avl_session_scope():
+            return assemble(samples)
 
     def _coarse_station_checks(self, stations, mass_tracks, root_le, memory):
         """Solve several stations' pairs in one batch and yield their checks in station order.
