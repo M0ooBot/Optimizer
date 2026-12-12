@@ -539,6 +539,26 @@ def test_hand_launch_climb_screen_cannot_pass_outside_installed_throw():
     assert verdict["screens"]["climb_rate"]["margin"] == -2.
 
 
+def test_hand_launch_keeps_a_labelled_launch_point_when_climb_trim_fails():
+    study = _Study.__new__(_Study)
+    study.travel = TRAVEL
+    study.setup = SimpleNamespace(study={"climb_angle_max_deg": 15.}, quantities={
+        "hand_launch_screen": {"launch_speed_max": 10., "thrust_to_weight_min": .5, "climb_rate_min": 1.5},
+    })
+
+    def trim(*args, **kwargs):
+        raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
+
+    for label in ({}, {"propeller_table": {"status": "held"}}):
+        study.rows = {"hand_launch_screen": []}
+        study.power_point = lambda speed, atmosphere, label=label: {"motor_thrusts_n": [5.], **label}
+        study.hand_launch("cold", SimpleNamespace(atmosphere=WARM, trim=trim),
+                          SimpleNamespace(mass_kg=.70, cg_xyz_m=(.1, 0., 0.)), 9.5)
+        climb = study.rows["hand_launch_screen"][0]["screens"]["climb_rate"]
+        assert climb["status"] == "open" and climb["reason"].startswith("No steady")
+        assert ("full_power" in climb) == bool(label)
+
+
 def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
     candidate = _wing(airfoil="mh45", washout=3.)
     model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)

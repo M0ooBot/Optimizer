@@ -840,8 +840,12 @@ class _Study:
                                                     units="ratio", name="Static thrust-to-weight", static_power=static)
         except _ERRORS as error:
             screens["thrust_to_weight"] = open_row(str(error))
+        launch = {}
         try:
             point = self.power_point(speed, model.atmosphere)
+            if "propeller_table" in point:
+                # Keep a labelled launch point visible when its climb cannot be trimmed.
+                launch["full_power"] = point
             if mass.cg_xyz_m is None or mass.mass_kg is None:
                 raise ValueError("Mass and installed CG are needed for climb trim")
             climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
@@ -867,7 +871,7 @@ class _Study:
                                                       units="m/s", name="Full-throttle climb rate",
                                                       climb=climb, full_power=point)
         except _ERRORS as error:
-            screens["climb_rate"] = open_row(str(error))
+            screens["climb_rate"] = open_row(str(error), **launch)
         self.add("hand_launch_screen", day, open_row("Hand-launch screening requires designer approval",
                                                      screens=screens))
 
