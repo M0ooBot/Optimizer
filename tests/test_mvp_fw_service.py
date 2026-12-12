@@ -16,7 +16,7 @@ from planeopt.mvp_fw_avl import default_avl_command
 from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
-from test_mvp_fw_candidate import _bound_evidence
+from test_mvp_fw_candidate import _bound_evidence, _light_evidence
 from test_mvp_service import CATALOG, REPO, assert_server_source, design as sae_design, server_parameters
 
 
@@ -359,6 +359,75 @@ def test_hand_launch_record_carries_the_envelope_not_checked_items(fw_design):
     assert result["requirements"]["W9"]["status"] == "open"
     assert "provisional" in result["requirements"]["W9"]["reason"]
     assert result["not_checked"] == items
+
+
+def test_light_candidate_snapshot_and_evaluation_keep_physical_checks_open(fw_design, tmp_path):
+    intent_path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(intent_path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"] if item["id"] in {"W1", "W8", "W9"}]
+    intent_path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    folder = fw_design / "geometry" / EXAMPLE.name
+    _light_evidence(folder, content_hash((fw_design / "workbook.xlsx").read_bytes()),
+                    content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode()))
+    local, parts = snapshot_inputs(fw_design, EXAMPLE.name, CATALOG, tmp_path / "snapshot")
+    result = evaluate(local, EXAMPLE.name, None, None, parts)
+    assert result["export_mode"] == "light"
+    for name in ("analysis.json", "controls.json", "outer_panel_right_s01.sldcrv", "outer_panel_left.airfoils.json"):
+        assert result["input_hashes"][name] == content_hash((folder / name).read_bytes())
+    assert all(result["requirements"][key]["status"] == "open" for key in ("W1", "W8", "W9"))
+    assert result["requirements"]["W8"]["section_spar_screen"]["screening"]["status"] == "no_issue_found"
+    assert result["geometry_fidelity"]["wing"]["status"] == "open"
+    assert result["recommended_cg"]["flight_release_status"] == "pending"
+    assert "Flight estimates use section-derived spar mass" in result["not_checked"][0]
+    mass = next(part for part in result["mass_cases"]["pack_forward"]["components"]
+                if part["component_id"] == "wing_spar")
+    assert mass["mass_kg"] > 0
+    assert mass["station_xyz_m"] is not None
+    assert "section estimate" in mass["source"]
+
+
+def test_light_mcp_summary_includes_the_sampled_print_screen(fw_design):
+    pytest.importorskip("mcp")
+    from mcp import ClientSession
+    from mcp.client.stdio import stdio_client
+
+    path = fw_design / "intent.yaml"
+    spec = yaml.safe_load(path.read_bytes())
+    spec["requirements"] = [item for item in spec["requirements"] if item["id"] == "W1"]
+    path.write_text(yaml.safe_dump(spec), encoding="utf-8")
+    _light_evidence(fw_design / "geometry" / EXAMPLE.name,
+                    content_hash((fw_design / "workbook.xlsx").read_bytes()),
+                    content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode()))
+
+    async def exercise():
+        parameters = server_parameters(
+            "--designs-root", str(fw_design.parent), "--catalog", str(CATALOG),
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
+        )
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=45)) as client:
+                await client.initialize()
+                response = await client.call_tool("evaluate_candidate", {
+                    "design_folder": fw_design.name, "candidate_revision": EXAMPLE.name,
+                })
+                assert not response.isError, response.content
+                return response.structuredContent["requirements"]["W1"]
+
+    row = asyncio.run(exercise())
+    assert row["status"] == "open" and row["segments_per_half"] == 2
+    assert row["section_piece_screen"]["pieces"]["tip_fin_left"]["verdict"] == "sampled_fit"
+    assert "segments" not in row
+
+
+@pytest.mark.parametrize("stale_input", ["workbook.xlsx", "catalog"])
+def test_light_evaluation_rejects_stale_installation_inputs(fw_design, stale_input):
+    workbook = content_hash((fw_design / "workbook.xlsx").read_bytes())
+    catalog = content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode())
+    _light_evidence(fw_design / "geometry" / EXAMPLE.name,
+                    "0" * 64 if stale_input == "workbook.xlsx" else workbook,
+                    "0" * 64 if stale_input == "catalog" else catalog)
+    with pytest.raises(ValueError, match=f"Light candidate {stale_input} binding is stale"):
+        evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
 
 
 def test_stall_pair_requires_eligibility_and_orders_lower_range_first():

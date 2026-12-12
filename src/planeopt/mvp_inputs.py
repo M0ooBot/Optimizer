@@ -595,7 +595,7 @@ def _provided_number(value: float, label: str, *, positive: bool = False) -> flo
     return value
 
 
-def flying_wing_mass_elements(candidate, *, workbook_sha256=None) -> tuple[MassElements, MassElements]:
+def flying_wing_mass_elements(candidate, *, workbook_sha256=None, catalog_sha256=None) -> tuple[MassElements, MassElements]:
     """Integrate flat skin proxies and uniform spar centre lines in geometry axes.
 
     The sampled main and open-fin chord planes provide true planform area,
@@ -642,9 +642,14 @@ def flying_wing_mass_elements(candidate, *, workbook_sha256=None) -> tuple[MassE
     for (_, first), (_, second) in pairwise(geometry.fin_rows):
         add_panel("fin", first, second, (0., 1.), (0., 1.))
 
-    _, _, spar_evidence = flying_wing_spar_verdict(candidate, workbook_sha256)
+    if candidate.export_mode == "light":
+        spar = (candidate.light_analysis["spar"]
+               if candidate.light_inputs_match(workbook_sha256, catalog_sha256) else None)
+    else:
+        _, _, spar_evidence = flying_wing_spar_verdict(candidate, workbook_sha256)
+        spar = spar_evidence.get("wing_spar")
     spars = {}
-    if spar := spar_evidence.get("wing_spar"):
+    if spar:
         elements = []
         for half in spar["halves"].values():
             root = study_to_geometry(half["axis_root_mm"]) + offset
@@ -697,6 +702,7 @@ def evaluate_mass(
     spar_lengths_m: Mapping[str, float] | None = None,
     geometry_stations_xyz_m: Mapping[str, XYZ] | None = None,
     spar_stock_linear_mass_kg_m: Mapping[str, Range] | None = None,
+    spar_stock_source: str = "Candidate spar stock",
     surface_mass_elements: MassElements | None = None,
     spar_mass_elements: MassElements | None = None,
     catalog_masses_kg: Mapping[str, Range] | None = None,
@@ -779,7 +785,7 @@ def evaluate_mass(
                 stock_rate = (spar_stock_linear_mass_kg_m or {}).get(geometry_key)
                 if stock_rate is not None:
                     rate = stock_rate
-                    source = "Candidate spar stock"
+                    source = spar_stock_source
             elif part.mass_model == "pod":
                 body = inputs.pod.body_terms()
                 if body is not None:

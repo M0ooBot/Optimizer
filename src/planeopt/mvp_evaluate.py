@@ -614,6 +614,10 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
                   "catalog": content_hash(json.dumps(catalog, sort_keys=True).encode())}
         if candidate:
             hashes.update(candidate.hashes)
+            if candidate.export_mode == "light":
+                for key, name in (("workbook_sha256", "workbook.xlsx"), ("catalog_sha256", "catalog")):
+                    if candidate.manifest[key] != hashes[name]:
+                        raise ValueError(f"Light candidate {name} binding is stale. Export the candidate again")
     if hand_launch:
         from .mvp_fw_avl import avl_execution, default_avl_command
 
@@ -646,8 +650,12 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
         )
         if hand_launch:
             from .mvp_inputs import flying_wing_mass_elements
-            surfaces, spars = flying_wing_mass_elements(candidate, workbook_sha256=hashes["workbook.xlsx"])
+            surfaces, spars = flying_wing_mass_elements(
+                candidate, workbook_sha256=hashes["workbook.xlsx"], catalog_sha256=hashes["catalog"],
+            )
             geo_inputs.update(surface_mass_elements=surfaces, spar_mass_elements=spars)
+            if candidate.export_mode == "light":
+                geo_inputs["spar_stock_source"] = "WingBuilder section estimate of spar length with candidate spar stock"
     cat_masses = ranges({key: entry["mass_kg"] for key, entry in catalog.items() if "mass_kg" in entry})
     mass_centres = catalog_mass_centres(catalog)
     mass_differences = {
@@ -674,7 +682,8 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
     if hand_launch:
         for check, evaluator in {
             "print_fit": lambda: print_fit(candidate, **quantities["print_fit"]),
-            "spar": lambda: spar_verdict(candidate, hashes["workbook.xlsx"], include_detail=True),
+            "spar": lambda: spar_verdict(candidate, hashes["workbook.xlsx"], catalog_sha256=hashes["catalog"],
+                                         include_detail=True),
             "envelope_fit": lambda: envelope_verdict(
                 candidate, hashes["workbook.xlsx"], hashes["catalog"], inputs=inputs, catalog=catalog,
                 **quantities["envelope_fit"],
@@ -717,6 +726,8 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
                   mass_case_payload_kg=0., plots={"planform":candidate.planform() if candidate else []},
                   not_checked=[unknown, *NOT_CHECKED] if candidate is None else [])
     if hand_launch:
+        if candidate and candidate.export_mode == "light":
+            record["export_mode"] = candidate.export_mode
         return _evaluate_hand_launch(
             record, intent, declared, quantities, candidate, inputs, catalog, mass, selected, study_opts, policy,
             avl_command=avl_command, table_policy=table_policy,
@@ -764,6 +775,12 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     cg = dict(status="open", min_mm=None, max_mm=None, width_mm=None, cruise_trim_deg=None,
               reason="A recommended CG requires closed static margin, trim and roll evidence")
     record["not_checked"] = ["Awaiting WingBuilder candidate geometry"] if candidate is None else []
+    light = record.get("export_mode") == "light"
+    if light:
+        record["not_checked"].append(
+            "Flight estimates use section-derived spar mass and mass moments and the design-law cap span. "
+            "CAD spar fit, installation clearances, skin fidelity and capped-fin print fit await full CAD export."
+        )
     record["not_checked"].extend(record["requirements"].get("envelope_fit", {}).get("not_checked", []))
     if candidate and any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
         from .mvp_fw_study import HandLaunchSetup, run_hand_launch
@@ -816,6 +833,8 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     report = requirement_report(declared, checks)
     specs = {spec["id"]: spec for spec in intent["requirements"]}
     eligibility = _eligibility(report, specs, selected, inputs.cases, record.get("library_checks"))
+    if light and eligibility["eligibility"] == "eligible":
+        eligibility.update(eligibility="open", eligibility_reason="Pending full CAD export")
     cg["flight_release_status"] = {
         "eligible": "requirements_pass", "ineligible": "blocked", "open": "pending",
     }[eligibility["eligibility"]]

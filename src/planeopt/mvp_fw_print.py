@@ -9,7 +9,7 @@ import numpy as np
 from scipy.spatial import ConvexHull, QhullError
 from scipy.spatial.transform import Rotation
 
-from .mvp_candidate import content_hash, local_bytes
+from .mvp_candidate import PENDING_FULL_CAD_EXPORT, content_hash, local_bytes
 
 _BUILD_MM = 256.0
 _QUADRANT = math.pi / 2
@@ -185,7 +185,8 @@ def _piece_fit(candidate, build_volume_mm):
     for role in ("tip_fin_left", "tip_fin_right"):
         name = f"{role}.step"
         if candidate.folder is None or name not in candidate.hashes:
-            pieces[role] = dict(status="open", reason="Bound STEP piece unavailable")
+            reason = PENDING_FULL_CAD_EXPORT if candidate.export_mode == "light" else "Bound STEP piece unavailable"
+            pieces[role] = dict(status="open", reason=reason)
             continue
         data = local_bytes(candidate.folder, name)
         if content_hash(data) != candidate.hashes[name]:
@@ -212,6 +213,9 @@ def flying_wing_print_fit(candidate, *, projected_span_min, projected_span_max, 
     detail = dict(projected_span_m=span, segments=segments,
                   segments_per_half=len(segments) if failure is None else None,
                   build_volume_mm=[build_volume_mm] * 3, manufactured_piece_fit=pieces)
+    if candidate.export_mode == "light":
+        detail["projected_span_basis"] = "WingBuilder design-law preview of the fin caps"
+        detail["section_piece_screen"] = candidate.light_analysis["print_fit"]
     if not projected_span_min <= span <= projected_span_max:
         return False, f"Projected span {span:.3f} m is outside {projected_span_min:g}–{projected_span_max:g} m", detail
     if failure:

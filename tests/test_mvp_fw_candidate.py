@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import replace
-from math import radians, tan
+from math import radians, sqrt, tan
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -15,6 +15,7 @@ from planeopt.mvp_candidate import (
     FW_STEP_ROLES, candidate_input_names, content_hash, envelope_verdict, print_fit, read_candidate,
     spar_verdict,
 )
+from planeopt.mvp_fw_finalist import verify_finalist
 from planeopt.mvp_fw_print import _extents, _panel_segments, _sampled_outlines
 from planeopt.mvp_inputs import flying_wing_mass_elements
 from planeopt.wingbuilder import Section
@@ -74,6 +75,259 @@ def _bound_evidence(folder, *, edit_spar=lambda item: None, edit_envelope=lambda
     manifest["envelope_sha256"] = _write(folder, "envelope-result.json", envelope)
     _write(folder, "candidate.json", manifest)
     return source["workbook_sha256"], envelope["catalog_sha256"]
+
+
+def _light_evidence(folder, workbook_sha256="1" * 64, catalog_sha256="2" * 64, *, screening="no_issue_found"):
+    manifest = _read(folder, "candidate.json")
+    for key in ("step_sha256", "converter_files_sha256", "checks_sha256", "spar_sha256", "envelope_sha256"):
+        manifest.pop(key, None)
+    spar = _read(folder, "spar-result.json")["spars"]["wing_spar"]
+    spar["screening"] = dict(method="sampled_sections", status=screening)
+    for side, half in spar["halves"].items():
+        for key in ("checks", "step_sha256", "min_wall_mm", "worst_skin_point_mm"):
+            half.pop(key, None)
+        concern = screening == "concern"
+        half.update(centre_socket_engagement_mm=30., installed_length_m=.503)
+        sign = -1 if side == "right" else 1
+        half["screening"] = dict(status=screening,
+                                 issues=["sampled_corridor_below_wall_requirement"] if concern else [],
+                                 sampled_wall_margin_mm=-.3 if concern else .3,
+                                 sampled_start_cad_x_mm=sign * 45., sampled_end_cad_x_mm=sign * 552.5)
+    spar["installed_length_m"] = 1.006
+    manifest["mass_geometry"]["spar_lengths_m"]["wing_spar"] = 1.006
+    controls = manifest["elevons"]
+    definition = {**_read(folder, "definition.json"), "realized_controls": controls, "spar": {"tip_engagement_mm": 18.}}
+    manifest["definition_sha256"] = _write(folder, "definition.json", definition)
+    manifest["controls_sha256"] = _write(folder, "controls.json", controls)
+    manifest["converter_files_sha256"] = {}
+    for side in ("left", "right"):
+        for suffix in (".airfoils.json", "_s01.sldcrv"):
+            name = f"outer_panel_{side}{suffix}"
+            (folder / name).write_text(name, encoding="ascii")
+            manifest["converter_files_sha256"][name] = content_hash((folder / name).read_bytes())
+    manifest.update(export_mode="light", workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256)
+    analysis = {key: manifest[key] for key in (
+        "source_revision", "sections_sha256", "definition_sha256", "wingbuilder_commit", "datum_offset_xyz_m",
+        "workbook_sha256", "catalog_sha256",
+    )}
+    fit = dict(verdict="sampled_fit", build_volume_mm=[256] * 3,
+               oriented_extents_mm=[100, 80, 20], sample_pair_distance_mm=120)
+    analysis.update(producer="WingBuilder", spar=spar, print_fit={
+        "method": "sampled_sections_and_cap_preview",
+        "pieces": dict.fromkeys(("centre_section", "tip_fin_left", "tip_fin_right"), fit),
+    })
+    manifest["analysis_sha256"] = _write(folder, "analysis.json", analysis)
+    _write(folder, "candidate.json", manifest)
+    for name in ("spar.json", "spar-result.json", "envelope-result.json"):
+        (folder / name).unlink()
+    return workbook_sha256, catalog_sha256
+
+
+def test_light_bundle_preserves_sampled_geometry_and_keeps_cad_checks_open(bundle):
+    full = read_candidate(bundle)
+    workbook, catalog = _light_evidence(bundle, screening="concern")
+    light = read_candidate(bundle)
+    assert full.export_mode == "full" and light.export_mode == "light"
+    assert light.planform() == full.planform()
+    assert light.hashes["sections.json"] == full.hashes["sections.json"]
+    assert candidate_input_names(light.manifest) == light.hashes.keys() == {
+        "candidate.json", "definition.json", "sections.json", "analysis.json", "controls.json",
+        *light.manifest["converter_files_sha256"],
+    }
+    assert set(light.hashes) == {path.name for path in bundle.iterdir()}
+    assert light.spar is light.envelope is None
+    assert all(row["status"] == "open" and row["reason"] == "Pending full CAD export"
+               for row in light.fidelity.values())
+    w8, reason, detail = spar_verdict(light, workbook, catalog_sha256=catalog, include_detail=True)
+    assert w8 is None and reason == "Pending full CAD export. Sampled sections found a concern for the trial spar axis"
+    assert detail["section_spar_screen"]["screening"]["status"] == "concern"
+    assert envelope_verdict(light, workbook, catalog) == (None, "Pending full CAD export", {})
+    w1, _, detail = print_fit(light)
+    assert w1 is None
+    assert detail["segments_per_half"] == 2
+    assert detail["manufactured_piece_fit"]["tip_fin_right"] == {
+        "status": "open", "reason": "Pending full CAD export",
+    }
+    _, spars = flying_wing_mass_elements(light, workbook_sha256=workbook, catalog_sha256=catalog)
+    assert sum(length for length, _ in spars["wing_spar"]) == pytest.approx(1.006)
+    assert flying_wing_mass_elements(light, workbook_sha256=workbook, catalog_sha256="stale")[1] == {}
+
+
+@pytest.mark.parametrize("name", ["definition.json", "sections.json", "analysis.json", "controls.json",
+                                  "outer_panel_right_s01.sldcrv", "outer_panel_left.airfoils.json"])
+def test_light_bundle_rejects_changed_input_bytes(bundle, name):
+    _light_evidence(bundle)
+    (bundle / name).write_bytes(b"{}")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        read_candidate(bundle)
+
+
+def test_light_bundle_requires_bound_analysis(bundle):
+    _light_evidence(bundle)
+    (bundle / "analysis.json").unlink()
+    with pytest.raises(ValueError, match="missing artifact analysis.json"):
+        read_candidate(bundle)
+
+
+@pytest.mark.parametrize("field", ["source_revision", "sections_sha256", "definition_sha256", "wingbuilder_commit",
+                                    "workbook_sha256", "catalog_sha256", "datum_offset_xyz_m"])
+def test_light_bundle_requires_consistent_analysis_bindings(bundle, field):
+    _light_evidence(bundle)
+    manifest = _read(bundle, "candidate.json")
+    analysis = _read(bundle, "analysis.json")
+    analysis[field] = "other"
+    manifest["analysis_sha256"] = _write(bundle, "analysis.json", analysis)
+    _write(bundle, "candidate.json", manifest)
+    with pytest.raises(ValueError, match=f"disagrees with the candidate {field}"):
+        read_candidate(bundle)
+
+
+@pytest.mark.parametrize("field", ["step_sha256", "spar_sha256", "envelope_sha256", "checks_sha256"])
+def test_light_bundle_rejects_advertised_cad_artifacts(bundle, field):
+    _light_evidence(bundle)
+    manifest = _read(bundle, "candidate.json")
+    manifest[field] = "0" * 64
+    _write(bundle, "candidate.json", manifest)
+    with pytest.raises(ValueError, match="advertises full CAD artifacts"):
+        read_candidate(bundle)
+
+
+@pytest.mark.parametrize(("edit", "message"), [
+    (lambda a, h: h["axis_root_mm"].__setitem__(0, 20), "does not start"),
+    (lambda a, h: h["axis_root_mm"].__setitem__(1, 10000), "too far from the sampled left joint profile"),
+    (lambda a, h: h["axis_root_mm"].__setitem__(2, -10000), "too far from the sampled left joint profile"),
+    (lambda a, h: h.update(required_centre_socket_engagement_mm=2), "engagement requirements"),
+    (lambda a, h: h.update(required_full_diameter_engagement_mm=-1), "engagement requirements"),
+    (lambda a, h: h.update(installed_length_m=.4), "installed length disagrees"),
+    (lambda a, h: a["spar"].update(channel_diameter_mm=60.), "stock differs"),
+    (lambda a, h: h["screening"].update(sampled_wall_margin_mm=-1), "disagrees with the left estimates"),
+    (lambda a, h: h["screening"].update(sampled_end_cad_x_mm=1), "sampling coverage"),
+    (lambda a, h: h["screening"].update(sampled_start_cad_x_mm=42), "sampling coverage"),
+    (lambda a, h: h["screening"].update(sampled_start_cad_x_mm=47), "disagrees with the left estimates"),
+    (lambda a, h: h["screening"].update(sampled_end_cad_x_mm=542), "disagrees with the left estimates"),
+    (lambda a, h: h["screening"].update(status="concern"), "disagrees with the left estimates"),
+    (lambda a, h: a["spar"]["screening"].update(status="inconclusive"), "aggregate screen disagrees"),
+    (lambda a, h: a["print_fit"]["pieces"]["centre_section"].update(oriented_extents_mm=[800, 5, 5]), "print screen"),
+])
+def test_light_analysis_rejects_inconsistent_sections_screen(bundle, edit, message):
+    _light_evidence(bundle)
+    analysis = _read(bundle, "analysis.json")
+    edit(analysis, analysis["spar"]["halves"]["left"])
+    manifest = _read(bundle, "candidate.json")
+    manifest["analysis_sha256"] = _write(bundle, "analysis.json", analysis)
+    _write(bundle, "candidate.json", manifest)
+    with pytest.raises(ValueError, match=message):
+        read_candidate(bundle)
+
+
+def test_light_trial_spar_considers_spanwise_radius_at_the_end(bundle):
+    _light_evidence(bundle)
+    semispan = read_candidate(bundle).fw_geometry.projected_span_m * 500
+    manifest = _read(bundle, "candidate.json")
+    analysis = _read(bundle, "analysis.json")
+    spar = analysis["spar"]
+    cos_joint = .95
+    sin_joint = sqrt(1 - cos_joint**2)
+    radial = spar["channel_diameter_mm"] / 2 * sin_joint
+    engagement_tip = (semispan - 530. - 1.5 * radial) / cos_joint
+    definition = _read(bundle, "definition.json")
+    definition["spar"]["tip_engagement_mm"] = engagement_tip
+    manifest["definition_sha256"] = analysis["definition_sha256"] = _write(bundle, "definition.json", definition)
+    end = (455. + radial) / cos_joint + engagement_tip
+    length = (end + 30.) / 1000
+    assert 75 + end * cos_joint < semispan < 75 + end * cos_joint + radial
+    for side, half in spar["halves"].items():
+        half.update(axis_direction=[(1 if side == "left" else -1) * cos_joint, sin_joint, 0.],
+                    installed_length_m=length, required_full_diameter_engagement_mm=engagement_tip)
+    spar["installed_length_m"] = manifest["mass_geometry"]["spar_lengths_m"]["wing_spar"] = 2 * length
+
+    def publish():
+        manifest["analysis_sha256"] = _write(bundle, "analysis.json", analysis)
+        _write(bundle, "candidate.json", manifest)
+
+    publish()
+    with pytest.raises(ValueError, match="screening disagrees with the left estimates"):
+        read_candidate(bundle)
+    for half in spar["halves"].values():
+        half["screening"].update(status="concern", issues=["estimated_tip_engagement_exceeds_sampled_span"])
+    spar["screening"]["status"] = "concern"
+    publish()
+    assert read_candidate(bundle).light_analysis["spar"]["screening"]["status"] == "concern"
+
+
+def test_light_trial_spar_accepts_a_nearby_axis_outside_the_joint_profile(bundle):
+    _light_evidence(bundle, screening="concern")
+    geometry = read_candidate(bundle).fw_geometry
+    section = geometry.main_rows[geometry.centre_index][1]
+    ys = section.skin_mm(np.asarray(section.profile))[:, 1]
+    analysis = _read(bundle, "analysis.json")
+    analysis["spar"]["halves"]["left"]["axis_root_mm"][1] = float(ys.max() + .5 * np.ptp(ys))
+    manifest = _read(bundle, "candidate.json")
+    manifest["analysis_sha256"] = _write(bundle, "analysis.json", analysis)
+    _write(bundle, "candidate.json", manifest)
+    assert read_candidate(bundle).light_analysis["spar"]["screening"]["status"] == "concern"
+
+
+def test_light_requires_both_converter_sides(bundle):
+    _light_evidence(bundle)
+    manifest = _read(bundle, "candidate.json")
+    del manifest["converter_files_sha256"]["outer_panel_right_s01.sldcrv"]
+    _write(bundle, "candidate.json", manifest)
+    with pytest.raises(ValueError, match="missing the right Converter files"):
+        read_candidate(bundle)
+
+
+def test_verify_finalist_compares_shared_geometry_and_installation(bundle, tmp_path):
+    full = shutil.copytree(bundle, tmp_path / "finalist")
+    workbook, catalog = _light_evidence(bundle)
+    light = _read(bundle, "candidate.json")
+    manifest = _read(full, "candidate.json")
+    manifest.update(revision=full.name, definition_sha256=light["definition_sha256"],
+                    converter_files_sha256=light["converter_files_sha256"])
+    # Preview and CAD span may differ even though the delivered sections agree.
+    manifest["tip_fin"]["cap"]["projected_semispan_mm"] += .02
+    _write(full, "candidate.json", manifest)
+    for name in ("controls.json", "definition.json", *manifest["converter_files_sha256"]):
+        shutil.copyfile(bundle / name, full / name)
+    _bound_evidence(full, edit_spar=lambda source: source.update(workbook_sha256=workbook),
+                    edit_envelope=lambda source: source.update(workbook_sha256=workbook, catalog_sha256=catalog))
+
+    def verify():
+        return verify_finalist(bundle, full, workbook_sha256=workbook, catalog_sha256=catalog)
+
+    report = verify()
+    assert report["source_revision"] == light["source_revision"]
+    assert report["shared_artifact_hashes"] == {
+        "definition.json": light["definition_sha256"], "sections.json": light["sections_sha256"],
+        "controls.json": light["controls_sha256"], **light["converter_files_sha256"],
+    }
+    name = "outer_panel_right_s01.sldcrv"
+    (full / name).write_bytes(b"changed")
+    with pytest.raises(ValueError, match=f"checksum mismatch.*{name}"):
+        verify()
+    updated = _read(full, "candidate.json")
+    updated["converter_files_sha256"][name] = content_hash(b"changed")
+    _write(full, "candidate.json", updated)
+    with pytest.raises(ValueError, match="disagree on converter_files_sha256"):
+        verify()
+    shutil.copyfile(bundle / name, full / name)
+    updated["converter_files_sha256"][name] = light["converter_files_sha256"][name]
+    _write(full, "candidate.json", updated)
+    (full / "controls.json").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="different bytes for controls.json"):
+        verify()
+
+
+@pytest.mark.parametrize("change", ["missing", "tampered"])
+def test_legacy_full_bundle_requires_advertised_step(bundle, change):
+    _bound_evidence(bundle)
+    path = bundle / "tip_fin_right.step"
+    if change == "missing":
+        path.unlink()
+    else:
+        path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match=f"{change if change == 'missing' else 'checksum mismatch'}.*tip_fin_right.step"):
+        read_candidate(bundle)
 
 
 def test_geometry_is_continuous_through_fin_joint_with_bare_main_reference(bundle):

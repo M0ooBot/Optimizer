@@ -103,7 +103,7 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
             async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=30)) as client:
                 await client.initialize()
                 assert {tool.name for tool in (await client.list_tools()).tools} == {
-                    "evaluate_candidate", "compare_candidates",
+                    "evaluate_candidate", "verify_finalist_export", "compare_candidates",
                 }
 
                 async def call(tool, **inputs):

@@ -26,7 +26,8 @@ from .mvp_runtime import ComputeSettings, EvaluationCancelled, EvaluationRuntime
 from .propulsion import PROPS_DIR_ENV
 
 
-SUMMARY_FIELDS = ("run_id", "revision", "not_checked", "prediction_lb", "prediction_disagrees_by_factor_of_two",
+SUMMARY_FIELDS = ("run_id", "revision", "export_mode", "not_checked", "prediction_lb",
+                  "prediction_disagrees_by_factor_of_two",
                   "geometry_fidelity", "catalog_mass_differences", "departure", "primary_measure")
 ROW_FIELDS = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type",
               "criteria")
@@ -282,6 +283,16 @@ def evaluation_summary(record, result_path):
     if "payload" in record:
         summary["payload"] = payload_summary(record["payload"])
     summary["requirements"] = short_rows(record["requirements"])
+    for key, row in record["requirements"].items():
+        if screen := row.get("section_spar_screen"):
+            summary["requirements"][key]["section_spar_screen"] = {
+                **screen["screening"],
+                "halves": {side: half["screening"] for side, half in screen["halves"].items()},
+            }
+        if "section_piece_screen" in row:
+            summary["requirements"][key].update({field: row[field] for field in (
+                "section_piece_screen", "segments_per_half", "projected_span_m", "projected_span_basis",
+            )})
     return summary
 
 
@@ -447,6 +458,20 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         if include_detail:
             return saved
         return evaluation_summary(saved, design / "runs" / saved["run_id"] / "result.json")
+
+    @mcp.tool()
+    def verify_finalist_export(design_folder: str, light_revision: str, full_revision: str) -> dict[str, Any]:
+        """Verify shared geometry artifacts and inputs before evaluating a full finalist export."""
+        from .mvp_candidate import content_hash, local_bytes
+        from .mvp_fw_finalist import verify_finalist
+        from .mvp_power import catalog_parts
+
+        design = design_path(design_folder)
+        geometry = child(design, "geometry")
+        workbook_sha256 = content_hash(local_bytes(design, "workbook.xlsx"))
+        catalog_sha256 = content_hash(json.dumps(catalog_parts(catalog_dir), sort_keys=True).encode())
+        return verify_finalist(child(geometry, light_revision), child(geometry, full_revision),
+                               workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256)
 
     @mcp.tool()
     async def compare_candidates(design_folder: str, evaluation_ids: list[str]) -> dict[str, Any]:
