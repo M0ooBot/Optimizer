@@ -283,6 +283,27 @@ def test_crashes_and_timeouts_give_todays_error_without_orphans(tmp_path, monkey
     assert messages[0].startswith("AVL could not evaluate the flying wing: It appears AVL didn't produce an output file")
 
 
+def test_a_session_whose_avl_died_gives_the_fresh_result(avl_path, monkeypatch):
+    """Writing to a dead AVL fails differently on each platform. The state still runs fresh."""
+    candidate = _wing(airfoil="naca0012")
+    first, second = _states()[:2]
+    monkeypatch.setenv(AVL_SESSIONS_ENV, "0")
+    fresh = _run(FlyingWingAVL(candidate, avl_path), second)
+    monkeypatch.setenv(AVL_SESSIONS_ENV, "1")
+    fresh_runs = _fresh_runs(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        _run(avl, first)
+        session = mvp_fw_avl._SESSIONS.get().session
+        session.process.kill()
+        session.process.wait(timeout=10)
+        _assert_identical(_run(avl, second), fresh)
+        assert mvp_fw_avl._SESSIONS.get().session is None
+    assert len(fresh_runs) == 1
+    assert not Path(session.directory.name).exists()
+    assert not _avl_children()
+
+
 def test_avl_quits_when_its_worker_exits(avl_path, tmp_path):
     record = tmp_path / "avl.pid"
     script = f"""
@@ -295,7 +316,9 @@ with avl_session_scope():
     open({str(record)!r}, "w").write(str(_SESSIONS.get().session.process.pid))
     os._exit(0)
 """
-    environment = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
+    # The worker exits without cleanup, so its AVL files stay in this test's directory.
+    environment = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path),
+                   **{name: str(tmp_path) for name in ("TMPDIR", "TEMP", "TMP")}}
     subprocess.run([sys.executable, "-c", script], check=True, timeout=60, env=environment,
                    cwd=Path(__file__).parent.parent)
     pid = int(record.read_text())
