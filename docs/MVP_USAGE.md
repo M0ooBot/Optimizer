@@ -52,6 +52,29 @@ Search with `fw_export_candidate` in `mode: light`. `candidate.json` identifies 
 
 For full exports, W8 and W9 report the original WingBuilder spar and installation-clearance results. Both require evidence bound to the candidate CAD and evaluation workbook. W9 also binds the installation catalog and applies the intent's propeller-disc clearance floor. Missing, stale or inconsistent check evidence leaves the requirement open. A failed physical check in current evidence produces a fail verdict. Missing or changed bytes for an advertised artifact stop evaluation with an input error.
 
+### Power-set rules in the intent
+
+These optional keys sit under `configuration` in `intent.yaml`. The evaluator checks them before any solve.
+
+| Key | Value | Effect |
+|---|---|---|
+| `allowed_motors` | Nonempty list of catalog motor IDs | Refuses a workbook whose motor is another catalog motor. Without the key any catalog motor is accepted. |
+| `folding_propellers_only` | `true` or `false` (default) | `true` refuses a propeller whose catalog entry lacks `folding: true`. |
+| `propeller_table_above_range` | `refuse` (default) or `hold_top_re` | Sets how points above a propeller table's overall RPM or Reynolds range are treated. `refuse` leaves the check open unless a current, power or RPM limit binds inside the range. `hold_top_re` holds Ct and Cp at the table's top Reynolds number. The advance-ratio range is strict under both. |
+
+A broken rule, an unknown policy or a malformed value stops the evaluation with an input error that names the key or part. A part missing from the catalog leaves the dependent checks open instead.
+
+With `hold_top_re`, every operating point carries a `propeller_table` label. Its `status` compares the point with the runs measured at its condition, named in `data`: static runs at J = 0 and wind-tunnel runs in forward flight. A UIUC table's static runs often reach a higher RPM than its wind-tunnel runs, so a point can lie inside the table but past the measurements.
+
+- `measured`: inside those runs.
+- `extrapolated`: inside the table's overall range but outside those runs. Ct and Cp follow the table's fit.
+- `held`: above the overall range, with Ct and Cp held. `coefficient_rpm` and `coefficient_re_75` state where they were read.
+- `computed`: inside an APC table, which is simulation output.
+
+`rpm_beyond_measured` and `re_beyond_measured` give the distance past those runs, negative below the slowest one. They are null when the table does not record the runs separately. A check that read an extrapolated or held point, directly or through a powered trim, lists it under `propeller_table_held` with its case, status and distance. `tracked.propeller_table_hold` collects those lists by check, including the recommended CG, and `not_checked` names the checks. The default `refuse` policy adds no labels. Its forward-flight points can still follow the fit past the wind-tunnel runs.
+
+Some makers rate a motor for a limited time. When its catalog entry sets `continuous_rating_duration_s`, each operating point carries a `motor_rating` with that duration, and `not_checked` states that the current and power limits are not continuous ratings. A required catalog rating that is missing or null leaves the power checks open and names the field.
+
 ## Geometry and evidence
 
 For printed LW-PLA outer panels with comparable construction, apply the [UTAT outer-panel mass preset](UTAT_LWPLA_OUTER_PANEL.md) to the intended surface component in the design workbook; for regular-PLA panels, the provisional [FW1 regular-PLA preset](evidence/fw1-regular-pla-slice/README.md) `fw1-regular-pla-outer-panel-v1`. The evaluation uses the literal rates and source saved in that workbook.

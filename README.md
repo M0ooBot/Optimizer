@@ -12,7 +12,7 @@ The docs are the spec, in reading order:
 
 The [agent-led aircraft design studies draft](docs/AIRCRAFT_DESIGN_STUDIES.md) describes the proposed redesign, from sizing an aircraft with no geometry to verifying the designer’s fuselage and incorporating CFD results.
 
-The [fixed-candidate MVP guide](docs/MVP_USAGE.md) covers the SAE workbook, geometry evidence, MCP evaluations and side-by-side comparisons.
+The [fixed-candidate MVP guide](docs/MVP_USAGE.md) covers the SAE and flying-wing workbooks, geometry evidence, MCP evaluations and side-by-side comparisons.
 
 ## Quick start
 
@@ -124,7 +124,7 @@ motor mount; see `docs/FINDINGS.md` §10 for the current champion and
   whole published APC catalogue ships alongside the complete UIUC Propeller Data
   Site — **661 fitted tables**, browsable with `planeopt props` — so diameter and
   pitch are a design choice, not a data limit. 218 of those are wind-tunnel
-  *measurement* rather than APC's simulation output, and 71 are folding blades
+  *measurement* rather than APC's simulation output, and 61 are folding blades
 
 ```sh
 uv run planeopt optimize missions/endurance_sample.py -a aircraft/vtail_sample
