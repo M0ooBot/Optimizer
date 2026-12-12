@@ -180,7 +180,7 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | Cn_β at cruise | 0.001 |
 | Dutch roll damping | −0.03 |
 
-The first C1 evaluation saved nothing. The search client's own one-hour call limit expired and closed the connection, so the server stopped the run as designed. The client limit is now four hours.
+The first C1 evaluation saved nothing. The search client's own one-hour call limit expired and closed the connection, so the server stopped the run as designed.
 
 ### C2: balance and stability first
 
@@ -204,6 +204,8 @@ The first C1 evaluation saved nothing. The search client's own one-hour call lim
 | Cn_β at cruise | 0.037, below the 0.04 floor |
 | Dutch roll damping | 0.08, 0.07 at the worst band edge |
 | Fin print fit | Fails. The fin is about 480 mm long in its best sampled orientation. |
+
+The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the launching shell's limit ended the client. C1 and C2 wait for the Optimizer version that makes the lifting-line cross-check optional.
 
 ### C3: fins that print in one piece
 
