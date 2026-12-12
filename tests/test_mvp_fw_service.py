@@ -107,6 +107,30 @@ def test_installed_receiver_takes_its_catalog_mass(fw_design, tmp_path):
     assert "receiver: mass inputs" in mass["missing"]
 
 
+def test_folding_only_intent_refuses_a_fixed_propeller(fw_design):
+    from openpyxl import load_workbook
+
+    book = load_workbook(fw_design / "workbook.xlsx")
+    sheet = book["Parts"]
+    header = [cell.value for cell in sheet[1]]
+    prop_row = next(row for row in sheet.iter_rows(min_row=3) if row[header.index("component_id")].value == "prop")
+    prop_row[header.index("catalog_id")].value = "apc-8x4e"
+    book.save(fw_design / "workbook.xlsx")
+    with pytest.raises(ValueError, match="only folding propellers, and prop uses 'apc-8x4e'"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    assert intent["configuration"].pop("folding_propellers_only") is True
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    assert evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)["departure"] == "hand_launch"
+
+    intent["configuration"]["folding_propellers_only"] = "yes"
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    with pytest.raises(ValueError, match="must be true or false"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+
+
 def test_pending_sae_accepts_subset_without_energy(sae_design):
     path = sae_design / "intent.yaml"
     spec = yaml.safe_load(path.read_bytes())

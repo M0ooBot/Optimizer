@@ -260,6 +260,25 @@ def _hand_launch(intent):
     return intent.get("configuration", {}).get("departure") == "hand_launch"
 
 
+def check_folding_propellers(intent, inputs, catalog):
+    """Refuse a power set whose propeller breaks the intent's folding-only rule.
+
+    A propeller missing from the catalog is left to the power-set checks,
+    which keep the dependent requirements open.
+    """
+    required = intent.get("configuration", {}).get("folding_propellers_only", False)
+    if type(required) is not bool:
+        raise ValueError("configuration.folding_propellers_only must be true or false")
+    if not required:
+        return
+    for _, component, _ in inputs.power_channels:
+        catalog_id = inputs.parts[component].catalog_id
+        if catalog_id in catalog and catalog[catalog_id].get("folding") is not True:
+            raise ValueError(
+                f"The design intent allows only folding propellers, and {component} uses "
+                f"{catalog_id!r}, which the catalog does not mark as folding")
+
+
 def parse_requirements(intent):
     """Resolve criteria and validate limits independently of reporting identifiers."""
     if not isinstance(intent, dict) or intent.get("schema_version") != 1:
@@ -557,6 +576,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
         raise ValueError("Candidate tail type and the intent's departure configuration disagree")
     with stage("catalog_and_input_hashes"):
         catalog = catalog_parts(catalog_dir)
+        check_folding_propellers(intent, inputs, catalog)
         hashes = {"intent.yaml": content_hash(intent_bytes), "workbook.xlsx": content_hash(workbook_bytes),
                   "catalog": content_hash(json.dumps(catalog, sort_keys=True).encode())}
         if candidate:
