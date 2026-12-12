@@ -119,9 +119,17 @@ def test_benchmark_records_cg_governors_and_gates_aerodynamic_ends(tmp_path, cap
     path = tmp_path / "physical.jsonl"
     path.write_text(json.dumps(record) + "\n", encoding="utf-8")
     assert audit([str(path), "--require-bounded-cg"]) == 0
+    capsys.readouterr()
     assert audit([str(path), "--require-aerodynamic-cg-ends"]) == 1
+    # A bounded scan that misses only the aerodynamic-end gate still has its bounded CG.
+    output = json.loads(capsys.readouterr().out)
+    assert output["bounded_cg_missing"] is False
+    assert output["cg_gate_failure"] == "A CG range end is not set by an aerodynamic must"
     record["recommended_cg"]["min_governor"] = {**aerodynamic, "limit": "W3", "must": "W3"}
     assert cg_gate_failure(flight_workload(record), aerodynamic_ends=True) is None
     record["recommended_cg"] = {"status": "open"}
     assert cg_gate_failure(flight_workload(record), aerodynamic_ends=True) == "No bounded CG scan"
-    capsys.readouterr()
+    path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+    assert audit([str(path), "--require-aerodynamic-cg-ends"]) == 1
+    output = json.loads(capsys.readouterr().out)
+    assert output["bounded_cg_missing"] is True and output["cg_gate_failure"] == "No bounded CG scan"

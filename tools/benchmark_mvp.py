@@ -101,10 +101,13 @@ def flight_workload(record):
                 cg_stations_evaluated=len(cg_stations), cg_governors=governors)
 
 
+NO_BOUNDED_CG = "No bounded CG scan"
+
+
 def cg_gate_failure(coverage, *, bounded=False, aerodynamic_ends=False):
     """Name why a run misses the requested CG gate, or return None."""
     if (bounded or aerodynamic_ends) and (coverage["cg_status"] != "bounded" or not coverage["cg_stations_verified"]):
-        return "No bounded CG scan"
+        return NO_BOUNDED_CG
     if aerodynamic_ends and any(governor["kind"] != "aerodynamic" for governor in coverage["cg_governors"].values()):
         return "A CG range end is not set by an aerodynamic must"
     return None
@@ -193,7 +196,7 @@ def audit(argv):
             print(json.dumps(dict(file=str(path), run_id=record.get("run_id"), coverage=coverage,
                                   avl_executable_sha256=_avl_build(record),
                                   reference_avl_executable_sha256=_avl_build(reference) if reference else None,
-                                  parity_differences=differences, bounded_cg_missing=bool(cg_failed),
+                                  parity_differences=differences, bounded_cg_missing=cg_failed == NO_BOUNDED_CG,
                                   cg_gate_failure=cg_failed), allow_nan=False))
     return int(failed)
 
