@@ -305,6 +305,10 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                 summary["requirements"][key]["section_spar_screen"] = {
                     **screen["screening"], "halves": {side: half["screening"] for side, half in screen["halves"].items()},
                 }
+            if "section_piece_screen" in row:
+                summary["requirements"][key].update({field: row[field] for field in (
+                    "section_piece_screen", "segments_per_half", "projected_span_m", "projected_span_basis",
+                )})
         return summary
 
     @mcp.tool()

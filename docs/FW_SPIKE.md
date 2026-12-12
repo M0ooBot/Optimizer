@@ -49,7 +49,7 @@ The light bundle ships the manifest, definition, sections, controls, Converter s
 
 For the frozen `fw1-input` reference, the Optimizer MCP tool verified 137 shared files between `fw1-cold-final` (WingBuilder `d61b566b`) and the pre-optimization full `fw1-speed` (WingBuilder `390d7e64`). The section SHA-256 was `906dd03375878d13055f6b3bcf1c6e105daf0ffa8e4cf81fcd40e62fcdeb0129`. The verification included the workbook and catalog bindings, the definition and controls, and all 134 Converter files. The Optimizer also read and checked the light bundles for `nose-150`, `fw1-002` and `fw1-003`.
 
-An MCP evaluation of `fw1-cold-final` using the bound workbook and catalog and an intent limited to W1, W8 and W9 saved the verified input hashes. W1 reported two upright panel segments per half and left capped-fin fit open. W8 reported estimated socket engagement below the requirement on both trial axes. W8, W9 and both skin-fidelity rows remained open pending full CAD. This call exercised the geometry and evidence workflow with the actual export.
+An MCP evaluation of `fw1-cold-final` using the bound workbook and catalog and an intent limited to W1, W8 and W9 saved the verified input hashes. W1 reported two upright panel segments per half and left capped-fin fit open. The default MCP response includes the sampled print screen and segment count. W8 reported estimated socket engagement below the requirement on both trial axes. W8, W9 and both skin-fidelity rows remained open pending full CAD. This call exercised the geometry and evidence workflow with the actual export.
 
 ### Before FW-1 and FW-2
 

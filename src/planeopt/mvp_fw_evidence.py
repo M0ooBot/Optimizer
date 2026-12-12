@@ -103,9 +103,19 @@ def _light_half_status(half, side, manifest, geometry, spar, requirements):
     mirror = np.array([1 if side == "right" else -1, 1, 1])
     root = np.asarray(half["axis_root_mm"]) * mirror
     direction = np.asarray(half["axis_direction"]) * mirror
-    root_x = geometry.main_rows[geometry.centre_index][1].le_mm[0]
+    section = geometry.main_rows[geometry.centre_index][1]
+    root_x = section.le_mm[0]
     if not math.isclose(root[0], root_x, abs_tol=POINT_TOLERANCE_MM):
         raise ValueError(f"Light spar axis does not start at the {side} centre-section joint")
+    local_root = np.asarray([section.chord_axis, section.up_axis]) @ (root - section.le_mm)
+    outline = np.asarray(section.profile) * section.chord_mm
+    low, high = outline.min(axis=0), outline.max(axis=0)
+    # The trial line can sit outside the profile if the screen finds a
+    # concern. A margin of one local profile thickness keeps those trials
+    # while bounding the axes used in the mass model to the joint vicinity.
+    thickness = high[1] - low[1] + POINT_TOLERANCE_MM
+    if np.any(local_root < low - thickness) or np.any(local_root > high + thickness):
+        raise ValueError(f"Light spar axis starts too far from the sampled {side} joint profile")
     screening = half.get("screening")
     if not isinstance(screening, dict):
         raise ValueError(f"Missing light spar screen for {side}")

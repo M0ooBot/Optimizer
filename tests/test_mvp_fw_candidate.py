@@ -194,6 +194,8 @@ def test_light_bundle_rejects_advertised_cad_artifacts(bundle, field):
 
 @pytest.mark.parametrize(("edit", "message"), [
     (lambda a, h: h["axis_root_mm"].__setitem__(0, 20), "does not start"),
+    (lambda a, h: h["axis_root_mm"].__setitem__(1, 10000), "too far from the sampled left joint profile"),
+    (lambda a, h: h["axis_root_mm"].__setitem__(2, -10000), "too far from the sampled left joint profile"),
     (lambda a, h: h.update(required_centre_socket_engagement_mm=2), "engagement requirements"),
     (lambda a, h: h.update(required_full_diameter_engagement_mm=-1), "engagement requirements"),
     (lambda a, h: h.update(installed_length_m=.4), "installed length disagrees"),
@@ -250,6 +252,19 @@ def test_light_trial_spar_considers_spanwise_radius_at_the_end(bundle):
         half["screening"].update(status="concern", issues=["estimated_tip_engagement_exceeds_sampled_span"])
     spar["screening"]["status"] = "concern"
     publish()
+    assert read_candidate(bundle).light_analysis["spar"]["screening"]["status"] == "concern"
+
+
+def test_light_trial_spar_accepts_a_nearby_axis_outside_the_joint_profile(bundle):
+    _light_evidence(bundle, screening="concern")
+    geometry = read_candidate(bundle).fw_geometry
+    section = geometry.main_rows[geometry.centre_index][1]
+    ys = section.skin_mm(np.asarray(section.profile))[:, 1]
+    analysis = _read(bundle, "analysis.json")
+    analysis["spar"]["halves"]["left"]["axis_root_mm"][1] = float(ys.max() + .5 * np.ptp(ys))
+    manifest = _read(bundle, "candidate.json")
+    manifest["analysis_sha256"] = _write(bundle, "analysis.json", analysis)
+    _write(bundle, "candidate.json", manifest)
     assert read_candidate(bundle).light_analysis["spar"]["screening"]["status"] == "concern"
 
 

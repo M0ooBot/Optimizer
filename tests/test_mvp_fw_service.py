@@ -288,6 +288,39 @@ def test_light_candidate_snapshot_and_evaluation_keep_physical_checks_open(fw_de
     assert "section estimate" in mass["source"]
 
 
+def test_light_mcp_summary_includes_the_sampled_print_screen(fw_design):
+    pytest.importorskip("mcp")
+    from mcp import ClientSession
+    from mcp.client.stdio import stdio_client
+
+    path = fw_design / "intent.yaml"
+    spec = yaml.safe_load(path.read_bytes())
+    spec["requirements"] = [item for item in spec["requirements"] if item["id"] == "W1"]
+    path.write_text(yaml.safe_dump(spec), encoding="utf-8")
+    _light_evidence(fw_design / "geometry" / EXAMPLE.name,
+                    content_hash((fw_design / "workbook.xlsx").read_bytes()),
+                    content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode()))
+
+    async def exercise():
+        parameters = server_parameters(
+            "--designs-root", str(fw_design.parent), "--catalog", str(CATALOG),
+            env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
+        )
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=45)) as client:
+                await client.initialize()
+                response = await client.call_tool("evaluate_candidate", {
+                    "design_folder": fw_design.name, "candidate_revision": EXAMPLE.name,
+                })
+                assert not response.isError, response.content
+                return response.structuredContent["requirements"]["W1"]
+
+    row = asyncio.run(exercise())
+    assert row["status"] == "open" and row["segments_per_half"] == 2
+    assert row["section_piece_screen"]["pieces"]["tip_fin_left"]["verdict"] == "sampled_fit"
+    assert "segments" not in row
+
+
 @pytest.mark.parametrize("stale_input", ["workbook.xlsx", "catalog"])
 def test_light_evaluation_rejects_stale_installation_inputs(fw_design, stale_input):
     workbook = content_hash((fw_design / "workbook.xlsx").read_bytes())
