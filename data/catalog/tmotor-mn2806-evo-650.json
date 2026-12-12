@@ -10,10 +10,10 @@
   "override_revision": null,
   "kv_rpm_per_v": 650,
   "mass_kg": {
-    "low": 0.04275,
-    "expected": 0.045,
-    "high": 0.04725,
-    "basis": "Maker's 45 g including the 50 mm enamelled leads, with a 5% study allowance either way pending weighing. The propeller mount and hub belong to the propeller entry's installed mass. Lead extensions and connectors belong to the workbook's installation hardware."
+    "low": 0.04775,
+    "expected": 0.053,
+    "high": 0.05925,
+    "basis": "Maker's 45 g including the 50 mm enamelled leads, with a 5% study allowance either way, plus an estimated 8 g (5 to 12 g) for the supplied 20 mm M6 propeller mount with its nut and screws and the 6-to-8 mm sleeve. The maker lists no mass for those parts. They are counted here, with every propeller, and in no propeller entry. The propeller entries cover the blades, yoke and fasteners and an unused 5 mm shaft adapter, so the pair errs slightly heavy. Lead extensions and connectors belong to the workbook's installation hardware. Weigh all of it."
   },
   "body_diameter_mm": 33.5,
   "body_length_mm": 26,
@@ -31,10 +31,10 @@
     "low": 0.3,
     "expected": 0.35,
     "high": 0.4,
-    "basis": "Effective resistance between the ESC input and the shaft, fitted to the maker's bench, not the winding resistance. At 100% throttle (V - rpm / Kv) / I is 0.345 ohm with the P12x4 and 0.354 ohm with the P13x4.4. It includes the bench ESC's loss, so effective_voltage_ratio is 1 and the flight ESC's efficiency is not applied again. At the two measured 100% currents 0.35 ohm gives the measured speed within 0.7%. From 40% throttle up it gives the measured input power within 3.1%, taking torque as proportional to speed squared. Those rows imply 0.32 to 0.38 ohm, and about 0.33 ohm near 160 W, which the study range covers."
+    "basis": "Effective resistance between the ESC input and the shaft, fitted to the maker's bench, not the winding resistance. At 100% throttle (V - rpm / Kv) / I is 0.345 ohm with the P12x4 and 0.354 ohm with the P13x4.4. It includes the bench ESC's loss, so effective_voltage_ratio is 1 and the flight ESC's efficiency is not applied again. At the two measured 100% currents 0.35 ohm gives the measured speed within 0.7%. From 40% throttle up it gives the measured input power within 3.2%, taking torque as proportional to speed squared and the expected 0.495 A no-load current. Those rows imply 0.31 to 0.37 ohm, and about 0.33 ohm near 160 W, which the study range covers."
   },
   "listed_resistance_ohm": 0.201,
-  "listed_resistance_basis": "Maker's internal resistance, recorded for reference and not read by the model. On its own it predicts 9 to 15% less bench input power than measured from 40% throttle up and 12 to 14% more speed at 100% throttle, so it would overstate thrust.",
+  "listed_resistance_basis": "Maker's internal resistance, recorded for reference and not read by the model. On its own, with the expected no-load current, it predicts 8 to 15% less bench input power than measured from 40% throttle up and 12 to 14% more speed at 100% throttle, so it would overstate thrust.",
   "effective_voltage_ratio": {
     "low": 1,
     "expected": 1,
@@ -82,12 +82,12 @@
     "url": "https://cn.tmotor.com/uploadfile/downloads/tmotor-mn2806evo-motor-3d-model.step",
     "drawing_url": "https://cn.tmotor.com/uploadfile/downloads/tmotor-mn2806evo-motor-2d-drawings.pdf",
     "drawing_sha256": "c909c8487e84d0455b86f368cca5a88ba72e41fbadb1f0acb55a62a13dbad647",
-    "identity_basis": "The exact MN2806 EVO product page links this STEP and lists only the 650 KV winding. The file names its product 2806EVO. The solid matches the maker's drawing: 33.5 mm diameter, 26 mm overall, 4 mm shaft standing 5.5 mm, 2.1 mm base stub, 4 x M3 on 12 mm at the propeller side, and 2 x M3 on 19 mm and 2 x M3 on 25 mm at the base. The maker's terms reserve redistribution, so the file is not committed.",
+    "identity_basis": "The exact MN2806 EVO product page links this STEP and lists only the 650 KV winding. The file names its product 2806EVO. The solid matches the maker's drawing: 33.5 mm diameter, 26 mm overall, 4 mm shaft standing 5.5 mm, 2.1 mm base stub, 4 x M3 on 12 mm at the propeller side, and 2 x M3 on 19 mm and 2 x M3 on 25 mm at the base. The maker's product page reads 'All rights reserved' and gives no licence for the file, so the file is not committed.",
     "derivation": "tools/validate_catalog_geometry.py",
     "output_shaft": {"direction": [-1, 0, 0], "through_mm": [0, 0, 0], "diameter_mm": 4}
   },
   "not_in_geometry": [
-    "motor leads, extensions and connectors",
+    "leads, extensions and connectors",
     "propeller mount, sleeve and folding hub"
   ],
   "approval_gaps": [

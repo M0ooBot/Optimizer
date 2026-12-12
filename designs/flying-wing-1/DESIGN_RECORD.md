@@ -30,37 +30,39 @@ Designer ruling, replacing the KDE2315XF-965 below: the T-Motor Antigravity MN28
 
 **Mounting gaps.** The supplied 20 mm mount has an M6 stud, and the yoke's 8 mm bore needs a 6-to-8 mm sleeve. Whether the stud is long enough for the yoke is unconfirmed. The 50 mm enamelled leads need extensions, and the open motor's vents behind the mount must stay clear.
 
+**Mount and sleeve mass.** The motor entry carries an estimated 8 g (5 to 12 g) for the supplied mount with its nut and screws and the sleeve, on top of the motor's 45 g. The maker lists no mass for them. As aluminium, the 20 mm base and the M6 stud and nut come to about 3 g each, the steel M3 screws to 1 to 2 g and the sleeve to about 0.5 g. The propeller entries do not include these parts. They still allow for a 5 mm shaft adapter this motor does not use, so the total errs slightly heavy. Weigh the assembled stack.
+
 **ESC fit.** The 20A Mini's 34 × 15 × 10 mm box at the unchanged x 0.205 m spans x 0.188 to 0.222 m. It clears the pack at its aft limit (x 0.1865 m) and the receiver board (x 0.2235 m) by 1.5 mm each, so the 30A Mini's 3.5 mm overlaps are gone. No wires, plugs or mounts are included in those gaps.
 
 **Candidate A with the merged workbook** (archived `fw1-003` geometry, 2 W avionics, 14.8 V open circuit unless stated):
 
 | Quantity | Value |
 |---|---|
-| Mass, low / expected / high | 0.652 / 0.813 / 1.013 kg (34 g lighter than the KDE set at the expected estimate) |
-| CG at the workbook stations | x 191 mm with the pack forward, 199 mm aft. A trims near 108 mm. |
-| First-section stall, 20 °C | 7.91 m/s (6.87 to 9.27 over the W7 range), 0.09 m/s inside the 8.0 m/s limit |
-| First-section stall, 0 °C | 7.61 m/s |
-| Launch speed, 20 / 0 °C | 9.49 / 9.14 m/s |
+| Mass, low / expected / high | 0.657 / 0.821 / 1.025 kg (26 g lighter than the KDE set at the expected estimate) |
+| CG at the workbook stations | x 193 mm with the pack forward, 201 mm aft. A trims near 108 mm. |
+| First-section stall, 20 °C | 7.94 m/s (6.89 to 9.32 over the W7 range), 0.06 m/s inside the 8.0 m/s limit |
+| First-section stall, 0 °C | 7.65 m/s |
+| Launch speed, 20 / 0 °C | 9.53 / 9.18 m/s |
 
 | Power, 10×6 | 20 °C | 0 °C |
 |---|---|---|
-| Static thrust and T/W | 8.71 N, 1.09, measured | 9.15 N, 1.15, held |
-| Static thrust and T/W, fresh pack (16.8 V) held to 160 W | 10.1 N, 1.27, held | 10.4 N, 1.30, held |
+| Static thrust and T/W | 8.71 N, 1.08, measured | 9.15 N, 1.14, held |
+| Static thrust and T/W, fresh pack (16.8 V) held to 160 W | 10.1 N, 1.26, held | 10.4 N, 1.29, held |
 | Thrust at 9 m/s | 6.83 N, extrapolated | 7.18 N, held |
 | Thrust at 9 m/s, fresh pack held to 160 W | 7.87 N, held | 8.01 N, held |
 | Full-throttle motor current, static / 9 m/s | 8.8 / 9.2 A | 9.1 / 9.6 A |
 | Same, fresh pack held to 160 W | 10.1 / 10.3 A | 10.3 / 10.5 A |
-| Climb at launch speed, CG at 108 mm | at least 2.46 m/s at 15°, 4.1 N to spare | at least 2.36 m/s at 15°, 4.5 N to spare |
-| Cruise power at 12 m/s, avionics included, CG at 108 mm | 17.6 W, measured | 17.3 W, measured |
-| Cruise power at 12 m/s, workbook CG | 24 to 26 W, measured | 23 to 25 W, measured |
+| Climb at launch speed, CG at 108 mm | at least 2.47 m/s at 15°, 4.0 N to spare | at least 2.38 m/s at 15°, 4.5 N to spare |
+| Cruise power at 12 m/s, avionics included, CG at 108 mm | 17.7 W, measured | 17.4 W, measured |
+| Cruise power at 12 m/s, workbook CG | 25 to 27 W, measured | 24 to 25 W, measured |
 
 The labels describe the propeller table only. Measured points lie inside the UIUC runs, extrapolated points follow the table's fit past the wind-tunnel runs, and held points keep the coefficients at the table's top. The measured blade is the predecessor of the CAMcarbon Z blade. The 0.30 to 0.40 Ω range moves static thrust by about ±5 %.
 
 - **160 W needs a throttle limit.** On a nominal pack full throttle takes 127 to 139 W. On a fresh pack it would take 176 W static at 20 °C and 192 W at 9 m/s at 0 °C. Holding 160 W means about 96 % throttle static at 20 °C and 93 % at 9 m/s at 0 °C. Nothing on the aircraft enforces it.
-- **Climb stays open at the workbook stations.** There the 15° trim needs +24° of elevon at full throttle and about +27° for the steady climb, past the 20° stop. With the CG at 108 mm they need −8° and −5°.
+- **Climb stays open at the workbook stations.** There the 15° trim needs +25° of elevon at full throttle and about +27° for the steady climb, past the 20° stop. With the CG at 108 mm they need −7° to −8° and −5°.
 - **W7 still fails on stall location.** The first section stalls at 84 % semispan against the 60 % limit, so the speed margin alone does not pass it. W2 to W6 and W12 fail too at these stations.
 - **Cruise power is optimistic.** The drag model leaves out the fins, the centre installation and the hinge gaps.
-- **Other propellers at 20 °C, static T/W.** 8×4 0.57, 9×5 0.82, 9×6 0.79, 10×8 1.00 and 11×6 1.27. The 10×8 and 11×6 reach 160 W before full throttle even on a nominal pack.
+- **Other propellers at 20 °C, static T/W.** 8×4 0.57, 9×5 0.81, 9×6 0.78, 10×8 0.99 and 11×6 1.25. The 10×8 and 11×6 reach 160 W before full throttle even on a nominal pack.
 
 ## Motor: KDE2315XF-965 (2026-12-12)
 
@@ -137,7 +139,7 @@ Computed on 2026-12-12 from the workbook with the KDE motor, the M0184 receiver,
 | Launch speed, 20 °C | 8.1 m/s | 9.7 m/s |
 | Static thrust-to-weight, KDE and 8×4, 20 °C / 0 °C | 1.59 / 1.69 | 1.11 / 1.18 |
 
-With the [MN2806 EVO power set](#motor-t-motor-mn2806-evo-kv650-2026-12-12) the expected mass falls to 0.813 kg and the 20 °C stall speed to 7.91 m/s.
+With the [MN2806 EVO power set](#motor-t-motor-mn2806-evo-kv650-2026-12-12) the expected mass falls to 0.821 kg and the 20 °C stall speed to 7.94 m/s. Before the 8 g mount and sleeve allowance they were 0.813 kg and 7.91 m/s.
 
 At the KDE set's mass A misses W7's 8.0 m/s by 0.06 m/s at the expected estimate, before its other W7 misses. The build needs more area, less mass or both. The present stations also leave A's CG near x 197 mm, against about 108 mm where A trims.
 

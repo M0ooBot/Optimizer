@@ -19,7 +19,7 @@
     "low": 0.018,
     "expected": 0.025,
     "high": 0.033,
-    "basis": "Study estimate for blades, 42 mm yoke, 5 mm shaft adapter and fasteners, scaled up from the 8x4 entry for the longer blades. The maker lists no blade mass. Weigh final assembly."
+    "basis": "Study estimate for blades, 42 mm yoke, 5 mm shaft adapter and fasteners, scaled up from the 8x4 entry for the longer blades. The maker lists no blade mass. The T-Motor MN2806 EVO's propeller mount and 6-to-8 mm sleeve are not included, because that motor's entry carries them. Weigh final assembly."
   },
   "installation_note": "The SKU supplies folding blades. The maker's size assumes a 42 mm yoke, and other yokes change diameter and pitch. Verify that the selected yoke, adapter and rotation install the blades in the correct orientation and allow pusher folding with positive stops. Run only with ESC soft start, as the maker requires, and verify the maximum RPM of the complete installed assembly.",
   "table_key": "uiuc_ancf_10x6",
