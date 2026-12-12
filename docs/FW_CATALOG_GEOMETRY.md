@@ -61,26 +61,39 @@ The flying wing may use folding propellers only. The intent's `folding_propeller
 
 Order numbers, maximum rpm and the 8 mm blade roots come from the maker's catalog. Sizes assume aero-naut's 42 mm yoke, which UIUC also used. aero-naut sells the 9×5 and 10×6 only as CAMcarbon Z blades, whose root profile was revised for closer folding. [Maker catalog](https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf) · [UIUC volume 3](https://m-selig.ae.illinois.edu/props/volume-3/propDB-volume-3.html)
 
-The UIUC tables were measured only up to about 7,500 rpm. By default the evaluator does not extrapolate past a table's RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above a table's measured RPM or Reynolds range, Ct and Cp are then held at the table's highest measured Reynolds number for the point's advance ratio. Each such operating point carries a `propeller_table` label with status `held`, the held coefficients' RPM and Reynolds number, and how far the point lies past the measured RPM and Reynolds maxima. Each check that read a held point, directly or through a powered trim, lists it under `propeller_table_held`. The run lists those checks, and the CG scan when its powered trims are held, in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal.
+Each UIUC table joins two sets of runs. The static runs reach 7,453 to 7,540 rpm. The wind-tunnel runs, at advance ratios above about 0.1, cover only about 3,030 to 6,015–6,044 rpm. In forward flight a table therefore follows its fit past the measurements above about 6,040 rpm, although its overall range continues to about 7,500 rpm. Each table's `measured_ranges` gives both sets' RPM and Reynolds limits, taken from the UIUC source files by `tools/ingest_uiuc.py`.
+
+By default the evaluator refuses points outside a table's overall RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above the overall RPM or Reynolds range, Ct and Cp are then held at the table's top Reynolds number. The static runs set that top, so the held values in forward flight are themselves read from the fit past the wind-tunnel runs. Holding at the wind-tunnel top instead would lower Ct by 2 to 6 % and change Cp by less than 2 % for the 9 m/s points below. The hold keeps the table's top because it accepts the same points the default does and stays continuous with them.
+
+Under this policy every operating point carries a `propeller_table` label, judged against the static runs at J = 0 and the wind-tunnel runs in forward flight:
+
+| Status | Meaning |
+| --- | --- |
+| `measured` | Inside the runs for its condition |
+| `extrapolated` | Inside the table's overall range but outside those runs, so Ct and Cp follow the fit |
+| `held` | Above the overall range, with Ct and Cp held at its top |
+| `computed` | Inside an APC table, which is simulation output, not measurement |
+
+Extrapolated and held labels give the signed distance past those runs in rpm and Reynolds number. A held label also gives the held coefficients' RPM and Reynolds number. Each check that read an extrapolated or held point, directly or through a powered trim, lists it under `propeller_table_held`. The run lists those checks, and the CG scan when its powered trims are affected, in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal.
 
 Full-throttle runs on 2026-12-12 with the Tattu 1300 mAh 4S pack at 14.8 V open circuit, 2 W of avionics, 0 °C and 20 °C at 150 m, static and at 9 m/s:
 
-- **Without the hold.** On the KDE2315XF-965 with its proposed Skywalker 30A V2 Mini, every UIUC entry passes the measured range before full throttle or the motor's 26 A limit, so static thrust and the launch point are refused on both days. On the Cobras, only the C-2808/30 keeps any UIUC point inside a table, because its 20 A limit binds first: the 10×8 and 11×6 at 20 °C, and the 11×6 at 9 m/s at 0 °C. The colder, denser air raises the Reynolds number at the same rpm and pushes the other 0 °C points past it. Every UIUC entry is refused at full throttle on the C-2814/16 and C-2814/20.
+- **Without the hold.** On the KDE2315XF-965 with its proposed Skywalker 30A V2 Mini, every UIUC entry passes its table's range before full throttle or the motor's 26 A limit, so static thrust and the launch point are refused on both days. On the Cobras, only the C-2808/30 keeps any UIUC point inside a table, because its 20 A limit binds first: the 10×8 and 11×6 at 20 °C, and the 11×6 at 9 m/s at 0 °C. The colder, denser air raises the Reynolds number at the same rpm and pushes the other 0 °C points past it. Every UIUC entry is refused at full throttle on the C-2814/16 and C-2814/20.
 - **8×4.** The APC stand-in's table covers these speeds, so the 8×4 is never held or refused.
-- **Cruise.** 1.5 N at 12 m/s lies inside every table on every motor.
+- **Cruise.** 1.5 N at 12 m/s lies inside every table on every motor. It also lies inside the wind-tunnel runs, except on the 9×5 (5,990 to 6,132 rpm), which passes them by up to 1 % in rpm and 5 % in Reynolds number.
 
-With the hold, the KDE's full-throttle points become assessable. The percentage is how far the point lies above the table's measured maximum rpm. `26 A limit` marks a point set by the motor's current rating rather than full throttle.
+With the hold, the KDE's full-throttle points become assessable. The percentage is how far the point lies above the fastest run measured at its condition: a static run for the static columns and a wind-tunnel run for the 9 m/s columns. `26 A limit` marks a point set by the motor's current rating rather than full throttle.
 
 | Propeller on the KDE | Static, 0 °C | Static, 20 °C | 9 m/s, 0 °C | 9 m/s, 20 °C |
 | --- | --- | --- | --- | --- |
 | 8×4 | 9.8 N, 11,949 rpm | 9.2 N, 12,039 rpm | 7.5 N, 11,980 rpm | 7.1 N, 12,067 rpm |
-| 9×5 Z | 13.6 N, 11,143 rpm, +48 % | 12.9 N, 11,255 rpm, +49 % | 11.0 N, 11,034 rpm, +46 % | 10.4 N, 11,154 rpm, +48 % |
-| 9×6 | 12.9 N, 10,766 rpm, +44 % | 12.3 N, 10,893 rpm, +46 % | 11.3 N, 10,679 rpm, +43 % | 10.8 N, 10,821 rpm, +45 % |
-| 10×6 Z | 17.6 N, 10,189 rpm, +37 % | 16.8 N, 10,326 rpm, +39 % | 15.1 N, 9,959 rpm, 26 A limit, +34 % | 14.6 N, 10,167 rpm, +36 % |
-| 10×8 | 12.6 N, 8,307 rpm, 26 A limit, +11 % | 12.7 N, 8,621 rpm, 26 A limit, +15 % | 12.1 N, 8,147 rpm, 26 A limit, +9 % | 12.1 N, 8,458 rpm, 26 A limit, +13 % |
-| 11×6 | 16.3 N, 8,086 rpm, 26 A limit, +8 % | 16.2 N, 8,376 rpm, 26 A limit, +12 % | 13.1 N, 7,822 rpm, 26 A limit, +5 % | 13.1 N, 8,106 rpm, 26 A limit, +8 % |
+| 9×5 Z | 13.6 N, 11,143 rpm, +48 % | 12.9 N, 11,255 rpm, +49 % | 11.0 N, 11,034 rpm, +83 % | 10.4 N, 11,154 rpm, +85 % |
+| 9×6 | 12.9 N, 10,766 rpm, +44 % | 12.3 N, 10,893 rpm, +46 % | 11.3 N, 10,679 rpm, +77 % | 10.8 N, 10,821 rpm, +79 % |
+| 10×6 Z | 17.6 N, 10,189 rpm, +37 % | 16.8 N, 10,326 rpm, +39 % | 15.1 N, 9,959 rpm, 26 A limit, +65 % | 14.6 N, 10,167 rpm, +69 % |
+| 10×8 | 12.6 N, 8,307 rpm, 26 A limit, +11 % | 12.7 N, 8,621 rpm, 26 A limit, +15 % | 12.1 N, 8,147 rpm, 26 A limit, +35 % | 12.1 N, 8,458 rpm, 26 A limit, +41 % |
+| 11×6 | 16.3 N, 8,086 rpm, 26 A limit, +8 % | 16.2 N, 8,376 rpm, 26 A limit, +12 % | 13.1 N, 7,822 rpm, 26 A limit, +30 % | 13.1 N, 8,106 rpm, 26 A limit, +34 % |
 
-The held 9×5, 9×6 and 10×6 points lie 34 to 49 % above the measured rpm, and the held coefficients are uncalibrated there. Blade CAD is not recorded for these entries.
+In forward flight every held point lies 30 to 85 % above the wind-tunnel rpm. The static points lie 8 to 49 % above the static rpm. The held coefficients are uncalibrated there. The 26 A limit is the maker's 180 s rating, not a continuous one. Blade CAD is not recorded for these entries.
 
 **Climb.** Every one of these propellers gives the KDE more thrust at launch speed than a steady 15° climb needs, the limit of the climb model, so W10 reports the climb at 15° as a lower bound. The table uses candidate A (the archived `fw1-003` geometry) at spec 1's expected mass, 0.847 to 0.853 kg, launched at 1.2 × stall (9.7 m/s at 20 °C, 9.3 m/s at 0 °C). Surplus is the thrust left after drag and weight in the 15° trim. These figures put the CG at x 108 mm, where A trims. At the workbook's present stations the CG is near x 197 mm, A is unstable, and the 15° trim needs +21 to +27° of elevon, past the 20° stop. W10 then leaves the climb open and names that deflection.
 

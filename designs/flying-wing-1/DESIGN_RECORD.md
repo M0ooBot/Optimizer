@@ -34,7 +34,11 @@ The workbook envelope grows from 34 × 15 × 10 to the maker's 44 × 18 × 10 mm
 
 ## Propeller tables above their measured range (2026-12-12)
 
-The UIUC folding tables stop near 7,500 rpm, and the evaluator refused W10's static, launch and climb points above them for most folding propellers. Designer option (a): the intent's `propeller_table_above_range: hold_top_re` holds Ct and Cp at a table's highest measured Reynolds number for the point's advance ratio above its RPM or Reynolds range. Each held point is labelled `held` with how far it lies past the measured RPM and Reynolds maxima, and the run names every check that read one. The J range stays strict, cruise points inside the table are unchanged, and other designs keep the refusal. Near the top of these tables Ct still rises with Reynolds number at most advance ratios, so holding it tends to understate thrust. Cp shows no consistent trend. The held values remain uncalibrated beyond the measurement. [Catalog evidence](../../docs/FW_CATALOG_GEOMETRY.md)
+The UIUC folding tables stop near 7,500 rpm, and the evaluator refused W10's static, launch and climb points above them for most folding propellers. Designer option (a): above a table's overall RPM or Reynolds range, the intent's `propeller_table_above_range: hold_top_re` holds Ct and Cp at the table's top Reynolds number. The J range stays strict, points inside the table keep their values, and other designs keep the refusal.
+
+The 7,500 rpm comes from the static runs. The wind-tunnel runs stop at 6,015 to 6,044 rpm, so forward-flight points above that are past the measurements even inside the table. Each point is labelled against the runs for its condition: `measured`, `extrapolated` (inside the table, past those runs) or `held`, with its distance past them. The run names every check that read an extrapolated or held point. The first version measured every distance from the static runs, which understated it in forward flight. The held values did not change. Holding at the wind-tunnel top instead would lower Ct by 2 to 6 % at 9 m/s full throttle.
+
+Near the top of these tables Ct still rises with Reynolds number at most advance ratios, so holding it tends to understate thrust. Cp shows no consistent trend. The held values remain uncalibrated beyond the measurement. [Catalog evidence](../../docs/FW_CATALOG_GEOMETRY.md)
 
 ## Receiver: ModalAI M0184 (2026-12-12)
 
