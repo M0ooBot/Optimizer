@@ -28,6 +28,7 @@ CHECKS = (
 _ERRORS = (ValueError, TypeError, RuntimeError, OSError, KeyError, np.linalg.LinAlgError)
 _LEVELS = ("low", "expected", "high")
 _CRUISE_CL_MAX_FRACTION = .70
+_CLIMB_THRUST_TOL = 1e-3  # Unbalanced thrust left in a throttled climb, as a share of weight.
 _WING_TIP_RE_MIN = 90_000
 _FIN_MEAN_RE_MIN = 60_000
 _NOT_CHECKED = [
@@ -178,6 +179,19 @@ def _cruise_power(model, power, sample_off, auxiliary_power_w):
         raise ValueError("Cruise did not balance axial, normal and pitch loads")
     return {**sample, "drag_n": drag, "axial_force_residual_n": sample["thrust_forward_n"] - drag,
             "power": point}
+
+
+def _throttled_climb(model, mass, speed, motor_thrusts_n, full, path_angle_deg):
+    """Trim a held climb angle at the share of full thrust that leaves no excess thrust there."""
+    share, climb = 1., full
+    weight = mass.mass_kg * GRAVITY
+    for _ in range(8):
+        share *= 1 - climb["excess_thrust_n"] / climb["thrust_forward_n"]
+        climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, [share * thrust for thrust in motor_thrusts_n],
+                           path_angle_deg=path_angle_deg, guess=(climb["alpha_deg"], climb["deflection_deg"]))
+        if abs(climb["excess_thrust_n"]) <= _CLIMB_THRUST_TOL * weight:
+            return {**climb, "thrust_share": share}
+    raise ValueError("the reduced thrust did not balance drag and weight")
 
 
 def _duration(power, point):
@@ -923,8 +937,9 @@ class _Study:
         Trim lift and pitch at the model's climb-angle limit with full thrust. When the
         thrust left after drag and weight is positive there, the aircraft climbs at least
         that steeply at this speed: the steady climb, if one exists, is steeper, and less
-        throttle holds the limit angle itself. Without that excess thrust or a trim, the
-        limit proves nothing and the caller keeps its own result.
+        throttle holds the limit angle itself. Both the full-thrust trim and that throttled
+        steady climb must lie within the installed elevon travel. Without the excess thrust
+        or a full-thrust trim, the limit proves nothing and the caller keeps its own result.
         """
         angle = self.setup.study.get("climb_angle_max_deg")
         if angle is None or self.travel is None:
@@ -935,14 +950,29 @@ class _Study:
             return None
         if climb["excess_thrust_n"] <= 0:
             return None
+
+        def within_travel(pitch):
+            return all(limit["min"] <= pitch <= limit["max"] for limit in self.travel.values())
+
         pitch = climb["deflection_deg"]
-        if not all(limit["min"] <= pitch <= limit["max"] for limit in self.travel.values()):
+        if not within_travel(pitch):
             return open_row(f"Full throttle climbs steeper than the model's {angle:g}° limit, where it needs "
                             f"{pitch:+.2f}° elevon, beyond the installed travel", climb=climb, full_power=point)
+        try:
+            steady = _throttled_climb(model, mass, speed, point["motor_thrusts_n"], climb, angle)
+        except _ERRORS as error:
+            return open_row(f"The steady climb at the model's {angle:g}° limit is unresolved: {error}",
+                            climb=climb, full_power=point)
+        pitch = steady["deflection_deg"]
+        if not within_travel(pitch):
+            return open_row(f"The steady climb at the model's {angle:g}° limit, at {steady['thrust_share']:.0%} of full "
+                            f"thrust, needs {pitch:+.2f}° elevon, beyond the installed travel",
+                            climb=climb, steady_climb=steady, full_power=point)
         rate = climb["climb_rate_ms"]
         reason = (f"Full-throttle climb rate at least {rate:.3g} m/s, limited by the model's {angle:g}° climb angle; "
                   f"minimum {climb_rate_min:g} m/s")
-        detail = dict(climb_rate_lower_bound_ms=rate, climb_angle_limit_deg=angle, climb=climb, full_power=point)
+        detail = dict(climb_rate_lower_bound_ms=rate, climb_angle_limit_deg=angle, climb=climb,
+                      steady_climb=steady, full_power=point)
         if rate >= climb_rate_min:
             return dict(status="pass", margin=rate - climb_rate_min, units="m/s", reason=reason, **detail)
         return open_row(f"{reason}. The bound does not settle the criterion", units="m/s", **detail)

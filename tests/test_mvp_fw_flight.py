@@ -613,22 +613,37 @@ def test_climb_at_the_model_angle_limit_bounds_a_steeper_climb_from_below():
         assert climb["excess_thrust_n"] == pytest.approx(
             climb["thrust_forward_n"] - climb["drag_n"] - weight * np.sin(radians(15.)))
         assert 0 < climb["excess_thrust_n"] < thrust
+        # Reduced thrust holds the limit angle in steady flight.
+        steady = screen["steady_climb"]
+        assert steady["climb_angle_deg"] == pytest.approx(15.) and 0 < steady["thrust_share"] < 1
+        assert steady["thrust_forward_n"] == pytest.approx(
+            steady["drag_n"] + weight * np.sin(radians(15.)), abs=1e-3 * weight)
 
 
 @pytest.mark.parametrize("held, status, reason", [
     (dict(excess_thrust_n=2., deflection_deg=-4.), "pass", "at least 2.46 m/s"),
     (dict(excess_thrust_n=-.1, deflection_deg=-4.), "open", "No steady axial/normal force equilibrium"),
     (dict(excess_thrust_n=2., deflection_deg=-22.), "open", "needs -22.00° elevon, beyond the installed travel"),
+    # Full thrust trims inside the travel, but the steady climb at less thrust does not.
+    (dict(excess_thrust_n=2., deflection_deg=19.49, steady_deg=22.2), "open",
+     "The steady climb at the model's 15° limit, at 78% of full thrust, needs +22.20° elevon"),
+    (dict(excess_thrust_n=2., deflection_deg=-4., steady_deg=ValueError("AVL trim unresolved")), "open",
+     "The steady climb at the model's 15° limit is unresolved: AVL trim unresolved"),
     (ValueError("AVL trim unresolved"), "open", "No steady axial/normal force equilibrium"),
 ])
 def test_climb_without_a_steady_solution_needs_a_trimmed_surplus_at_the_limit(held, status, reason):
-    def trim(*args, climb=False, path_angle_deg=None):
+    def trim(speed, mass_kg, cg, thrusts, *, climb=False, path_angle_deg=None, guess=None):
         if climb:
             raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
         assert path_angle_deg == 15.
         if isinstance(held, Exception):
             raise held
-        return dict(climb_angle_deg=15., climb_rate_ms=9.5 * np.sin(radians(15.)), **held)
+        thrust, surplus = sum(thrusts), held["excess_thrust_n"]
+        pitch = held["deflection_deg"] if thrust == 9. else held.get("steady_deg", held["deflection_deg"])
+        if isinstance(pitch, Exception):
+            raise pitch
+        return dict(climb_angle_deg=15., climb_rate_ms=9.5 * np.sin(radians(15.)), alpha_deg=5., deflection_deg=pitch,
+                    thrust_forward_n=thrust, excess_thrust_n=thrust - 9. + surplus)
 
     model = SimpleNamespace(atmosphere=WARM, trim=trim)
     climb = _climb_screen(model, 9.)
