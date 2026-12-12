@@ -10,16 +10,28 @@ import os
 import re
 import shutil
 import sys
+from concurrent.futures import Future
 from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
+from threading import Event
 from typing import Any
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .mvp_runtime import ComputeSettings, EvaluationRuntime, active_runtime, stage as runtime_stage
+from . import fingerprint
+from .mvp_runtime import ComputeSettings, EvaluationCancelled, EvaluationRuntime, active_runtime, stage as runtime_stage
+from .propulsion import PROPS_DIR_ENV
+
+
+SUMMARY_FIELDS = ("run_id", "revision", "not_checked", "prediction_lb", "prediction_disagrees_by_factor_of_two",
+                  "geometry_fidelity", "catalog_mass_differences", "departure", "primary_measure")
+ROW_FIELDS = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type",
+              "criteria")
+PAYLOAD_FIELDS = ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan", "failing_interval",
+                  "failing_must", "unassessed_sample")
 
 
 def child(directory: Path, name: str) -> Path:
@@ -55,6 +67,9 @@ def save_run(design, record, prefix, html=None, inputs=None):
             metrics = json.dumps(record["runtime"], indent=2, allow_nan=False).replace("\n", "\n  ")
             payload = payload.removesuffix("\n}") + ',\n  "runtime": ' + metrics + "\n}"
         (stage / "result.json").write_text(payload + "\n", encoding="utf-8")
+        if runtime:
+            # The rename publishes the complete run. Nothing of a cancelled run stays.
+            runtime.check_cancelled()
         stage.rename(runs / run_id)
     return record
 
@@ -152,6 +167,20 @@ def stall_speed_pair(first, second):
                     reason=f"{winner} stalls at a lower speed throughout its reported range")
     return dict(result, status="overlap", reason="The reported stall-speed ranges overlap")
 
+
+def condition_differences(first, second, prefix=""):
+    """Name the settings that differ between two records' comparison conditions."""
+    missing = object()
+    names = []
+    for key in dict.fromkeys((*first, *second)):
+        a, b = first.get(key, missing), second.get(key, missing)
+        if isinstance(a, dict) and isinstance(b, dict):
+            names += condition_differences(a, b, f"{prefix}{key}.")
+        elif a != b:
+            names.append(f"{prefix}{key}")
+    return names
+
+
 def compare(design, run_ids):
     from .mvp_study import KG_PER_LB
 
@@ -181,8 +210,11 @@ def compare(design, run_ids):
                   if k not in {"avl_command", "full_roll_deg"}}
         return {**settings, "study_speeds": speeds}
 
-    if any(conditions(r) != conditions(records[0]) for r in records[1:]):
-        raise ValueError("Flight cases, model settings or requirements differ between evaluations")
+    differing = dict.fromkeys(name for r in records[1:]
+                              for name in condition_differences(conditions(records[0]), conditions(r)))
+    if differing:
+        raise ValueError("Flight cases, model settings or requirements differ between evaluations: "
+                         + ", ".join(differing))
     rows = {
         key: [r["requirements"][key] for r in records]
         for key in records[0]["requirements"]
@@ -198,14 +230,71 @@ def compare(design, run_ids):
     else:
         result["payload_comparisons"] = [payload_pair(a, b) for a, b in pairs]
         result["payloads"] = [r["payload"] for r in records]
+    library_blockers = {
+        key: [(r.get("library_checks") or {}).get(key, {"status": "Unavailable"}) for r in records]
+        for key in dict.fromkeys(key for r in records for key in r.get("library_checks") or {}
+                                 if key in (r.get("recommended_cg") or {}).get("flight_release_blockers", []))
+    }
     env = Environment(loader=PackageLoader("planeopt", "report/templates"),
                       autoescape=select_autoescape(["html"]))
     plots = {kind: [evidence_plot(r, kind) for r in records]
              for kind in ("planform", "density_altitude", "section_lift")}
     html = env.get_template("mvp_comparison.html").render(
-        result=result, records=records, plots=plots, kg_per_lb=KG_PER_LB,
+        result=result, records=records, plots=plots, kg_per_lb=KG_PER_LB, library_blockers=library_blockers,
     )
     return save_run(design, result, "comparison", html)
+
+
+def short_rows(rows):
+    return {key: {k: row[k] for k in ROW_FIELDS if k in row} for key, row in rows.items()}
+
+
+def payload_summary(payload):
+    return {**{k: payload.get(k) for k in PAYLOAD_FIELDS}, "scan_issues": payload.get("scan_issues", [])}
+
+
+def timing_summary(runtime):
+    """Total the recorded stages by name and keep the largest by their own time."""
+    totals = {}
+    for row in runtime["stages"]:
+        total = totals.setdefault(row["stage"], dict(stage=row["stage"], calls=0, exclusive_seconds=0.))
+        total["calls"] += row["calls"]
+        total["exclusive_seconds"] += row["exclusive_seconds"]
+    largest = sorted(totals.values(), key=lambda total: -total["exclusive_seconds"])[:10]
+    return {**{k: runtime[k] for k in ("setting", "effective_cpu_limit", "peak_concurrent_workers", "wall_seconds")},
+            "largest_stages": [{**total, "exclusive_seconds": round(total["exclusive_seconds"], 3)}
+                               for total in largest]}
+
+
+def evaluation_summary(record, result_path):
+    """Return the verdicts an agent acts on. Per-state evidence stays in result.json."""
+    summary = {k: record[k] for k in SUMMARY_FIELDS if k in record}
+    summary["result"] = str(result_path)
+    if "runtime" in record:
+        summary["runtime"] = timing_summary(record["runtime"])
+    if "recommended_cg" in record:
+        summary["recommended_cg"] = {k: v for k, v in record["recommended_cg"].items()
+                                     if k not in {"cruise_trim_cases_deg", "pack_cg_domain"}}
+    if "tracked" in record:
+        summary["tracked"] = {k: v for k, v in record["tracked"].items() if k != "ll_elevon_roll"}
+    if "library_checks" in record:
+        summary["library_checks"] = short_rows(record["library_checks"])
+    if "payload" in record:
+        summary["payload"] = payload_summary(record["payload"])
+    summary["requirements"] = short_rows(record["requirements"])
+    return summary
+
+
+def comparison_summary(record, result_path):
+    """Return short requirement rows in revision order, the measures and the saved files' paths."""
+    summary = {k: record[k] for k in ("run_id", "evaluation_ids", "revisions", "primary_measures",
+                                      "primary_comparisons", "payload_comparisons", "html") if k in record}
+    summary["result"] = str(result_path)
+    if "payloads" in record:
+        summary["payloads"] = [payload_summary(payload) for payload in record["payloads"]]
+    summary["requirements"] = {key: [{k: row[k] for k in ROW_FIELDS if k in row} for row in rows]
+                               for key, rows in record["requirements"].items()}
+    return summary
 
 
 def snapshot_inputs(design, revision, catalog, destination):
@@ -260,51 +349,113 @@ def snapshot_inputs(design, revision, catalog, destination):
     return local, parts
 
 
+async def run_in_thread(work, stop=lambda: None):
+    """Run a tool's work in a thread, so that the server keeps answering its client.
+
+    When the request is cancelled or the client disconnects, `stop` is called
+    until the work has ended. The cancellation is passed on only then, so
+    nothing the work started is left behind.
+    """
+    import anyio
+
+    outcome, ended = Future(), Event()
+
+    def run():
+        try:
+            outcome.set_result(work())
+        except EvaluationCancelled:
+            outcome.cancel()
+        except BaseException as error:
+            outcome.set_exception(error)
+        finally:
+            ended.set()
+
+    def stop_until_ended():
+        while not ended.is_set():
+            stop()
+            ended.wait(.1)
+
+    async def stop_when_cancelled():
+        try:
+            await anyio.sleep_forever()
+        finally:
+            with anyio.CancelScope(shield=True):
+                await anyio.to_thread.run_sync(stop_until_ended)
+
+    async with anyio.create_task_group() as tasks:
+        tasks.start_soon(stop_when_cancelled)
+        # A cancelled call still waits here for the thread to end.
+        await anyio.to_thread.run_sync(run)
+        tasks.cancel_scope.cancel()
+    await anyio.lowlevel.checkpoint_if_cancelled()
+    return outcome.result()
+
+
 def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None):
+    import anyio
     from mcp.server.fastmcp import FastMCP
     from .mvp_evaluate import evaluate
 
+    if os.environ.get(PROPS_DIR_ENV):
+        # The model digest in each record covers the shipped tables only.
+        raise ValueError(f"The study server does not accept {PROPS_DIR_ENV}, because its records could not show which "
+                         "propeller tables they used. Unset it, or add the table to planeopt/data/props.")
+    # Every evaluation must run the files this process started with.
+    fingerprint._package_digest()
     root = designs_root.resolve(strict=True)
     mcp = FastMCP("Aircraft design studies")
     settings = compute or ComputeSettings()
+    evaluating, comparing = anyio.Lock(), anyio.Lock()
+
+    def design_path(name):
+        design = child(root, name)
+        if not design.is_dir():
+            raise ValueError(f"Unknown design folder {name!r} under {root}")
+        return design
 
     @mcp.tool()
-    def evaluate_candidate(design_folder: str, candidate_revision: str,
-                           cases: list[str] | None = None, predicted_payload_lb: float | None = None,
-                           include_detail: bool = False,
-                           compute: ComputeSettings | None = None) -> dict[str, Any]:
+    async def evaluate_candidate(design_folder: str, candidate_revision: str,
+                                 cases: list[str] | None = None, predicted_payload_lb: float | None = None,
+                                 include_detail: bool = False,
+                                 compute: ComputeSettings | None = None) -> dict[str, Any]:
         """Save a revision evaluation. Omit cases for a complete run.
 
         Omit compute for the server default. Mode 'all' allows all process
         CPUs. Use mode 'custom' with a positive cpu_limit to cap concurrency
         or use_accelerators=false to request CPU-only backends.
+
+        Evaluations run one at a time. A second call waits for the first. A
+        cancelled evaluation saves nothing.
         """
-        design = child(root, design_folder)
-        with EvaluationRuntime(compute or settings).scope(), TemporaryDirectory() as tmp:
-            snapshot = Path(tmp)
-            with runtime_stage("input_snapshot"):
-                local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot)
-            result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts)
-            saved = save_run(design, result, "evaluation", inputs=snapshot)
+        design = design_path(design_folder)
+
+        def work():
+            fingerprint.require_unchanged_package()
+            with runtime.scope(), TemporaryDirectory() as tmp:
+                snapshot = Path(tmp)
+                with runtime_stage("input_snapshot"):
+                    local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot)
+                result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts)
+                # The files can also change while the workers start.
+                fingerprint.require_unchanged_package()
+                return save_run(design, result, "evaluation", inputs=snapshot)
+
+        # Each evaluation may use the whole CPU budget.
+        async with evaluating:
+            runtime = EvaluationRuntime(compute or settings)
+            saved = await run_in_thread(work, runtime.cancel)
         if include_detail:
             return saved
-        summary = {k: saved[k] for k in ("run_id", "revision", "not_checked", "prediction_lb",
-                       "prediction_disagrees_by_factor_of_two", "geometry_fidelity", "catalog_mass_differences",
-                       "departure", "runtime", "primary_measure", "recommended_cg", "tracked", "library_checks") if k in saved}
-        if "payload" in saved:
-            summary["payload"] = {k: saved["payload"].get(k) for k in
-                                  ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
-                                   "failing_interval", "failing_must", "unassessed_sample")}
-            summary["payload"]["scan_issues"] = saved["payload"].get("scan_issues", [])
-        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type", "criteria")
-        summary["requirements"] = {key: {k: row[k] for k in fields if k in row}
-                                   for key, row in saved["requirements"].items()}
-        return summary
+        return evaluation_summary(saved, design / "runs" / saved["run_id"] / "result.json")
 
     @mcp.tool()
-    def compare_candidates(design_folder: str, evaluation_ids: list[str]) -> dict[str, Any]:
+    async def compare_candidates(design_folder: str, evaluation_ids: list[str]) -> dict[str, Any]:
         """Compare two or more evaluation run IDs at matched conditions and write static HTML."""
-        return compare(child(root, design_folder), evaluation_ids)
+        design = design_path(design_folder)
+        # Matplotlib draws the evidence plots and is not thread-safe.
+        async with comparing:
+            saved = await run_in_thread(lambda: compare(design, evaluation_ids))
+        return comparison_summary(saved, design / "runs" / saved["run_id"] / "result.json")
 
     return mcp
 
@@ -339,7 +490,10 @@ def main():
         finally:
             os.close(null)
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
-        mcp = server(args.designs_root, args.catalog, compute)
+        try:
+            mcp = server(args.designs_root, args.catalog, compute)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
 
         async def serve():
             async with stdio_server(stdin=anyio.wrap_file(requests),
