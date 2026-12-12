@@ -296,10 +296,30 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                   ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan",
                                    "failing_interval", "failing_must", "unassessed_sample")}
             summary["payload"]["scan_issues"] = saved["payload"].get("scan_issues", [])
-        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type", "criteria")
+        fields = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis",
+                  "type", "criteria")
         summary["requirements"] = {key: {k: row[k] for k in fields if k in row}
                                    for key, row in saved["requirements"].items()}
+        for key, row in saved["requirements"].items():
+            if screen := row.get("section_spar_screen"):
+                summary["requirements"][key]["section_spar_screen"] = {
+                    **screen["screening"], "halves": {side: half["screening"] for side, half in screen["halves"].items()},
+                }
         return summary
+
+    @mcp.tool()
+    def verify_finalist_export(design_folder: str, light_revision: str, full_revision: str) -> dict[str, Any]:
+        """Verify shared geometry artifacts and inputs before evaluating a full finalist export."""
+        from .mvp_candidate import content_hash, local_bytes
+        from .mvp_fw_finalist import verify_finalist
+        from .mvp_power import catalog_parts
+
+        design = child(root, design_folder)
+        geometry = child(design, "geometry")
+        workbook_sha256 = content_hash(local_bytes(design, "workbook.xlsx"))
+        catalog_sha256 = content_hash(json.dumps(catalog_parts(catalog_dir), sort_keys=True).encode())
+        return verify_finalist(child(geometry, light_revision), child(geometry, full_revision),
+                               workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256)
 
     @mcp.tool()
     def compare_candidates(design_folder: str, evaluation_ids: list[str]) -> dict[str, Any]:

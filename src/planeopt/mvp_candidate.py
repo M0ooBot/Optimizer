@@ -38,8 +38,8 @@ FW_STEP_ROLES = frozenset({
 _CONVERTER_FILE = re.compile(r"outer_panel_(left|right)([._-][a-z0-9_.-]+)?\.(sldcrv|airfoils\.json)")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _LIGHT_INPUTS = ("workbook_sha256", "catalog_sha256")
-_CAD_BINDINGS = frozenset({"step_sha256", "converter_files_sha256", "spar_sha256", "envelope_sha256",
-                          "checks_sha256"})
+_LIGHT_BINDINGS = (*_LIGHT_INPUTS, "analysis_sha256", "controls_sha256")
+_CAD_BINDINGS = frozenset({"step_sha256", "spar_sha256", "envelope_sha256", "checks_sha256"})
 PENDING_FULL_CAD_EXPORT = "Pending full CAD export"
 
 
@@ -50,13 +50,13 @@ def _fw_file_hashes(manifest):
             raise ValueError("Unsupported flying-wing export mode")
         if _CAD_BINDINGS.intersection(manifest):
             raise ValueError("Light flying-wing candidate advertises full CAD artifacts")
-        for key in _LIGHT_INPUTS:
+        for key in _LIGHT_BINDINGS:
             value = manifest.get(key)
             if not isinstance(value, str) or not _SHA256.fullmatch(value):
                 raise ValueError(f"Invalid light flying-wing {key}")
         hashes["analysis.json"] = manifest.get("analysis_sha256")
-        return hashes
-    if any(key in manifest for key in (*_LIGHT_INPUTS, "analysis_sha256")):
+        hashes["controls.json"] = manifest.get("controls_sha256")
+    elif any(key in manifest for key in _LIGHT_BINDINGS):
         raise ValueError("Light flying-wing bindings need export_mode 'light'")
     steps = manifest.get("step_sha256", {})
     if not isinstance(steps, dict) or not steps.keys() <= FW_STEP_ROLES | {"wing"}:
@@ -66,6 +66,12 @@ def _fw_file_hashes(manifest):
     if (not isinstance(converter, dict) or not all(_CONVERTER_FILE.fullmatch(name) for name in converter)
             or ("converter_files_sha256" in manifest and not converter)):
         raise ValueError("Invalid flying-wing Converter filenames")
+    if manifest.get("export_mode") == "light":
+        for side in ("left", "right"):
+            prefix = f"outer_panel_{side}"
+            if f"{prefix}.airfoils.json" not in converter or not any(
+                    name.startswith(prefix) and name.endswith(".sldcrv") for name in converter):
+                raise ValueError(f"Light candidate is missing the {side} Converter files")
     hashes.update(converter)
     if "spar_sha256" in manifest:
         hashes["spar.json"] = manifest["spar_sha256"]
@@ -273,21 +279,12 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
             ("spar_lengths_m", "spar_stock_ids", "spar_linear_mass_kg_m"))):
         raise ValueError("Flying-wing spar mass geometry must describe wing_spar only")
     evidence = {}
+    light = manifest.get("export_mode") == "light"
     for name, expected in _fw_file_hashes(manifest).items():
         data = _bound_bytes(folder, name, expected, hashes)
-        if name in ("analysis.json", "spar.json", "envelope-result.json", "checks.json"):
+        if (name in ("analysis.json", "spar.json", "envelope-result.json", "checks.json")
+                or light and name in ("definition.json", "controls.json")):
             evidence[name] = json.loads(data)
-    light = manifest.get("export_mode") == "light"
-    analysis = evidence.get("analysis.json")
-    if light:
-        from .mvp_fw_evidence import validate_light_analysis
-
-        if not isinstance(analysis, dict) or analysis.get("producer") != "WingBuilder":
-            raise ValueError("Light analysis does not identify the WingBuilder producer")
-        for key in (*_LIGHT_INPUTS, "sections_sha256", "source_revision", "datum_offset_xyz_m"):
-            if analysis.get(key) != manifest[key]:
-                raise ValueError(f"Light analysis disagrees with the candidate {key}")
-        validate_light_analysis(analysis, mass)
     spar = None
     reference = evidence.get("spar.json")
     if "spar.json" in evidence:
@@ -299,6 +296,21 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
             if reference.get(field) != manifest[field]:
                 raise ValueError("Spar reference belongs to a different candidate revision")
     geometry = read_flying_wing_geometry(manifest, sections, _sections)
+    analysis = evidence.get("analysis.json")
+    if light:
+        from .mvp_fw_evidence import validate_light_analysis
+
+        if not isinstance(analysis, dict) or analysis.get("producer") != "WingBuilder":
+            raise ValueError("Light analysis does not identify the WingBuilder producer")
+        for key in (*_LIGHT_INPUTS, "sections_sha256", "definition_sha256", "source_revision",
+                    "wingbuilder_commit", "datum_offset_xyz_m"):
+            if analysis.get(key) != manifest[key]:
+                raise ValueError(f"Light analysis disagrees with the candidate {key}")
+        definition, controls = evidence["definition.json"], evidence["controls.json"]
+        if (not isinstance(definition, dict) or not isinstance(controls, dict)
+                or controls.keys() != manifest["elevons"].keys() or definition.get("realized_controls") != controls):
+            raise ValueError("Light controls disagree with the exported definition")
+        validate_light_analysis(analysis, manifest, geometry, definition)
     full, bare = flying_wing_models(folder.name, geometry, offset)
     fidelity = {}
     for name, rows in (("wing", geometry.main_rows), ("fin", geometry.fin_rows)):

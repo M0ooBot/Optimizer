@@ -328,14 +328,24 @@
       "type": "object",
       "if": {"required": ["export_mode"]},
       "then": {
-        "required": ["analysis_sha256", "workbook_sha256", "catalog_sha256"],
+        "required": ["analysis_sha256", "workbook_sha256", "catalog_sha256", "controls_sha256", "converter_files_sha256"],
+        "properties": {
+          "converter_files_sha256": {
+            "required": ["outer_panel_left.airfoils.json", "outer_panel_right.airfoils.json"],
+            "allOf": [
+              {"not": {"propertyNames": {"not": {"pattern": "^outer_panel_left[._-][a-z0-9_.-]+[.]sldcrv$"}}}},
+              {"not": {"propertyNames": {"not": {"pattern": "^outer_panel_right[._-][a-z0-9_.-]+[.]sldcrv$"}}}}
+            ]
+          }
+        },
         "not": {"anyOf": [
-          {"required": ["step_sha256"]}, {"required": ["converter_files_sha256"]},
+          {"required": ["step_sha256"]},
           {"required": ["spar_sha256"]}, {"required": ["envelope_sha256"]}, {"required": ["checks_sha256"]}
         ]}
       },
       "else": {"not": {"anyOf": [
-        {"required": ["analysis_sha256"]}, {"required": ["workbook_sha256"]}, {"required": ["catalog_sha256"]}
+        {"required": ["analysis_sha256"]}, {"required": ["workbook_sha256"]}, {"required": ["catalog_sha256"]},
+        {"required": ["controls_sha256"]}
       ]}},
       "required": [
         "schema_version",
@@ -356,6 +366,7 @@
         "schema_version": {"const": 1},
         "export_mode": {"const": "light"},
         "analysis_sha256": {"$ref": "#/$defs/sha256"},
+        "controls_sha256": {"$ref": "#/$defs/sha256"},
         "workbook_sha256": {"$ref": "#/$defs/sha256"},
         "catalog_sha256": {"$ref": "#/$defs/sha256"},
         "revision": {"$ref": "#/$defs/id"},

@@ -66,7 +66,11 @@ def test_light_manifest_binds_analysis_and_excludes_cad(manifest, validator_clas
     validator = validator_class(SCHEMA)
     del manifest["spar_sha256"], manifest["envelope_sha256"]
     manifest.update(export_mode="light", workbook_sha256="1" * 64, catalog_sha256="2" * 64,
-                    analysis_sha256="3" * 64)
+                    analysis_sha256="3" * 64, controls_sha256="4" * 64)
+    manifest["converter_files_sha256"] = {
+        f"outer_panel_{side}{suffix}": "5" * 64
+        for side in ("left", "right") for suffix in (".airfoils.json", "_station.sldcrv")
+    }
     validator.validate(manifest)
     assert not validator_class({**SCHEMA, "$ref": "#/$defs/deliveryCandidate"}).is_valid(manifest)
     assert not validator.is_valid({**manifest, "step_sha256": {}})

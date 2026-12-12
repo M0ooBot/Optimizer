@@ -274,7 +274,8 @@ def test_light_candidate_snapshot_and_evaluation_keep_physical_checks_open(fw_de
     local, parts = snapshot_inputs(fw_design, EXAMPLE.name, CATALOG, tmp_path / "snapshot")
     result = evaluate(local, EXAMPLE.name, None, None, parts)
     assert result["export_mode"] == "light"
-    assert result["input_hashes"]["analysis.json"] == content_hash((folder / "analysis.json").read_bytes())
+    for name in ("analysis.json", "controls.json", "outer_panel_right_s01.sldcrv", "outer_panel_left.airfoils.json"):
+        assert result["input_hashes"][name] == content_hash((folder / name).read_bytes())
     assert all(result["requirements"][key]["status"] == "open" for key in ("W1", "W8", "W9"))
     assert result["requirements"]["W8"]["section_spar_screen"]["screening"]["status"] == "no_issue_found"
     assert result["geometry_fidelity"]["wing"]["status"] == "open"
