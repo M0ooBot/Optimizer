@@ -34,6 +34,7 @@ _NOT_CHECKED = [
     "Propeller slipstream, disc normal force, transient hand-launch dynamics, and pack cold derating",
     "Fin, centre installation and hinge-gap drag in the stripped-main-wing viscous drag model",
     "W7 predicts first-section stall from main-wing lifting line with the tip-fin blend and fins omitted",
+    "W7, P1 and the launch speed use the stall with neutral elevons; the lift change from launch trim is not included",
 ]
 
 
