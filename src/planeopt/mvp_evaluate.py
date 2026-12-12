@@ -28,7 +28,9 @@ from .mvp_controls import (
 )
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Range, catalog_mass_centres, evaluate_mass, read_workbook
-from .mvp_power import PROPELLER_TABLE_POLICIES, InstalledPower, catalog_parts, catalog_power_ranges
+from .mvp_power import (
+    PROPELLER_TABLE_POLICIES, InstalledPower, catalog_parts, catalog_power_ranges, motor_rating_notes,
+)
 from .mvp_runtime import stage
 from .mvp_server import child
 from .mvp_study import StudyConfig
@@ -476,6 +478,10 @@ def _power_installation(inputs, catalog, reserve, table_policy="refuse"):
     return (None if gap else power), parameters, gap, motors
 
 
+def _motor_ratings(inputs, catalog):
+    return motor_rating_notes(catalog, [inputs.parts[motor].catalog_id for motor, _, _ in inputs.power_channels])
+
+
 def _check_row(passed, reason, detail=None, *, unresolved="open"):
     return row(unresolved if passed is None else "passes" if passed else "fails", reason, **(detail or {}))
 
@@ -811,8 +817,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             record["requirements"]["hand_launch_screen"]["status"] = "open"
         record["flight_evidence"] = result.flights
         record["not_checked"].extend(result.not_checked)
-        if gap:
-            record["not_checked"].append(gap)
+        record["not_checked"].extend([gap] if gap else _motor_ratings(inputs, catalog))
         measure.update(result.stall_measure)
         if measure["expected"] is not None and "reason" not in result.stall_measure:
             measure["reason"] = "Warm-day bare main-wing first-section stall estimate"
@@ -910,6 +915,8 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
     record["requirements"].update({SAE_CHECKS[key]: value for key, value in result.requirements.items()})
     record["payload"] = result.payload
     record["not_checked"] = list(result.not_checked)
+    if not gap:
+        record["not_checked"].extend(_motor_ratings(inputs, catalog))
     if candidate.manifest["tail_type"] != "v_tail":
         record["not_checked"].append("Locked SAE V-tail installation: conventional-tail diagnostic fixture")
     record["flight_evidence"] = result.flights

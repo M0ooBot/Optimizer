@@ -335,6 +335,25 @@ def test_kde_proposed_esc_covers_its_rating():
     assert esc["kind"] == "esc" and esc["continuous_current_a"] >= motor["continuous_current_a"]
     assert motor["continuous_input_power_4s_w"] == motor["maker_180_s_power_w"]
     assert motor["continuous_current_a"] == motor["maker_180_s_current_a"]
+    assert motor["continuous_rating_duration_s"] == 180
+
+
+def test_power_points_name_a_time_limited_motor_rating():
+    from planeopt.mvp_power import InstalledPower
+
+    parts = catalog_parts(CATALOG)
+    channel = ("kde2315xf-965", "aero-naut-camcarbon-8x4-folding", "skywalker-30-mini")
+    kwargs = dict(allow_proposed=True, usable_energy_multiplier=RESERVE)
+    rating = InstalledPower.from_catalog(parts, [channel], "tattu-funfly-1300", **kwargs).operating_point(
+        0., STANDARD_ATMOSPHERE)["motor_rating"]
+    assert rating["duration_s"] == 180 and "maker's 180 s ratings, not continuous" in rating["reason"]
+    mixed = InstalledPower.from_catalog(parts, [channel, IDS[:3]], "tattu-funfly-1300", **kwargs)
+    timed, continuous = mixed.operating_point(0., STANDARD_ATMOSPHERE)["motor_operating_points"]
+    assert timed["motor_rating"] == rating and "motor_rating" not in continuous
+    assert "motor_rating" not in model().operating_point(0., STANDARD_ATMOSPHERE)
+    parts[channel[0]]["continuous_rating_duration_s"] = 0
+    with pytest.raises(ValueError, match="continuous_rating_duration_s must be positive"):
+        InstalledPower.from_catalog(parts, [channel], "tattu-funfly-1300", **kwargs)
 
 
 def _kde_folding(policy="hold_top_re", prop="aero-naut-camcarbon-9x6-folding"):

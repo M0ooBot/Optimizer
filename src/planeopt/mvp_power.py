@@ -80,6 +80,23 @@ def _propeller_with_ranges(entries, prop):
     return defaults | prop
 
 
+def _timed_motor_rating(motor):
+    """Name the limits of a motor whose maker rates it for a limited time."""
+    duration = motor.get("continuous_rating_duration_s")
+    if duration is None:
+        return None
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError(f"Catalog motor {motor['id']!r} continuous_rating_duration_s must be positive")
+    return dict(duration_s=duration, reason=(
+        f"The {motor['id']} current and power limits are the maker's {duration:g} s ratings, not continuous ratings"))
+
+
+def motor_rating_notes(entries, motor_ids):
+    """Return one note for each installed motor with a time-limited rating."""
+    ratings = [_timed_motor_rating(entries[key]) for key in dict.fromkeys(motor_ids)]
+    return [rating["reason"] for rating in ratings if rating]
+
+
 def _bench_esc_efficiency(motor):
     if "effective_voltage_ratio" not in motor:
         return 1.
@@ -144,6 +161,7 @@ class InstalledPower:
     motor_count: int = 2
     channel_models: tuple[InstalledPower, ...] = ()
     table_above_range: str = "refuse"
+    motor_rating: dict | None = None  # Set when the maker rates the motor for a limited time.
 
     @classmethod
     def from_catalog(cls, entries, channels, battery_id, *, variations=None, **kwargs):
@@ -257,6 +275,7 @@ class InstalledPower:
             bench_esc_efficiency=bench_esc_efficiency,
             propeller_calibration="static bench" if prop.get("static_calibration") else "uncalibrated",
             motor_count=motor_count, table_above_range=table_above_range,
+            motor_rating=_timed_motor_rating(motor),
         )
         if variants:
             raise ValueError(f"Unknown catalog variations: {list(variants)}")
@@ -479,6 +498,7 @@ class InstalledPower:
             esc_peak_duration_s=self.esc_peak_duration_s, esc_peak_current_a=self.esc_peak_current_a,
             proposal_ids=list(self.proposal_ids), propeller_calibration=self.propeller_calibration,
             **({"propeller_table": window.describe(n)} if self.table_above_range != "refuse" else {}),
+            **({"motor_rating": self.motor_rating} if self.motor_rating else {}),
         )
 
     def _mixed_point(self, speed, atmosphere, voc, required_thrust, duration, auxiliary, projection):
@@ -525,6 +545,7 @@ class InstalledPower:
                     electrical_power_w=command * current, current_limits=current_limits,
                     esc_rating="peak" if peak else "continuous", propeller_calibration=model.propeller_calibration,
                     **({"propeller_table": window.describe(n)} if model.table_above_range != "refuse" else {}),
+                    **({"motor_rating": model.motor_rating} if model.motor_rating else {}),
                 ))
             total_power = auxiliary + math.fsum(motor["electrical_power_w"] for motor in motors)
             discriminant = voc**2 - 4 * self.resistance_ohm * total_power

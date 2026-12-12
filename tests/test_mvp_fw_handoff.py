@@ -76,6 +76,8 @@ def test_flying_wing_handoff_has_bounded_cg_and_only_designer_signoff_open(fw_de
         }
     assert result["primary_measure"]["eligibility"] == "open"
     assert result["primary_measure"]["blockers"] == ["W10"]
+    assert ("The kde2315xf-965 current and power limits are the maker's 180 s ratings, not continuous ratings"
+            in result["not_checked"])
     cg = result["recommended_cg"]
     assert cg["status"] == "bounded"
     assert (cg["min_mm"], cg["station_mm"], cg["max_mm"]) == pytest.approx((100., 102.5, 105.))
