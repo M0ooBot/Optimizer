@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import random
 import subprocess
 import sys
 from time import perf_counter, sleep
@@ -175,27 +176,87 @@ def test_unconverged_trim_gives_todays_error_and_a_fresh_session(avl_path, monke
     assert not _avl_children()
 
 
-@pytest.mark.parametrize("warm, cl", [
-    (dict(alpha=10., pitch=-5.), 2.76),
-    (dict(alpha=-5., pitch=5.), 2.76),
-    (dict(alpha=-20., pitch=20.), 2.70),
-    (dict(alpha=-20., pitch=20.), 2.75),
+@pytest.mark.parametrize("warm, target", [
+    *((dict(speed=12., atmosphere=WARM, alpha=alpha, pitch=pitch), dict(speed=12., atmosphere=WARM, cl=cl, cm=0.))
+      for alpha, pitch, cl in ((10., -5., 2.76), (-5., 5., 2.76), (-20., 20., 2.70), (-20., 20., 2.75))),
+    (dict(speed=9., atmosphere=WARM, cl=2.379443667437986, cm=-.01563260400667552),
+     dict(speed=18., atmosphere=COLD, cl=-.2767353675421018, cm=-.02700408886828023)),
 ])
-def test_a_trim_the_session_cannot_solve_gets_the_fresh_result(avl_path, monkeypatch, warm, cl):
-    """AVL iterates from the previous state, so a fresh start may solve a trim the session does not."""
+def test_a_trim_after_a_distant_state_iterates_from_the_fresh_start(avl_path, monkeypatch, warm, target):
+    """Each state clears AVL's operating variables, so a trim does not start from the previous solution.
+
+    Without that reset the first four trims found no solution after the warm
+    state, although they converge from a fresh start. The last converged to
+    alpha -86.5 deg and an elevon command of 8631 deg instead of the fresh
+    alpha -5.4 deg and 8.4 deg.
+    """
     candidate = _wing(airfoil="mh45", washout=3.)
-    target = dict(speed=12., atmosphere=WARM, cg=CG, cl=cl, cm=0.)
+    warm, target = dict(warm, cg=CG), dict(target, cg=CG)
     expected = _run(FlyingWingAVL(candidate, avl_path), target)
     started = _sessions(monkeypatch)
     fresh_runs = _fresh_runs(monkeypatch)
     avl = FlyingWingAVL(candidate, avl_path)
     with avl_session_scope():
-        _run(avl, dict(speed=12., atmosphere=WARM, cg=CG, **warm))
+        _run(avl, warm)
         _assert_identical(_run(avl, target), expected)
-        # The warm session found no solution, so it closed and a fresh run decided.
-        assert len(fresh_runs) == 1
-        assert started[0].poll() is not None
+        # The session solved the trim itself.
+        assert not fresh_runs
+        assert started[0].poll() is None
     assert len(started) == 1
+    assert not _avl_children()
+
+
+def _random_state(rng, kind, wide=False):
+    state = dict(speed=rng.choice([9., 12., 18.]), atmosphere=rng.choice([WARM, COLD]), cg=CG)
+    if kind == "stationary":
+        limit = 20. if wide else 12.
+        return dict(state, alpha=rng.uniform(-limit, limit), pitch=rng.uniform(-20., 20.),
+                    roll=rng.choice([0., rng.uniform(-15., 15.)]), helix=rng.choice([0., rng.uniform(-.1, .1)]))
+    if kind == "trim":
+        # A third of the lift targets lie near or beyond the edge of AVL's solvable range.
+        cl = rng.uniform(2.3, 2.95) if rng.random() < 1 / 3 else rng.uniform(-.3, 2.8)
+        return dict(state, cl=cl, cm=rng.choice([0., rng.uniform(-.03, .03)]))
+    return dict(state, cl=rng.uniform(.05, 1.6), pitch=rng.uniform(-12., 6.), roll=rng.uniform(-15., 15.),
+                helix=rng.choice([1, -1]) * rng.uniform(0., .1))
+
+
+def _outcome(avl, state):
+    try:
+        return _run(avl, state)
+    except ControlSolveError as error:
+        return str(error)
+
+
+def test_random_states_after_random_states_match_fresh_subprocess_results(avl_path, monkeypatch):
+    """Whatever state comes before, a session state gives the fresh result or error."""
+    rng = random.Random(20261211)
+    candidate = _wing(airfoil="mh45", washout=3.)
+    pairs = [(_random_state(rng, rng.choice(["stationary", "stationary", "trim", "roll"]), wide=True),
+              _random_state(rng, rng.choice(["stationary", "trim", "trim", "roll"]))) for _ in range(20)]
+    fresh = [_outcome(FlyingWingAVL(candidate, avl_path), target) for _, target in pairs]
+    started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    served = []
+    with avl_session_scope():
+        for (warm, target), expected in zip(pairs, fresh, strict=True):
+            before = len(fresh_runs)
+            _outcome(avl, warm)
+            sessions, after_warm = len(started), len(fresh_runs)
+            actual = _outcome(avl, target)
+            if isinstance(expected, str):
+                assert actual == expected
+                continue
+            _assert_identical(actual, expected)
+            if after_warm == before:
+                # The warm state left its session open, and that session solved the target.
+                assert (len(started), len(fresh_runs)) == (sessions, after_warm)
+                served.append(target)
+    # Trims and CL-matched roll states, near the lift limit too, followed distant states.
+    assert len(served) >= 15
+    assert sum(state.get("cm") is not None for state in served) >= 5
+    assert any(state.get("cm") is not None and state["cl"] > 2.3 for state in served)
+    assert any(state.get("helix") and state.get("cm") is None for state in served)
     assert not _avl_children()
 
 

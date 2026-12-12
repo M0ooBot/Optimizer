@@ -46,13 +46,12 @@ class _AVLSession:
 
     AVL takes the moment reference from the lattice when it loads it, so a
     session never serves another lattice or CG. Each state resets every
-    run-case setting and operating constraint, executes, and writes its
-    stability output under a new name, which avoids AVL's overwrite prompt.
-    A run-case file saved after it marks the end of the state. AVL saves that
-    file with or without a solution, so a marker without output means that
-    AVL found no solution, as an unconverged trim does. AVL starts each
-    state's iteration from the previous state's alpha and controls, while a
-    fresh process starts from zero, so a fresh run decides such a state.
+    run-case setting and operating constraint, clears the operating
+    variables, executes, and writes its stability output under a new name,
+    which avoids AVL's overwrite prompt. A run-case file saved after it marks
+    the end of the state. AVL saves that file with or without a solution, so a
+    marker without output means that AVL found no solution, as an unconverged
+    trim does, and a fresh run then decides the state.
     """
 
     def __init__(self, executable, lattice):
@@ -83,8 +82,7 @@ class _AVLSession:
         the state without a solution. The caller then discards the session
         and runs the state in a fresh subprocess. After a state without a
         solution the session's input stays in step, since a refused `st`
-        reads no further line, but its operating variables do not start
-        where a fresh run's do.
+        reads no further line.
         """
         if (executable, lattice) != self.key:
             raise RuntimeError("An AVL session serves only its own lattice and moment reference")
@@ -94,9 +92,14 @@ class _AVLSession:
             raise RuntimeError("AVL session output names must be new")
         deadline = perf_counter() + timeout
         try:
-            # ST writes only after a solution and takes its file name inline. S
-            # saves the run cases unconditionally and reads its name from the next line.
-            self._send([*keystrokes, "x", f"st {output.name}", "s", marker.name])
+            # EXEC iterates from the current alpha, beta, rates and control
+            # deflections, and resets only those a constraint fixes directly.
+            # OPER's I sets all of them to zero, as loading the lattice does,
+            # without solving, so every state starts where a fresh process
+            # starts. ST writes only after a solution and takes its file name
+            # inline. S saves the run cases unconditionally and reads its name
+            # from the next line.
+            self._send([*keystrokes, "i", "x", f"st {output.name}", "s", marker.name])
         except OSError:
             return None
         while not marker.exists():
@@ -104,7 +107,7 @@ class _AVLSession:
                 return None
             sleep(_SESSION_POLL_SECONDS)
         if not output.exists():
-            # A fresh run starts from zero and may still converge, so it decides.
+            # A fresh run gives today's error message for the unsolved state.
             return None
         try:
             return output.read_text(encoding="utf-8")
@@ -398,8 +401,8 @@ class FlyingWingAVL:
         try:
             return self._checked(result, avl, speed, atmosphere, cg, alpha, pitch, roll, helix, cl, cm)
         except ControlSolveError:
-            # A rejected state, such as an unconverged trim, may leave AVL's operating
-            # variables far from a fresh start, so the next state starts a new session.
+            # After a rejected state the next state starts a new session, as
+            # after any state the session could not finish.
             discard_avl_session()
             raise
 
