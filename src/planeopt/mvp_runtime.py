@@ -2,19 +2,21 @@
 
 from collections import OrderedDict, defaultdict
 from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import partial
 from heapq import heappop, heappush
 from itertools import count
-from multiprocessing import get_context
+from multiprocessing import get_context, parent_process, resource_tracker
 import os
 import pickle
 import platform
 from pathlib import Path
-from shutil import which
+from shutil import rmtree, which
 import subprocess
+import tempfile
 from threading import Condition, Event, Lock, Thread
 from time import perf_counter
 from traceback import format_exception
@@ -22,6 +24,13 @@ from uuid import uuid4
 
 import psutil
 from threadpoolctl import threadpool_info, threadpool_limits
+
+
+class EvaluationCancelled(BaseException):
+    """The evaluation was cancelled.
+
+    This is not an Exception, so no handler can record it as a solver failure.
+    """
 
 
 _RUN = ContextVar("evaluation_runtime", default=None)
@@ -43,6 +52,8 @@ BACKGROUND = 1
 # Marks a process batch whose tasks take no shared worker state.
 _UNSHARED = object()
 _SHUT_DOWN = "The evaluation's case workers have shut down"
+_WORKER_DIED = ("A case worker process ended abruptly. The likely cause is that the machine ran out of memory. "
+                "Evaluate again with a lower cpu_limit in custom compute mode.")
 
 
 @dataclass(frozen=True)
@@ -126,6 +137,8 @@ class EvaluationRuntime:
         self.wall_start = perf_counter()
         self._scheduler = None
         self._closed = False
+        self._cancelled = False
+        self._other_processes = _child_processes()
 
     @contextmanager
     def scope(self, *, limit_native=True):
@@ -160,8 +173,29 @@ class EvaluationRuntime:
                     else:
                         os.environ[name] = value
 
+    def cancel(self):
+        """Stop the evaluation from another thread. Call again until the evaluation has ended.
+
+        This stops queued tasks and kills the case workers and every other process
+        started since this runtime was created. The evaluation's own thread raises
+        `EvaluationCancelled` at its next stage, task result or publication.
+        Another thread may start one more process before it gets there, so a single
+        call is not enough.
+        """
+        with self.lock:
+            self._cancelled = True
+            scheduler = self._scheduler
+        if scheduler is not None:
+            scheduler.stop()
+        _kill_children(keep=self._other_processes)
+
+    def check_cancelled(self):
+        if self._cancelled:
+            raise EvaluationCancelled
+
     @contextmanager
     def stage(self, name, labels):
+        self.check_cancelled()
         parent = _FRAME.get()
         frame = _Span({**(parent.labels if parent else {}), **labels})
         token = _FRAME.set(frame)
@@ -231,6 +265,7 @@ class EvaluationRuntime:
                            priority=priority).values()
 
     def _process_scheduler(self):
+        self.check_cancelled()
         with self.lock:
             if self._closed:
                 raise RuntimeError(_SHUT_DOWN)
@@ -428,6 +463,8 @@ class _ProcessBatch:
             # A future cancelled in the queue is notified only when it is dequeued,
             # so wait for this batch's own record of the task.
             self.settled_once.wait_for(lambda: index in self.settled)
+            # A cancelled evaluation's killed workers are not evidence.
+            self.runtime.check_cancelled()
             if index in self.errors:
                 error = self.errors[index]
             elif index in self.results:
@@ -537,8 +574,10 @@ class _ProcessScheduler:
         self.slots = min(runtime.cpu_limit, 61) if os.name == "nt" else runtime.cpu_limit
         # With spawn the pool starts a worker only when no started worker is
         # idle, so `started` counts the workers that hold memory.
+        # The workers keep their temporary files here, so that none outlive a killed worker.
+        self.directory = tempfile.TemporaryDirectory(prefix="planeopt-", ignore_cleanup_errors=True)
         self.pool = ProcessPoolExecutor(max_workers=self.slots, mp_context=get_context("spawn"),
-                                        initializer=_initialize_process_runtime)
+                                        initializer=_initialize_process_runtime, initargs=(self.directory.name,))
         self.dispatcher = Thread(target=self._dispatch, name="case-dispatch", daemon=True)
         self.dispatcher.start()
 
@@ -599,9 +638,10 @@ class _ProcessScheduler:
         if error is None:
             job.future.set_result(result)
         else:
-            job.future.set_exception(error)
+            job.future.set_exception(BrokenProcessPool(_WORKER_DIED) if isinstance(error, BrokenProcessPool) else error)
 
-    def close(self):
+    def stop(self):
+        """Start no further task and cancel the queued ones."""
         with self.condition:
             self.closed = True
             pending, self.pending = self.pending, []
@@ -610,8 +650,12 @@ class _ProcessScheduler:
             # A cancelled future wakes its waiters only once it is notified.
             if job.future.cancel():
                 job.future.set_running_or_notify_cancel()
+
+    def close(self):
+        self.stop()
         self.dispatcher.join()
         self.pool.shutdown(wait=True, cancel_futures=True)
+        self.directory.cleanup()
 
 
 def stage(name, **labels):
@@ -649,9 +693,47 @@ class _CaseFailure:
         return self.exception
 
 
-def _initialize_process_runtime():
+def _initialize_process_runtime(directory):
     global _PROCESS_RUNTIME
+    tempfile.tempdir = directory
+    Thread(target=_exit_with_parent, args=(directory,), name="parent-watch", daemon=True).start()
     _PROCESS_RUNTIME = EvaluationRuntime(ComputeSettings("custom", 1, False))
+
+
+def _exit_with_parent(directory):
+    """End this case worker, its AVL and its temporary files once the evaluating process is gone.
+
+    A worker that waits for tasks would otherwise wait forever. The operating
+    system wakes this thread when the parent ends, however it ends. The thread
+    then needs the interpreter lock, so a native call that holds the lock delays
+    the exit until it returns.
+    """
+    parent_process().join()
+    try:
+        psutil.wait_procs(_kill_children(), timeout=1)
+        rmtree(directory, ignore_errors=True)
+    finally:
+        os._exit(1)
+
+
+def _child_processes():
+    """Return every process this one started, apart from multiprocessing's own helper."""
+    try:
+        children = psutil.Process().children(recursive=True)
+    except psutil.Error:
+        return []
+    tracker = getattr(getattr(resource_tracker, "_resource_tracker", None), "_pid", None)
+    return [child for child in children if child.pid != tracker]
+
+
+def _kill_children(keep=()):
+    children = [child for child in _child_processes() if child not in keep]
+    for child in children:
+        try:
+            child.kill()
+        except psutil.Error:
+            pass
+    return children
 
 
 def _shared(state):
