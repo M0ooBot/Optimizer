@@ -18,7 +18,7 @@ configuration:
   propulsion: centreline folding pusher
   folding_propellers_only: true  # Designer ruling 2026-12-12: FW-3 may choose folding propellers only.
   propeller_table_above_range: hold_top_re  # Designer option (a), 2026-12-12: hold the table's top-Reynolds coefficients above its RPM or Reynolds range; J stays strict.
-  allowed_motors: [tmotor-mn2806-evo-650]  # Designer ruling 2026-12-12: the only FW-1 motor, replacing kde2315xf-965; 160 W is its hard limit. FW-3 chooses the propeller, ESC and pack around it.
+  allowed_motors: [tmotor-mn2806-evo-650]  # Designer ruling 2026-12-12: the only FW-1 motor, replacing kde2315xf-965; 160 W is its hard limit. FW-3 chooses freely among the six approved folding propellers. The Skywalker 20A Mini and Tattu 1300 are the approved ESC and pack, and another one needs the designer's approval first.
   excluded: [flight control and stabilisation, landing loads, structural strength, gust response, launch dynamics, bounded numerical search]
 flight_cases:
   site: Toronto area
