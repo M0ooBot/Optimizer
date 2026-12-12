@@ -582,12 +582,12 @@ def installation_check(candidate, inputs, catalog, req):
     return row("passes", "Span, installed component counts, pack and thrust-line envelope through the declared liftoff attitude checked")
 
 
-def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_dir: Path):
+def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_dir: Path, light_revision=None):
     with stage("evaluation"):
-        return _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir)
+        return _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision)
 
 
-def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
+def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision):
     if predicted_payload_lb is not None and (
         not math.isfinite(predicted_payload_lb) or predicted_payload_lb < 0
     ):
@@ -626,6 +626,17 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
                 for key, name in (("workbook_sha256", "workbook.xlsx"), ("catalog_sha256", "catalog")):
                     if candidate.manifest[key] != hashes[name]:
                         raise ValueError(f"Light candidate {name} binding is stale. Export the candidate again")
+    finalist = None
+    if hand_launch and candidate and candidate.export_mode == "full":
+        from .mvp_fw_finalist import NO_LIGHT_REVISION, finalist_match
+
+        if light_revision not in (None, NO_LIGHT_REVISION):
+            child(geometry, light_revision)
+        with stage("finalist_match"):
+            finalist = finalist_match(geometry, candidate, light_revision, workbook_sha256=hashes["workbook.xlsx"],
+                                      catalog_sha256=hashes["catalog"])
+    elif light_revision is not None:
+        raise ValueError("light_revision applies only to a full flying-wing export")
     if hand_launch:
         from .mvp_fw_avl import avl_execution, default_avl_command
 
@@ -734,8 +745,10 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
                   mass_case_payload_kg=0., plots={"planform":candidate.planform() if candidate else []},
                   not_checked=[unknown, *NOT_CHECKED] if candidate is None else [])
     if hand_launch:
-        if candidate and candidate.export_mode == "light":
+        if candidate:
             record["export_mode"] = candidate.export_mode
+        if finalist:
+            record["finalist_match"] = finalist
         return _evaluate_hand_launch(
             record, intent, declared, quantities, candidate, inputs, catalog, mass, selected, study_opts, policy,
             avl_command=avl_command, table_policy=table_policy,
@@ -789,6 +802,9 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             "Flight estimates use section-derived spar mass and mass moments and the design-law cap span. "
             "CAD spar fit, installation clearances, skin fidelity and capped-fin print fit await full CAD export."
         )
+    finalist = record.get("finalist_match")
+    if finalist and finalist["status"] == "not verified":
+        record["not_checked"].append(finalist["reason"])
     record["not_checked"].extend(record["requirements"].get("envelope_fit", {}).get("not_checked", []))
     if candidate and any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
         from .mvp_fw_study import HandLaunchSetup, run_hand_launch
@@ -836,6 +852,11 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
         if record["plots"]["section_lift"]:
             record["plots"]["section_lift_basis"] = "Bare main-wing lifting-line prediction at first section stall"
 
+    if finalist:
+        # As a library check, an unverified match blocks eligibility and is listed with the blockers.
+        unverified = finalist["status"] == "not verified"
+        record.setdefault("library_checks", {})["finalist_match"] = row("open" if unverified else "passes",
+                                                                         finalist["reason"])
     checks = record["requirements"]
     report = requirement_report(declared, checks)
     specs = {spec["id"]: spec for spec in intent["requirements"]}

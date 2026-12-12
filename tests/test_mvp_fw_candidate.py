@@ -277,9 +277,10 @@ def test_light_requires_both_converter_sides(bundle):
         read_candidate(bundle)
 
 
-def test_verify_finalist_compares_shared_geometry_and_installation(bundle, tmp_path):
-    full = shutil.copytree(bundle, tmp_path / "finalist")
-    workbook, catalog = _light_evidence(bundle)
+def _light_and_finalist(bundle, full, *hashes):
+    """Turn a bundle into a light export and write the full export that finalises it."""
+    shutil.copytree(bundle, full)
+    workbook, catalog = _light_evidence(bundle, *hashes)
     light = _read(bundle, "candidate.json")
     manifest = _read(full, "candidate.json")
     manifest.update(revision=full.name, definition_sha256=light["definition_sha256"],
@@ -291,6 +292,12 @@ def test_verify_finalist_compares_shared_geometry_and_installation(bundle, tmp_p
         shutil.copyfile(bundle / name, full / name)
     _bound_evidence(full, edit_spar=lambda source: source.update(workbook_sha256=workbook),
                     edit_envelope=lambda source: source.update(workbook_sha256=workbook, catalog_sha256=catalog))
+    return light, workbook, catalog
+
+
+def test_verify_finalist_compares_shared_geometry_and_installation(bundle, tmp_path):
+    full = tmp_path / "finalist"
+    light, workbook, catalog = _light_and_finalist(bundle, full)
 
     def verify():
         return verify_finalist(bundle, full, workbook_sha256=workbook, catalog_sha256=catalog)

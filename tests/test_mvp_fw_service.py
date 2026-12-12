@@ -4,6 +4,7 @@ import asyncio
 import json
 import shutil
 from datetime import timedelta
+from itertools import count
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ from planeopt.mvp_fw_avl import default_avl_command
 from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
-from test_mvp_fw_candidate import _bound_evidence, _light_evidence
+from test_mvp_fw_candidate import _bound_evidence, _light_and_finalist, _light_evidence
 from test_mvp_service import CATALOG, REPO, assert_server_source, design as sae_design, server_parameters
 
 
@@ -420,6 +421,118 @@ def test_light_mcp_summary_includes_the_sampled_print_screen(fw_design):
     assert row["status"] == "open" and row["segments_per_half"] == 2
     assert row["section_piece_screen"]["pieces"]["tip_fin_left"]["verdict"] == "sampled_fit"
     assert "segments" not in row
+
+
+def _searched_design(fw_design, monkeypatch):
+    """A light revision and its finalist, in a study whose only must is a controlled W1 that passes."""
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"]
+                              if item["check"] in ("print_fit", "stall_speed_measure")]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    monkeypatch.setattr(mvp_evaluate, "print_fit", lambda *args, **kwargs: (True, "Controlled fit", {}))
+    monkeypatch.setattr(mvp_fw_study, "run_hand_launch", lambda setup, *, avl_command: mvp_fw_study.HandLaunchResult())
+    geometry = fw_design / "geometry"
+    _light_and_finalist(geometry / EXAMPLE.name, geometry / "finalist",
+                        content_hash((fw_design / "workbook.xlsx").read_bytes()),
+                        content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode()))
+    return geometry
+
+
+def test_a_finalist_is_eligible_only_with_a_verified_light_revision(fw_design, tmp_path, monkeypatch):
+    geometry = _searched_design(fw_design, monkeypatch)
+
+    def run(revision, light_revision, name):
+        """Evaluate a frozen snapshot, as the server does."""
+        local, parts = snapshot_inputs(fw_design, revision, CATALOG, tmp_path / name, light_revision)
+        return evaluate(local, revision, None, None, parts, light_revision)
+
+    verified = run("finalist", EXAMPLE.name, "verified")
+    assert verified["export_mode"] == "full"
+    match = verified["finalist_match"]
+    assert (match["status"], match["light_revision"]) == ("verified", EXAMPLE.name)
+    assert {"definition.json", "sections.json", "controls.json"} < match["shared_artifact_hashes"].keys()
+    assert verified["primary_measure"]["eligibility"] == "eligible"
+
+    # Without the light revision the gap is stated wherever the agent looks, and nothing is eligible.
+    unverified = run("finalist", None, "unverified")
+    assert unverified["finalist_match"]["status"] == "not verified"
+    assert unverified["finalist_match"]["light_revisions"] == [EXAMPLE.name]
+    assert unverified["primary_measure"]["eligibility"] == "open"
+    assert unverified["primary_measure"]["blockers"] == ["finalist_match"]
+    assert unverified["recommended_cg"]["flight_release_status"] == "pending"
+    reason = unverified["finalist_match"]["reason"]
+    assert reason in unverified["not_checked"] and f"light_revision set to" in reason and EXAMPLE.name in reason
+    # A replay of the saved inputs reaches the same answer.
+    assert [path.name for path in (tmp_path / "unverified" / "designs" / fw_design.name / "geometry" / EXAMPLE.name
+                                   ).iterdir()] == ["candidate.json"]
+
+    light = run(EXAMPLE.name, None, "light")
+    assert light["export_mode"] == "light" and "finalist_match" not in light
+    assert light["primary_measure"]["eligibility"] == "open"
+    with pytest.raises(ValueError, match="light_revision applies only to a full flying-wing export"):
+        run(EXAMPLE.name, EXAMPLE.name, "misused")
+
+    # A related light revision contradicts the declaration that there was none.
+    with pytest.raises(ValueError, match=f"shares its source.*{EXAMPLE.name}"):
+        run("finalist", "none", "contradicted")
+    for name in ("finalist", EXAMPLE.name):
+        assert (geometry / name).is_dir()
+
+
+def test_a_finalist_that_differs_from_its_light_revision_is_refused_before_any_solve(fw_design, tmp_path, monkeypatch):
+    geometry = _searched_design(fw_design, monkeypatch)
+    solved = []
+    monkeypatch.setattr(mvp_fw_study, "run_hand_launch", lambda *args, **kwargs: solved.append(args))
+    snapshots = count()
+    full = geometry / "finalist"
+    original = {path.name: path.read_bytes() for path in full.iterdir()}
+
+    def refused(message, revision=EXAMPLE.name):
+        snapshot = tmp_path / str(next(snapshots))
+        with pytest.raises(ValueError, match=message):
+            local, parts = snapshot_inputs(fw_design, full.name, CATALOG, snapshot, revision)
+            evaluate(local, full.name, None, None, parts, revision)
+        for name, data in original.items():
+            (full / name).write_bytes(data)
+
+    def update(**fields):
+        manifest = json.loads((full / "candidate.json").read_bytes())
+        (full / "candidate.json").write_text(json.dumps({**manifest, **fields}), encoding="utf-8")
+
+    (full / "controls.json").write_bytes(b"{}")
+    refused("different bytes for controls.json")
+    name = "outer_panel_right_s01.sldcrv"
+    (full / name).write_bytes(b"changed")
+    manifest = json.loads(original["candidate.json"])
+    update(converter_files_sha256={**manifest["converter_files_sha256"], name: content_hash(b"changed")})
+    refused("disagree on converter_files_sha256")
+    (full / "definition.json").write_bytes(b'{"changed": true}')
+    update(definition_sha256=content_hash(b'{"changed": true}'))
+    refused("different bytes for definition.json")
+    refused("must be a light flying-wing export", full.name)
+    refused("Unknown candidate revision 'missing'", "missing")
+    assert not solved
+
+
+def test_a_full_export_without_a_light_search_stays_allowed_and_labelled(fw_design, monkeypatch):
+    geometry = _searched_design(fw_design, monkeypatch)
+    # A light revision of another source does not show which candidate this export finalises.
+    folder = geometry / EXAMPLE.name
+    manifest = json.loads((folder / "candidate.json").read_bytes())
+    manifest.update(source_revision="other", definition_sha256="0" * 64, sections_sha256="0" * 64)
+    (folder / "candidate.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert evaluate(fw_design, "finalist", None, None, CATALOG)["finalist_match"]["status"] == "not verified"
+    declared = evaluate(fw_design, "finalist", None, None, CATALOG, "none")
+    assert declared["finalist_match"] == dict(status="no light revision",
+                                              reason="Declared as a full export without a light search")
+    assert declared["primary_measure"]["eligibility"] == "eligible"
+
+    shutil.rmtree(folder)
+    alone = evaluate(fw_design, "finalist", None, None, CATALOG)
+    assert alone["finalist_match"]["status"] == "no light revision"
+    assert alone["library_checks"]["finalist_match"]["status"] == "passes"
+    assert alone["primary_measure"]["eligibility"] == "eligible"
 
 
 @pytest.mark.parametrize("stale_input", ["workbook.xlsx", "catalog"])

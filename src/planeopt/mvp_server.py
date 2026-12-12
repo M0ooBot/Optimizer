@@ -26,7 +26,7 @@ from .mvp_runtime import ComputeSettings, EvaluationCancelled, EvaluationRuntime
 from .propulsion import PROPS_DIR_ENV
 
 
-SUMMARY_FIELDS = ("run_id", "revision", "export_mode", "not_checked", "prediction_lb",
+SUMMARY_FIELDS = ("run_id", "revision", "export_mode", "finalist_match", "not_checked", "prediction_lb",
                   "prediction_disagrees_by_factor_of_two",
                   "geometry_fidelity", "catalog_mass_differences", "departure", "primary_measure")
 ROW_FIELDS = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type",
@@ -308,9 +308,14 @@ def comparison_summary(record, result_path):
     return summary
 
 
-def snapshot_inputs(design, revision, catalog, destination):
-    """Freeze the bytes before evaluation so reported inputs can be replayed."""
+def snapshot_inputs(design, revision, catalog, destination, light_revision=None):
+    """Freeze the bytes before evaluation so reported inputs can be replayed.
+
+    A full flying-wing export also needs the light revision it finalises, and the
+    other light revisions' manifests, which decide whether its match is verified.
+    """
     from .mvp_candidate import candidate_input_names, has_candidate, local_bytes
+    from .mvp_fw_finalist import NO_LIGHT_REVISION, light_manifests
 
     def stamp(path):
         try:
@@ -324,23 +329,21 @@ def snapshot_inputs(design, revision, catalog, destination):
         observed[path] = stamp(path)
         return local_bytes(folder, name)
 
-    local = destination / "designs" / design.name
-    geometry = design / "geometry"
-    if geometry.resolve().parent != design.resolve():
-        raise ValueError("Geometry directory leaves the design")
-    source = child(geometry, revision)
-    observed = {source: stamp(source), catalog: stamp(catalog)}
-    frozen = local / "geometry" / revision
-    frozen.mkdir(parents=True)
-    for name in ("intent.yaml", "workbook.xlsx"):
-        (local / name).write_bytes(read(design, name))
-    if has_candidate(source):
+    def freeze(name, extra=()):
+        """Copy a revision's manifest and the files it names. Return the manifest, or None for the pending revision."""
+        source = child(geometry, name)
+        observed[source] = stamp(source)
+        frozen = local / "geometry" / name
+        frozen.mkdir(parents=True)
+        if not has_candidate(source):
+            return None
         manifest_bytes = read(source, "candidate.json")
         manifest = json.loads(manifest_bytes)
         if not isinstance(manifest, dict):
             raise ValueError("Candidate manifest must be an object")
         (frozen / "candidate.json").write_bytes(manifest_bytes)
         names = candidate_input_names(manifest) - {"candidate.json"}
+        names.update(name for name in extra if (source / name).is_file())
         if manifest.get("tail_type") != "none":
             names.update(name for name in ("wing.step", "tail.step", "spar.json", "spar-result.json")
                          if (source / name).is_file())
@@ -350,6 +353,27 @@ def snapshot_inputs(design, revision, catalog, destination):
             except FileNotFoundError as error:
                 raise ValueError(f"Candidate advertises missing artifact {name}") from error
             (frozen / name).write_bytes(data)
+        return manifest
+
+    local = destination / "designs" / design.name
+    geometry = design / "geometry"
+    if geometry.resolve().parent != design.resolve():
+        raise ValueError("Geometry directory leaves the design")
+    observed = {catalog: stamp(catalog)}
+    finalises = light_revision not in (None, NO_LIGHT_REVISION, revision)
+    local.mkdir(parents=True)
+    for name in ("intent.yaml", "workbook.xlsx"):
+        (local / name).write_bytes(read(design, name))
+    # A full manifest does not list its separate controls file, which the match compares.
+    manifest = freeze(revision, ("controls.json",) if finalises else ())
+    if manifest and manifest.get("tail_type") == "none" and manifest.get("export_mode") != "light":
+        if finalises:
+            freeze(light_revision)
+        for name in light_manifests(geometry):
+            if not finalises or name != light_revision:
+                folder = local / "geometry" / name
+                folder.mkdir()
+                (folder / "candidate.json").write_bytes(read(geometry / name, "candidate.json"))
     parts = destination / "catalog"
     parts.mkdir()
     for path in catalog.glob("*.json"):
@@ -436,8 +460,16 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
     async def evaluate_candidate(design_folder: str, candidate_revision: str,
                                  cases: list[str] | None = None, predicted_payload_lb: float | None = None,
                                  include_detail: bool = False,
-                                 compute: ComputeSettings | None = None) -> dict[str, Any]:
+                                 compute: ComputeSettings | None = None,
+                                 light_revision: str | None = None) -> dict[str, Any]:
         """Save a revision evaluation. Omit cases for a complete run.
+
+        For a full flying-wing export of a finalist, set light_revision to the
+        light revision it finalises. The shared files and inputs are compared
+        before any solver runs, and a mismatch refuses the evaluation. Without
+        it the reply's finalist_match is 'not verified' while the design has
+        light revisions, and the candidate cannot be eligible. Set it to 'none'
+        only for a full export that was never searched light.
 
         Omit compute for the server default. Mode 'all' allows all process
         CPUs. Use mode 'custom' with a positive cpu_limit to cap concurrency
@@ -454,8 +486,9 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
             with runtime.scope(), TemporaryDirectory() as tmp:
                 snapshot = Path(tmp)
                 with runtime_stage("input_snapshot"):
-                    local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot)
-                result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts)
+                    local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot,
+                                                   light_revision)
+                result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts, light_revision)
                 # The files can also change while the workers start.
                 fingerprint.require_unchanged_package()
                 return save_run(design, result, "evaluation", inputs=snapshot)
@@ -470,7 +503,10 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 
     @mcp.tool()
     async def verify_finalist_export(design_folder: str, light_revision: str, full_revision: str) -> dict[str, Any]:
-        """Verify shared geometry artifacts and inputs before evaluating a full finalist export."""
+        """Check whether a full export matches its light revision, without evaluating it.
+
+        evaluate_candidate makes the same comparison when it is given light_revision.
+        """
         from .mvp_candidate import content_hash, local_bytes
         from .mvp_fw_finalist import verify_finalist
         from .mvp_power import catalog_parts
