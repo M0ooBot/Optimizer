@@ -862,9 +862,21 @@ class _Study:
                 launch["full_power"] = point
             if mass.cg_xyz_m is None or mass.mass_kg is None:
                 raise ValueError("Mass and installed CG are needed for climb trim")
-            climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
             angle_limit = self.setup.study.get("climb_angle_max_deg")
-            if self.travel is None:
+            try:
+                climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
+            except _ERRORS:
+                # Thrust above drag plus weight leaves no steady climb at this speed.
+                bound = self.climb_bound(model, mass, speed, point, limits["climb_rate_min"])
+                if bound is None:
+                    raise
+                climb = None
+            else:
+                bound = (self.climb_bound(model, mass, speed, point, limits["climb_rate_min"])
+                         if angle_limit is not None and climb["climb_angle_deg"] > angle_limit else None)
+            if bound is not None:
+                screens["climb_rate"] = bound
+            elif self.travel is None:
                 screens["climb_rate"] = open_row(self.travel_gap or "Installed elevon travel is unavailable",
                                                  climb=climb, full_power=point)
             elif angle_limit is None or abs(climb["climb_angle_deg"]) > angle_limit:
@@ -888,6 +900,36 @@ class _Study:
             screens["climb_rate"] = open_row(str(error), **launch)
         self.add("hand_launch_screen", day, open_row("Hand-launch screening requires designer approval",
                                                      screens=screens))
+
+    def climb_bound(self, model, mass, speed, point, climb_rate_min):
+        """Bound a full-throttle climb steeper than the shallow-climb model from below, or return None.
+
+        Trim lift and pitch at the model's climb-angle limit with full thrust. When the
+        thrust left after drag and weight is positive there, the aircraft climbs at least
+        that steeply at this speed: the steady climb, if one exists, is steeper, and less
+        throttle holds the limit angle itself. Without that excess thrust or a trim, the
+        limit proves nothing and the caller keeps its own result.
+        """
+        angle = self.setup.study.get("climb_angle_max_deg")
+        if angle is None or self.travel is None:
+            return None
+        try:
+            climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], path_angle_deg=angle)
+        except _ERRORS:
+            return None
+        if climb["excess_thrust_n"] <= 0:
+            return None
+        pitch = climb["deflection_deg"]
+        if not all(limit["min"] <= pitch <= limit["max"] for limit in self.travel.values()):
+            return open_row(f"Full throttle climbs steeper than the model's {angle:g}° limit, where it needs "
+                            f"{pitch:+.2f}° elevon, beyond the installed travel", climb=climb, full_power=point)
+        rate = climb["climb_rate_ms"]
+        reason = (f"Full-throttle climb rate at least {rate:.3g} m/s, limited by the model's {angle:g}° climb angle; "
+                  f"minimum {climb_rate_min:g} m/s")
+        detail = dict(climb_rate_lower_bound_ms=rate, climb_angle_limit_deg=angle, climb=climb, full_power=point)
+        if rate >= climb_rate_min:
+            return dict(status="pass", margin=rate - climb_rate_min, units="m/s", reason=reason, **detail)
+        return open_row(f"{reason}. The bound does not settle the criterion", units="m/s", **detail)
 
     def cruise_lift_margin(self, day, case, sample):
         tag = f"{day} {case} cruise"

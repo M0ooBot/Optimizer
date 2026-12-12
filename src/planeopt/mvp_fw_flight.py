@@ -236,8 +236,16 @@ class AVLTrimModel:
             raise ValueError("Main-wing LL drag is outside its reliable range")
         return float(result["CD"]) * q_s
 
-    def trim(self, speed, mass_kg, cg, thrust_n, *, climb=False, guess=(5., -3.)):
-        """Balance lift and moment at fixed thrust, including the thrust line."""
+    def trim(self, speed, mass_kg, cg, thrust_n, *, climb=False, path_angle_deg=None, guess=(5., -3.)):
+        """Balance lift and moment at fixed thrust, including the thrust line.
+
+        Flight is level unless climb solves the path angle from the axial balance,
+        or path_angle_deg holds it. A held path leaves the axial forces free and
+        reports the thrust left over as excess_thrust_n.
+        """
+        if climb and path_angle_deg is not None:
+            raise ValueError("A climb trim solves its path angle")
+        held_gamma = radians(path_angle_deg or 0.)
         weight = mass_kg * GRAVITY
         q_s = .5 * self.atmosphere.rho * speed**2 * float(self.airplane.s_ref)
         if self.installation is None:
@@ -257,8 +265,8 @@ class AVLTrimModel:
                     air = self.coefficients(speed, cg, alpha, pitch)
                 forward, up = _forward_up(force, alpha)
                 drag = self.drag(speed, cg, alpha, pitch, q_s) if climb else None
-                sin_gamma = (forward - drag) / weight if climb else 0.
-                gamma = asin(float(np.clip(sin_gamma, -.999, .999)))
+                sin_gamma = (forward - drag) / weight if climb else sin(held_gamma)
+                gamma = asin(float(np.clip(sin_gamma, -.999, .999))) if climb else held_gamma
                 cache[key] = air, forward, up, drag, gamma, sin_gamma
             return cache[key]
 
@@ -279,7 +287,7 @@ class AVLTrimModel:
             # With no net thrust the normal force target is independent of
             # attitude. An installation moment can still provide a Cm target.
             try:
-                air = native(speed, self._atmosphere_asb, cg, cl=weight / q_s,
+                air = native(speed, self._atmosphere_asb, cg, cl=weight * cos(held_gamma) / q_s,
                              cm=-pitch_nm / (q_s * self.chord))
                 solved = np.array([air["alpha"], air["pitch"]])
                 if np.all((low <= solved) & (solved <= high)):
@@ -322,6 +330,10 @@ class AVLTrimModel:
         air, forward, up, drag, gamma, sin_gamma = state(alpha, pitch)
         if not abs(sin_gamma) < 1:
             raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
+        held_path = {}
+        if path_angle_deg is not None:
+            drag = self.drag(speed, cg, alpha, pitch, q_s)
+            held_path["excess_thrust_n"] = float(forward - drag - weight * sin_gamma)
         cla = air["CLa"] + _forward_up(force, alpha + 90)[1] / q_s
         static_margin = -air["Cma"] / cla if cla > 1e-6 else None
         avl = {key: float(value) for key, value in air.items()
@@ -337,7 +349,7 @@ class AVLTrimModel:
                     normal_force_residual_n=float(q_s * error[0]),
                     pitch_residual_nm=float(q_s * self.chord * error[1]),
                     drag_n=drag, climb_angle_deg=degrees(gamma), climb_rate_ms=speed * sin_gamma,
-                    avl=avl)
+                    avl=avl, **held_path)
 
 
 def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry=True, travel=None, ruled=False,
