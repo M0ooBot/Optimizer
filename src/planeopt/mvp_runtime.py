@@ -188,6 +188,10 @@ class EvaluationRuntime:
             self.cache_hits[name] += 1
 
     @staticmethod
+    def available_memory():
+        return psutil.virtual_memory().available
+
+    @staticmethod
     def available_worker_memory():
         memory = psutil.virtual_memory()
         reserve = max(_WORKER_MEMORY_RESERVE, 15 * memory.total // 100)

@@ -118,12 +118,16 @@ def _lifting_line_model(
         panels = _panel_count(airplane, spanwise_resolution if spanwise_resolution is not None else 4)
         # The interpreter is already resident. Reserve the estimated dense
         # work arrays and workspace for this solve.
-        required = 36 * 8 * panels**2 + LL_WORKSPACE_ALLOWANCE_BYTES
-        available = runtime.available_worker_memory()
+        arrays = 36 * 8 * panels**2
+        required = arrays + LL_WORKSPACE_ALLOWANCE_BYTES
+        # The system reserve guards against large meshes and new worker processes.
+        # A mesh with less array memory than the workspace allowance only has to fit.
+        small = arrays <= LL_WORKSPACE_ALLOWANCE_BYTES
+        available = runtime.available_memory() if small else runtime.available_worker_memory()
         if required > available:
             raise ValueError(f"Lifting-line mesh of {panels} panels needs about {required / 1024**2:.0f} MiB "
-                             f"of free solver memory; {available / 1024**2:.0f} MiB is available after the system "
-                             "reserve. Free memory and rerun this mesh.")
+                             f"of free solver memory; {available / 1024**2:.0f} MiB is available"
+                             f"{'' if small else ' after the system reserve'}. Free memory and rerun this mesh.")
     return asb.LiftingLine(
         airplane=airplane,
         op_point=asb.OperatingPoint(atmosphere=atmosphere.asb(), velocity=V, alpha=float(alpha)),

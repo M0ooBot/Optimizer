@@ -376,6 +376,26 @@ def test_worker_budget_reserves_memory_for_archived_a(settings, ceiling, monkeyp
     assert admitted == min(runtime.cpu_limit, ceiling)
 
 
+def test_small_serial_ll_mesh_runs_below_the_system_reserve(monkeypatch):
+    memory = SimpleNamespace(available=3584 << 20, total=24 << 30)  # 3.5 GiB, less than the 3.6 GiB reserve.
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory", lambda: memory)
+    wing = asb.Airplane(wings=[asb.Wing(symmetric=True, xsecs=[
+        asb.WingXSec(xyz_le=[0., y, 0.], chord=.2, airfoil=asb.Airfoil("naca2412")) for y in (0., .5)])])
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1))
+    assert runtime.available_worker_memory() == 0
+    with runtime.scope():
+        assert aero._lifting_line_model(wing, 12., 3., spanwise_resolution=8).run()["CL"] > 0
+        # The mesh still has to fit in the memory that is free.
+        memory.available = 64 << 20
+        with pytest.raises(ValueError, match="16 panels needs about 128 MiB .* 64 MiB is available. Free memory"):
+            aero._lifting_line_model(wing, 12., 3., spanwise_resolution=8)
+        # A mesh with large arrays still leaves the reserve free.
+        memory.available = 3584 << 20
+        refined = SimpleNamespace(wings=[SimpleNamespace(xsecs=[None] * 62, symmetric=True)])
+        with pytest.raises(ValueError, match="1952 panels .* 0 MiB is available after the system reserve"):
+            aero._lifting_line_model(refined, 12., 3., spanwise_resolution=16)
+
+
 def test_ll_reports_an_unaffordable_serial_mesh_before_allocating(monkeypatch):
     monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
                         lambda: SimpleNamespace(available=3 << 30, total=24 << 30))
