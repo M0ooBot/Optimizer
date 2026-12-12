@@ -257,3 +257,20 @@ The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the
 | Cn_β at cruise | 0.014 |
 | Dutch roll damping | 0.02 |
 | Fin print fit | Fits, 213 mm cube |
+
+### C6: compromise
+
+**Change.** From C4: sweep 30° to 33°, the fins grow from 120 to 132 mm at 60° cant, and cruise rises from 16 to 17 m/s (fast 21 m/s).
+
+**Why.** C4 meets the stall-location limits and misses on yaw stiffness and Dutch roll. Larger fins at a longer arm should bring both to their nominal limits. The slightly higher cruise speed lowers the lift coefficient, and with it the swept wing's roll response to sideslip. If the estimates hold, the misses left are stall speed and a fin too long for one print.
+
+| Quantity | Estimate before the run |
+|---|---|
+| Mass | 0.882 kg |
+| Projected span | 1.296 m |
+| First-section stall, 20 °C | 9.2 m/s at 20 % semispan, elevon midspan at 91 %. The elevon limit of 90 % is too close to call. |
+| Static margin, power off | 5.4 to 7.6 % |
+| Elevon to trim, power off | −3.6° launch, +1° cruise, +2.1° fast |
+| Cn_β at cruise | 0.040, on the floor |
+| Dutch roll damping | 0.086, 0.075 at the worst band edge |
+| Fin print fit | Fails, about 464 mm long |
