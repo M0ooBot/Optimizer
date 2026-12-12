@@ -460,7 +460,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         return evaluation_summary(saved, design / "runs" / saved["run_id"] / "result.json")
 
     @mcp.tool()
-    def verify_finalist_export(design_folder: str, light_revision: str, full_revision: str) -> dict[str, Any]:
+    async def verify_finalist_export(design_folder: str, light_revision: str, full_revision: str) -> dict[str, Any]:
         """Verify shared geometry artifacts and inputs before evaluating a full finalist export."""
         from .mvp_candidate import content_hash, local_bytes
         from .mvp_fw_finalist import verify_finalist
@@ -468,10 +468,14 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 
         design = design_path(design_folder)
         geometry = child(design, "geometry")
-        workbook_sha256 = content_hash(local_bytes(design, "workbook.xlsx"))
-        catalog_sha256 = content_hash(json.dumps(catalog_parts(catalog_dir), sort_keys=True).encode())
-        return verify_finalist(child(geometry, light_revision), child(geometry, full_revision),
-                               workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256)
+
+        def work():
+            workbook_sha256 = content_hash(local_bytes(design, "workbook.xlsx"))
+            catalog_sha256 = content_hash(json.dumps(catalog_parts(catalog_dir), sort_keys=True).encode())
+            return verify_finalist(child(geometry, light_revision), child(geometry, full_revision),
+                                   workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256)
+
+        return await run_in_thread(work)
 
     @mcp.tool()
     async def compare_candidates(design_folder: str, evaluation_ids: list[str]) -> dict[str, Any]:
