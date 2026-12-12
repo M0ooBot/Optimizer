@@ -27,6 +27,9 @@ CHECKS = (
 )
 _ERRORS = (ValueError, TypeError, RuntimeError, OSError, KeyError, np.linalg.LinAlgError)
 _LEVELS = ("low", "expected", "high")
+# Each W10 screen and the intent number it is judged against.
+_LAUNCH_SCREENS = {"launch_speed": "launch_speed_max", "thrust_to_weight": "thrust_to_weight_min",
+                   "climb_rate": "climb_rate_min"}
 _CRUISE_CL_MAX_FRACTION = .70
 _CLIMB_THRUST_TOL = 1e-3  # Unbalanced thrust left in a throttled climb, as a share of weight.
 _WING_TIP_RE_MIN = 90_000
@@ -873,15 +876,18 @@ class _Study:
         if not limits:
             return
         screens = {}
-        if speed is not None:
-            screens["launch_speed"] = _checked(speed, limits["launch_speed_max"], floor=False,
-                                               units="m/s", name="Launch speed", speed_ms=speed)
+        if speed is None:
+            screens["launch_speed"] = open_row("First-section stall speed is unavailable")
+        else:
+            screens["launch_speed"] = {"value": speed, **_checked(
+                speed, limits["launch_speed_max"], floor=False, units="m/s", name="Launch speed", speed_ms=speed)}
         try:
             static = self.power_point(0., model.atmosphere)
             thrust = sum(static["motor_thrusts_n"])
             ratio = thrust / (mass.mass_kg * GRAVITY)
-            screens["thrust_to_weight"] = _checked(ratio, limits["thrust_to_weight_min"], floor=True,
-                                                    units="ratio", name="Static thrust-to-weight", static_power=static)
+            screens["thrust_to_weight"] = {"value": ratio, **_checked(
+                ratio, limits["thrust_to_weight_min"], floor=True, units="ratio", name="Static thrust-to-weight",
+                static_power=static)}
         except _ERRORS as error:
             screens["thrust_to_weight"] = open_row(str(error))
         launch = {}
@@ -919,15 +925,17 @@ class _Study:
                 if not minimum <= pitch <= maximum:
                     screens["climb_rate"] = dict(
                         status="fail", reason=f"Full-throttle climb requires {pitch:+.2f}° elevon travel",
-                        units="deg", margin=min(pitch - minimum, maximum - pitch),
-                        travel_range_deg=[minimum, maximum], climb=climb, full_power=point,
+                        units="deg", margin=min(pitch - minimum, maximum - pitch), value=pitch,
+                        limit=[minimum, maximum], travel_range_deg=[minimum, maximum], climb=climb, full_power=point,
                     )
                 else:
-                    screens["climb_rate"] = _checked(climb["climb_rate_ms"], limits["climb_rate_min"], floor=True,
-                                                      units="m/s", name="Full-throttle climb rate",
-                                                      climb=climb, full_power=point)
+                    screens["climb_rate"] = {"value": climb["climb_rate_ms"], **_checked(
+                        climb["climb_rate_ms"], limits["climb_rate_min"], floor=True, units="m/s",
+                        name="Full-throttle climb rate", climb=climb, full_power=point)}
         except _ERRORS as error:
             screens["climb_rate"] = open_row(str(error), **launch)
+        for name, limit in _LAUNCH_SCREENS.items():
+            screens[name].setdefault("limit", limits[limit])
         self.add("hand_launch_screen", day, open_row("Hand-launch screening requires designer approval",
                                                      screens=screens))
 
@@ -971,7 +979,7 @@ class _Study:
         rate = climb["climb_rate_ms"]
         reason = (f"Full-throttle climb rate at least {rate:.3g} m/s, limited by the model's {angle:g}° climb angle; "
                   f"minimum {climb_rate_min:g} m/s")
-        detail = dict(climb_rate_lower_bound_ms=rate, climb_angle_limit_deg=angle, climb=climb,
+        detail = dict(value=rate, climb_rate_lower_bound_ms=rate, climb_angle_limit_deg=angle, climb=climb,
                       steady_climb=steady, full_power=point)
         if rate >= climb_rate_min:
             return dict(status="pass", margin=rate - climb_rate_min, units="m/s", reason=reason, **detail)

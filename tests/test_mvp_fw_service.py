@@ -15,7 +15,7 @@ from planeopt import fingerprint, mvp_evaluate, mvp_fw_study
 from planeopt.mvp_evaluate import evaluate
 from planeopt.mvp_fw_avl import default_avl_command
 from planeopt.mvp_power import catalog_parts
-from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
+from planeopt.mvp_server import compare, comparison_summary, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
 from test_mvp_fw_candidate import _bound_evidence, _light_and_finalist, _light_evidence
 from test_mvp_service import CATALOG, REPO, assert_server_source, design as sae_design, server_parameters
@@ -533,6 +533,25 @@ def test_a_full_export_without_a_light_search_stays_allowed_and_labelled(fw_desi
     assert alone["finalist_match"]["status"] == "no light revision"
     assert alone["library_checks"]["finalist_match"]["status"] == "passes"
     assert alone["primary_measure"]["eligibility"] == "eligible"
+
+
+def test_comparison_labels_light_candidates_and_their_estimated_spar(fw_design, monkeypatch):
+    _searched_design(fw_design, monkeypatch)
+    ids = [save_run(fw_design, evaluate(fw_design, name, None, None, CATALOG), "evaluation")["run_id"]
+           for name in (EXAMPLE.name, "finalist")]
+    record = compare(fw_design, ids)
+    reply = comparison_summary(record, fw_design / "runs" / record["run_id"] / "result.json")
+    light, full = reply["candidates"]
+    assert (light["export_mode"], light["evaluation_id"]) == ("light", ids[0])
+    assert "recommended CG" in light["export_note"] and "estimated from sampled sections" in light["export_note"]
+    assert full["export_mode"] == "full" and "export_note" not in full
+    assert full["finalist_match"]["status"] == "not verified"
+    assert full["not_checked"] == [full["finalist_match"]["reason"]]
+    assert any("section-derived spar mass" in gap for gap in light["not_checked"])
+    html = Path(record["html"]).read_text(encoding="utf-8")
+    assert "<strong>Light</strong><small>Light export. The recommended CG" in html
+    assert html.count("Uses the section-estimated spar") == 1
+    assert "<strong>Finalist match not verified." in html
 
 
 @pytest.mark.parametrize("stale_input", ["workbook.xlsx", "catalog"])

@@ -21,7 +21,7 @@ from planeopt import propulsion
 from planeopt.mvp_candidate import content_hash
 from planeopt.mvp_fw_avl import default_avl_command
 from planeopt.mvp_runtime import (
-    ComputeSettings, EvaluationRuntime, InfrastructureFailure, infrastructure_failure,
+    ComputeSettings, EvaluationCancelled, EvaluationRuntime, InfrastructureFailure, infrastructure_failure,
     map_process_cases,
 )
 from planeopt.mvp_server import (
@@ -577,6 +577,84 @@ def test_comparison_reply_is_short_and_its_page_lists_library_blockers(design): 
     ids = [save_run(design, _hand_launch_record(name, lift_margin="passes"), "evaluation")["run_id"]
            for name in ("one", "two")]
     assert "cruise_lift_margin" not in Path(compare(design, ids)["html"]).read_text(encoding="utf-8")
+
+
+def _launch_row():
+    """W10 as the study records it, with the launch speed above its limit on both days."""
+    def screens(speed):
+        return dict(
+            launch_speed=dict(status="fail", value=speed, limit=10., units="m/s", margin=10. - speed, speed_ms=speed,
+                              reason=f"Launch speed {speed} m/s; maximum 10 m/s"),
+            thrust_to_weight=dict(status="pass", value=1.3, limit=.5, units="ratio", margin=.8, static_power={"rpm": 1},
+                                  reason="Static thrust-to-weight 1.3 ratio; minimum 0.5 ratio"),
+            climb_rate=dict(status="open", limit=1.5, margin=None, reason="Climb did not trim"),
+        )
+
+    reason = "Hand-launch screening requires designer approval"
+    cases = [dict(case=day, status="open", reason=f"{day}: {reason}", screens=screens(speed))
+             for day, speed in (("warm", 11.2), ("cold", 10.8))]
+    return dict(status="open", reason=cases[0]["reason"], type="must", criteria=["hand_launch_screen"], case="warm",
+                screens=cases[0]["screens"], cases=cases)
+
+
+def test_replies_and_page_show_each_hand_launch_screen(design):  # noqa: F811
+    record = _hand_launch_record("one")
+    record["requirements"]["W10"] = _launch_row()
+    screens = evaluation_summary({**record, "run_id": "evaluation-1"}, design)["requirements"]["W10"]["screens"]
+    assert screens.keys() == {"warm", "cold"}
+    assert screens["cold"]["launch_speed"] == dict(status="fail", value=10.8, limit=10., units="m/s",
+                                                   reason="Launch speed 10.8 m/s; maximum 10 m/s")
+    assert screens["warm"]["climb_rate"] == dict(status="open", value=None, limit=1.5, units=None,
+                                                 reason="Climb did not trim")
+    # A requirement that bundles the screen with another check shows it too.
+    bundled = dict(status="fails", reason="Other check", checks={"stall_speed": {"status": "fails"},
+                                                                 "hand_launch_screen": _launch_row()})
+    summary = evaluation_summary(dict(requirements={"launch": bundled, "W1": record["requirements"]["W1"]}), design)
+    assert summary["requirements"]["launch"]["screens"] == screens
+    assert "screens" not in summary["requirements"]["W1"]
+
+    second = _hand_launch_record("two")
+    second["requirements"]["W10"] = _launch_row()
+    saved = compare(design, [save_run(design, item, "evaluation")["run_id"] for item in (record, second)])
+    rows = comparison_summary(saved, design)["requirements"]["W10"]
+    assert [row["screens"] for row in rows] == [screens, screens]
+    html = Path(saved["html"]).read_text(encoding="utf-8")
+    assert html.count("<strong>fail</strong> &middot; Launch speed 11.2 m/s; maximum 10 m/s") == 2
+    assert html.count("cold thrust to weight") == 2
+
+
+def test_comparison_reply_carries_each_candidates_gaps(design):  # noqa: F811
+    first, second = _hand_launch_record("one"), _hand_launch_record("two")
+    point = dict(case="warm", status="held", rpm_beyond_data=4757., re_beyond_data=3.6e4, j_beyond_data=None)
+    first["tracked"]["propeller_table_hold"] = dict(policy="hold_top_re", checks={
+        "hand_launch_screen": [point, {**point, "status": "extrapolated", "rpm_beyond_data": 12.}]})
+    first["not_checked"] = ["Slipstream", "Propeller performance outside the table"]
+    record = compare(design, [save_run(design, item, "evaluation")["run_id"] for item in (first, second)])
+    reply = comparison_summary(record, design)
+    assert reply["not_checked"] == ["Slipstream"]
+    one, two = reply["candidates"]
+    assert one["not_checked"] == ["Propeller performance outside the table"] and two["not_checked"] == []
+    assert one["propeller_table_hold"] == dict(policy="hold_top_re", checks={"hand_launch_screen": dict(
+        points=2, statuses=["extrapolated", "held"], rpm_beyond_data_max=4757., re_beyond_data_max=3.6e4,
+        j_beyond_data_max=None)})
+    assert "propeller_table_hold" not in two
+    html = Path(record["html"]).read_text(encoding="utf-8")
+    assert "Propeller performance outside the table" in html and "Slipstream" in html
+
+
+def test_a_cancelled_comparison_stops_and_saves_nothing(design):  # noqa: F811
+    ids = [save_run(design, _hand_launch_record(name), "evaluation")["run_id"] for name in ("one", "two")]
+    for allowed in range(9):
+        calls = iter(range(allowed))
+
+        def check():
+            if next(calls, None) is None:
+                raise EvaluationCancelled
+
+        # Two records, two candidates' three plots and the publication each check once.
+        with pytest.raises(EvaluationCancelled):
+            compare(design, ids, check)
+    assert {path.name for path in (design / "runs").iterdir()} == set(ids)
 
 
 def test_a_server_removes_only_the_snapshots_of_dead_servers(design, tmp_path, monkeypatch):  # noqa: F811

@@ -74,6 +74,10 @@ def test_flying_wing_handoff_has_bounded_cg_and_only_designer_signoff_open(fw_de
         assert {key: check["status"] for key, check in day["screens"].items()} == {
             "launch_speed": "pass", "thrust_to_weight": "pass", "climb_rate": "pass",
         }
+        assert {key: (check["value"], check["limit"]) for key, check in day["screens"].items()} == {
+            "launch_speed": (pytest.approx(8.4), 10.), "thrust_to_weight": (pytest.approx(5. / .7 / 9.80665), .5),
+            "climb_rate": (1.75, 1.5),
+        }
     assert result["primary_measure"]["eligibility"] == "open"
     assert result["primary_measure"]["blockers"] == ["W10"]
     assert ("The tmotor-mn2806-evo-650 current and power limits are the maker's 180 s ratings, not continuous ratings"

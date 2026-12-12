@@ -16,6 +16,13 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 <div class="wrap"><table>
 <thead><tr><th scope="col">Measure</th>{% for record in records %}<th scope="col">{{ record.revision }}</th>{% endfor %}</tr></thead>
 <tbody>
+{% if result.candidates|selectattr("export_mode")|list %}
+<tr><th scope="row">Geometry export</th>{% for note in result.candidates %}<td>
+{% if note.export_mode == "light" %}<strong>Light</strong><small>{{ note.export_note }}</small>
+{% elif note.export_mode %}Full CAD{% if note.finalist_match %}{% set match = note.finalist_match %}
+<small>{% if match.status == "not verified" %}<strong>{{ match.reason }}</strong>{% else %}{{ match.reason }}{% endif %}</small>{% endif %}
+{% else %}Awaiting geometry{% endif %}</td>{% endfor %}</tr>
+{% endif %}
 {% if result.primary_measures is defined %}
 {% if result.primary_measures|select|list %}
 <tr><th scope="row">Stall speed (m/s)</th>
@@ -30,6 +37,7 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% for record in records %}<td>{% set cg = record.get('recommended_cg', {}) %}
 {% if cg.min_mm is number and cg.max_mm is number %}{{ '%.1f'|format(cg.min_mm) }}–{{ '%.1f'|format(cg.max_mm) }} mm from root leading edge{% if cg.width_mm is number %}<small>{{ '%.1f'|format(cg.width_mm) }} mm wide</small>{% endif %}
 {% else %}Open{% endif %}<small>{{ cg.reason }}</small>
+{% if record.get('export_mode') == "light" %}<small>Uses the section-estimated spar</small>{% endif %}
 {% if cg.min_governor and cg.max_governor %}<small>Forward limit {{ cg.min_governor.limit or cg.min_governor.must or "pack travel" }}{% if cg.min_governor.case %} &middot; {{ cg.min_governor.case }}{% endif %}</small>
 <small>Aft limit {{ cg.max_governor.limit or cg.max_governor.must or "pack travel" }}{% if cg.max_governor.case %} &middot; {{ cg.max_governor.case }}{% endif %}</small>{% endif %}
 {% if cg.sampling_limit %}<small>{{ cg.sampling_limit }} ({{ cg.scan_spacing_mm }} mm)</small>{% endif %}
@@ -57,7 +65,9 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% if entry.case %}<small>Case {{ entry.case }}</small>{% endif %}
 {% if entry.margin is number %}<small>Margin {{ '%.4g'|format(entry.margin) }} {{ entry.units or '' }}</small>{% endif %}
 {% if entry.variation %}<small>{{ entry.variation.input }} · {{ entry.variation.level }}
-{% if entry.variation.value is number %}({{ '%.4g'|format(entry.variation.value) }} {{ entry.variation.units or '' }}){% endif %}</small>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+{% if entry.variation.value is number %}({{ '%.4g'|format(entry.variation.value) }} {{ entry.variation.units or '' }}){% endif %}</small>{% endif %}
+{% for day, screens in launch_screens(entry).items() %}{% for name, screen in screens.items() %}<small>{{ day }} {{ name|replace("_", " ") }} &middot;
+{% if screen.status == "pass" %}pass{% else %}<strong>{{ screen.status }}</strong>{% endif %} &middot; {{ screen.reason }}</small>{% endfor %}{% endfor %}</td>{% endfor %}</tr>{% endfor %}
 {% for key,label in [('planform','Planform'),('density_altitude','Payload and takeoff limit'),('section_lift','Spanwise loading')] %}
 {% if key != "density_altitude" or result.primary_measures is not defined %}<tr><th scope="row">{{ label }}</th>{% for plot in plots[key] %}<td>{% if key == "section_lift" and records[loop.index0].get("plots", {}).get("section_lift_basis") %}<small>{{ records[loop.index0].plots.section_lift_basis }}</small>{% endif %}{% if plot %}<img alt="{{ label }} for {{ result.revisions[loop.index0] }}" src="data:image/png;base64,{{ plot }}">{% else %}Evidence unavailable{% endif %}</td>{% endfor %}</tr>{% endif %}
 {% endfor %}
@@ -65,5 +75,9 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% for surface, value in record.get('geometry_fidelity', {}).items() %}<span>{{ surface }} · {{ value.stations }} stations ·
 {% if value.status == 'measured' %}{{ '%.3f'|format(value.max_skin_distance_mm) }} mm maximum{% else %}{{ value.reason }}{% endif %}</span>{% else %}Evidence unavailable{% endfor %}
 </td>{% endfor %}</tr>
+{% if result.candidates|selectattr("not_checked")|list %}
+<tr><th scope="row">Not checked</th>{% for note in result.candidates %}<td>{% for gap in note.not_checked %}<small>{{ gap }}</small>{% else %}Only the shared gaps{% endfor %}</td>{% endfor %}</tr>
+{% endif %}
+{% if result.not_checked %}<tr><th scope="row">Not checked for any candidate</th><td colspan="{{ records|length }}">{% for gap in result.not_checked %}<small>{{ gap }}</small>{% endfor %}</td></tr>{% endif %}
 <tr><th scope="row">Evaluation</th>{% for record in records %}<td><a href="../{{ record.run_id }}/result.json">Full evidence</a></td>{% endfor %}</tr>
 </tbody></table></div></main></html>

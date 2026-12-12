@@ -32,8 +32,11 @@ SUMMARY_FIELDS = ("run_id", "revision", "export_mode", "finalist_match", "not_ch
                   "geometry_fidelity", "catalog_mass_differences", "departure", "primary_measure")
 ROW_FIELDS = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type",
               "criteria")
+SCREEN_FIELDS = ("status", "value", "limit", "units", "reason")
 PAYLOAD_FIELDS = ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan", "failing_interval",
                   "failing_must", "unassessed_sample")
+LIGHT_EXPORT = ("Light export. The recommended CG, masses and inertia use the spar length that WingBuilder estimated from "
+                "sampled sections, and W8, W9 and skin fidelity await a full CAD export")
 # Each server's input snapshots carry its process ID, so that a later server can tell an abandoned one.
 SNAPSHOT_PREFIX = "planeopt-inputs-"
 
@@ -58,8 +61,8 @@ def remove_abandoned_snapshots():
             shutil.rmtree(folder, ignore_errors=True)
 
 
-def save_run(design, record, prefix, html=None, inputs=None):
-    """Save a complete run folder at once."""
+def save_run(design, record, prefix, html=None, inputs=None, check=lambda: None):
+    """Save a complete run folder at once. `check` raises if the run must not be published."""
     runs = design / "runs"
     if runs.resolve().parent != design.resolve():
         raise ValueError("Run directory leaves the design folder")
@@ -86,6 +89,7 @@ def save_run(design, record, prefix, html=None, inputs=None):
         # The rename publishes the complete run. Nothing of a cancelled or failed run stays.
         if runtime:
             runtime.check()
+        check()
         stage.rename(runs / run_id)
     return record
 
@@ -197,7 +201,46 @@ def condition_differences(first, second, prefix=""):
     return names
 
 
-def compare(design, run_ids):
+def held_summary(hold):
+    """Count each check's operating points past the propeller data, with the largest distances."""
+    return dict(policy=hold["policy"], checks={key: dict(
+        points=len(points), statuses=sorted({point["status"] for point in points}),
+        **{f"{name}_max": max((point[name] for point in points if point.get(name) is not None), default=None)
+           for name in ("rpm_beyond_data", "re_beyond_data", "j_beyond_data")},
+    ) for key, points in hold["checks"].items()})
+
+
+def candidate_notes(records):
+    """Describe each candidate's export and the gaps that qualify its numbers.
+
+    Gaps that every candidate shares are returned once, apart from the candidates.
+    """
+    gaps = [record.get("not_checked") or [] for record in records]
+    shared = [gap for gap in dict.fromkeys(gaps[0]) if all(gap in others for others in gaps[1:])]
+    notes = []
+    for record, own in zip(records, gaps, strict=True):
+        note = dict(revision=record["revision"], evaluation_id=record["run_id"], export_mode=record.get("export_mode"))
+        if note["export_mode"] == "light":
+            note["export_note"] = LIGHT_EXPORT
+        if match := record.get("finalist_match"):
+            note["finalist_match"] = {key: match[key] for key in ("status", "reason", "light_revision") if key in match}
+        note["not_checked"] = [gap for gap in own if gap not in shared]
+        if hold := (record.get("tracked") or {}).get("propeller_table_hold"):
+            note["propeller_table_hold"] = held_summary(hold)
+        notes.append(note)
+    return notes, shared
+
+
+def launch_screens(row):
+    """Return a hand-launch row's screens by flight day, or an empty dict for any other row."""
+    return {case["case"]: {name: {key: screen.get(key) for key in SCREEN_FIELDS}
+                           for name, screen in case["screens"].items()}
+            for verdict in (row, *(row.get("checks") or {}).values())
+            for case in verdict.get("cases") or () if "screens" in case}
+
+
+def compare(design, run_ids, check=lambda: None):
+    """Compare saved runs at matched conditions. `check` raises to stop a cancelled comparison."""
     from .mvp_study import KG_PER_LB
 
     if len(set(run_ids)) != len(run_ids) or len(run_ids) < 2:
@@ -207,6 +250,7 @@ def compare(design, run_ids):
         raise ValueError("Run directory leaves the design folder")
     records = []
     for run_id in run_ids:
+        check()
         run = child(runs, run_id)
         path = run / "result.json"
         if not path.is_file() or path.resolve().parent != run.resolve():
@@ -238,6 +282,7 @@ def compare(design, run_ids):
     result = dict(kind="comparison", evaluation_ids=run_ids,
                   revisions=[r["revision"] for r in records],
                   comparison_conditions=records[0]["comparison_conditions"], requirements=rows)
+    result["candidates"], result["not_checked"] = candidate_notes(records)
     pairs = list(combinations(records, 2))
     if records[0].get("departure") == "hand_launch":
         measures = [r.get("primary_measure") for r in records]
@@ -249,20 +294,33 @@ def compare(design, run_ids):
     library_blockers = {
         key: [(r.get("library_checks") or {}).get(key, {"status": "Unavailable"}) for r in records]
         for key in dict.fromkeys(key for r in records for key in r.get("library_checks") or {}
-                                 if key in (r.get("recommended_cg") or {}).get("flight_release_blockers", []))
+                                 if key in (r.get("recommended_cg") or {}).get("flight_release_blockers", [])
+                                 and key != "finalist_match")  # The export row shows it.
     }
     env = Environment(loader=PackageLoader("planeopt", "report/templates"),
                       autoescape=select_autoescape(["html"]))
-    plots = {kind: [evidence_plot(r, kind) for r in records]
-             for kind in ("planform", "density_altitude", "section_lift")}
+    plots = {}
+    for kind in ("planform", "density_altitude", "section_lift"):
+        plots[kind] = []
+        for record in records:
+            check()
+            plots[kind].append(evidence_plot(record, kind))
     html = env.get_template("mvp_comparison.html").render(
         result=result, records=records, plots=plots, kg_per_lb=KG_PER_LB, library_blockers=library_blockers,
+        launch_screens=launch_screens,
     )
-    return save_run(design, result, "comparison", html)
+    return save_run(design, result, "comparison", html, check=check)
+
+
+def short_row(row):
+    short = {key: row[key] for key in ROW_FIELDS if key in row}
+    if screens := launch_screens(row):
+        short["screens"] = screens
+    return short
 
 
 def short_rows(rows):
-    return {key: {k: row[k] for k in ROW_FIELDS if k in row} for key, row in rows.items()}
+    return {key: short_row(row) for key, row in rows.items()}
 
 
 def payload_summary(payload):
@@ -313,13 +371,13 @@ def evaluation_summary(record, result_path):
 
 def comparison_summary(record, result_path):
     """Return short requirement rows in revision order, the measures and the saved files' paths."""
-    summary = {k: record[k] for k in ("run_id", "evaluation_ids", "revisions", "primary_measures",
-                                      "primary_comparisons", "payload_comparisons", "html") if k in record}
+    summary = {k: record[k] for k in ("run_id", "evaluation_ids", "revisions", "candidates", "not_checked",
+                                      "primary_measures", "primary_comparisons", "payload_comparisons", "html")
+               if k in record}
     summary["result"] = str(result_path)
     if "payloads" in record:
         summary["payloads"] = [payload_summary(payload) for payload in record["payloads"]]
-    summary["requirements"] = {key: [{k: row[k] for k in ROW_FIELDS if k in row} for row in rows]
-                               for key, rows in record["requirements"].items()}
+    summary["requirements"] = {key: [short_row(row) for row in rows] for key, rows in record["requirements"].items()}
     return summary
 
 
@@ -543,9 +601,14 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
     async def compare_candidates(design_folder: str, evaluation_ids: list[str]) -> dict[str, Any]:
         """Compare two or more evaluation run IDs at matched conditions and write static HTML."""
         design = design_path(design_folder)
+        cancelled = Event()
+
+        def check():
+            if cancelled.is_set():
+                raise EvaluationCancelled
         # Matplotlib draws the evidence plots and is not thread-safe.
         async with comparing:
-            saved = await run_in_thread(lambda: compare(design, evaluation_ids))
+            saved = await run_in_thread(lambda: compare(design, evaluation_ids, check), cancelled.set)
         return comparison_summary(saved, design / "runs" / saved["run_id"] / "result.json")
 
     return mcp
