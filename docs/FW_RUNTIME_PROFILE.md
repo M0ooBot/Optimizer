@@ -2,9 +2,53 @@
 
 The target is **30 seconds for a complete `evaluate_candidate` MCP round trip**. The client starts its timer after MCP initialization and stops when the completed tool response arrives. The server snapshots input bytes, evaluates the required cases and diagnostics, and publishes the full run before returning. The [benchmark client](../tools/benchmark_mvp.py) records every trial and can require both the normal flight matrix and a bounded CG scan. See [the runtime fixtures](FW_RUNTIME_FIXTURES.md) for the original and controlled inputs.
 
-**Status, 2026-12-11.** The designer parked the 30-second goal after the persistent AVL session round. The final compact all-compute round trips are **60.03–60.37 s** at `41d6f9f9`, with the complete case matrix, stock AVL and the public AeroSandbox API. See [Persistent stock AVL session](#persistent-stock-avl-session).
+**Status, 2026-12-12.** The ~60 s figure in this report is for the **compact test wing**, which has 6 wing cross-sections. It is not the time of a real candidate. The real candidate A (`fw3l1-a-light`, 100 wing and 24 fin cross-sections) took **2,441 s** with 3 workers at most, although it had no cruise speed and no CG scan. A candidate with both does more work. The lifting-line pitch cross-check, about 70% of A's solver time, is now optional and skipped for light exports. A is estimated at about 10 minutes without it, which has not been measured end to end. See [Real candidate A and the optional cross-check](#real-candidate-a-and-the-optional-cross-check).
+
+The designer parked the 30-second goal on 2026-12-11, after the persistent AVL session round. The final compact all-compute round trips are **60.03–60.37 s** at `41d6f9f9`, with the complete case matrix, stock AVL and the public AeroSandbox API. See [Persistent stock AVL session](#persistent-stock-avl-session).
 
 This report preserves historical measurements by source commit and solver digest. Trials linked to the experimental solver integration and private OpenBLAS build are development history. The OpenBLAS archived-A trial was stopped before it returned and has no wall-time or physics result. The adopted service path uses installed stock solver executables and the public AeroSandbox API.
+
+## Real candidate A and the optional cross-check
+
+`evaluation-e89de4121330455292a1b99add2c9636` evaluated the light export `fw3l1-a-light` on 2026-12-12 with a custom limit of 12 CPUs. Its wall time was 2,441 s. The candidate declares no cruise or fast speed, so only the four launch trims resolved, and there was no cruise evidence and no CG scan.
+
+| Solver stage on A | Task-seconds | Share |
+|---|---:|---:|
+| Cross-check, finned wing at 16 strips | 2,631 | 52% |
+| Cross-check, finned wing at 8 strips | 912 | 18% |
+| Cross-check, bare wing at 8 strips | 60 | 1% |
+| AVL | 597 | 12% |
+| W7 polars and section loads | 522 | 10% |
+| Other lifting line (drag in trims and climb screens) | 317 | 6% |
+
+The first three rows are the cross-check. For a wing with tip fins, AVL alone has pitch authority and no check reads them. The designer made them optional on 2026-12-12 ([ruling](../designs/flying-wing-1/DESIGN_RECORD.md#lifting-line-pitch-cross-check-optional-2026-12-12), [setting](MVP_USAGE.md#lifting-line-pitch-cross-check)). The solver grid is unchanged.
+
+**Memory.** Every task of a batch reserves the same memory. Before this change all batches except W7 and the CG pairs reserved for the cross-check's finest finned mesh, whether or not they solved it. On A that was 5.06 GB a task, so after W7 only two tasks fitted A's 12.30 GB budget at once. Each batch now reserves for its own meshes, plus the AVL process that a trimming task holds beside its worker. These are the peaks of single tasks on A's geometry, sampled every 10 ms over the spawned worker and its AVL:
+
+| Task on A | Measured peak (MiB) | Reserved before (MiB) | Reserved now (MiB) | Margin | Fit at once in 12.30 GB, before → now |
+|---|---:|---:|---:|---:|---:|
+| Nominal trim pair | 1,556 (worker 944, AVL 611) | 4,826 | 1,945 | 25% | 2 → 6 |
+| Hand-launch climb screen | 1,557 (worker 945, AVL 611) | 4,826 | 1,945 | 25% | 2 → 6 |
+| Full-throttle trim | 773 (worker 161, AVL 611) | 4,826 | 1,945 | 152% | 2 → 6 |
+| W5 roll setting | 772 (worker 161, AVL 611) | 4,826 | 1,945 | 152% | 2 → 6 |
+| CG station pair | 1,555 (worker 944, AVL 611) | **1,329** | 1,945 | 25% | 8 → 6 |
+| Cruise evidence | 3,017 | 4,826 | 3,397 | 13% | 2 → 3 |
+| W7 stall | 3,020 | 3,397 | 3,397 | 12% | 3 → 3 |
+
+The CG pairs' old reservation left out the AVL process, which is small on the compact wing (about 70 MiB) but 611 MiB on A, so it was below the measured peak. Correcting it lets fewer CG pairs run at once when memory is the limit. W7 and the cruise evidence still solve the bare wing at 16 strips, 3,168 panels on A, and hold about 3 GiB each, so three at a time is their real limit in this budget. The cross-check's own batch keeps the finned 16-strip reservation, so a full export's run is still limited by it.
+
+**Estimate for A without the cross-check: about 10 minutes, not measured end to end.** It adds the recorded W7 batch (175 s), the recorded nominal trims (55 s) and one climb screen, which took 372 s alone. The two climb screens follow the trims, fit side by side with the full-throttle trims and then form the longest chain. That would save about 30 of A's 41 minutes. It does not cover a candidate with a cruise speed, whose CG scan adds AVL work that this change does not reduce.
+
+**Parity on the compact wing.** Four MCP calls at `98ab5937`, limited to four CPUs beside another evaluation, ran the compact wing as a full export and as a synthetic light export, each with and without the cross-check. Outside `runtime`, `run_id` and `created_at`, the results of each pair are exactly equal apart from `pitch_cross_check`, `tracked.pitch_authority.lifting_line` and the trims' `ll_full` and `ll_main` reports. This includes every verdict and margin, the W4 command, W5, the recommended CG, P1 and the library checks.
+
+| Compact wing, four CPUs | Cross-check | Round trip (s) | Lifting-line calls | AVL calls |
+|---|---|---:|---:|---:|
+| Light, `auto` | Not run | 289.62 | 726 | 2,960 |
+| Light, `on` | Run | 359.81 | 1,347 | 2,960 |
+| Full, `auto` | Run | 279.59 | 1,158 | 2,191 |
+| Full, `off` | Not run | 214.57 | 543 | 2,191 |
+
+The two exports carry different spar mass estimates, so their CG scans differ in length.
 
 ## Solve device and controls
 
@@ -133,7 +177,7 @@ At `465a0eaa` the 126 s before the CG scan ran in sequence: the W7 batch, each f
 | Full-throttle trim, 8 tasks | W7 speed and power | Throttle row only, used once the OFF trim succeeds |
 | Hand-launch screen, 2 tasks | W7 launch speed, forward mass and power | Its own row only |
 | Cruise evidence, 4 tasks | The cruise OFF and powered trims | W6, W11, W12, I24 and LL roll rows only |
-| Nominal LL diagnostics, 16 cases × 3 meshes | Each case's trim | The report only. Under AVL authority no check, W4, W5 or CG reads them |
+| Nominal LL diagnostics, 16 cases × 3 meshes | Each case's trim | The report only. Under AVL authority no check, W4, W5 or CG reads them. Optional since 2026-12-12 |
 | W4 command | All 16 nominal trims | W4 rows, W5 and CG launch limits |
 | W5 rows, 4 cases × 6 settings | W4 and the launch trims. Settings are independent | The CG gate |
 | CG scan | W4, W7 speeds, trim contexts and resolved W2, W3 and W5 rows | Recommended CG. Coarse layers, boundaries and reported stations depend on earlier layers |

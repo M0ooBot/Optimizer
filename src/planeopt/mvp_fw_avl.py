@@ -319,8 +319,9 @@ def avl_process_memory(airplane):
     """The memory one AVL process holds for this wing's lattice.
 
     Its three influence matrices hold seven double-precision numbers per pair
-    of vortices. The rest is the program and its smaller arrays. A 3,216-vortex
-    lattice reached 611 MiB.
+    of vortices. The rest is the program and its smaller arrays. Lattices of
+    3,216 and 3,696 vortices held 611 and 797 MiB, within 1% of this. The
+    margin is in the lifting-line reservation that this is added to.
     """
     wing, = airplane.wings
     strips = 2 * int(avl_strip_counts([section.xyz_le for section in wing.xsecs], _STRIPS_PER_HALF).sum())
