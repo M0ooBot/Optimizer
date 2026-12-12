@@ -49,7 +49,7 @@ requirements:
       full centre-section extents for information. The designer splits it for printing.
     numbers:
       projected_span_min: {value: 1.00, unit: m}
-      projected_span_max: {value: 1.30, unit: m, source: Designer 2026-12-11 spec 1 (regular PLA), raised from 1.20}
+      projected_span_max: {value: 1.30, unit: m, source: "Designer 2026-12-11 spec 1 (regular PLA), raised from 1.20"}
       build_volume_mm: {value: 256, unit: mm}
   - id: W2
     check: static_margin_window

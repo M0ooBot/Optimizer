@@ -238,7 +238,8 @@ def test_w1_span_cap_is_read_from_the_intent():
 
     intent = yaml.safe_load((DESIGN / "intent.yaml").read_text(encoding="utf-8"))
     w1, = (spec for spec in intent["requirements"] if spec["id"] == "W1")
-    assert "spec 1" in w1["numbers"]["projected_span_max"]["source"]
+    assert w1["numbers"]["projected_span_max"] == {
+        "value": 1.3, "unit": "m", "source": "Designer 2026-12-11 spec 1 (regular PLA), raised from 1.20"}
     requirements, quantities = parse_requirements(intent)
     assert requirements["W1"] == ("print_fit",)
     assert quantities["print_fit"] == {"projected_span_min": 1.0, "projected_span_max": 1.3, "build_volume_mm": 256}
