@@ -291,6 +291,43 @@ def test_missing_motor_ratings_leave_the_power_checks_open_instead_of_crashing()
                                     allow_proposed=True, usable_energy_multiplier=RESERVE)
 
 
+@pytest.mark.parametrize(("part_id", "field", "value", "message"), [
+    ("kde2315xf-965", "resistance_ohm", None, "Catalog motor 'kde2315xf-965' lacks resistance_ohm"),
+    ("kde2315xf-965", "continuous_current_a", None, "Catalog motor 'kde2315xf-965' lacks continuous_current_a"),
+    ("skywalker-30-mini", "efficiency", None, "Catalog esc 'skywalker-30-mini' lacks efficiency"),
+    ("tattu-funfly-1300", "pack_resistance_ohm", None, "Catalog battery 'tattu-funfly-1300' lacks pack_resistance_ohm"),
+    ("kde2315xf-965", "resistance_ohm", {"low": .1, "expected": None, "high": .12},
+     "Catalog motor 'kde2315xf-965' lacks a complete resistance_ohm range"),
+])
+def test_null_catalog_ratings_leave_the_power_checks_open(part_id, field, value, message):
+    from planeopt.mvp_evaluate import _power_installation
+    from planeopt.mvp_inputs import read_workbook
+    import yaml
+
+    design = CATALOG.parents[1] / "designs" / "flying-wing-1"
+    inputs = read_workbook(design / "workbook.xlsx", yaml.safe_load((design / "intent.yaml").read_bytes()))
+    parts = {key: entry | {"approval": "approved"} for key, entry in catalog_parts(CATALOG).items()}
+    assert part_id in {part.catalog_id for part in inputs.parts.values()}
+    parts[part_id] |= {field: value}
+    power, ranges, gap, _ = _power_installation(inputs, parts, RESERVE)
+    assert power is None and gap == f"{message}, so the installed power checks stay open"
+    assert (part_id, field) not in ranges
+
+
+def test_null_optional_ratings_use_their_defaults():
+    parts = catalog_parts(CATALOG)
+    ids = ("kde2315xf-965", "aero-naut-camcarbon-8x4-folding", "skywalker-30-mini", "tattu-funfly-1300")
+
+    def point():
+        return TwinPower.from_catalog(parts, *ids, allow_proposed=True, usable_energy_multiplier=RESERVE
+                                      ).operating_point(0., STANDARD_ATMOSPHERE)
+
+    stated = point()
+    parts[ids[0]] |= {"effective_voltage_ratio": None, "static_test": None}
+    parts[ids[1]] |= {"thrust_ratio": None}
+    assert point()["thrust_n"] == stated["thrust_n"]
+
+
 def test_kde_proposed_esc_covers_its_rating():
     parts = catalog_parts(CATALOG)
     motor = parts["kde2315xf-965"]

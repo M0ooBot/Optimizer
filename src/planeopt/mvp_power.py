@@ -52,6 +52,15 @@ _UNCALIBRATED_PROP_RATIO = {
 }
 
 
+def _stated(part):
+    """Treat a null catalog value as missing."""
+    return {key: value for key, value in part.items() if value is not None}
+
+
+def _complete_range(spec):
+    return all(spec.get(level) is not None for level in ("low", "expected", "high"))
+
+
 def _propeller_with_ranges(entries, prop):
     """Supply wider fallback ranges and recognize frozen catalogs with motor-owned fits."""
     defaults = dict.fromkeys(_PROP_CORRECTIONS, _UNCALIBRATED_PROP_RATIO)
@@ -79,21 +88,21 @@ def _bench_esc_efficiency(motor):
 
 def catalog_power_ranges(entries, motor_id, prop_id, esc_id, battery_id):
     """Return the catalog ranges that can affect the installed power set."""
-    motor = entries.get(motor_id, {})
-    prop = entries.get(prop_id)
+    motor, prop, esc, pack = (_stated(entries.get(key, {}))
+                              for key in (motor_id, prop_id, esc_id, battery_id))
     prop_ranges = _propeller_with_ranges(entries, prop) if prop else {}
     esc_fields = ("efficiency",) if _bench_esc_efficiency(motor) is not None else ()
     sources = (
         (motor_id, motor, ("resistance_ohm", "no_load_current_a", "effective_voltage_ratio")),
         (prop_id, prop_ranges, _PROP_CORRECTIONS),
-        (esc_id, entries.get(esc_id, {}), esc_fields),
-        (battery_id, entries.get(battery_id, {}),
+        (esc_id, esc, esc_fields),
+        (battery_id, pack,
          ("usable_energy_wh", "pack_resistance_ohm", "open_circuit_voltage_v")),
     )
     return {
         (part_id, field): part[field]
         for part_id, part, fields in sources
-        for field in fields if field in part
+        for field in fields if field in part and _complete_range(part[field])
     }
 
 
@@ -179,10 +188,11 @@ class InstalledPower:
                 available = sorted(k for k, entry in entries.items() if entry["kind"] == kind)
                 near = get_close_matches(key or "", available, n=3, cutoff=0) if available else []
                 raise ValueError(f"Catalog lacks {kind} {key!r}; nearby part IDs: {near}")
-            if missing := [field for field in _POWER_FIELDS[kind] if field not in entries[key]]:
+            part = _stated(entries[key])
+            if missing := [field for field in _POWER_FIELDS[kind] if field not in part]:
                 raise ValueError(f"Catalog {kind} {key!r} lacks {', '.join(missing)}, "
                                  "so the installed power checks stay open")
-            parts.append(entries[key])
+            parts.append(part)
         unapproved = tuple(key for key in ids if entries[key]["approval"] != "approved")
         if unapproved and not allow_proposed:
             raise ValueError(f"Designer approval pending for {', '.join(unapproved)}")
@@ -192,6 +202,9 @@ class InstalledPower:
         def read(part, field):
             value = part[field]
             level = variants.pop((part["id"], field), "expected")
+            if not _complete_range(value):
+                raise ValueError(f"Catalog {part['kind']} {part['id']!r} lacks a complete {field} range, "
+                                 "so the installed power checks stay open")
             values = [value[k] for k in ("low", "expected", "high")]
             if level not in ("low", "expected", "high") or not all(
                 math.isfinite(x) and x > 0 for x in values
