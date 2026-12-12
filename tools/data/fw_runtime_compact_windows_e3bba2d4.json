@@ -1,0 +1,480 @@
+{
+  "source_commit": "e3bba2d4f5a665d5be11f8e1c0374f25323211ff",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "node": "DESKTOP-QJTI7HF",
+    "cpu": "Intel Core Ultra 9 285, 24 logical CPUs",
+    "physical_memory_kib": 33245948,
+    "free_physical_memory_kib_before_runs": 12805172
+  },
+  "python": "CPython 3.12.14 (MSC v.1944, 64 bit), uv-managed, locked environment from uv.lock with the mcp and cad extras",
+  "uv": "uv 0.13.14 (x86_64-pc-windows-msvc)",
+  "packages": {
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "cadquery": "2.8.0",
+    "mcp": "1.30.0",
+    "psutil": "7.2.2"
+  },
+  "avl": {
+    "source": "https://web.mit.edu/drela/Public/web/avl/avl352.exe",
+    "banner": "Athena Vortex Lattice Program Version 3.52",
+    "sha256": "443520d255408491222a8df9060bd000f78da95a68845a2f6efdbc67e203f07a"
+  },
+  "inputs": "Frozen compact fixture and catalog; input hashes identical to the WSL records",
+  "input_hashes": {
+    "intent.yaml": "d90842adfbd93b114326572345cf0b84cbcf73f9cd40ba967861f2fef45dfdd7",
+    "workbook.xlsx": "f4854db82e78084c85cb2b638fbeb6005420da952a168bdfc7d6dcb6a6e3bcbd",
+    "catalog": "28dbd225a8d97f9b605de5e93224285e1a9fabf893e410bac32e3cdf44fb87a6",
+    "candidate.json": "b6db3d4541bcc8e87758f5350043d98b55bdc8727bea582e2e2a7a95b9a70f24",
+    "sections.json": "d8e695bf02e8df2d55952d582372cbffc60ec6e101f81a5973d1c0fc54fb787d",
+    "definition.json": "544ef05edd01a05de59f1fbdd1a6d6ee35d45d30102099854516b633fe0e25de"
+  },
+  "model_sha256": "c8f13fe9ca6549daf2c92596b4e60fe7b0ce0298409d1b76a351a0fbec5cb94a",
+  "trial_wall_seconds_basis": "MCP client timer from tool call to completed response, after initialization",
+  "runs": [
+    {
+      "batch": "fw3-win-e3bba2d4-compact-sessions-on",
+      "setting": "all compute, sessions on",
+      "evaluation_id": "evaluation-1b96ed6d9a724eb9a0cd9f50bcc89200",
+      "wall_seconds": 106.75534649999463,
+      "source_commit": "e3bba2d4f5a665d5be11f8e1c0374f25323211ff",
+      "package_dirty": false,
+      "avl_execution": "persistent stock AVL session per case task, lattice and moment reference; fresh subprocess for a state the session cannot complete",
+      "avl_executable_sha256": "443520d255408491222a8df9060bd000f78da95a68845a2f6efdbc67e203f07a",
+      "compute": {
+        "mode": "all",
+        "cpu_limit": null,
+        "use_accelerators": true
+      },
+      "effective_cpu_limit": 24,
+      "peak_concurrent_workers": 11,
+      "native_pools": [
+        {
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "version": "0.3.31.188.0"
+        },
+        {
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "version": "0.3.31.dev"
+        }
+      ],
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "mesh_results": {
+          "valid": 40,
+          "unresolved": 8
+        },
+        "unresolved_meshes": {
+          "warm pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved"
+        },
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "bounded",
+        "cg_stations_verified": 8,
+        "cg_stations_evaluated": 8,
+        "cg_governors": {
+          "min": {
+            "kind": "physical",
+            "limit": "Workbook pack travel across all mass levels",
+            "case": null
+          },
+          "max": {
+            "kind": "physical",
+            "limit": "Workbook pack travel across all mass levels",
+            "case": null
+          }
+        }
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "passes",
+        "W3": "passes",
+        "W4": "passes",
+        "W5": "passes",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "open"
+      },
+      "recommended_cg": {
+        "status": "bounded",
+        "min_mm": 132.7,
+        "max_mm": 134.3,
+        "station_mm": 133.5,
+        "verified_station_count": 8
+      },
+      "cache_hits": {
+        "trim_power_off_seed": 152,
+        "avl_lattice": 2132,
+        "avl_session_state": 2008,
+        "avl_stationary_state": 166,
+        "cg_station": 1
+      },
+      "stage_totals": {
+        "avl_call": {
+          "calls": 2194,
+          "inclusive_seconds": 615.448
+        },
+        "lifting_line": {
+          "calls": 1164,
+          "inclusive_seconds": 439.359
+        },
+        "cg_scan": {
+          "calls": 1,
+          "inclusive_seconds": 88.838
+        },
+        "stall_batch": {
+          "calls": 1,
+          "inclusive_seconds": 6.464
+        },
+        "nominal_trims": {
+          "calls": 1,
+          "inclusive_seconds": 3.5
+        },
+        "nominal_ll_diagnostics": {
+          "calls": 1,
+          "inclusive_seconds": 95.847
+        },
+        "evaluation": {
+          "calls": 1,
+          "inclusive_seconds": 106.135
+        }
+      },
+      "process_monitor": {
+        "sampled_peak_avl": 11,
+        "sampled_peak_spawned_workers": 11,
+        "distinct_spawned_workers": 11,
+        "distinct_avl_processes_sampled": 179,
+        "orphan_avl": [],
+        "orphan_python": [],
+        "temp_leftovers": []
+      }
+    },
+    {
+      "batch": "fw3-win-e3bba2d4-compact-sessions-off",
+      "setting": "all compute, PLANEOPT_AVL_SESSIONS=0",
+      "evaluation_id": "evaluation-e169e41c853c401e89d73892a7605221",
+      "wall_seconds": 138.55207139999402,
+      "source_commit": "e3bba2d4f5a665d5be11f8e1c0374f25323211ff",
+      "package_dirty": false,
+      "avl_execution": "fresh stock AVL subprocess per state",
+      "avl_executable_sha256": "443520d255408491222a8df9060bd000f78da95a68845a2f6efdbc67e203f07a",
+      "compute": {
+        "mode": "all",
+        "cpu_limit": null,
+        "use_accelerators": true
+      },
+      "effective_cpu_limit": 24,
+      "peak_concurrent_workers": 11,
+      "native_pools": [
+        {
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "version": "0.3.31.188.0"
+        },
+        {
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "version": "0.3.31.dev"
+        }
+      ],
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "mesh_results": {
+          "valid": 40,
+          "unresolved": 8
+        },
+        "unresolved_meshes": {
+          "warm pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved"
+        },
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "bounded",
+        "cg_stations_verified": 8,
+        "cg_stations_evaluated": 8,
+        "cg_governors": {
+          "min": {
+            "kind": "physical",
+            "limit": "Workbook pack travel across all mass levels",
+            "case": null
+          },
+          "max": {
+            "kind": "physical",
+            "limit": "Workbook pack travel across all mass levels",
+            "case": null
+          }
+        }
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "passes",
+        "W3": "passes",
+        "W4": "passes",
+        "W5": "passes",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "open"
+      },
+      "recommended_cg": {
+        "status": "bounded",
+        "min_mm": 132.7,
+        "max_mm": 134.3,
+        "station_mm": 133.5,
+        "verified_station_count": 8
+      },
+      "cache_hits": {
+        "trim_power_off_seed": 152,
+        "avl_lattice": 2132,
+        "avl_stationary_state": 166,
+        "cg_station": 1
+      },
+      "stage_totals": {
+        "avl_call": {
+          "calls": 2194,
+          "inclusive_seconds": 957.904
+        },
+        "lifting_line": {
+          "calls": 1164,
+          "inclusive_seconds": 441.547
+        },
+        "cg_scan": {
+          "calls": 1,
+          "inclusive_seconds": 123.879
+        },
+        "stall_batch": {
+          "calls": 1,
+          "inclusive_seconds": 6.659
+        },
+        "nominal_trims": {
+          "calls": 1,
+          "inclusive_seconds": 3.761
+        },
+        "nominal_ll_diagnostics": {
+          "calls": 1,
+          "inclusive_seconds": 93.208
+        },
+        "evaluation": {
+          "calls": 1,
+          "inclusive_seconds": 137.897
+        }
+      },
+      "process_monitor": {
+        "sampled_peak_avl": 11,
+        "sampled_peak_spawned_workers": 11,
+        "distinct_spawned_workers": 11,
+        "distinct_avl_processes_sampled": 771,
+        "orphan_avl": [],
+        "orphan_python": [],
+        "temp_leftovers": []
+      }
+    },
+    {
+      "batch": "fw3-win-e3bba2d4-compact-custom-6",
+      "setting": "custom CPU limit 6, sessions on",
+      "evaluation_id": "evaluation-1817d150fb9a47bf96a9297f1940dfd5",
+      "wall_seconds": 180.5502755999987,
+      "source_commit": "e3bba2d4f5a665d5be11f8e1c0374f25323211ff",
+      "package_dirty": false,
+      "avl_execution": "persistent stock AVL session per case task, lattice and moment reference; fresh subprocess for a state the session cannot complete",
+      "avl_executable_sha256": "443520d255408491222a8df9060bd000f78da95a68845a2f6efdbc67e203f07a",
+      "compute": {
+        "mode": "custom",
+        "cpu_limit": 6,
+        "use_accelerators": false
+      },
+      "effective_cpu_limit": 6,
+      "peak_concurrent_workers": 6,
+      "native_pools": [
+        {
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "version": "0.3.31.188.0"
+        },
+        {
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "version": "0.3.31.dev"
+        }
+      ],
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "mesh_results": {
+          "valid": 40,
+          "unresolved": 8
+        },
+        "unresolved_meshes": {
+          "warm pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+          "warm pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+          "cold pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved"
+        },
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "bounded",
+        "cg_stations_verified": 8,
+        "cg_stations_evaluated": 8,
+        "cg_governors": {
+          "min": {
+            "kind": "physical",
+            "limit": "Workbook pack travel across all mass levels",
+            "case": null
+          },
+          "max": {
+            "kind": "physical",
+            "limit": "Workbook pack travel across all mass levels",
+            "case": null
+          }
+        }
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "passes",
+        "W3": "passes",
+        "W4": "passes",
+        "W5": "passes",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "open"
+      },
+      "recommended_cg": {
+        "status": "bounded",
+        "min_mm": 132.7,
+        "max_mm": 134.3,
+        "station_mm": 133.5,
+        "verified_station_count": 8
+      },
+      "cache_hits": {
+        "trim_power_off_seed": 152,
+        "avl_lattice": 2158,
+        "avl_session_state": 2008,
+        "avl_stationary_state": 166,
+        "cg_station": 1
+      },
+      "stage_totals": {
+        "avl_call": {
+          "calls": 2194,
+          "inclusive_seconds": 626.01
+        },
+        "lifting_line": {
+          "calls": 1164,
+          "inclusive_seconds": 398.441
+        },
+        "cg_scan": {
+          "calls": 1,
+          "inclusive_seconds": 141.616
+        },
+        "stall_batch": {
+          "calls": 1,
+          "inclusive_seconds": 6.592
+        },
+        "nominal_trims": {
+          "calls": 1,
+          "inclusive_seconds": 3.103
+        },
+        "nominal_ll_diagnostics": {
+          "calls": 1,
+          "inclusive_seconds": 169.954
+        },
+        "evaluation": {
+          "calls": 1,
+          "inclusive_seconds": 179.993
+        }
+      },
+      "process_monitor": {
+        "sampled_peak_avl": 6,
+        "sampled_peak_spawned_workers": 6,
+        "distinct_spawned_workers": 6,
+        "distinct_avl_processes_sampled": 162,
+        "orphan_avl": [],
+        "orphan_python": [],
+        "temp_leftovers": []
+      }
+    }
+  ],
+  "native_tests": {
+    "before_fixes": "tests/test_mvp_fw_avl_session.py, test_mvp_runtime.py and test_mvp_fw_cg.py at cced04d7: 57 passed, 2 skipped (POSIX stand-in AVL)",
+    "after_fixes": "The same files with test_mvp_service.py and test_benchmark_mvp.py at e3bba2d4: 73 passed, 6 skipped (POSIX stand-ins, symlinks need a privilege); test_mvp_fw_avl_session.py at 50cd7438: 11 passed, 2 skipped"
+  },
+  "strict_audit": {
+    "same_platform": "Zero differences among the three Windows records; the compared sections are identical as sorted JSON",
+    "against_wsl": "With --allow-avl-build-difference against the 41d6f9f9 session record, the 41d6f9f9 sessions-off record and the d765a098 confirmation, only comparison_conditions.model_digest and model_sha256 differ for each Windows record",
+    "exact_numeric_comparison": {
+      "reference": "evaluation-ff61eb3f10a9495ca91dfc419d41fa9f (WSL, 41d6f9f9)",
+      "numeric_fields": 16502,
+      "fields_differing": 6650,
+      "max_absolute_difference": 2.9103830456733704e-11,
+      "max_relative_difference_above_1e_9": 2.361906231535306e-07,
+      "largest_relative_field": "LL normal-coefficient residual of the warm forward-pack cruise trim, 7.050807e-09 vs 7.050805e-09",
+      "non_numeric_differences": 0
+    },
+    "wsl_confirmation_after_fixes": "evaluation-838f5732ca6f4ce9b7d2b12e74859945 at 50cd7438 in WSL: 67.59 s, zero numeric or text differences against the 41d6f9f9 session record"
+  },
+  "bugs_fixed": [
+    {
+      "commit": "bae0d586",
+      "summary": "git and nvidia-smi helpers inherited the MCP request pipe; on Windows git blocked at start-up, run() timed out and then waited forever for the pipe held by the Git wrapper child"
+    },
+    {
+      "commit": "e3bba2d4",
+      "summary": "Spawned case workers inherited the MCP request pipe as descriptor 0 and blocked at start-up behind the server pending read; the server now reads requests from a duplicate and gives descriptor 0 the null device"
+    }
+  ]
+}
