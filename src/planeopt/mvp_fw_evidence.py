@@ -24,11 +24,12 @@ CENTRE_SOCKET_ENGAGEMENT_DIAMETERS = 5
 # WingBuilder's round SPAR_STOCK entries, in millimetres.
 _ROUND_STOCK_DIAMETERS = {"carbon-tube-6mm": 6., "carbon-tube-10mm": 10.}
 SECTION_SPAR_SCREEN_SUMMARIES = {
-    "concern": "Sampled sections found a spar concern",
-    "inconclusive": "Sampled spar screening was inconclusive",
-    "no_issue_found": "Sampled sections found no spar concern",
+    "concern": "Sampled sections found a concern for the trial spar axis",
+    "inconclusive": "Sampled sections provide incomplete coverage of the trial spar axis",
+    "no_issue_found": "Sampled sections found no issue for the trial spar axis",
 }
 _LIGHT_SCREEN_TOLERANCE_MM = 1e-6
+_LIGHT_COVERAGE_TOLERANCE_MM = 1.
 
 
 def _valid_spar_axis(half, side):
@@ -82,19 +83,19 @@ def _light_print_screen_valid(screen):
     return True
 
 
-def _light_half_status(half, side, manifest, geometry, stock_diameter, requirements):
+def _light_half_status(half, side, manifest, geometry, spar, requirements):
     fields = ("installed_length_m", "centre_socket_engagement_mm", "required_centre_socket_engagement_mm",
               "required_full_diameter_engagement_mm")
     if (not isinstance(half, dict) or not _valid_spar_axis(half, side)
             or not all(finite_number(half.get(field)) for field in fields)):
         raise ValueError(f"Invalid light spar axis or engagement measurements for {side}")
     length, engagement, required_socket, required_tip = (half[field] for field in fields)
-    socket_floor = CENTRE_SOCKET_ENGAGEMENT_DIAMETERS * stock_diameter
+    socket_floor = CENTRE_SOCKET_ENGAGEMENT_DIAMETERS * spar["stock_diameter_mm"]
     declared_socket = requirements.get("centre_socket_engagement_mm")
     if (length <= 0 or not 0 <= engagement < 1000 * length
             or required_socket < socket_floor or required_tip <= 0
             or required_socket != (socket_floor if declared_socket is None else declared_socket)
-            or ("tip_engagement_mm" in requirements and required_tip != requirements["tip_engagement_mm"])):
+            or required_tip != requirements.get("tip_engagement_mm", 20.)):
         raise ValueError(f"Invalid light spar length or engagement requirements for {side}")
 
     # WingBuilder's main and open-fin rows describe the right side. Express
@@ -109,32 +110,47 @@ def _light_half_status(half, side, manifest, geometry, stock_diameter, requireme
     if not isinstance(screening, dict):
         raise ValueError(f"Missing light spar screen for {side}")
     margin = screening.get("sampled_wall_margin_mm")
+    sampled_start = screening.get("sampled_start_cad_x_mm")
     sampled_end = screening.get("sampled_end_cad_x_mm")
-    if not finite_number(margin) or not finite_number(sampled_end):
+    if not all(map(finite_number, (margin, sampled_start, sampled_end))):
         raise ValueError(f"Invalid light spar screen measurements for {side}")
+    sampled_start *= mirror[0]
     sampled_end *= mirror[0]
     span_x = -geometry.projected_span_m * 500
-    if not span_x - POINT_TOLERANCE_MM <= sampled_end < root[0]:
+    max_inboard_station = min(0., root_x + required_socket)
+    if (not span_x - POINT_TOLERANCE_MM <= sampled_end < root_x
+            or not sampled_end < sampled_start <= max_inboard_station + POINT_TOLERANCE_MM):
         raise ValueError(f"Invalid light spar sampling coverage for {side}")
     issues = []
     joint = manifest["tip_fin"]["joint_plane_right"]
     normal = np.asarray(joint["unit_normal"])
-    distance = (np.asarray(joint["point_mm"]) - root) @ normal
-    if normal @ direction <= _LIGHT_SCREEN_TOLERANCE_MM or distance <= 0:
+    joint_point = np.asarray(joint["point_mm"])
+    cos_joint = float(normal @ direction)
+    distance = float((joint_point - root) @ normal / cos_joint) if cos_joint > _LIGHT_SCREEN_TOLERANCE_MM else -1.
+    radius = spar["channel_diameter_mm"] / 2
+    if distance <= 0:
         issues.append("line_does_not_cross_fin_joint_outboard")
+        expected_end = (root_x - joint_point[0]) / abs(direction[0]) + required_tip
+    else:
+        expected_end = distance + radius * math.sqrt(max(0., 1 - cos_joint**2)) / cos_joint + required_tip
+    if not math.isclose(1000 * length, engagement + expected_end, abs_tol=_LIGHT_SCREEN_TOLERANCE_MM):
+        raise ValueError(f"Light spar installed length disagrees with the {side} axis and engagement")
     if engagement + _LIGHT_SCREEN_TOLERANCE_MM < required_socket:
         issues.append("estimated_socket_engagement_below_requirement")
     if margin < -_LIGHT_SCREEN_TOLERANCE_MM:
         issues.append("sampled_corridor_below_wall_requirement")
-    end_x = root[0] + (1000 * length - engagement) * direction[0]
-    if end_x < span_x - POINT_TOLERANCE_MM:
+    radial_span = radius * math.sqrt(max(0., 1 - direction[0]**2))
+    tip_x = root[0] + expected_end * direction[0] - radial_span
+    socket_x = root[0] - engagement * direction[0] + radial_span
+    if tip_x < span_x - _LIGHT_SCREEN_TOLERANCE_MM:
         issues.append("estimated_tip_engagement_exceeds_sampled_span")
     reported_issues = screening.get("issues")
-    # Producer and reader differ at most by the preview extremum tolerance at the cap.
-    if abs(end_x - span_x) <= POINT_TOLERANCE_MM and isinstance(reported_issues, list):
+    # The span's millimetre-to-metre conversion can round at the exact boundary.
+    if abs(tip_x - span_x) <= _LIGHT_SCREEN_TOLERANCE_MM and isinstance(reported_issues, list):
         if "estimated_tip_engagement_exceeds_sampled_span" in reported_issues:
             issues.append("estimated_tip_engagement_exceeds_sampled_span")
-    status = "concern" if issues else "inconclusive" if sampled_end - end_x > 1 else "no_issue_found"
+    incomplete = max(sampled_end - tip_x, socket_x - sampled_start) > _LIGHT_COVERAGE_TOLERANCE_MM
+    status = "concern" if issues else "inconclusive" if incomplete else "no_issue_found"
     if reported_issues != issues or screening.get("status") != status:
         raise ValueError(f"Light spar screening disagrees with the {side} estimates")
     return status
@@ -148,15 +164,22 @@ def validate_light_analysis(analysis, manifest, geometry, definition):
     if not isinstance(spar, dict) or not isinstance(spar.get("halves"), dict) or set(spar["halves"]) != {"left", "right"}:
         raise ValueError("Light analysis needs spar estimates for both halves")
     halves = spar["halves"]
+    stock = spar.get("stock")
     diameter = spar.get("stock_diameter_mm")
+    channel = spar.get("channel_diameter_mm")
     requirements = definition.get("spar", {})
-    if not finite_number(diameter) or diameter <= 0 or not isinstance(requirements, dict):
+    if (not isinstance(stock, str) or stock not in _ROUND_STOCK_DIAMETERS
+            or not finite_number(diameter) or diameter != _ROUND_STOCK_DIAMETERS[stock]
+            or not finite_number(channel) or channel < diameter or not isinstance(requirements, dict)):
         raise ValueError("Invalid light spar stock requirements")
-    statuses = {_light_half_status(half, side, manifest, geometry, diameter, requirements)
+    declared_diameter = requirements.get("stock_diameter_mm")
+    declared_channel = requirements.get("channel_diameter_mm")
+    if (stock != requirements.get("stock", "carbon-tube-6mm")
+            or (declared_diameter is not None and (not finite_number(declared_diameter) or diameter != declared_diameter))
+            or channel != (diameter + .4 if declared_channel is None else declared_channel)):
+        raise ValueError("Light spar stock differs from the exported definition")
+    statuses = {_light_half_status(half, side, manifest, geometry, spar, requirements)
                 for side, half in halves.items()}
-    if len({(half["required_centre_socket_engagement_mm"], half["required_full_diameter_engagement_mm"])
-            for half in halves.values()}) != 1:
-        raise ValueError("Light spar engagement requirements differ across halves")
     if not _valid_stock_geometry(spar, manifest["mass_geometry"], halves):
         raise ValueError("Light spar stock or installed length disagrees with candidate mass geometry")
     screening = spar.get("screening")

@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import replace
-from math import radians, tan
+from math import radians, sqrt, tan
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -87,12 +87,16 @@ def _light_evidence(folder, workbook_sha256="1" * 64, catalog_sha256="2" * 64, *
         for key in ("checks", "step_sha256", "min_wall_mm", "worst_skin_point_mm"):
             half.pop(key, None)
         concern = screening == "concern"
+        half.update(centre_socket_engagement_mm=30., installed_length_m=.503)
+        sign = -1 if side == "right" else 1
         half["screening"] = dict(status=screening,
                                  issues=["sampled_corridor_below_wall_requirement"] if concern else [],
                                  sampled_wall_margin_mm=-.3 if concern else .3,
-                                 sampled_end_cad_x_mm=(-1 if side == "right" else 1) * 552.5)
+                                 sampled_start_cad_x_mm=sign * 45., sampled_end_cad_x_mm=sign * 552.5)
+    spar["installed_length_m"] = 1.006
+    manifest["mass_geometry"]["spar_lengths_m"]["wing_spar"] = 1.006
     controls = manifest["elevons"]
-    definition = {**_read(folder, "definition.json"), "realized_controls": controls}
+    definition = {**_read(folder, "definition.json"), "realized_controls": controls, "spar": {"tip_engagement_mm": 18.}}
     manifest["definition_sha256"] = _write(folder, "definition.json", definition)
     manifest["controls_sha256"] = _write(folder, "controls.json", controls)
     manifest["converter_files_sha256"] = {}
@@ -135,7 +139,7 @@ def test_light_bundle_preserves_sampled_geometry_and_keeps_cad_checks_open(bundl
     assert all(row["status"] == "open" and row["reason"] == "Pending full CAD export"
                for row in light.fidelity.values())
     w8, reason, detail = spar_verdict(light, workbook, catalog_sha256=catalog, include_detail=True)
-    assert w8 is None and reason == "Pending full CAD export. Sampled sections found a spar concern"
+    assert w8 is None and reason == "Pending full CAD export. Sampled sections found a concern for the trial spar axis"
     assert detail["section_spar_screen"]["screening"]["status"] == "concern"
     assert envelope_verdict(light, workbook, catalog) == (None, "Pending full CAD export", {})
     w1, _, detail = print_fit(light)
@@ -145,7 +149,7 @@ def test_light_bundle_preserves_sampled_geometry_and_keeps_cad_checks_open(bundl
         "status": "open", "reason": "Pending full CAD export",
     }
     _, spars = flying_wing_mass_elements(light, workbook_sha256=workbook, catalog_sha256=catalog)
-    assert sum(length for length, _ in spars["wing_spar"]) == pytest.approx(1.02)
+    assert sum(length for length, _ in spars["wing_spar"]) == pytest.approx(1.006)
     assert flying_wing_mass_elements(light, workbook_sha256=workbook, catalog_sha256="stale")[1] == {}
 
 
@@ -192,8 +196,13 @@ def test_light_bundle_rejects_advertised_cad_artifacts(bundle, field):
     (lambda a, h: h["axis_root_mm"].__setitem__(0, 20), "does not start"),
     (lambda a, h: h.update(required_centre_socket_engagement_mm=2), "engagement requirements"),
     (lambda a, h: h.update(required_full_diameter_engagement_mm=-1), "engagement requirements"),
+    (lambda a, h: h.update(installed_length_m=.4), "installed length disagrees"),
+    (lambda a, h: a["spar"].update(channel_diameter_mm=60.), "stock differs"),
     (lambda a, h: h["screening"].update(sampled_wall_margin_mm=-1), "disagrees with the left estimates"),
     (lambda a, h: h["screening"].update(sampled_end_cad_x_mm=1), "sampling coverage"),
+    (lambda a, h: h["screening"].update(sampled_start_cad_x_mm=42), "sampling coverage"),
+    (lambda a, h: h["screening"].update(sampled_start_cad_x_mm=47), "disagrees with the left estimates"),
+    (lambda a, h: h["screening"].update(sampled_end_cad_x_mm=542), "disagrees with the left estimates"),
     (lambda a, h: h["screening"].update(status="concern"), "disagrees with the left estimates"),
     (lambda a, h: a["spar"]["screening"].update(status="inconclusive"), "aggregate screen disagrees"),
     (lambda a, h: a["print_fit"]["pieces"]["centre_section"].update(oriented_extents_mm=[800, 5, 5]), "print screen"),
@@ -207,6 +216,41 @@ def test_light_analysis_rejects_inconsistent_sections_screen(bundle, edit, messa
     _write(bundle, "candidate.json", manifest)
     with pytest.raises(ValueError, match=message):
         read_candidate(bundle)
+
+
+def test_light_trial_spar_considers_spanwise_radius_at_the_end(bundle):
+    _light_evidence(bundle)
+    semispan = read_candidate(bundle).fw_geometry.projected_span_m * 500
+    manifest = _read(bundle, "candidate.json")
+    analysis = _read(bundle, "analysis.json")
+    spar = analysis["spar"]
+    cos_joint = .95
+    sin_joint = sqrt(1 - cos_joint**2)
+    radial = spar["channel_diameter_mm"] / 2 * sin_joint
+    engagement_tip = (semispan - 530. - 1.5 * radial) / cos_joint
+    definition = _read(bundle, "definition.json")
+    definition["spar"]["tip_engagement_mm"] = engagement_tip
+    manifest["definition_sha256"] = analysis["definition_sha256"] = _write(bundle, "definition.json", definition)
+    end = (455. + radial) / cos_joint + engagement_tip
+    length = (end + 30.) / 1000
+    assert 75 + end * cos_joint < semispan < 75 + end * cos_joint + radial
+    for side, half in spar["halves"].items():
+        half.update(axis_direction=[(1 if side == "left" else -1) * cos_joint, sin_joint, 0.],
+                    installed_length_m=length, required_full_diameter_engagement_mm=engagement_tip)
+    spar["installed_length_m"] = manifest["mass_geometry"]["spar_lengths_m"]["wing_spar"] = 2 * length
+
+    def publish():
+        manifest["analysis_sha256"] = _write(bundle, "analysis.json", analysis)
+        _write(bundle, "candidate.json", manifest)
+
+    publish()
+    with pytest.raises(ValueError, match="screening disagrees with the left estimates"):
+        read_candidate(bundle)
+    for half in spar["halves"].values():
+        half["screening"].update(status="concern", issues=["estimated_tip_engagement_exceeds_sampled_span"])
+    spar["screening"]["status"] = "concern"
+    publish()
+    assert read_candidate(bundle).light_analysis["spar"]["screening"]["status"] == "concern"
 
 
 def test_light_requires_both_converter_sides(bundle):

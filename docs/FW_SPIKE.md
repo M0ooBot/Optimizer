@@ -47,6 +47,10 @@ Use the existing [MVP v1 candidate layout](MVP_USAGE.md#geometry-and-evidence). 
 
 The light bundle ships the manifest, definition, sections, controls, Converter station files and analysis. Full bundles advertise their CAD artifacts through the existing manifest fields. `verify_finalist_export` compares the definition, sections, controls and all Converter files, along with the centre station, fin joint, elevons, study settings, stock and input bindings. The light projected cap span comes from the design-law preview. Full projected cap span and fit use the closed CAD.
 
+For the frozen `fw1-input` reference, the Optimizer MCP tool verified 137 shared files between `fw1-cold-final` (WingBuilder `d61b566b`) and the pre-optimization full `fw1-speed` (WingBuilder `390d7e64`). The section SHA-256 was `906dd03375878d13055f6b3bcf1c6e105daf0ffa8e4cf81fcd40e62fcdeb0129`. The verification included the workbook and catalog bindings, the definition and controls, and all 134 Converter files. The Optimizer also read and checked the light bundles for `nose-150`, `fw1-002` and `fw1-003`.
+
+An MCP evaluation of `fw1-cold-final` using the bound workbook and catalog and an intent limited to W1, W8 and W9 saved the verified input hashes. W1 reported two upright panel segments per half and left capped-fin fit open. W8 reported estimated socket engagement below the requirement on both trial axes. W8, W9 and both skin-fidelity rows remained open pending full CAD. This call exercised the geometry and evidence workflow with the actual export.
+
 ### Before FW-1 and FW-2
 
 FW-2 can use the shared schema and fixture under the designer's approval above. An FW-1 delivery includes every STEP role and Converter station file that it advertises, plus both W8 files and the W9 result. Acceptance uses a real revision from WingBuilder with matched artifacts and checked geometry. FW-2 acceptance includes the tailless end-to-end evaluation and reproducing the SAE verdicts. Run the contract tests with `uv run --extra mcp pytest tests/test_fw_bundle_contract.py` to include JSON Schema validation.
