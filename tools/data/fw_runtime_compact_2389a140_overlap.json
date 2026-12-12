@@ -2,7 +2,7 @@
   "source_commit": "2389a14015afb92e763ebfdd20f404349b632eb8",
   "machine": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-    "node": "DESKTOP-QJTI7HF"
+    "node": "solve-device"
   },
   "input_hashes": {
     "intent.yaml": "d90842adfbd93b114326572345cf0b84cbcf73f9cd40ba967861f2fef45dfdd7",
@@ -1443,7 +1443,7 @@
   "isolated_station_probe": {
     "basis": "Compact study run in process to its CG scan, then station_checks at three off-grid stations in sequence, as the boundary bisection runs them. All compute, one evaluation at a time.",
     "fresh_batch_per_station_924176e2": {
-      "source": "/home/m0obot/fw3-ovl/src-924176e2/src/planeopt",
+      "source": "fw3-ovl/src-924176e2/src/planeopt",
       "stations": [
         {
           "cg_mm": 132.9,
@@ -1477,7 +1477,7 @@
       "peak_workers": 18
     },
     "persistent_pool_2389a140": {
-      "source": "/home/m0obot/fw3-ovl/wt-2389a140/src/planeopt",
+      "source": "fw3-ovl/wt-2389a140/src/planeopt",
       "stations": [
         {
           "cg_mm": 132.9,

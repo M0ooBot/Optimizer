@@ -2,7 +2,7 @@
   "source_commit": "af82901d2e7c8d766c4db214d414aad1506222c8",
   "machine": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-    "node": "DESKTOP-QJTI7HF"
+    "node": "solve-device"
   },
   "fixture": "tools/data/fw3-runtime/compact-aero-cg",
   "fixture_change": "Pack stations x = 0.090 and 0.156 m in place of 0.139 and 0.150 m; every other input is the compact fixture",

@@ -4,7 +4,7 @@
   "wall_seconds": 1310.8401211210003,
   "machine": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-    "node": "DESKTOP-QJTI7HF"
+    "node": "solve-device"
   },
   "solver_versions": {
     "aerosandbox": "4.2.10",

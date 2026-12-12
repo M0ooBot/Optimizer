@@ -5,7 +5,7 @@
   "model_sha256": "2356995dabb5e5499def3841e314c51332741b5e9bbac0b94230e29d6768f508",
   "machine": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-    "node": "DESKTOP-QJTI7HF"
+    "node": "solve-device"
   },
   "solver_versions": {
     "aerosandbox": "4.2.10",
