@@ -242,6 +242,14 @@ def test_every_folding_propeller_is_approved_with_the_fw1_power_set():
     for propeller in folding:
         power = InstalledPower.from_catalog(entries, [(motor, propeller, esc)], pack, usable_energy_multiplier=.8)
         assert power.proposal_ids == ()
+        # The delegation screens each one from a candidate's speeds and drag, without a workbook edit or export.
+        screen = InstalledPower.from_catalog(entries, [(motor, propeller, esc)], pack, usable_energy_multiplier=.8,
+                                             table_above_range="hold_top_re")
+        cruise = screen.operating_point(12., STANDARD_ATMOSPHERE, required_thrust_n=.6, auxiliary_power_w=2.)
+        assert cruise["thrust_n"] == pytest.approx(.6) and not cruise["violations"]
+        for speed in (0., 9.2):
+            fresh = screen.operating_point(speed, STANDARD_ATMOSPHERE, open_circuit_v=16.8, auxiliary_power_w=2.)
+            assert 0 < fresh["duty_fraction"] <= 1 + 1e-7 and fresh["margins"]["motor_input_w"] >= -1e-6
     propeller = "aero-naut-camcarbon-z-10x6-folding"
     for channel, battery, proposed in (
         (("kde2315xf-965", propeller, esc), pack, "kde2315xf-965"),

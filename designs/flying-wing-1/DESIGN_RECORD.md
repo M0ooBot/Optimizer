@@ -35,7 +35,7 @@ The designer approved eleven catalog parts for FW-1, for study and purchase:
 
 Every other catalog entry stays proposed. The designer also ruled that CAD is required for motors and matters less for the other parts, so an approved part other than a motor may lack a STEP if its entry says so. W9 did not change. It needs STEP-derived geometry for every installed part, so it stays open for the propeller, ESC and pack. The open items are in each entry's `approval_gaps`. They include the yoke and M6 stud fit, the 900 MHz transmitter, the 3.3 V servo signal and the estimated masses. [Catalog rules](../../docs/FW_CATALOG_GEOMETRY.md#validate-before-approval-and-export)
 
-Approving the parts changed the catalog digest, so older exports no longer match it for W9.
+Approving the parts changed the catalog digest, and the workbook's source text changed with it. The evaluator now refuses older light exports outright, for every check, until they are exported again. Older full exports still load, but their W8 and W9 evidence is stale and leaves both open.
 
 ## Motor: T-Motor MN2806 EVO KV650 (2026-12-12)
 

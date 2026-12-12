@@ -3,7 +3,36 @@
 Apply this delegation for candidate studies in this folder. [Intent](intent.yaml) · [Flying-wing plan](../../docs/PLAN-FLYING-WING.md)
 
 - Choose span within W1, area, taper, sweep, washout, airfoil by station, centre-section thickness and chord, fin height, cant, toe and area, elevon span and chord, pack and equipment stations, and the elevon servos' stations and orientations (move and turn them through the workbook's station and rotation_x/y/z columns; the 2026-12-10 default is flat). Fin cant stays below 90° within WingBuilder's supported and approved range. The 75° case is approved. Use a designer-approved catalog power set whose propeller is a folding propeller, marked `folding: true` in the catalog (designer ruling, 2026-12-12). The intent's `folding_propellers_only` makes the evaluator refuse any other propeller. The APC fixed-blade entries stay in the catalog for other designs. The motor is locked to the T-Motor Antigravity MN2806 EVO KV650 (`tmotor-mn2806-evo-650`, designer ruling, 2026-12-12), which replaces the KDE2315XF-965 chosen earlier that day. 160 W into the ESC is its hard limit. Start from the workbook's power set: the CAMcarbon 10×6 folding propeller (`aero-naut-camcarbon-z-10x6-folding`), the Skywalker 20A V2 Mini and the Tattu 1300 mAh 4S pack. Choose freely among the six approved folding propellers (see the next item). The Skywalker 20A Mini and Tattu 1300 are the approved ESC and pack, and another one needs the designer's approval first. The intent's `allowed_motors` makes the evaluator refuse any other motor. The KDE and Cobra entries stay in the catalog but are not offered for FW-1. The intent's `propeller_table_above_range: hold_top_re` (designer option (a), 2026-12-12) assesses points above a propeller table's overall RPM or Reynolds range with Ct and Cp held at the table's top Reynolds number. The wind-tunnel runs stop near 6,040 rpm, well below the static runs, so forward-flight points can be past the measurements inside the table too. Report which checks read extrapolated or held values (`propeller_table_held`), and how far past the measured runs, beside their verdicts.
-- Choose the propeller on the evidence. The designer approved all six folding propellers on 2026-12-12: 8×4, 9×5 Z, 9×6, 10×6 Z, 10×8 and 11×6. The 10×6 is only the workbook's starting propeller. For each serious candidate compare all six on static thrust-to-weight against the 0.5 minimum, climb, cruise power and endurance, mass and balance, disc clearance and the 160 W limit. Nothing on the aircraft enforces 160 W, so for every propeller report the throttle that holds it on a fresh pack: build the set with `InstalledPower.from_catalog(..., table_above_range="hold_top_re")` and read `duty_fraction` from its `operating_point` at `open_circuit_v=16.8`. Reaching 160 W does not by itself rule a propeller out, because the 10×6 also passes it at full throttle on a fresh pack. The 8×4's table is an APC stand-in, not a measured folding blade, so say so beside its numbers. Recommend one propeller with its reasons. The designer makes the final pick before buying.
+- Choose the propeller on the evidence. The designer approved all six folding propellers on 2026-12-12: 8×4, 9×5 Z, 9×6, 10×6 Z, 10×8 and 11×6. The 10×6 is only the workbook's starting propeller. For each serious candidate:
+  1. **Screen all six first** by calling `InstalledPower.operating_point` as shown below, at the candidate's own mass, drag, launch speed and cruise speed. This needs no workbook edit or export. Take the speeds, mass and drag from the `result.json` of the candidate's light evaluation: `flight_evidence`, day `warm` or `cold`, `cases`, `pack_forward launch` or `pack_forward cruise`, `on`, fields `speed_ms`, `mass_kg` and `drag_n`. Adjust the mass by the difference in the propellers' catalog `mass_kg`.
+  2. **Compare** static thrust-to-weight against the 0.5 minimum, climb, cruise power and endurance, mass and balance, disc diameter against the room around it, and the 160 W throttle limit.
+  3. **Put only the chosen propeller in the workbook**, then make a fresh light export and evaluate it. A changed workbook makes the old light export unusable.
+
+  A propeller-only screen does not count toward the eight candidates. An evaluated geometry does.
+
+  Nothing on the aircraft enforces 160 W. For every propeller report the throttle that holds it on a fresh pack in two cases: static at 20 °C, and at launch speed at 0 °C, the most demanding case. The lower one is the limit. Reaching 160 W does not by itself rule a propeller out, because the 10×6 also passes it at full throttle on a fresh pack. The 8×4's table is an APC stand-in, not a measured folding blade, so say so beside its numbers. Recommend one propeller with its reasons. The designer makes the final pick before buying.
+
+  ```python
+  from pathlib import Path
+  from planeopt.atmosphere import Atmosphere
+  from planeopt.mvp_power import InstalledPower, catalog_parts
+
+  entries = catalog_parts(Path("data/catalog"))
+  pressure = Atmosphere.from_density_altitude(150).pressure_pa
+  warm, cold = (Atmosphere.from_pressure_temperature(pressure, celsius + 273.15) for celsius in (20, 0))
+  for propeller in (key for key, entry in entries.items() if entry.get("folding")):
+      power = InstalledPower.from_catalog(
+          entries, [("tmotor-mn2806-evo-650", propeller, "skywalker-20-mini")], "tattu-funfly-1300",
+          usable_energy_multiplier=0.8, table_above_range="hold_top_re")
+      static = power.operating_point(0, warm, auxiliary_power_w=2)
+      launch = power.operating_point(launch_speed_warm, warm, auxiliary_power_w=2)
+      cruise = power.operating_point(cruise_speed, warm, required_thrust_n=cruise_drag, auxiliary_power_w=2)
+      throttle_limit = min(
+          power.operating_point(speed, day, open_circuit_v=16.8, auxiliary_power_w=2)["duty_fraction"]
+          for speed, day in ((0, warm), (launch_speed_cold, cold)))
+  ```
+
+  Thrust is `thrust_n`. Climb rate is about launch speed × (thrust − drag) ÷ weight, up to launch speed × sin 15°. When several propellers reach that cap, rank them by the thrust left over. Cruise power is `electrical_power_w`, and endurance in hours is `power.reserve_energy_wh / cruise["chemical_power_w"]`. A throttle limit of 1 means the propeller never reaches 160 W in those two cases.
 - Keep the aircraft tailless with one centreline folding pusher, two elevons with ±20° travel, fixed tip fins, no rudder, the declared construction and the requirements in the intent.
 - The small regular-PLA first flyer needs a bought motor with detailed CAD for the exact product that the designer can obtain. Verify its original STEP and regenerate its installation geometry before recommending the motor. Approval means the designer accepts a part for study and purchase. The other bought parts may be approved without a STEP, and their catalog entry then says so. W9 stays open until every installed part has STEP-derived geometry. [Catalog workflow and part evidence](../../docs/FW_CATALOG_GEOMETRY.md)
 - Derive one W4 differential command from the room left at both installed elevons after adding the ±2° band to each signed AVL pitch trim. Use forward CG at launch, both CGs at cruise and aft CG at fast speed, on both days with power on and off. Check each roll direction. With ±20° stops, subtract the sum of the largest absolute trim and its 2° allowance from 20°. Keep that command fixed in the direct W5 launch roll check and the recommended CG search.
