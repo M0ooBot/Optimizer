@@ -13,8 +13,8 @@ import pytest
 from threadpoolctl import threadpool_info
 
 from planeopt.mvp_runtime import (
-    BACKGROUND, ComputeSettings, EvaluationRuntime, _Job, _ProcessScheduler, map_process_cases, stage,
-    submit_cases,
+    BACKGROUND, ComputeSettings, EvaluationRuntime, _Job, _load_malloc_trim, _ProcessScheduler, map_process_cases,
+    stage, submit_cases,
 )
 from planeopt import aero
 
@@ -167,6 +167,33 @@ def test_spawned_cases_report_the_input_order_failure_and_keep_failed_timings(mo
     assert {row["labels"]["value"] for row in rows} >= {1., 2., 3., 5.}
     # A failed case worker's timings stay in the report, marked failed.
     assert failed == (set() if runtime.cpu_limit == 1 else {2., 4.})
+
+
+def _solver_sized_case(value):
+    """Free many blocks below a live one, so that glibc keeps their memory unless it is told to return it."""
+    global _live_block
+    blocks = [bytearray(64 << 10) for _ in range(4096)]
+    for block in blocks:
+        block[::4096] = b"x" * 16
+    held = psutil.Process().memory_info().rss
+    _live_block = blocks.pop()
+    return os.getpid(), held
+
+
+def _worker_memory(_):
+    return os.getpid(), psutil.Process().memory_info().rss
+
+
+@pytest.mark.skipif(_load_malloc_trim() is None, reason="Only glibc keeps freed memory that it can be told to return")
+def test_an_idle_worker_returns_the_memory_its_task_freed(monkeypatch):
+    monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
+                        lambda: SimpleNamespace(available=20 << 30, total=24 << 30))
+    with EvaluationRuntime(ComputeSettings("custom", 2, False)).scope():
+        (worker, held), = map_process_cases(_solver_sized_case, [1.], worker_memory_bytes=1)
+        (idle_worker, idle), = map_process_cases(_worker_memory, [1.], worker_memory_bytes=1)
+    assert idle_worker == worker
+    assert held - idle > 200 << 20
+    assert idle < 256 << 20
 
 
 def _timed_case(value):

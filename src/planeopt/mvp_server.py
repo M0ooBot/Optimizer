@@ -17,7 +17,7 @@ from itertools import combinations
 from pathlib import Path
 from threading import Event
 from time import time
-from typing import Any
+from typing import Any, Literal
 from tempfile import TemporaryDirectory, gettempdir
 from uuid import uuid4
 
@@ -250,6 +250,20 @@ def held_summary(hold):
     ) for key, points in hold["checks"].items()})
 
 
+def cross_check_note(record):
+    """State what came of the lifting-line pitch cross-check. None outside a flying-wing study.
+
+    The outcome is read from the record's trims, so it also describes a record saved before the setting existed.
+    """
+    from .mvp_fw_study import pitch_cross_check_outcome
+
+    if record.get("departure") != "hand_launch":
+        return None
+    setting = record.get("pitch_cross_check") or dict(
+        requested=None, effective=None, reason="Saved before this setting existed")
+    return {**setting, **pitch_cross_check_outcome(record.get("flight_evidence") or {}, setting["effective"])}
+
+
 def candidate_notes(records):
     """Describe each candidate's export and the gaps that qualify its numbers.
 
@@ -264,6 +278,8 @@ def candidate_notes(records):
             note["export_note"] = LIGHT_EXPORT
         if match := record.get("finalist_match"):
             note["finalist_match"] = {key: match[key] for key in ("status", "reason", "light_revision") if key in match}
+        if cross_check := cross_check_note(record):
+            note["pitch_cross_check"] = cross_check
         note["not_checked"] = [gap for gap in own if gap not in shared]
         if hold := (record.get("tracked") or {}).get("propeller_table_hold"):
             note["propeller_table_hold"] = held_summary(hold)
@@ -385,6 +401,8 @@ def evaluation_summary(record, result_path):
     """Return the verdicts an agent acts on. Per-state evidence stays in result.json."""
     summary = {k: record[k] for k in SUMMARY_FIELDS if k in record}
     summary["result"] = str(result_path)
+    if cross_check := cross_check_note(record):
+        summary["pitch_cross_check"] = cross_check
     if "runtime" in record:
         summary["runtime"] = timing_summary(record["runtime"])
     if "recommended_cg" in record:
@@ -576,7 +594,8 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                  cases: list[str] | None = None, predicted_payload_lb: float | None = None,
                                  include_detail: bool = False,
                                  compute: ComputeSettings | None = None,
-                                 light_revision: str | None = None) -> dict[str, Any]:
+                                 light_revision: str | None = None,
+                                 pitch_cross_check: Literal["auto", "on", "off"] = "auto") -> dict[str, Any]:
         """Save a revision evaluation. Omit cases for a complete run.
 
         For a full flying-wing export of a finalist, set light_revision to the
@@ -585,6 +604,12 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         it the reply's finalist_match is 'not verified' while the design has
         light revisions, and the candidate cannot be eligible. Set it to 'none'
         only for a full export that was never searched light.
+
+        pitch_cross_check sets whether the lifting line repeats a flying
+        wing's AVL pitch trims as a comparison. No verdict reads it and it
+        takes most of the solver time. 'auto' skips it for a light export and
+        runs it for a full one. 'on' and 'off' override that. A wing without
+        tip fins needs the lifting line for its verdicts, so it always runs.
 
         Omit compute for the server default. Mode 'all' allows all process
         CPUs. Use mode 'custom' with a positive cpu_limit to cap concurrency
@@ -602,7 +627,8 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                 with runtime_stage("input_snapshot"):
                     local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot,
                                                    light_revision)
-                result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts, light_revision)
+                result = evaluate(local, candidate_revision, cases, predicted_payload_lb, parts, light_revision,
+                                  pitch_cross_check)
                 # The files can also change while the workers start.
                 fingerprint.require_unchanged_package()
                 return save_run(design, result, "evaluation", inputs=snapshot)
