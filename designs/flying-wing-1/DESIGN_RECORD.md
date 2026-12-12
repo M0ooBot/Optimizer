@@ -188,7 +188,7 @@ The first C1 evaluation saved nothing. The search client's own one-hour call lim
 - Leading-edge sweep 20° to 37°, with the centre narrowed from 150 to 120 mm per half.
 - The centre nose moves 85 mm forward to x −120 mm, and the pack from x 105–150 mm to −61 to −53 mm. ESC, receiver and servos follow.
 - SD7062 inboard, blending to SD7037 at the tip, in place of MH 45. One twist law from +6.3° at the centreline to −9.6° at the tip.
-- Fins 120 mm high at 54° to 56° cant with 10° toe-out, in place of 60 mm at 75°.
+- Fins 120 mm high at 56° cant with 10° toe-out, in place of 60 mm at 75°.
 - The propeller disc sits 30 mm aft of the mounting face, the estimated mount and yoke stack. That closes the 16 mm correction in the [motor record](#motor-t-motor-mn2806-evo-kv650-2026-12-12).
 - Cruise 16 m/s, fast 20 m/s. Lower cruise lift weakens the swept wing's roll response to sideslip, which W12 needs.
 
@@ -204,3 +204,54 @@ The first C1 evaluation saved nothing. The search client's own one-hour call lim
 | Cn_β at cruise | 0.037, below the 0.04 floor |
 | Dutch roll damping | 0.08, 0.07 at the worst band edge |
 | Fin print fit | Fails. The fin is about 480 mm long in its best sampled orientation. |
+
+### C3: fins that print in one piece
+
+**Change.** From C2: leading-edge sweep 37° to 33°, fins cut from 120 to 100 mm at 50° cant, 4.6° less twist, MH 45 at the tip and a 12 mm longer panel per half.
+
+**Why.** C2's fin is too long for the printer. The fin law bends a swept edge further aft as it rises, so a shorter fin on a less swept wing is the direct way to fit the 256 mm cube. The cost should show in W6 and W12.
+
+| Quantity | Estimate before the run |
+|---|---|
+| Mass | 0.862 kg |
+| Projected span | 1.292 m |
+| First-section stall, 20 °C | 8.7 m/s at 89 % semispan, elevon midspan at 95 %. W7 fails. |
+| Static margin, power off | 4.3 to 5.9 % |
+| Elevon to trim, power off | 0° launch, +3.8° cruise, +4.7° fast |
+| Cn_β at cruise | 0.026, below the floor |
+| Dutch roll damping | 0.046, fails |
+| Fin print fit | Fits, 253 mm cube |
+
+### C4: gentle stall
+
+**Change.** From C2: the nose moves another 43 mm forward, the centre widens to 135 mm per half, sweep drops to 30° and the twist runs from +7° to −10.5°.
+
+**Why.** W7 asks for the first stall inboard of 60 % semispan and at most 90 % of maximum lift at the elevon. A longer nose sweeps the centre guides harder, and the panel root then reaches its limit first. It also carries the pack further forward, so the panel can sweep less for the same margin.
+
+| Quantity | Estimate before the run |
+|---|---|
+| Mass | 0.882 kg |
+| Projected span | 1.280 m |
+| First-section stall, 20 °C | 9.2 m/s at 20 % semispan, elevon midspan at 86 %. Location passes, speed does not. |
+| Static margin, power off | 3.6 to 5.2 % |
+| Elevon to trim, power off | −3.3° launch, −0.5° cruise, +0.4° fast |
+| Cn_β at cruise | 0.031, below the floor |
+| Dutch roll damping | 0.064, fails |
+| Fin print fit | Fails, about 380 mm long |
+
+### C5: stall speed first
+
+**Change.** From C3: sweep 23°, root and tip chords up 20 mm.
+
+**Why.** It shows what the 8.0 m/s limit costs. This wing should reach the limit and lose its balance, so it bounds the trade.
+
+| Quantity | Estimate before the run |
+|---|---|
+| Mass | 0.896 kg |
+| Projected span | 1.288 m |
+| First-section stall, 20 °C | 7.95 m/s at 16 % semispan, elevon midspan at 97 % |
+| Static margin, power off | −3.4 to −4.3 %. W2 fails. |
+| Elevon to trim, power off | +2.9° launch, 0° cruise and fast |
+| Cn_β at cruise | 0.014 |
+| Dutch roll damping | 0.02 |
+| Fin print fit | Fits, 213 mm cube |
