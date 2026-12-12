@@ -84,6 +84,27 @@ def _checked(value, limit, *, floor, units, name, **detail):
                 **detail)
 
 
+def _held_points(value, path=()):
+    """Yield the evidence paths of operating points whose propeller coefficients were held."""
+    if isinstance(value, dict):
+        table = value.get("propeller_table")
+        if isinstance(table, dict) and table.get("status") == "held":
+            yield path, table
+        for key, item in value.items():
+            if key != "propeller_table":
+                yield from _held_points(item, (*path, key))
+    elif isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            yield from _held_points(item, (*path, index))
+
+
+def _held_report(rows):
+    return [dict(case=row.get("case"), evidence=".".join(map(str, path)), rpm=table["rpm"],
+                 re_75=table["re_75"], rpm_beyond_measured=table["rpm_beyond_measured"],
+                 re_beyond_measured=table["re_beyond_measured"], table_key=table["table_key"])
+            for row in rows for path, table in _held_points(row)]
+
+
 def _label(row, tag):
     return {**row, "reason": f"{tag}: {row['reason']}", "case": tag}
 
@@ -1206,7 +1227,25 @@ class _Study:
                            for key, rows in self.rows.items() if key in self.setup.quantities}
         self.out.library_checks = {key: _aggregate(rows, "Cruise evidence is unavailable")
                                    for key, rows in self.library_rows.items()}
+        self._report_held_coefficients()
         return self.out
+
+    def _report_held_coefficients(self):
+        """Name the checks whose operating points read held propeller coefficients."""
+        held = {}
+        for results in (self.out.checks, self.out.library_checks):
+            for key, verdict in results.items():
+                if points := _held_report(verdict.get("cases", ())):
+                    verdict["propeller_table_held"] = points
+                    held[key] = points
+        if held:
+            ids = self.setup.requirement_ids
+            self.out.tracked["propeller_table_hold"] = dict(
+                policy=self.power.table_above_range if self.power else None, checks=held)
+            self.out.not_checked.append(
+                "Propeller performance above the measured table's RPM or Reynolds range: Ct and Cp are held at "
+                "its highest measured Reynolds number for each advance ratio in "
+                + ", ".join(f"{ids.get(key, key)} {key}" for key in held))
 
 
 def run_hand_launch(setup, *, avl_command=None):

@@ -284,20 +284,23 @@ def solve(
 
 def chain(
     V, n, pt: PowertrainConfig, rho: float | None = None,
-    *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE,
+    *, atmosphere: Atmosphere = STANDARD_ATMOSPHERE, coefficient_revs=None,
 ) -> dict:
     """Symbolic-safe propulsion chain for the optimizer (MODEL_DETAILS section 6.1).
 
     V: airspeed, n: prop speed in rev/s — both may be Opti variables. The caller
     adds the thrust-match equality (thrust == drag). Same physics as solve().
+    coefficient_revs reads the table's Reynolds dependence at another rev/s
+    (default n). The advance ratio, thrust and power still follow from n.
     """
     prop = PropTable(pt.prop.proxy_table)
     D = pt.prop.diameter_m
     atmosphere = atmosphere.with_density(rho)
     rho = atmosphere.rho
     J = V / (n * D)
-    ct = prop.ct(J, n, atmosphere=atmosphere)
-    cp = prop.cp(J, n, atmosphere=atmosphere)
+    revs = n if coefficient_revs is None else coefficient_revs
+    ct = prop.ct(J, revs, atmosphere=atmosphere)
+    cp = prop.cp(J, revs, atmosphere=atmosphere)
     thrust = ct * rho * n**2 * D**4
     p_shaft = cp * rho * n**3 * D**5 / pt.prop.folding_derate
     torque = p_shaft / (2 * np.pi * n)

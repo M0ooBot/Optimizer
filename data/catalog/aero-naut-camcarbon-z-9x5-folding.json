@@ -28,6 +28,6 @@
     "j_range": [0.0, 0.6871],
     "re_range": [8507.0, 66813.0],
     "rpm_range": [960, 7540],
-    "basis": "Ranges of the measured UIUC table, which reaches only about 7,500 rpm. The evaluator searches operating points inside the table's RPM, J and Reynolds ranges and does not extrapolate. A full-throttle point beyond them is refused unless a current, power or RPM limit binds inside the range first. Requested-thrust points outside them are refused."
+    "basis": "Ranges of the measured UIUC table, which reaches only about 7,500 rpm. By default the evaluator searches operating points inside the table's RPM, J and Reynolds ranges and does not extrapolate: a full-throttle point beyond them is refused unless a current, power or RPM limit binds inside the range first, and requested-thrust points outside them are refused. An intent that sets propeller_table_above_range: hold_top_re, as FW-1 does, holds Ct and Cp at the table's highest measured Reynolds number for the point's advance ratio above the RPM or Reynolds range and labels those points held. The J range stays strict."
   }
 }
