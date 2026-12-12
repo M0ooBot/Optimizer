@@ -9,7 +9,7 @@ The small regular-PLA first flyer needs a bought motor with a usable detailed CA
 | Motor, designer's choice (2026-12-12) | KDE Direct KDE2315XF-965, the only FW-1 motor | Maker STEP downloaded and imported, with the source and measured data bound in the catalog. The exact fitted adapter and folding hub still need their own CAD evidence. Confirm installed airflow and power with the selected folding propeller before approving the motor. [Product and STEP listing](https://www.kdedirect.com/products/kde2315xf-965) |
 | Receiver, designer's choice (2026-12-12) | ModalAI M0184 Rev A, `MDK-M0184-1-01` | The four PWM outputs are 3.3 V solder pads. Requires a compatible 900 MHz ExpressLRS transmitter module with matching firmware major version. Verify compatibility with the actual ESC and servo signals, harness and connectors. The source lacks external antennas and leads. [Manufacturer specification and CAD listing](https://docs.modalai.com/M0184/) · [Exact buyable kit](https://www.modalai.com/products/m0184) |
 | 2.4 GHz receiver alternative, not chosen | RadioMaster ER4, `HP0157.RX-ER4` | Four PWM channels for throttle and both elevons and a 2.4 GHz ExpressLRS transmitter. The maker gives a 30 × 15 × 5 mm body and 3 g nominal mass. Exact CAD is missing. [Manufacturer specification](https://radiomasterrc.com/collections/er-series-receivers/products/er4-2-4ghz-elrs-pwm-receiver) |
-| ESC carried from FW-2 | Hobbywing Skywalker 20A V2 Mini, `30205201` | No matching detailed STEP located. The larger Skywalker V2 and the 30 A Mini are different parts. Its 20 A rating sits below the KDE's 26 A 180 s rating, so the KDE entry proposes the Skywalker 30A V2 Mini (`skywalker-30-mini`, 30 A, 23 g) instead. Validate the power train and select an ESC before finalizing the workbook. [Manufacturer SKU list](https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc) |
+| ESC, baseline since 2026-12-12 (designer) | Hobbywing Skywalker 30A V2 Mini, `30205202` (`skywalker-30-mini`, 30 A, 23 g) | No matching detailed STEP located. It replaces the Skywalker 20A V2 Mini carried from FW-2, whose 20 A rating sits below the KDE's 26 A 180 s rating. The larger Skywalker V2 models are different parts. Validate the power train with the selected folding propeller. [Manufacturer SKU list](https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc) |
 | Battery carried from FW-2 | Tattu FunFly 1300 mAh 4S 100C XT60, `TA-FF13004SP` | No matching detailed STEP located for the pack with its plugs and leads. [Manufacturer specification](https://www.grepow.com/fpv/5-inch-fpv-drone.html) |
 | Folding propeller carried from FW-2 | aero-naut CAMcarbon 8×4 blade pair, `723413` | No matching detailed STEP located for the blades and installed yoke and shaft adapter. The APC aerodynamic surrogate cannot establish installation fit. [Exact blade identification](https://www.modellbau-berlinski.de/rc-planes-and-accessories/accessories/propellers/electric-folding-propellers/cam-carbon-blades-8x4---folding-airscrew) |
 | Elevon servos | Tower Pro SG90, `SG90` | Designer-supplied original STEP and regenerated dimensions. The 9 g installed mass is the designer's value. The output horn and the cable beyond the case exit require separate installation checks. [Catalog record](../data/catalog/sg90.json) |
@@ -61,7 +61,39 @@ The flying wing may use folding propellers only. The intent's `folding_propeller
 
 Order numbers, maximum rpm and the 8 mm blade roots come from the maker's catalog. Sizes assume aero-naut's 42 mm yoke, which UIUC also used. aero-naut sells the 9×5 and 10×6 only as CAMcarbon Z blades, whose root profile was revised for closer folding. [Maker catalog](https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf) · [UIUC volume 3](https://m-selig.ae.illinois.edu/props/volume-3/propDB-volume-3.html)
 
-The UIUC tables were measured only up to about 7,500 rpm. By default the evaluator does not extrapolate past a table's RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above a table's measured RPM or Reynolds range, Ct and Cp are then held at the table's highest measured Reynolds number for the point's advance ratio. Each such operating point carries a `propeller_table` label with status `held`, the held coefficients' RPM and Reynolds number, and how far the point lies past the measured RPM and Reynolds maxima. Each check that read a held point lists it under `propeller_table_held`, and the run lists the checks in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal. On 4S, the 9 and 10 inch entries reach their full-throttle points above that speed on all three Cobra motors, so static thrust, launch and climb checks cannot be assessed. The 10×8 and 11×6 stay inside the table on the C-2808/30 only because its 20 A current limit binds first. Cruise points at part throttle lie inside the tables for every entry. Blade CAD is not recorded for these entries.
+The UIUC tables were measured only up to about 7,500 rpm. By default the evaluator does not extrapolate past a table's RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above a table's measured RPM or Reynolds range, Ct and Cp are then held at the table's highest measured Reynolds number for the point's advance ratio. Each such operating point carries a `propeller_table` label with status `held`, the held coefficients' RPM and Reynolds number, and how far the point lies past the measured RPM and Reynolds maxima. Each check that read a held point, directly or through a powered trim, lists it under `propeller_table_held`. The run lists those checks, and the CG scan when its powered trims are held, in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal.
+
+Full-throttle runs on 2026-12-12 with the Tattu 1300 mAh 4S pack at 14.8 V open circuit, 2 W of avionics, 0 °C and 20 °C at 150 m, static and at 9 m/s:
+
+- **Without the hold.** On the KDE2315XF-965 with its proposed Skywalker 30A V2 Mini, every UIUC entry passes the measured range before full throttle or the motor's 26 A limit, so static thrust and the launch point are refused on both days. On the Cobras, only the C-2808/30 keeps any UIUC point inside a table, because its 20 A limit binds first: the 10×8 and 11×6 at 20 °C, and the 11×6 at 9 m/s at 0 °C. The colder, denser air raises the Reynolds number at the same rpm and pushes the other 0 °C points past it. Every UIUC entry is refused at full throttle on the C-2814/16 and C-2814/20.
+- **8×4.** The APC stand-in's table covers these speeds, so the 8×4 is never held or refused.
+- **Cruise.** 1.5 N at 12 m/s lies inside every table on every motor.
+
+With the hold, the KDE's full-throttle points become assessable. The percentage is how far the point lies above the table's measured maximum rpm. `26 A limit` marks a point set by the motor's current rating rather than full throttle.
+
+| Propeller on the KDE | Static, 0 °C | Static, 20 °C | 9 m/s, 0 °C | 9 m/s, 20 °C |
+| --- | --- | --- | --- | --- |
+| 8×4 | 9.8 N, 11,949 rpm | 9.2 N, 12,039 rpm | 7.5 N, 11,980 rpm | 7.1 N, 12,067 rpm |
+| 9×5 Z | 13.6 N, 11,143 rpm, +48 % | 12.9 N, 11,255 rpm, +49 % | 11.0 N, 11,034 rpm, +46 % | 10.4 N, 11,154 rpm, +48 % |
+| 9×6 | 12.9 N, 10,766 rpm, +44 % | 12.3 N, 10,893 rpm, +46 % | 11.3 N, 10,679 rpm, +43 % | 10.8 N, 10,821 rpm, +45 % |
+| 10×6 Z | 17.6 N, 10,189 rpm, +37 % | 16.8 N, 10,326 rpm, +39 % | 15.1 N, 9,959 rpm, 26 A limit, +34 % | 14.6 N, 10,167 rpm, +36 % |
+| 10×8 | 12.6 N, 8,307 rpm, 26 A limit, +11 % | 12.7 N, 8,621 rpm, 26 A limit, +15 % | 12.1 N, 8,147 rpm, 26 A limit, +9 % | 12.1 N, 8,458 rpm, 26 A limit, +13 % |
+| 11×6 | 16.3 N, 8,086 rpm, 26 A limit, +8 % | 16.2 N, 8,376 rpm, 26 A limit, +12 % | 13.1 N, 7,822 rpm, 26 A limit, +5 % | 13.1 N, 8,106 rpm, 26 A limit, +8 % |
+
+The held 9×5, 9×6 and 10×6 points lie 34 to 49 % above the measured rpm, and the held coefficients are uncalibrated there. Blade CAD is not recorded for these entries.
+
+**Climb.** Every one of these propellers gives the KDE more thrust at launch speed than a steady 15° climb needs, the limit of the climb model, so W10 reports the climb at 15° as a lower bound. The table uses candidate A (the archived `fw1-003` geometry) at spec 1's expected mass, 0.847 to 0.853 kg, launched at 1.2 × stall (9.7 m/s at 20 °C, 9.3 m/s at 0 °C). Surplus is the thrust left after drag and weight in the 15° trim. These figures put the CG at x 108 mm, where A trims. At the workbook's present stations the CG is near x 197 mm, A is unstable, and the 15° trim needs +21 to +27° of elevon, past the 20° stop. W10 then leaves the climb open and names that deflection.
+
+| Propeller on the KDE | Static T/W, 0 / 20 °C | Climb at 15°, 0 °C | Climb at 15°, 20 °C | Surplus, 0 / 20 °C |
+| --- | --- | --- | --- | --- |
+| 8×4 | 1.18 / 1.11 | at least 2.41 m/s | at least 2.50 m/s | 4.7 / 4.1 N |
+| 9×5 Z | 1.64 / 1.54 | at least 2.42 m/s | at least 2.51 m/s | 8.1 / 7.4 N |
+| 9×6 | 1.55 / 1.47 | at least 2.42 m/s | at least 2.51 m/s | 8.5 / 7.9 N |
+| 10×6 Z | 2.11 / 2.01 | at least 2.42 m/s | at least 2.51 m/s | 12.1 / 11.5 N |
+| 10×8 | 1.51 / 1.52 | at least 2.42 m/s | at least 2.51 m/s | 9.2 / 9.1 N |
+| 11×6 | 1.95 / 1.94 | at least 2.42 m/s | at least 2.51 m/s | 10.1 / 10.0 N |
+
+The bound depends only on the launch speed and the angle limit, so it does not rank the propellers. The surplus and the static thrust do.
 
 ## Larger 10 mm tube wing
 
@@ -78,6 +110,8 @@ uv run --extra cad python -m tools.validate_catalog_geometry --derive kde2315xf-
 uv run --extra cad python -m tools.validate_catalog_geometry --part kde2315xf-965 --part modalai-m0184 --part sg90
 uv run --extra cad python -m tools.validate_catalog_geometry
 ```
+
+The mass model places a catalog part's mass at the centre of its geometry envelope, turned and moved with its workbook row. Add `centre_of_mass_mm` in the part's own frame, beside `geometry_mm`, when a measured or maker value exists. Parts without geometry keep their mass at the workbook station.
 
 Evaluation and replay use the numeric catalog records and preserve older catalog inputs. When approving a part or changing its numeric record, refresh the WingBuilder export and use the corresponding catalog digest for W9. Changing the workbook also requires fresh W8 and W9 evidence.
 

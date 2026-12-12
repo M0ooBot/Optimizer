@@ -27,7 +27,7 @@ from .mvp_controls import (
     CG_REUSE_MAC, CL_TOLERANCE, MOMENT_TOLERANCE,
 )
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
-from .mvp_inputs import Range, evaluate_mass, read_workbook
+from .mvp_inputs import Range, catalog_mass_centres, evaluate_mass, read_workbook
 from .mvp_power import PROPELLER_TABLE_POLICIES, InstalledPower, catalog_parts, catalog_power_ranges
 from .mvp_runtime import stage
 from .mvp_server import child
@@ -254,6 +254,8 @@ HAND_LAUNCH_NUMBERS = {
 }
 PRIMARY_CHECKS = {"payload_capacity", "stall_speed_measure"}
 CONFIRMED = {"passes", "passes across the range"}
+# Eligibility counts only musts, so a misspelt type would silently drop a requirement.
+REQUIREMENT_TYPES = ("must", "target", "primary", "primary measure")
 
 
 def _hand_launch(intent):
@@ -323,6 +325,9 @@ def parse_requirements(intent):
         identifier = spec.get("id")
         if not isinstance(identifier, str) or not identifier.strip() or identifier in requirements:
             raise ValueError("Requirement IDs must be unique nonempty strings")
+        if spec.get("type") not in REQUIREMENT_TYPES:
+            raise ValueError(f"Requirement {identifier!r} has unknown type {spec.get('type')!r}; "
+                             f"use one of {', '.join(map(repr, REQUIREMENT_TYPES))}")
         checks = SAE_CHECKS[identifier] if legacy else spec.get("check")
         if isinstance(checks, str):
             checks = [checks]
@@ -652,6 +657,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
             if candidate.export_mode == "light":
                 geo_inputs["spar_stock_source"] = "WingBuilder section estimate of spar length with candidate spar stock"
     cat_masses = ranges({key: entry["mass_kg"] for key, entry in catalog.items() if "mass_kg" in entry})
+    mass_centres = catalog_mass_centres(catalog)
     mass_differences = {
         key: dict(catalog_id=part.catalog_id, workbook_kg=asdict(part.mass_kg),
                   catalog_kg=asdict(cat_masses[part.catalog_id]),
@@ -665,7 +671,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
     def mass(case, payload, level="expected", part=None):
         return evaluate_mass(inputs, case, payload_kg=0. if case == "empty" else payload,
                              mass_level=level, varied_component=part,
-                             catalog_masses_kg=cat_masses, **geo_inputs)
+                             catalog_masses_kg=cat_masses, catalog_mass_centres_m=mass_centres, **geo_inputs)
 
     unknown = "Awaiting WingBuilder candidate geometry" if candidate is None else "Flight case unavailable"
     requirements = {check: row("cannot assess", unknown) for check in quantities}

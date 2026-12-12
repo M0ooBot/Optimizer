@@ -1,0 +1,9 @@
+{
+ "command": "python area.py outer_panel_left.step xz '[[312.75,475.5],[150,312.75]]'",
+ "step_sha256": "1f0e436ac78225d13e7c8dc7afe14fec4e21cc6e0eb1ab18e0bc2741356e5bc8",
+ "result_mm2": {
+  "total_mm2": 53974.990188724216,
+  "312.75..475.5": 24551.13819196847,
+  "150..312.75": 29423.851569902257
+ }
+}

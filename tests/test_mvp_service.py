@@ -143,7 +143,10 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert all(name in html for name in ("pending", "uninstalled", "Evidence unavailable"))
     assert original == first_path.read_bytes()
     assert initial_inputs == {path: path.read_bytes() for path in input_files}
-    assert json.loads((html_path.parent / "result.json").read_text(encoding="utf-8")) == comparison
+    assert Path(comparison["result"]) == html_path.parent / "result.json"
+    saved = json.loads(Path(comparison["result"]).read_text(encoding="utf-8"))
+    assert saved["comparison_conditions"] == first["comparison_conditions"]
+    assert comparison["payload_comparisons"] == saved["payload_comparisons"]
 
     for record in (first, sampled):
         assert_server_source(record)

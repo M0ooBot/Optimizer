@@ -2,7 +2,7 @@
   "source_commit": "e3bba2d4f5a665d5be11f8e1c0374f25323211ff",
   "machine": {
     "platform": "Windows-11-10.0.26300-SP0",
-    "node": "DESKTOP-QJTI7HF",
+    "node": "solve-device",
     "cpu": "Intel Core Ultra 9 285, 24 logical CPUs",
     "physical_memory_kib": 33245948,
     "free_physical_memory_kib_before_runs": 12805172

@@ -9,6 +9,15 @@ from .mvp_controls import AVL_AUTHORITY_BAND
 
 _LATERAL_TERMS = ("CYb", "CYp", "CYr", "Clb", "Clp", "Clr", "Cnb", "Cnp", "Cnr")
 _VARIED_TERMS = ("Cnb", "Clb", "Cnr", "Clp")
+# The lateral model drops the workbook's Ixy and Iyz, which couple roll and yaw to pitch.
+# Each is judged as |Iij| / sqrt(Iii Ijj), the share of the two axes' inertia it couples.
+# Roll and yaw reach themselves only through pitch and back, so the modes move with the
+# square of this ratio. At 0.01 on both products, a coupled lateral and short-period model
+# of the probe wing keeps the Dutch roll damping ratio within 1e-4 and the roll and spiral
+# roots within 0.1%, even with the short period tuned onto the Dutch roll
+# (test_neglected_inertia_products_barely_move_the_lateral_modes).
+# An off-centre receiver or ESC stays well below it. A heavy part far off centre does not.
+INERTIA_ASYMMETRY_MAX = .01
 
 
 def _number(values, key):
@@ -132,8 +141,17 @@ def lateral_modes(result, *, speed, density, mass, inertia, area, chord, span,
     if (inertia.shape != (3, 3) or not np.all(np.isfinite(inertia))
             or not np.allclose(inertia, inertia.T) or np.min(np.linalg.eigvalsh(inertia)) <= 0):
         return None, "A positive-definite workbook inertia tensor about the CG is required", {}
-    if np.any(abs(inertia[1, [0, 2]]) > 1e-6 * np.max(np.diag(inertia))):
-        return None, "The lateral model requires a laterally symmetric workbook inertia tensor", {}
+    asymmetry = dict(
+        Ixy_ratio=float(abs(inertia[0, 1]) / math.sqrt(inertia[0, 0] * inertia[1, 1])),
+        Iyz_ratio=float(abs(inertia[1, 2]) / math.sqrt(inertia[1, 1] * inertia[2, 2])),
+        limit=INERTIA_ASYMMETRY_MAX,
+    )
+    worst_ratio = max(asymmetry["Ixy_ratio"], asymmetry["Iyz_ratio"])
+    if worst_ratio > INERTIA_ASYMMETRY_MAX:
+        return None, (f"The lateral model neglects roll-pitch and pitch-yaw inertia coupling, and the workbook's "
+                      f"reaches {worst_ratio:.3g} of the axes' inertia (limit {INERTIA_ASYMMETRY_MAX:g}). "
+                      "Move the off-centre mass toward the centreline"), dict(inertia_asymmetry=asymmetry)
+    asymmetry["treatment"] = "Ixy and Iyz neglected"
     apparent_mass = np.asarray(result.get("apparent_mass_per_density", np.zeros((3, 3))), dtype=float)
     apparent_inertia = np.asarray(result.get("apparent_inertia_per_density", np.zeros((3, 3))), dtype=float)
     if any(matrix.shape != (3, 3) or not np.all(np.isfinite(matrix))
@@ -158,7 +176,8 @@ def lateral_modes(result, *, speed, density, mass, inertia, area, chord, span,
     failed_edges = [f"{row['derivative']} {row['relative_change']:+.0%}" for row in sensitivity
                     if row["status"] == "fail"]
     detail = dict(
-        solver="AVL", mass_kg=mass, inertia_kg_m2=inertia.tolist(), speed_m_s=speed, density_kg_m3=density,
+        solver="AVL", mass_kg=mass, inertia_kg_m2=inertia.tolist(),
+        inertia_asymmetry=asymmetry, speed_m_s=speed, density_kg_m3=density,
         apparent_mass_per_density=apparent_mass.tolist(), apparent_inertia_per_density=apparent_inertia.tolist(),
         alpha_deg=alpha_deg, area_m2=area, chord_m=chord, span_m=span, derivatives=derivatives,
         Cl_beta_over_Cn_beta=derivatives["Clb"] / derivatives["Cnb"] if derivatives["Cnb"] != 0 else None,

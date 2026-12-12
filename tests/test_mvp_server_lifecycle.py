@@ -1,0 +1,305 @@
+"""The study server must stop what it starts, keep answering and reply briefly."""
+
+import asyncio
+from datetime import timedelta
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from time import perf_counter, sleep
+from types import SimpleNamespace
+
+import psutil
+import pytest
+
+import planeopt
+from planeopt import propulsion
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases
+from planeopt.mvp_server import compare, comparison_summary, evaluation_summary, save_run, server
+from test_mvp_service import CATALOG, _candidate, design, server_parameters  # noqa: F401
+
+PACKAGE = Path(planeopt.__file__).resolve().parent
+
+# An evaluation of the revision "slow" holds two case workers. Each starts a child that stands in
+# for AVL and keeps a temporary directory. One worker sleeps and the other never leaves Python.
+SLOW_STUDY = '''
+import json, os, subprocess, sys, tempfile, time
+from pathlib import Path
+from planeopt import mvp_evaluate, mvp_server
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases
+
+def held_case(task):
+    folder, index = task
+    files = tempfile.mkdtemp(prefix="fw-avl-")
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"], cwd=files)
+    report = Path(folder, f"held-{os.getpid()}.part")
+    report.write_text(json.dumps([os.getpid(), child.pid]))
+    report.rename(report.with_suffix(".json"))
+    while True:
+        if index:
+            time.sleep(.1)
+
+def hold(folder):
+    return map_process_cases(held_case, [(str(folder), index) for index in range(2)], worker_memory_bytes=1)
+
+evaluate = mvp_evaluate.evaluate
+
+def slow_evaluate(local, revision, *rest):
+    return hold(os.environ["HELD_REPORTS"]) if revision == "slow" else evaluate(local, revision, *rest)
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["hold"]:
+        with EvaluationRuntime(ComputeSettings("custom", 2, False)).scope():
+            hold(os.environ["HELD_REPORTS"])
+    else:
+        mvp_evaluate.evaluate = slow_evaluate
+        mvp_server.main()
+'''
+
+
+@pytest.fixture
+def held(tmp_path):
+    """A script with held case workers, the folder of their reports and their temporary directory."""
+    if EvaluationRuntime(ComputeSettings("custom", 2, False)).cpu_limit < 2:
+        pytest.skip("Case workers need two CPUs")
+    script = tmp_path / "slow_study.py"
+    script.write_text(SLOW_STUDY, encoding="utf-8")
+    reports, temporary = tmp_path / "reports", tmp_path / "temporary"
+    reports.mkdir()
+    temporary.mkdir()
+    environment = {"HELD_REPORTS": str(reports), "TMPDIR": str(temporary), "TEMP": str(temporary), "TMP": str(temporary)}
+    yield SimpleNamespace(script=script, reports=reports, temporary=temporary, environment=environment)
+    for process in _processes(reports):
+        process.kill()
+
+
+def _processes(reports):
+    found = []
+    for report in reports.glob("held-*.json"):
+        for pid in json.loads(report.read_text()):
+            try:
+                process = psutil.Process(pid)
+                if process.status() != psutil.STATUS_ZOMBIE:
+                    found.append(process)
+            except psutil.NoSuchProcess:
+                pass
+    return found
+
+
+def _wait_for(condition, seconds=60):
+    deadline = perf_counter() + seconds
+    while not condition():
+        if perf_counter() > deadline:
+            return False
+        sleep(.02)
+    return True
+
+
+def test_killing_the_evaluating_process_ends_its_case_workers(held):
+    environment = {**os.environ, **held.environment, "PYTHONPATH": str(PACKAGE.parent)}
+    parent = subprocess.Popen([sys.executable, str(held.script), "hold"], env=environment, stdin=subprocess.DEVNULL)
+    try:
+        assert _wait_for(lambda: len(_processes(held.reports)) == 4)
+        # With a venv launcher the evaluating process is the launcher's child.
+        evaluating = psutil.Process(json.loads(next(held.reports.glob("held-*.json")).read_text())[0]).parent()
+        assert any(held.temporary.rglob("fw-avl-*"))
+        evaluating.kill()
+        assert _wait_for(lambda: not _processes(held.reports), seconds=10)
+        assert _wait_for(lambda: not any(held.temporary.rglob("fw-avl-*")), seconds=10)
+    finally:
+        parent.kill()
+        parent.wait(timeout=30)
+
+
+def _end_abruptly(value):
+    os._exit(value)
+
+
+def test_a_dead_case_worker_names_memory_and_the_cpu_limit():
+    runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
+    if runtime.cpu_limit < 2:
+        pytest.skip("Case workers need two CPUs")
+    with runtime.scope(), pytest.raises(RuntimeError, match="ran out of memory.*lower cpu_limit"):
+        map_process_cases(_end_abruptly, [1, 1], worker_memory_bytes=1)
+
+
+def test_cancelled_and_disconnected_evaluations_stop_while_the_server_answers(design, held):  # noqa: F811
+    pytest.importorskip("mcp")
+    from mcp import ClientSession, McpError, types
+    from mcp.client.stdio import stdio_client
+
+    _candidate(design, "slow")
+    parameters = server_parameters("--designs-root", str(design.parent), "--catalog", str(CATALOG),
+                                   "--compute-mode", "custom", "--cpu-limit", "2", env=held.environment)
+    parameters.args[:2] = [str(held.script)]
+    runs = design / "runs"
+
+    async def until(condition):
+        assert await asyncio.to_thread(_wait_for, condition)
+
+    async def exercise():
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=90)) as client:
+                await client.initialize()
+
+                def evaluate(revision):
+                    return asyncio.create_task(client.call_tool("evaluate_candidate", {
+                        "design_folder": design.name, "candidate_revision": revision}))
+
+                request = client._request_id
+                slow = evaluate("slow")
+                await until(lambda: len(_processes(held.reports)) == 4)
+                # The second evaluation waits for the first while the server answers.
+                waiting = evaluate("pending")
+                start = perf_counter()
+                await client.send_ping()
+                assert perf_counter() - start < 5
+                assert not slow.done() and not waiting.done()
+
+                await client.send_notification(types.ClientNotification(types.CancelledNotification(
+                    params=types.CancelledNotificationParams(requestId=request))))
+                with pytest.raises(McpError, match="cancelled"):
+                    await slow
+                result = await waiting
+                assert not result.isError, result.content
+                # The waiting evaluation started only once the cancelled one was gone.
+                assert not _processes(held.reports)
+                assert not any(held.temporary.iterdir())
+                assert [path.name for path in runs.iterdir()] == [result.structuredContent["run_id"]]
+
+                last = evaluate("slow")
+                await until(lambda: len(_processes(held.reports)) == 4)
+                last.cancel()
+
+    asyncio.run(exercise())
+    assert _wait_for(lambda: not _processes(held.reports), seconds=10)
+    assert len(list(runs.iterdir())) == 1
+
+
+def test_server_refuses_to_evaluate_after_its_code_or_tables_change(design, tmp_path):  # noqa: F811
+    pytest.importorskip("mcp")
+    from mcp import ClientSession
+    from mcp.client.stdio import stdio_client
+
+    source = tmp_path / "installed"
+    shutil.copytree(PACKAGE, source / "planeopt", ignore=shutil.ignore_patterns("__pycache__"))
+    parameters = server_parameters("--designs-root", str(design.parent), "--catalog", str(CATALOG))
+    parameters.env["PYTHONPATH"], parameters.cwd = str(source), source
+
+    async def exercise():
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=90)) as client:
+                await client.initialize()
+
+                async def evaluate():
+                    return await client.call_tool("evaluate_candidate", {
+                        "design_folder": design.name, "candidate_revision": "pending"})
+
+                assert not (await evaluate()).isError
+                for name in ("mvp_flight.py", "data/props/apc_11x6.json"):
+                    path = source / "planeopt" / name
+                    original = path.read_bytes()
+                    path.write_bytes(original + b"\n")
+                    refused = await evaluate()
+                    assert refused.isError
+                    assert "code changed on disk; restart the server" in str(refused.content)
+                    path.write_bytes(original)
+                assert not (await evaluate()).isError
+
+    asyncio.run(exercise())
+    assert len(list((design / "runs").iterdir())) == 2
+
+
+def test_server_refuses_a_propeller_table_override(design, tmp_path, monkeypatch):  # noqa: F811
+    pytest.importorskip("mcp")
+    monkeypatch.setenv(propulsion.PROPS_DIR_ENV, str(tmp_path))
+    with pytest.raises(ValueError, match=propulsion.PROPS_DIR_ENV):
+        server(design.parent, CATALOG)
+    started = subprocess.run(
+        [sys.executable, "-m", "planeopt.mvp_server", "--designs-root", str(design.parent), "--catalog", str(CATALOG)],
+        env={**os.environ, "PYTHONPATH": str(PACKAGE.parent)}, stdin=subprocess.DEVNULL, capture_output=True,
+        text=True, timeout=60,
+    )
+    assert started.returncode == 2
+    assert propulsion.PROPS_DIR_ENV in started.stderr and "Traceback" not in started.stderr
+
+
+def test_unknown_design_folder_has_a_clean_message(design):  # noqa: F811
+    pytest.importorskip("mcp")
+    service = server(design.parent, CATALOG)
+    for tool, arguments in (("evaluate_candidate", {"candidate_revision": "pending"}),
+                            ("compare_candidates", {"evaluation_ids": ["one", "two"]})):
+        with pytest.raises(Exception, match="Unknown design folder 'missing'"):
+            asyncio.run(service.call_tool(tool, {"design_folder": "missing", **arguments}))
+
+
+def _hand_launch_record(revision, *, lift_margin="fails"):
+    cases = [{"case": f"warm case {index}", "status": "pass", "detail": "x" * 200} for index in range(100)]
+    blockers = ["W6"] + ["cruise_lift_margin"] * (lift_margin == "fails")
+    return dict(
+        kind="evaluation", revision=revision, departure="hand_launch", not_checked=["Slipstream"],
+        comparison_conditions={"mass_cases": ["pack_aft"], "model_digest": "a",
+                               "study_speeds": {"cruise_speed_ms": 12., "fast_speed_ms": 18.}},
+        requirements={f"W{index}": dict(status="passes", reason="Measured", type="must", criteria=["check"],
+                                        margin=1., cases=cases) for index in range(1, 13)},
+        library_checks={"cruise_lift_margin": dict(status=lift_margin, reason="Lift share 0.75", cases=cases),
+                        "other_library_check": dict(status="passes", reason="Inside", cases=cases)},
+        recommended_cg={"status": "bounded", "min_mm": 1., "max_mm": 2., "flight_release_blockers": blockers,
+                        "flight_release_status": "blocked", "cruise_trim_cases_deg": {"warm": 1.}},
+        tracked={"pitch_authority": {"solver": "AVL"}, "ll_elevon_roll": {"warm": cases}},
+        primary_measure=dict(expected=7., low=6.5, high=7.5, eligibility="ineligible", reason="Estimate",
+                             eligibility_reason="A must requirement failed", blockers=blockers),
+        runtime=dict(setting={"mode": "all"}, effective_cpu_limit=8, peak_concurrent_workers=8, wall_seconds=30.,
+                     machine={"platform": "test"}, stages=[
+                         {"stage": f"stage_{index % 20}", "labels": {"case": index}, "calls": 2,
+                          "inclusive_seconds": 1., "exclusive_seconds": float(index % 20)} for index in range(1700)]),
+    )
+
+
+def test_replies_stay_short_and_name_the_saved_files(tmp_path):
+    record = _hand_launch_record("one")
+    path = tmp_path / "result.json"
+    summary = evaluation_summary({**record, "run_id": "evaluation-1"}, path)
+    assert len(json.dumps(summary, indent=2)) < 30_000 < len(json.dumps(record))
+    assert summary["result"] == str(path)
+    assert summary["requirements"]["W1"] == dict(status="passes", reason="Measured", type="must", criteria=["check"],
+                                                 margin=1.)
+    assert summary["library_checks"]["cruise_lift_margin"] == dict(status="fails", reason="Lift share 0.75")
+    assert "cruise_trim_cases_deg" not in summary["recommended_cg"]
+    assert summary["recommended_cg"]["flight_release_blockers"] == ["W6", "cruise_lift_margin"]
+    assert summary["tracked"] == {"pitch_authority": {"solver": "AVL"}}
+    stages = summary["runtime"]["largest_stages"]
+    assert summary["runtime"]["wall_seconds"] == 30. and "stages" not in summary["runtime"]
+    assert len(stages) == 10
+    assert stages[0] == {"stage": "stage_19", "calls": 170, "exclusive_seconds": 19. * 85}
+
+
+def test_comparison_reply_is_short_and_its_page_lists_library_blockers(design):  # noqa: F811
+    ids = [save_run(design, record, "evaluation")["run_id"] for record in (
+        _hand_launch_record("one"), _hand_launch_record("two", lift_margin="passes"))]
+    record = compare(design, ids)
+    folder = design / "runs" / record["run_id"]
+    assert json.loads((folder / "result.json").read_text(encoding="utf-8")) == record
+    reply = comparison_summary(record, folder / "result.json")
+    assert len(json.dumps(reply, indent=2)) < 30_000 < len(json.dumps(record))
+    assert [Path(reply[key]).is_file() for key in ("html", "result")] == [True, True]
+    assert [row["status"] for row in reply["requirements"]["W1"]] == ["passes", "passes"]
+    html = Path(record["html"]).read_text(encoding="utf-8")
+    assert '<th scope="row">cruise_lift_margin</th>' in html and "Lift share 0.75" in html
+    assert "other_library_check" not in html
+
+    # Without a library blocker the page has only the declared requirements.
+    ids = [save_run(design, _hand_launch_record(name, lift_margin="passes"), "evaluation")["run_id"]
+           for name in ("one", "two")]
+    assert "cruise_lift_margin" not in Path(compare(design, ids)["html"]).read_text(encoding="utf-8")
+
+
+def test_refused_comparison_names_the_differing_conditions(design):  # noqa: F811
+    first, second = _hand_launch_record("one"), _hand_launch_record("two")
+    second["comparison_conditions"]["model_digest"] = "b"
+    second["comparison_conditions"]["study_speeds"]["cruise_speed_ms"] = 13.
+    ids = [save_run(design, record, "evaluation")["run_id"] for record in (first, second)]
+    with pytest.raises(ValueError, match="differ between evaluations: model_digest, study_speeds.cruise_speed_ms$"):
+        compare(design, ids)

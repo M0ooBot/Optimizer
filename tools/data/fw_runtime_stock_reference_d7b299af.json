@@ -2,7 +2,7 @@
   "source_commit": "d7b299af36206e55f20b14df22992f68a24d7b80",
   "machine": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-    "node": "DESKTOP-QJTI7HF"
+    "node": "solve-device"
   },
   "input_hashes": {
     "intent.yaml": "d90842adfbd93b114326572345cf0b84cbcf73f9cd40ba967861f2fef45dfdd7",

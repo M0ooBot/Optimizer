@@ -498,6 +498,7 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     power = [True]
     missing_avl = [False]
     diagnostic = ["agreement"]
+    fast_pitch = [-5.]
     calls = []
 
     class TrimModel:
@@ -509,7 +510,7 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
             if missing_avl[0] and self.atmosphere is design and speed == 18.:
                 raise ValueError("AVL case missing")
             x_mm = 1000 * (cg[0] - ROOT_LE)
-            pitch = -1. if speed < 18. else -5.
+            pitch = -1. if speed < 18. else fast_pitch[0]
             margin = .07 + (106.8 - x_mm) * .005
             return dict(deflection_deg=pitch, static_margin=margin, speed_ms=speed, cg_xyz_m=cg,
                         aircraft_cl=.4)
@@ -567,6 +568,20 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     # The fixture deliberately places fast pitch outside W3's robust band.
     assert baseline.recommended_cg["status"] == "open"
     assert "No verified passing stations" in baseline.recommended_cg["reason"]
+    assert all("W4" not in row["reason"] for row in baseline.checks["helix_angle"]["cases"])
+
+    # A fast trim near or beyond the stops holds W5 back at launch. The launch rows name that case.
+    for pitch, command, status in ((-14., "caps the full-roll command at 4.00°", "fail"),
+                                   (-18., "leaves no full-roll command", "fail"),
+                                   (-23., "leaves no full-roll command", "fail")):
+        fast_pitch[0] = pitch
+        limited = mvp_fw_study.run_hand_launch(setup).checks["helix_angle"]
+        assert limited["status"] == status and len(limited["cases"]) == 4
+        for row in limited["cases"]:
+            assert row["full_roll_limited_by"] == "warm aft fast power off"
+            assert row["reason"].endswith(f". W4 {command} because of warm aft fast power off, "
+                                          f"which trims at {pitch:+.2f}° with a ±2° band")
+    fast_pitch[0] = -5.
 
     # A wider W3 requirement isolates the passing connected interval and W2's aft limit.
     quantities["pitch_trim_throw"]["trim_throw_max"] = .4

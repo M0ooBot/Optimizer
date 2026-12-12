@@ -149,9 +149,24 @@ def _package_digest() -> bytes:
     `gui/runner.py` is a queue over QProcess — and the CLI is one run per
     invocation.
     """
+    return _digest_package_files()
+
+
+def _digest_package_files() -> bytes:
     digest = hashlib.sha256()
     _hash_tree(digest, _PKG, exclude=NON_MODEL)
     return digest.digest()
+
+
+def require_unchanged_package() -> None:
+    """Refuse to go on when the model files differ from the ones this process started with.
+
+    Spawned case workers import the code and read the tables from disk. After an
+    edit or a `git pull` they would run other code than their parent, under the
+    parent's digest. A long-lived process calls `_package_digest` when it starts.
+    """
+    if _digest_package_files() != _package_digest():
+        raise RuntimeError("The Optimizer's code changed on disk; restart the server")
 
 
 @functools.lru_cache(maxsize=8)

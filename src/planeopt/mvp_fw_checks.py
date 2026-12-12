@@ -230,6 +230,20 @@ def roll_authority_check(model, sample, quantities, travel, band, *, full_roll=N
                 full_roll_deg=full_roll, samples=samples)
 
 
+def roll_command_limits(row, sample, quantities, travel, band, full_roll):
+    """Whether the W4 full-roll command, not the sample's own travel, holds a direct roll check back."""
+    if full_roll is None:
+        return False
+    if full_roll <= 0:
+        return True
+    if row["margin"] is None or row["margin"] >= 0:
+        return False
+    own = roll_settings(sample, quantities, travel, band)
+    worst = min(range(len(own)), key=lambda index: row["samples"][index]["travel_margin_deg"])
+    *_, low, high = own[worst]
+    return low <= high and row["samples"][worst]["available_roll_range_deg"] != [low, high]
+
+
 def wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_factor, pitch=0.):
     result = aero.critical_stall_speed(
         airplane, mass_kg * GRAVITY, atmosphere=atmosphere,

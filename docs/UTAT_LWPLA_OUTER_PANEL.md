@@ -19,10 +19,10 @@ The areas are the union of tessellated STEP triangles projected onto the CAD cho
 
 ## Apply it to a study
 
-Set the intended row in the workbook's `Parts` sheet to `mass_model` = `surface`, `rate_unit` = `kg/m^2`, and the design's appropriate `geometry_key`. Then apply the preset using that row's `component_id`. The example below updates the flying-wing outer panels.
+Set the intended row in the workbook's `Parts` sheet to `mass_model` = `surface`, `rate_unit` = `kg/m^2`, and the design's appropriate `geometry_key`. Then apply the preset using that row's `component_id`. The example below applies it to the flying-wing outer panels; since spec 1 (2026-12-11) that design's panels are regular PLA and its workbook uses `fw1-regular-pla-outer-panel-v1` instead.
 
 ```sh
 uv run --locked planeopt apply-surface-mass-preset designs/flying-wing-1/workbook.xlsx outer_panel utat-lwpla-outer-panel-v1
 ```
 
-The command updates the selected row of the `.xlsx` in place. Pass a copy of the workbook if you want to retain its current estimate. Runs archive the three literal rates and the versioned source with the results. For flying-wing checks that use workbook-bound spar or installation evidence, supply WingBuilder evidence tied to the edited workbook. To use design-specific estimates, edit the rate cells and source in that workbook. When a measured mass and measurement source are present, the measurement takes precedence. Use a separate estimate for regular PLA and for parts with a substantially different construction.
+The command updates the selected row of the `.xlsx` in place. Pass a copy of the workbook if you want to retain its current estimate. Runs archive the three literal rates and the versioned source with the results. For flying-wing checks that use workbook-bound spar or installation evidence, supply WingBuilder evidence tied to the edited workbook. To use design-specific estimates, edit the rate cells and source in that workbook. When a measured mass and measurement source are present, the measurement takes precedence. Use a separate estimate for regular PLA and for parts with a substantially different construction. For regular-PLA panels like the flying wing's, `fw1-regular-pla-outer-panel-v1` (1.5, 1.8 and 2.15 kg/m², provisional) is the [FW1 slice estimate](evidence/fw1-regular-pla-slice/README.md).

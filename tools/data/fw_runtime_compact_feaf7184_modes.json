@@ -2,7 +2,7 @@
   "source_commit": "feaf71844f6b4ea5ab360c29f1dc62b9fd7f6497",
   "machine": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-    "node": "DESKTOP-QJTI7HF"
+    "node": "solve-device"
   },
   "solver_versions": {
     "aerosandbox": "4.2.10",

@@ -10,7 +10,10 @@ from typer.testing import CliRunner
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
 from planeopt.cli import app
 from planeopt.mvp_flight import ThrustInstallation, ground_departure, powered_trim
-from planeopt.mvp_inputs import Range, WorkbookError, apply_surface_mass_preset, evaluate_mass, read_workbook
+from planeopt.mvp_inputs import (
+    SURFACE_MASS_PRESETS, Range, WorkbookError, apply_surface_mass_preset, catalog_mass_centres, evaluate_mass,
+    read_workbook,
+)
 from planeopt.mvp_power import InstalledPower, catalog_parts
 
 
@@ -24,9 +27,23 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert inputs.gear is None and inputs.pod is None
     assert inputs.motor_ids == ("motor",)
     assert set(inputs.control_travel) == {"elevon_left", "elevon_right"}
-    assert inputs.parts["outer_panel"].rate == Range(0.72, 0.85, 1.02)
-    assert "utat-lwpla-outer-panel-v1" in inputs.parts["outer_panel"].source
+    # Spec 1 (2026-12-11): regular-PLA outer panels, stamped by the preset tool.
+    preset = "fw1-regular-pla-outer-panel-v1"
+    rate, source = SURFACE_MASS_PRESETS[preset]
+    assert rate == Range(1.5, 1.8, 2.15)
+    assert inputs.parts["outer_panel"].rate == rate
+    assert inputs.parts["outer_panel"].source == f"{preset} — {source}"
+    assert {key: inputs.parts[key].rate for key in ("centre_section", "fin", "elevon")} == {
+        "centre_section": Range(1.8, 2.5, 3.2), "fin": Range(0.95, 1.15, 1.4), "elevon": Range(0.95, 1.1, 1.35),
+    }
+    assert all(inputs.parts[key].source.startswith("Regular PLA, provisional (spec 1, 2026-12-11)")
+               for key in ("centre_section", "fin", "elevon"))
     entries = catalog_parts(ROOT / "data/catalog")
+    # Baseline power set (designer, 2026-12-12).
+    motor, _, esc = (inputs.parts[key].catalog_id for key in inputs.power_channels[0])
+    assert (motor, esc) == ("kde2315xf-965", "skywalker-30-mini")
+    assert entries[esc]["continuous_current_a"] >= entries[motor]["continuous_current_a"]
+    assert inputs.parts["esc"].envelope_xyz_m == pytest.approx([size / 1000 for size in entries[esc]["dimensions_mm"]])
     installed_catalog_ids = {part.catalog_id for part in inputs.parts.values() if part.mass_model == "catalog"}
     catalog_mass = {
         key: Range(*(part["mass_kg"][level] for level in ("low", "expected", "high")))
@@ -38,7 +55,7 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     }
     spars = {"wing_spar": [(0.45, (0.20, -0.25, 0.0)), (0.45, (0.20, 0.25, 0.0))]}
     forward, aft = [
-        evaluate_mass(inputs, key, catalog_masses_kg=catalog_mass,
+        evaluate_mass(inputs, key, catalog_masses_kg=catalog_mass, catalog_mass_centres_m=catalog_mass_centres(entries),
                       surface_mass_elements=surfaces, spar_mass_elements=spars)
         for key in ("pack_forward", "pack_aft")
     ]
@@ -48,16 +65,48 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
         catalog_mass["tattu-funfly-1300"].expected * .045
     )
     mass = {part.component_id: part.mass_kg for part in forward.components}
-    # The receiver sits off the centreline, so the CG does too.
+    # The receiver's station is its board corner, off the centreline. Its mass sits on it.
     cg_y = forward.cg_xyz_m[1]
+    assert inputs.parts["receiver"].station_xyz_m[1] == -.0115 and abs(cg_y) < 1e-12
     y_squared = sum(mass[key] * (.25**2 + cg_y**2) for key in (*surfaces, *spars))
-    y_squared += sum(part.mass_kg * ((part.station_xyz_m or (0, 0, 0))[1] - cg_y)**2
+    y_squared += sum(part.mass_kg * ((part.mass_centre_xyz_m or (0, 0, 0))[1] - cg_y)**2
                      for part in forward.components if part.component_id not in (*surfaces, *spars))
-    z_squared = sum(part.mass_kg * ((part.station_xyz_m or (0, 0, 0))[2] - forward.cg_xyz_m[2])**2
+    z_squared = sum(part.mass_kg * ((part.mass_centre_xyz_m or (0, 0, 0))[2] - forward.cg_xyz_m[2])**2
                     for part in forward.components)
     assert forward.inertia_kg_m2[0][0] == pytest.approx(y_squared + z_squared)
     assert np.min(np.linalg.eigvalsh(forward.inertia_kg_m2)) > 0
     assert aft.inertia_kg_m2[2][2] != forward.inertia_kg_m2[2][2]
+
+
+def test_catalog_parts_act_at_their_envelope_centre_or_their_own_mass_centre():
+    intent = yaml.safe_load((DESIGN / "intent.yaml").read_text(encoding="utf-8"))
+    inputs = read_workbook(DESIGN / "workbook.xlsx", intent)
+    entries = catalog_parts(ROOT / "data/catalog")
+    masses = {key: Range(*(part["mass_kg"][level] for level in ("low", "expected", "high")))
+              for key, part in entries.items() if "mass_kg" in part}
+
+    def components(centres):
+        result = evaluate_mass(inputs, "pack_forward", catalog_masses_kg=masses, catalog_mass_centres_m=centres)
+        return {part.component_id: part for part in result.components}
+
+    placed = components(catalog_mass_centres(entries))
+    # The output shaft's +z points aft, so the motor's body lies aft of its mounting face.
+    assert placed["motor"].station_xyz_m == (.355, 0, .016)
+    assert placed["motor"].mass_centre_xyz_m == pytest.approx((.369125, 0., .016))
+    assert placed["receiver"].mass_centre_xyz_m == pytest.approx((.24, 0., -.000005))
+    # The servo envelope reaches further out along the shaft than behind the case.
+    for side, sign in (("left", -1), ("right", 1)):
+        assert placed[f"servo_elevon_{side}"].mass_centre_xyz_m == pytest.approx((.213, sign * (.052 + .00361), 0.))
+    # Parts without catalog geometry keep their mass at the station.
+    for key in ("battery", "esc", "prop"):
+        assert placed[key].mass_centre_xyz_m == placed[key].station_xyz_m
+
+    entries["modalai-m0184"] = {**entries["modalai-m0184"], "centre_of_mass_mm": [10., 2., 0.]}
+    assert components(catalog_mass_centres(entries))["receiver"].mass_centre_xyz_m == pytest.approx(
+        (.2335, -.0095, -.0004))
+    entries["modalai-m0184"]["centre_of_mass_mm"] = [10., float("nan"), 0.]
+    with pytest.raises(ValueError, match="modalai-m0184 mass centre"):
+        catalog_mass_centres(entries)
 
 
 def test_surface_mass_preset_is_reusable_in_another_study(tmp_path):
@@ -220,3 +269,15 @@ def test_mixed_channels_share_pack_and_keep_ordered_asymmetric_motor_loads():
                             auxiliary_power_w=2., liftoff_to_stall=1.)
     assert roll["reached_liftoff"]
     assert roll["esc_rating"] in {"continuous", "peak"}
+
+
+def test_w1_span_cap_is_read_from_the_intent():
+    from planeopt.mvp_evaluate import parse_requirements
+
+    intent = yaml.safe_load((DESIGN / "intent.yaml").read_text(encoding="utf-8"))
+    w1, = (spec for spec in intent["requirements"] if spec["id"] == "W1")
+    assert w1["numbers"]["projected_span_max"] == {
+        "value": 1.3, "unit": "m", "source": "Designer 2026-12-11 spec 1 (regular PLA), raised from 1.20"}
+    requirements, quantities = parse_requirements(intent)
+    assert requirements["W1"] == ("print_fit",)
+    assert quantities["print_fit"] == {"projected_span_min": 1.0, "projected_span_max": 1.3, "build_volume_mm": 256}

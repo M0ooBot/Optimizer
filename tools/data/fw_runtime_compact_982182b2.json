@@ -3,7 +3,7 @@
   "evaluation_id": "evaluation-317a123e940b4f4b90ae35bbf9dc34c1",
   "machine": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-    "node": "DESKTOP-QJTI7HF"
+    "node": "solve-device"
   },
   "wall_seconds": 933.5016062640061,
   "solver_versions": {

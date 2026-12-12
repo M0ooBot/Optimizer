@@ -15,8 +15,8 @@ from .mvp_runtime import (
 )
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
-    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, roll_setting,
-    roll_settings, span_loading, static_margin_check, wing_stall,
+    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check,
+    roll_command_limits, roll_setting, roll_settings, span_loading, static_margin_check, wing_stall,
 )
 from .mvp_fw_flight import AVLTrimModel, MESH_CHECK_STRIPS, WING_LL_STRIPS, ll_comparison, ll_elevon_roll
 
@@ -34,6 +34,7 @@ _NOT_CHECKED = [
     "Propeller slipstream, disc normal force, transient hand-launch dynamics, and pack cold derating",
     "Fin, centre installation and hinge-gap drag in the stripped-main-wing viscous drag model",
     "W7 predicts first-section stall from main-wing lifting line with the tip-fin blend and fins omitted",
+    "W7, P1 and the launch speed use the stall with neutral elevons; the lift change from launch trim is not included",
 ]
 
 
@@ -98,11 +99,24 @@ def _held_points(value, path=()):
             yield from _held_points(item, (*path, index))
 
 
-def _held_report(rows):
-    return [dict(case=row.get("case"), evidence=".".join(map(str, path)), rpm=table["rpm"],
-                 re_75=table["re_75"], rpm_beyond_measured=table["rpm_beyond_measured"],
-                 re_beyond_measured=table["re_beyond_measured"], table_key=table["table_key"])
-            for row in rows for path, table in _held_points(row)]
+def _held_entry(case, evidence, table):
+    return dict(case=case, evidence=evidence, **{key: table[key] for key in (
+        "rpm", "re_75", "rpm_beyond_measured", "re_beyond_measured", "table_key")})
+
+
+def _held_report(rows, powered):
+    """List a check's held operating points, its own and those behind its powered trims.
+
+    powered maps a row's case to the flight-evidence trim it was judged from.
+    """
+    report = []
+    for row in rows:
+        case = row.get("case")
+        points = [_held_entry(case, ".".join(map(str, path)), table) for path, table in _held_points(row)]
+        if not points and case in powered:
+            points.append(_held_entry(case, *powered[case]))
+        report.extend(points)
+    return report
 
 
 def _label(row, tag):
@@ -248,7 +262,7 @@ def _case_worker_memory(airplane, strips):
 
 
 _WORKER_STATE = (
-    "avl_pitch_authority", "defer_ll", "full_roll_deg", "installation", "power", "power_gap",
+    "avl_pitch_authority", "defer_ll", "full_roll_deg", "full_roll_source", "installation", "power", "power_gap",
     "travel", "travel_gap",
 )
 _TRACKED_CRUISE = ("I24", "ll_elevon_roll", "pitch_damping")
@@ -298,6 +312,8 @@ def _station_pair_task(worker, task):
 
 class _Study:
     avl_pitch_authority = False
+    # The trim case that sets the W4 full-roll command, as its tag and nominal elevon trim.
+    full_roll_source = None
 
     def __init__(self, setup, *, avl_command=None):
         self.setup = setup
@@ -434,13 +450,21 @@ class _Study:
             ))
 
     def roll_row(self, model, sample, band, *, full_roll=None, solved=None):
+        quantities = self.thresholds("helix_angle")
         try:
-            return roll_authority_check(
-                model, sample, self.thresholds("helix_angle"), self.travel, band,
+            row = roll_authority_check(
+                model, sample, quantities, self.travel, band,
                 full_roll=full_roll, avl_authoritative=self.avl_pitch_authority, solved=solved,
             )
         except _ERRORS as error:
-            return open_row(str(error))
+            row = open_row(str(error))
+        if self.full_roll_source is None or not roll_command_limits(
+                row, sample, quantities, self.travel, band, full_roll):
+            return row
+        case, trim = self.full_roll_source
+        command = f"caps the full-roll command at {full_roll:.2f}°" if full_roll > 0 else "leaves no full-roll command"
+        return {**row, "reason": f"{row['reason']}. W4 {command} because of {case}, which trims at {trim:+.2f}° "
+                                 f"with a ±{band:g}° band", "full_roll_limited_by": case}
 
     def trim_rows(self, model, sample, phase, *, station=False):
         band = self.thresholds("pitch_trim_throw").get("pitch_trim_band")
@@ -504,7 +528,9 @@ class _Study:
             return None
         if not samples:
             return None
-        self.full_roll_deg = max(0., min(available for *_, available in samples))
+        _, _, case, _, sample, available = min(samples, key=lambda entry: entry[-1])
+        self.full_roll_deg = max(0., available)
+        self.full_roll_source = case, sample["deflection_deg"]
         launches = [(day, sample) for day, phase, *_, sample, _ in samples
                     if phase == "launch" and self.thresholds("helix_angle")]
         plans, settings = self._submit_roll_settings(launches, band, worker, memory)
@@ -840,13 +866,29 @@ class _Study:
                                                     units="ratio", name="Static thrust-to-weight", static_power=static)
         except _ERRORS as error:
             screens["thrust_to_weight"] = open_row(str(error))
+        launch = {}
         try:
             point = self.power_point(speed, model.atmosphere)
+            if "propeller_table" in point:
+                # Keep a labelled launch point visible when its climb cannot be trimmed.
+                launch["full_power"] = point
             if mass.cg_xyz_m is None or mass.mass_kg is None:
                 raise ValueError("Mass and installed CG are needed for climb trim")
-            climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
             angle_limit = self.setup.study.get("climb_angle_max_deg")
-            if self.travel is None:
+            try:
+                climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
+            except _ERRORS:
+                # Thrust above drag plus weight leaves no steady climb at this speed.
+                bound = self.climb_bound(model, mass, speed, point, limits["climb_rate_min"])
+                if bound is None:
+                    raise
+                climb = None
+            else:
+                bound = (self.climb_bound(model, mass, speed, point, limits["climb_rate_min"])
+                         if angle_limit is not None and climb["climb_angle_deg"] > angle_limit else None)
+            if bound is not None:
+                screens["climb_rate"] = bound
+            elif self.travel is None:
                 screens["climb_rate"] = open_row(self.travel_gap or "Installed elevon travel is unavailable",
                                                  climb=climb, full_power=point)
             elif angle_limit is None or abs(climb["climb_angle_deg"]) > angle_limit:
@@ -867,9 +909,39 @@ class _Study:
                                                       units="m/s", name="Full-throttle climb rate",
                                                       climb=climb, full_power=point)
         except _ERRORS as error:
-            screens["climb_rate"] = open_row(str(error))
+            screens["climb_rate"] = open_row(str(error), **launch)
         self.add("hand_launch_screen", day, open_row("Hand-launch screening requires designer approval",
                                                      screens=screens))
+
+    def climb_bound(self, model, mass, speed, point, climb_rate_min):
+        """Bound a full-throttle climb steeper than the shallow-climb model from below, or return None.
+
+        Trim lift and pitch at the model's climb-angle limit with full thrust. When the
+        thrust left after drag and weight is positive there, the aircraft climbs at least
+        that steeply at this speed: the steady climb, if one exists, is steeper, and less
+        throttle holds the limit angle itself. Without that excess thrust or a trim, the
+        limit proves nothing and the caller keeps its own result.
+        """
+        angle = self.setup.study.get("climb_angle_max_deg")
+        if angle is None or self.travel is None:
+            return None
+        try:
+            climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], path_angle_deg=angle)
+        except _ERRORS:
+            return None
+        if climb["excess_thrust_n"] <= 0:
+            return None
+        pitch = climb["deflection_deg"]
+        if not all(limit["min"] <= pitch <= limit["max"] for limit in self.travel.values()):
+            return open_row(f"Full throttle climbs steeper than the model's {angle:g}° limit, where it needs "
+                            f"{pitch:+.2f}° elevon, beyond the installed travel", climb=climb, full_power=point)
+        rate = climb["climb_rate_ms"]
+        reason = (f"Full-throttle climb rate at least {rate:.3g} m/s, limited by the model's {angle:g}° climb angle; "
+                  f"minimum {climb_rate_min:g} m/s")
+        detail = dict(climb_rate_lower_bound_ms=rate, climb_angle_limit_deg=angle, climb=climb, full_power=point)
+        if rate >= climb_rate_min:
+            return dict(status="pass", margin=rate - climb_rate_min, units="m/s", reason=reason, **detail)
+        return open_row(f"{reason}. The bound does not settle the criterion", units="m/s", **detail)
 
     def cruise_lift_margin(self, day, case, sample):
         tag = f"{day} {case} cruise"
@@ -1232,12 +1304,27 @@ class _Study:
 
     def _report_held_coefficients(self):
         """Name the checks whose operating points read held propeller coefficients."""
+        on, full = {}, {}
+        for day, flight in self.out.flights.items():
+            for key, pair in flight.get("cases", {}).items():
+                for mode, sources in (("on", on), ("full", full)):
+                    for path, table in _held_points(pair.get(mode)):
+                        evidence = ".".join(("flight_evidence", day, "cases", key, mode, *map(str, path))), table
+                        # Cruise evidence is tagged without its power mode.
+                        tags = ([f"{day} {key} power on"] + [f"{day} {key}"] * key.endswith(" cruise")
+                                if mode == "on" else [f"{day} {key}"])
+                        sources.update(dict.fromkeys(tags, evidence))
         held = {}
         for results in (self.out.checks, self.out.library_checks):
             for key, verdict in results.items():
-                if points := _held_report(verdict.get("cases", ())):
+                powered = full if key == "throttle_trim_change" else on
+                if points := _held_report(verdict.get("cases", ()), powered):
                     verdict["propeller_table_held"] = points
                     held[key] = points
+        if on:
+            # The scan's powered stations trim the same speeds at other CGs.
+            held["recommended_cg"] = [_held_entry(case, *source) for case, source in on.items()
+                                      if case.endswith(" power on")]
         if held:
             ids = self.setup.requirement_ids
             self.out.tracked["propeller_table_hold"] = dict(
@@ -1245,7 +1332,8 @@ class _Study:
             self.out.not_checked.append(
                 "Propeller performance above the measured table's RPM or Reynolds range: Ct and Cp are held at "
                 "its highest measured Reynolds number for each advance ratio in "
-                + ", ".join(f"{ids.get(key, key)} {key}" for key in held))
+                + ", ".join("the recommended CG" if key == "recommended_cg" else f"{ids.get(key, '')} {key}".strip()
+                            for key in held))
 
 
 def run_hand_launch(setup, *, avl_command=None):

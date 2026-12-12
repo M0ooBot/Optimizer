@@ -52,7 +52,7 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% if issue.blocking_reason %}<small>{{ issue.blocking_reason }}</small>{% endif %}
 {% endif %}{% endfor %}</td>{% endfor %}</tr>
 {% endif %}
-{% for id, row in result.requirements.items() %}<tr><th scope="row">{{ id }}</th>{% for entry in row %}<td><strong>{{ entry.status }}</strong><span>{{ entry.reason }}</span>
+{% for id, row in (result.requirements.items()|list) + (library_blockers.items()|list) %}<tr><th scope="row">{{ id }}</th>{% for entry in row %}<td><strong>{{ entry.status }}</strong><span>{{ entry.reason }}</span>
 {% if entry.speed_basis %}<small>{{ entry.speed_basis }}</small>{% endif %}
 {% if entry.case %}<small>Case {{ entry.case }}</small>{% endif %}
 {% if entry.margin is number %}<small>Margin {{ '%.4g'|format(entry.margin) }} {{ entry.units or '' }}</small>{% endif %}

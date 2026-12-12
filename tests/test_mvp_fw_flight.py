@@ -539,6 +539,106 @@ def test_hand_launch_climb_screen_cannot_pass_outside_installed_throw():
     assert verdict["screens"]["climb_rate"]["margin"] == -2.
 
 
+def test_hand_launch_keeps_a_labelled_launch_point_when_climb_trim_fails():
+    study = _Study.__new__(_Study)
+    study.travel = TRAVEL
+    study.setup = SimpleNamespace(study={"climb_angle_max_deg": 15.}, quantities={
+        "hand_launch_screen": {"launch_speed_max": 10., "thrust_to_weight_min": .5, "climb_rate_min": 1.5},
+    })
+
+    def trim(*args, **kwargs):
+        raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
+
+    for label in ({}, {"propeller_table": {"status": "held"}}):
+        study.rows = {"hand_launch_screen": []}
+        study.power_point = lambda speed, atmosphere, label=label: {"motor_thrusts_n": [5.], **label}
+        study.hand_launch("cold", SimpleNamespace(atmosphere=WARM, trim=trim),
+                          SimpleNamespace(mass_kg=.70, cg_xyz_m=(.1, 0., 0.)), 9.5)
+        climb = study.rows["hand_launch_screen"][0]["screens"]["climb_rate"]
+        assert climb["status"] == "open" and climb["reason"].startswith("No steady")
+        assert ("full_power" in climb) == bool(label)
+
+
+def _climb_screen(model, thrust, *, speed=9.5, climb_rate_min=1.5):
+    study = _Study.__new__(_Study)
+    study.travel = TRAVEL
+    study.setup = SimpleNamespace(study={"climb_angle_max_deg": 15.}, quantities={
+        "hand_launch_screen": {"launch_speed_max": 10., "thrust_to_weight_min": .5, "climb_rate_min": climb_rate_min},
+    })
+    study.rows = {"hand_launch_screen": []}
+    study.power_point = lambda speed, atmosphere: {"motor_thrusts_n": [thrust]}
+    study.hand_launch("warm", model, SimpleNamespace(mass_kg=.70, cg_xyz_m=(.15, 0., 0.)), speed)
+    verdict, = study.rows["hand_launch_screen"]
+    assert verdict["status"] == "open" and "designer approval" in verdict["reason"]
+    return verdict["screens"]["climb_rate"]
+
+
+def test_climb_at_the_model_angle_limit_bounds_a_steeper_climb_from_below():
+    def run(speed, atmosphere, cg, *, alpha, pitch):
+        return dict(CL=.15 + .075 * alpha + .02 * pitch, Cm=.02 - .008 * alpha - .01 * pitch, CLa=.075 / radians(1),
+                    Cma=-.008 / radians(1), CLd01=.02, Cmd01=-.01, Xnp=.2)
+
+    installation = ThrustInstallation.from_motors([((-1., 0., 0.), (.40, 0., .0))])
+    model = AVLTrimModel(SimpleNamespace(run=run), SimpleNamespace(s_ref=.25, c_ref=.25), WARM, installation)
+    model.drag = lambda speed, cg, alpha, pitch, q_s: q_s * (.025 + 2e-4 * alpha**2)
+    weight = .70 * 9.80665
+    bound = 9.5 * np.sin(radians(15.))
+
+    # Thrust below what 15° needs: the solved climb is reported as before, with no bound.
+    short = _climb_screen(model, 2.)
+    direct = model.trim(9.5, .70, (.15, 0., 0.), [2.], climb=True)
+    assert 0 < direct["climb_angle_deg"] < 15.
+    assert short["reason"] == (f"Full-throttle climb rate {direct['climb_rate_ms']:.3g} m/s; minimum 1.5 m/s")
+    assert "climb_rate_lower_bound_ms" not in short
+    assert short["climb"]["climb_rate_ms"] == pytest.approx(direct["climb_rate_ms"])
+
+    # A steady climb exists above 15°, and it is faster than the bound.
+    steep = _climb_screen(model, 4.)
+    direct = model.trim(9.5, .70, (.15, 0., 0.), [4.], climb=True)
+    assert direct["climb_angle_deg"] > 15. and direct["climb_rate_ms"] > bound
+    # Thrust above drag plus weight leaves no steady climb at all.
+    vertical = _climb_screen(model, 12.)
+    with pytest.raises(ValueError):
+        model.trim(9.5, .70, (.15, 0., 0.), [12.], climb=True)
+    for screen, thrust in ((steep, 4.), (vertical, 12.)):
+        assert screen["status"] == "pass"
+        assert screen["climb_rate_lower_bound_ms"] == pytest.approx(bound)
+        assert screen["margin"] == pytest.approx(bound - 1.5)
+        assert "at least 2.46 m/s, limited by the model's 15° climb angle" in screen["reason"]
+        climb = screen["climb"]
+        assert climb["climb_angle_deg"] == pytest.approx(15.)
+        # Lift and pitch balance at 15°, and the axial forces leave thrust over.
+        assert climb["lift_n"] + climb["thrust_up_n"] == pytest.approx(weight * np.cos(radians(15.)), abs=2e-3)
+        assert abs(climb["pitch_residual_nm"]) < 2e-4
+        assert climb["excess_thrust_n"] == pytest.approx(
+            climb["thrust_forward_n"] - climb["drag_n"] - weight * np.sin(radians(15.)))
+        assert 0 < climb["excess_thrust_n"] < thrust
+
+
+@pytest.mark.parametrize("held, status, reason", [
+    (dict(excess_thrust_n=2., deflection_deg=-4.), "pass", "at least 2.46 m/s"),
+    (dict(excess_thrust_n=-.1, deflection_deg=-4.), "open", "No steady axial/normal force equilibrium"),
+    (dict(excess_thrust_n=2., deflection_deg=-22.), "open", "needs -22.00° elevon, beyond the installed travel"),
+    (ValueError("AVL trim unresolved"), "open", "No steady axial/normal force equilibrium"),
+])
+def test_climb_without_a_steady_solution_needs_a_trimmed_surplus_at_the_limit(held, status, reason):
+    def trim(*args, climb=False, path_angle_deg=None):
+        if climb:
+            raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
+        assert path_angle_deg == 15.
+        if isinstance(held, Exception):
+            raise held
+        return dict(climb_angle_deg=15., climb_rate_ms=9.5 * np.sin(radians(15.)), **held)
+
+    model = SimpleNamespace(atmosphere=WARM, trim=trim)
+    climb = _climb_screen(model, 9.)
+    assert climb["status"] == status and reason in climb["reason"]
+    # A bound below the criterion settles nothing.
+    if status == "pass":
+        short = _climb_screen(model, 9., climb_rate_min=3.)
+        assert short["status"] == "open" and "does not settle" in short["reason"]
+
+
 def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
     candidate = _wing(airfoil="mh45", washout=3.)
     model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
