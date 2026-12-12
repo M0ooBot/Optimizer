@@ -8,7 +8,7 @@ The ±3% voltage-ratio band assumes the source's 14.8 V reached the ESC. If 14.8
 
 Each propeller's fit scales thrust by measured/model thrust and torque by measured/model current above no-load at the measured RPM. The correction follows the propeller across motors and through the fitted speed range. A propeller without a static fit is labelled uncalibrated. Its expected correction is 1.0 and the study samples ±20% for thrust and torque individually. This covers the size of the largest static discrepancy among the three catalog fits.
 
-The motor equation holds the catalog no-load current constant with voltage and speed. The charts give 0.53, 0.90 and 0.70 A at 10 V, respectively, with one voltage per motor. The no-load current range samples uncertainty in that fixed term.
+The motor equation holds the catalog no-load current constant with voltage and speed. The charts give 0.53, 0.90 and 0.70 A at 10 V, respectively, with one voltage per motor. For the 2808/30 the sources disagree on the test voltage: Cobra Motors USA's page lists the same 0.53 A at 8 V. The catalog keeps the chart's 10 V, because the static point and the fitted voltage ratio come from the same chart. Scaling the 8 V reading in proportion to speed gives 0.66 A at 10 V, the entry's high value. The no-load current range samples uncertainty in that fixed term.
 
 | Motor and propeller | Effective voltage V, expected [range] | Measured RPM [model range] | Measured current A [model range] | Measured thrust gf [model range] |
 | --- | ---: | ---: | ---: | ---: |
