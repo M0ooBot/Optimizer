@@ -501,7 +501,7 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     calls = []
 
     class TrimModel:
-        def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane, travel):
+        def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane):
             self.airplane = airplane
             self.atmosphere = atmosphere
 

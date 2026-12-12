@@ -15,7 +15,7 @@ from planeopt.atmosphere import Atmosphere
 from planeopt.mvp_controls import ControlSolveError
 from planeopt.mvp_evaluate import _eligibility
 from planeopt.mvp_flight import ThrustInstallation
-from planeopt.mvp_fw_avl import FlyingWingAVL
+from planeopt.mvp_fw_avl import AVLValidityError, FlyingWingAVL, _validity_gap
 from planeopt.mvp_fw_checks import (
     fit_loading_exponent, full_roll_travel, mixing_travel_check, pitch_trim_check, roll_authority_check,
     roll_setting, roll_settings, span_loading, static_margin_check,
@@ -103,7 +103,7 @@ def test_native_avl_trim_uses_one_call_and_matches_iterative_equilibrium(avl_pat
         assert native[key] == pytest.approx(0., abs=2e-4)
 
 
-@pytest.mark.parametrize("mode", ("unsupported", "residual", "numerical bounds", "installed travel", "powered", "climb"))
+@pytest.mark.parametrize("mode", ("unsupported", "residual", "numerical bounds", "validity", "powered", "climb"))
 def test_native_avl_trim_falls_back_to_physical_balance(mode):
     from planeopt.mvp_flight import GRAVITY
 
@@ -121,16 +121,20 @@ def test_native_avl_trim_falls_back_to_physical_balance(mode):
         calls.append("native")
         if mode == "unsupported":
             raise ControlSolveError("AVL does not support PM")
-        alpha = 19. if mode == "numerical bounds" else 5.
-        pitch = 21. if mode == "installed travel" else -3.
+        if mode == "validity":
+            # AVL converged on a state past its validity range; the believable
+            # trim is still inside the search box.
+            raise AVLValidityError("AVL trim at alpha 57.1° is outside the model's 20° validity range")
+        # This stand-in has no validity check, so the trim's own box rejects alpha 21°.
+        alpha = 21. if mode == "numerical bounds" else 5.
         cl = target + 3e-5 if mode == "residual" else target
-        return dict(alpha=alpha, pitch=pitch, CL=cl, Cm=0.)
+        return dict(alpha=alpha, pitch=-3., CL=cl, Cm=0.)
 
     installation = None
     if mode == "powered":
         installation = ThrustInstallation.from_motors([((-1., 0., 0.), (.2, 0., 0.))])
     model = AVLTrimModel(SimpleNamespace(run=run, trim_coefficients=trim_coefficients),
-                         SimpleNamespace(s_ref=s_ref, c_ref=.2), WARM, installation, travel=TRAVEL)
+                         SimpleNamespace(s_ref=s_ref, c_ref=.2), WARM, installation)
     model.drag = lambda *args: 0.
     result = model.trim(speed, mass, (.1, 0., 0.), .25 if installation else 0., climb=mode == "climb")
     assert calls[-1] == "fixed"
@@ -170,7 +174,7 @@ def _authoritative_trim_study(quantities):
 @pytest.mark.parametrize("airfoil, cl, cg_x, status, reason", [
     # AVL converges at alpha 57.1° with elevon −32.1°, which the linear model cannot believe.
     ("mh45", 2.4, .15, "open", "Native AVL trim at alpha 57.1° is outside the model's 20° validity range"),
-    # Just inside the limit the bounded search still finds a believable trim.
+    # AVL trims natively at alpha 17.3°, inside the validity range, so no search runs.
     ("mh45", 1.0, .15, "pass", "AVL symmetric elevon -4.80°"),
     # A believable trim beyond the installed ±20° travel remains a verdict.
     ("naca4412", None, .10, "fail", "AVL symmetric elevon -25.72°"),
@@ -180,7 +184,7 @@ def test_w3_reports_a_trim_outside_avl_validity_as_open_and_keeps_travel_verdict
     from planeopt.mvp_flight import GRAVITY
 
     candidate = _wing(airfoil=airfoil, washout=3. if airfoil == "mh45" else 0.)
-    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None, travel=TRAVEL)
+    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
     q_s = .5 * WARM.rho * 12.**2 * float(candidate.airplane.s_ref)
     mass = .70 if cl is None else cl * q_s / GRAVITY
     study = _authoritative_trim_study({"pitch_trim_throw": {**PITCH, "trim_throw_max": 1.}})
@@ -192,6 +196,81 @@ def test_w3_reports_a_trim_outside_avl_validity_as_open_and_keeps_travel_verdict
     assert reason in row["reason"]
     assert row["evidence_resolved"] == (status != "open")
     assert solved == ([] if status == "open" else ["off"])
+
+
+def _linear_trim_model(alpha_trim, pitch_trim, *, native=True):
+    """A linear stand-in AVL whose trim at the 0.7 kg, 12 m/s case is alpha_trim and pitch_trim.
+
+    Its native trim applies AVL's validity range as FlyingWingAVL does.
+    """
+    from planeopt.mvp_flight import GRAVITY
+
+    s_ref, calls = .25, []
+    target = .7 * GRAVITY / (.5 * WARM.rho * 12.**2 * s_ref)
+    slopes = dict(CLa=.08 / radians(1), Cma=-.008 / radians(1), Cmd01=.02, Xnp=.1)
+
+    def run(*args, alpha, pitch):
+        calls.append("fixed")
+        return dict(CL=target + .08 * (alpha - alpha_trim) - .01 * (pitch - pitch_trim),
+                    Cm=-.008 * (alpha - alpha_trim) + .02 * (pitch - pitch_trim), **slopes)
+
+    def trim_coefficients(*args, cl, cm):
+        calls.append("native")
+        # Invert the linear model for the requested lift and moment.
+        matrix = np.array([[.08, -.01], [-.008, .02]])
+        delta = np.linalg.solve(matrix, [cl - target, cm])
+        result = dict(alpha=alpha_trim + delta[0], pitch=pitch_trim + delta[1], CL=cl, Cm=cm, **slopes)
+        if reason := _validity_gap(result, cl=cl, cm=cm):
+            raise AVLValidityError(reason)
+        return result
+
+    avl = SimpleNamespace(run=run, **({"trim_coefficients": trim_coefficients} if native else {}))
+    return AVLTrimModel(avl, SimpleNamespace(s_ref=s_ref, c_ref=.2), WARM, None), calls
+
+
+def _stand_in_power_off_w3(model):
+    study = _authoritative_trim_study({"pitch_trim_throw": {**PITCH, "trim_throw_max": 1.}})
+    _, evidence, _ = study._trim_pair("warm", model, "cruise", "pack_aft",
+                                      SimpleNamespace(mass_kg=.7, cg_xyz_m=(.1, 0., 0.)),
+                                      {"launch": None, "cruise": 12., "fast": None}, None)
+    return next(row for check, tag, row in evidence if check == "pitch_trim_throw" and tag.endswith("power off"))
+
+
+@pytest.mark.parametrize("native", (True, False))
+def test_w3_fails_a_believable_trim_beyond_installed_travel(native):
+    # Alpha 10° and elevon −60° are inside AVL's validity range but far beyond ±20° travel.
+    model, calls = _linear_trim_model(10., -60., native=native)
+    row = _stand_in_power_off_w3(model)
+    assert row["status"] == "fail"
+    assert row["evidence_resolved"]
+    assert "AVL symmetric elevon -60.00°" in row["reason"]
+    assert row["deflection_deg"] == pytest.approx(-60., abs=1e-3)
+    assert calls[0] == ("native" if native else "fixed")
+
+
+@pytest.mark.parametrize("native", (True, False))
+def test_avl_trim_accepts_alpha_inside_the_validity_range(native):
+    model, calls = _linear_trim_model(19., -3., native=native)
+    result = model.trim(12., .7, (.1, 0., 0.), 0.)
+    assert result["alpha_deg"] == pytest.approx(19., abs=1e-3)
+    assert result["deflection_deg"] == pytest.approx(-3., abs=1e-3)
+    if native:
+        assert calls == ["native"]
+
+
+@pytest.mark.parametrize("alpha, pitch, reason", [
+    (25., -3., "Native AVL trim at alpha 25.0° is outside the model's 20° validity range"),
+    (5., -100., "Native AVL trim at elevon -100.0° is outside the model's ±90° validity range"),
+])
+def test_w3_reports_a_stand_in_trim_outside_avl_validity_as_open(alpha, pitch, reason):
+    model, calls = _linear_trim_model(alpha, pitch)
+    row = _stand_in_power_off_w3(model)
+    assert row["status"] == "open"
+    assert not row["evidence_resolved"]
+    assert "AVL trim unresolved" in row["reason"]
+    assert reason in row["reason"]
+    # The bounded search ran after the native trim and found nothing believable.
+    assert calls[0] == "native" and "fixed" in calls
 
 
 @pytest.mark.parametrize("cl, status", [(1.4, "open"), (.5, "pass")])

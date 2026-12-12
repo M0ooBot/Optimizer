@@ -12,7 +12,7 @@ from scipy.optimize import least_squares
 from . import aero
 from .mvp_controls import ControlSolveError, _oriented_half_surface
 from .mvp_flight import GRAVITY, _forward_up
-from .mvp_fw_avl import AVLValidityError
+from .mvp_fw_avl import AVL_ALPHA_LIMIT_DEG, AVL_CONTROL_LIMIT_DEG, AVLValidityError
 from .mvp_runtime import active_runtime, stage
 
 FIT_TOL = 2e-5
@@ -197,16 +197,12 @@ def ll_elevon_roll(airplane, atmosphere, sample, travel, *, strips=WING_LL_STRIP
 class AVLTrimModel:
     """Use full-geometry AVL lift and pitch and stripped-main-wing LL drag."""
 
-    def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane=None, travel=None):
+    def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane=None):
         self.avl = avl
         self.airplane = airplane
         self.atmosphere = atmosphere
         self.installation = installation
         self.drag_airplane = drag_airplane
-        self.installed_pitch_range = (
-            (max(limit["min"] for limit in travel.values()), min(limit["max"] for limit in travel.values()))
-            if travel else None
-        )
         self.chord = float(airplane.c_ref)
         self._stationary_coefficients = {}
         self._atmosphere_asb = atmosphere.asb()
@@ -271,7 +267,11 @@ class AVLTrimModel:
             return np.array([air["CL"] + (up - weight * cos(gamma)) / q_s,
                              air["Cm"] + pitch_nm / (q_s * self.chord)])
 
-        low, high = np.array((-15., -45.)), np.array((18., 45.))
+        # Native acceptance and the bounded search both cover AVL's validity
+        # range, so a converged trim is never beyond it. Installed travel is
+        # not a bound: W3 and W4 judge a believable trim against it.
+        high = np.array((AVL_ALPHA_LIMIT_DEG, AVL_CONTROL_LIMIT_DEG))
+        low = -high
         point = np.clip(guess, low, high)
         native = getattr(self.avl, "trim_coefficients", None)
         validity = None
@@ -282,9 +282,7 @@ class AVLTrimModel:
                 air = native(speed, self._atmosphere_asb, cg, cl=weight / q_s,
                              cm=-pitch_nm / (q_s * self.chord))
                 solved = np.array([air["alpha"], air["pitch"]])
-                pitch_allowed = (self.installed_pitch_range is None
-                                 or self.installed_pitch_range[0] <= solved[1] <= self.installed_pitch_range[1])
-                if pitch_allowed and np.all((low <= solved) & (solved <= high)):
+                if np.all((low <= solved) & (solved <= high)):
                     state(*solved, air=air)
                     if max(abs(residual(*solved))) <= FIT_TOL:
                         point = solved

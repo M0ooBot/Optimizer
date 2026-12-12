@@ -53,7 +53,7 @@ WARM = SimpleNamespace(temperature_k=293., rho=1.20)
 
 
 class TrimModel:
-    def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane, travel):
+    def __init__(self, avl, airplane, atmosphere, installation, *, drag_airplane):
         self.airplane = airplane
         self.atmosphere = atmosphere
 

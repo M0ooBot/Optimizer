@@ -948,7 +948,7 @@ class _Study:
         """Record a day's stall evidence and speeds. Return its trim model, nominal masses, speeds and stall speed."""
         setup = self.setup
         model = AVLTrimModel(self.avl, self.avl.airplane, atmosphere, self.installation,
-                             drag_airplane=setup.candidate.bare_airplane, travel=self.travel)
+                             drag_airplane=setup.candidate.bare_airplane)
         nominal = {name: setup.mass(name, 0, "expected", None) for name in setup.mass_cases}
         try:
             self.stall(day, atmosphere, {} if day in self.precomputed_stalls else self._stall_masses())
