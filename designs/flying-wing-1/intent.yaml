@@ -17,6 +17,7 @@ configuration:
   construction: LW-PLA outer panels, carbon tubes, separate Bambu Studio centre section, fins and elevons
   propulsion: centreline folding pusher
   folding_propellers_only: true  # Designer ruling 2026-12-12: FW-3 may choose folding propellers only.
+  allowed_motors: [kde2315xf-965]  # Designer ruling 2026-12-12: the only FW-1 motor; FW-3 chooses the propeller, ESC and pack around it.
   excluded: [flight control and stabilisation, landing loads, structural strength, gust response, launch dynamics, bounded numerical search]
 flight_cases:
   site: Toronto area

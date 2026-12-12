@@ -85,13 +85,13 @@ On the fixture, the upward fins give Cl_β / Cn_β of about 5.8 at cruise. That 
 
 **Speeds:** launch speed is 1.2 × stall speed. Cruise and fastest speed are chosen by the agent and recorded with the reason.
 
-**Delegation:** free: span within W1, area, taper, sweep, washout, airfoil choice per station, centre-section thickness and chord, fin height, cant (any cant the winglet law builds and approves (75° is approved), below 90°; a near-vertical fin is not required (designer, 2026-12-07)), toe and area, elevon span and chord, pack and equipment stations, the elevon servos' stations and orientation (move and turn them; flat by default, designer, 2026-12-10), and the power set from the designer-approved catalog, whose propeller must be a folding catalog entry (designer, 2026-12-12; the intent's `folding_propellers_only` makes the evaluator refuse any other, and the APC fixed-blade entries stay for other designs). Locked: tailless, one folding pusher on the centreline, two elevons with ±20° travel, no rudder, the construction, and the requirements above. Budget: about eight candidates, then the agent reports to the designer. No CFD run without asking. The delegation goes into the design folder's `AGENTS.md`.
+**Delegation:** free: span within W1, area, taper, sweep, washout, airfoil choice per station, centre-section thickness and chord, fin height, cant (any cant the winglet law builds and approves (75° is approved), below 90°; a near-vertical fin is not required (designer, 2026-12-07)), toe and area, elevon span and chord, pack and equipment stations, the elevon servos' stations and orientation (move and turn them; flat by default, designer, 2026-12-10), and the propeller, ESC and pack from the designer-approved catalog, whose propeller must be a folding catalog entry (designer, 2026-12-12; the intent's `folding_propellers_only` makes the evaluator refuse any other, and the APC fixed-blade entries stay for other designs). Locked: the motor is the KDE Direct KDE2315XF-965, the lightest candidate and the only one with verified maker CAD (designer, 2026-12-12; the intent's `allowed_motors` makes the evaluator refuse any other, and the Cobra entries stay in the catalog but are not offered for FW-1), tailless, one folding pusher on the centreline, two elevons with ±20° travel, no rudder, the construction, and the requirements above. Budget: about eight candidates, then the agent reports to the designer. No CFD run without asking. The delegation goes into the design folder's `AGENTS.md`.
 
 **Out of scope:** flight controllers and stabilisation (the designer picks; the workbook carries a placeholder mass with a range), landing loads, structural strength (waits for FEA, CHARTER I4), gust and turbulence response (W12 judges the free modes only), launch dynamics beyond the W10 screen, and bounded numerical search.
 
 ### First estimate (for orientation only; the trial agent writes its own)
 
-At 0.70 kg, an effective maximum lift coefficient of 0.75 (typical of a reflexed swept wing) and the warm day's 1.18 kg/m³, W7's 8.0 m/s needs at least 0.25 m². A 1.1 m span, 0.27 m² wing (about 2.6 kg/m², aspect ratio 4.5) stalls at about 7.6 m/s. A 0.23 m² wing would stall at about 8.2 m/s and fail. The first-section stall definition lowers the effective maximum lift further, so expect W7 to set the wing area. The current catalog's lightest set (Cobra 2808/30, APC 8×4E, Skywalker 20A, Tattu 1300 mAh 4S) gives a static thrust-to-weight of about 1.2 at that mass (maker test 857 gf). The folding pusher propeller is a new catalog entry for designer approval. It takes the closest APC table as a labelled stand-in (CHARTER I21). Five further folding entries (aero-naut CAMcarbon 9×5 Z, 9×6, 10×6 Z, 10×8 and 11×6, 2026-12-12) use measured UIUC folding tables instead; those tables stop near 7,500 rpm, which limits full-throttle checks on these motors. Every catalog entry is still marked `proposed` and needs the designer's approval before FW-3.
+At 0.70 kg, an effective maximum lift coefficient of 0.75 (typical of a reflexed swept wing) and the warm day's 1.18 kg/m³, W7's 8.0 m/s needs at least 0.25 m². A 1.1 m span, 0.27 m² wing (about 2.6 kg/m², aspect ratio 4.5) stalls at about 7.6 m/s. A 0.23 m² wing would stall at about 8.2 m/s and fail. The first-section stall definition lowers the effective maximum lift further, so expect W7 to set the wing area. The current catalog's lightest set (Cobra 2808/30, APC 8×4E, Skywalker 20A, Tattu 1300 mAh 4S) gives a static thrust-to-weight of about 1.2 at that mass (maker test 857 gf). The folding pusher propeller is a new catalog entry for designer approval. It takes the closest APC table as a labelled stand-in (CHARTER I21). Five further folding entries (aero-naut CAMcarbon 9×5 Z, 9×6, 10×6 Z, 10×8 and 11×6, 2026-12-12) use measured UIUC folding tables instead; those tables stop near 7,500 rpm, which limits full-throttle checks on these motors. The designer then locked the motor to the KDE2315XF-965 (2026-12-12), about 75 g with wires and rated 26 A for 180 s, so FW-3 chooses the propeller, ESC and pack around it. Every catalog entry is still marked `proposed` and needs the designer's approval before FW-3.
 
 ## 3. Working rules for executing agents
 
@@ -197,7 +197,7 @@ A fresh agent, not one of the builders, runs the design question through the Win
 1. Writes `intent.yaml` and the P1 formula with its worked example for the designer to confirm.
 2. Chooses the airfoils (root and tip, reflexed or with enough washout) with sources and the condition that would reopen them.
 3. Writes a hand estimate of area, mass, stall speed and power before the first run.
-4. Proposes candidates, writing each one's expected result before evaluating, within the delegation and budget.
+4. Proposes candidates, writing each one's expected result before evaluating, within the delegation and budget. The motor is fixed to the KDE2315XF-965 (designer, 2026-12-12). The agent chooses the folding propeller, ESC and pack around it.
 5. Reports the best candidates with their verdicts, what limited each, the recommended CG and trim deflection, which inputs matter most, and what it would try next. The chosen candidate's design record notes its span-loading exponent p and the sign of Cn_δa (CHARTER I24); revisit I24 if it lands near a bell or if the fins limit the design.
 
 The designer picks the candidate to build.
@@ -252,7 +252,7 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 |---|---|---|
 | FW-0 spike and bundle schema | builder + reviewer | designer approves FW-1 and FW-2 scope |
 | FW-1 WingBuilder and FW-2 Optimizer | builders, may run in parallel | each reviewed; acceptance in the [WingBuilder plan](https://github.com/M0ooBot/Wing-Builder/blob/main/docs/PLAN-FLYING-WING.md) §5 and §6 above |
-| Catalog approval | designer | before FW-3 |
+| Catalog approval (KDE2315XF-965 motor and the power set chosen around it) | designer | before FW-3 |
 | FW-3 trial | fresh agent | designer picks a candidate |
 | FW-4 CFD | agent + designer launches | designer accepts the surfaces (or adopts a CFD correction) |
 | FW-5 CAD, print, weigh | designer, agent support | as-built re-check passes |
@@ -265,6 +265,6 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 - The values marked † in section 2 (margin window, elevon travel, stall limit and its location, the hand-launch screen, the clearances, endurance) were set by the coordinator.
 - The design day: winter 0 °C, with spring 20 °C also checked. Change it if the first flight will be elsewhere.
 - The FW-4 CFD comparison measures pitch trim authority directly on the selected design. The current tip-fin evaluation authority and lifting-line diagnostic are recorded in the solver spike.
-- Catalog approval, including the folding pusher propeller entries. The catalog holds 4S packs only.
+- Catalog approval, including the KDE2315XF-965 motor (the only FW-1 motor, designer, 2026-12-12) and the folding pusher propeller entries. The catalog holds 4S packs only.
 - Whether the centre section, fins and elevons print in regular PLA (the plan's default) or LW-PLA.
 - The flight controller or stabiliser, if any.

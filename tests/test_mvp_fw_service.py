@@ -131,6 +131,42 @@ def test_folding_only_intent_refuses_a_fixed_propeller(fw_design):
         evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
 
 
+def _set_workbook_part(folder, component, **cells):
+    from openpyxl import load_workbook
+
+    book = load_workbook(folder / "workbook.xlsx")
+    sheet = book["Parts"]
+    header = [cell.value for cell in sheet[1]]
+    row = next(row for row in sheet.iter_rows(min_row=3) if row[header.index("component_id")].value == component)
+    for column, value in cells.items():
+        row[header.index(column)].value = value
+    book.save(folder / "workbook.xlsx")
+
+
+def test_allowed_motor_intent_refuses_another_catalog_motor(fw_design):
+    intent = yaml.safe_load((fw_design / "intent.yaml").read_bytes())
+    assert intent["configuration"]["allowed_motors"] == ["kde2315xf-965"]
+    assert evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)["departure"] == "hand_launch"
+
+    _set_workbook_part(fw_design, "motor", catalog_id="cobra-2808-30")
+    with pytest.raises(ValueError, match=r"allows only the motors \['kde2315xf-965'\], and motor uses 'cobra-2808-30'"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+
+    path = fw_design / "intent.yaml"
+    for allowed, message in ((["cobra-2808-30", "kde2315xf-965"], None), ([], "nonempty list"),
+                             ("kde2315xf-965", "nonempty list"), ([" "], "nonempty list")):
+        intent["configuration"]["allowed_motors"] = allowed
+        path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+        if message is None:
+            assert evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)["departure"] == "hand_launch"
+        else:
+            with pytest.raises(ValueError, match=message):
+                evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+    del intent["configuration"]["allowed_motors"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    assert evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)["departure"] == "hand_launch"
+
+
 def test_pending_sae_accepts_subset_without_energy(sae_design):
     path = sae_design / "intent.yaml"
     spec = yaml.safe_load(path.read_bytes())

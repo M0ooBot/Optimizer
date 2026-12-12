@@ -6,7 +6,7 @@ The small regular-PLA first flyer needs a bought motor with a usable detailed CA
 
 | Item | Exact product | What remains open |
 | --- | --- | --- |
-| Motor proposal | KDE Direct KDE2315XF-965 | Maker STEP downloaded and imported, with the source and measured data bound in the catalog. The exact fitted adapter and folding hub still need their own CAD evidence. Confirm installed airflow and power with the selected folding propeller before approving the motor. [Product and STEP listing](https://www.kdedirect.com/products/kde2315xf-965) |
+| Motor, designer's choice (2026-12-12) | KDE Direct KDE2315XF-965, the only FW-1 motor | Maker STEP downloaded and imported, with the source and measured data bound in the catalog. The exact fitted adapter and folding hub still need their own CAD evidence. Confirm installed airflow and power with the selected folding propeller before approving the motor. [Product and STEP listing](https://www.kdedirect.com/products/kde2315xf-965) |
 | Receiver, designer's choice (2026-12-12) | ModalAI M0184 Rev A, `MDK-M0184-1-01` | The four PWM outputs are 3.3 V solder pads. Requires a compatible 900 MHz ExpressLRS transmitter module with matching firmware major version. Verify compatibility with the actual ESC and servo signals, harness and connectors. The source lacks external antennas and leads. [Manufacturer specification and CAD listing](https://docs.modalai.com/M0184/) · [Exact buyable kit](https://www.modalai.com/products/m0184) |
 | 2.4 GHz receiver alternative, not chosen | RadioMaster ER4, `HP0157.RX-ER4` | Four PWM channels for throttle and both elevons and a 2.4 GHz ExpressLRS transmitter. The maker gives a 30 × 15 × 5 mm body and 3 g nominal mass. Exact CAD is missing. [Manufacturer specification](https://radiomasterrc.com/collections/er-series-receivers/products/er4-2-4ghz-elrs-pwm-receiver) |
 | ESC carried from FW-2 | Hobbywing Skywalker 20A V2 Mini, `30205201` | No matching detailed STEP located. The larger Skywalker V2 and the 30 A Mini are different parts. Validate the proposed power train and select an ESC before finalizing the workbook. [Manufacturer SKU list](https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc) |
@@ -43,6 +43,8 @@ Options for the designer:
 2. Download the GrabCAD model with a designer login as a visual reference and compare it with a motor in hand. It remains unsuitable as exact evidence on its own.
 3. Measure a purchased motor and build a CadQuery STEP labelled as derived from measurement and the maker's table.
 4. Use the KDE2315XF-965, which already has a maker STEP.
+
+The designer chose option 4 on 2026-12-12. The KDE2315XF-965 is the only FW-1 motor, and the Cobra entries stay in the catalog for other designs.
 
 ### Folding propellers (2026-12-12)
 

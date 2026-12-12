@@ -260,22 +260,30 @@ def _hand_launch(intent):
     return intent.get("configuration", {}).get("departure") == "hand_launch"
 
 
-def check_folding_propellers(intent, inputs, catalog):
-    """Refuse a power set whose propeller breaks the intent's folding-only rule.
+def check_power_set_intent(intent, inputs, catalog):
+    """Refuse a power set that breaks the intent's folding-only or allowed-motor rule.
 
-    A propeller missing from the catalog is left to the power-set checks,
-    which keep the dependent requirements open.
+    A part missing from the catalog is left to the power-set checks, which
+    name it and keep the dependent requirements open.
     """
-    required = intent.get("configuration", {}).get("folding_propellers_only", False)
-    if type(required) is not bool:
+    configuration = intent.get("configuration", {})
+    folding_only = configuration.get("folding_propellers_only", False)
+    if type(folding_only) is not bool:
         raise ValueError("configuration.folding_propellers_only must be true or false")
-    if not required:
-        return
-    for _, component, _ in inputs.power_channels:
-        catalog_id = inputs.parts[component].catalog_id
-        if catalog_id in catalog and catalog[catalog_id].get("folding") is not True:
+    allowed = configuration.get("allowed_motors")
+    if allowed is not None:
+        if (not isinstance(allowed, list) or not allowed
+                or any(not isinstance(key, str) or not key.strip() for key in allowed)):
+            raise ValueError("configuration.allowed_motors must be a nonempty list of catalog motor IDs")
+    for motor, propeller, _ in inputs.power_channels:
+        motor_id = inputs.parts[motor].catalog_id
+        if allowed is not None and catalog.get(motor_id, {}).get("kind") == "motor" and motor_id not in allowed:
             raise ValueError(
-                f"The design intent allows only folding propellers, and {component} uses "
+                f"The design intent allows only the motors {allowed}, and {motor} uses {motor_id!r}")
+        catalog_id = inputs.parts[propeller].catalog_id
+        if folding_only and catalog_id in catalog and catalog[catalog_id].get("folding") is not True:
+            raise ValueError(
+                f"The design intent allows only folding propellers, and {propeller} uses "
                 f"{catalog_id!r}, which the catalog does not mark as folding")
 
 
@@ -576,7 +584,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
         raise ValueError("Candidate tail type and the intent's departure configuration disagree")
     with stage("catalog_and_input_hashes"):
         catalog = catalog_parts(catalog_dir)
-        check_folding_propellers(intent, inputs, catalog)
+        check_power_set_intent(intent, inputs, catalog)
         hashes = {"intent.yaml": content_hash(intent_bytes), "workbook.xlsx": content_hash(workbook_bytes),
                   "catalog": content_hash(json.dumps(catalog, sort_keys=True).encode())}
         if candidate:
