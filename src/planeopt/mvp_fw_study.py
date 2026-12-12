@@ -98,11 +98,24 @@ def _held_points(value, path=()):
             yield from _held_points(item, (*path, index))
 
 
-def _held_report(rows):
-    return [dict(case=row.get("case"), evidence=".".join(map(str, path)), rpm=table["rpm"],
-                 re_75=table["re_75"], rpm_beyond_measured=table["rpm_beyond_measured"],
-                 re_beyond_measured=table["re_beyond_measured"], table_key=table["table_key"])
-            for row in rows for path, table in _held_points(row)]
+def _held_entry(case, evidence, table):
+    return dict(case=case, evidence=evidence, **{key: table[key] for key in (
+        "rpm", "re_75", "rpm_beyond_measured", "re_beyond_measured", "table_key")})
+
+
+def _held_report(rows, powered):
+    """List a check's held operating points, its own and those behind its powered trims.
+
+    powered maps a row's case to the flight-evidence trim it was judged from.
+    """
+    report = []
+    for row in rows:
+        case = row.get("case")
+        points = [_held_entry(case, ".".join(map(str, path)), table) for path, table in _held_points(row)]
+        if not points and case in powered:
+            points.append(_held_entry(case, *powered[case]))
+        report.extend(points)
+    return report
 
 
 def _label(row, tag):
@@ -1236,12 +1249,27 @@ class _Study:
 
     def _report_held_coefficients(self):
         """Name the checks whose operating points read held propeller coefficients."""
+        on, full = {}, {}
+        for day, flight in self.out.flights.items():
+            for key, pair in flight.get("cases", {}).items():
+                for mode, sources in (("on", on), ("full", full)):
+                    for path, table in _held_points(pair.get(mode)):
+                        evidence = ".".join(("flight_evidence", day, "cases", key, mode, *map(str, path))), table
+                        # Cruise evidence is tagged without its power mode.
+                        tags = ([f"{day} {key} power on"] + [f"{day} {key}"] * key.endswith(" cruise")
+                                if mode == "on" else [f"{day} {key}"])
+                        sources.update(dict.fromkeys(tags, evidence))
         held = {}
         for results in (self.out.checks, self.out.library_checks):
             for key, verdict in results.items():
-                if points := _held_report(verdict.get("cases", ())):
+                powered = full if key == "throttle_trim_change" else on
+                if points := _held_report(verdict.get("cases", ()), powered):
                     verdict["propeller_table_held"] = points
                     held[key] = points
+        if on:
+            # The scan's powered stations trim the same speeds at other CGs.
+            held["recommended_cg"] = [_held_entry(case, *source) for case, source in on.items()
+                                      if case.endswith(" power on")]
         if held:
             ids = self.setup.requirement_ids
             self.out.tracked["propeller_table_hold"] = dict(
@@ -1249,7 +1277,8 @@ class _Study:
             self.out.not_checked.append(
                 "Propeller performance above the measured table's RPM or Reynolds range: Ct and Cp are held at "
                 "its highest measured Reynolds number for each advance ratio in "
-                + ", ".join(f"{ids.get(key, key)} {key}" for key in held))
+                + ", ".join("the recommended CG" if key == "recommended_cg" else f"{ids.get(key, '')} {key}".strip()
+                            for key in held))
 
 
 def run_hand_launch(setup, *, avl_command=None):

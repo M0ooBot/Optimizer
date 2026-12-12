@@ -197,7 +197,16 @@ def test_study_names_the_checks_that_read_held_propeller_coefficients():
 
     held = dict(status="held", table_key="uiuc_ancf_9x6", rpm=10800., re_75=9.2e4,
                 rpm_beyond_measured=3347., re_beyond_measured=2.6e4)
-    out = HandLaunchResult(checks={
+    measured = {"power": {"propeller_table": {"status": "measured"}}}
+    out = HandLaunchResult(flights={"warm": {"cases": {
+        "pack_aft fast": {"off": {}, "on": {"power": {"propeller_table": held}}, "full": {"reason": "failed"}},
+        "pack_aft cruise": {"off": {}, "on": measured, "full": {"power": {"propeller_table": held}}},
+    }}}, checks={
+        "static_margin_window": {"status": "pass", "cases": [
+            {"case": f"warm pack_aft {phase} power {mode}"} for phase in ("cruise", "fast") for mode in ("off", "on")
+        ]},
+        "throttle_trim_change": {"status": "pass", "cases": [{"case": "warm pack_aft cruise"},
+                                                             {"case": "warm pack_aft fast"}]},
         "hand_launch_screen": {"status": "open", "cases": [
             {"case": "warm", "screens": {"thrust_to_weight": {"static_power": {"propeller_table": held}},
                                          "climb_rate": {"full_power": {"propeller_table": held}}}},
@@ -206,7 +215,8 @@ def test_study_names_the_checks_that_read_held_propeller_coefficients():
             {"case": "warm pack_forward cruise", "trim": {"power": {"propeller_table": {"status": "measured"}}}},
         ]},
     })
-    study = SimpleNamespace(out=out, setup=SimpleNamespace(requirement_ids={"hand_launch_screen": "W10"}),
+    study = SimpleNamespace(out=out, setup=SimpleNamespace(requirement_ids={
+        "hand_launch_screen": "W10", "static_margin_window": "W2", "throttle_trim_change": "W3"}),
                             power=SimpleNamespace(table_above_range="hold_top_re"))
     _Study._report_held_coefficients(study)
     points = out.checks["hand_launch_screen"]["propeller_table_held"]
@@ -214,8 +224,21 @@ def test_study_names_the_checks_that_read_held_propeller_coefficients():
                                                        "screens.climb_rate.full_power"]
     assert points[0]["case"] == "warm" and points[0]["rpm_beyond_measured"] == 3347.
     assert "propeller_table_held" not in out.checks["cruise_endurance"]
-    assert out.tracked["propeller_table_hold"]["checks"].keys() == {"hand_launch_screen"}
-    assert out.not_checked[-1].endswith("in W10 hand_launch_screen")
+    # Trim checks are traced through the powered trims they were judged from.
+    margin, = out.checks["static_margin_window"]["propeller_table_held"]
+    assert margin["case"] == "warm pack_aft fast power on"
+    assert margin["evidence"] == "flight_evidence.warm.cases.pack_aft fast.on.power"
+    change, = out.checks["throttle_trim_change"]["propeller_table_held"]
+    assert change["case"] == "warm pack_aft cruise"
+    assert out.tracked["propeller_table_hold"]["checks"].keys() == {
+        "hand_launch_screen", "static_margin_window", "throttle_trim_change", "recommended_cg"}
+    assert out.not_checked[-1].endswith(
+        "in W2 static_margin_window, W3 throttle_trim_change, W10 hand_launch_screen, the recommended CG")
+
+    untouched = HandLaunchResult(checks={"cruise_endurance": {"status": "pass", "cases": []}})
+    study.out = untouched
+    _Study._report_held_coefficients(study)
+    assert untouched.tracked == {} and untouched.not_checked == []
 
 
 def test_pending_sae_accepts_subset_without_energy(sae_design):
