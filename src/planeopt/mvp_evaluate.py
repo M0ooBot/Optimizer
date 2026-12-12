@@ -28,7 +28,7 @@ from .mvp_controls import (
 )
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Range, evaluate_mass, read_workbook
-from .mvp_power import InstalledPower, catalog_parts, catalog_power_ranges
+from .mvp_power import PROPELLER_TABLE_POLICIES, InstalledPower, catalog_parts, catalog_power_ranges
 from .mvp_runtime import stage
 from .mvp_server import child
 from .mvp_study import StudyConfig
@@ -260,11 +260,18 @@ def _hand_launch(intent):
     return intent.get("configuration", {}).get("departure") == "hand_launch"
 
 
+def _require_kind(catalog, catalog_id, kind, component):
+    other = catalog.get(catalog_id, {}).get("kind", kind)
+    if other != kind:
+        raise ValueError(f"Catalog lacks {kind} {catalog_id!r} for {component}; the catalog lists it as a {other}")
+
+
 def check_power_set_intent(intent, inputs, catalog):
     """Refuse a power set that breaks the intent's folding-only or allowed-motor rule.
 
     A part missing from the catalog is left to the power-set checks, which
-    name it and keep the dependent requirements open.
+    name it and keep the dependent requirements open. A rule-bound slot that
+    names a catalog part of another kind is refused before the rule.
     """
     configuration = intent.get("configuration", {})
     folding_only = configuration.get("folding_propellers_only", False)
@@ -277,14 +284,26 @@ def check_power_set_intent(intent, inputs, catalog):
             raise ValueError("configuration.allowed_motors must be a nonempty list of catalog motor IDs")
     for motor, propeller, _ in inputs.power_channels:
         motor_id = inputs.parts[motor].catalog_id
+        if allowed is not None:
+            _require_kind(catalog, motor_id, "motor", motor)
         if allowed is not None and catalog.get(motor_id, {}).get("kind") == "motor" and motor_id not in allowed:
             raise ValueError(
                 f"The design intent allows only the motors {allowed}, and {motor} uses {motor_id!r}")
         catalog_id = inputs.parts[propeller].catalog_id
+        if folding_only:
+            _require_kind(catalog, catalog_id, "propeller", propeller)
         if folding_only and catalog_id in catalog and catalog[catalog_id].get("folding") is not True:
             raise ValueError(
                 f"The design intent allows only folding propellers, and {propeller} uses "
                 f"{catalog_id!r}, which the catalog does not mark as folding")
+
+
+def propeller_table_policy(intent):
+    """Read how the intent treats operating points above a propeller table's measured range."""
+    policy = intent.get("configuration", {}).get("propeller_table_above_range", "refuse")
+    if policy not in PROPELLER_TABLE_POLICIES:
+        raise ValueError(f"configuration.propeller_table_above_range must be one of {list(PROPELLER_TABLE_POLICIES)}")
+    return policy
 
 
 def parse_requirements(intent):
@@ -429,14 +448,14 @@ def hand_launch_policy(days):
     return design, warm, launch_ratio, climb_angle, _avionics_power(days)
 
 
-def _power_installation(inputs, catalog, reserve):
+def _power_installation(inputs, catalog, reserve, table_policy="refuse"):
     channels = tuple(tuple(inputs.parts[key].catalog_id for key in channel)
                      for channel in inputs.power_channels)
     battery_id = inputs.parts["battery"].catalog_id
 
     def power(variations):
-        return InstalledPower.from_catalog(catalog, channels, battery_id,
-                                           variations=variations, usable_energy_multiplier=reserve)
+        return InstalledPower.from_catalog(catalog, channels, battery_id, variations=variations,
+                                           usable_energy_multiplier=reserve, table_above_range=table_policy)
 
     gap = ""
     try:
@@ -565,6 +584,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
         workbook_bytes = local_bytes(design, "workbook.xlsx")
         intent = yaml.safe_load(intent_bytes)
         declared, quantities = parse_requirements(intent)
+        table_policy = propeller_table_policy(intent)
     hand_launch = _hand_launch(intent)
     if hand_launch and intent["configuration"].get("tail") != "none":
         raise ValueError("The hand-launch study requires a tailless configuration")
@@ -704,11 +724,11 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
             record["export_mode"] = candidate.export_mode
         return _evaluate_hand_launch(
             record, intent, declared, quantities, candidate, inputs, catalog, mass, selected, study_opts, policy,
-            avl_command=avl_command,
+            avl_command=avl_command, table_policy=table_policy,
         )
     if candidate:
         _run_candidate(record, candidate, inputs, catalog, quantities, flight_cases, target, mass,
-                       selected, study_opts, policy)
+                       selected, study_opts, policy, table_policy=table_policy)
     record["requirements"] = requirement_report(declared, record["requirements"])
     check_ids = {check: identifier for identifier, checks in declared.items() for check in checks}
     labels = {key: check_ids.get(check, check) for key, check in SAE_CHECKS.items()}
@@ -726,7 +746,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
 
 
 def _evaluate_hand_launch(record, intent, declared, quantities, candidate, inputs, catalog,
-                          mass, selected, study, policy, *, avl_command):
+                          mass, selected, study, policy, *, avl_command, table_policy="refuse"):
     design, warm, launch_ratio, climb_angle, watts = policy
     reserve = quantities.get("cruise_endurance", {}).get("usable_energy_multiplier", 1.)
     if not 0 < reserve <= 1:
@@ -742,6 +762,8 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     }
     record["solver_settings"] = dict(study, launch_to_stall=launch_ratio, climb_angle_max_deg=climb_angle,
                                      usable_energy_multiplier=reserve, avionics_power_w_range=asdict(watts))
+    if table_policy != "refuse":
+        record["solver_settings"]["propeller_table_above_range"] = table_policy
     measure = dict(expected=None, low=None, high=None, station=None, unit="m/s", status="open",
                    reason="Warm-day stall estimate unavailable")
     cg = dict(status="open", min_mm=None, max_mm=None, width_mm=None, cruise_trim_deg=None,
@@ -757,7 +779,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     if candidate and any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
         from .mvp_fw_study import HandLaunchSetup, run_hand_launch
 
-        power, parameters, gap, motors = _power_installation(inputs, catalog, reserve)
+        power, parameters, gap, motors = _power_installation(inputs, catalog, reserve, table_policy)
         setup = HandLaunchSetup(
             candidate=candidate, inputs=inputs, mass=mass, mass_cases=tuple(selected), power=power,
             power_ranges=parameters, power_gap=gap, motors=motors, quantities=quantities,
@@ -836,12 +858,13 @@ def _eligibility(report, specs, selected, all_cases, library_checks=None):
         return dict(eligibility="open", blockers=unresolved, eligibility_reason="All must requirements need confirmed evidence")
     return dict(eligibility="eligible", blockers=[], eligibility_reason="Every must requirement passed")
 
-def _run_candidate(record, candidate, inputs, catalog, quantities, days, target, mass, cases, study, policy):
+def _run_candidate(record, candidate, inputs, catalog, quantities, days, target, mass, cases, study, policy,
+                   *, table_policy="refuse"):
     from .mvp_controls import ControlEvaluator
     from .mvp_study import run_study
 
     reserve, altitudes, watts, flight_opts, min_angle = policy
-    power, parameters, gap, motors = _power_installation(inputs, catalog, reserve)
+    power, parameters, gap, motors = _power_installation(inputs, catalog, reserve, table_policy)
     opts = {k: study[k] for k in ("cruise_speed_ms", "fast_speed_ms", "climb_speed_ms",
                                   "approach_s") if k in study}
     pitch = [inputs.control_travel.get(k) for k in ("ruddervator_left", "ruddervator_right")]
@@ -897,3 +920,5 @@ def _run_candidate(record, candidate, inputs, catalog, quantities, days, target,
         record["plots"]["section_lift_basis"] = "Schrenk diagnostic estimate; lifting-line first-section onset unresolved"
         record["not_checked"].append("Flight checks requiring stall or approach speed use a diagnostic Schrenk estimate")
     record["solver_settings"] = dict(opts, usable_energy_multiplier=reserve, avionics_power_w_range=asdict(watts))
+    if table_policy != "refuse":
+        record["solver_settings"]["propeller_table_above_range"] = table_policy

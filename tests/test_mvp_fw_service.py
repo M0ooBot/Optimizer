@@ -67,9 +67,9 @@ def test_hand_launch_records_default_avl_from_local_bin(fw_design, tmp_path, mon
         assert Path(path) == executable.resolve()
         return "3.52"
 
-    def record_command(*args, avl_command):
+    def record_command(*args, avl_command, **kwargs):
         commands.append(avl_command)
-        return hand_launch(*args, avl_command=avl_command)
+        return hand_launch(*args, avl_command=avl_command, **kwargs)
 
     monkeypatch.setattr(Path, "home", lambda: home)
     monkeypatch.setattr(shutil, "which", find_command)
@@ -143,6 +143,16 @@ def _set_workbook_part(folder, component, **cells):
     book.save(folder / "workbook.xlsx")
 
 
+def test_power_set_rules_name_a_part_of_the_wrong_kind_first(fw_design):
+    _set_workbook_part(fw_design, "prop", catalog_id="sg90")
+    with pytest.raises(ValueError, match="^Catalog lacks propeller 'sg90' for prop; the catalog lists it as a servo$"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+    _set_workbook_part(fw_design, "prop", catalog_id="aero-naut-camcarbon-8x4-folding")
+    _set_workbook_part(fw_design, "motor", catalog_id="aero-naut-camcarbon-9x6-folding")
+    with pytest.raises(ValueError, match="^Catalog lacks motor 'aero-naut-camcarbon-9x6-folding' for motor"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+
+
 def test_allowed_motor_intent_refuses_another_catalog_motor(fw_design):
     intent = yaml.safe_load((fw_design / "intent.yaml").read_bytes())
     assert intent["configuration"]["allowed_motors"] == ["kde2315xf-965"]
@@ -165,6 +175,47 @@ def test_allowed_motor_intent_refuses_another_catalog_motor(fw_design):
     del intent["configuration"]["allowed_motors"]
     path.write_text(yaml.safe_dump(intent), encoding="utf-8")
     assert evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)["departure"] == "hand_launch"
+
+
+def test_propeller_table_policy_comes_from_the_intent(fw_design):
+    from planeopt.mvp_evaluate import propeller_table_policy
+
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    assert propeller_table_policy(intent) == "hold_top_re"
+    assert propeller_table_policy(yaml.safe_load((REPO / "designs" / "sae-adv-2027" / "intent.yaml").read_bytes())) == "refuse"
+    intent["configuration"]["propeller_table_above_range"] = "extrapolate"
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    with pytest.raises(ValueError, match="propeller_table_above_range must be one of"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+
+
+def test_study_names_the_checks_that_read_held_propeller_coefficients():
+    from types import SimpleNamespace
+
+    from planeopt.mvp_fw_study import HandLaunchResult, _Study
+
+    held = dict(status="held", table_key="uiuc_ancf_9x6", rpm=10800., re_75=9.2e4,
+                rpm_beyond_measured=3347., re_beyond_measured=2.6e4)
+    out = HandLaunchResult(checks={
+        "hand_launch_screen": {"status": "open", "cases": [
+            {"case": "warm", "screens": {"thrust_to_weight": {"static_power": {"propeller_table": held}},
+                                         "climb_rate": {"full_power": {"propeller_table": held}}}},
+        ]},
+        "cruise_endurance": {"status": "pass", "cases": [
+            {"case": "warm pack_forward cruise", "trim": {"power": {"propeller_table": {"status": "measured"}}}},
+        ]},
+    })
+    study = SimpleNamespace(out=out, setup=SimpleNamespace(requirement_ids={"hand_launch_screen": "W10"}),
+                            power=SimpleNamespace(table_above_range="hold_top_re"))
+    _Study._report_held_coefficients(study)
+    points = out.checks["hand_launch_screen"]["propeller_table_held"]
+    assert [point["evidence"] for point in points] == ["screens.thrust_to_weight.static_power",
+                                                       "screens.climb_rate.full_power"]
+    assert points[0]["case"] == "warm" and points[0]["rpm_beyond_measured"] == 3347.
+    assert "propeller_table_held" not in out.checks["cruise_endurance"]
+    assert out.tracked["propeller_table_hold"]["checks"].keys() == {"hand_launch_screen"}
+    assert out.not_checked[-1].endswith("in W10 hand_launch_screen")
 
 
 def test_pending_sae_accepts_subset_without_energy(sae_design):

@@ -38,6 +38,14 @@ _POWER_FIELDS = {
     "battery": ("cells", "capacity_mah", "nominal_voltage_v", "discharge_c", "usable_energy_wh",
                 "pack_resistance_ohm"),
 }
+# How operating points above a propeller table's measured RPM or Reynolds
+# range are treated. The advance-ratio range is always strict.
+PROPELLER_TABLE_POLICIES = ("refuse", "hold_top_re")
+_HELD_BASIS = ("Above the measured RPM or Reynolds range, Ct and Cp are held at the table's "
+               "highest measured Reynolds number for the point's advance ratio")
+# The held search reaches past the motor's no-load speed at full charge so that
+# full duty always lies inside it.
+_HELD_SPEED_ALLOWANCE = 1.5
 _UNCALIBRATED_PROP_RATIO = {
     "low": .8, "expected": 1., "high": 1.2,
     "basis": "Uncalibrated coefficient sensitivity, covering the size of the largest observed static table error.",
@@ -90,6 +98,24 @@ def catalog_power_ranges(entries, motor_id, prop_id, esc_id, battery_id):
 
 
 @dataclass(frozen=True)
+class _ChannelWindow:
+    """One channel's searchable propeller speeds at an airspeed, in rev/s.
+
+    [low, high] lies inside the table's measured RPM, J and Reynolds ranges.
+    held_high extends it upward under the hold policy and equals high otherwise.
+    """
+    table: propulsion.PropTable
+    low: float
+    high: float
+    held_high: float
+    chain: object
+    voltage_ratio: float
+    current_limits: dict
+    peak_allowed: bool
+    describe: object
+
+
+@dataclass(frozen=True)
 class InstalledPower:
     train: PowertrainConfig
     resistance_ohm: float
@@ -108,6 +134,7 @@ class InstalledPower:
     propeller_calibration: str = "uncalibrated"
     motor_count: int = 2
     channel_models: tuple[InstalledPower, ...] = ()
+    table_above_range: str = "refuse"
 
     @classmethod
     def from_catalog(cls, entries, channels, battery_id, *, variations=None, **kwargs):
@@ -136,8 +163,14 @@ class InstalledPower:
 
     @classmethod
     def _from_catalog(cls, entries, motor_id, prop_id, esc_id, battery_id, *,
-                      usable_energy_multiplier, variations=None, allow_proposed=False, motor_count=2):
-        """A variation maps (part ID, quantity) to 'low' or 'high'."""
+                      usable_energy_multiplier, variations=None, allow_proposed=False, motor_count=2,
+                      table_above_range="refuse"):
+        """A variation maps (part ID, quantity) to 'low' or 'high'.
+
+        table_above_range names a PROPELLER_TABLE_POLICIES entry.
+        """
+        if table_above_range not in PROPELLER_TABLE_POLICIES:
+            raise ValueError(f"Propeller table policy must be one of {PROPELLER_TABLE_POLICIES}")
         ids = (motor_id, prop_id, esc_id, battery_id)
         parts = []
         for key, kind in zip(ids, ("motor", "propeller", "esc", "battery"), strict=True):
@@ -210,7 +243,7 @@ class InstalledPower:
             (nominal, full), voltage, peak_current, peak_duration, voltage_ratio, thrust_ratio,
             bench_esc_efficiency=bench_esc_efficiency,
             propeller_calibration="static bench" if prop.get("static_calibration") else "uncalibrated",
-            motor_count=motor_count,
+            motor_count=motor_count, table_above_range=table_above_range,
         )
         if variants:
             raise ValueError(f"Unknown catalog variations: {list(variants)}")
@@ -230,26 +263,63 @@ class InstalledPower:
         if speed_ms == 0 and jmin > 0:
             raise ValueError("Propeller fit excludes static operation at J=0")
         low, high = (rpm / 60 for rpm in table.meta["rpm_range"])
+        measured_top = high
         low = max(low, speed_ms / (diameter * jmax))
-        if jmin > 0:
-            high = min(high, speed_ms / (diameter * jmin))
+        j_top = speed_ms / (diameter * jmin) if jmin > 0 else math.inf
+        high = min(high, j_top)
         # Re^2 is affine in n^2 at fixed forward speed (75%-span blade speed).
         k = float(table.reynolds(0, 1, atmosphere=atmosphere)) / propulsion.OMEGA_75
         def revs_at_re(re):
             return math.sqrt(max(0., (re / k)**2 - (speed_ms / diameter)**2)) / propulsion.OMEGA_75
         low = max(low, revs_at_re(table.re_range[0]))
         high = min(high, revs_at_re(table.re_range[1]))
-        if low >= high:
+        hold = self.table_above_range == "hold_top_re"
+        held_high = high
+        if hold:
+            # Only the speeds above the measured window are held; J stays strict.
+            no_load = self.train.motor.kv_rpm_per_volt * self.open_circuit_voltage_range_v[1] / 60
+            held_high = max(high, min(j_top, _HELD_SPEED_ALLOWANCE * no_load))
+        if low >= held_high or (not hold and low >= high):
             raise ValueError("No intersection of the propeller RPM, J and Reynolds fit domains")
+        measured_high = high
+        # An empty measured window leaves only held speeds above low.
+        high = max(high, low)
+
+        def measured_chain(n):
+            return propulsion.chain(speed_ms, n, self.train, atmosphere=atmosphere)
+
+        def coefficient_revs(n):
+            # The highest measured Reynolds number at this advance ratio.
+            j = speed_ms / (n * diameter)
+            return min(n, measured_top, table.re_range[1] / (k * math.sqrt(propulsion.OMEGA_75**2 + j**2)))
 
         def chain(n):
-            return propulsion.chain(speed_ms, n, self.train, atmosphere=atmosphere)
+            if n <= measured_high:
+                return measured_chain(n)
+            return propulsion.chain(speed_ms, n, self.train, atmosphere=atmosphere,
+                                    coefficient_revs=coefficient_revs(n))
+
+        def describe(n):
+            j = speed_ms / (n * diameter)
+            re = float(table.reynolds(j, n, atmosphere=atmosphere))
+            revs = n if n <= measured_high else coefficient_revs(n)
+            label = dict(status="held" if revs < n else "measured", table_key=table.key, rpm=n * 60,
+                         re_75=re, measured_rpm_max=measured_top * 60, measured_re_max=table.re_range[1])
+            if revs < n:
+                label.update(
+                    basis=_HELD_BASIS, coefficient_rpm=revs * 60,
+                    coefficient_re_75=float(table.reynolds(j, revs, atmosphere=atmosphere)),
+                    rpm_beyond_measured=max(0., (n - measured_top) * 60),
+                    re_beyond_measured=max(0., re - table.re_range[1]),
+                )
+            return label
 
         # The bench fit starts at the ESC input. Adjust only for a known difference in ESCs.
         esc_adjustment = (self.train.esc_efficiency / self.bench_esc_efficiency
                           if self.bench_esc_efficiency is not None else 1.)
         voltage_ratio = self.effective_voltage_ratio * esc_adjustment
-        return table, low, high, chain, voltage_ratio, current_limits, peak_allowed
+        return _ChannelWindow(table, low, high, held_high, chain if hold else measured_chain,
+                              voltage_ratio, current_limits, peak_allowed, describe)
 
     def _motor_input_power(self, state):
         # Use bench input power for the rating when motor and ESC losses cannot be split.
@@ -291,9 +361,9 @@ class InstalledPower:
                                      segment_duration_s, auxiliary_power_w, thrust_projection)
         if thrust_projection is not None:
             required_thrust_n *= self.motor_count / math.fsum(thrust_projection)
-        table, low, high, chain, voltage_ratio, current_limits, peak_allowed = self._channel_at_speed(
-            speed_ms, atmosphere, segment_duration_s,
-        )
+        window = self._channel_at_speed(speed_ms, atmosphere, segment_duration_s)
+        table, low, high, chain = window.table, window.low, window.high, window.chain
+        voltage_ratio, current_limits, peak_allowed = window.voltage_ratio, window.current_limits, window.peak_allowed
 
         def full_duty_residual(state):
             voltage_at_full_duty = state["voltage"] / voltage_ratio
@@ -326,11 +396,16 @@ class InstalledPower:
         limiting_constraints = []
         lower, upper = residual(low), residual(high)
         in_domain = lower * upper <= 0
+        held_high = window.held_high
         if in_domain:
             n = brentq(residual, low, high)
+        elif lower < 0 and upper < 0 and held_high > high and residual(held_high) >= 0:
+            # The point lies above the measured speeds, where the coefficients are held.
+            n = brentq(residual, high, held_high)
+            in_domain = True
         elif required_thrust_n is None and lower < 0 and upper < 0:
             # Full duty would exceed the data domain, but a limiter may intervene first.
-            n = high
+            n = held_high
         else:
             raise ValueError("Operating point lies outside the fitted propeller domain")
         state = chain(n)
@@ -345,7 +420,9 @@ class InstalledPower:
 
                 if constraint(low) < 0:
                     raise ValueError(f"{key} limit lies below the fitted propeller domain")
-                bounds[key] = brentq(constraint, low, n)
+                # Search the measured speeds first when the limit already binds there.
+                top = high if n > high and constraint(high) < 0 else n
+                bounds[key] = brentq(constraint, low, top)
             if bounds:
                 n = min(bounds.values())
                 state = chain(n)
@@ -388,6 +465,7 @@ class InstalledPower:
             esc_rating="peak" if peak_allowed else "continuous",
             esc_peak_duration_s=self.esc_peak_duration_s, esc_peak_current_a=self.esc_peak_current_a,
             proposal_ids=list(self.proposal_ids), propeller_calibration=self.propeller_calibration,
+            **({"propeller_table": window.describe(n)} if self.table_above_range != "refuse" else {}),
         )
 
     def _mixed_point(self, speed, atmosphere, voc, required_thrust, duration, auxiliary, projection):
@@ -395,8 +473,9 @@ class InstalledPower:
         # receives the same command but solves for its own RPM and current.
         channel_windows = [model._channel_at_speed(speed, atmosphere, duration)
                            for model in self.channel_models]
-        bounds = [(float(chain(low)["voltage"] / ratio), float(chain(high)["voltage"] / ratio))
-                  for _, low, high, chain, ratio, _, _ in channel_windows]
+        bounds = [(float(window.chain(window.low)["voltage"] / window.voltage_ratio),
+                   float(window.chain(window.held_high)["voltage"] / window.voltage_ratio))
+                  for window in channel_windows]
         minimum = max(lo for lo, _ in bounds)
         maximum = min(hi for _, hi in bounds)
         if not minimum < maximum:
@@ -408,7 +487,8 @@ class InstalledPower:
             margins = {}
             for index, (model, window, bounds_i) in enumerate(
                     zip(self.channel_models, channel_windows, bounds, strict=True), start=1):
-                table, low, high, chain, ratio, current_limits, peak = window
+                table, low, high, chain = window.table, window.low, window.held_high, window.chain
+                ratio, current_limits, peak = window.voltage_ratio, window.current_limits, window.peak_allowed
                 lower_voltage, upper_voltage = bounds_i
                 if command <= lower_voltage:
                     n = low
@@ -431,6 +511,7 @@ class InstalledPower:
                     re_75=float(table.reynolds(state["J"], n, atmosphere=atmosphere)),
                     electrical_power_w=command * current, current_limits=current_limits,
                     esc_rating="peak" if peak else "continuous", propeller_calibration=model.propeller_calibration,
+                    **({"propeller_table": window.describe(n)} if model.table_above_range != "refuse" else {}),
                 ))
             total_power = auxiliary + math.fsum(motor["electrical_power_w"] for motor in motors)
             discriminant = voc**2 - 4 * self.resistance_ohm * total_power

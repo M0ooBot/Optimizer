@@ -48,8 +48,11 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
         catalog_mass["tattu-funfly-1300"].expected * .045
     )
     mass = {part.component_id: part.mass_kg for part in forward.components}
-    y_squared = sum(mass[key] * .25**2 for key in (*surfaces, *spars))
-    y_squared += (mass["servo_elevon_left"] + mass["servo_elevon_right"]) * .052**2
+    # The receiver sits off the centreline, so the CG does too.
+    cg_y = forward.cg_xyz_m[1]
+    y_squared = sum(mass[key] * (.25**2 + cg_y**2) for key in (*surfaces, *spars))
+    y_squared += sum(part.mass_kg * ((part.station_xyz_m or (0, 0, 0))[1] - cg_y)**2
+                     for part in forward.components if part.component_id not in (*surfaces, *spars))
     z_squared = sum(part.mass_kg * ((part.station_xyz_m or (0, 0, 0))[2] - forward.cg_xyz_m[2])**2
                     for part in forward.components)
     assert forward.inertia_kg_m2[0][0] == pytest.approx(y_squared + z_squared)

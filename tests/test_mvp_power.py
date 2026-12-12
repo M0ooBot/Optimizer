@@ -300,6 +300,83 @@ def test_kde_proposed_esc_covers_its_rating():
     assert motor["continuous_current_a"] == motor["maker_180_s_current_a"]
 
 
+def _kde_folding(policy="hold_top_re", prop="aero-naut-camcarbon-9x6-folding"):
+    from planeopt.mvp_power import InstalledPower
+
+    kwargs = {} if policy is None else {"table_above_range": policy}
+    return InstalledPower.from_catalog(
+        catalog_parts(CATALOG), [("kde2315xf-965", prop, "skywalker-30-mini")], "tattu-funfly-1300",
+        allow_proposed=True, usable_energy_multiplier=RESERVE, **kwargs,
+    )
+
+
+def test_held_folding_table_assesses_full_throttle_above_its_measured_rpm():
+    power = _kde_folding()
+    meta = propulsion.PropTable("uiuc_ancf_9x6").meta
+    for speed in (0., 9.):
+        point = power.operating_point(speed, STANDARD_ATMOSPHERE, auxiliary_power_w=2.)
+        table = point["propeller_table"]
+        assert table["status"] == "held" and table["table_key"] == "uiuc_ancf_9x6"
+        assert point["duty_fraction"] == pytest.approx(1) and not point["violations"]
+        assert table["rpm"] == pytest.approx(point["rpm"]) and point["rpm"] > meta["rpm_range"][1]
+        assert table["coefficient_rpm"] <= meta["rpm_range"][1]
+        assert table["coefficient_re_75"] <= meta["re_range"][1] * (1 + 1e-12)
+        assert table["rpm_beyond_measured"] == pytest.approx(point["rpm"] - meta["rpm_range"][1])
+        assert table["re_beyond_measured"] == pytest.approx(point["re_75"] - meta["re_range"][1])
+        # Thrust at the held point uses the coefficients at the measured top Reynolds number.
+        held = propulsion.PropTable("uiuc_ancf_9x6")
+        n = point["rpm"] / 60
+        thrust = (held.ct(point["j"], table["coefficient_rpm"] / 60, atmosphere=STANDARD_ATMOSPHERE)
+                  * STANDARD_ATMOSPHERE.rho * n**2 * power.train.prop.diameter_m**4)
+        assert point["thrust_n"] == pytest.approx(power.thrust_ratio * thrust)
+    with pytest.raises(ValueError, match="outside the fitted propeller domain"):
+        _kde_folding("refuse").operating_point(0., STANDARD_ATMOSPHERE, auxiliary_power_w=2.)
+
+
+def test_held_folding_table_reports_a_limit_that_binds_above_the_measured_range():
+    point = _kde_folding(prop="aero-naut-camcarbon-11x6-folding").operating_point(0., STANDARD_ATMOSPHERE)
+    assert point["limiting_constraints"] == ["motor_current_a"]
+    assert point["motor_current_a"] == pytest.approx(26)
+    assert point["propeller_table"]["status"] == "held"
+
+
+def test_held_policy_leaves_cruise_inside_the_table_unchanged():
+    held = _kde_folding().operating_point(12., STANDARD_ATMOSPHERE, required_thrust_n=1.5, auxiliary_power_w=2.)
+    strict = _kde_folding(None).operating_point(12., STANDARD_ATMOSPHERE, required_thrust_n=1.5, auxiliary_power_w=2.)
+    label = held.pop("propeller_table")
+    assert label["status"] == "measured" and "coefficient_rpm" not in label
+    assert held == strict
+    assert "propeller_table" not in strict
+
+
+def test_held_policy_keeps_the_advance_ratio_range_strict():
+    power = _kde_folding()
+    jmax = propulsion.PropTable("uiuc_ancf_9x6").meta["j_range"][1]
+    with pytest.raises(ValueError, match="outside the fitted propeller domain"):
+        # A tiny thrust at speed needs a slower propeller than J's upper bound allows.
+        power.operating_point(25., STANDARD_ATMOSPHERE, required_thrust_n=.05)
+    point = power.operating_point(25., STANDARD_ATMOSPHERE, required_thrust_n=1.)
+    assert point["j"] <= jmax
+
+
+def test_held_policy_labels_each_channel_of_a_mixed_installation():
+    from planeopt.mvp_power import InstalledPower
+
+    channels = [("kde2315xf-965", prop, "skywalker-30-mini")
+                for prop in ("aero-naut-camcarbon-9x6-folding", "aero-naut-camcarbon-z-9x5-folding")]
+    power = InstalledPower.from_catalog(catalog_parts(CATALOG), channels, "tattu-funfly-1300", allow_proposed=True,
+                                        usable_energy_multiplier=RESERVE, table_above_range="hold_top_re")
+    point = power.operating_point(0., STANDARD_ATMOSPHERE)
+    assert [motor["propeller_table"]["status"] for motor in point["motor_operating_points"]] == ["held", "held"]
+    strict = InstalledPower.from_catalog(catalog_parts(CATALOG), channels, "tattu-funfly-1300", allow_proposed=True,
+                                         usable_energy_multiplier=RESERVE)
+    with pytest.raises(ValueError):
+        strict.operating_point(0., STANDARD_ATMOSPHERE)
+    with pytest.raises(ValueError, match="policy must be one of"):
+        InstalledPower.from_catalog(catalog_parts(CATALOG), channels, "tattu-funfly-1300", allow_proposed=True,
+                                    usable_energy_multiplier=RESERVE, table_above_range="extrapolate")
+
+
 def test_measured_folding_table_refuses_full_throttle_beyond_its_rpm_and_solves_cruise():
     from planeopt.mvp_power import InstalledPower
 
