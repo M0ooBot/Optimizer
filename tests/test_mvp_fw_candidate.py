@@ -76,6 +76,109 @@ def _bound_evidence(folder, *, edit_spar=lambda item: None, edit_envelope=lambda
     return source["workbook_sha256"], envelope["catalog_sha256"]
 
 
+def _light_evidence(folder, workbook_sha256="1" * 64, catalog_sha256="2" * 64, *, screening="no_issue_found"):
+    manifest = _read(folder, "candidate.json")
+    for key in ("step_sha256", "converter_files_sha256", "checks_sha256", "spar_sha256", "envelope_sha256"):
+        manifest.pop(key, None)
+    spar = _read(folder, "spar-result.json")["spars"]["wing_spar"]
+    spar["screening"] = dict(method="sampled_sections", status=screening)
+    for half in spar["halves"].values():
+        for key in ("checks", "step_sha256", "min_wall_mm", "worst_skin_point_mm"):
+            half.pop(key, None)
+        half["screening"] = dict(status=screening, issues=[], sampled_wall_margin_mm=.3)
+    manifest.update(export_mode="light", workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256)
+    analysis = {key: manifest[key] for key in (
+        "source_revision", "sections_sha256", "datum_offset_xyz_m", "workbook_sha256", "catalog_sha256",
+    )}
+    analysis.update(producer="WingBuilder", spar=spar, print_fit={})
+    manifest["analysis_sha256"] = _write(folder, "analysis.json", analysis)
+    _write(folder, "candidate.json", manifest)
+    for name in ("spar.json", "spar-result.json", "envelope-result.json"):
+        (folder / name).unlink()
+    return workbook_sha256, catalog_sha256
+
+
+def test_light_bundle_preserves_sampled_geometry_and_keeps_cad_checks_open(bundle):
+    full = read_candidate(bundle)
+    workbook, catalog = _light_evidence(bundle, screening="concern")
+    light = read_candidate(bundle)
+    assert full.export_mode == "full" and light.export_mode == "light"
+    assert light.planform() == full.planform()
+    for name in ("definition.json", "sections.json"):
+        assert light.hashes[name] == full.hashes[name]
+    assert candidate_input_names(light.manifest) == light.hashes.keys() == {
+        "candidate.json", "definition.json", "sections.json", "analysis.json",
+    }
+    assert set(light.hashes) == {path.name for path in bundle.iterdir()}
+    assert light.spar is light.envelope is None
+    assert all(row["status"] == "open" and row["reason"] == "Pending full CAD export"
+               for row in light.fidelity.values())
+    w8, reason, detail = spar_verdict(light, workbook, catalog_sha256=catalog, include_detail=True)
+    assert w8 is None and reason == "Pending full CAD export. Sampled sections found a spar concern"
+    assert detail["section_spar_screen"]["screening"]["status"] == "concern"
+    assert envelope_verdict(light, workbook, catalog) == (None, "Pending full CAD export", {})
+    w1, _, detail = print_fit(light)
+    assert w1 is None
+    assert detail["segments_per_half"] == 2
+    assert detail["manufactured_piece_fit"]["tip_fin_right"] == {
+        "status": "open", "reason": "Pending full CAD export",
+    }
+    _, spars = flying_wing_mass_elements(light, workbook_sha256=workbook, catalog_sha256=catalog)
+    assert sum(length for length, _ in spars["wing_spar"]) == pytest.approx(1.02)
+    assert flying_wing_mass_elements(light, workbook_sha256=workbook, catalog_sha256="stale")[1] == {}
+
+
+@pytest.mark.parametrize("name", ["definition.json", "sections.json", "analysis.json"])
+def test_light_bundle_rejects_changed_input_bytes(bundle, name):
+    _light_evidence(bundle)
+    (bundle / name).write_bytes(b"{}")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        read_candidate(bundle)
+
+
+def test_light_bundle_requires_bound_analysis(bundle):
+    _light_evidence(bundle)
+    (bundle / "analysis.json").unlink()
+    with pytest.raises(ValueError, match="missing artifact analysis.json"):
+        read_candidate(bundle)
+
+
+@pytest.mark.parametrize("field", ["source_revision", "sections_sha256", "workbook_sha256", "catalog_sha256",
+                                    "datum_offset_xyz_m"])
+def test_light_bundle_requires_consistent_analysis_bindings(bundle, field):
+    _light_evidence(bundle)
+    manifest = _read(bundle, "candidate.json")
+    analysis = _read(bundle, "analysis.json")
+    analysis[field] = "other"
+    manifest["analysis_sha256"] = _write(bundle, "analysis.json", analysis)
+    _write(bundle, "candidate.json", manifest)
+    with pytest.raises(ValueError, match=f"disagrees with the candidate {field}"):
+        read_candidate(bundle)
+
+
+@pytest.mark.parametrize("field", ["step_sha256", "converter_files_sha256", "spar_sha256", "envelope_sha256",
+                                    "checks_sha256"])
+def test_light_bundle_rejects_advertised_cad_artifacts(bundle, field):
+    _light_evidence(bundle)
+    manifest = _read(bundle, "candidate.json")
+    manifest[field] = "0" * 64
+    _write(bundle, "candidate.json", manifest)
+    with pytest.raises(ValueError, match="advertises full CAD artifacts"):
+        read_candidate(bundle)
+
+
+@pytest.mark.parametrize("change", ["missing", "tampered"])
+def test_legacy_full_bundle_requires_advertised_step(bundle, change):
+    _bound_evidence(bundle)
+    path = bundle / "tip_fin_right.step"
+    if change == "missing":
+        path.unlink()
+    else:
+        path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match=f"{change if change == 'missing' else 'checksum mismatch'}.*tip_fin_right.step"):
+        read_candidate(bundle)
+
+
 def test_geometry_is_continuous_through_fin_joint_with_bare_main_reference(bundle):
     candidate = read_candidate(bundle)
     full, = candidate.airplane.wings

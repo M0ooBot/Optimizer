@@ -37,10 +37,27 @@ FW_STEP_ROLES = frozenset({
 })
 _CONVERTER_FILE = re.compile(r"outer_panel_(left|right)([._-][a-z0-9_.-]+)?\.(sldcrv|airfoils\.json)")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+_LIGHT_INPUTS = ("workbook_sha256", "catalog_sha256")
+_CAD_BINDINGS = frozenset({"step_sha256", "converter_files_sha256", "spar_sha256", "envelope_sha256",
+                          "checks_sha256"})
+PENDING_FULL_CAD_EXPORT = "Pending full CAD export"
 
 
 def _fw_file_hashes(manifest):
     hashes = {"definition.json": manifest.get("definition_sha256")}
+    if "export_mode" in manifest:
+        if manifest["export_mode"] != "light":
+            raise ValueError("Unsupported flying-wing export mode")
+        if _CAD_BINDINGS.intersection(manifest):
+            raise ValueError("Light flying-wing candidate advertises full CAD artifacts")
+        for key in _LIGHT_INPUTS:
+            value = manifest.get(key)
+            if not isinstance(value, str) or not _SHA256.fullmatch(value):
+                raise ValueError(f"Invalid light flying-wing {key}")
+        hashes["analysis.json"] = manifest.get("analysis_sha256")
+        return hashes
+    if any(key in manifest for key in (*_LIGHT_INPUTS, "analysis_sha256")):
+        raise ValueError("Light flying-wing bindings need export_mode 'light'")
     steps = manifest.get("step_sha256", {})
     if not isinstance(steps, dict) or not steps.keys() <= FW_STEP_ROLES | {"wing"}:
         raise ValueError("Invalid flying-wing STEP roles")
@@ -98,6 +115,16 @@ class Candidate:
     fw_geometry: FlyingWingGeometry | None = None
     envelope: dict | None = None
     folder: Path | None = None
+    light_analysis: dict | None = None
+
+    @property
+    def export_mode(self):
+        return self.manifest.get("export_mode", "full")
+
+    def light_inputs_match(self, workbook_sha256, catalog_sha256):
+        return self.light_analysis is not None and (
+            workbook_sha256, catalog_sha256
+        ) == tuple(self.manifest[key] for key in _LIGHT_INPUTS)
 
     def planform(self):
         outlines = []
@@ -164,6 +191,8 @@ def read_candidate(folder: Path) -> Candidate | None:
     sections = json.loads(section_bytes)
     if m.get("tail_type") not in ("conventional", "v_tail", "none") or not m.get("source_revision"):
         raise ValueError("Candidate needs a source revision and supported tail type")
+    if "export_mode" in m and m["tail_type"] != "none":
+        raise ValueError("Light export is supported only for flying-wing candidates")
     offset = np.asarray(m["datum_offset_xyz_m"], dtype=float)
     if offset.shape != (3,) or not np.isfinite(offset).all() or abs(offset[1]) > 1e-9:
         raise ValueError("Expected a finite centreline aircraft datum translation")
@@ -246,8 +275,19 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
     evidence = {}
     for name, expected in _fw_file_hashes(manifest).items():
         data = _bound_bytes(folder, name, expected, hashes)
-        if name in ("spar.json", "envelope-result.json", "checks.json"):
+        if name in ("analysis.json", "spar.json", "envelope-result.json", "checks.json"):
             evidence[name] = json.loads(data)
+    light = manifest.get("export_mode") == "light"
+    analysis = evidence.get("analysis.json")
+    if light:
+        from .mvp_fw_evidence import validate_light_analysis
+
+        if not isinstance(analysis, dict) or analysis.get("producer") != "WingBuilder":
+            raise ValueError("Light analysis does not identify the WingBuilder producer")
+        for key in (*_LIGHT_INPUTS, "sections_sha256", "source_revision", "datum_offset_xyz_m"):
+            if analysis.get(key) != manifest[key]:
+                raise ValueError(f"Light analysis disagrees with the candidate {key}")
+        validate_light_analysis(analysis, mass)
     spar = None
     reference = evidence.get("spar.json")
     if "spar.json" in evidence:
@@ -267,6 +307,8 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
             stations=len(rows), max_guide_interval_mm=float(max(np.diff(guide))),
             status="cannot assess", reason="Bundle contains no bound WingBuilder loft-to-law measurement",
         )
+        if light:
+            fidelity[name].update(status="open", reason=PENDING_FULL_CAD_EXPORT)
     if "checks.json" in evidence:
         checks = evidence["checks.json"]
         report = checks.get("cad") if isinstance(checks, dict) else None
@@ -288,11 +330,22 @@ def _read_flying_wing(folder, manifest, sections, offset, hashes):
                                      reason=f"WingBuilder loft to law, {maximum:.6g} mm maximum "
                                             "across the reported surfaces (0.012 mm gate)")
     return Candidate(folder.name, manifest, hashes, full, spar, fidelity, bare, geometry,
-                     evidence.get("envelope-result.json"), folder)
+                     evidence.get("envelope-result.json"), folder, light_analysis=analysis)
 
 
-def spar_verdict(candidate, workbook_sha256=None, *, include_detail=False):
+def spar_verdict(candidate, workbook_sha256=None, *, catalog_sha256=None, include_detail=False):
     """Read every verdict from the original candidate-specific WingBuilder result."""
+    if candidate is not None and candidate.export_mode == "light":
+        detail = {}
+        reason = PENDING_FULL_CAD_EXPORT
+        if candidate.light_inputs_match(workbook_sha256, catalog_sha256):
+            from .mvp_fw_evidence import SECTION_SPAR_SCREEN_SUMMARIES
+
+            spar = candidate.light_analysis["spar"]
+            detail["section_spar_screen"] = spar
+            reason += f". {SECTION_SPAR_SCREEN_SUMMARIES[spar['screening']['status']]}"
+        result = None, reason
+        return (*result, detail) if include_detail else result
     if candidate is None or candidate.spar is None:
         result = None, "WingBuilder straight-spar evidence is missing for this revision"
         return (*result, {}) if include_detail else result

@@ -288,7 +288,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
             saved = save_run(design, result, "evaluation", inputs=snapshot)
         if include_detail:
             return saved
-        summary = {k: saved[k] for k in ("run_id", "revision", "not_checked", "prediction_lb",
+        summary = {k: saved[k] for k in ("run_id", "revision", "export_mode", "not_checked", "prediction_lb",
                        "prediction_disagrees_by_factor_of_two", "geometry_fidelity", "catalog_mass_differences",
                        "departure", "runtime", "primary_measure", "recommended_cg", "tracked", "library_checks") if k in saved}
         if "payload" in saved:

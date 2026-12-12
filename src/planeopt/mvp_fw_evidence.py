@@ -6,7 +6,7 @@ import re
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from .mvp_candidate import FW_STEP_ROLES
+from .mvp_candidate import FW_STEP_ROLES, PENDING_FULL_CAD_EXPORT
 from .mvp_fw_geometry import finite_number, finite_vector
 
 _SPAR_CHECKS = ("straight", "through_all_joints", "tip_engagement", "wall_clearance")
@@ -23,6 +23,54 @@ _BOX_PARTS = {
 CENTRE_SOCKET_ENGAGEMENT_DIAMETERS = 5
 # WingBuilder's round SPAR_STOCK entries, in millimetres.
 _ROUND_STOCK_DIAMETERS = {"carbon-tube-6mm": 6., "carbon-tube-10mm": 10.}
+SECTION_SPAR_SCREEN_SUMMARIES = {
+    "no_issue_found": "Sampled sections found no spar concern",
+    "concern": "Sampled sections found a spar concern",
+    "inconclusive": "Sampled spar screening was inconclusive",
+}
+
+
+def _valid_spar_axis(half, side):
+    return (finite_vector(half.get("axis_root_mm"))
+            and finite_vector(half.get("axis_direction"))
+            and math.isclose(math.hypot(*half["axis_direction"]), 1, abs_tol=1e-5)
+            and half["axis_direction"][0] * (-1 if side == "right" else 1) > 0)
+
+
+def _valid_stock_geometry(spar, mass, halves):
+    stock = spar.get("stock")
+    length = spar.get("installed_length_m")
+    stock_diameter = spar.get("stock_diameter_mm")
+    channel_diameter = spar.get("channel_diameter_mm")
+    return (isinstance(stock, str) and stock in _ROUND_STOCK_DIAMETERS
+            and stock == mass["spar_stock_ids"]["wing_spar"]
+            and finite_number(length) and length > 0 and length == mass["spar_lengths_m"]["wing_spar"]
+            and math.isclose(length, sum(half["installed_length_m"] for half in halves.values()), abs_tol=1e-9)
+            and finite_number(stock_diameter) and finite_number(channel_diameter)
+            and stock_diameter == _ROUND_STOCK_DIAMETERS[stock] and 0 < stock_diameter <= channel_diameter)
+
+
+def validate_light_analysis(analysis, mass):
+    """Validate the section-based spar estimate before using it for mass or screening."""
+    if not isinstance(analysis.get("print_fit"), dict):
+        raise ValueError("Light analysis needs the section-based print screen")
+    spar = analysis.get("spar")
+    if not isinstance(spar, dict) or not isinstance(spar.get("halves"), dict) or set(spar["halves"]) != {"left", "right"}:
+        raise ValueError("Light analysis needs spar estimates for both halves")
+    halves = spar["halves"]
+    for side, half in halves.items():
+        if (not isinstance(half, dict) or not _valid_spar_axis(half, side)
+                or not finite_number(half.get("installed_length_m"))
+                or half["installed_length_m"] <= 0
+                or not finite_number(half.get("centre_socket_engagement_mm"))
+                or not 0 <= half["centre_socket_engagement_mm"] <= 1000 * half["installed_length_m"]):
+            raise ValueError(f"Invalid light spar axis or installed length for {side}")
+    if not _valid_stock_geometry(spar, mass, halves):
+        raise ValueError("Light spar stock or installed length disagrees with candidate mass geometry")
+    screening = spar.get("screening")
+    if (not isinstance(screening, dict) or screening.get("method") != "sampled_sections"
+            or screening.get("status") not in tuple(SECTION_SPAR_SCREEN_SUMMARIES)):
+        raise ValueError("Invalid light spar screening method or status")
 
 
 def _source_mismatch(candidate, source, workbook_sha256):
@@ -54,10 +102,7 @@ def _valid_spar_half(half, side):
         "required_full_diameter_engagement_mm", "required_wall_mm",
     )
     if (not all(finite_number(half.get(key)) for key in measurements)
-            or not finite_vector(half.get("axis_root_mm"))
-            or not finite_vector(half.get("axis_direction"))
-            or not math.isclose(math.hypot(*half["axis_direction"]), 1, abs_tol=1e-5)
-            or half["axis_direction"][0] * (-1 if side == "right" else 1) <= 0):
+            or not _valid_spar_axis(half, side)):
         return False
     length = half["installed_length_m"]
     socket = half["centre_socket_engagement_mm"]
@@ -111,18 +156,10 @@ def flying_wing_spar_verdict(candidate, workbook_sha256):
         if source["checks"][key] != all(half["checks"][key] for half in halves.values()):
             return None, f"WingBuilder spar aggregate disagrees with the half results: {key}", {}
     mass = candidate.manifest["mass_geometry"]
-    length = spar.get("installed_length_m")
-    stock = spar.get("stock")
-    stock_diameter = spar.get("stock_diameter_mm")
-    channel_diameter = spar.get("channel_diameter_mm")
-    if (not isinstance(stock, str) or stock not in _ROUND_STOCK_DIAMETERS or stock != mass["spar_stock_ids"]["wing_spar"]
-            or not finite_number(length) or length <= 0 or length != mass["spar_lengths_m"]["wing_spar"]
-            or not math.isclose(length, sum(half["installed_length_m"] for half in halves.values()),
-                                abs_tol=1e-9)
-            or not finite_number(stock_diameter) or not finite_number(channel_diameter)
-            or stock_diameter != _ROUND_STOCK_DIAMETERS[stock] or not 0 < stock_diameter <= channel_diameter):
+    if not _valid_stock_geometry(spar, mass, halves):
         return None, "WingBuilder spar stock, channel or installed length evidence is inconsistent", {}
     detail = dict(wing_spar=spar, checks=source["checks"])
+    stock_diameter = spar["stock_diameter_mm"]
     floor = CENTRE_SOCKET_ENGAGEMENT_DIAMETERS * stock_diameter
     for side, half in halves.items():
         if half.get("required_centre_socket_engagement_mm") is None:
@@ -234,6 +271,8 @@ def _installation_geometry_gaps(measured, disc, inputs, catalog):
 
 def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
                                 *, propeller_disc_clearance_min=_DISC_CLEARANCE_MM, inputs=None, catalog=None):
+    if candidate is not None and candidate.export_mode == "light":
+        return None, PENDING_FULL_CAD_EXPORT, {}
     if candidate is None or candidate.envelope is None:
         return None, "WingBuilder envelope evidence is missing for this revision", {}
     source = candidate.envelope
