@@ -59,7 +59,7 @@ def test_sources_marked_unredistributable_are_the_ones_git_ignores():
     assert marked == {name for name in WITH_STEP if f"data/catalog/sources/{name}/" in ignored}
 
 
-def test_approved_motor_needs_a_step_record():
+def test_approved_motor_needs_a_step_record(tmp_path):
     motor = _entry("tmotor-mn2806-evo-650", approval="approved")
     assert check_record(motor, DEFAULT_CATALOG) is True
     motor["geometry_mm"].pop("output_shaft")
@@ -75,7 +75,7 @@ def test_approved_motor_needs_a_step_record():
     motor = _without_step("tmotor-mn2806-evo-650", approval="approved",
                           approval_gaps=["No matching detailed STEP located"])
     with pytest.raises(ValueError, match="approved motor needs a recorded STEP"):
-        check_record(motor, DEFAULT_CATALOG)
+        check_record(motor, tmp_path)
 
 
 @pytest.mark.parametrize("name", ["skywalker-30-mini", "cnhl-3000", "aero-naut-camcarbon-9x6-folding", "radiomaster-er4"])
