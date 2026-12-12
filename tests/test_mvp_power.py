@@ -266,6 +266,40 @@ def test_folding_catalog_propellers_record_their_fitted_table_domain():
             assert (meta["diameter_in"], meta["pitch_in"]) == (entry["diameter_in"], entry["pitch_in"])
 
 
+def test_missing_motor_ratings_leave_the_power_checks_open_instead_of_crashing():
+    from planeopt.mvp_evaluate import _power_installation
+    from planeopt.mvp_inputs import read_workbook
+    from planeopt.mvp_power import InstalledPower
+    import yaml
+
+    design = CATALOG.parents[1] / "designs" / "flying-wing-1"
+    inputs = read_workbook(design / "workbook.xlsx", yaml.safe_load((design / "intent.yaml").read_bytes()))
+    assert inputs.parts["motor"].catalog_id == "kde2315xf-965"
+    parts = {key: entry | {"approval": "approved"} for key, entry in catalog_parts(CATALOG).items()}
+    power, _, gap, _ = _power_installation(inputs, parts, RESERVE)
+    assert gap == "" and power({}).train.motor.max_current_a == 26
+
+    ratings = ("continuous_current_a", "continuous_input_power_4s_w")
+    parts["kde2315xf-965"] = {k: v for k, v in parts["kde2315xf-965"].items() if k not in ratings}
+    power, _, gap, _ = _power_installation(inputs, parts, RESERVE)
+    assert power is None
+    assert gap == ("Catalog motor 'kde2315xf-965' lacks continuous_current_a, continuous_input_power_4s_w, "
+                   "so the installed power checks stay open")
+    with pytest.raises(ValueError, match="lacks continuous_current_a"):
+        InstalledPower.from_catalog(parts, [("kde2315xf-965", "aero-naut-camcarbon-9x6-folding",
+                                             "skywalker-30-mini")], "tattu-funfly-1300",
+                                    allow_proposed=True, usable_energy_multiplier=RESERVE)
+
+
+def test_kde_proposed_esc_covers_its_rating():
+    parts = catalog_parts(CATALOG)
+    motor = parts["kde2315xf-965"]
+    esc = parts[motor["proposed_esc_id"]]
+    assert esc["kind"] == "esc" and esc["continuous_current_a"] >= motor["continuous_current_a"]
+    assert motor["continuous_input_power_4s_w"] == motor["maker_180_s_power_w"]
+    assert motor["continuous_current_a"] == motor["maker_180_s_current_a"]
+
+
 def test_measured_folding_table_refuses_full_throttle_beyond_its_rpm_and_solves_cruise():
     from planeopt.mvp_power import InstalledPower
 

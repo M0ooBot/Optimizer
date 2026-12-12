@@ -28,6 +28,16 @@ def catalog_parts(directory: Path) -> dict[str, dict]:
 
 
 _PROP_CORRECTIONS = ("thrust_ratio", "torque_ratio")
+# Fields the installed power model reads from each catalog part. Propeller
+# coefficient corrections and the ESC peak rating are optional.
+_POWER_FIELDS = {
+    "motor": ("kv_rpm_per_v", "resistance_ohm", "no_load_current_a", "continuous_current_a",
+              "continuous_input_power_4s_w"),
+    "propeller": ("diameter_in", "pitch_in", "table_key", "max_rpm"),
+    "esc": ("efficiency", "continuous_current_a", "cells_min", "cells_max"),
+    "battery": ("cells", "capacity_mah", "nominal_voltage_v", "discharge_c", "usable_energy_wh",
+                "pack_resistance_ohm"),
+}
 _UNCALIBRATED_PROP_RATIO = {
     "low": .8, "expected": 1., "high": 1.2,
     "basis": "Uncalibrated coefficient sensitivity, covering the size of the largest observed static table error.",
@@ -136,6 +146,9 @@ class InstalledPower:
                 available = sorted(k for k, entry in entries.items() if entry["kind"] == kind)
                 near = get_close_matches(key or "", available, n=3, cutoff=0) if available else []
                 raise ValueError(f"Catalog lacks {kind} {key!r}; nearby part IDs: {near}")
+            if missing := [field for field in _POWER_FIELDS[kind] if field not in entries[key]]:
+                raise ValueError(f"Catalog {kind} {key!r} lacks {', '.join(missing)}, "
+                                 "so the installed power checks stay open")
             parts.append(entries[key])
         unapproved = tuple(key for key in ids if entries[key]["approval"] != "approved")
         if unapproved and not allow_proposed:
