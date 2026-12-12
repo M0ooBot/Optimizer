@@ -6,7 +6,7 @@
   "datasheet": "https://aero-naut.de/en/Zubehoer/Flugzubehoer/Luftschrauben/CAMcarbon-Klappluftschraube/",
   "read_date": "2026-12-07",
   "status": "buyable",
-  "approval": "proposed",
+  "approval": "approved",
   "override_revision": null,
   "diameter_in": 8,
   "pitch_in": 4,
@@ -28,5 +28,10 @@
     "j_range": [0.0, 0.6221],
     "re_range": [8657.0, 207356.0],
     "rpm_range": [1000, 23000]
-  }
+  },
+  "approval_gaps": [
+    "No matching detailed STEP located for the blades on the installed yoke, sleeve and mount, so W9 stays open for the propeller",
+    "Confirm the 42 mm yoke (8 mm bore) fits the T-Motor MN2806 EVO's M6 stud through a 6-to-8 mm sleeve",
+    "Weigh the assembled blades, yoke and fasteners. The mass is an estimate"
+  ]
 }

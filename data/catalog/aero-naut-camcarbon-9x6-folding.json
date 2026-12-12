@@ -6,7 +6,7 @@
   "datasheet": "https://aero-naut.de/en/CAM-Carbon-Klappluftschraube/SW10967",
   "read_date": "2026-12-12",
   "status": "buyable",
-  "approval": "proposed",
+  "approval": "approved",
   "override_revision": null,
   "diameter_in": 9,
   "pitch_in": 6,
@@ -29,5 +29,10 @@
     "re_range": [8684.0, 66045.0],
     "rpm_range": [980, 7453],
     "basis": "Overall ranges of the measured UIUC table. Its static runs reach 7,453 rpm, but its wind-tunnel runs cover only 3,026 to 6,043 rpm, so forward-flight points outside that band follow the table's fit past the measurements. By default the evaluator searches operating points inside the overall RPM, J and Reynolds ranges: a full-throttle point beyond them is refused unless a current, power or RPM limit binds inside the range first, and requested-thrust points outside them are refused. An intent that sets propeller_table_above_range: hold_top_re, as FW-1 does, holds Ct and Cp at the table's top Reynolds number above the overall RPM or Reynolds range. It also labels each point measured, extrapolated or held, judged against the static runs at J = 0 and the wind-tunnel runs in forward flight. The J range stays strict."
-  }
+  },
+  "approval_gaps": [
+    "No matching detailed STEP located for the blades on the installed yoke, sleeve and mount, so W9 stays open for the propeller",
+    "Confirm the 42 mm yoke (8 mm bore) fits the T-Motor MN2806 EVO's M6 stud through a 6-to-8 mm sleeve",
+    "Weigh the assembled blades, yoke and fasteners. The mass is an estimate"
+  ]
 }

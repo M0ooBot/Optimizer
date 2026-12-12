@@ -15,9 +15,7 @@ from test_mvp_service import (
 # workbook, intent and catalog. Keep the expected verdicts when the intent changes.
 UNASSESSED = "cannot assess"
 NO_GEOMETRY = "Awaiting WingBuilder candidate geometry"
-APPROVAL_PENDING = (
-    "Designer approval pending for cobra-2808-30, apc-8x4e, skywalker-20-mini, tattu-funfly-1300"
-)
+APPROVAL_PENDING = "Designer approval pending for cobra-2808-30, apc-8x4e"
 PENDING_STATUSES = {f"R{i}": UNASSESSED for i in range(1, 12)}
 CANDIDATE_STATUSES = {
     **PENDING_STATUSES,

@@ -7,7 +7,7 @@
   "datasheet": "https://docs.modalai.com/M0184/",
   "read_date": "2026-12-11",
   "status": "buyable",
-  "approval": "proposed",
+  "approval": "approved",
   "override_revision": null,
   "maker_board_mass_kg": 0.00263,
   "maker_board_dimensions_mm": [33, 23, 1.03],

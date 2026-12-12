@@ -223,6 +223,7 @@ def test_propeller_approval_requires_a_measured_deployed_assembly(tmp_path):
         hub_axis={"direction": [0, 0, -1], "through_mm": [0, 0, 0], "diameter_mm": 4},
     )
     entry["approval"] = "approved"
+    entry["approval_gaps"] = []
     entry["geometry_mm"] = dict(frame="Synthetic native STEP axes", **derive_geometry(entry, tmp_path))
     with pytest.raises(ValueError, match="blades at the flight position"):
         validate_entry(entry, tmp_path)

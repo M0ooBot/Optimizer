@@ -233,6 +233,26 @@ def test_single_pusher_catalog_requires_approval_and_runs_as_proxy():
     assert point["rpm"] <= 16000
 
 
+def test_every_folding_propeller_is_approved_with_the_fw1_power_set():
+    entries = catalog_parts(ROOT / "data/catalog")
+    motor, esc, pack = "tmotor-mn2806-evo-650", "skywalker-20-mini", "tattu-funfly-1300"
+    folding = {key for key, entry in entries.items() if entry.get("folding") is True}
+    assert folding == {f"aero-naut-camcarbon-{size}-folding"
+                       for size in ("8x4", "z-9x5", "9x6", "z-10x6", "10x8", "11x6")}
+    for propeller in folding:
+        power = InstalledPower.from_catalog(entries, [(motor, propeller, esc)], pack, usable_energy_multiplier=.8)
+        assert power.proposal_ids == ()
+    propeller = "aero-naut-camcarbon-z-10x6-folding"
+    for channel, battery, proposed in (
+        (("kde2315xf-965", propeller, esc), pack, "kde2315xf-965"),
+        ((motor, "apc-9x6e", esc), pack, "apc-9x6e"),
+        ((motor, propeller, "skywalker-30-mini"), pack, "skywalker-30-mini"),
+        ((motor, propeller, esc), "cnhl-3000", "cnhl-3000"),
+    ):
+        with pytest.raises(ValueError, match=f"^Designer approval pending for {proposed}$"):
+            InstalledPower.from_catalog(entries, [channel], battery, usable_energy_multiplier=.8)
+
+
 def test_mixed_channels_share_pack_and_keep_ordered_asymmetric_motor_loads():
     entries = catalog_parts(ROOT / "data/catalog")
     channels = [
