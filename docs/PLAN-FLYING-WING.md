@@ -91,7 +91,7 @@ On the fixture, the upward fins give Cl_β / Cn_β of about 5.8 at cruise. That 
 
 ### First estimate (for orientation only; the trial agent writes its own)
 
-At 0.70 kg, an effective maximum lift coefficient of 0.75 (typical of a reflexed swept wing) and the warm day's 1.18 kg/m³, W7's 8.0 m/s needs at least 0.25 m². A 1.1 m span, 0.27 m² wing (about 2.6 kg/m², aspect ratio 4.5) stalls at about 7.6 m/s. A 0.23 m² wing would stall at about 8.2 m/s and fail. The first-section stall definition lowers the effective maximum lift further, so expect W7 to set the wing area. The current catalog's lightest set (Cobra 2808/30, APC 8×4E, Skywalker 20A, Tattu 1300 mAh 4S) gives a static thrust-to-weight of about 1.2 at that mass (maker test 857 gf). The folding pusher propeller is a new catalog entry for designer approval. It takes the closest APC table as a labelled stand-in (CHARTER I21). Every catalog entry is still marked `proposed` and needs the designer's approval before FW-3.
+At 0.70 kg, an effective maximum lift coefficient of 0.75 (typical of a reflexed swept wing) and the warm day's 1.18 kg/m³, W7's 8.0 m/s needs at least 0.25 m². A 1.1 m span, 0.27 m² wing (about 2.6 kg/m², aspect ratio 4.5) stalls at about 7.6 m/s. A 0.23 m² wing would stall at about 8.2 m/s and fail. The first-section stall definition lowers the effective maximum lift further, so expect W7 to set the wing area. The current catalog's lightest set (Cobra 2808/30, APC 8×4E, Skywalker 20A, Tattu 1300 mAh 4S) gives a static thrust-to-weight of about 1.2 at that mass (maker test 857 gf). The folding pusher propeller is a new catalog entry for designer approval. It takes the closest APC table as a labelled stand-in (CHARTER I21). Five further folding entries (aero-naut CAMcarbon 9×5 Z, 9×6, 10×6 Z, 10×8 and 11×6, 2026-12-12) use measured UIUC folding tables instead; those tables stop near 7,500 rpm, which limits full-throttle checks on these motors. Every catalog entry is still marked `proposed` and needs the designer's approval before FW-3.
 
 ## 3. Working rules for executing agents
 
@@ -172,7 +172,7 @@ The MVP evaluator assumes the SAE aircraft throughout, so FW-2 is mostly general
 8. **Pusher installation.** The motor's thrust axis and point come from the workbook as before. Check that a thrust point behind the trailing edge and above or below the CG gives the expected pitching moment.
 9. **Recommended CG.** Report a connected installed CG range along the root chord in which W2, W3 and W5 all pass across the prescribed cases. Give it in millimetres from the root leading edge, which is the number the designer marks on the wing for balancing. Recheck both reported limits and the balance station. Report the window's width, and report the expected cruise trim deflection at the balance station. Report when the installed range yields no passing stations.
 10. **Design folder** `designs/flying-wing-1/`: `intent.yaml` from section 2, `workbook.xlsx` with Parts and Mass cases sheets (no landing-gear sheet; record belly landing in the intent), `AGENTS.md` with the delegation, `DESIGN_RECORD.md` and `runs/`. The mass model uses LW-PLA surface mass with a range from the designer's Plane-Slicer prints where they exist (Plane-Slicer UTAT exports), labelled as an estimate otherwise. The mass model also gives the inertias W12 needs: the pack, equipment and motor as point masses at their stations, and the printed skins and spar by area and length.
-11. **Catalog:** propose the folding pusher propeller entry (and a 3S pack if the agent finds 4S too heavy). The designer approves catalog entries before FW-3.
+11. **Catalog:** propose the folding pusher propeller entries (and a 3S pack if the agent finds 4S too heavy). FW-3 may choose folding propellers only. The designer approves catalog entries before FW-3.
 
 **Acceptance (each with a test):**
 - The SAE intent in check form reproduces its previous verdicts.
@@ -265,6 +265,6 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 - The values marked † in section 2 (margin window, elevon travel, stall limit and its location, the hand-launch screen, the clearances, endurance) were set by the coordinator.
 - The design day: winter 0 °C, with spring 20 °C also checked. Change it if the first flight will be elsewhere.
 - The FW-4 CFD comparison measures pitch trim authority directly on the selected design. The current tip-fin evaluation authority and lifting-line diagnostic are recorded in the solver spike.
-- Catalog approval, including the folding pusher propeller entry. The catalog holds 4S packs only.
+- Catalog approval, including the folding pusher propeller entries. The catalog holds 4S packs only.
 - Whether the centre section, fins and elevons print in regular PLA (the plan's default) or LW-PLA.
 - The flight controller or stabiliser, if any.

@@ -44,6 +44,23 @@ Options for the designer:
 3. Measure a purchased motor and build a CadQuery STEP labelled as derived from measurement and the maker's table.
 4. Use the KDE2315XF-965, which already has a maker STEP.
 
+### Folding propellers (2026-12-12)
+
+The flying wing may use folding propellers only. The intent's `folding_propellers_only` makes the evaluator refuse a power set whose propeller entry lacks `folding: true`. The APC fixed-blade entries remain for other designs.
+
+| Entry | Order number | Max rpm | Performance table |
+| --- | --- | --- | --- |
+| `aero-naut-camcarbon-8x4-folding` | 7234/13 | 16,000 | APC 8×4E stand-in. No measured 8×4 folding table exists. |
+| `aero-naut-camcarbon-z-9x5-folding` | 7239/19 | 16,000 | UIUC `ancf_9x5`, measured on the predecessor CAM carbon blade |
+| `aero-naut-camcarbon-9x6-folding` | 7234/01 | 16,000 | UIUC `ancf_9x6` |
+| `aero-naut-camcarbon-z-10x6-folding` | 7239/28 | 16,000 | UIUC `ancf_10x6`, measured on the predecessor CAM carbon blade |
+| `aero-naut-camcarbon-10x8-folding` | 7234/32 | 16,000 | UIUC `ancf_10x8` |
+| `aero-naut-camcarbon-11x6-folding` | 7234/39 | 13,000 | UIUC `ancf_11x6` |
+
+Order numbers, maximum rpm and the 8 mm blade roots come from the maker's catalog. Sizes assume aero-naut's 42 mm yoke, which UIUC also used. aero-naut sells the 9×5 and 10×6 only as CAMcarbon Z blades, whose root profile was revised for closer folding. [Maker catalog](https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf) · [UIUC volume 3](https://m-selig.ae.illinois.edu/props/volume-3/propDB-volume-3.html)
+
+The UIUC tables were measured only up to about 7,500 rpm. The evaluator does not extrapolate past a table's RPM, J or Reynolds range. On 4S, the 9 and 10 inch entries reach their full-throttle points above that speed on all three Cobra motors, so static thrust, launch and climb checks cannot be assessed. The 10×8 and 11×6 stay inside the table on the C-2808/30 only because its 20 A current limit binds first. Cruise points at part throttle lie inside the tables for every entry. Blade CAD is not recorded for these entries.
+
 ## Larger 10 mm tube wing
 
 Record the exact manufacturer and model of the D3548 900 KV motor before matching CAD. DongYang `D3548-05` is one manufacturer model with those headline numbers. The same general designation also appears on other products. Record the ESC, propeller and receiver separately once chosen. [DongYang product reference](https://www.dys.hk/product/D3548.html)

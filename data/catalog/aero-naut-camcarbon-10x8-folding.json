@@ -1,0 +1,33 @@
+{
+  "id": "aero-naut-camcarbon-10x8-folding",
+  "kind": "propeller",
+  "maker": "aero-naut",
+  "part_number": "723432",
+  "datasheet": "https://aero-naut.de/en/CAM-Carbon-Klappluftschraube/SW10967",
+  "read_date": "2026-12-12",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "diameter_in": 10,
+  "pitch_in": 8,
+  "folding": true,
+  "max_rpm": 16000,
+  "rpm_limit_source": "https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf",
+  "blade_root_mm": 8,
+  "reference_yoke_mm": 42,
+  "mass_kg": {
+    "low": 0.018,
+    "expected": 0.025,
+    "high": 0.033,
+    "basis": "Study estimate for blades, 42 mm yoke, 5 mm shaft adapter and fasteners, scaled up from the 8x4 entry for the longer blades. The maker lists no blade mass. Weigh final assembly."
+  },
+  "installation_note": "The SKU supplies folding blades. The maker's size assumes a 42 mm yoke, and other yokes change diameter and pitch. Verify that the selected yoke, adapter and rotation install the blades in the correct orientation and allow pusher folding with positive stops. Run only with ESC soft start, as the maker requires, and verify the maximum RPM of the complete installed assembly.",
+  "table_key": "uiuc_ancf_10x8",
+  "table_proxy_basis": "Measured table, not an APC stand-in. UIUC PDB volume 3 measured aero-naut CAM carbon folding 10x8 blades on a 42 mm yoke in a wind tunnel, the same product line, size and yoke as this entry. The tests were tractor runs, so the table is uncalibrated for pusher placement behind the wing. Reynolds numbers are estimated within about 20%.",
+  "fit_domain": {
+    "j_range": [0.0, 0.9287],
+    "re_range": [11450.0, 82048.0],
+    "rpm_range": [1046, 7500],
+    "basis": "Ranges of the measured UIUC table, which reaches only about 7,500 rpm. The evaluator searches operating points inside the table's RPM, J and Reynolds ranges and does not extrapolate. A full-throttle point beyond them is refused unless a current, power or RPM limit binds inside the range first. Requested-thrust points outside them are refused."
+  }
+}

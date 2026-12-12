@@ -249,3 +249,32 @@ def test_esc_efficiency_is_sampled_as_a_difference_from_a_declared_bench_esc():
 
     assert (IDS[2], "efficiency") in catalog_power_ranges(parts, *IDS)
     assert (IDS[2], "efficiency") not in catalog_power_ranges(catalog_parts(CATALOG), *IDS)
+
+
+def test_folding_catalog_propellers_record_their_fitted_table_domain():
+    folding = [entry for entry in catalog_parts(CATALOG).values()
+               if entry["kind"] == "propeller" and entry.get("folding") is True]
+    assert len(folding) >= 6
+    for entry in folding:
+        meta = propulsion.PropTable(entry["table_key"]).meta
+        domain = entry["fit_domain"]
+        assert domain["rpm_range"] == meta["rpm_range"]
+        assert domain["j_range"] == pytest.approx(meta["j_range"], abs=1e-4)
+        assert domain["re_range"] == pytest.approx(meta["re_range"], abs=1)
+        if meta.get("measured"):
+            assert meta["folding"] is True
+            assert (meta["diameter_in"], meta["pitch_in"]) == (entry["diameter_in"], entry["pitch_in"])
+
+
+def test_measured_folding_table_refuses_full_throttle_beyond_its_rpm_and_solves_cruise():
+    from planeopt.mvp_power import InstalledPower
+
+    power = InstalledPower.from_catalog(
+        catalog_parts(CATALOG), [("cobra-2808-30", "aero-naut-camcarbon-9x6-folding", "skywalker-20-mini")],
+        "tattu-funfly-1300", allow_proposed=True, usable_energy_multiplier=RESERVE,
+    )
+    with pytest.raises(ValueError, match="outside the fitted propeller domain"):
+        power.operating_point(0, STANDARD_ATMOSPHERE)
+    cruise = power.operating_point(12, STANDARD_ATMOSPHERE, required_thrust_n=1.5)
+    assert cruise["thrust_n"] == pytest.approx(1.5)
+    assert cruise["rpm"] < 7453
