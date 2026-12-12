@@ -118,6 +118,10 @@ class EvaluationRuntime:
         self.counts = defaultdict(lambda: [0, 0., 0.])
         self.cache_hits = defaultdict(int)
         self.peak_workers = 1
+        # The spawned-worker memory budget and the case task reservations it admitted.
+        self.worker_memory_budget = None
+        self.task_reservations = None
+        self.peak_reserved_memory = 0
         self.native_pools = []
         self.wall_start = perf_counter()
         self._scheduler = None
@@ -248,12 +252,28 @@ class EvaluationRuntime:
             for key, hit_count in hits.items():
                 self.cache_hits[key] += hit_count
 
+    def _worker_memory_report(self):
+        """Describe the memory limit on concurrent case tasks, or None when no task was spawned."""
+        if self.worker_memory_budget is None:
+            return None
+        return dict(
+            basis=("A case task starts beside running ones only while its reservation, theirs and "
+                   "idle_worker_bytes for each idle worker fit within the budget. The budget is the "
+                   "host's available memory less max(1 GiB, 15% of its total) when the evaluation "
+                   "first spawned case tasks."),
+            budget_bytes=self.worker_memory_budget, idle_worker_bytes=_IDLE_WORKER_BYTES,
+            task_reservation_bytes=(dict(zip(("min", "max"), self.task_reservations))
+                                    if self.task_reservations else None),
+            peak_reserved_bytes=self.peak_reserved_memory,
+        )
+
     def report(self):
         accelerator_models = _nvidia_accelerator_models()
         return dict(
             setting={"mode": self.settings.mode, "cpu_limit": self.settings.cpu_limit,
                      "use_accelerators": self.settings.use_accelerators},
             effective_cpu_limit=self.cpu_limit, peak_concurrent_workers=self.peak_workers,
+            worker_memory=self._worker_memory_report(),
             native_pools=self.native_pools, child_solver_threads=1,
             accelerator_model=accelerator_models[0] if accelerator_models else None,
             detected_accelerator_models=accelerator_models, accelerated_stages=[],
@@ -509,6 +529,7 @@ class _ProcessScheduler:
         self.closed = False
         self.sequence = count()
         self.budget = runtime.available_worker_memory()
+        runtime.worker_memory_budget = self.budget
         self.slots = min(runtime.cpu_limit, 61) if os.name == "nt" else runtime.cpu_limit
         # With spawn the pool starts a worker only when no started worker is
         # idle, so `started` counts the workers that hold memory.
@@ -546,7 +567,11 @@ class _ProcessScheduler:
                 self.running += 1
                 self.started = max(self.started, self.running)
                 self.reserved += job.memory
-                self.runtime.peak_workers = max(self.runtime.peak_workers, self.running)
+                runtime = self.runtime
+                runtime.peak_workers = max(runtime.peak_workers, self.running)
+                runtime.peak_reserved_memory = max(runtime.peak_reserved_memory, self.reserved)
+                low, high = runtime.task_reservations or (job.memory, job.memory)
+                runtime.task_reservations = min(low, job.memory), max(high, job.memory)
             try:
                 submitted = self.pool.submit(*job.call)
             except Exception as error:

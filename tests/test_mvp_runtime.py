@@ -203,7 +203,14 @@ def test_case_tasks_start_only_within_the_memory_budget(monkeypatch):
     with runtime.scope():
         outcomes = map_process_cases(_timed_case, [("case", .3)] * 6, worker_memory_bytes=1 << 30)
     assert len(outcomes) == 6
-    assert runtime.report()["peak_concurrent_workers"] == 2
+    report = runtime.report()
+    assert report["peak_concurrent_workers"] == 2
+    # The record shows why only two tasks ran at once.
+    memory = report["worker_memory"]
+    assert memory["budget_bytes"] == (7 << 29) - (1 << 33) * 15 // 100
+    assert memory["task_reservation_bytes"] == {"min": 1 << 30, "max": 1 << 30}
+    assert memory["peak_reserved_bytes"] == 2 << 30
+    assert memory["idle_worker_bytes"] == 256 << 20
 
 
 def test_batches_run_in_place_without_spare_cpus():
@@ -224,6 +231,7 @@ def test_batches_run_in_place_without_spare_cpus():
     with pytest.raises(ValueError):
         failed.take(2)
     assert submit_cases(sum, [[1, 2]], worker_memory_bytes=1).values() == [3]
+    assert EvaluationRuntime(ComputeSettings("custom", 1, False)).report()["worker_memory"] is None
 
 
 def test_leaving_the_evaluation_stops_queued_case_tasks(monkeypatch):
