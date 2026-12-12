@@ -47,7 +47,7 @@ W8 and W9 report the original WingBuilder spar and installation-clearance result
 
 ## Geometry and evidence
 
-For printed LW-PLA outer panels with comparable construction, apply the [UTAT outer-panel mass preset](UTAT_LWPLA_OUTER_PANEL.md) to the intended surface component in the design workbook. The evaluation uses the literal rates and source saved in that workbook.
+For printed LW-PLA outer panels with comparable construction, apply the [UTAT outer-panel mass preset](UTAT_LWPLA_OUTER_PANEL.md) to the intended surface component in the design workbook; for regular-PLA panels, the provisional [FW1 regular-PLA preset](evidence/fw1-regular-pla-slice/README.md) `fw1-regular-pla-outer-panel-v1`. The evaluation uses the literal rates and source saved in that workbook.
 
 Put the immutable export in `geometry/<candidate_revision>/`. The version-1 reader is on the Optimizer side. The WingBuilder service can supply its native export through a future adapter. The archived geometry probe demonstrates the section format on actual WingBuilder sources. [Exporter and source pins](../tools/mvp_geometry_spike.py)
 

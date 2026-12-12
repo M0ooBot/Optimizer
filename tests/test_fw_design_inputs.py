@@ -10,7 +10,9 @@ from typer.testing import CliRunner
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
 from planeopt.cli import app
 from planeopt.mvp_flight import ThrustInstallation, ground_departure, powered_trim
-from planeopt.mvp_inputs import Range, WorkbookError, apply_surface_mass_preset, evaluate_mass, read_workbook
+from planeopt.mvp_inputs import (
+    SURFACE_MASS_PRESETS, Range, WorkbookError, apply_surface_mass_preset, evaluate_mass, read_workbook,
+)
 from planeopt.mvp_power import InstalledPower, catalog_parts
 
 
@@ -24,8 +26,17 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert inputs.gear is None and inputs.pod is None
     assert inputs.motor_ids == ("motor",)
     assert set(inputs.control_travel) == {"elevon_left", "elevon_right"}
-    assert inputs.parts["outer_panel"].rate == Range(0.72, 0.85, 1.02)
-    assert "utat-lwpla-outer-panel-v1" in inputs.parts["outer_panel"].source
+    # Spec 1 (2026-12-11): regular-PLA outer panels, stamped by the preset tool.
+    preset = "fw1-regular-pla-outer-panel-v1"
+    rate, source = SURFACE_MASS_PRESETS[preset]
+    assert rate == Range(1.5, 1.8, 2.15)
+    assert inputs.parts["outer_panel"].rate == rate
+    assert inputs.parts["outer_panel"].source == f"{preset} — {source}"
+    assert {key: inputs.parts[key].rate for key in ("centre_section", "fin", "elevon")} == {
+        "centre_section": Range(1.8, 2.5, 3.2), "fin": Range(0.95, 1.15, 1.4), "elevon": Range(0.95, 1.1, 1.35),
+    }
+    assert all(inputs.parts[key].source.startswith("Regular PLA, provisional (spec 1, 2026-12-11)")
+               for key in ("centre_section", "fin", "elevon"))
     entries = catalog_parts(ROOT / "data/catalog")
     installed_catalog_ids = {part.catalog_id for part in inputs.parts.values() if part.mass_model == "catalog"}
     catalog_mass = {
@@ -220,3 +231,14 @@ def test_mixed_channels_share_pack_and_keep_ordered_asymmetric_motor_loads():
                             auxiliary_power_w=2., liftoff_to_stall=1.)
     assert roll["reached_liftoff"]
     assert roll["esc_rating"] in {"continuous", "peak"}
+
+
+def test_w1_span_cap_is_read_from_the_intent():
+    from planeopt.mvp_evaluate import parse_requirements
+
+    intent = yaml.safe_load((DESIGN / "intent.yaml").read_text(encoding="utf-8"))
+    w1, = (spec for spec in intent["requirements"] if spec["id"] == "W1")
+    assert "spec 1" in w1["numbers"]["projected_span_max"]["source"]
+    requirements, quantities = parse_requirements(intent)
+    assert requirements["W1"] == ("print_fit",)
+    assert quantities["print_fit"] == {"projected_span_min": 1.0, "projected_span_max": 1.3, "build_volume_mm": 256}
