@@ -127,7 +127,7 @@ def test_memory_limited_comparison_keeps_coarse_mesh_and_explains_unresolved_fin
                   mass_kg=q_s * coefficients["CL"] / 9.80665, climb_angle_deg=0.,
                   thrust_pitch_nm=-q_s * geometry.c_ref * coefficients["Cm"],
                   alpha_deg=alpha, deflection_deg=pitch)
-    available = (1 << 30) + aero.LL_WORKSPACE_ALLOWANCE_BYTES + (2 << 20)
+    available = aero.LL_WORKSPACE_ALLOWANCE_BYTES + (2 << 20)
     monkeypatch.setattr("planeopt.mvp_runtime.psutil.virtual_memory",
                         lambda: SimpleNamespace(available=available, total=4 << 30))
     with EvaluationRuntime(ComputeSettings("custom", 1)).scope():
@@ -137,4 +137,4 @@ def test_memory_limited_comparison_keeps_coarse_mesh_and_explains_unresolved_fin
     assert coarse["valid"]
     assert not comparison["valid"] and not fine["valid"]
     assert "128 panels needs about" in fine["reason"]
-    assert "available after the system reserve" in fine["reason"]
+    assert "130 MiB is available. Free memory" in fine["reason"]
