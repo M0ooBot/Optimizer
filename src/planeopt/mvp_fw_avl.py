@@ -16,8 +16,8 @@ from time import perf_counter, sleep
 import aerosandbox as asb
 import numpy as np
 
-from .mvp_controls import ControlSolveError, _CardAVL, _solver_surface
-from .mvp_runtime import active_runtime, stage
+from .mvp_controls import ControlSolveError, _CardAVL, _solver_surface, run_avl
+from .mvp_runtime import active_runtime, infrastructure_failure, stage
 
 
 # Set to 0 to run every AVL state in a fresh subprocess, as AeroSandbox does.
@@ -139,7 +139,7 @@ class _AVLSession:
                 return None
             sleep(_SESSION_POLL_SECONDS)
         if not output.exists():
-            # A fresh run gives today's error message for the unsolved state.
+            # A fresh run confirms the unsolved state and gives its error message.
             return None
         try:
             return output.read_text(encoding="utf-8")
@@ -256,7 +256,7 @@ class _ElevonAVL(_CardAVL):
             return self.lattice_writer(super().write_avl, self.xyz_ref, filepath)
 
     def run(self, run_command=None):
-        """Run this state in the task's AVL session, or in a fresh subprocess as AeroSandbox does."""
+        """Run this state in the task's AVL session, or in a fresh subprocess."""
         sessions = _SESSIONS.get()
         if sessions is None or self.lattice_writer is None:
             return super().run(run_command)
@@ -268,42 +268,10 @@ class _ElevonAVL(_CardAVL):
         lattice = self.lattice_writer(super().write_avl, self.xyz_ref, None)
         output = sessions.run(self.avl_command, lattice, keystrokes, self.timeout)
         if output is None:
-            # Today's fresh run decides the result or the error of a state the session could not finish.
+            # A fresh run decides the result of a state the session could not finish. It also tells
+            # a state without a solution from an AVL that was killed or hung, which fails the evaluation.
             return super().run(run_command)
         return self._results(output)
-
-    def _results(self, output_data):
-        """AeroSandbox 4.2.10's `AVL.run` result from AVL's stability output, after its subprocess."""
-        res = self.parse_unformatted_data_output(output_data, data_identifier=" =", overwrite=False)
-        for key_to_lowerize in ["Alpha", "Beta", "Mach"]:
-            res[key_to_lowerize.lower()] = res.pop(key_to_lowerize)
-        for key in list(res.keys()):
-            if "tot" in key:
-                res[key.replace("tot", "")] = res.pop(key)
-        q = self.op_point.dynamic_pressure()
-        S = self.airplane.s_ref
-        b = self.airplane.b_ref
-        c = self.airplane.c_ref
-        res["p"] = res["pb/2V"] * (2 * self.op_point.velocity / b)
-        res["q"] = res["qc/2V"] * (2 * self.op_point.velocity / c)
-        res["r"] = res["rb/2V"] * (2 * self.op_point.velocity / b)
-        res["L"] = q * S * res["CL"]
-        res["Y"] = q * S * res["CY"]
-        res["D"] = q * S * res["CD"]
-        res["l_b"] = q * S * b * res["Cl"]
-        res["m_b"] = q * S * c * res["Cm"]
-        res["n_b"] = q * S * b * res["Cn"]
-        try:
-            res["Clb Cnr / Clr Cnb"] = res["Clb"] * res["Cnr"] / (res["Clr"] * res["Cnb"])
-        except ZeroDivisionError:
-            res["Clb Cnr / Clr Cnb"] = np.nan
-        res["F_w"] = [-res["D"], res["Y"], -res["L"]]
-        res["F_b"] = self.op_point.convert_axes(*res["F_w"], from_axes="wind", to_axes="body")
-        res["F_g"] = self.op_point.convert_axes(*res["F_b"], from_axes="body", to_axes="geometry")
-        res["M_b"] = [res["l_b"], res["m_b"], res["n_b"]]
-        res["M_g"] = self.op_point.convert_axes(*res["M_b"], from_axes="body", to_axes="geometry")
-        res["M_w"] = self.op_point.convert_axes(*res["M_b"], from_axes="body", to_axes="wind")
-        return res
 
     def _default_keystroke_file_contents(self):
         commands = super()._default_keystroke_file_contents()
@@ -427,7 +395,9 @@ class FlyingWingAVL:
         try:
             with stage("avl_call", speed_ms=speed):
                 result = avl.run("\n".join(commands) or None)
-        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        except OSError as error:
+            raise infrastructure_failure(f"AVL could not run: {error}") from error
+        except (ValueError, KeyError) as error:
             discard_avl_session()
             raise ControlSolveError(f"AVL could not evaluate the flying wing: {error}") from error
         try:
@@ -499,16 +469,13 @@ class FlyingWingAVL:
             ]
             try:
                 with stage("avl_native_modes", speed_ms=speed):
-                    process = subprocess.run(
-                        [self.executable, "airplane.avl"], cwd=directory, text=True,
-                        input="\n".join(commands), capture_output=True, check=True, timeout=20,
-                    )
+                    diagnostics = run_avl(self.executable, directory, commands, timeout=20)
                 rows = (directory / "roots.eig").read_text(encoding="utf-8").splitlines()
                 roots = [complex(float(real), float(imag)) for _, real, imag in (
                     line.split() for line in rows if line.strip() and not line.startswith("#")
                 )]
-            except (OSError, ValueError, subprocess.SubprocessError) as error:
+            except (OSError, ValueError) as error:
                 raise ControlSolveError(f"AVL did not return native eigenvalues: {error}") from error
             if not roots or any(not math.isfinite(abs(root)) for root in roots):
-                raise ControlSolveError(f"AVL native eigenvalues are missing or nonfinite: {process.stderr.strip()}")
+                raise ControlSolveError(f"AVL native eigenvalues are missing or nonfinite: {diagnostics.strip()}")
             return roots

@@ -68,9 +68,9 @@ def save_run(design, record, prefix, html=None, inputs=None):
             metrics = json.dumps(record["runtime"], indent=2, allow_nan=False).replace("\n", "\n  ")
             payload = payload.removesuffix("\n}") + ',\n  "runtime": ' + metrics + "\n}"
         (stage / "result.json").write_text(payload + "\n", encoding="utf-8")
+        # The rename publishes the complete run. Nothing of a cancelled or failed run stays.
         if runtime:
-            # The rename publishes the complete run. Nothing of a cancelled run stays.
-            runtime.check_cancelled()
+            runtime.check()
         stage.rename(runs / run_id)
     return record
 
@@ -444,7 +444,8 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         or use_accelerators=false to request CPU-only backends.
 
         Evaluations run one at a time. A second call waits for the first. A
-        cancelled evaluation saves nothing.
+        cancelled evaluation saves nothing, and neither does one whose case
+        worker or AVL process was killed, crashed or hung.
         """
         design = design_path(design_folder)
 

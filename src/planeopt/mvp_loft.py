@@ -1,9 +1,12 @@
 """Sample the adapted half-surface against a WingBuilder STEP skin in its native frame."""
 
 from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from multiprocessing import get_context
 
 import numpy as np
+
+from .mvp_runtime import MEMORY_ADVICE, infrastructure_failure, watch_parent
 
 
 def load_step_skin(step):
@@ -18,6 +21,7 @@ def load_step_skin(step):
 
 def init_distance_worker(step):
     global worker_skin
+    watch_parent()
     worker_skin = load_step_skin(step)
 
 
@@ -63,9 +67,12 @@ def mesh_discrepancy(wing, sections, stations, step, chord_points, subdivisions,
         # exception in a child initializer would surface only as BrokenProcessPool.
         from OCP.BRepExtrema import BRepExtrema_DistShapeShape  # noqa: F401
         load_step_skin(step)
-        with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn"),
-                                 initializer=init_distance_worker, initargs=(step,)) as pool:
-            distances = list(pool.map(distances_to_skin, rings))
+        try:
+            with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn"),
+                                     initializer=init_distance_worker, initargs=(step,)) as pool:
+                distances = list(pool.map(distances_to_skin, rings))
+        except BrokenProcessPool as error:
+            raise infrastructure_failure(f"A STEP distance worker ended abruptly. {MEMORY_ADVICE}") from error
     worst = int(np.argmax(distances))
     return dict(
         max_skin_distance_mm=distances[worst], guide_station_mm=float(guide[worst]),

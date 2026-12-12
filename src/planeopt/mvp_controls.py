@@ -8,11 +8,15 @@ from dataclasses import asdict
 import math
 from pathlib import Path
 import shutil
+import signal
+import subprocess
+import tempfile
 
 import aerosandbox as asb
 import numpy as np
 
 from .mvp_inputs import ControlTravel
+from .mvp_runtime import MEMORY_ADVICE, infrastructure_failure
 
 AVL_AUTHORITY_BAND = 0.25
 PITCH_TRIM_BAND_DEG = 2.0
@@ -161,8 +165,91 @@ def _solver_surface(wing, name, nominal_strips, *, side, component=None, analysi
     return surface
 
 
+def run_avl(executable, directory, keystrokes, timeout):
+    """Run AVL on the directory's airplane.avl until it quits, and return its diagnostics.
+
+    AVL exits normally whether or not it solved a state, so the caller reads
+    from its output files what it found, and a missing one means no solution.
+    An AVL that did not start, was killed, crashed or hung found nothing out
+    about the candidate, so that fails the evaluation instead. AVL limits its
+    iterations and solves a state in about half a second, so a timeout is not a
+    slow convergence either.
+    """
+    try:
+        process = subprocess.run(
+            [executable, "airplane.avl"], cwd=directory, input="\n".join(keystrokes), text=True, timeout=timeout,
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise infrastructure_failure(f"AVL did not finish a state within {timeout:g} s. The machine may be "
+                                     f"overloaded. {MEMORY_ADVICE}") from error
+    except OSError as error:
+        raise infrastructure_failure(f"AVL could not run: {error}") from error
+    if code := process.returncode:
+        if code < 0:
+            try:
+                name = signal.Signals(-code).name
+            except ValueError:
+                name = f"signal {-code}"
+            raise infrastructure_failure(f"An AVL process was ended by {name}. {MEMORY_ADVICE}")
+        # A process that Windows killed only has an exit code. A Fortran run-time error explains itself.
+        detail = process.stderr.strip()[-500:]
+        raise infrastructure_failure(f"An AVL process ended abnormally with exit code {code}. "
+                                     + (f"It reported: {detail}" if detail else MEMORY_ADVICE))
+    return process.stderr
+
+
 class _CardAVL(asb.AVL):
     """Add explicit control cards to AeroSandbox geometry and airfoil exports."""
+
+    def run(self, run_command=None):
+        """AeroSandbox 4.2.10's `AVL.run` in a fresh subprocess, telling no solution from a dead AVL.
+
+        AeroSandbox reports both as the same missing output file.
+        """
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
+            directory = Path(directory)
+            self.write_avl(directory / "airplane.avl")
+            commands = [*self._default_keystroke_file_contents(), *([] if run_command is None else [run_command])]
+            run_avl(self.avl_command, directory, [*commands, "x", "st", "output.txt", "o", "", "", "quit"],
+                    self.timeout)
+            output = directory / "output.txt"
+            if not output.exists():
+                raise ValueError("AVL found no solution for the state")
+            return self._results(output.read_text(encoding="utf-8"))
+
+    def _results(self, output_data):
+        """AeroSandbox 4.2.10's `AVL.run` result from AVL's stability output, after its subprocess."""
+        res = self.parse_unformatted_data_output(output_data, data_identifier=" =", overwrite=False)
+        for key_to_lowerize in ["Alpha", "Beta", "Mach"]:
+            res[key_to_lowerize.lower()] = res.pop(key_to_lowerize)
+        for key in list(res.keys()):
+            if "tot" in key:
+                res[key.replace("tot", "")] = res.pop(key)
+        q = self.op_point.dynamic_pressure()
+        S = self.airplane.s_ref
+        b = self.airplane.b_ref
+        c = self.airplane.c_ref
+        res["p"] = res["pb/2V"] * (2 * self.op_point.velocity / b)
+        res["q"] = res["qc/2V"] * (2 * self.op_point.velocity / c)
+        res["r"] = res["rb/2V"] * (2 * self.op_point.velocity / b)
+        res["L"] = q * S * res["CL"]
+        res["Y"] = q * S * res["CY"]
+        res["D"] = q * S * res["CD"]
+        res["l_b"] = q * S * b * res["Cl"]
+        res["m_b"] = q * S * c * res["Cm"]
+        res["n_b"] = q * S * b * res["Cn"]
+        try:
+            res["Clb Cnr / Clr Cnb"] = res["Clb"] * res["Cnr"] / (res["Clr"] * res["Cnb"])
+        except ZeroDivisionError:
+            res["Clb Cnr / Clr Cnb"] = np.nan
+        res["F_w"] = [-res["D"], res["Y"], -res["L"]]
+        res["F_b"] = self.op_point.convert_axes(*res["F_w"], from_axes="wind", to_axes="body")
+        res["F_g"] = self.op_point.convert_axes(*res["F_b"], from_axes="body", to_axes="geometry")
+        res["M_b"] = [res["l_b"], res["m_b"], res["n_b"]]
+        res["M_g"] = self.op_point.convert_axes(*res["M_b"], from_axes="body", to_axes="geometry")
+        res["M_w"] = self.op_point.convert_axes(*res["M_b"], from_axes="body", to_axes="wind")
+        return res
 
     def write_avl(self, filepath=None):
         content = super().write_avl(filepath)
@@ -291,7 +378,9 @@ class ControlEvaluator:
             # equivalent for these nondimensional coefficients.
             try:
                 result = avl.run(f"m\nmn 0\n\na c {cl:.12g}")
-            except (OSError, ValueError, KeyError) as error:
+            except OSError as error:
+                raise infrastructure_failure(f"AVL could not run: {error}") from error
+            except (ValueError, KeyError) as error:
                 raise ControlSolveError(f"AVL could not return matched-lift evidence: {error}") from error
             needed = ("alpha", "beta", "mach", "CL", "Cl", "Cn", "CY", "Cm", "pb/2V")
             if not all(k in result and math.isfinite(result[k]) for k in needed):

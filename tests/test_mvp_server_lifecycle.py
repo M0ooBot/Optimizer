@@ -5,6 +5,7 @@ from datetime import timedelta
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -17,8 +18,18 @@ import pytest
 
 import planeopt
 from planeopt import propulsion
-from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases
-from planeopt.mvp_server import compare, comparison_summary, evaluation_summary, run_in_thread, save_run, server
+from planeopt.mvp_candidate import content_hash
+from planeopt.mvp_fw_avl import default_avl_command
+from planeopt.mvp_runtime import (
+    ComputeSettings, EvaluationRuntime, InfrastructureFailure, infrastructure_failure,
+    map_process_cases,
+)
+from planeopt.mvp_server import (
+    compare, comparison_summary, evaluation_summary, run_in_thread, save_run, server,
+)
+from test_fw_bundle_contract import EXAMPLE
+from test_mvp_fw_candidate import _bound_evidence
+from test_mvp_fw_service import fw_design  # noqa: F401
 from test_mvp_service import CATALOG, _candidate, design, server_parameters  # noqa: F401
 
 PACKAGE = Path(planeopt.__file__).resolve().parent
@@ -114,6 +125,40 @@ def test_killing_the_evaluating_process_ends_its_case_workers(held):
         parent.wait(timeout=30)
 
 
+def test_step_distance_workers_end_with_the_process_that_started_them(tmp_path):
+    """They run outside the evaluation's case workers, so they watch their parent themselves."""
+    script = tmp_path / "distances.py"
+    script.write_text('''
+import os, time
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+from pathlib import Path
+from planeopt import mvp_loft
+
+mvp_loft.load_step_skin = lambda step: None
+
+def wait(folder):
+    Path(folder, f"held-{os.getpid()}.part").write_text(f"[{os.getpid()}]")
+    Path(folder, f"held-{os.getpid()}.part").rename(Path(folder, f"held-{os.getpid()}.json"))
+    time.sleep(300)
+
+if __name__ == "__main__":
+    with ProcessPoolExecutor(2, get_context("spawn"), mvp_loft.init_distance_worker, ("skin.step",)) as pool:
+        list(pool.map(wait, [os.environ["HELD_REPORTS"]] * 2))
+''', encoding="utf-8")
+    environment = {**os.environ, "HELD_REPORTS": str(tmp_path), "PYTHONPATH": str(PACKAGE.parent)}
+    parent = subprocess.Popen([sys.executable, str(script)], env=environment, stdin=subprocess.DEVNULL)
+    try:
+        assert _wait_for(lambda: len(_processes(tmp_path)) == 2)
+        psutil.Process(json.loads(next(tmp_path.glob("held-*.json")).read_text())[0]).parent().kill()
+        assert _wait_for(lambda: not _processes(tmp_path), seconds=10)
+    finally:
+        parent.kill()
+        parent.wait(timeout=30)
+        for process in _processes(tmp_path):
+            process.kill()
+
+
 def _end_abruptly(value):
     os._exit(value)
 
@@ -122,8 +167,147 @@ def test_a_dead_case_worker_names_memory_and_the_cpu_limit():
     runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
     if runtime.cpu_limit < 2:
         pytest.skip("Case workers need two CPUs")
-    with runtime.scope(), pytest.raises(RuntimeError, match="ran out of memory.*lower cpu_limit"):
+    with runtime.scope(), pytest.raises(InfrastructureFailure, match="ran out of memory.*lower cpu_limit"):
         map_process_cases(_end_abruptly, [1, 1], worker_memory_bytes=1)
+
+
+# A flying-wing study whose named step kills its case worker, as the system does when memory runs out.
+DYING_STUDY = '''
+import os, time
+from pathlib import Path
+from threading import Thread
+from planeopt import mvp_fw_study, mvp_runtime, mvp_server
+
+def wing_stall(*args, **kwargs):
+    return dict(v_stall_ms=7.5, cl_at_first_section_stall=1., critical_semispan_fraction=.3, critical_y=.15,
+                critical_station={"airfoil": "controlled section"}, elevon_section_lift_fraction=.65)
+
+def ll_comparison(*args, same_geometry, meshes, **kwargs):
+    return dict(valid=False, same_geometry=same_geometry, meshes=[
+        dict(strips_per_interval=strips, valid=False, reason="Not run") for strips in meshes])
+
+# The stall and the diagnostics are controlled, so that the dying task is soon the last one.
+mvp_fw_study.wing_stall, mvp_fw_study.ll_comparison = wing_stall, ll_comparison
+mvp_fw_study.span_loading = mvp_fw_study.ll_elevon_roll = lambda *args: {}
+mvp_fw_study._Study.recommend_cg = lambda self: dict(status="open", reason="Not scanned")
+if step := os.environ["DYING_STEP"]:
+    solve = getattr(mvp_fw_study._Study, step)
+
+    dying, alone = (Path(os.environ["DYING_FOLDER"], name) for name in ("dying", "alone"))
+
+    def die_last(*args):
+        """The first task to come here ends its worker once every other task has finished."""
+        try:
+            dying.touch(exist_ok=False)
+        except FileExistsError:
+            return solve(*args)
+        while not alone.exists():
+            time.sleep(.05)
+        os._exit(9)
+
+    setattr(mvp_fw_study._Study, step, die_last)
+
+    class Scheduler(mvp_runtime._ProcessScheduler):
+        """Tells the dying task when it has been the only one for a second."""
+
+        def __init__(self, runtime):
+            super().__init__(runtime)
+            Thread(target=self.watch, daemon=True).start()
+
+        def watch(self):
+            quiet = 0
+            while quiet < 20:
+                time.sleep(.05)
+                quiet = quiet + 1 if dying.exists() and self.running == 1 and not self.pending else 0
+            alone.touch()
+
+    mvp_runtime._ProcessScheduler = Scheduler
+
+if __name__ == "__main__":
+    mvp_server.main()
+'''
+
+
+@pytest.mark.parametrize("step, reason", [
+    # The full-throttle trims only add W3 rows and the roll settings only W5 rows, whose handlers
+    # record solver errors as open evidence.
+    ("_full_trim", "case worker process ended abruptly.*ran out of memory.*lower cpu_limit"),
+    ("_roll_setting", "case worker process ended abruptly.*ran out of memory.*lower cpu_limit"),
+    ("", "AVL process was ended by SIGKILL.*ran out of memory.*lower cpu_limit"),
+])
+def test_a_dead_worker_or_avl_fails_the_run_instead_of_opening_a_check(fw_design, tmp_path, step, reason):  # noqa: F811
+    pytest.importorskip("mcp")
+    from mcp import ClientSession
+    from mcp.client.stdio import stdio_client
+
+    if sys.platform == "win32":
+        pytest.skip("The stand-in AVL is a POSIX shell script")
+    if EvaluationRuntime(ComputeSettings("custom", 2, False)).cpu_limit < 2:
+        pytest.skip("Case workers need two CPUs")
+    executable = default_avl_command()
+    if executable is None:
+        pytest.skip("AVL executable unavailable")
+    if not step:
+        executable = tmp_path / "avl"
+        executable.write_text("#!/bin/sh\nkill -9 $$\n", encoding="utf-8")
+        executable.chmod(0o755)
+    script = tmp_path / "dying_study.py"
+    script.write_text(DYING_STUDY, encoding="utf-8")
+    # Evidence bound to this workbook and approved parts give the study a mass and power to trim with.
+    workbook = content_hash((fw_design / "workbook.xlsx").read_bytes())
+    _bound_evidence(fw_design / "geometry" / EXAMPLE.name, edit_spar=lambda source: source.update(workbook_sha256=workbook))
+    catalog = tmp_path / "catalog"
+    catalog.mkdir()
+    for path in CATALOG.glob("*.json"):
+        entry = {**json.loads(path.read_bytes()), "approval": "approved"}
+        (catalog / path.name).write_text(json.dumps(entry), encoding="utf-8")
+    parameters = server_parameters(
+        "--designs-root", str(fw_design.parent), "--catalog", str(catalog), "--compute-mode", "custom",
+        "--cpu-limit", "4",
+        env={"DYING_STEP": step, "DYING_FOLDER": str(tmp_path),
+             "PATH": os.pathsep.join([str(Path(executable).parent), os.environ["PATH"]])})
+    parameters.args[:2] = [str(script)]
+
+    async def exercise():
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(minutes=5)) as client:
+                await client.initialize()
+                return await client.call_tool("evaluate_candidate", {
+                    "design_folder": fw_design.name, "candidate_revision": EXAMPLE.name})
+
+    result = asyncio.run(exercise())
+    assert result.isError and re.search(reason, str(result.content)), result.content
+    assert list((fw_design / "runs").iterdir() if (fw_design / "runs").exists() else ()) == []
+
+
+def test_a_run_whose_worker_died_is_never_saved(design):  # noqa: F811
+    """A handler that recorded the failure as an open row cannot publish it."""
+    runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
+    if runtime.cpu_limit < 2:
+        pytest.skip("Case workers need two CPUs")
+    with runtime.scope():
+        with pytest.raises(InfrastructureFailure):
+            map_process_cases(_end_abruptly, [1], worker_memory_bytes=1)
+        with pytest.raises(InfrastructureFailure, match="ran out of memory.*lower cpu_limit"):
+            save_run(design, dict(kind="evaluation", requirements={"W3": {"status": "open"}}), "evaluation")
+    assert not list((design / "runs").iterdir())
+
+
+def _swallowed_avl_failure(value):
+    try:
+        raise infrastructure_failure("An AVL process was ended by SIGKILL")
+    except InfrastructureFailure:
+        return value
+
+
+def test_a_failure_swallowed_inside_a_case_worker_still_fails_the_run():
+    runtime = EvaluationRuntime(ComputeSettings("custom", 2, False))
+    if runtime.cpu_limit < 2:
+        pytest.skip("Case workers need two CPUs")
+    with runtime.scope(), pytest.raises(InfrastructureFailure, match="SIGKILL"):
+        map_process_cases(_swallowed_avl_failure, [1, 2], worker_memory_bytes=1)
+    with pytest.raises(InfrastructureFailure, match="SIGKILL"):
+        runtime.check()
 
 
 def test_cancelled_and_disconnected_evaluations_stop_while_the_server_answers(design, held):  # noqa: F811

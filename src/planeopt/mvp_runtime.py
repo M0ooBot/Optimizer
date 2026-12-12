@@ -33,6 +33,16 @@ class EvaluationCancelled(BaseException):
     """
 
 
+class InfrastructureFailure(Exception):
+    """A process the evaluation needs died, hung or did not start.
+
+    It says nothing about the candidate. It is none of the types that solver
+    handlers record as evidence, such as RuntimeError or OSError. Raise it
+    through `infrastructure_failure`, so that the evaluation also refuses to
+    save a result if some handler does swallow it.
+    """
+
+
 _RUN = ContextVar("evaluation_runtime", default=None)
 _FRAME = ContextVar("evaluation_stage", default=None)
 _CASE_ALLOCATION = ContextVar("evaluation_case_has_memory_allocation", default=False)
@@ -51,9 +61,12 @@ FOREGROUND = 0
 BACKGROUND = 1
 # Marks a process batch whose tasks take no shared worker state.
 _UNSHARED = object()
+# A killed process normally exits at once. The wait ends as soon as it has.
+_KILLED_EXIT_SECONDS = 5
 _SHUT_DOWN = "The evaluation's case workers have shut down"
-_WORKER_DIED = ("A case worker process ended abruptly. The likely cause is that the machine ran out of memory. "
-                "Evaluate again with a lower cpu_limit in custom compute mode.")
+MEMORY_ADVICE = ("The likely cause is that the machine ran out of memory. "
+                 "Evaluate again with a lower cpu_limit in custom compute mode.")
+_WORKER_DIED = f"A case worker process ended abruptly. {MEMORY_ADVICE}"
 
 
 @dataclass(frozen=True)
@@ -138,7 +151,9 @@ class EvaluationRuntime:
         self._scheduler = None
         self._closed = False
         self._cancelled = False
+        self._failure = None
         self._other_processes = _child_processes()
+        self._killed = {}
 
     @contextmanager
     def scope(self, *, limit_native=True):
@@ -187,15 +202,30 @@ class EvaluationRuntime:
             scheduler = self._scheduler
         if scheduler is not None:
             scheduler.stop()
-        _kill_children(keep=self._other_processes)
+        self._killed.update((child.pid, child) for child in _kill_children(keep=self._other_processes))
 
     def check_cancelled(self):
         if self._cancelled:
             raise EvaluationCancelled
 
+    def fail(self, reason):
+        """Record why the evaluation's infrastructure failed. The first reason is kept.
+
+        Cancelling kills the same processes, so a cancelled evaluation has no failure.
+        """
+        with self.lock:
+            if not self._cancelled and self._failure is None:
+                self._failure = reason
+
+    def check(self):
+        """Raise when the evaluation was cancelled or its infrastructure failed, so it cannot be saved."""
+        self.check_cancelled()
+        if self._failure is not None:
+            raise InfrastructureFailure(self._failure)
+
     @contextmanager
     def stage(self, name, labels):
-        self.check_cancelled()
+        self.check()
         parent = _FRAME.get()
         frame = _Span({**(parent.labels if parent else {}), **labels})
         token = _FRAME.set(frame)
@@ -265,7 +295,7 @@ class EvaluationRuntime:
                            priority=priority).values()
 
     def _process_scheduler(self):
-        self.check_cancelled()
+        self.check()
         with self.lock:
             if self._closed:
                 raise RuntimeError(_SHUT_DOWN)
@@ -443,6 +473,8 @@ class _ProcessBatch:
                     self.spans[index] = span
                     if failed:
                         self.errors[index] = value.error()
+                        if isinstance(value.exception, InfrastructureFailure):
+                            self.runtime.fail(str(value.exception))
                     else:
                         self.results[index] = value
                 if index in self.errors and (self.failure is None or index < self.failure):
@@ -463,8 +495,8 @@ class _ProcessBatch:
             # A future cancelled in the queue is notified only when it is dequeued,
             # so wait for this batch's own record of the task.
             self.settled_once.wait_for(lambda: index in self.settled)
-            # A cancelled evaluation's killed workers are not evidence.
-            self.runtime.check_cancelled()
+            # Killed or dead workers are not evidence.
+            self.runtime.check()
             if index in self.errors:
                 error = self.errors[index]
             elif index in self.results:
@@ -618,15 +650,24 @@ class _ProcessScheduler:
             try:
                 submitted = self.pool.submit(*job.call)
             except Exception as error:
-                self._finish(job, error=error)
+                self._finish(job, error=self._worker_failure(error))
             else:
                 submitted.add_done_callback(partial(self._done, job))
+
+    def _worker_failure(self, error):
+        """Fail the evaluation for an error outside the task, which returns its own errors as results."""
+        reason = (_WORKER_DIED if isinstance(error, BrokenProcessPool) else
+                  f"A case worker process could not run its task: {type(error).__name__}: {error}")
+        self.runtime.fail(reason)
+        failure = InfrastructureFailure(reason)
+        failure.__cause__ = error
+        return failure
 
     def _done(self, job, submitted):
         if submitted.cancelled():
             self._finish(job, error=RuntimeError(_SHUT_DOWN))
         elif (error := submitted.exception()) is not None:
-            self._finish(job, error=error)
+            self._finish(job, error=self._worker_failure(error))
         else:
             self._finish(job, result=submitted.result())
 
@@ -638,7 +679,7 @@ class _ProcessScheduler:
         if error is None:
             job.future.set_result(result)
         else:
-            job.future.set_exception(BrokenProcessPool(_WORKER_DIED) if isinstance(error, BrokenProcessPool) else error)
+            job.future.set_exception(error)
 
     def stop(self):
         """Start no further task and cancel the queued ones."""
@@ -655,12 +696,22 @@ class _ProcessScheduler:
         self.stop()
         self.dispatcher.join()
         self.pool.shutdown(wait=True, cancel_futures=True)
+        # Windows cannot remove a folder that a killed AVL process still works in.
+        psutil.wait_procs(list(self.runtime._killed.values()), timeout=_KILLED_EXIT_SECONDS)
         self.directory.cleanup()
 
 
 def stage(name, **labels):
     runtime = active_runtime()
     return runtime.stage(name, labels) if runtime else nullcontext()
+
+
+def infrastructure_failure(reason):
+    """Return the exception to raise for a failure that is not evidence, and fail the active evaluation."""
+    if runtime := active_runtime():
+        runtime.check_cancelled()
+        runtime.fail(reason)
+    return InfrastructureFailure(reason)
 
 
 _PROCESS_RUNTIME = None
@@ -696,12 +747,17 @@ class _CaseFailure:
 def _initialize_process_runtime(directory):
     global _PROCESS_RUNTIME
     tempfile.tempdir = directory
-    Thread(target=_exit_with_parent, args=(directory,), name="parent-watch", daemon=True).start()
+    watch_parent(directory)
     _PROCESS_RUNTIME = EvaluationRuntime(ComputeSettings("custom", 1, False))
 
 
+def watch_parent(directory=None):
+    """Make this pool worker end once the process that started it is gone, and remove its directory."""
+    Thread(target=_exit_with_parent, args=(directory,), name="parent-watch", daemon=True).start()
+
+
 def _exit_with_parent(directory):
-    """End this case worker, its AVL and its temporary files once the evaluating process is gone.
+    """End this worker, its AVL and its temporary files once the evaluating process is gone.
 
     A worker that waits for tasks would otherwise wait forever. The operating
     system wakes this thread when the parent ends, however it ends. The thread
@@ -710,8 +766,9 @@ def _exit_with_parent(directory):
     """
     parent_process().join()
     try:
-        psutil.wait_procs(_kill_children(), timeout=1)
-        rmtree(directory, ignore_errors=True)
+        psutil.wait_procs(_kill_children(), timeout=_KILLED_EXIT_SECONDS)
+        if directory is not None:
+            rmtree(directory, ignore_errors=True)
     finally:
         os._exit(1)
 
@@ -754,6 +811,7 @@ def _process_case(payload, state=None):
     # its own timings.
     runtime.counts.clear()
     runtime.cache_hits.clear()
+    runtime._failure = None
     fn, value, labels = pickle.loads(payload)
     # The server capped the native pools in the inherited environment before
     # spawn. The local scope collects timings and keeps reuse inside this case.
@@ -767,6 +825,9 @@ def _process_case(payload, state=None):
     except Exception as error:
         # Return the failure with the case's timings, which the parent keeps.
         result, failed = _CaseFailure(error, "".join(format_exception(error))), True
+    if runtime._failure is not None and not (failed and isinstance(result.exception, InfrastructureFailure)):
+        # A handler in the task recorded the failure as evidence.
+        result, failed = _CaseFailure(InfrastructureFailure(runtime._failure), runtime._failure), True
     try:
         return result, failed, dict(runtime.counts), dict(runtime.cache_hits), (start, perf_counter())
     finally:

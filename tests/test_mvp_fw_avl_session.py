@@ -14,14 +14,14 @@ import numpy as np
 import psutil
 import pytest
 
-from planeopt import mvp_fw_avl
+from planeopt import mvp_fw_avl, mvp_fw_study
 from planeopt.atmosphere import Atmosphere
-from planeopt.mvp_controls import ControlSolveError
+from planeopt.mvp_controls import ControlSolveError, _CardAVL
 from planeopt.mvp_fw_avl import (
     AVL_ALPHA_LIMIT_DEG, AVL_SESSIONS_ENV, AVLValidityError, FlyingWingAVL, _AVLSession, _validity_gap,
     avl_execution, avl_session_scope,
 )
-from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, InfrastructureFailure
 from tests.test_mvp_fw_flight import WARM, _wing
 
 COLD = Atmosphere.from_pressure_temperature(101325., 268.15)
@@ -119,15 +119,15 @@ def _sessions(monkeypatch):
 
 
 def _fresh_runs(monkeypatch):
-    """Count states that fall back to AeroSandbox's fresh subprocess."""
+    """Count states that fall back to a fresh subprocess."""
     calls = []
-    original = asb.AVL.run
+    original = _CardAVL.run
 
     def counted(self, *args, **kwargs):
         calls.append(self)
         return original(self, *args, **kwargs)
 
-    monkeypatch.setattr(asb.AVL, "run", counted)
+    monkeypatch.setattr(_CardAVL, "run", counted)
     return calls
 
 
@@ -225,7 +225,7 @@ def test_a_session_serves_one_lattice_and_moment_reference(avl_path, monkeypatch
     assert not Path(session.directory.name).exists()
 
 
-def test_unconverged_trim_gives_todays_error_and_a_fresh_session(avl_path, monkeypatch):
+def test_unconverged_trim_gives_the_fresh_error_and_a_fresh_session(avl_path, monkeypatch):
     candidate = _wing(airfoil="mh45", washout=3.)
     impossible = dict(speed=12., atmosphere=WARM, cg=CG, cl=4., cm=0.)
     with pytest.raises(ControlSolveError) as fresh_error:
@@ -379,13 +379,19 @@ def _fake_avl(tmp_path, body):
     return str(path)
 
 
-@pytest.mark.parametrize("body", ["exit 3", "cat > /dev/null"])
-def test_crashes_and_timeouts_give_todays_error_without_orphans(tmp_path, monkeypatch, body):
-    """An AVL that exits before its setup keystrokes, or never answers, gives today's error."""
+@pytest.mark.parametrize("enabled", ["0", "1"])
+@pytest.mark.parametrize("body, reason", [
+    ("exit 3", "ended abnormally with exit code 3.*lower cpu_limit"),
+    ("echo 'End of file' >&2; exit 2", "ended abnormally with exit code 2. It reported: End of file"),
+    ("kill -9 $$", "ended by SIGKILL.*ran out of memory.*lower cpu_limit"),
+    ("cat > /dev/null; exec sleep 60", "did not finish a state within 1 s"),
+    (None, "could not run"),
+])
+def test_a_dead_or_silent_avl_fails_the_evaluation_without_orphans(tmp_path, monkeypatch, body, reason, enabled):
+    """Such an AVL says nothing about the candidate, so no solver handler may record it as an open state."""
     if sys.platform == "win32":
         pytest.skip("The stand-in AVL is a POSIX shell script")
-    candidate = _wing(airfoil="naca0012")
-    executable = _fake_avl(tmp_path, body)
+    executable = _fake_avl(tmp_path, body or "exit 0")
     analysis = FlyingWingAVL.analysis
 
     def quick(self, *args, **kwargs):
@@ -394,32 +400,40 @@ def test_crashes_and_timeouts_give_todays_error_without_orphans(tmp_path, monkey
         return state
 
     monkeypatch.setattr(FlyingWingAVL, "analysis", quick)
-    broken = []
-    if body == "exit 3":
-        send = _AVLSession._send
+    monkeypatch.setenv(AVL_SESSIONS_ENV, enabled)
+    avl = FlyingWingAVL(_wing(airfoil="naca0012"), executable)
+    if body is None:
+        Path(executable).unlink()
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
+    with runtime.scope(), avl_session_scope():
+        with pytest.raises(InfrastructureFailure, match=reason) as failure:
+            _run(avl, _states()[0])
+        assert not isinstance(failure.value, mvp_fw_study._ERRORS)
+        # The evaluation stays unusable even if a handler swallows the exception.
+        with pytest.raises(InfrastructureFailure, match=reason):
+            runtime.check()
+    assert not _avl_children()
 
-        def send_after_exit(self, keystrokes):
-            # Write the session's first keystrokes only after the stand-in has exited.
-            self.process.wait(timeout=10)
-            try:
-                send(self, keystrokes)
-            except BrokenPipeError:
-                broken.append(keystrokes)
-                raise
 
-        monkeypatch.setattr(_AVLSession, "_send", send_after_exit)
-    state = _states()[0]
-    messages = []
-    for enabled in ("0", "1"):
-        monkeypatch.setenv(AVL_SESSIONS_ENV, enabled)
-        avl = FlyingWingAVL(candidate, executable)
-        with avl_session_scope(), pytest.raises(ControlSolveError) as error:
-            _run(avl, state)
-        messages.append(str(error.value))
-        assert not _avl_children()
-    assert broken == ([mvp_fw_avl._SESSION_PREFIX] if body == "exit 3" else [])
-    assert messages[0] == messages[1]
-    assert messages[0].startswith("AVL could not evaluate the flying wing: It appears AVL didn't produce an output file")
+def test_an_avl_that_quits_without_output_found_no_solution(tmp_path):
+    if sys.platform == "win32":
+        pytest.skip("The stand-in AVL is a POSIX shell script")
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
+    avl = FlyingWingAVL(_wing(airfoil="naca0012"), _fake_avl(tmp_path, "cat > /dev/null"))
+    with runtime.scope(), pytest.raises(ControlSolveError, match="AVL found no solution for the state$"):
+        _run(avl, _states()[0])
+    runtime.check()
+
+
+@pytest.mark.parametrize("state", [0, 2, 5, 7])
+def test_fresh_run_matches_aerosandbox(avl_path, state):
+    """`_CardAVL.run` replaces AeroSandbox's subprocess handling and nothing else."""
+    results = []
+    for run in (_CardAVL.run, asb.AVL.run):
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(_CardAVL, "run", run)
+            results.append(_run(FlyingWingAVL(_wing(airfoil="mh45", washout=3.), avl_path), _states()[state]))
+    _assert_identical(*results)
 
 
 def test_a_session_whose_avl_died_gives_the_fresh_result(avl_path, monkeypatch):
