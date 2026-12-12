@@ -9,7 +9,7 @@ import numpy as np
 
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
-from .mvp_fw_avl import FlyingWingAVL, avl_session_scope, default_avl_command
+from .mvp_fw_avl import FlyingWingAVL, avl_process_memory, avl_session_scope, default_avl_command
 from .mvp_runtime import (
     BACKGROUND, active_runtime, map_process_cases, reserved_case_worker, stage, submit_cases,
 )
@@ -34,6 +34,8 @@ _CRUISE_CL_MAX_FRACTION = .70
 _CLIMB_THRUST_TOL = 1e-3  # Unbalanced thrust left in a throttled climb, as a share of weight.
 _WING_TIP_RE_MIN = 90_000
 _FIN_MEAN_RE_MIN = 60_000
+# How `evaluate_candidate` can set the lifting-line pitch cross-check.
+PITCH_CROSS_CHECK_SETTINGS = ("auto", "on", "off")
 _NOT_CHECKED = [
     "Propeller slipstream, disc normal force, transient hand-launch dynamics, and pack cold derating",
     "Fin, centre installation and hinge-gap drag in the stripped-main-wing viscous drag model",
@@ -59,6 +61,8 @@ class HandLaunchSetup:
     launch_to_stall: float
     avionics_power_w: object
     requirement_ids: dict = field(default_factory=dict)
+    # The `pitch_cross_check` decision. Without one a direct study runs the cross-check.
+    pitch_cross_check: dict | None = None
 
 
 @dataclass
@@ -71,6 +75,58 @@ class HandLaunchResult:
     recommended_cg: dict = field(default_factory=dict)
     tracked: dict = field(default_factory=dict)
     section_lift: dict = field(default_factory=dict)
+
+
+def has_avl_pitch_authority(candidate):
+    """Tip fins leave pitch to full-geometry AVL. Without them W2 and W3 also need the lifting line."""
+    return bool(candidate.fw_geometry.fin_rows)
+
+
+def pitch_cross_check(requested, candidate):
+    """Decide whether the lifting line repeats the reported pitch trims, as the run record states it.
+
+    With AVL pitch authority the repeat is a comparison that no check reads, so
+    it is optional. Without it the checks need the lifting line and the setting
+    cannot turn it off.
+    """
+    if requested not in PITCH_CROSS_CHECK_SETTINGS:
+        raise ValueError(f"pitch_cross_check must be one of {', '.join(map(repr, PITCH_CROSS_CHECK_SETTINGS))}, "
+                         f"not {requested!r}")
+    if candidate is None:
+        effective, reason = "off", "No candidate geometry to trim"
+    elif not has_avl_pitch_authority(candidate):
+        effective, reason = "on", "Always runs for a wing without tip fins, whose pitch checks need the lifting line"
+    elif requested != "auto":
+        effective, reason = requested, f"Turned {requested} for this evaluation"
+    elif candidate.export_mode == "light":
+        effective, reason = "off", "Automatic setting skips it for a light export"
+    else:
+        effective, reason = "on", "Automatic setting runs it for a full export"
+    return dict(requested=requested, effective=effective, reason=reason)
+
+
+def pitch_cross_check_outcome(flights, effective="on"):
+    """Count the resolved pitch trims the lifting line was tried on, and those with a valid comparison.
+
+    A comparison is valid only when every full-wing mesh resolved, as the checks
+    that need one require. A valid comparison can still disagree with AVL.
+    """
+    reports = [sample.get("ll_full") or {} for day in flights.values() for pair in day.get("cases", {}).values()
+               for sample in (pair.get("off"), pair.get("on")) if sample and "deflection_deg" in sample]
+    attempted = sum("meshes" in report for report in reports)
+    valid = sum(report.get("valid") is True for report in reports)
+    trims = f"{attempted} pitch trim{'s' * (attempted != 1)}"
+    if not attempted:
+        status = "not run"
+        result = "Not run" if reports or effective == "off" else "Not run: no pitch trim was resolved"
+    elif not valid:
+        status, result = "unresolved", f"Ran on {trims} without a single valid comparison"
+    elif valid < attempted:
+        status, result = "partly resolved", f"Ran on {trims}, {valid} with a valid comparison"
+    else:
+        status, result = "resolved", f"Ran on {trims}, all with a valid comparison"
+    return dict(status=status, result=result, resolved_trims=len(reports), attempted_trims=attempted,
+                valid_trims=valid)
 
 
 def _aggregate(rows, missing):
@@ -278,8 +334,12 @@ def _assemble_ll_report(meshes, sample, *, same_geometry, avl_authority):
     return comparison
 
 
-def _case_worker_memory(airplane, strips):
-    return aero.lifting_line_worker_memory(airplane, strips) if active_runtime() else 256 * 1024**2
+def _case_worker_memory(airplane, strips, avl_airplane=None):
+    """A case task's reservation: its largest lifting-line mesh, and the AVL session beside it if it uses one."""
+    if not active_runtime():
+        return 256 * 1024**2
+    memory = aero.lifting_line_worker_memory(airplane, strips)
+    return memory if avl_airplane is None else memory + avl_process_memory(avl_airplane)
 
 
 _WORKER_STATE = (
@@ -338,7 +398,10 @@ class _Study:
 
     def __init__(self, setup, *, avl_command=None):
         self.setup = setup
-        self.avl_pitch_authority = bool(setup.candidate.fw_geometry.fin_rows)
+        self.avl_pitch_authority = has_avl_pitch_authority(setup.candidate)
+        self.cross_check = setup.pitch_cross_check or pitch_cross_check("on", setup.candidate)
+        # Only a comparison that no check reads can be skipped.
+        self.skip_ll = self.avl_pitch_authority and self.cross_check["effective"] == "off"
         self.full_roll_deg = None
         self.pitch_cases = _pitch_cases(setup.inputs.cases)
         self.cg_musts = {key: setup.requirement_ids.get(key, identifier) for key, identifier in CG_MUSTS.items()}
@@ -348,7 +411,6 @@ class _Study:
         if self.avl_pitch_authority:
             self.out.tracked["pitch_authority"] = dict(
                 solver="full-geometry AVL", applies_to=["W2", "W3", "W4 pitch", "W5", "recommended CG"],
-                lifting_line="diagnostic comparison on reported flight cases",
             )
         else:
             self.out.not_checked.append(
@@ -360,7 +422,8 @@ class _Study:
         self.stalls = {}
         self.stall_levels = {}
         self.precomputed_stalls = {}
-        self.defer_ll = False
+        # Whether the trims leave their lifting-line reports to `run`.
+        self.defer_ll = self.skip_ll
         self.trim_contexts = {}
         self.launch_speeds = {}
         self.travel = None
@@ -640,6 +703,13 @@ class _Study:
                                                               -tasks[index][2][2]))
         return cases, tasks, order
 
+    def _mark_ll_not_run(self):
+        """State on each resolved nominal trim that its lifting-line comparison was skipped."""
+        for day, phase, case, mode in self.trim_contexts:
+            sample = self.out.flights[day]["cases"][f"{case} {phase}"][mode]
+            for report in ("ll_full", "ll_main"):
+                sample[report] = dict(status="not run", reason=self.cross_check["reason"])
+
     def _ll_diagnostic_mesh(self, day, model, labels, same_geometry, strips, sample):
         airplane = model.airplane if same_geometry else self.setup.candidate.bare_airplane
         mesh = f"{'full' if same_geometry else 'bare'} {strips}"
@@ -772,10 +842,13 @@ class _Study:
         return map_process_cases(_station_pair_task, tasks, worker_memory_bytes=memory,
                                  shared=(self._station_worker(geometry=False), models), order=order)
 
-    def _station_memory(self):
-        """A station case worker's reservation. Without AVL authority a station trim carries its full-wing LL."""
+    def _trim_memory(self):
+        """The reservation of a task that trims with AVL and reads drag from the bare-wing lifting line.
+
+        Without AVL authority a trim also carries its full-wing lifting line at both meshes.
+        """
         strips = WING_LL_STRIPS if self.avl_pitch_authority else MESH_CHECK_STRIPS
-        return _case_worker_memory(self.setup.candidate.bare_airplane, strips)
+        return _case_worker_memory(self.setup.candidate.bare_airplane, strips, self.avl.airplane)
 
     def station_checks(self, cg_x, mass_tracks):
         """Re-trim every prescribed day, phase, power mode and mass level at an installed CG."""
@@ -783,7 +856,7 @@ class _Study:
         runtime = active_runtime()
         samples = {}
         if runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
-            for pair in self._solve_station_pairs([(None, *pair) for pair in pairs], self._station_memory()):
+            for pair in self._solve_station_pairs([(None, *pair) for pair in pairs], self._trim_memory()):
                 samples.update(pair)
         with avl_session_scope():
             return assemble(samples)
@@ -852,7 +925,7 @@ class _Study:
                                  pack_case_cg_mm=stations)
         low = max(track[0].cg_xyz_m[0] for track in mass_tracks.values())
         high = min(track[-1].cg_xyz_m[0] for track in mass_tracks.values())
-        memory = self._station_memory()
+        memory = self._trim_memory()
         # Coarse and reported stations share pair batches, which run in the evaluation's
         # case workers with every other batch, within one CPU budget.
         return cg_interval(lambda x: self.station_checks(x, mass_tracks), low, high, root_le, root_te,
@@ -1192,7 +1265,8 @@ class _Study:
             self._precompute_stall(days)
         plans = {name: self._day_start(name, atmosphere) for name, atmosphere in days}
         worker = self._station_worker(), {day: plan[0] for day, plan in plans.items()}
-        memory = _case_worker_memory(self.avl.airplane, MESH_CHECK_STRIPS)
+        # Each batch reserves for its own meshes. Only the cross-check solves the finned ones.
+        memory = self._trim_memory()
         cases = [(day, phase, case) for day in plans for phase, names in self.pitch_cases.items() for case in names]
         batches = []
         # An unexpected error is reported in the order of the in-order study: each
@@ -1259,12 +1333,15 @@ class _Study:
                         batches.append(settings)
             cruise_tasks = [(key, ("_cruise_evidence", key[0], (key[2], mass, pair["off"], pair["on"])))
                             for key, mass, pair in cruise_cases if "deflection_deg" in pair["off"]]
-            cruise = self._background("cruise_evidence", worker, memory, [task for _, task in cruise_tasks])
+            # The span loading solves the bare wing's finer mesh. Cruise evidence reads the trims' AVL states.
+            cruise = self._background("cruise_evidence", worker, _case_worker_memory(
+                self.setup.candidate.bare_airplane, MESH_CHECK_STRIPS), [task for _, task in cruise_tasks])
             batches.append(cruise)
             diagnostics = None
-            if critical and self.defer_ll:
+            if critical and self.defer_ll and not self.skip_ll:
                 ll_cases, ll_tasks, ll_order = self._finned_ll_tasks()
-                diagnostics = self._background("nominal_ll_diagnostics", worker, memory, ll_tasks, ll_order)
+                diagnostics = self._background("nominal_ll_diagnostics", worker, _case_worker_memory(
+                    self.avl.airplane, MESH_CHECK_STRIPS), ll_tasks, ll_order)
                 batches.append(diagnostics)
             forward_case, = self.pitch_cases["launch"]
             screen_days = [day for day, (_, nominal, _, _) in plans.items() if forward_case in nominal]
@@ -1327,6 +1404,8 @@ class _Study:
                 failures.append(((list(plans).index(screen_days[len(values)]), 2), failure))
             for _, rows, tracked in values:
                 self._add_journal(rows, tracked)
+            if self.skip_ll:
+                self._mark_ll_not_run()
             if diagnostics is not None:
                 try:
                     self._attach_finned_ll(ll_cases, diagnostics.values())
@@ -1337,6 +1416,10 @@ class _Study:
                 batch.close()
         if failures:
             raise min(failures, key=lambda failure: failure[0])[1]
+        if self.avl_pitch_authority:
+            self.out.tracked["pitch_authority"]["lifting_line"] = (
+                f"not run: {self.cross_check['reason']}" if self.skip_ll else
+                pitch_cross_check_outcome(self.out.flights)["result"])
         self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
                            for key, rows in self.rows.items() if key in self.setup.quantities}
         self.out.library_checks = {key: _aggregate(rows, "Cruise evidence is unavailable")

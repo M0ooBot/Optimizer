@@ -2,9 +2,73 @@
 
 The target is **30 seconds for a complete `evaluate_candidate` MCP round trip**. The client starts its timer after MCP initialization and stops when the completed tool response arrives. The server snapshots input bytes, evaluates the required cases and diagnostics, and publishes the full run before returning. The [benchmark client](../tools/benchmark_mvp.py) records every trial and can require both the normal flight matrix and a bounded CG scan. See [the runtime fixtures](FW_RUNTIME_FIXTURES.md) for the original and controlled inputs.
 
-**Status, 2026-12-11.** The designer parked the 30-second goal after the persistent AVL session round. The final compact all-compute round trips are **60.03–60.37 s** at `41d6f9f9`, with the complete case matrix, stock AVL and the public AeroSandbox API. See [Persistent stock AVL session](#persistent-stock-avl-session).
+**Status, 2026-12-12.** The ~60 s figure in this report is for the **compact test wing**, which has 6 wing cross-sections. It is not the time of a real candidate. The real candidate A (`fw3l1-a-light`, 100 wing and 24 fin cross-sections) took **2,441 s** with 3 workers at most, although it had no cruise speed and no CG scan. A candidate with both does more work. The lifting-line pitch cross-check, about 70% of A's solver time, is now optional and skipped for light exports. A is estimated at about 10 minutes without it, which has not been measured end to end. See [Real candidate A and the optional cross-check](#real-candidate-a-and-the-optional-cross-check).
+
+The designer parked the 30-second goal on 2026-12-11, after the persistent AVL session round. The final compact all-compute round trips are **60.03–60.37 s** at `41d6f9f9`, with the complete case matrix, stock AVL and the public AeroSandbox API. See [Persistent stock AVL session](#persistent-stock-avl-session).
 
 This report preserves historical measurements by source commit and solver digest. Trials linked to the experimental solver integration and private OpenBLAS build are development history. The OpenBLAS archived-A trial was stopped before it returned and has no wall-time or physics result. The adopted service path uses installed stock solver executables and the public AeroSandbox API.
+
+## Real candidate A and the optional cross-check
+
+`evaluation-e89de4121330455292a1b99add2c9636` evaluated the light export `fw3l1-a-light` on 2026-12-12 with a custom limit of 12 CPUs. Its wall time was 2,441 s. The candidate declares no cruise or fast speed, so only the four launch trims resolved, and there was no cruise evidence and no CG scan.
+
+| Solver stage on A | Task-seconds | Share |
+|---|---:|---:|
+| Cross-check, finned wing at 16 strips | 2,631 | 52% |
+| Cross-check, finned wing at 8 strips | 912 | 18% |
+| Cross-check, bare wing at 8 strips | 60 | 1% |
+| AVL | 597 | 12% |
+| W7 polars and section loads | 522 | 10% |
+| Other lifting line (drag in trims and climb screens) | 317 | 6% |
+
+The first three rows are the cross-check. For a wing with tip fins, AVL alone has pitch authority and no check reads them. The designer made them optional on 2026-12-12 ([ruling](../designs/flying-wing-1/DESIGN_RECORD.md#lifting-line-pitch-cross-check-optional-2026-12-12), [setting](MVP_USAGE.md#lifting-line-pitch-cross-check)). The solver grid is unchanged.
+
+**Memory.** Every task of a batch reserves the same memory. Before this change all batches except W7 and the CG pairs reserved for the cross-check's finest finned mesh, whether or not they solved it. On A that was 5.06 GB a task, so after W7 only two tasks fitted A's 12.30 GB budget at once. Each batch now reserves for its own meshes, plus the AVL process that a trimming task holds beside its worker. These are the peaks of single tasks on A's geometry, sampled every 10 ms over the spawned worker and its AVL:
+
+| Task on A | Measured peak (MiB) | Reserved before (MiB) | Reserved now (MiB) | Margin | Fit at once in 12.30 GB, before → now |
+|---|---:|---:|---:|---:|---:|
+| Nominal trim pair | 1,556 (worker 944, AVL 611) | 4,826 | 1,945 | 25% | 2 → 6 |
+| Hand-launch climb screen | 1,557 (worker 945, AVL 611) | 4,826 | 1,945 | 25% | 2 → 6 |
+| Full-throttle trim | 773 (worker 161, AVL 611) | 4,826 | 1,945 | 152% | 2 → 6 |
+| W5 roll setting | 772 (worker 161, AVL 611) | 4,826 | 1,945 | 152% | 2 → 6 |
+| CG station pair | 1,555 (worker 944, AVL 611) | **1,329** | 1,945 | 25% | 8 → 6 |
+| Cruise evidence | 3,017 | 4,826 | 3,397 | 13% | 2 → 3 |
+| W7 stall | 3,020 | 3,397 | 3,397 | 12% | 3 → 3 |
+| Cross-check, finned wing at 16 strips | 4,452 | 4,826 | 4,826 | 8% | 2 → 2 |
+
+The CG pairs' old reservation left out the AVL process, which is small on the compact wing (about 70 MiB) but 611 MiB on A, so it was below the measured peak. Correcting it lets fewer CG pairs run at once when memory is the limit. W7 and the cruise evidence still solve the bare wing at 16 strips, 3,168 panels on A, and hold about 3 GiB each, so three at a time is their real limit in this budget. The cross-check's own batch keeps the finned 16-strip reservation, so a full export's run is still limited by it.
+
+**Idle workers.** The budget counts 256 MiB for each idle worker. After a CG station pair on A a worker kept 713 MiB, because glibc holds freed solver arrays for reuse. Each worker now returns freed memory after every task, which leaves 160–187 MiB, and 216 MiB after the finned cross-check mesh. The pair's result is byte-identical with and without this. Windows and macOS have no such call and are unchanged.
+
+**AVL time per state on A.** A session state may take 45 s and a fresh run 60 s. The session limit was 20 s when this table was measured. The first state of a session takes longest, because AVL loads the lattice and factors its matrix. The table runs launch station pairs on A, one per worker. The larger lattices are A's geometry with more AVL strips, set in the probe only.
+
+| Vortices | AVL processes at once | Slowest first state (s) | Slowest later state (s) | States over 20 s |
+|---:|---:|---:|---:|---:|
+| 3,216 (A) | 1 | 14.1–15.2 | 8.6 | 0 |
+| 3,216 (A) | 6 | 12.2 | 6.6 | 0 of 56, in two runs |
+| 3,216 (A), W5 roll states | 6 | 12.8 | 9.0 | 0 of 32 |
+| 3,576 | 1 | 19.5 | 10.7 | 0 |
+| 3,576 | 4 | 16.6 | 8.7 | 0 |
+| 3,888 | 4 | **over 20** | 10.6 | 4 of 16 |
+
+Running six at once does not slow AVL measurably. The lattice size does: the time grows with about its cube, and a first state passes 20 s somewhere between 3,576 and 3,888 vortices on this device. A busier device gets there sooner. The session limit therefore went from 20 to 45 s on 2026-12-12. The 60 s limit of a fresh run is unchanged.
+
+A state past the session limit runs again in a fresh AVL process, which took 20.6–21.7 s at 3,888 vortices. The next state starts a new session, which can hit the limit again. A fresh run that also passes 60 s fails the whole evaluation, which saves nothing. A state can therefore take about 110 s before that: 45 s in the session, up to 5 s to close it and 60 s in the fresh run. No task, batch or evaluation in the Optimizer has a shorter deadline around it. An MCP client's own call limit still applies to the whole evaluation.
+
+**Estimate for A without the cross-check: about 10 minutes, not measured end to end.** It adds the recorded W7 batch (175 s), the recorded nominal trims (55 s) and one climb screen, which took 372 s alone. The two climb screens follow the trims, fit side by side with the full-throttle trims and then form the longest chain. That would save about 30 of A's 41 minutes. It does not cover a candidate with a cruise speed, whose CG scan adds AVL work that this change does not reduce.
+
+**Parity on the compact wing.** Four MCP calls at `98ab5937`, limited to four CPUs beside another evaluation, ran the compact wing as a full export and as a synthetic light export, each with and without the cross-check. Outside `runtime`, `run_id` and `created_at`, the results of each pair are exactly equal apart from `pitch_cross_check`, `tracked.pitch_authority.lifting_line` and the trims' `ll_full` and `ll_main` reports. This includes every verdict and margin, the W4 command, W5, the recommended CG, P1 and the library checks.
+
+| Compact wing, four CPUs | Cross-check | Round trip (s) | Lifting-line calls | AVL calls |
+|---|---|---:|---:|---:|
+| Light, `auto` | Not run | 289.62 | 726 | 2,960 |
+| Light, `on` | Run | 359.81 | 1,347 | 2,960 |
+| Full, `auto` | Run | 279.59 | 1,158 | 2,191 |
+| Full, `off` | Not run | 214.57 | 543 | 2,191 |
+
+At `c678687f` the full export was also run against `origin/main` (`87123c26`) with 12 CPUs. It took 92.78 s against 92.43 s, and 69.97 s with the cross-check off. The records of the first two are exactly equal apart from the model digests, the source commit and the new setting and outcome text.
+
+The two exports carry different spar mass estimates, so their CG scans differ in length.
 
 ## Solve device and controls
 
@@ -133,7 +197,7 @@ At `465a0eaa` the 126 s before the CG scan ran in sequence: the W7 batch, each f
 | Full-throttle trim, 8 tasks | W7 speed and power | Throttle row only, used once the OFF trim succeeds |
 | Hand-launch screen, 2 tasks | W7 launch speed, forward mass and power | Its own row only |
 | Cruise evidence, 4 tasks | The cruise OFF and powered trims | W6, W11, W12, I24 and LL roll rows only |
-| Nominal LL diagnostics, 16 cases × 3 meshes | Each case's trim | The report only. Under AVL authority no check, W4, W5 or CG reads them |
+| Nominal LL diagnostics, 16 cases × 3 meshes | Each case's trim | The report only. Under AVL authority no check, W4, W5 or CG reads them. Optional since 2026-12-12 |
 | W4 command | All 16 nominal trims | W4 rows, W5 and CG launch limits |
 | W5 rows, 4 cases × 6 settings | W4 and the launch trims. Settings are independent | The CG gate |
 | CG scan | W4, W7 speeds, trim contexts and resolved W2, W3 and W5 rows | Recommended CG. Coarse layers, boundaries and reported stations depend on earlier layers |
@@ -205,7 +269,7 @@ The session saved 22.90 s against the same-day control and is kept. [Persistent 
 | State reset | Each state resends the run-case settings and every operating variable's constraint, then OPER `I` zeroes alpha, beta, the rates and the control deflections without a solve, as in a freshly loaded AVL. The body-axis toggle is sent once per process, and the session refuses to replay a changed AeroSandbox prefix |
 | Moment reference | A session is keyed by the lattice text, which carries the CG, and raises for any other. Changing the CG starts a new process after the old one quits. Results at forward, aft and forward CG match fresh runs |
 | Output handshake | Each state writes new file names, so AVL never asks to overwrite. An existing name raises |
-| Timeouts, crashes, unconverged trims | A state the session cannot finish closes the session and runs in a fresh subprocess, so its result or message is identical to sessions-off. Since 2026-12-12 an AVL that also dies, can't start or times out in the fresh run fails the whole evaluation instead of leaving the check open, and only a run that AVL finishes without a solution gives a message. That covers AVL not starting, stopping or timing out, and a state AVL finishes without a solution, such as an unconverged trim. The end-of-state marker shows a missing solution at once, so such a state goes to one fresh subprocess without the 20 s timeout: the unreachable lift target test takes about 2 s instead of 22 s. `d765a098` raised the missing-output message from the session instead of running the state fresh. Before each state cleared its operating variables, a session trim started from the previous state's solution and could fail where a fresh start converges: on the MH45 test wing at 12 m/s, a CL 2.76, Cm 0 trim converged fresh but not after a warm state at alpha 10°, pitch -5° or alpha -5°, pitch 5°, nor CL 2.70 and 2.75 after alpha -20°, pitch 20°. The session now solves them, as the iteration-start row shows. The session's input stays in step after an unsolved state: with the session held open, a valid state that follows matches a fresh run exactly. Tests cover a stand-in AVL that exits before its setup keystrokes and a silent one, each matching the sessions-off message and an unreachable lift target, with no AVL left running. One compact all-compute call at `d765a098` returned in 62.52 s with the same 2,008 session states, and the strict audit against the `41d6f9f9` session and sessions-off records reported only the model digests |
+| Timeouts, crashes, unconverged trims | A state the session cannot finish closes the session and runs in a fresh subprocess, so its result or message is identical to sessions-off. Since 2026-12-12 an AVL that also dies, can't start or times out in the fresh run fails the whole evaluation instead of leaving the check open, and only a run that AVL finishes without a solution gives a message. That covers AVL not starting, stopping or timing out, and a state AVL finishes without a solution, such as an unconverged trim. The end-of-state marker shows a missing solution at once, so such a state goes to one fresh subprocess without waiting for the session timeout, 20 s at the time: the unreachable lift target test takes about 2 s instead of 22 s. `d765a098` raised the missing-output message from the session instead of running the state fresh. Before each state cleared its operating variables, a session trim started from the previous state's solution and could fail where a fresh start converges: on the MH45 test wing at 12 m/s, a CL 2.76, Cm 0 trim converged fresh but not after a warm state at alpha 10°, pitch -5° or alpha -5°, pitch 5°, nor CL 2.70 and 2.75 after alpha -20°, pitch 20°. The session now solves them, as the iteration-start row shows. The session's input stays in step after an unsolved state: with the session held open, a valid state that follows matches a fresh run exactly. Tests cover a stand-in AVL that exits before its setup keystrokes and a silent one, each matching the sessions-off message and an unreachable lift target, with no AVL left running. One compact all-compute call at `d765a098` returned in 62.52 s with the same 2,008 session states, and the strict audit against the `41d6f9f9` session and sessions-off records reported only the model digests |
 | Iteration start | AVL's EXEC (`aoper.f` 995–1410) runs its Newton loop from the current alpha, beta, body rates and control deflections. Before iterating it sets alpha, beta and the body rates that a constraint fixes directly (1050–1056); a directly constrained control deflection reaches its value in the first Newton step. After a solution they keep its values (1348–1355). A fresh process starts from VARINI's zeros (`avl.f` 909–926, called after the lattice loads, 97–100). Every other input to the first iteration is either rebuilt from these variables, as GAMSUM rebuilds the control circulations from them (`asetup.f` 373–444), or is a lattice matrix that depends only on the geometry, Mach number and moment reference. Since `eb8ab9e1`, each session state therefore sends OPER `I` before `X`. `I` zeroes the same variables and design changes as VARINI (`aoper.f` 331–345) and solves nothing, so every state starts exactly where a fresh process starts. Without `I`, a seeded probe of 459 random warm-start pairs whose target ran in the session the warm state left found one converged trim on another root: alpha −86.5° and an elevon command of 8,631° instead of the fresh −5.4° and 8.4°, at the same CL and Cm, so it passed the consistency check. It also found a CL-matched roll state whose CDff differed by 1e−7, and four trims the session could not solve although a fresh start did. With `I`, all 470 such pairs, 234 on the MH45 test wing and 236 on the compact lattice, matched the fresh outcome. Their targets were 134 stationary states, 224 CL/Cm trims, a third of them near or beyond the lift limit, and 112 CL-matched roll states. The session solved 450 targets, and every parsed field equalled the fresh result. The other 20 found no solution fresh either and gave the fresh error. The four reviewer trims now converge in the session. Over 300 states per run, a session state took 289–294 ms on the test wing and 292–300 ms on the compact lattice with `I`, against 287–293 ms and 283–298 ms without it, within run-to-run noise. Tests run those five trims in the session without a fresh run, and 20 seeded random pairs against fresh results. One compact all-compute call at `eb8ab9e1` returned in 60.01 s with the same 2,008 session states, and the strict audit against the `41d6f9f9` session and sessions-off records and the `d765a098` record reported only the model digests |
 | Shutdown and worker exit | Sessions close when their case task ends. AVL quits at the end of its input, so a worker that exits takes its AVL with it (tested) |
 | CPU accounting | One session per case task, so a worker has at most one AVL child, and it waits while the worker computes |

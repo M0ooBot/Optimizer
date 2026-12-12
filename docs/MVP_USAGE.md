@@ -15,7 +15,7 @@ The CAD extra enables distances to supplied STEP skins and manufacturing fit che
 
 | Operation | Arguments | Result |
 |---|---|---|
-| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `light_revision`, `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE and `light_revision` only for a full flying-wing export. |
+| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `light_revision`, `pitch_cross_check`, `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE, `light_revision` only for a full flying-wing export, and `pitch_cross_check` only for the flying-wing study. |
 | `verify_finalist_export` | `design_folder`, `light_revision`, `full_revision` | Verified shared artifact digests and input bindings for this flying-wing finalist. A mismatch stops verification with the affected file or field named. `evaluate_candidate` makes the same check when given `light_revision`. |
 | `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, study measures, pairwise comparisons, each candidate's export mode and open gaps, and an absolute path to the static HTML. |
 
@@ -29,7 +29,7 @@ To override the server setting for one call, pass `"compute": {"mode": "custom",
 
 Evaluations run one at a time, each with the full CPU budget. A second call waits for the first and can be cancelled while it waits. The server keeps answering during an evaluation, with pauses while a CAD file is read. Cancelling a call or closing the connection stops its evaluation at the next solver stage, kills its case workers and AVL processes, and saves nothing. A cancelled comparison also stops and saves nothing. If the server itself is killed, its case workers end by themselves and remove their temporary files, and a server that starts at least an hour later removes the input snapshot it left. It takes only a snapshot whose owner's file lock has ended, so servers that share a temporary folder from separate containers leave each other's alone.
 
-A dead process is never evidence. When a case worker dies, or AVL is killed, crashes, can't start or doesn't finish a state within its 60 s time limit, the evaluation stops with that reason and saves nothing. The usual cause is that the machine ran out of memory, so evaluate again with a lower `cpu_limit`. A timeout counts too, because AVL limits its own iterations and solves a state in about half a second. A state that AVL finishes without a solution is evidence and leaves its check open with `AVL found no solution for the state`. A flying-wing state that fails in a persistent AVL session, or takes over 20 s there, is first run again in a fresh process.
+A dead process is never evidence. When a case worker dies, or AVL is killed, crashes, can't start or doesn't finish a state within its 60 s time limit, the evaluation stops with that reason and saves nothing. The usual cause is that the machine ran out of memory, so evaluate again with a lower `cpu_limit`. A timeout counts too, because AVL limits its own iterations and solves a state in about half a second. A state that AVL finishes without a solution is evidence and leaves its check open with `AVL found no solution for the state`. A flying-wing state that fails in a persistent AVL session, or takes over 45 s there, is first run again in a fresh process.
 
 Restart the server after editing or updating the Optimizer. It compares the package's code and data files with the ones it started with at the start and end of every evaluation and refuses to save a result when they differ. The server also refuses to start with `PLANEOPT_PROPS_DIR` set, because the model digest in each record covers only the shipped propeller tables. Add a table to `src/planeopt/data/props` instead.
 
@@ -65,6 +65,29 @@ Export only shortlisted finalists in `mode: full` and evaluate each with the lig
 `none` is refused when a light revision in the folder has the same source revision, definition or sections.
 
 For full exports, W8 and W9 report the original WingBuilder spar and installation-clearance results. Both require evidence bound to the candidate CAD and evaluation workbook. W9 also binds the installation catalog and applies the intent's propeller-disc clearance floor. Missing, stale or inconsistent check evidence leaves the requirement open. A failed physical check in current evidence produces a fail verdict. Missing or changed bytes for an advertised artifact stop evaluation with an input error.
+
+### Lifting-line pitch cross-check
+
+For a wing with tip fins, full-geometry AVL decides W2, W3, the pitch input to W4, W5 and the recommended CG. The lifting line can repeat each reported pitch trim as a comparison: the full wing at 8 and 16 strips per section interval, and the bare main wing at 8. No verdict, margin, command, CG or library check reads the result, and on a real wing it takes most of the solver time. `pitch_cross_check` sets whether it runs (designer ruling, 2026-12-12):
+
+| Value | Light export | Full export |
+|---|---|---|
+| `auto` (default) | Skipped | Runs |
+| `on` | Runs | Runs |
+| `off` | Skipped | Skipped |
+
+Any other value is refused. A wing without tip fins has no AVL pitch authority. Its W2 to W5 verdicts need the lifting line, so it always runs, whatever the setting.
+
+The record and reply state the decision under `pitch_cross_check`, with the `requested` value, the `effective` one (`on` or `off`) and the `reason`. They also state the outcome, and so does the comparison page for each candidate, including one saved before the setting existed. `resolved_trims` counts the pitch trims AVL resolved, `attempted_trims` those the lifting line was run on and `valid_trims` those where both full-wing meshes resolved. `result` says the same in words, and `status` is one of:
+
+| `status` | Meaning |
+|---|---|
+| `resolved` | Every attempted trim has a valid comparison |
+| `partly resolved` | Some attempted trims have one |
+| `unresolved` | It ran, but no trim has one, so it says nothing about AVL's trims |
+| `not run` | The setting skipped it, or no pitch trim was resolved |
+
+A valid comparison can still disagree with AVL. The `ll_full` entry of each trim holds the differences. After a skip, `tracked.pitch_authority.lifting_line` reads `not run` with the reason, and so do the `ll_full` and `ll_main` entries of every resolved trim. After a run it holds the `result` sentence. The setting is not a comparison condition, so a run with the cross-check compares normally with one without it. To replay a run that did not use `auto`, pass its `requested` value again.
 
 ### Power-set rules in the intent
 

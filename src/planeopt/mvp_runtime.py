@@ -5,6 +5,7 @@ from concurrent.futures import Future, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
+import ctypes
 from dataclasses import dataclass, field
 from functools import partial
 from heapq import heappop, heappush
@@ -16,6 +17,7 @@ import platform
 from pathlib import Path
 from shutil import rmtree, which
 import subprocess
+import sys
 import tempfile
 from threading import Condition, Event, Lock, Thread
 from time import perf_counter
@@ -53,7 +55,7 @@ _NATIVE_ENV = (
 )
 _WORKER_MEMORY_RESERVE = 1024**3
 # An idle spawned worker keeps its interpreter, imported solvers and caches.
-# The compact fixture's case workers peaked at 198 MiB.
+# It returns its solver arrays after each task, see `_return_freed_memory`.
 _IDLE_WORKER_BYTES = 256 * 1024**2
 # Process batch priorities. Lower values start first. Background work, such
 # as diagnostics no check depends on, takes CPU slots that critical work leaves.
@@ -804,6 +806,29 @@ def _shared(state):
     return _PROCESS_SHARED[state.token]
 
 
+def _load_malloc_trim():
+    """Return glibc's `malloc_trim`, or None where the C library has none, as on Windows and macOS."""
+    if sys.platform != "linux":
+        return None
+    try:
+        return ctypes.CDLL(None).malloc_trim
+    except (OSError, AttributeError):
+        return None
+
+
+_MALLOC_TRIM = _load_malloc_trim()
+
+
+def _return_freed_memory():
+    """Give the memory a finished task freed back to the system.
+
+    glibc keeps freed solver arrays for later use, so an idle worker would
+    hold far more than the scheduler counts for it.
+    """
+    if _MALLOC_TRIM is not None:
+        _MALLOC_TRIM(0)
+
+
 def _process_case(payload, state=None):
     runtime = _PROCESS_RUNTIME
     # The worker serves every batch of one evaluation. Solver preparation in the
@@ -828,6 +853,7 @@ def _process_case(payload, state=None):
     if runtime._failure is not None and not (failed and isinstance(result.exception, InfrastructureFailure)):
         # A handler in the task recorded the failure as evidence.
         result, failed = _CaseFailure(InfrastructureFailure(runtime._failure), runtime._failure), True
+    _return_freed_memory()
     try:
         return result, failed, dict(runtime.counts), dict(runtime.cache_hits), (start, perf_counter())
     finally:

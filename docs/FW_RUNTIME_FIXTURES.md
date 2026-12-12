@@ -50,7 +50,7 @@ uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py \
 
 The benchmark saves the input hashes, per-case outputs, CG evidence and timings. Each call uses a new result ID and fresh solver state. Elapsed times include the complete MCP round trip.
 
-Audit saved JSONL trials or a full `result.json` without rerunning the solver. The audit checks the exact launch, cruise and fast case roster, the full 8- and 16-strip comparisons, the bare-wing comparison, and the six labelled W7 solves. A recorded unresolved mesh with a reason counts as covered. A missing mesh does not.
+Audit saved JSONL trials or a full `result.json` without rerunning the solver. The audit checks the exact launch, cruise and fast case roster, the full 8- and 16-strip comparisons, the bare-wing comparison, and the six labelled W7 solves. A recorded unresolved mesh with a reason counts as covered. A missing mesh does not. A cross-check that the run's own `pitch_cross_check` setting skipped is counted under `not run`. Benchmark with `--pitch-cross-check on` or `off` to fix it, and audit a run with it against one without it by adding `--allow-cross-check-difference`.
 
 ```sh
 python tools/benchmark_mvp.py audit full.jsonl

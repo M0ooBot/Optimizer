@@ -480,6 +480,46 @@ def test_a_finalist_is_eligible_only_with_a_verified_light_revision(fw_design, t
         assert (geometry / name).is_dir()
 
 
+def test_the_automatic_cross_check_skips_light_exports_and_runs_for_full_ones(fw_design, monkeypatch):
+    _searched_design(fw_design, monkeypatch)
+    studied = []
+
+    def study(setup, *, avl_command):
+        studied.append(setup.pitch_cross_check)
+        return mvp_fw_study.HandLaunchResult()
+
+    monkeypatch.setattr(mvp_fw_study, "run_hand_launch", study)
+    for revision, setting, effective, reason in (
+        (EXAMPLE.name, "auto", "off", "Automatic setting skips it for a light export"),
+        ("finalist", "auto", "on", "Automatic setting runs it for a full export"),
+        (EXAMPLE.name, "on", "on", "Turned on for this evaluation"),
+        ("finalist", "off", "off", "Turned off for this evaluation"),
+    ):
+        result = evaluate(fw_design, revision, None, None, CATALOG, pitch_cross_check=setting)
+        assert studied[-1] == dict(requested=setting, effective=effective, reason=reason)
+        # The controlled study resolves no trim, so nothing was compared even where the setting is on.
+        assert result["pitch_cross_check"] == dict(
+            **studied[-1], status="not run", resolved_trims=0, attempted_trims=0, valid_trims=0,
+            result="Not run: no pitch trim was resolved" if effective == "on" else "Not run")
+        # The setting is not a comparison condition, so runs that differ only in it still compare.
+        assert "cross_check" not in json.dumps(result["comparison_conditions"])
+    assert len(studied) == 4
+
+    for revision, setting in ((EXAMPLE.name, "maybe"), ("pending", "maybe"), ("finalist", False)):
+        with pytest.raises(ValueError, match=f"pitch_cross_check must be one of 'auto', 'on', 'off', not {setting!r}"):
+            evaluate(fw_design, revision, None, None, CATALOG, pitch_cross_check=setting)
+    pending = evaluate(fw_design, "pending", None, None, CATALOG, pitch_cross_check="on")
+    assert pending["pitch_cross_check"].items() >= dict(
+        requested="on", effective="off", reason="No candidate geometry to trim", result="Not run").items()
+    assert len(studied) == 4
+
+
+def test_the_cross_check_setting_is_refused_outside_the_flying_wing_study(sae_design):  # noqa: F811
+    with pytest.raises(ValueError, match="pitch_cross_check applies only to a flying-wing study"):
+        evaluate(sae_design, "pending", None, None, CATALOG, pitch_cross_check="off")
+    assert "pitch_cross_check" not in evaluate(sae_design, "pending", None, None, CATALOG)
+
+
 def test_an_unverified_finalist_lists_ten_light_revisions_and_their_count(fw_design, monkeypatch):
     geometry = _searched_design(fw_design, monkeypatch)
     manifest = json.loads((geometry / EXAMPLE.name / "candidate.json").read_bytes())
@@ -718,7 +758,11 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     assert candidate["plots"]["section_lift"]
     tracked = candidate["tracked"]
     assert tracked["pitch_authority"]["solver"] == "full-geometry AVL"
-    assert tracked["pitch_authority"]["lifting_line"] == "diagnostic comparison on reported flight cases"
+    check = candidate["pitch_cross_check"]
+    assert (check["effective"], check["resolved_trims"], check["attempted_trims"]) == ("on", 16, 16)
+    assert check["valid_trims"] == sum(sample["ll_full"]["valid"] for day in flight.values()
+                                       for pair in day["cases"].values() for sample in (pair["off"], pair["on"]))
+    assert tracked["pitch_authority"]["lifting_line"] == check["result"]
     assert [mesh["strips_per_interval"] for mesh in
             flight["warm"]["cases"]["pack_forward launch"]["off"]["ll_full"]["meshes"]] == [8, 16]
     roll = tracked["ll_elevon_roll"]

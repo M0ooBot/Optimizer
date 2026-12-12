@@ -432,7 +432,7 @@ def test_a_fresh_avl_run_gets_longer_than_a_session_state(monkeypatch):
     avl = FlyingWingAVL(_wing(airfoil="naca0012"), "avl")
     with avl_session_scope(), pytest.raises(ControlSolveError):
         _run(avl, _states()[0])
-    assert limits == [("session", 20), ("fresh", 60)]
+    assert limits == [("session", 45), ("fresh", 60)]
 
 
 def test_an_avl_that_quits_without_output_found_no_solution(tmp_path):

@@ -76,6 +76,7 @@ def _station_study(cls=_StationStudy):
     """Two days, a forward and an aft pack case and three mass levels at a station."""
     study = cls.__new__(cls)
     design, warm = SimpleNamespace(), SimpleNamespace()
+    study.avl = SimpleNamespace(airplane=object())
     study.setup = SimpleNamespace(design_atmosphere=design, candidate=SimpleNamespace(bare_airplane=object()),
                                   quantities={}, avionics_power_w=None, study={})
     study.avl_pitch_authority = True
@@ -433,6 +434,7 @@ def test_recommended_cg_uses_production_w2_and_w3_limits_across_mass_levels(comp
         z = .010 if case == "mid" else 0.
         return SimpleNamespace(cg_xyz_m=(ROOT_LE + x, 0, z), mass_kg=.9 + .1 * index)
 
+    study.avl = SimpleNamespace(airplane=SimpleNamespace(wings=[wing]))
     study.setup = SimpleNamespace(
         candidate=SimpleNamespace(bare_airplane=SimpleNamespace(wings=[wing])),
         mass=mass, mass_cases=tuple(cases), inputs=SimpleNamespace(cases=cases),

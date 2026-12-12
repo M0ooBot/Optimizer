@@ -16,7 +16,9 @@ from time import perf_counter, sleep
 import aerosandbox as asb
 import numpy as np
 
-from .mvp_controls import AVL_TIMEOUT_SECONDS, ControlSolveError, _CardAVL, _solver_surface, run_avl
+from .mvp_controls import (
+    AVL_CHORDWISE_PANELS, AVL_TIMEOUT_SECONDS, ControlSolveError, _CardAVL, _solver_surface, avl_strip_counts, run_avl,
+)
 from .mvp_runtime import active_runtime, infrastructure_failure, stage
 
 
@@ -26,9 +28,14 @@ _SESSIONS = ContextVar("avl_sessions", default=None)
 # AeroSandbox's keystrokes before its run-case settings. They switch off
 # graphics, enter OPER and toggle body-axis rates, so a session sends them once.
 _SESSION_PREFIX = ["plop", "g", "", "oper", "o", "r", ""]
+# Strips asked for per half of the continuous wing. Every section interval gets at least one.
+_STRIPS_PER_HALF = 40
 _SESSION_POLL_SECONDS = .002
 # A state that takes longer runs again in a fresh subprocess, which has AVL_TIMEOUT_SECONDS.
-_SESSION_TIMEOUT_SECONDS = 20
+# The first state of a session also loads and factors the lattice. Measured on one device with
+# FW-1 candidate A's geometry: up to 15.2 s at its own 3,216 vortices, and with strips added in
+# a probe 19.5 s at 3,576 and over 20 s at 3,888.
+_SESSION_TIMEOUT_SECONDS = 45
 # Designer ruling 2026-12-12. AVL is linear and inviscid, so a state it solves
 # far past stall can converge to a number with no physical meaning. A solved,
 # not prescribed, angle of attack beyond this magnitude, from a trim or a
@@ -233,7 +240,7 @@ class _ElevonAVL(_CardAVL):
         self._cards = []
         for side in ("right", "left"):
             airplane.wings.append(_solver_surface(
-                wing, f"{wing.name} {side}", 40, side=side, component=1,
+                wing, f"{wing.name} {side}", _STRIPS_PER_HALF, side=side, component=1,
                 analysis_class=type(self),
             ))
             # Order both halves along +y so a positive symmetric command moves
@@ -309,6 +316,19 @@ class _ElevonAVL(_CardAVL):
                 added_inertia += (arms.T * mass) @ arms
                 added_inertia += sum(mass * perpendicular_chord**2 / 64) * np.outer(tangent, tangent)
         return added_mass.tolist(), added_inertia.tolist()
+
+
+def avl_process_memory(airplane):
+    """The memory one AVL process holds for this wing's lattice.
+
+    Its three influence matrices hold seven double-precision numbers per pair
+    of vortices. The rest is the program and its smaller arrays. Lattices of
+    3,216 and 3,696 vortices held 611 and 797 MiB, within 1% of this. The
+    margin is in the lifting-line reservation that this is added to.
+    """
+    wing, = airplane.wings
+    strips = 2 * int(avl_strip_counts([section.xyz_le for section in wing.xsecs], _STRIPS_PER_HALF).sum())
+    return 64 * 1024**2 + 7 * 8 * (AVL_CHORDWISE_PANELS * strips)**2
 
 
 class FlyingWingAVL:

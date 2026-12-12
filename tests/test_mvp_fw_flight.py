@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import aerosandbox as asb
 import numpy as np
+import psutil
 import pytest
 from scipy.optimize import brentq
 
@@ -15,7 +16,10 @@ from planeopt.atmosphere import Atmosphere
 from planeopt.mvp_controls import ControlSolveError
 from planeopt.mvp_evaluate import _eligibility
 from planeopt.mvp_flight import ThrustInstallation
-from planeopt.mvp_fw_avl import AVLValidityError, FlyingWingAVL, _validity_gap
+from planeopt.mvp_fw_avl import (
+    _SESSIONS, AVLValidityError, FlyingWingAVL, _validity_gap, avl_process_memory, avl_session_scope,
+    avl_sessions_enabled,
+)
 from planeopt.mvp_fw_checks import (
     fit_loading_exponent, full_roll_travel, mixing_travel_check, pitch_trim_check, roll_authority_check,
     roll_setting, roll_settings, span_loading, static_margin_check,
@@ -75,6 +79,17 @@ def test_unreflexed_avl_wing_exceeds_pitch_limit_and_pusher_height_changes_equil
     assert abs(low_trim["pitch_residual_nm"]) < 2e-4
     assert abs(high_trim["normal_force_residual_n"]) < 2e-4
     assert high_trim["deflection_deg"] < low_trim["deflection_deg"]
+
+
+def test_the_avl_reservation_covers_a_running_session(avl_path):
+    if not avl_sessions_enabled():
+        pytest.skip("AVL sessions are switched off")
+    candidate = _wing(airfoil="mh45")
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        avl.run(12., WARM.asb(), (.10, 0., 0.), alpha=3., pitch=-2.)
+        held = psutil.Process(_SESSIONS.get().session.process.pid).memory_info().rss
+    assert held < avl_process_memory(candidate.airplane) < 3 * held
 
 
 def test_native_avl_trim_uses_one_call_and_matches_iterative_equilibrium(avl_path, monkeypatch):

@@ -141,6 +141,12 @@ def _oriented_half_surface(wing, name, side):
     return surface
 
 
+def avl_strip_counts(edges, nominal_strips):
+    """Share out a half-surface's AVL strips by section interval, at least one each."""
+    lengths = np.linalg.norm(np.diff(np.asarray(edges, dtype=float)[:, 1:], axis=0), axis=1)
+    return np.maximum(1, np.round(nominal_strips * lengths / lengths.sum())).astype(int)
+
+
 def _solver_surface(wing, name, nominal_strips, *, side, component=None, analysis_class=None):
     """Retain a continuous lattice and every sampled geometry station."""
     analysis_class = analysis_class or _ExactControlAVL
@@ -149,7 +155,7 @@ def _solver_surface(wing, name, nominal_strips, *, side, component=None, analysi
     if (not wing.symmetric or abs(edges[0, 1]) > 1e-8 or not len(lengths)
         or np.any(lengths <= 0)):
         raise ControlInputError(f"{wing.name} needs an ordered, centreline-rooted half-surface")
-    counts = np.maximum(1, np.round(nominal_strips * lengths / lengths.sum())).astype(int)
+    counts = avl_strip_counts(edges, nominal_strips)
     surface = _oriented_half_surface(wing, name, side)
     if side == "left":
         counts = counts[::-1]

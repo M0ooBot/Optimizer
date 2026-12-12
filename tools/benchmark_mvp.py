@@ -39,6 +39,9 @@ def flight_workload(record):
         gaps.append("The expected forward/aft case roster is unresolved")
     diagnostics = Counter()
     unresolved = {}
+    # Only the record's own setting explains a skipped cross-check. Otherwise the meshes are missing.
+    cross_check = record.get("pitch_cross_check")
+    skipped = bool(cross_check) and cross_check["effective"] == "off"
     flight = record.get("flight_evidence") or {}
     for day in ("warm", "cold"):
         cases = flight.get(day, {}).get("cases", {})
@@ -57,6 +60,9 @@ def flight_workload(record):
                 solved += 1
                 for name, geometry, strips in (("ll_full", True, [8, 16]), ("ll_main", False, [8])):
                     report = sample.get(name, {})
+                    if skipped and report.get("status") == "not run" and report.get("reason"):
+                        diagnostics["not run"] += len(strips)
+                        continue
                     meshes = report.get("meshes", [])
                     if (report.get("same_geometry") is not geometry
                             or [mesh.get("strips_per_interval") for mesh in meshes] != strips):
@@ -94,7 +100,7 @@ def flight_workload(record):
     governors = {end: {key: (cg.get(f"{end}_governor") or {}).get(key) for key in ("kind", "limit", "case")}
                  for end in ("min", "max")}
     return dict(expected_trim_cases=4 * len(expected), solved_trim_cases=solved,
-                mesh_results=dict(diagnostics), unresolved_meshes=unresolved,
+                pitch_cross_check=cross_check, mesh_results=dict(diagnostics), unresolved_meshes=unresolved,
                 w7_calls={f"{day} {level}": count for (day, level), count in stall.items()},
                 required_trim_gaps=gaps, cg_status=cg.get("status"),
                 cg_stations_verified=cg.get("verified_station_count", 0),
@@ -132,9 +138,31 @@ def _avl_build(record):
     return None
 
 
-def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=False):
+def without_cross_check(value):
+    """Copy evidence without the lifting-line pitch cross-check: its reports on each trim and its description."""
+    if isinstance(value, dict):
+        return {key: without_cross_check(item) for key, item in value.items()
+                if key not in ("ll_full", "ll_main", "lifting_line")}
+    if isinstance(value, list):
+        return [without_cross_check(item) for item in value]
+    return value
+
+
+# Evidence that this tool's trials have saved only since 2026-12-12.
+LATER_EVIDENCE = ("library_checks", "primary_measure")
+
+
+def not_recorded(first, second):
+    """Name the evidence that an older trial did not save, so that it cannot be compared."""
+    return [key for key in LATER_EVIDENCE if any(key not in record and "trial" in record for record in (first, second))]
+
+
+def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=False,
+                     allow_cross_check_difference=False):
     """Compare frozen inputs exactly and numerical evidence within coefficient tolerance."""
     differences = []
+    if allow_cross_check_difference:
+        first, second = without_cross_check(first), without_cross_check(second)
 
     def compare(left, right, key, *, tolerance):
         if isinstance(left, dict) and isinstance(right, dict):
@@ -164,8 +192,10 @@ def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=Fal
     compare(*conditions, "comparison_conditions", tolerance=False)
     for key in ("model_sha256", "solver_versions"):
         compare(first["provenance"][key], second["provenance"][key], key, tolerance=False)
-    for key in ("requirements", "flight_evidence", "recommended_cg", "tracked", "not_checked"):
-        compare(first.get(key), second.get(key), key, tolerance=True)
+    missing = not_recorded(first, second)
+    for key in ("requirements", *LATER_EVIDENCE, "flight_evidence", "recommended_cg", "tracked", "not_checked"):
+        if key not in missing:
+            compare(first.get(key), second.get(key), key, tolerance=True)
     return differences
 
 
@@ -175,6 +205,8 @@ def audit(argv):
     parser.add_argument("--compare-to", type=Path)
     parser.add_argument("--allow-avl-build-difference", action="store_true",
                         help="Compare evidence across two explicitly identified AVL executable digests")
+    parser.add_argument("--allow-cross-check-difference", action="store_true",
+                        help="Compare runs with and without the lifting-line pitch cross-check on everything else")
     parser.add_argument("--numeric-atol", type=float, default=2e-5)
     parser.add_argument("--require-bounded-cg", action="store_true")
     parser.add_argument("--require-aerodynamic-cg-ends", action="store_true")
@@ -183,20 +215,25 @@ def audit(argv):
         parser.error("Numeric tolerance must be finite and positive")
     if args.allow_avl_build_difference and args.compare_to is None:
         parser.error("--allow-avl-build-difference requires --compare-to")
+    if args.allow_cross_check_difference and args.compare_to is None:
+        parser.error("--allow-cross-check-difference requires --compare-to")
     reference = read_records(args.compare_to)[0] if args.compare_to else None
     failed = False
     for path in args.results:
         for record in read_records(path):
             coverage = flight_workload(record)
-            differences = compare_evidence(reference, record, atol=args.numeric_atol,
-                                           allow_avl_build_difference=args.allow_avl_build_difference) if reference else []
+            differences = compare_evidence(
+                reference, record, atol=args.numeric_atol, allow_avl_build_difference=args.allow_avl_build_difference,
+                allow_cross_check_difference=args.allow_cross_check_difference) if reference else []
             cg_failed = cg_gate_failure(coverage, bounded=args.require_bounded_cg,
                                         aerodynamic_ends=args.require_aerodynamic_cg_ends)
             failed |= bool(differences or coverage["required_trim_gaps"] or cg_failed)
             print(json.dumps(dict(file=str(path), run_id=record.get("run_id"), coverage=coverage,
                                   avl_executable_sha256=_avl_build(record),
                                   reference_avl_executable_sha256=_avl_build(reference) if reference else None,
-                                  parity_differences=differences, bounded_cg_missing=cg_failed == NO_BOUNDED_CG,
+                                  parity_differences=differences,
+                                  parity_not_recorded=not_recorded(reference, record) if reference else [],
+                                  bounded_cg_missing=cg_failed == NO_BOUNDED_CG,
                                   cg_gate_failure=cg_failed), allow_nan=False))
     return int(failed)
 
@@ -214,7 +251,7 @@ async def benchmark(args):
     )
     arguments = {
         "design_folder": args.design, "candidate_revision": args.revision,
-        "include_detail": True,
+        "include_detail": True, "pitch_cross_check": args.pitch_cross_check,
     }
     if args.cpu_limit is not None:
         arguments["compute"] = dict(mode="custom", cpu_limit=args.cpu_limit, use_accelerators=False)
@@ -235,7 +272,9 @@ async def benchmark(args):
                     input_hashes=record["input_hashes"], provenance=record["provenance"],
                     comparison_conditions=record["comparison_conditions"],
                     mass_cases=record.get("mass_cases"),
+                    pitch_cross_check=record.get("pitch_cross_check"),
                     requirements=record["requirements"], recommended_cg=record.get("recommended_cg"),
+                    library_checks=record.get("library_checks"), primary_measure=record.get("primary_measure"),
                     flight_evidence=record.get("flight_evidence"), tracked=record.get("tracked"),
                     not_checked=record["not_checked"], runtime=record.get("runtime"), coverage=coverage,
                     cache_state="fresh per-evaluation model; frozen input and OS caches retained",
@@ -262,6 +301,7 @@ def main():
     parser.add_argument("--timeout-minutes", type=int, default=90)
     parser.add_argument("--cpu-limit", type=int)
     parser.add_argument("--server-script", type=Path)
+    parser.add_argument("--pitch-cross-check", choices=("auto", "on", "off"), default="auto")
     parser.add_argument("--require-flight-workload", action="store_true")
     parser.add_argument("--require-bounded-cg", action="store_true")
     parser.add_argument("--require-aerodynamic-cg-ends", action="store_true",

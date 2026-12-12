@@ -14,7 +14,13 @@ The starting avionics allowance is 1–4 W, expected 2 W. The endurance calculat
 
 ## FW-3 pitch, roll and balance evidence
 
-For the fixed-tip-fin design, full-geometry AVL governs W2, W3, the pitch input to W4, W5 and the recommended CG. Apply the ±3 percentage-point MAC band to W2 and the ±2° pitch band to trim and travel. Earlier FW-2 runs could leave pitch and CG open because the independent lifting-line result was unavailable or disagreed. FW-3 runs retain the 8- and 16-strip comparison as diagnostic evidence. W4 derives one command across the prescribed cases and W5 tests both launch roll directions under that command, including throughout the CG search. W10 stays open for the designer's case-by-case launch decision. [Solver record](../../docs/FW_SOLVER_SPIKE.md)
+For the fixed-tip-fin design, full-geometry AVL governs W2, W3, the pitch input to W4, W5 and the recommended CG. Apply the ±3 percentage-point MAC band to W2 and the ±2° pitch band to trim and travel. Earlier FW-2 runs could leave pitch and CG open because the independent lifting-line result was unavailable or disagreed. FW-3 runs kept the 8- and 16-strip comparison as diagnostic evidence in every run until 2026-12-12, when the designer made it [optional](#lifting-line-pitch-cross-check-optional-2026-12-12). W4 derives one command across the prescribed cases and W5 tests both launch roll directions under that command, including throughout the CG search. W10 stays open for the designer's case-by-case launch decision. [Solver record](../../docs/FW_SOLVER_SPIKE.md)
+
+## Lifting-line pitch cross-check: optional (2026-12-12)
+
+Designer ruling: the lifting-line cross-check of the AVL pitch trims becomes optional. The solver grid, strip counts, tolerances and everything else that changes a verdict stay as they are.
+
+`evaluate_candidate` takes `pitch_cross_check`: `auto` (the default), `on` or `off`. Having `auto` skip light exports and run for full ones is part of the ruling's implementation, so search runs go without it and finalists get it. On candidate A (`fw3l1-a-light`), the cross-check took about 70% of the solver time. W2, W3, W4, W5 and the recommended CG read full-geometry AVL on this design, and no check reads the comparison. A wing without tip fins has no AVL pitch authority, so its lifting line is required evidence and always runs. Every result records the requested and effective setting, and a skipped comparison reads `not run` with its reason. [Usage](../../docs/MVP_USAGE.md#lifting-line-pitch-cross-check) · [Timing](../../docs/FW_RUNTIME_PROFILE.md#real-candidate-a-and-the-optional-cross-check)
 
 ## FW-3 bought-part geometry
 
