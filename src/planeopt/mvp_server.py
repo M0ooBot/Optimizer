@@ -365,9 +365,12 @@ async def run_in_thread(work, stop=lambda: None):
 
     When the request is cancelled or the client disconnects, `stop` is called
     until the work has ended. The cancellation is passed on only then, so
-    nothing the work started is left behind.
+    nothing the work started is left behind. A request that is cancelled before
+    its work starts never starts it.
     """
     import anyio
+
+    await anyio.lowlevel.checkpoint_if_cancelled()
 
     outcome, ended = Future(), Event()
 
@@ -395,8 +398,13 @@ async def run_in_thread(work, stop=lambda: None):
 
     async with anyio.create_task_group() as tasks:
         tasks.start_soon(stop_when_cancelled)
-        # A cancelled call still waits here for the thread to end.
-        await anyio.to_thread.run_sync(run)
+        # A cancelled call still waits here for the thread to end. Without the shield a
+        # cancellation could also keep the thread from starting, and nothing would end the wait.
+        try:
+            with anyio.CancelScope(shield=True):
+                await anyio.to_thread.run_sync(run)
+        finally:
+            ended.set()
         tasks.cancel_scope.cancel()
     await anyio.lowlevel.checkpoint_if_cancelled()
     return outcome.result()

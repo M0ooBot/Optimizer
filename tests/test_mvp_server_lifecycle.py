@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from threading import Event, Thread
 from time import perf_counter, sleep
 from types import SimpleNamespace
 
@@ -17,7 +18,7 @@ import pytest
 import planeopt
 from planeopt import propulsion
 from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases
-from planeopt.mvp_server import compare, comparison_summary, evaluation_summary, save_run, server
+from planeopt.mvp_server import compare, comparison_summary, evaluation_summary, run_in_thread, save_run, server
 from test_mvp_service import CATALOG, _candidate, design, server_parameters  # noqa: F401
 
 PACKAGE = Path(planeopt.__file__).resolve().parent
@@ -176,6 +177,104 @@ def test_cancelled_and_disconnected_evaluations_stop_while_the_server_answers(de
     asyncio.run(exercise())
     assert _wait_for(lambda: not _processes(held.reports), seconds=10)
     assert len(list(runs.iterdir())) == 1
+
+
+def test_cancelled_call_ends_even_when_its_work_never_started():
+    """A cancellation that arrives before the work's thread starts must not leave the call waiting for it."""
+    anyio = pytest.importorskip("anyio")
+    started, ended = [], []
+
+    async def exercise():
+        with anyio.CancelScope() as scope:
+            scope.cancel()
+            await run_in_thread(lambda: started.append("pre-cancelled"))
+        assert scope.cancelled_caught
+        # A cancellation that lands after the first checkpoint still waits for the work it started.
+        async with anyio.create_task_group() as tasks:
+            stopped = Event()
+
+            def work():
+                started.append("running")
+                assert stopped.wait(30)
+
+            tasks.start_soon(run_in_thread, work, stopped.set)
+            await anyio.lowlevel.checkpoint()
+            tasks.cancel_scope.cancel()
+
+    # A shielded wait ignores any timeout, so a regression is bounded from outside the event loop.
+    runner = Thread(target=lambda: ended.append(asyncio.run(exercise())), daemon=True)
+    runner.start()
+    runner.join(30)
+    assert ended == [None] and started == ["running"]
+
+
+# Evaluations that wait to be cancelled or return at once, so that many cancellations can be timed.
+STUB_STUDY = '''
+import time
+from planeopt import fingerprint, mvp_evaluate, mvp_server
+from planeopt.mvp_runtime import active_runtime
+
+def stub(local, revision, *rest):
+    while revision == "held":
+        active_runtime().check_cancelled()
+        time.sleep(.0005)
+    return dict(kind="evaluation", revision=revision, requirements={})
+
+mvp_evaluate.evaluate = stub
+fingerprint.require_unchanged_package = lambda: None
+mvp_server.main()
+'''
+
+
+def test_a_queued_call_cancelled_as_the_running_one_stops_never_blocks_the_next(design, tmp_path):  # noqa: F811
+    """The queued call takes the evaluation lock while its own cancellation is on the way."""
+    pytest.importorskip("mcp")
+    from mcp import ClientSession, types
+    from mcp.client.stdio import stdio_client
+
+    for revision in ("held", "quick"):
+        _candidate(design, revision)
+    script, catalog = tmp_path / "stub_study.py", tmp_path / "catalog"
+    script.write_text(STUB_STUDY, encoding="utf-8")
+    catalog.mkdir()
+    parameters = server_parameters("--designs-root", str(design.parent), "--catalog", str(catalog),
+                                   "--compute-mode", "custom", "--cpu-limit", "1")
+    parameters.args[:2] = [str(script)]
+    trials, finished = 400, 0
+
+    async def exercise():
+        nonlocal finished
+        async with stdio_client(parameters) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=20)) as client:
+                await client.initialize()
+
+                async def evaluate(revision):
+                    request = client._request_id
+                    call = asyncio.create_task(client.call_tool("evaluate_candidate", {
+                        "design_folder": design.name, "candidate_revision": revision}))
+                    while client._request_id == request:
+                        await asyncio.sleep(0)
+                    return call, types.ClientNotification(types.CancelledNotification(
+                        params=types.CancelledNotificationParams(requestId=request)))
+
+                for trial in range(trials):
+                    (running, cancel_running), (queued, cancel_queued) = await evaluate("held"), await evaluate("held")
+                    await asyncio.sleep(.004)
+                    await client.send_notification(cancel_running)
+                    # Sweep the second cancellation across the moment the queued call gets the lock.
+                    deadline = perf_counter() + (trial % 100) * 5e-5
+                    while perf_counter() < deadline:
+                        await asyncio.sleep(0)
+                    await client.send_notification(cancel_queued)
+                    await asyncio.gather(running, queued, return_exceptions=True)
+                    quick, _ = await evaluate("quick")
+                    result = await quick
+                    assert not result.isError, result.content
+                    finished += 1
+
+    asyncio.run(exercise())
+    assert finished == trials
+    assert len(list((design / "runs").iterdir())) == trials
 
 
 def test_server_refuses_to_evaluate_after_its_code_or_tables_change(design, tmp_path):  # noqa: F811
