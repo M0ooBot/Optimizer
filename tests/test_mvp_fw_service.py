@@ -10,8 +10,9 @@ import pytest
 import yaml
 
 from planeopt.mvp_candidate import FW_STEP_ROLES, candidate_input_names, content_hash
-from planeopt import fingerprint, mvp_evaluate
+from planeopt import fingerprint, mvp_evaluate, mvp_fw_study
 from planeopt.mvp_evaluate import evaluate
+from planeopt.mvp_fw_avl import default_avl_command
 from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
@@ -258,6 +259,50 @@ def test_w1_print_fit_uses_the_intent_span_cap(fw_design, monkeypatch):
     result = evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
     assert limits == {"projected_span_min": 1.0, "projected_span_max": 1.3, "build_volume_mm": 256}
     assert result["requirements"]["W1"]["status"] == "open"
+
+
+def _lateral_modes_row(folder, monkeypatch):
+    """Evaluate W12 with AVL, the example geometry and this folder's workbook.
+
+    The stall estimate, lifting-line diagnostics and CG scan do not feed W12 and are replaced.
+    """
+    if not default_avl_command():
+        pytest.skip("AVL executable unavailable")
+    monkeypatch.setattr(mvp_fw_study, "wing_stall", lambda *args, **kwargs: dict(
+        v_stall_ms=7.5, cl_at_first_section_stall=1., critical_semispan_fraction=.3,
+        critical_station={"airfoil": "controlled section"}, critical_y=.15, elevon_section_lift_fraction=.65))
+    monkeypatch.setattr(mvp_fw_study, "ll_comparison", lambda *args, same_geometry, meshes, **kwargs: dict(
+        valid=False, same_geometry=same_geometry, meshes=[
+            dict(strips_per_interval=strips, valid=False, reason="Not run") for strips in meshes]))
+    monkeypatch.setattr(mvp_fw_study, "span_loading", lambda *args: {})
+    monkeypatch.setattr(mvp_fw_study, "ll_elevon_roll", lambda *args: {})
+    monkeypatch.setattr(mvp_fw_study._Study, "recommend_cg", lambda self: dict(status="open", reason="Not scanned"))
+    path = folder / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"] if item["id"] in ("W7", "W12")]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    workbook_sha256 = content_hash((folder / "workbook.xlsx").read_bytes())
+    _bound_evidence(folder / "geometry" / EXAMPLE.name,
+                    edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256))
+    result = evaluate(folder, EXAMPLE.name, None, None, CATALOG)
+    return result["requirements"]["W12"], result["mass_cases"]
+
+
+def test_shipped_workbook_gets_a_resolved_lateral_modes_verdict(fw_design, monkeypatch):
+    verdict, masses = _lateral_modes_row(fw_design, monkeypatch)
+    assert len(verdict["cases"]) == 4
+    for case in verdict["cases"]:
+        assert case["expected_status"] in ("pass", "fail"), case["reason"]
+        asymmetry = case["inertia_asymmetry"]
+        assert max(asymmetry["Ixy_ratio"], asymmetry["Iyz_ratio"]) < 1e-6
+    assert all(abs(mass["cg_xyz_m"][1]) < 1e-9 for mass in masses.values())
+
+
+def test_gross_lateral_imbalance_leaves_the_lateral_modes_open(fw_design, monkeypatch):
+    _set_workbook_part(fw_design, "installation_hardware", station_x=.40, station_y=.20)
+    verdict, _ = _lateral_modes_row(fw_design, monkeypatch)
+    assert verdict["status"] == "open"
+    assert all("off-centre mass" in case["reason"] for case in verdict["cases"])
 
 
 def test_pending_sae_accepts_subset_without_energy(sae_design):
