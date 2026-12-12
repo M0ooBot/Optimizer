@@ -113,19 +113,20 @@ def test_without_a_shadow_price_the_screen_is_powertrain_only(screen):
     assert r["shadow_price_obj_per_gram"] is None
 
 
-def test_a_candidate_the_airframe_cannot_use_is_recorded_not_raised(screen):
+def test_a_candidate_the_airframe_cannot_use_is_recorded_not_raised(sample_aircraft, screen):
     """A prop too fine or too coarse for this design at this speed is a screen
     RESULT — it is how the screen says "not this one". Raising would sink a
     battery hours in, over a candidate nobody chose."""
     r = screen()
-    assert r["unreachable"], "expected at least one unusable table in 65"
+    assert r["unreachable"], "expected at least one unusable table"
     assert not (set(r["unreachable"]) & set(r["shortlist"]))
     # and every candidate is accounted for exactly once
-    assert len(r["ranking"]) + len(r["unreachable"]) == 65
+    offered = [c for c in sample_aircraft.discrete_options["prop_choice"] if c != sample_aircraft.prop_choice]
+    assert sorted([e["candidate"] for e in r["ranking"]] + list(r["unreachable"])) == sorted(offered)
 
 
 def test_the_screen_restores_the_attribute(sample_aircraft, screen):
-    """It sets `prop_choice` 65 times. Leaving it set would silently re-solve
+    """It sets `prop_choice` once per candidate. Leaving it set would silently re-solve
     the champion as some other propeller."""
     before = sample_aircraft.prop_choice
     screen()
@@ -155,5 +156,5 @@ def test_the_aircraft_declares_the_screen_rather_than_the_framework_guessing(
 def test_the_shortlist_is_smaller_than_the_catalogue_it_searched(sample_aircraft):
     """The whole point: search wide, solve narrow."""
     n_candidates = len(sample_aircraft.discrete_options["prop_choice"])
-    assert n_candidates > 20
+    assert n_candidates == 56  # the incumbent and the 55 propellers a screen ranks
     assert sample_aircraft.discrete_screen["prop_choice"] < n_candidates / 4
