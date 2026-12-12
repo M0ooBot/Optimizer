@@ -80,7 +80,7 @@ With the hold, the KDE's full-throttle points become assessable. The percentage 
 | 10×8 | 12.6 N, 8,307 rpm, 26 A limit, +11 % | 12.7 N, 8,621 rpm, 26 A limit, +15 % | 12.1 N, 8,147 rpm, 26 A limit, +9 % | 12.1 N, 8,458 rpm, 26 A limit, +13 % |
 | 11×6 | 16.3 N, 8,086 rpm, 26 A limit, +8 % | 16.2 N, 8,376 rpm, 26 A limit, +12 % | 13.1 N, 7,822 rpm, 26 A limit, +5 % | 13.1 N, 8,106 rpm, 26 A limit, +8 % |
 
-The held 9×5, 9×6 and 10×6 points lie 34 to 49 % above the measured rpm, and the held coefficients are uncalibrated there. Blade CAD is not recorded for these entries.
+The held 9×5, 9×6 and 10×6 points lie 34 to 49 % above the measured rpm, and the held coefficients are uncalibrated there. The hold makes static thrust and the launch point assessable, but not W10's climb rate. In full evaluations of all six propellers with the KDE on the compact runtime fixture (0.61 to 0.62 kg), the climb rate stayed open with no steady force equilibrium at launch speed. The 8×4, whose points are not held, gave the same result, so the limit is the steady-climb model at these thrusts and not the propeller tables. Blade CAD is not recorded for these entries.
 
 ## Larger 10 mm tube wing
 
