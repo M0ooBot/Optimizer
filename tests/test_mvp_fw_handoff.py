@@ -76,7 +76,7 @@ def test_flying_wing_handoff_has_bounded_cg_and_only_designer_signoff_open(fw_de
         }
     assert result["primary_measure"]["eligibility"] == "open"
     assert result["primary_measure"]["blockers"] == ["W10"]
-    assert ("The kde2315xf-965 current and power limits are the maker's 180 s ratings, not continuous ratings"
+    assert ("The tmotor-mn2806-evo-650 current and power limits are the maker's 180 s ratings, not continuous ratings"
             in result["not_checked"])
     cg = result["recommended_cg"]
     assert cg["status"] == "bounded"

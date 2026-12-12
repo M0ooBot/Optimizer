@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import yaml
+from scipy.spatial.transform import Rotation
 from typer.testing import CliRunner
 
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
@@ -40,8 +41,9 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
                for key in ("centre_section", "fin", "elevon"))
     entries = catalog_parts(ROOT / "data/catalog")
     # Baseline power set (designer, 2026-12-12).
-    motor, _, esc = (inputs.parts[key].catalog_id for key in inputs.power_channels[0])
-    assert (motor, esc) == ("kde2315xf-965", "skywalker-30-mini")
+    motor, prop, esc = (inputs.parts[key].catalog_id for key in inputs.power_channels[0])
+    assert (motor, prop, esc) == (
+        "tmotor-mn2806-evo-650", "aero-naut-camcarbon-z-10x6-folding", "skywalker-20-mini")
     assert entries[esc]["continuous_current_a"] >= entries[motor]["continuous_current_a"]
     assert inputs.parts["esc"].envelope_xyz_m == pytest.approx([size / 1000 for size in entries[esc]["dimensions_mm"]])
     installed_catalog_ids = {part.catalog_id for part in inputs.parts.values() if part.mass_model == "catalog"}
@@ -90,9 +92,9 @@ def test_catalog_parts_act_at_their_envelope_centre_or_their_own_mass_centre():
         return {part.component_id: part for part in result.components}
 
     placed = components(catalog_mass_centres(entries))
-    # The output shaft's +z points aft, so the motor's body lies aft of its mounting face.
-    assert placed["motor"].station_xyz_m == (.355, 0, .016)
-    assert placed["motor"].mass_centre_xyz_m == pytest.approx((.369125, 0., .016))
+    # The motor's frame origin lies inside its body, 13.7 mm aft of its mounting face at x 0.355 m.
+    assert placed["motor"].station_xyz_m == (.3687, 0, .016)
+    assert placed["motor"].mass_centre_xyz_m == pytest.approx((.3659, 0., .016))
     assert placed["receiver"].mass_centre_xyz_m == pytest.approx((.24, 0., -.000005))
     # The servo envelope reaches further out along the shaft than behind the case.
     for side, sign in (("left", -1), ("right", 1)):
@@ -107,6 +109,17 @@ def test_catalog_parts_act_at_their_envelope_centre_or_their_own_mass_centre():
     entries["modalai-m0184"]["centre_of_mass_mm"] = [10., float("nan"), 0.]
     with pytest.raises(ValueError, match="modalai-m0184 mass centre"):
         catalog_mass_centres(entries)
+
+
+def test_motor_shaft_points_aft_along_the_workbook_thrust_line():
+    intent = yaml.safe_load((DESIGN / "intent.yaml").read_text(encoding="utf-8"))
+    motor = read_workbook(DESIGN / "workbook.xlsx", intent).parts["motor"]
+    shaft = catalog_parts(ROOT / "data/catalog")[motor.catalog_id]["geometry_mm"]["output_shaft"]
+    mounted = Rotation.from_euler("xyz", motor.rotation_xyz_deg, degrees=True)
+    tip = mounted.apply(np.array(shaft["tip"]) / 1000) + motor.station_xyz_m
+    assert mounted.apply(shaft["direction"]) == pytest.approx(-np.array(motor.thrust_axis_xyz))
+    assert tip[1:] == pytest.approx(motor.thrust_point_xyz_m[1:])
+    assert tip[0] < motor.thrust_point_xyz_m[0]
 
 
 def test_surface_mass_preset_is_reusable_in_another_study(tmp_path):

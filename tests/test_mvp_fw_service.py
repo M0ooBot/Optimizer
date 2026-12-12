@@ -156,11 +156,12 @@ def test_power_set_rules_name_a_part_of_the_wrong_kind_first(fw_design):
 
 def test_allowed_motor_intent_refuses_another_catalog_motor(fw_design):
     intent = yaml.safe_load((fw_design / "intent.yaml").read_bytes())
-    assert intent["configuration"]["allowed_motors"] == ["kde2315xf-965"]
+    assert intent["configuration"]["allowed_motors"] == ["tmotor-mn2806-evo-650"]
     assert evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)["departure"] == "hand_launch"
 
     _set_workbook_part(fw_design, "motor", catalog_id="cobra-2808-30")
-    with pytest.raises(ValueError, match=r"allows only the motors \['kde2315xf-965'\], and motor uses 'cobra-2808-30'"):
+    with pytest.raises(ValueError, match=(r"allows only the motors \['tmotor-mn2806-evo-650'\], "
+                                          "and motor uses 'cobra-2808-30'")):
         evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
 
     path = fw_design / "intent.yaml"

@@ -277,30 +277,31 @@ def test_missing_motor_ratings_leave_the_power_checks_open_instead_of_crashing()
 
     design = CATALOG.parents[1] / "designs" / "flying-wing-1"
     inputs = read_workbook(design / "workbook.xlsx", yaml.safe_load((design / "intent.yaml").read_bytes()))
-    assert inputs.parts["motor"].catalog_id == "kde2315xf-965"
+    motor_id = inputs.parts["motor"].catalog_id
     parts = {key: entry | {"approval": "approved"} for key, entry in catalog_parts(CATALOG).items()}
     power, _, gap, _ = _power_installation(inputs, parts, RESERVE)
-    assert gap == "" and power({}).train.motor.max_current_a == 26
+    assert gap == "" and power({}).train.motor.max_current_a == parts[motor_id]["continuous_current_a"]
 
     ratings = ("continuous_current_a", "continuous_input_power_4s_w")
-    parts["kde2315xf-965"] = {k: v for k, v in parts["kde2315xf-965"].items() if k not in ratings}
+    parts[motor_id] = {k: v for k, v in parts[motor_id].items() if k not in ratings}
     power, _, gap, _ = _power_installation(inputs, parts, RESERVE)
     assert power is None
-    assert gap == ("Catalog motor 'kde2315xf-965' lacks continuous_current_a, continuous_input_power_4s_w, "
+    assert gap == (f"Catalog motor {motor_id!r} lacks continuous_current_a, continuous_input_power_4s_w, "
                    "so the installed power checks stay open")
     with pytest.raises(ValueError, match="lacks continuous_current_a"):
-        InstalledPower.from_catalog(parts, [("kde2315xf-965", "aero-naut-camcarbon-9x6-folding",
+        InstalledPower.from_catalog(parts, [(motor_id, "aero-naut-camcarbon-9x6-folding",
                                              "skywalker-30-mini")], "tattu-funfly-1300",
                                     allow_proposed=True, usable_energy_multiplier=RESERVE)
 
 
 @pytest.mark.parametrize(("part_id", "field", "value", "message"), [
-    ("kde2315xf-965", "resistance_ohm", None, "Catalog motor 'kde2315xf-965' lacks resistance_ohm"),
-    ("kde2315xf-965", "continuous_current_a", None, "Catalog motor 'kde2315xf-965' lacks continuous_current_a"),
-    ("skywalker-30-mini", "efficiency", None, "Catalog esc 'skywalker-30-mini' lacks efficiency"),
+    ("tmotor-mn2806-evo-650", "resistance_ohm", None, "Catalog motor 'tmotor-mn2806-evo-650' lacks resistance_ohm"),
+    ("tmotor-mn2806-evo-650", "continuous_current_a", None,
+     "Catalog motor 'tmotor-mn2806-evo-650' lacks continuous_current_a"),
+    ("skywalker-20-mini", "efficiency", None, "Catalog esc 'skywalker-20-mini' lacks efficiency"),
     ("tattu-funfly-1300", "pack_resistance_ohm", None, "Catalog battery 'tattu-funfly-1300' lacks pack_resistance_ohm"),
-    ("kde2315xf-965", "resistance_ohm", {"low": .1, "expected": None, "high": .12},
-     "Catalog motor 'kde2315xf-965' lacks a complete resistance_ohm range"),
+    ("tmotor-mn2806-evo-650", "resistance_ohm", {"low": .1, "expected": None, "high": .12},
+     "Catalog motor 'tmotor-mn2806-evo-650' lacks a complete resistance_ohm range"),
 ])
 def test_null_catalog_ratings_leave_the_power_checks_open(part_id, field, value, message):
     from planeopt.mvp_evaluate import _power_installation
@@ -331,14 +332,60 @@ def test_null_optional_ratings_use_their_defaults():
     assert point()["thrust_n"] == stated["thrust_n"]
 
 
-def test_kde_proposed_esc_covers_its_rating():
+@pytest.mark.parametrize("motor_id", ["kde2315xf-965", "tmotor-mn2806-evo-650"])
+def test_proposed_esc_covers_a_180_s_motor_rating(motor_id):
     parts = catalog_parts(CATALOG)
-    motor = parts["kde2315xf-965"]
+    motor = parts[motor_id]
     esc = parts[motor["proposed_esc_id"]]
     assert esc["kind"] == "esc" and esc["continuous_current_a"] >= motor["continuous_current_a"]
     assert motor["continuous_input_power_4s_w"] == motor["maker_180_s_power_w"]
     assert motor["continuous_current_a"] == motor["maker_180_s_current_a"]
     assert motor["continuous_rating_duration_s"] == 180
+
+
+def test_mn2806_effective_resistance_reproduces_the_maker_bench():
+    motor = catalog_parts(CATALOG)["tmotor-mn2806-evo-650"]
+    # An unfitted propeller cannot enter the static bench calibration.
+    assert "static_test" not in motor and len(motor["bench_test"]["points"]) == 2
+
+    def rpm(point, resistance):
+        return motor["kv_rpm_per_v"] * (point["voltage_v"] - point["current_a"] * resistance)
+
+    for point in motor["bench_test"]["points"]:
+        assert point["input_power_w"] == pytest.approx(point["voltage_v"] * point["current_a"], rel=1e-3)
+        assert rpm(point, motor["resistance_ohm"]["expected"]) == pytest.approx(point["rpm"], rel=.01)
+        assert rpm(point, motor["resistance_ohm"]["high"]) < point["rpm"] < rpm(point, motor["resistance_ohm"]["low"])
+        assert rpm(point, motor["listed_resistance_ohm"]) > 1.15 * point["rpm"]
+
+
+def _mn2806_10x6(parts=None, **kwargs):
+    from planeopt.mvp_power import InstalledPower
+
+    return InstalledPower.from_catalog(
+        parts or catalog_parts(CATALOG),
+        [("tmotor-mn2806-evo-650", "aero-naut-camcarbon-z-10x6-folding", "skywalker-20-mini")], "tattu-funfly-1300",
+        allow_proposed=True, usable_energy_multiplier=RESERVE, table_above_range="hold_top_re", **kwargs,
+    )
+
+
+def test_mn2806_bench_fit_counts_the_esc_loss_once():
+    parts = catalog_parts(CATALOG)
+    ids = ("tmotor-mn2806-evo-650", "aero-naut-camcarbon-z-10x6-folding", "skywalker-20-mini", "tattu-funfly-1300")
+    assert ("skywalker-20-mini", "efficiency") not in catalog_power_ranges(parts, *ids)
+    stated = _mn2806_10x6(parts).operating_point(0., STANDARD_ATMOSPHERE)
+    parts["skywalker-20-mini"]["efficiency"] = {"low": .5, "expected": .6, "high": .7}
+    assert _mn2806_10x6(parts).operating_point(0., STANDARD_ATMOSPHERE)["thrust_n"] == stated["thrust_n"]
+
+
+def test_mn2806_power_limit_holds_a_fresh_pack_at_160_w():
+    power = _mn2806_10x6()
+    nominal = power.operating_point(0., STANDARD_ATMOSPHERE, auxiliary_power_w=2.)
+    assert nominal["limiting_constraints"] == [] and nominal["duty_fraction"] == pytest.approx(1)
+    assert nominal["margins"]["motor_input_w"] > 0
+    fresh = power.operating_point(0., STANDARD_ATMOSPHERE, auxiliary_power_w=2., open_circuit_v=16.8)
+    assert fresh["limiting_constraints"] == ["motor_input_w"] and fresh["duty_fraction"] < 1
+    assert fresh["electrical_power_w"] == pytest.approx(162.)
+    assert fresh["motor_current_a"] < 16
 
 
 def test_power_points_name_a_time_limited_motor_rating():
