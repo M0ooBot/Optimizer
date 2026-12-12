@@ -92,6 +92,19 @@ def test_other_approved_parts_may_lack_a_step_only_if_they_say_so(name):
         check_record(part, DEFAULT_CATALOG)
 
 
+@pytest.mark.parametrize("approval", ["approved", "proposed"])
+def test_a_step_file_the_entry_does_not_record_fails(tmp_path, approval):
+    part = _entry("skywalker-20-mini", approval=approval)
+    folder = tmp_path / "sources" / part["id"]
+    folder.mkdir(parents=True)
+    (folder / "maker-drawing.pdf").write_bytes(b"%PDF")
+    assert check_record(part, tmp_path) is False
+    (folder / "maker").mkdir()
+    (folder / "maker" / "ESC.STP").write_bytes(b"ISO-10303-21;\n")
+    with pytest.raises(ValueError, match="sources/skywalker-20-mini holds ESC.STP, but the entry records no STEP source"):
+        check_record(part, tmp_path)
+
+
 def test_a_recorded_step_contradicts_a_statement_that_there_is_none():
     entry = _entry("sg90", approval_gaps=["No matching detailed STEP located"])
     with pytest.raises(ValueError, match="also says it has none"):
@@ -205,7 +218,7 @@ def test_motor_catalog_derives_envelope_and_signed_shaft_in_step_axes(tmp_path):
         validate_entry(entry, tmp_path)
 
 
-def test_propeller_approval_requires_a_measured_deployed_assembly(tmp_path):
+def test_recorded_propeller_step_must_be_the_measured_deployed_assembly(tmp_path):
     import math
 
     cq = pytest.importorskip("cadquery")

@@ -19,6 +19,7 @@ DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "data" / "catalog"
 SERVO_DERIVATION = "tools/derive_servo_geometry.py"
 PART_DERIVATION = "tools/validate_catalog_geometry.py"
 NO_STEP_GAP = "No matching detailed STEP"
+STEP_SUFFIXES = (".step", ".stp")
 
 
 class UncommittedSourceAbsent(ValueError):
@@ -39,7 +40,7 @@ def _recorded_source(entry, catalog):
     catalog = catalog.resolve()
     path = (catalog / source["file"]).resolve()
     part_dir = catalog / "sources" / entry["id"]
-    if not path.is_relative_to(part_dir) or path.suffix.lower() not in (".step", ".stp"):
+    if not path.is_relative_to(part_dir) or path.suffix.lower() not in STEP_SUFFIXES:
         raise ValueError(f"STEP source must be inside sources/{entry['id']}")
     return path
 
@@ -63,6 +64,11 @@ def check_record(entry, catalog):
         return True
     if entry.get("geometry_mm"):
         raise ValueError("Numeric geometry needs the STEP source it was measured from")
+    folder = catalog / "sources" / entry["id"]
+    unrecorded = sorted(path.name for path in folder.rglob("*") if path.suffix.lower() in STEP_SUFFIXES)
+    if unrecorded:
+        raise ValueError(f"sources/{entry['id']} holds {', '.join(unrecorded)}, but the entry records no STEP source. "
+                         "Record it in geometry_source or remove the file")
     if approved and entry["kind"] == "motor":
         raise ValueError("An approved motor needs a recorded STEP source, SHA-256 and geometry")
     if approved and not states_no_step:
@@ -202,7 +208,7 @@ def validate_entry(entry, catalog):
     stored = entry["geometry_mm"]
     measured = derive_geometry(entry, catalog)
     if entry["kind"] == "propeller" and entry.get("approval") == "approved" and "swept_diameter_mm" not in measured:
-        raise ValueError("Propeller approval requires the STEP assembly with blades at the flight position")
+        raise ValueError("A recorded propeller STEP must be the assembly with blades at the flight position")
     if measured != {key: value for key, value in stored.items() if key != "frame"}:
         raise ValueError("Stored numeric geometry disagrees with the reviewed STEP source")
 

@@ -134,7 +134,7 @@ Record the exact manufacturer and model of the D3548 900 KV motor before matchin
 `approval` and CAD evidence are separate facts. `approved` means the designer accepts the part for study and purchase.
 
 - An approved motor needs a recorded STEP source, SHA-256 and regenerated geometry.
-- Any other approved part may lack a STEP. Its `approval_gaps` must then include an item starting `No matching detailed STEP`, and it carries no `geometry_mm`.
+- Any other approved part may lack a STEP. Its `approval_gaps` must then include an item starting `No matching detailed STEP`, and it carries no `geometry_mm`. A STEP file in `sources/<catalog-id>/` that the entry does not record fails validation.
 - A recorded STEP is checked in full whenever the file is present: SHA-256, part number and regenerated geometry.
 - `geometry_source.redistributable: false` marks a maker file we may not commit. Its folder under `sources/` is ignored by git. Without a local copy its tests skip and name the file, and the validator prints `NOT VERIFIED` and exits with an error. Any other missing source fails.
 - W9 is unchanged. It needs an approved part with STEP-derived geometry in every role.
