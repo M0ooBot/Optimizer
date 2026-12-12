@@ -86,10 +86,13 @@ def _checked(value, limit, *, floor, units, name, **detail):
 
 
 def _held_points(value, path=()):
-    """Yield the evidence paths of operating points whose propeller coefficients were held."""
+    """Yield the evidence paths of operating points read outside the propeller table's measured runs.
+
+    Their coefficients are held at the table's top Reynolds number or follow its fit past the runs.
+    """
     if isinstance(value, dict):
         table = value.get("propeller_table")
-        if isinstance(table, dict) and table.get("status") == "held":
+        if isinstance(table, dict) and table.get("status") in ("held", "extrapolated"):
             yield path, table
         for key, item in value.items():
             if key != "propeller_table":
@@ -101,11 +104,11 @@ def _held_points(value, path=()):
 
 def _held_entry(case, evidence, table):
     return dict(case=case, evidence=evidence, **{key: table[key] for key in (
-        "rpm", "re_75", "rpm_beyond_measured", "re_beyond_measured", "table_key")})
+        "status", "data", "rpm", "re_75", "rpm_beyond_measured", "re_beyond_measured", "table_key")})
 
 
 def _held_report(rows, powered):
-    """List a check's held operating points, its own and those behind its powered trims.
+    """List a check's operating points past the propeller data, its own and those behind its powered trims.
 
     powered maps a row's case to the flight-evidence trim it was judged from.
     """
@@ -1303,7 +1306,7 @@ class _Study:
         return self.out
 
     def _report_held_coefficients(self):
-        """Name the checks whose operating points read held propeller coefficients."""
+        """Name the checks whose operating points read propeller coefficients past the measured runs."""
         on, full = {}, {}
         for day, flight in self.out.flights.items():
             for key, pair in flight.get("cases", {}).items():
@@ -1330,8 +1333,9 @@ class _Study:
             self.out.tracked["propeller_table_hold"] = dict(
                 policy=self.power.table_above_range if self.power else None, checks=held)
             self.out.not_checked.append(
-                "Propeller performance above the measured table's RPM or Reynolds range: Ct and Cp are held at "
-                "its highest measured Reynolds number for each advance ratio in "
+                "Propeller performance outside the table's measured runs (static at J = 0, wind-tunnel in forward "
+                "flight): Ct and Cp follow the table's fit past them and are held above its overall RPM or "
+                "Reynolds range in "
                 + ", ".join("the recommended CG" if key == "recommended_cg" else f"{ids.get(key, '')} {key}".strip()
                             for key in held))
 

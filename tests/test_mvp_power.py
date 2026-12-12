@@ -262,6 +262,9 @@ def test_folding_catalog_propellers_record_their_fitted_table_domain():
         assert domain["j_range"] == pytest.approx(meta["j_range"], abs=1e-4)
         assert domain["re_range"] == pytest.approx(meta["re_range"], abs=1)
         if meta.get("measured"):
+            ranges = meta["measured_ranges"]
+            assert f"static runs reach {ranges['static']['rpm_range'][1]:,} rpm" in domain["basis"]
+            assert "cover only {:,} to {:,} rpm".format(*ranges["wind_tunnel"]["rpm_range"]) in domain["basis"]
             assert meta["folding"] is True
             assert (meta["diameter_in"], meta["pitch_in"]) == (entry["diameter_in"], entry["pitch_in"])
 
@@ -366,10 +369,30 @@ def _kde_folding(policy="hold_top_re", prop="aero-naut-camcarbon-9x6-folding"):
     )
 
 
+def test_measured_tables_record_their_static_and_wind_tunnel_coverage():
+    # Every aero-naut CAM folding table records it, and so does every measured table the catalog uses.
+    measured = {key: meta for key, meta in propulsion.catalogue().items() if meta.get("measured_ranges")}
+    assert len(measured) >= 40
+    used = {entry["table_key"] for entry in catalog_parts(CATALOG).values() if entry["kind"] == "propeller"}
+    assert {key for key in used if propulsion.PropTable(key).meta.get("measured")} <= measured.keys()
+    for key, meta in measured.items():
+        ranges = meta["measured_ranges"]
+        assert ranges.keys() <= {"static", "wind_tunnel"}, key
+        for name in ("rpm_range", "re_range"):
+            assert min(group[name][0] for group in ranges.values()) == meta[name][0], key
+            assert max(group[name][1] for group in ranges.values()) == meta[name][1], key
+        if "wind_tunnel" in ranges:
+            assert ranges["wind_tunnel"]["j_range"][1] == meta["j_range"][1], key
+    # UIUC volume 3 files ancf_9x6_static_0875od, ancf_9x6_0876od_3026 and ancf_9x6_0881od_6043.
+    nine_six = measured["uiuc_ancf_9x6"]["measured_ranges"]
+    assert nine_six["static"]["rpm_range"] == [980, 7453]
+    assert nine_six["wind_tunnel"]["rpm_range"] == [3026, 6043]
+
+
 def test_held_folding_table_assesses_full_throttle_above_its_measured_rpm():
     power = _kde_folding()
     meta = propulsion.PropTable("uiuc_ancf_9x6").meta
-    for speed in (0., 9.):
+    for speed, runs, data in ((0., "static", "static runs"), (9., "wind_tunnel", "wind-tunnel runs")):
         point = power.operating_point(speed, STANDARD_ATMOSPHERE, auxiliary_power_w=2.)
         table = point["propeller_table"]
         assert table["status"] == "held" and table["table_key"] == "uiuc_ancf_9x6"
@@ -377,9 +400,13 @@ def test_held_folding_table_assesses_full_throttle_above_its_measured_rpm():
         assert table["rpm"] == pytest.approx(point["rpm"]) and point["rpm"] > meta["rpm_range"][1]
         assert table["coefficient_rpm"] <= meta["rpm_range"][1]
         assert table["coefficient_re_75"] <= meta["re_range"][1] * (1 + 1e-12)
-        assert table["rpm_beyond_measured"] == pytest.approx(point["rpm"] - meta["rpm_range"][1])
-        assert table["re_beyond_measured"] == pytest.approx(point["re_75"] - meta["re_range"][1])
-        # Thrust at the held point uses the coefficients at the measured top Reynolds number.
+        # The distance is measured from the runs taken at the point's condition.
+        limits = meta["measured_ranges"][runs]
+        assert table["data"] == data and table["measured_rpm_max"] == limits["rpm_range"][1]
+        assert table["rpm_beyond_measured"] == pytest.approx(point["rpm"] - limits["rpm_range"][1])
+        assert table["re_beyond_measured"] == pytest.approx(point["re_75"] - limits["re_range"][1])
+        assert ("extrapolation past those measurements" in table["basis"]) == (speed > 0)
+        # Thrust at the held point uses the coefficients at the table's top Reynolds number.
         held = propulsion.PropTable("uiuc_ancf_9x6")
         n = point["rpm"] / 60
         thrust = (held.ct(point["j"], table["coefficient_rpm"] / 60, atmosphere=STANDARD_ATMOSPHERE)
@@ -394,6 +421,47 @@ def test_held_folding_table_reports_a_limit_that_binds_above_the_measured_range(
     assert point["limiting_constraints"] == ["motor_current_a"]
     assert point["motor_current_a"] == pytest.approx(26)
     assert point["propeller_table"]["status"] == "held"
+
+
+def test_forward_flight_above_the_wind_tunnel_runs_is_labelled_extrapolated():
+    power = _kde_folding()
+    # 6,043 rpm is the fastest wind-tunnel run and 7,453 rpm the fastest static run.
+    def label(speed, rpm):
+        window = power._channel_at_speed(speed, STANDARD_ATMOSPHERE, None)
+        return window.describe(rpm / 60)
+
+    assert label(0., 7000.)["status"] == "measured"
+    assert label(9., 5500.)["status"] == "measured"
+    above = label(9., 7000.)
+    assert above["status"] == "extrapolated" and "wind-tunnel runs" in above["basis"]
+    assert above["rpm_beyond_measured"] == pytest.approx(957) and above["re_beyond_measured"] > 0
+    assert "coefficient_rpm" not in above
+    below = label(3., 2500.)
+    assert below["status"] == "extrapolated" and below["rpm_beyond_measured"] == pytest.approx(-526)
+    assert label(9., 8000.)["status"] == "held"
+    # Between the two limits a solved point carries the label and follows the fit.
+    point = power.operating_point(9., STANDARD_ATMOSPHERE, required_thrust_n=4.)
+    assert 6043 < point["rpm"] < 7453 and point["propeller_table"]["status"] == "extrapolated"
+    strict = _kde_folding("refuse").operating_point(9., STANDARD_ATMOSPHERE, required_thrust_n=4.)
+    assert point["thrust_n"] == strict["thrust_n"] and point["rpm"] == strict["rpm"]
+
+
+def test_table_labels_do_not_call_computed_or_missing_data_measured(monkeypatch):
+    computed = _kde_folding(prop="aero-naut-camcarbon-8x4-folding").operating_point(9., STANDARD_ATMOSPHERE)
+    assert computed["propeller_table"]["status"] == "computed"
+    assert computed["propeller_table"]["data"] == "computed table"
+
+    power = _kde_folding()
+    meta = propulsion.PropTable("uiuc_ancf_9x6").meta
+    tunnel_only = {"wind_tunnel": meta["measured_ranges"]["wind_tunnel"]}
+    monkeypatch.setitem(meta, "measured_ranges", tunnel_only)
+    static = power._channel_at_speed(0., STANDARD_ATMOSPHERE, None).describe(5000. / 60)
+    assert static["status"] == "extrapolated" and static["data"] == "static runs"
+    assert static["measured_rpm_max"] is None and static["rpm_beyond_measured"] is None
+    assert "does not record which of its runs" in static["basis"]
+    monkeypatch.delitem(meta, "measured_ranges")
+    held = power.operating_point(9., STANDARD_ATMOSPHERE)["propeller_table"]
+    assert held["status"] == "held" and held["rpm_beyond_measured"] is None
 
 
 def test_held_policy_leaves_cruise_inside_the_table_unchanged():

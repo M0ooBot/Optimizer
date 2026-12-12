@@ -196,12 +196,13 @@ def test_study_names_the_checks_that_read_held_propeller_coefficients():
 
     from planeopt.mvp_fw_study import HandLaunchResult, _Study
 
-    held = dict(status="held", table_key="uiuc_ancf_9x6", rpm=10800., re_75=9.2e4,
-                rpm_beyond_measured=3347., re_beyond_measured=2.6e4)
+    held = dict(status="held", data="wind-tunnel runs", table_key="uiuc_ancf_9x6", rpm=10800., re_75=9.2e4,
+                rpm_beyond_measured=4757., re_beyond_measured=3.6e4)
+    extrapolated = held | dict(status="extrapolated", rpm=6500., rpm_beyond_measured=457.)
     measured = {"power": {"propeller_table": {"status": "measured"}}}
     out = HandLaunchResult(flights={"warm": {"cases": {
         "pack_aft fast": {"off": {}, "on": {"power": {"propeller_table": held}}, "full": {"reason": "failed"}},
-        "pack_aft cruise": {"off": {}, "on": measured, "full": {"power": {"propeller_table": held}}},
+        "pack_aft cruise": {"off": {}, "on": measured, "full": {"power": {"propeller_table": extrapolated}}},
     }}}, checks={
         "static_margin_window": {"status": "pass", "cases": [
             {"case": f"warm pack_aft {phase} power {mode}"} for phase in ("cruise", "fast") for mode in ("off", "on")
@@ -223,14 +224,15 @@ def test_study_names_the_checks_that_read_held_propeller_coefficients():
     points = out.checks["hand_launch_screen"]["propeller_table_held"]
     assert [point["evidence"] for point in points] == ["screens.thrust_to_weight.static_power",
                                                        "screens.climb_rate.full_power"]
-    assert points[0]["case"] == "warm" and points[0]["rpm_beyond_measured"] == 3347.
+    assert points[0]["case"] == "warm" and points[0]["rpm_beyond_measured"] == 4757.
+    assert points[0]["status"] == "held" and points[0]["data"] == "wind-tunnel runs"
     assert "propeller_table_held" not in out.checks["cruise_endurance"]
     # Trim checks are traced through the powered trims they were judged from.
     margin, = out.checks["static_margin_window"]["propeller_table_held"]
     assert margin["case"] == "warm pack_aft fast power on"
     assert margin["evidence"] == "flight_evidence.warm.cases.pack_aft fast.on.power"
     change, = out.checks["throttle_trim_change"]["propeller_table_held"]
-    assert change["case"] == "warm pack_aft cruise"
+    assert change["case"] == "warm pack_aft cruise" and change["status"] == "extrapolated"
     assert out.tracked["propeller_table_hold"]["checks"].keys() == {
         "hand_launch_screen", "static_margin_window", "throttle_trim_change", "recommended_cg"}
     assert out.not_checked[-1].endswith(
