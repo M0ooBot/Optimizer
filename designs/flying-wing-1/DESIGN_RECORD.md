@@ -168,7 +168,23 @@ The fw1-005 evidence predates these rates and the workbook hash, so it reads sta
 
 First search run through both MCP servers. Candidate definitions are on the WingBuilder branch `fw3-loop-1` in `aircraft/fw1/fw3-loop-1/`. Predictions marked *estimate* come from a coarse AVL lattice, a strip stall model and a lumped mass model written for this loop. They are not evidence. Every result below comes from a saved evaluation and names the Optimizer commit it used.
 
-### C1: candidate A with study speeds
+**One candidate at a time (designer, 2026-12-12).** Every prepared candidate except C2 is dropped. C2 is evaluated first. The next candidate is then designed from its result, and no later candidate is prepared before the current one's result is in.
+
+| Label | Revision | Status |
+|---|---|---|
+| C1 | `fw3l1-c1-light` | Withdrawn draft |
+| C2 | `fw3l1-c2-light` | Current, waiting for its evaluation |
+| C3 | `fw3l1-c3-printable-fins-light` | Withdrawn draft |
+| C4 | `fw3l1-c4-gentle-stall-light` | Withdrawn draft |
+| C5 | `fw3l1-c5-stall-light` | Withdrawn draft |
+| C6 | `fw3l1-c6-compromise-light` | Withdrawn draft |
+| New C3 | will start with `fw3l1-next3-` | Not designed yet. A new design from C2's result, unrelated to the withdrawn C3. |
+
+None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. The definitions and history stay for reference.
+
+### C1 (withdrawn draft): candidate A with study speeds
+
+**Withdrawn draft.** Never evaluated to a result. Dropped by the designer on 2026-12-12.
 
 **Change.** None to the geometry or the workbook. A's shipped definition has no `study` block, so its first evaluation left W4, W5, W6, W11 and W12 open with "Cruise speed is unavailable". C1 adds 12 m/s cruise and 18 m/s fast, the speeds of the earlier A runs.
 
@@ -205,9 +221,11 @@ The first C1 evaluation saved nothing. The search client's own one-hour call lim
 | Dutch roll damping | 0.08, 0.07 at the worst band edge |
 | Fin print fit | Fails. The fin is about 480 mm long in its best sampled orientation. |
 
-The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the launching shell's limit ended the client. C1 and C2 wait for the Optimizer version that makes the lifting-line cross-check optional.
+The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the launching shell's limit ended the client. C2 waits for the Optimizer version that makes the lifting-line cross-check optional.
 
-### C3: fins that print in one piece
+### C3 (withdrawn draft): fins that print in one piece
+
+**Withdrawn draft.** Never evaluated. Designed from the estimator without any result. Dropped by the designer on 2026-12-12.
 
 **Change.** From C2: leading-edge sweep 37° to 33°, fins cut from 120 to 100 mm at 50° cant, 4.6° less twist, MH 45 at the tip and a 12 mm longer panel per half.
 
@@ -224,7 +242,9 @@ The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the
 | Dutch roll damping | 0.046, fails |
 | Fin print fit | Fits, 253 mm cube |
 
-### C4: gentle stall
+### C4 (withdrawn draft): gentle stall
+
+**Withdrawn draft.** Never evaluated. Designed from the estimator without any result. Dropped by the designer on 2026-12-12.
 
 **Change.** From C2: the nose moves another 43 mm forward, the centre widens to 135 mm per half, sweep drops to 30° and the twist runs from +7° to −10.5°.
 
@@ -241,7 +261,9 @@ The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the
 | Dutch roll damping | 0.064, fails |
 | Fin print fit | Fails, about 380 mm long |
 
-### C5: stall speed first
+### C5 (withdrawn draft): stall speed first
+
+**Withdrawn draft.** Never evaluated. Designed from the estimator without any result. Dropped by the designer on 2026-12-12.
 
 **Change.** From C3: sweep 23°, root and tip chords up 20 mm.
 
@@ -258,7 +280,9 @@ The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the
 | Dutch roll damping | 0.02 |
 | Fin print fit | Fits, 213 mm cube |
 
-### C6: compromise
+### C6 (withdrawn draft): compromise
+
+**Withdrawn draft.** Never evaluated. Designed from the estimator without any result. Dropped by the designer on 2026-12-12.
 
 **Change.** From C4: sweep 30° to 33°, the fins grow from 120 to 132 mm at 60° cant, and cruise rises from 16 to 17 m/s (fast 21 m/s).
 
