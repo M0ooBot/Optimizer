@@ -15,8 +15,8 @@ from .mvp_runtime import (
 )
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
-    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check, roll_setting,
-    roll_settings, span_loading, static_margin_check, wing_stall,
+    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check,
+    roll_command_limits, roll_setting, roll_settings, span_loading, static_margin_check, wing_stall,
 )
 from .mvp_fw_flight import AVLTrimModel, MESH_CHECK_STRIPS, WING_LL_STRIPS, ll_comparison, ll_elevon_roll
 
@@ -262,7 +262,7 @@ def _case_worker_memory(airplane, strips):
 
 
 _WORKER_STATE = (
-    "avl_pitch_authority", "defer_ll", "full_roll_deg", "installation", "power", "power_gap",
+    "avl_pitch_authority", "defer_ll", "full_roll_deg", "full_roll_source", "installation", "power", "power_gap",
     "travel", "travel_gap",
 )
 _TRACKED_CRUISE = ("I24", "ll_elevon_roll", "pitch_damping")
@@ -312,6 +312,8 @@ def _station_pair_task(worker, task):
 
 class _Study:
     avl_pitch_authority = False
+    # The trim case that sets the W4 full-roll command, as its tag and nominal elevon trim.
+    full_roll_source = None
 
     def __init__(self, setup, *, avl_command=None):
         self.setup = setup
@@ -448,13 +450,21 @@ class _Study:
             ))
 
     def roll_row(self, model, sample, band, *, full_roll=None, solved=None):
+        quantities = self.thresholds("helix_angle")
         try:
-            return roll_authority_check(
-                model, sample, self.thresholds("helix_angle"), self.travel, band,
+            row = roll_authority_check(
+                model, sample, quantities, self.travel, band,
                 full_roll=full_roll, avl_authoritative=self.avl_pitch_authority, solved=solved,
             )
         except _ERRORS as error:
-            return open_row(str(error))
+            row = open_row(str(error))
+        if self.full_roll_source is None or not roll_command_limits(
+                row, sample, quantities, self.travel, band, full_roll):
+            return row
+        case, trim = self.full_roll_source
+        command = f"caps the full-roll command at {full_roll:.2f}°" if full_roll > 0 else "leaves no full-roll command"
+        return {**row, "reason": f"{row['reason']}. W4 {command} because of {case}, which trims at {trim:+.2f}° "
+                                 f"with a ±{band:g}° band", "full_roll_limited_by": case}
 
     def trim_rows(self, model, sample, phase, *, station=False):
         band = self.thresholds("pitch_trim_throw").get("pitch_trim_band")
@@ -518,7 +528,9 @@ class _Study:
             return None
         if not samples:
             return None
-        self.full_roll_deg = max(0., min(available for *_, available in samples))
+        _, _, case, _, sample, available = min(samples, key=lambda entry: entry[-1])
+        self.full_roll_deg = max(0., available)
+        self.full_roll_source = case, sample["deflection_deg"]
         launches = [(day, sample) for day, phase, *_, sample, _ in samples
                     if phase == "launch" and self.thresholds("helix_angle")]
         plans, settings = self._submit_roll_settings(launches, band, worker, memory)
