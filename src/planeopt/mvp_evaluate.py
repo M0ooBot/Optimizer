@@ -254,6 +254,8 @@ HAND_LAUNCH_NUMBERS = {
 }
 PRIMARY_CHECKS = {"payload_capacity", "stall_speed_measure"}
 CONFIRMED = {"passes", "passes across the range"}
+# Eligibility counts only musts, so a misspelt type would silently drop a requirement.
+REQUIREMENT_TYPES = ("must", "target", "primary", "primary measure")
 
 
 def _hand_launch(intent):
@@ -323,6 +325,9 @@ def parse_requirements(intent):
         identifier = spec.get("id")
         if not isinstance(identifier, str) or not identifier.strip() or identifier in requirements:
             raise ValueError("Requirement IDs must be unique nonempty strings")
+        if spec.get("type") not in REQUIREMENT_TYPES:
+            raise ValueError(f"Requirement {identifier!r} has unknown type {spec.get('type')!r}; "
+                             f"use one of {', '.join(map(repr, REQUIREMENT_TYPES))}")
         checks = SAE_CHECKS[identifier] if legacy else spec.get("check")
         if isinstance(checks, str):
             checks = [checks]

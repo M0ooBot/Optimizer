@@ -261,6 +261,17 @@ def test_w1_print_fit_uses_the_intent_span_cap(fw_design, monkeypatch):
     assert result["requirements"]["W1"]["status"] == "open"
 
 
+@pytest.mark.parametrize("kind", ["Must", "musts", None])
+def test_unknown_requirement_type_is_refused(fw_design, kind):
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    w6, = (item for item in intent["requirements"] if item["id"] == "W6")
+    w6["type"] = kind
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    with pytest.raises(ValueError, match=f"Requirement 'W6' has unknown type {kind!r}; use one of 'must'"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+
+
 def _lateral_modes_row(folder, monkeypatch):
     """Evaluate W12 with AVL, the example geometry and this folder's workbook.
 
