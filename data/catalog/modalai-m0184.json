@@ -13,6 +13,12 @@
   "maker_board_dimensions_mm": [33, 23, 1.03],
   "input_voltage_v": 5,
   "pwm_outputs": 4,
+  "mass_kg": {
+    "low": 0.0046,
+    "expected": 0.0061,
+    "high": 0.0076,
+    "basis": "Maker's 2.63 g board without antennas (docs.modalai.com/M0184, read 2026-12-12), plus 1-2 g per antenna for the two IPEX MHF 915 MHz antennas and up to 1 g of PWM solder harness. The maker lists no antenna or harness mass. Weigh the installed receiver."
+  },
   "geometry_mm": {
     "frame": "Native maker STEP coordinates in mm. x and y lie along the rectangular board edges, from the board corner at x = y = 0. z is normal to the board. The envelope includes the populated board and its connectors. Locate the external antennas and harness separately.",
     "units": "mm",

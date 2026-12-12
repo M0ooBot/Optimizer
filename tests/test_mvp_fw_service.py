@@ -3,7 +3,6 @@
 import asyncio
 import json
 import shutil
-from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -91,19 +90,19 @@ def test_hand_launch_records_default_avl_from_local_bin(fw_design, tmp_path, mon
         assert absent[section]["avl_executable_sha256"] is None
 
 
-def test_installing_a_proposed_receiver_without_its_mass_leaves_mass_open(fw_design, monkeypatch):
-    from planeopt import mvp_evaluate
-
-    read_workbook = mvp_evaluate.read_workbook
-
-    def read_with_proposed_receiver(*args, **kwargs):
-        inputs = read_workbook(*args, **kwargs)
-        inputs.parts["receiver"] = replace(inputs.parts["receiver"], mass_model="catalog", catalog_id="modalai-m0184")
-        return inputs
-
-    monkeypatch.setattr(mvp_evaluate, "read_workbook", read_with_proposed_receiver)
+def test_installed_receiver_takes_its_catalog_mass(fw_design, tmp_path):
     result = evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
-    mass = result["mass_cases"]["pack_forward"]
+    receiver = next(part for part in result["mass_cases"]["pack_forward"]["components"]
+                    if part["component_id"] == "receiver")
+    assert receiver["mass_kg"] == catalog_parts(CATALOG)["modalai-m0184"]["mass_kg"]["expected"]
+    assert receiver["source"] == "Catalog modalai-m0184"
+
+    catalog = tmp_path / "catalog"
+    shutil.copytree(CATALOG, catalog)
+    entry = json.loads((catalog / "modalai-m0184.json").read_bytes())
+    del entry["mass_kg"]
+    (catalog / "modalai-m0184.json").write_text(json.dumps(entry), encoding="utf-8")
+    mass = evaluate(fw_design, "pending", ["pack_forward"], None, catalog)["mass_cases"]["pack_forward"]
     assert mass["mass_kg"] is None
     assert "receiver: mass inputs" in mass["missing"]
 
