@@ -98,6 +98,8 @@ uv run --extra cad python -m tools.validate_catalog_geometry --part kde2315xf-96
 uv run --extra cad python -m tools.validate_catalog_geometry
 ```
 
+The mass model places a catalog part's mass at the centre of its geometry envelope, turned and moved with its workbook row. Add `centre_of_mass_mm` in the part's own frame, beside `geometry_mm`, when a measured or maker value exists. Parts without geometry keep their mass at the workbook station.
+
 Evaluation and replay use the numeric catalog records and preserve older catalog inputs. When approving a part or changing its numeric record, refresh the WingBuilder export and use the corresponding catalog digest for W9. Changing the workbook also requires fresh W8 and W9 evidence.
 
 W9 requires the approved STEP-derived envelopes for the pack, ESC, receiver and both servos. Place each envelope from its native part-frame origin using the workbook station and rotation. Enter the motor and propeller rotations so the installed STEP shaft and hub axes align with the workbook thrust axis. For propeller approval, use a matching STEP of the installed hub and blades in their deployed flight position and record `geometry_source.deployed_assembly: true`. The validator regenerates a conservative swept diameter and outward-rounded axial limits along the signed STEP hub axis. WingBuilder transforms both endpoints into workbook coordinates and measures clearance around the cylinder containing the deployed sweep. A sufficient lower bound confirms clearance. A smaller lower bound leaves W9 open pending a more precise check of the deployed sweep. A physically failing installation measurement remains a failure with matching input hashes. A favorable measurement made with provisional or older geometry leaves W9 open.

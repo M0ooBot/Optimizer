@@ -246,6 +246,8 @@ class ComponentMass:
     mass_kg: float
     station_xyz_m: XYZ | None
     source: str
+    # The point the mass acts at. A catalog part's frame origin can sit away from its body.
+    mass_centre_xyz_m: XYZ | None = None
 
 
 @dataclass(frozen=True)
@@ -656,6 +658,36 @@ def flying_wing_mass_elements(candidate, *, workbook_sha256=None) -> tuple[MassE
     return surfaces, spars
 
 
+def catalog_mass_centres(catalog: Mapping) -> dict[str, XYZ]:
+    """Each catalog part's mass centre in metres, in the part frame its workbook row places.
+
+    An entry's own centre_of_mass_mm comes first. Otherwise the mass acts at the
+    centre of the STEP envelope. Entries without geometry are left out, and their
+    mass acts at the workbook station.
+    """
+    centres = {}
+    for key, entry in catalog.items():
+        point = entry.get("centre_of_mass_mm")
+        if point is None:
+            envelope = (entry.get("geometry_mm") or {}).get("envelope")
+            if envelope is None:
+                continue
+            point = [(low + high) / 2 for low, high in zip(envelope["min"], envelope["max"], strict=True)]
+        if len(point) != 3 or not all(isfinite(value) for value in point):
+            raise ValueError(f"Catalog {key} mass centre requires three finite values in mm")
+        centres[key] = tuple(value / 1000 for value in point)
+    return centres
+
+
+def _turned(point: XYZ, rotation_xyz_deg: XYZ | None) -> XYZ:
+    """Turn a part-frame point into workbook axes, extrinsically about x, then y, then z."""
+    if rotation_xyz_deg is None or not any(rotation_xyz_deg):
+        return point
+    from scipy.spatial.transform import Rotation
+
+    return tuple(map(float, Rotation.from_euler("xyz", rotation_xyz_deg, degrees=True).apply(point)))
+
+
 def evaluate_mass(
     inputs: WorkbookInputs,
     case_id: str,
@@ -668,6 +700,7 @@ def evaluate_mass(
     surface_mass_elements: MassElements | None = None,
     spar_mass_elements: MassElements | None = None,
     catalog_masses_kg: Mapping[str, Range] | None = None,
+    catalog_mass_centres_m: Mapping[str, XYZ] | None = None,
     mass_level: Level = "expected",
     varied_component: str | None = None,
 ) -> MassResult:
@@ -679,6 +712,7 @@ def evaluate_mass(
     keyed by catalog ID and should come from selected, approved entries.
     Where supplied, distributed elements provide both the geometry quantity
     and its spatial distribution. Their centroid is the default station.
+    Catalog mass centres are part-frame points, as catalog_mass_centres gives.
     """
     if mass_level not in LEVELS:
         raise ValueError(f"Unknown mass level {mass_level!r}")
@@ -717,6 +751,12 @@ def evaluate_mass(
         station = override if override is not None else geometry_station if geometry_station is not None else part.station_xyz_m
         if station is not None and (len(station) != 3 or not all(isfinite(value) for value in station)):
             raise ValueError(f"{key} station requires three finite values")
+        mass_centre = station
+        if station is not None and part.mass_model == "catalog":
+            offset = (catalog_mass_centres_m or {}).get(part.catalog_id)
+            if offset is not None:
+                mass_centre = tuple(origin + value for origin, value in zip(
+                    station, _turned(offset, part.rotation_xyz_deg), strict=True))
         mass_range = part.mass_kg
         source = part.source
         if part.mass_model == "catalog" and not part.catalog_id:
@@ -777,13 +817,13 @@ def evaluate_mass(
             elif part.mass_model in RATE_UNITS:
                 complete_inertia = False
             else:
-                inertia_elements.append((mass, station))
-        components.append(ComponentMass(key, mass, station, source))
+                inertia_elements.append((mass, mass_centre))
+        components.append(ComponentMass(key, mass, station, source, mass_centre))
     total = fsum(component.mass_kg for component in components) if complete_mass else None
     cg = None
     if total is not None and total > 0 and not missing:
         cg = tuple(
-            fsum(component.mass_kg * component.station_xyz_m[axis] for component in components if component.mass_kg > 0) / total
+            fsum(component.mass_kg * component.mass_centre_xyz_m[axis] for component in components if component.mass_kg > 0) / total
             for axis in range(3)
         )
     inertia = None

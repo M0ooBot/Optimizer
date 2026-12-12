@@ -27,7 +27,7 @@ from .mvp_controls import (
     CG_REUSE_MAC, CL_TOLERANCE, MOMENT_TOLERANCE,
 )
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
-from .mvp_inputs import Range, evaluate_mass, read_workbook
+from .mvp_inputs import Range, catalog_mass_centres, evaluate_mass, read_workbook
 from .mvp_power import PROPELLER_TABLE_POLICIES, InstalledPower, catalog_parts, catalog_power_ranges
 from .mvp_runtime import stage
 from .mvp_server import child
@@ -644,6 +644,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
             surfaces, spars = flying_wing_mass_elements(candidate, workbook_sha256=hashes["workbook.xlsx"])
             geo_inputs.update(surface_mass_elements=surfaces, spar_mass_elements=spars)
     cat_masses = ranges({key: entry["mass_kg"] for key, entry in catalog.items() if "mass_kg" in entry})
+    mass_centres = catalog_mass_centres(catalog)
     mass_differences = {
         key: dict(catalog_id=part.catalog_id, workbook_kg=asdict(part.mass_kg),
                   catalog_kg=asdict(cat_masses[part.catalog_id]),
@@ -657,7 +658,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir):
     def mass(case, payload, level="expected", part=None):
         return evaluate_mass(inputs, case, payload_kg=0. if case == "empty" else payload,
                              mass_level=level, varied_component=part,
-                             catalog_masses_kg=cat_masses, **geo_inputs)
+                             catalog_masses_kg=cat_masses, catalog_mass_centres_m=mass_centres, **geo_inputs)
 
     unknown = "Awaiting WingBuilder candidate geometry" if candidate is None else "Flight case unavailable"
     requirements = {check: row("cannot assess", unknown) for check in quantities}
