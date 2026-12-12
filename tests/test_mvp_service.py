@@ -8,12 +8,14 @@ import sys
 from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
+from time import perf_counter, sleep
 
+import psutil
 import pytest
 import yaml
 
 import planeopt
-from planeopt import fingerprint
+from planeopt import fingerprint, mvp_evaluate
 from planeopt.mvp_candidate import read_candidate, spar_verdict
 from planeopt.mvp_evaluate import _source_git, empty_mass_check, evaluate
 from planeopt.mvp_inputs import ComponentMass, MassResult, read_workbook
@@ -252,6 +254,34 @@ def test_service_commands_never_inherit_the_protocol_stdin(tmp_path):
         process.wait(timeout=30)
     assert source == {"commit": "0123abcd", "package_dirty": True}
     assert accelerators == ["Stand-in GPU"]
+
+
+def test_source_git_timeout_kills_a_hung_git_and_the_child_holding_its_pipes(tmp_path, monkeypatch):
+    """Git's Windows wrapper leaves its pipes to its own child. The timeout must still end the call."""
+    if sys.platform == "win32":
+        pytest.skip("The stand-in git is a POSIX shell script")
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    holder = tmp_path / "holder.pid"
+    stand_in = commands / "git"
+    stand_in.write_text(f"#!/bin/sh\nsleep 60 &\necho $! > '{holder}'\nsleep 60\n", encoding="utf-8")
+    stand_in.chmod(0o755)
+    monkeypatch.setenv("PATH", os.pathsep.join([str(commands), os.environ.get("PATH", "")]))
+    monkeypatch.setattr(mvp_evaluate, "_GIT_TIMEOUT_SECONDS", .5)
+    started = perf_counter()
+    assert _source_git(Path(planeopt.__file__).parent) is None
+    assert perf_counter() - started < 5
+    child = int(holder.read_text())
+    deadline = perf_counter() + 5
+    while perf_counter() < deadline:
+        try:
+            if psutil.Process(child).status() == psutil.STATUS_ZOMBIE:
+                break
+        except psutil.NoSuchProcess:
+            break
+        sleep(.05)
+    else:
+        pytest.fail("The child holding git's pipes outlived the timeout")
 
 
 def test_server_children_inherit_a_null_stdin_while_it_serves(tmp_path):

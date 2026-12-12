@@ -12,6 +12,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import aerosandbox as asb
+import psutil
 import yaml
 
 from . import aero, fingerprint
@@ -52,19 +53,51 @@ BANDS = {"drag_fraction": .15, "maximum_lift_fraction": .10, "static_margin_mac"
          "pitch_trim_deg": 2., "power_fraction": .10, "avl_authority_fraction": .25}
 
 
+_GIT_TIMEOUT_SECONDS = 3
+
+
+def _bounded_output(command, *, timeout, **options):
+    """Return a helper's stdout, killing its whole process tree when the timeout passes.
+
+    On Windows, Git's wrapper hands its pipes to the real git.exe. subprocess.run
+    kills only the wrapper and then reads the pipes without a timeout, so a
+    hung git.exe would hold the call forever. Killing every descendant closes
+    the pipes, and the final read is bounded as well.
+    """
+    # The MCP server reads its requests from stdin. A child that inherits that pipe
+    # can steal protocol bytes, and on Windows its start-up blocks behind the
+    # server's pending read.
+    process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, **options)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            descendants = psutil.Process(process.pid).children(recursive=True)
+        except psutil.Error:
+            descendants = []
+        process.kill()
+        for descendant in descendants:
+            try:
+                descendant.kill()
+            except psutil.Error:
+                pass
+        try:
+            process.communicate(timeout=1)
+        except subprocess.TimeoutExpired:
+            pass
+        raise
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command, stdout, stderr)
+    return stdout
+
+
 def _source_git(package_dir):
     """Describe the checkout that tracks the running package, when available."""
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
 
     def git(*args):
-        # The MCP server reads its requests from stdin. A child that inherits that pipe
-        # can steal protocol bytes, and on Windows its start-up blocks behind the
-        # server's pending read until the timeout, after which run() waits forever
-        # for the pipes Git's wrapper left to its own child.
-        return subprocess.run(
-            ["git", *args], cwd=package_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True,
-            check=True, timeout=3,
-        ).stdout.strip()
+        return _bounded_output(["git", *args], cwd=package_dir, env=env, timeout=_GIT_TIMEOUT_SECONDS).strip()
 
     try:
         git("ls-files", "--error-unmatch", "--", "mvp_evaluate.py")
