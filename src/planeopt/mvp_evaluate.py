@@ -260,11 +260,18 @@ def _hand_launch(intent):
     return intent.get("configuration", {}).get("departure") == "hand_launch"
 
 
+def _require_kind(catalog, catalog_id, kind, component):
+    other = catalog.get(catalog_id, {}).get("kind", kind)
+    if other != kind:
+        raise ValueError(f"Catalog lacks {kind} {catalog_id!r} for {component}; the catalog lists it as a {other}")
+
+
 def check_power_set_intent(intent, inputs, catalog):
     """Refuse a power set that breaks the intent's folding-only or allowed-motor rule.
 
     A part missing from the catalog is left to the power-set checks, which
-    name it and keep the dependent requirements open.
+    name it and keep the dependent requirements open. A rule-bound slot that
+    names a catalog part of another kind is refused before the rule.
     """
     configuration = intent.get("configuration", {})
     folding_only = configuration.get("folding_propellers_only", False)
@@ -277,10 +284,14 @@ def check_power_set_intent(intent, inputs, catalog):
             raise ValueError("configuration.allowed_motors must be a nonempty list of catalog motor IDs")
     for motor, propeller, _ in inputs.power_channels:
         motor_id = inputs.parts[motor].catalog_id
+        if allowed is not None:
+            _require_kind(catalog, motor_id, "motor", motor)
         if allowed is not None and catalog.get(motor_id, {}).get("kind") == "motor" and motor_id not in allowed:
             raise ValueError(
                 f"The design intent allows only the motors {allowed}, and {motor} uses {motor_id!r}")
         catalog_id = inputs.parts[propeller].catalog_id
+        if folding_only:
+            _require_kind(catalog, catalog_id, "propeller", propeller)
         if folding_only and catalog_id in catalog and catalog[catalog_id].get("folding") is not True:
             raise ValueError(
                 f"The design intent allows only folding propellers, and {propeller} uses "

@@ -143,6 +143,16 @@ def _set_workbook_part(folder, component, **cells):
     book.save(folder / "workbook.xlsx")
 
 
+def test_power_set_rules_name_a_part_of_the_wrong_kind_first(fw_design):
+    _set_workbook_part(fw_design, "prop", catalog_id="sg90")
+    with pytest.raises(ValueError, match="^Catalog lacks propeller 'sg90' for prop; the catalog lists it as a servo$"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+    _set_workbook_part(fw_design, "prop", catalog_id="aero-naut-camcarbon-8x4-folding")
+    _set_workbook_part(fw_design, "motor", catalog_id="aero-naut-camcarbon-9x6-folding")
+    with pytest.raises(ValueError, match="^Catalog lacks motor 'aero-naut-camcarbon-9x6-folding' for motor"):
+        evaluate(fw_design, "pending", ["pack_forward"], None, CATALOG)
+
+
 def test_allowed_motor_intent_refuses_another_catalog_motor(fw_design):
     intent = yaml.safe_load((fw_design / "intent.yaml").read_bytes())
     assert intent["configuration"]["allowed_motors"] == ["kde2315xf-965"]
