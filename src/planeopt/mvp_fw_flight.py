@@ -12,6 +12,7 @@ from scipy.optimize import least_squares
 from . import aero
 from .mvp_controls import ControlSolveError, _oriented_half_surface
 from .mvp_flight import GRAVITY, _forward_up
+from .mvp_fw_avl import AVLValidityError
 from .mvp_runtime import active_runtime, stage
 
 FIT_TOL = 2e-5
@@ -273,6 +274,7 @@ class AVLTrimModel:
         low, high = np.array((-15., -45.)), np.array((18., 45.))
         point = np.clip(guess, low, high)
         native = getattr(self.avl, "trim_coefficients", None)
+        validity = None
         if native is not None and not climb and not np.any(force):
             # With no net thrust the normal force target is independent of
             # attitude. An installation moment can still provide a Cm target.
@@ -288,6 +290,9 @@ class AVLTrimModel:
                         point = solved
                     else:
                         del cache[tuple(solved)]
+            except AVLValidityError as error:
+                # The bounded search below can still find a believable trim.
+                validity = error
             except ControlSolveError:
                 pass
         if not climb:
@@ -314,7 +319,7 @@ class AVLTrimModel:
         if max(abs(error)) > FIT_TOL:
             raise ValueError(f"AVL trim unresolved at {speed:.2f} m/s: "
                              f"CL residual {error[0]:+.5f}, Cm residual {error[1]:+.5f}, "
-                             f"elevon {point[1]:+.2f}°")
+                             f"elevon {point[1]:+.2f}°" + ("" if validity is None else f". Native {validity}"))
         alpha, pitch = map(float, point)
         air, forward, up, drag, gamma, sin_gamma = state(alpha, pitch)
         if not abs(sin_gamma) < 1:

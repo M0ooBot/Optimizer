@@ -27,6 +27,16 @@ _SESSIONS = ContextVar("avl_sessions", default=None)
 # graphics, enter OPER and toggle body-axis rates, so a session sends them once.
 _SESSION_PREFIX = ["plop", "g", "", "oper", "o", "r", ""]
 _SESSION_POLL_SECONDS = .002
+# Designer ruling 2026-12-12. AVL is linear and inviscid, so a state it solves
+# far past stall can converge to a number with no physical meaning. A solved,
+# not prescribed, angle of attack beyond this magnitude, from a trim or a
+# lift-matched state, is unresolved evidence and never a result. Flying-wing
+# launch trims near stall stay inside it.
+AVL_ALPHA_LIMIT_DEG = 20.
+# No elevon hinge reaches beyond this deflection and the linear control model
+# means nothing there, so a solved command beyond it is unresolved. A command
+# within it that exceeds the installed travel is a W3 or W4 verdict.
+AVL_CONTROL_LIMIT_DEG = 90.
 
 
 def avl_sessions_enabled():
@@ -39,6 +49,26 @@ def avl_execution():
         return ("persistent stock AVL session per case task, lattice and moment reference; "
                 "fresh subprocess for a state the session cannot complete")
     return "fresh stock AVL subprocess per state"
+
+
+class AVLValidityError(ControlSolveError):
+    """AVL converged to a state outside the range in which its linear inviscid model holds."""
+
+
+def _validity_gap(result, *, cl, cm):
+    """Name the solved angle or elevon outside AVL's validity range, or return None.
+
+    AVL solves alpha for a lift target and the symmetric elevon for a pitch
+    moment target. Prescribed values are not limited.
+    """
+    state = "AVL trim" if cm is not None else "AVL lift-matched state"
+    if cl is not None and abs(result["alpha"]) > AVL_ALPHA_LIMIT_DEG:
+        return (f"{state} at alpha {result['alpha']:.1f}° is outside the model's "
+                f"{AVL_ALPHA_LIMIT_DEG:g}° validity range")
+    if cm is not None and abs(result["pitch"]) > AVL_CONTROL_LIMIT_DEG:
+        return (f"{state} at elevon {result['pitch']:+.1f}° is outside the model's "
+                f"±{AVL_CONTROL_LIMIT_DEG:g}° validity range")
+    return None
 
 
 class _AVLSession:
@@ -420,6 +450,8 @@ class FlyingWingAVL:
             ("roll", roll), ("pb/2V", helix), ("mach", 0.),
         )):
             raise ControlSolveError("AVL did not achieve the prescribed flying-wing state")
+        if reason := _validity_gap(result, cl=cl, cm=cm):
+            raise AVLValidityError(reason)
         if cm is not None:
             # AeroSandbox transforms wind/body vectors at the input alpha,
             # which differs from the solved alpha for native trim.

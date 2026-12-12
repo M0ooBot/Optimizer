@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import random
+import re
 import subprocess
 import sys
 from time import perf_counter, sleep
@@ -16,7 +17,8 @@ from planeopt import mvp_fw_avl
 from planeopt.atmosphere import Atmosphere
 from planeopt.mvp_controls import ControlSolveError
 from planeopt.mvp_fw_avl import (
-    AVL_SESSIONS_ENV, FlyingWingAVL, _AVLSession, avl_execution, avl_session_scope,
+    AVL_ALPHA_LIMIT_DEG, AVL_SESSIONS_ENV, AVLValidityError, FlyingWingAVL, _AVLSession, _validity_gap,
+    avl_execution, avl_session_scope,
 )
 from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
 from tests.test_mvp_fw_flight import WARM, _wing
@@ -31,6 +33,16 @@ def avl_path():
     if executable is None:
         pytest.skip("AVL executable unavailable")
     return executable
+
+
+@pytest.fixture
+def without_validity_limit(monkeypatch):
+    """Let converged states beyond AVL's validity range through.
+
+    These tests check that a session reproduces stock AVL itself, and the
+    states far past stall are the ones that exposed earlier session faults.
+    """
+    monkeypatch.setattr(mvp_fw_avl, "_validity_gap", lambda result, *, cl, cm: None)
 
 
 def _states(cg=CG):
@@ -99,6 +111,47 @@ def _fresh_runs(monkeypatch):
 
     monkeypatch.setattr(asb.AVL, "run", counted)
     return calls
+
+
+@pytest.mark.parametrize("state, reason", [
+    # The MH45 wing at 12 m/s converges far past stall for these lift targets.
+    (dict(cl=2.4, cm=0.), "AVL trim at alpha 57.1° is outside the model's 20° validity range"),
+    (dict(cl=2.76, cm=0.), "AVL trim at alpha 90.0° is outside the model's 20° validity range"),
+    (dict(cl=1.4, pitch=-4.), "AVL lift-matched state at alpha 23.8° is outside the model's 20° validity range"),
+])
+def test_converged_state_beyond_alpha_validity_is_unresolved_in_fresh_and_session_paths(
+        avl_path, monkeypatch, state, reason):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    beyond = dict(speed=12., atmosphere=WARM, cg=CG, **state)
+    inside = dict(speed=12., atmosphere=WARM, cg=CG, cl=1.12, cm=0.)
+    match = f"^{re.escape(reason)}$"
+    with pytest.raises(AVLValidityError, match=match):
+        _run(FlyingWingAVL(candidate, avl_path), beyond)
+    fresh = _run(FlyingWingAVL(candidate, avl_path), inside)
+    assert 19.5 < fresh["alpha"] < AVL_ALPHA_LIMIT_DEG
+    fresh_runs = _fresh_runs(monkeypatch)
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
+    avl = FlyingWingAVL(candidate, avl_path)
+    with runtime.scope(), avl_session_scope():
+        with pytest.raises(AVLValidityError, match=match):
+            _run(avl, beyond)
+        _assert_identical(_run(avl, inside), fresh)
+    # The session solved both states; no fresh subprocess decided either.
+    assert not fresh_runs
+
+
+@pytest.mark.parametrize("result, cl, cm, reason", [
+    ({"alpha": 10., "pitch": -182.4}, .5, 0., "AVL trim at elevon -182.4° is outside the model's ±90° validity range"),
+    ({"alpha": 10., "pitch": 90.}, .5, 0., None),
+    ({"alpha": 20., "pitch": -4.}, .5, None, None),
+    ({"alpha": -20.06, "pitch": -4.}, .5, None,
+     "AVL lift-matched state at alpha -20.1° is outside the model's 20° validity range"),
+    # Prescribed angles and commands are inputs, not solved states.
+    ({"alpha": 35., "pitch": 120.}, None, None, None),
+    ({"alpha": 35., "pitch": 3.}, None, 0., None),
+])
+def test_validity_limits_only_solved_alpha_and_elevon(result, cl, cm, reason):
+    assert _validity_gap(result, cl=cl, cm=cm) == reason
 
 
 def test_session_states_match_fresh_subprocess_results(avl_path, monkeypatch):
@@ -182,7 +235,8 @@ def test_unconverged_trim_gives_todays_error_and_a_fresh_session(avl_path, monke
     (dict(speed=9., atmosphere=WARM, cl=2.379443667437986, cm=-.01563260400667552),
      dict(speed=18., atmosphere=COLD, cl=-.2767353675421018, cm=-.02700408886828023)),
 ])
-def test_a_trim_after_a_distant_state_iterates_from_the_fresh_start(avl_path, monkeypatch, warm, target):
+def test_a_trim_after_a_distant_state_iterates_from_the_fresh_start(avl_path, monkeypatch, without_validity_limit,
+                                                                     warm, target):
     """Each state clears AVL's operating variables, so a trim does not start from the previous solution.
 
     Without that reset the first four trims found no solution after the warm
@@ -227,7 +281,8 @@ def _outcome(avl, state):
         return str(error)
 
 
-def test_random_states_after_random_states_match_fresh_subprocess_results(avl_path, monkeypatch):
+def test_random_states_after_random_states_match_fresh_subprocess_results(avl_path, monkeypatch,
+                                                                          without_validity_limit):
     """Whatever state comes before, a session state gives the fresh result or error."""
     rng = random.Random(20261211)
     candidate = _wing(airfoil="mh45", washout=3.)

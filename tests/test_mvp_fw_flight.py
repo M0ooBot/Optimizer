@@ -158,6 +158,56 @@ def _trim_verdict(check, sample, *, day, pack, phase, mode, travel, full_roll=No
     return _aggregate(study.rows[check], "Required flight evidence is missing")
 
 
+def _authoritative_trim_study(quantities):
+    study = _Study.__new__(_Study)
+    study.avl_pitch_authority = True
+    study.power, study.power_gap, study.defer_ll = None, "Installed power model is unavailable", True
+    study.setup = SimpleNamespace(quantities=quantities)
+    study.travel = TRAVEL
+    return study
+
+
+@pytest.mark.parametrize("airfoil, cl, cg_x, status, reason", [
+    # AVL converges at alpha 57.1° with elevon −32.1°, which the linear model cannot believe.
+    ("mh45", 2.4, .15, "open", "Native AVL trim at alpha 57.1° is outside the model's 20° validity range"),
+    # Just inside the limit the bounded search still finds a believable trim.
+    ("mh45", 1.0, .15, "pass", "AVL symmetric elevon -4.80°"),
+    # A believable trim beyond the installed ±20° travel remains a verdict.
+    ("naca4412", None, .10, "fail", "AVL symmetric elevon -25.72°"),
+])
+def test_w3_reports_a_trim_outside_avl_validity_as_open_and_keeps_travel_verdicts(
+        avl_path, airfoil, cl, cg_x, status, reason):
+    from planeopt.mvp_flight import GRAVITY
+
+    candidate = _wing(airfoil=airfoil, washout=3. if airfoil == "mh45" else 0.)
+    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None, travel=TRAVEL)
+    q_s = .5 * WARM.rho * 12.**2 * float(candidate.airplane.s_ref)
+    mass = .70 if cl is None else cl * q_s / GRAVITY
+    study = _authoritative_trim_study({"pitch_trim_throw": {**PITCH, "trim_throw_max": 1.}})
+    pair, evidence, solved = study._trim_pair("warm", model, "cruise", "pack_aft",
+                                              SimpleNamespace(mass_kg=mass, cg_xyz_m=(cg_x, 0., 0.)),
+                                              {"launch": None, "cruise": 12., "fast": None}, None)
+    row = next(row for check, tag, row in evidence if check == "pitch_trim_throw" and tag.endswith("power off"))
+    assert row["status"] == status
+    assert reason in row["reason"]
+    assert row["evidence_resolved"] == (status != "open")
+    assert solved == ([] if status == "open" else ["off"])
+
+
+@pytest.mark.parametrize("cl, status", [(1.4, "open"), (.5, "pass")])
+def test_w5_reports_a_lift_matched_state_outside_avl_validity_as_open(avl_path, cl, status):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
+    study = _authoritative_trim_study({"helix_angle": {"wingtip_helix_min": .07}})
+    sample = dict(deflection_deg=-4., speed_ms=12., cg_xyz_m=(.15, 0., 0.), aircraft_cl=cl)
+    row = study.roll_row(model, sample, 2., full_roll=7.)
+    assert row["status"] == status
+    if status == "open":
+        # The first roll setting, −6° elevon at negative helix, solves alpha 24.4° for CL 1.4.
+        assert row["reason"] == "AVL lift-matched state at alpha 24.4° is outside the model's 20° validity range"
+        assert row["margin"] is None and not row["evidence_resolved"]
+
+
 def test_unreflexed_untwisted_wing_fails_pitch_and_static_margin_with_both_solvers(avl_path):
     candidate = _wing(airfoil="naca4412", taper=1., sweep=9., elevon_start=.4)
     model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
