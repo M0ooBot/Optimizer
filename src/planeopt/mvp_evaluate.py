@@ -303,7 +303,7 @@ def check_power_set_intent(intent, inputs, catalog):
 
 
 def propeller_table_policy(intent):
-    """Read how the intent treats operating points above a propeller table's measured range."""
+    """Read how the intent treats operating points above a propeller table's overall RPM or Reynolds range."""
     policy = intent.get("configuration", {}).get("propeller_table_above_range", "refuse")
     if policy not in PROPELLER_TABLE_POLICIES:
         raise ValueError(f"configuration.propeller_table_above_range must be one of {list(PROPELLER_TABLE_POLICIES)}")
@@ -548,9 +548,11 @@ def installation_check(candidate, inputs, catalog, req):
         gaps.append("flight pack identity is unknown")
     elif (pack.get("kind") != "battery" or pack.get("chemistry") != "LiPo" or
           pack.get("cells") != req["series_cells"] or
-          pack["capacity_mah"] > req["capacity_max"] or
+          (pack.get("capacity_mah") is not None and pack["capacity_mah"] > req["capacity_max"]) or
           pack.get("status") == "discontinued"):
         failures.append("flight pack fails the commercial 4S LiPo requirement")
+    elif pack.get("capacity_mah") is None:
+        gaps.append(f"Catalog battery {pack['id']!r} lacks capacity_mah")
     pitch = inputs.gear.ground_pitch_deg
     endpoint = candidate.manifest.get("study", {}).get("liftoff_pitch_deg") if candidate else None
     if pitch is None or endpoint is None:

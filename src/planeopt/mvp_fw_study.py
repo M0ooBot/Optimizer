@@ -104,7 +104,8 @@ def _held_points(value, path=()):
 
 def _held_entry(case, evidence, table):
     return dict(case=case, evidence=evidence, **{key: table[key] for key in (
-        "status", "data", "rpm", "re_75", "rpm_beyond_measured", "re_beyond_measured", "table_key")})
+        "status", "data", "rpm", "re_75", "rpm_beyond_data", "re_beyond_data", "j_beyond_data",
+        "table_key")})
 
 
 def _held_report(rows, powered):

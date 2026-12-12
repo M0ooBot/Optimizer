@@ -28,6 +28,9 @@ def catalog_parts(directory: Path) -> dict[str, dict]:
 
 
 _PROP_CORRECTIONS = ("thrust_ratio", "torque_ratio")
+# Fitted values with a default when the catalog lacks them. An explicit null is
+# an unfinished fit, so it leaves the power checks open instead.
+_CALIBRATION_FIELDS = ("effective_voltage_ratio", *_PROP_CORRECTIONS)
 # Fields the installed power model reads from each catalog part. Propeller
 # coefficient corrections and the ESC peak rating are optional.
 _POWER_FIELDS = {
@@ -47,8 +50,10 @@ _HELD_PAST_DATA = (". The table's {data} stop below it, so the held values are t
                    "extrapolation past those measurements")
 _UNRECORDED_BASIS = ("The table does not record which of its runs cover this condition, so Ct and Cp may "
                      "follow the fit past the measurements")
-_EXTRAPOLATED_BASIS = ("Inside the table's overall RPM and Reynolds range but outside its {data}, so Ct and "
-                       "Cp follow the fit past those measurements")
+_EXTRAPOLATED_BASIS = ("Inside the table's overall range but outside the Reynolds numbers of its {data}, so Ct "
+                       "and Cp follow the fit past those measurements")
+_BETWEEN_RUNS_BASIS = ("The advance ratio lies between the static runs and the wind-tunnel runs, so Ct and Cp "
+                       "follow the fit between those measurements")
 # The held search reaches past the motor's no-load speed at full charge so that
 # full duty always lies inside it.
 _HELD_SPEED_ALLOWANCE = 1.5
@@ -59,7 +64,7 @@ _UNCALIBRATED_PROP_RATIO = {
 
 
 def _table_data(table, j):
-    """Return the data behind a table at an advance ratio, with its RPM and Reynolds ranges.
+    """Return the data behind a table at an advance ratio, with its RPM, Reynolds and J ranges.
 
     A measured table's static runs often reach a higher RPM than its
     wind-tunnel runs, so its overall range does not describe forward flight.
@@ -67,10 +72,12 @@ def _table_data(table, j):
     """
     meta = table.meta
     if not meta.get("measured"):
-        return "computed table", meta["rpm_range"], meta["re_range"]
-    key, data = ("static", "static runs") if j == 0 else ("wind_tunnel", "wind-tunnel runs")
-    ranges = meta.get("measured_ranges", {}).get(key, {})
-    return data, ranges.get("rpm_range"), ranges.get("re_range")
+        return "computed table", meta["rpm_range"], meta["re_range"], meta["j_range"]
+    if j == 0:
+        ranges = meta.get("measured_ranges", {}).get("static", {})
+        return "static runs", ranges.get("rpm_range"), ranges.get("re_range"), (0., 0.)
+    ranges = meta.get("measured_ranges", {}).get("wind_tunnel", {})
+    return "wind-tunnel runs", ranges.get("rpm_range"), ranges.get("re_range"), ranges.get("j_range")
 
 
 def _distance_outside(value, limits):
@@ -83,12 +90,12 @@ def _distance_outside(value, limits):
 
 
 def _stated(part):
-    """Treat a null catalog value as missing."""
-    return {key: value for key, value in part.items() if value is not None}
+    """Treat a null catalog value as missing, but keep a null fit so it cannot fall back to its default."""
+    return {key: value for key, value in part.items() if value is not None or key in _CALIBRATION_FIELDS}
 
 
 def _complete_range(spec):
-    return all(spec.get(level) is not None for level in ("low", "expected", "high"))
+    return isinstance(spec, dict) and all(spec.get(level) is not None for level in ("low", "expected", "high"))
 
 
 def _propeller_with_ranges(entries, prop):
@@ -276,6 +283,8 @@ class InstalledPower:
         prop = _propeller_with_ranges(entries, prop)
         thrust_ratio = read(prop, "thrust_ratio")
         torque_ratio = read(prop, "torque_ratio")
+        calibrated = prop.get("static_calibration") and all(
+            prop[field] is not _UNCALIBRATED_PROP_RATIO for field in _PROP_CORRECTIONS)
         config = PowertrainConfig(
             motor=MotorConfig(motor_id, motor["kv_rpm_per_v"], read(motor, "resistance_ohm"),
                               read(motor, "no_load_current_a"), motor["continuous_current_a"]),
@@ -303,7 +312,7 @@ class InstalledPower:
             usable_energy_multiplier * read(pack, "usable_energy_wh"), unapproved,
             (nominal, full), voltage, peak_current, peak_duration, voltage_ratio, thrust_ratio,
             bench_esc_efficiency=bench_esc_efficiency,
-            propeller_calibration="static bench" if prop.get("static_calibration") else "uncalibrated",
+            propeller_calibration="static bench" if calibrated else "uncalibrated",
             motor_count=motor_count, table_above_range=table_above_range,
             motor_rating=_timed_motor_rating(motor),
         )
@@ -365,23 +374,24 @@ class InstalledPower:
             j = speed_ms / (n * diameter)
             re = float(table.reynolds(j, n, atmosphere=atmosphere))
             revs = n if n <= table_high else coefficient_revs(n)
-            data, rpm_range, re_range = _table_data(table, j)
-
-            def outside(revs, re):
-                return _distance_outside(revs * 60, rpm_range), _distance_outside(re, re_range)
-
-            rpm_beyond, re_beyond = outside(n, re)
-            label = dict(table_key=table.key, rpm=n * 60, re_75=re, data=data,
-                         measured_rpm_max=rpm_range and rpm_range[1], measured_re_max=re_range and re_range[1])
-            if revs == n and rpm_beyond == re_beyond == 0:
+            data, rpm_range, re_range, j_range = _table_data(table, j)
+            recorded = re_range is not None and j_range is not None
+            j_beyond, re_beyond = _distance_outside(j, j_range), _distance_outside(re, re_range)
+            label = dict(table_key=table.key, rpm=n * 60, j=j, re_75=re, data=data,
+                         data_rpm_max=rpm_range and rpm_range[1], data_re_max=re_range and re_range[1])
+            # Ct and Cp depend only on J and Reynolds number, so those decide the status. RPM is reported.
+            if revs == n and j_beyond == re_beyond == 0:
                 return dict(status="measured" if table.meta.get("measured") else "computed", **label)
-            label.update(rpm_beyond_measured=rpm_beyond, re_beyond_measured=re_beyond)
+            label.update(rpm_beyond_data=_distance_outside(n * 60, rpm_range), re_beyond_data=re_beyond,
+                         j_beyond_data=j_beyond)
             if revs == n:
-                basis = _EXTRAPOLATED_BASIS.format(data=data) if rpm_range else _UNRECORDED_BASIS
+                basis = (_UNRECORDED_BASIS if not recorded else "; ".join(
+                    [_BETWEEN_RUNS_BASIS] * (j_beyond != 0) + [_EXTRAPOLATED_BASIS.format(data=data)] * (re_beyond != 0)))
                 return dict(status="extrapolated", basis=basis, **label)
             coefficient_re = float(table.reynolds(j, revs, atmosphere=atmosphere))
-            past_data = rpm_range and any(distance != 0 for distance in outside(revs, coefficient_re))
-            return dict(status="held", basis=_HELD_BASIS + (_HELD_PAST_DATA.format(data=data) if past_data else ""),
+            past_data = recorded and _distance_outside(coefficient_re, re_range) != 0
+            return dict(status="held", basis=_HELD_BASIS + (_HELD_PAST_DATA.format(data=data) if past_data else "")
+                        + (f". {_BETWEEN_RUNS_BASIS}" if recorded and j_beyond != 0 else ""),
                         coefficient_rpm=revs * 60, coefficient_re_75=coefficient_re, **label)
 
         # The bench fit starts at the ESC input. Adjust only for a known difference in ESCs.

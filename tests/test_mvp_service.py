@@ -65,6 +65,19 @@ def design(tmp_path):
     return folder
 
 
+def test_null_pack_capacity_leaves_the_installation_check_open(design, tmp_path):
+    catalog = tmp_path / "catalog"
+    shutil.copytree(CATALOG, catalog, ignore=shutil.ignore_patterns("sources"))
+    intent = yaml.safe_load((design / "intent.yaml").read_bytes())
+    pack = catalog / f"{read_workbook(design / 'workbook.xlsx', intent).parts['battery'].catalog_id}.json"
+    entry = json.loads(pack.read_text(encoding="utf-8"))
+    pack.write_text(json.dumps(entry | {"capacity_mah": None}), encoding="utf-8")
+    result = evaluate(design, "pending", None, None, catalog)
+    rows = [requirement for requirement in result["requirements"].values()
+            if f"Catalog battery '{entry['id']}' lacks capacity_mah" in str(requirement["reason"])]
+    assert rows and {requirement["status"] for requirement in rows} <= {"open", "cannot assess"}
+
+
 def _candidate(design, revision="sampled"):
     folder = design / "geometry" / revision
     folder.mkdir()

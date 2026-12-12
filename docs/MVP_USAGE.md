@@ -66,14 +66,14 @@ A broken rule, an unknown policy or a malformed value stops the evaluation with 
 
 With `hold_top_re`, every operating point carries a `propeller_table` label. Its `status` compares the point with the runs measured at its condition, named in `data`: static runs at J = 0 and wind-tunnel runs in forward flight. A UIUC table's static runs often reach a higher RPM than its wind-tunnel runs, so a point can lie inside the table but past the measurements.
 
-- `measured`: inside those runs.
-- `extrapolated`: inside the table's overall range but outside those runs. Ct and Cp follow the table's fit.
+- `measured`: inside those runs' advance ratios and Reynolds numbers, the two quantities Ct and Cp depend on.
+- `extrapolated`: inside the table's overall range but outside those runs. Ct and Cp follow the table's fit. Slow forward flight below the wind-tunnel runs' lowest advance ratio counts here, and its `basis` says the point lies between the static and wind-tunnel runs.
 - `held`: above the overall range, with Ct and Cp held. `coefficient_rpm` and `coefficient_re_75` state where they were read.
 - `computed`: inside an APC table, which is simulation output.
 
-`rpm_beyond_measured` and `re_beyond_measured` give the distance past those runs, negative below the slowest one. They are null when the table does not record the runs separately. A check that read an extrapolated or held point, directly or through a powered trim, lists it under `propeller_table_held` with its case, status and distance. `tracked.propeller_table_hold` collects those lists by check, including the recommended CG, and `not_checked` names the checks. The default `refuse` policy adds no labels. Its forward-flight points can still follow the fit past the wind-tunnel runs.
+`rpm_beyond_data`, `re_beyond_data` and `j_beyond_data` give the distance past those runs, or past an APC table's simulated range, negative below the slowest one. `data_rpm_max` and `data_re_max` give the top of that range. They are null when the table does not record the runs separately. RPM is reported for reference and does not decide the status. A check that read an extrapolated or held point, directly or through a powered trim, lists it under `propeller_table_held` with its case, status and distance. `tracked.propeller_table_hold` collects those lists by check, including the recommended CG, and `not_checked` names the checks. The default `refuse` policy adds no labels. Its forward-flight points can still follow the fit past the wind-tunnel runs.
 
-Some makers rate a motor for a limited time. When its catalog entry sets `continuous_rating_duration_s`, each operating point carries a `motor_rating` with that duration, and `not_checked` states that the current and power limits are not continuous ratings. A required catalog rating that is missing or null leaves the power checks open and names the field.
+Some makers rate a motor for a limited time. When its catalog entry sets `continuous_rating_duration_s`, each operating point carries a `motor_rating` with that duration, and `not_checked` states that the current and power limits are not continuous ratings. A required catalog rating that is missing or null leaves the power checks open and names the field. So does an explicit null in a fitted `effective_voltage_ratio`, `thrust_ratio` or `torque_ratio`. Only an absent key takes the default of 1, and a propeller then reads `uncalibrated`.
 
 ## Geometry and evidence
 

@@ -327,9 +327,46 @@ def test_null_optional_ratings_use_their_defaults():
                                       ).operating_point(0., STANDARD_ATMOSPHERE)
 
     stated = point()
-    parts[ids[0]] |= {"effective_voltage_ratio": None, "static_test": None}
-    parts[ids[1]] |= {"thrust_ratio": None}
+    parts[ids[0]] |= {"static_test": None, "continuous_rating_duration_s": None}
+    parts[ids[1]] |= {"static_calibration": None}
+    parts[ids[2]] |= {"peak_current_a": None}
+    parts[ids[3]] |= {"open_circuit_voltage_v": None}
     assert point()["thrust_n"] == stated["thrust_n"]
+
+
+@pytest.mark.parametrize(("part_id", "field"), [
+    ("cobra-2808-30", "effective_voltage_ratio"), ("apc-8x4e", "thrust_ratio"), ("apc-8x4e", "torque_ratio"),
+])
+def test_null_calibration_leaves_the_power_checks_open(part_id, field):
+    parts = catalog_parts(CATALOG)
+    kwargs = dict(allow_proposed=True, usable_energy_multiplier=RESERVE)
+    fitted = TwinPower.from_catalog(parts, *IDS, **kwargs).operating_point(0., STANDARD_ATMOSPHERE)
+    assert fitted["propeller_calibration"] == "static bench"
+    parts[part_id][field] = None
+    with pytest.raises(ValueError, match=f"{part_id}' lacks a complete {field} range, so the installed power checks stay open"):
+        TwinPower.from_catalog(parts, *IDS, **kwargs)
+    assert (part_id, field) not in catalog_power_ranges(parts, *IDS)
+    # Without the key the documented default applies, and a propeller is no longer called bench calibrated.
+    del parts[part_id][field]
+    default = TwinPower.from_catalog(parts, *IDS, **kwargs).operating_point(0., STANDARD_ATMOSPHERE)
+    expected = "static bench" if field == "effective_voltage_ratio" else "uncalibrated"
+    assert default["propeller_calibration"] == expected
+
+
+def test_null_ratio_in_a_motor_owned_calibration_names_the_gap():
+    parts = catalog_parts(CATALOG)
+    prop = parts["apc-8x4e"]
+    bench = parts["cobra-2808-30"]["static_test"]
+    for field in ("thrust_ratio", "torque_ratio"):
+        bench[field] = prop.pop(field)
+    del prop["static_calibration"]
+    kwargs = dict(allow_proposed=True, usable_energy_multiplier=RESERVE)
+    point = TwinPower.from_catalog(parts, *IDS, **kwargs).operating_point(0., STANDARD_ATMOSPHERE)
+    assert point["propeller_calibration"] == "static bench"
+    bench["thrust_ratio"] = None
+    assert ("apc-8x4e", "thrust_ratio") not in catalog_power_ranges(parts, *IDS)
+    with pytest.raises(ValueError, match="lacks a complete thrust_ratio range"):
+        TwinPower.from_catalog(parts, *IDS, **kwargs)
 
 
 @pytest.mark.parametrize("motor_id", ["kde2315xf-965", "tmotor-mn2806-evo-650"])
@@ -449,9 +486,9 @@ def test_held_folding_table_assesses_full_throttle_above_its_measured_rpm():
         assert table["coefficient_re_75"] <= meta["re_range"][1] * (1 + 1e-12)
         # The distance is measured from the runs taken at the point's condition.
         limits = meta["measured_ranges"][runs]
-        assert table["data"] == data and table["measured_rpm_max"] == limits["rpm_range"][1]
-        assert table["rpm_beyond_measured"] == pytest.approx(point["rpm"] - limits["rpm_range"][1])
-        assert table["re_beyond_measured"] == pytest.approx(point["re_75"] - limits["re_range"][1])
+        assert table["data"] == data and table["data_rpm_max"] == limits["rpm_range"][1]
+        assert table["rpm_beyond_data"] == pytest.approx(point["rpm"] - limits["rpm_range"][1])
+        assert table["re_beyond_data"] == pytest.approx(point["re_75"] - limits["re_range"][1])
         assert ("extrapolation past those measurements" in table["basis"]) == (speed > 0)
         # Thrust at the held point uses the coefficients at the table's top Reynolds number.
         held = propulsion.PropTable("uiuc_ancf_9x6")
@@ -478,19 +515,38 @@ def test_forward_flight_above_the_wind_tunnel_runs_is_labelled_extrapolated():
         return window.describe(rpm / 60)
 
     assert label(0., 7000.)["status"] == "measured"
+    # The wind-tunnel runs start at J = 0.1235, so a slower point lies between them and the static runs.
+    creeping = label(.1, 5000.)
+    assert creeping["status"] == "extrapolated" and creeping["j_beyond_data"] < 0 == creeping["re_beyond_data"]
+    assert "between the static runs and the wind-tunnel runs" in creeping["basis"]
     assert label(9., 5500.)["status"] == "measured"
     above = label(9., 7000.)
     assert above["status"] == "extrapolated" and "wind-tunnel runs" in above["basis"]
-    assert above["rpm_beyond_measured"] == pytest.approx(957) and above["re_beyond_measured"] > 0
+    assert above["rpm_beyond_data"] == pytest.approx(957) and above["re_beyond_data"] > 0
     assert "coefficient_rpm" not in above
     below = label(3., 2500.)
-    assert below["status"] == "extrapolated" and below["rpm_beyond_measured"] == pytest.approx(-526)
+    assert below["status"] == "extrapolated" and below["rpm_beyond_data"] == pytest.approx(-526)
     assert label(9., 8000.)["status"] == "held"
     # Between the two limits a solved point carries the label and follows the fit.
     point = power.operating_point(9., STANDARD_ATMOSPHERE, required_thrust_n=4.)
     assert 6043 < point["rpm"] < 7453 and point["propeller_table"]["status"] == "extrapolated"
     strict = _kde_folding("refuse").operating_point(9., STANDARD_ATMOSPHERE, required_thrust_n=4.)
     assert point["thrust_n"] == strict["thrust_n"] and point["rpm"] == strict["rpm"]
+
+
+def test_table_labels_follow_reynolds_number_not_rpm():
+    from planeopt.atmosphere import Atmosphere
+
+    # Warm air lowers the Reynolds number, so 6,100 rpm stays inside the runs measured up to 6,044 rpm.
+    power = _kde_folding(prop="aero-naut-camcarbon-z-9x5-folding")
+    top = propulsion.PropTable("uiuc_ancf_9x5").meta["measured_ranges"]["wind_tunnel"]["re_range"][1]
+    # Standard pressure at 150 m.
+    warm, cold = (power.operating_point(12., Atmosphere.from_pressure_temperature(99536., kelvin),
+                                        required_thrust_n=1.5) for kelvin in (293.15, 273.15))
+    assert warm["rpm"] > 6044 and warm["re_75"] < top
+    assert warm["propeller_table"]["status"] == "measured"
+    assert cold["re_75"] > top and cold["propeller_table"]["status"] == "extrapolated"
+    assert cold["propeller_table"]["re_beyond_data"] == pytest.approx(cold["re_75"] - top)
 
 
 def test_table_labels_do_not_call_computed_or_missing_data_measured(monkeypatch):
@@ -504,11 +560,11 @@ def test_table_labels_do_not_call_computed_or_missing_data_measured(monkeypatch)
     monkeypatch.setitem(meta, "measured_ranges", tunnel_only)
     static = power._channel_at_speed(0., STANDARD_ATMOSPHERE, None).describe(5000. / 60)
     assert static["status"] == "extrapolated" and static["data"] == "static runs"
-    assert static["measured_rpm_max"] is None and static["rpm_beyond_measured"] is None
+    assert static["data_rpm_max"] is None and static["rpm_beyond_data"] is None
     assert "does not record which of its runs" in static["basis"]
     monkeypatch.delitem(meta, "measured_ranges")
     held = power.operating_point(9., STANDARD_ATMOSPHERE)["propeller_table"]
-    assert held["status"] == "held" and held["rpm_beyond_measured"] is None
+    assert held["status"] == "held" and held["rpm_beyond_data"] is None
 
 
 def test_held_policy_leaves_cruise_inside_the_table_unchanged():

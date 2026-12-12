@@ -61,26 +61,26 @@ The flying wing may use folding propellers only. The intent's `folding_propeller
 
 Order numbers, maximum rpm and the 8 mm blade roots come from the maker's catalog. Sizes assume aero-naut's 42 mm yoke, which UIUC also used. aero-naut sells the 9×5 and 10×6 only as CAMcarbon Z blades, whose root profile was revised for closer folding. [Maker catalog](https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf) · [UIUC volume 3](https://m-selig.ae.illinois.edu/props/volume-3/propDB-volume-3.html)
 
-Each UIUC table joins two sets of runs. The static runs reach 7,453 to 7,540 rpm. The wind-tunnel runs, at advance ratios above about 0.1, cover only about 3,030 to 6,015–6,044 rpm. In forward flight a table therefore follows its fit past the measurements above about 6,040 rpm, although its overall range continues to about 7,500 rpm. Each table's `measured_ranges` gives both sets' RPM and Reynolds limits, taken from the UIUC source files by `tools/ingest_uiuc.py`.
+Each UIUC table joins two sets of runs. The static runs reach 7,453 to 7,540 rpm. The wind-tunnel runs, at advance ratios above about 0.1, cover only about 3,030 to 6,015–6,044 rpm. In forward flight a table therefore follows its fit past the measurements above those runs' Reynolds numbers, near 6,040 rpm in standard air, although its overall range continues to about 7,500 rpm. Each table's `measured_ranges` gives both sets' RPM and Reynolds limits, taken from the UIUC source files by `tools/ingest_uiuc.py`.
 
-By default the evaluator refuses points outside a table's overall RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above the overall RPM or Reynolds range, Ct and Cp are then held at the table's top Reynolds number. The static runs set that top, so the held values in forward flight are themselves read from the fit past the wind-tunnel runs. Holding at the wind-tunnel top instead would lower Ct by 2 to 6 % and change Cp by less than 2 % for the 9 m/s points below. The hold keeps the table's top because it accepts the same points the default does and stays continuous with them.
+By default the evaluator refuses points outside a table's overall RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above the overall RPM or Reynolds range, Ct and Cp are then held at the table's top Reynolds number. The static runs set that top, so the held values in forward flight are themselves read from the fit past the wind-tunnel runs. Holding at the wind-tunnel runs' top instead would lower Ct by 1.9 to 5.4 % and change Cp by less than 2 % for the KDE's 9 m/s points below. The hold keeps the table's top because it accepts the same points the default does and stays continuous with them.
 
 Under this policy every operating point carries a `propeller_table` label, judged against the static runs at J = 0 and the wind-tunnel runs in forward flight:
 
 | Status | Meaning |
 | --- | --- |
-| `measured` | Inside the runs for its condition |
-| `extrapolated` | Inside the table's overall range but outside those runs, so Ct and Cp follow the fit |
+| `measured` | Inside the advance ratios and Reynolds numbers of the runs for its condition |
+| `extrapolated` | Inside the table's overall range but outside those runs, so Ct and Cp follow the fit. This includes slow forward flight below the wind-tunnel runs' lowest advance ratio, between them and the static runs |
 | `held` | Above the overall range, with Ct and Cp held at its top |
 | `computed` | Inside an APC table, which is simulation output, not measurement |
 
-Extrapolated and held labels give the signed distance past those runs in rpm and Reynolds number. A held label also gives the held coefficients' RPM and Reynolds number. Each check that read an extrapolated or held point, directly or through a powered trim, lists it under `propeller_table_held`. The run lists those checks, and the CG scan when its powered trims are affected, in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal.
+Ct and Cp depend only on advance ratio and Reynolds number, so those two decide the label. Extrapolated and held labels give the signed distance past those runs in both and in rpm. A held label also gives the held coefficients' RPM and Reynolds number. Each check that read an extrapolated or held point, directly or through a powered trim, lists it under `propeller_table_held`. The run lists those checks, and the CG scan when its powered trims are affected, in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal.
 
 Full-throttle runs on 2026-12-12 with the Tattu 1300 mAh 4S pack at 14.8 V open circuit, 2 W of avionics, 0 °C and 20 °C at 150 m, static and at 9 m/s:
 
 - **Without the hold.** On the KDE2315XF-965 with its proposed Skywalker 30A V2 Mini, every UIUC entry passes its table's range before full throttle or the motor's 26 A limit, so static thrust and the launch point are refused on both days. On the Cobras, only the C-2808/30 keeps any UIUC point inside a table, because its 20 A limit binds first: the 10×8 and 11×6 at 20 °C, and the 11×6 at 9 m/s at 0 °C. The colder, denser air raises the Reynolds number at the same rpm and pushes the other 0 °C points past it. Every UIUC entry is refused at full throttle on the C-2814/16 and C-2814/20.
 - **8×4.** The APC stand-in's table covers these speeds, so the 8×4 is never held or refused.
-- **Cruise.** 1.5 N at 12 m/s lies inside every table on every motor. It also lies inside the wind-tunnel runs, except on the 9×5 (5,990 to 6,132 rpm), which passes them by up to 1 % in rpm and 5 % in Reynolds number.
+- **Cruise.** 1.5 N at 12 m/s lies inside every table on every motor. It also lies inside the wind-tunnel runs, except on the 9×5 at 0 °C, which passes their Reynolds numbers by 5 %. At 20 °C the 9×5 turns 1 % faster than the fastest run but stays 5 % below its Reynolds number, so it counts as measured.
 
 With the hold, the KDE's full-throttle points become assessable. The percentage is how far the point lies above the fastest run measured at its condition: a static run for the static columns and a wind-tunnel run for the 9 m/s columns. `26 A limit` marks a point set by the motor's current rating rather than full throttle.
 

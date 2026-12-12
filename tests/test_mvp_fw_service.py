@@ -198,8 +198,8 @@ def test_study_names_the_checks_that_read_held_propeller_coefficients():
     from planeopt.mvp_fw_study import HandLaunchResult, _Study
 
     held = dict(status="held", data="wind-tunnel runs", table_key="uiuc_ancf_9x6", rpm=10800., re_75=9.2e4,
-                rpm_beyond_measured=4757., re_beyond_measured=3.6e4)
-    extrapolated = held | dict(status="extrapolated", rpm=6500., rpm_beyond_measured=457.)
+                rpm_beyond_data=4757., re_beyond_data=3.6e4, j_beyond_data=0.)
+    extrapolated = held | dict(status="extrapolated", rpm=6500., rpm_beyond_data=457.)
     measured = {"power": {"propeller_table": {"status": "measured"}}}
     out = HandLaunchResult(flights={"warm": {"cases": {
         "pack_aft fast": {"off": {}, "on": {"power": {"propeller_table": held}}, "full": {"reason": "failed"}},
@@ -225,7 +225,7 @@ def test_study_names_the_checks_that_read_held_propeller_coefficients():
     points = out.checks["hand_launch_screen"]["propeller_table_held"]
     assert [point["evidence"] for point in points] == ["screens.thrust_to_weight.static_power",
                                                        "screens.climb_rate.full_power"]
-    assert points[0]["case"] == "warm" and points[0]["rpm_beyond_measured"] == 4757.
+    assert points[0]["case"] == "warm" and points[0]["rpm_beyond_data"] == 4757.
     assert points[0]["status"] == "held" and points[0]["data"] == "wind-tunnel runs"
     assert "propeller_table_held" not in out.checks["cruise_endurance"]
     # Trim checks are traced through the powered trims they were judged from.
