@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 from threading import Event, Thread
-from time import perf_counter, sleep
+from time import perf_counter, sleep, time
 from types import SimpleNamespace
 
 import psutil
@@ -25,7 +25,8 @@ from planeopt.mvp_runtime import (
     map_process_cases,
 )
 from planeopt.mvp_server import (
-    SNAPSHOT_PREFIX, compare, comparison_summary, evaluation_summary, run_in_thread, save_run, server,
+    SNAPSHOT_LOCK, SNAPSHOT_MINIMUM_AGE_SECONDS, SNAPSHOT_PREFIX, compare, comparison_summary, evaluation_summary,
+    input_snapshot, run_in_thread, save_run, server,
 )
 from test_fw_bundle_contract import EXAMPLE
 from test_mvp_fw_candidate import _bound_evidence
@@ -660,16 +661,62 @@ def test_a_cancelled_comparison_stops_and_saves_nothing(design):  # noqa: F811
     assert {path.name for path in (design / "runs").iterdir()} == set(ids)
 
 
-def test_a_server_removes_only_the_snapshots_of_dead_servers(design, tmp_path, monkeypatch):  # noqa: F811
+SNAPSHOT_OWNER = '''
+import sys, tempfile
+from planeopt.mvp_server import input_snapshot
+
+tempfile.tempdir = sys.argv[1]
+with input_snapshot() as inputs:
+    inputs.mkdir()
+    print(inputs.parent, flush=True)
+    sys.stdin.read()
+'''
+
+
+def test_a_server_keeps_a_snapshot_while_another_process_holds_its_lock(design, tmp_path, monkeypatch):  # noqa: F811
+    """Servers in separate containers can share a temporary folder without seeing each other's process IDs."""
     pytest.importorskip("mcp")
-    ended = subprocess.Popen([sys.executable, "-c", ""])
-    ended.wait(timeout=30)
     monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
-    names = [f"{SNAPSHOT_PREFIX}{pid}-x" for pid in (ended.pid, os.getpid(), os.getppid())] + ["planeopt-other"]
-    for name in names:
-        (tmp_path / name / "designs").mkdir(parents=True)
+
+    def age(folder, seconds=2 * SNAPSHOT_MINIMUM_AGE_SECONDS):
+        os.utime(folder, (time() - seconds,) * 2)
+
+    owner = subprocess.Popen([sys.executable, "-c", SNAPSHOT_OWNER, str(tmp_path)], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, text=True,
+                             env={**os.environ, "PYTHONPATH": str(PACKAGE.parent)})
+    try:
+        held = Path(owner.stdout.readline().strip())
+        assert held.parent == tmp_path and held.name.startswith(SNAPSHOT_PREFIX)
+        assert str(owner.pid) not in held.name
+        age(held)
+        server(design.parent, CATALOG)
+        assert (held / "inputs").is_dir()
+    finally:
+        owner.kill()
+        owner.communicate(timeout=30)
+
+    # The lock ended with its process. A recent snapshot, or one that never had a lock, is kept all the same.
+    unlocked, other = tmp_path / f"{SNAPSHOT_PREFIX}unlocked", tmp_path / "planeopt-other"
+    for folder in (unlocked, other):
+        folder.mkdir()
+        age(folder)
+    (other / SNAPSHOT_LOCK).touch()
+    age(other)
+    age(held, SNAPSHOT_MINIMUM_AGE_SECONDS / 2)
     server(design.parent, CATALOG)
-    assert [(tmp_path / name).exists() for name in names] == [False, True, True, True]
+    assert held.is_dir()
+    age(held)
+    server(design.parent, CATALOG)
+    assert {path.name for path in tmp_path.iterdir() if path.name.startswith("planeopt-")} == {
+        unlocked.name, other.name}
+
+
+def test_an_input_snapshot_removes_itself_and_keeps_its_lock_out_of_the_inputs(tmp_path, monkeypatch):
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+    with input_snapshot() as inputs:
+        assert not inputs.exists()
+        assert [path.name for path in inputs.parent.iterdir()] == [SNAPSHOT_LOCK]
+    assert not list(tmp_path.iterdir())
 
 
 def test_records_do_not_name_the_machine():

@@ -11,16 +11,17 @@ import re
 import shutil
 import sys
 from concurrent.futures import Future
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
 from threading import Event
+from time import time
 from typing import Any
 from tempfile import TemporaryDirectory, gettempdir
 from uuid import uuid4
 
 from jinja2 import Environment, PackageLoader, select_autoescape
-import psutil
 
 from . import fingerprint
 from .mvp_runtime import ComputeSettings, EvaluationCancelled, EvaluationRuntime, active_runtime, stage as runtime_stage
@@ -37,8 +38,11 @@ PAYLOAD_FIELDS = ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_m
                   "failing_must", "unassessed_sample")
 LIGHT_EXPORT = ("Light export. The recommended CG, masses and inertia use the spar length that WingBuilder estimated from "
                 "sampled sections, and W8, W9 and skin fidelity await a full CAD export")
-# Each server's input snapshots carry its process ID, so that a later server can tell an abandoned one.
+# A server holds a lock on this file in its input snapshot, so that another server can tell an abandoned one.
 SNAPSHOT_PREFIX = "planeopt-inputs-"
+SNAPSHOT_LOCK = "owner.lock"
+# A younger snapshot is kept even without a lock. Its server may not have locked it yet.
+SNAPSHOT_MINIMUM_AGE_SECONDS = 3600
 
 
 def child(directory: Path, name: str) -> Path:
@@ -50,14 +54,50 @@ def child(directory: Path, name: str) -> Path:
     return path
 
 
+def _try_lock(file):
+    """Lock an open file until it is closed or its process ends. Return False if another holder has the lock."""
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return False
+    return True
+
+
+@contextmanager
+def input_snapshot():
+    """Give the folder for one evaluation's frozen inputs, locked against other servers while it is in use."""
+    with (TemporaryDirectory(prefix=SNAPSHOT_PREFIX, ignore_cleanup_errors=True) as tmp,
+          open(Path(tmp, SNAPSHOT_LOCK), "xb") as lock):
+        # Where the temporary folder has no locks, no server can take this one either, and the snapshot is kept.
+        _try_lock(lock)
+        # The lock stays outside the inputs, which the run record copies.
+        yield Path(tmp, "inputs")
+
+
 def remove_abandoned_snapshots():
     """Remove the input snapshots of servers that were killed before they could.
 
-    A snapshot whose process ID is in use is kept, since its server may still run.
+    The owner's lock ends with its process and is visible from every container
+    that shares the temporary folder. Process IDs are not. A snapshot is kept
+    while its lock is held, or if it has none or is recent.
     """
     for folder in Path(gettempdir()).glob(f"{SNAPSHOT_PREFIX}*"):
-        owner = re.fullmatch(rf"{SNAPSHOT_PREFIX}(\d+)-.*", folder.name)
-        if owner and not psutil.pid_exists(int(owner[1])):
+        try:
+            if time() - folder.stat().st_mtime < SNAPSHOT_MINIMUM_AGE_SECONDS:
+                continue
+            with open(folder / SNAPSHOT_LOCK, "rb") as lock:
+                abandoned = _try_lock(lock)
+        except OSError:
+            continue
+        # Windows cannot delete an open file. An owner locks its snapshot only once, so nobody takes it up again.
+        if abandoned:
             shutil.rmtree(folder, ignore_errors=True)
 
 
@@ -558,9 +598,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 
         def work():
             fingerprint.require_unchanged_package()
-            with (runtime.scope(),
-                  TemporaryDirectory(prefix=f"{SNAPSHOT_PREFIX}{os.getpid()}-", ignore_cleanup_errors=True) as tmp):
-                snapshot = Path(tmp)
+            with runtime.scope(), input_snapshot() as snapshot:
                 with runtime_stage("input_snapshot"):
                     local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot,
                                                    light_revision)

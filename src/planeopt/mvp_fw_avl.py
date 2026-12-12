@@ -16,7 +16,7 @@ from time import perf_counter, sleep
 import aerosandbox as asb
 import numpy as np
 
-from .mvp_controls import ControlSolveError, _CardAVL, _solver_surface, run_avl
+from .mvp_controls import AVL_TIMEOUT_SECONDS, ControlSolveError, _CardAVL, _solver_surface, run_avl
 from .mvp_runtime import active_runtime, infrastructure_failure, stage
 
 
@@ -27,6 +27,8 @@ _SESSIONS = ContextVar("avl_sessions", default=None)
 # graphics, enter OPER and toggle body-axis rates, so a session sends them once.
 _SESSION_PREFIX = ["plop", "g", "", "oper", "o", "r", ""]
 _SESSION_POLL_SECONDS = .002
+# A state that takes longer runs again in a fresh subprocess, which has AVL_TIMEOUT_SECONDS.
+_SESSION_TIMEOUT_SECONDS = 20
 # Designer ruling 2026-12-12. AVL is linear and inviscid, so a state it solves
 # far past stall can converge to a number with no physical meaning. A solved,
 # not prescribed, angle of attack beyond this magnitude, from a trim or a
@@ -266,7 +268,8 @@ class _ElevonAVL(_CardAVL):
             raise RuntimeError("AeroSandbox's AVL keystroke prefix changed; the session cannot replay it")
         keystrokes = keystrokes[split:] + ([] if run_command is None else [run_command])
         lattice = self.lattice_writer(super().write_avl, self.xyz_ref, None)
-        output = sessions.run(self.avl_command, lattice, keystrokes, self.timeout)
+        output = sessions.run(self.avl_command, lattice, keystrokes,
+                              min(self.timeout, _SESSION_TIMEOUT_SECONDS))
         if output is None:
             # A fresh run decides the result of a state the session could not finish. It also tells
             # a state without a solution from an AVL that was killed or hung, which fails the evaluation.
@@ -371,7 +374,7 @@ class FlyingWingAVL:
         return _ElevonAVL(
             airplane=self.airplane, op_point=point, xyz_ref=cg, hinges=self.hinges,
             direction=self.direction, pitch=pitch, roll=roll, avl_command=self.executable,
-            timeout=20,
+            timeout=AVL_TIMEOUT_SECONDS,
         )
 
     def trim_coefficients(self, speed, atmosphere, cg, *, cl, cm):
@@ -469,7 +472,7 @@ class FlyingWingAVL:
             ]
             try:
                 with stage("avl_native_modes", speed_ms=speed):
-                    diagnostics = run_avl(self.executable, directory, commands, timeout=20)
+                    diagnostics = run_avl(self.executable, directory, commands, timeout=AVL_TIMEOUT_SECONDS)
                 rows = (directory / "roots.eig").read_text(encoding="utf-8").splitlines()
                 roots = [complex(float(real), float(imag)) for _, real, imag in (
                     line.split() for line in rows if line.strip() and not line.startswith("#")

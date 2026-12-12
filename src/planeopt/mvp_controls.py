@@ -18,6 +18,9 @@ import numpy as np
 from .mvp_inputs import ControlTravel
 from .mvp_runtime import MEMORY_ADVICE, infrastructure_failure
 
+# A state takes about half a second, but 8.9 s with 16 busy processes per core and over 20 s with 48. Past this limit
+# the AVL counts as hung and fails the evaluation.
+AVL_TIMEOUT_SECONDS = 60
 AVL_AUTHORITY_BAND = 0.25
 PITCH_TRIM_BAND_DEG = 2.0
 CG_REUSE_MAC = 0.01
@@ -372,7 +375,8 @@ class ControlEvaluator:
                 p=roll_rate * 2 * speed / self.airplane.b_ref,
             )
             avl = _ExactControlAVL(airplane=self.airplane, gains=gains or {}, op_point=point,
-                                   control_kind=control_kind, xyz_ref=cg, avl_command=self.executable, timeout=15)
+                                   control_kind=control_kind, xyz_ref=cg, avl_command=self.executable,
+                                   timeout=AVL_TIMEOUT_SECONDS)
             # Low-speed incompressible lattice, with alpha free to match CL in
             # every run. Mach is held at zero so speed changes at equal CL are
             # equivalent for these nondimensional coefficients.

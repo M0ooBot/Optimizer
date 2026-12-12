@@ -14,7 +14,7 @@ import numpy as np
 import psutil
 import pytest
 
-from planeopt import mvp_fw_avl, mvp_fw_study
+from planeopt import mvp_controls, mvp_fw_avl, mvp_fw_study
 from planeopt.atmosphere import Atmosphere
 from planeopt.mvp_controls import ControlSolveError, _CardAVL
 from planeopt.mvp_fw_avl import (
@@ -413,6 +413,26 @@ def test_a_dead_or_silent_avl_fails_the_evaluation_without_orphans(tmp_path, mon
         with pytest.raises(InfrastructureFailure, match=reason):
             runtime.check()
     assert not _avl_children()
+
+
+def test_a_fresh_avl_run_gets_longer_than_a_session_state(monkeypatch):
+    """An overloaded machine slows AVL many times over, which must not count as a hung AVL."""
+    limits = []
+
+    def fresh(executable, directory, keystrokes, timeout):
+        limits.append(("fresh", timeout))
+        raise ValueError("stand-in")
+
+    def in_session(self, executable, lattice, keystrokes, timeout):
+        limits.append(("session", timeout))
+
+    for module in (mvp_controls, mvp_fw_avl):
+        monkeypatch.setattr(module, "run_avl", fresh)
+    monkeypatch.setattr(mvp_fw_avl._Sessions, "run", in_session)
+    avl = FlyingWingAVL(_wing(airfoil="naca0012"), "avl")
+    with avl_session_scope(), pytest.raises(ControlSolveError):
+        _run(avl, _states()[0])
+    assert limits == [("session", 20), ("fresh", 60)]
 
 
 def test_an_avl_that_quits_without_output_found_no_solution(tmp_path):

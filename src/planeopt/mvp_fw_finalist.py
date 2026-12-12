@@ -9,6 +9,8 @@ from .mvp_fw_evidence import _source_mismatch
 NO_LIGHT_REVISION = "none"
 # Manifest fields that a light and a full export of one WingBuilder source have in common.
 _LINEAGE = ("source_revision", "definition_sha256", "sections_sha256")
+# A reply repeats the names of unverified light revisions, so only this many are listed beside their count.
+_LISTED_REVISIONS = 10
 
 
 def light_manifests(geometry):
@@ -25,6 +27,11 @@ def light_manifests(geometry):
         if isinstance(manifest, dict) and manifest.get("export_mode") == "light":
             found[folder.name] = data
     return found
+
+
+def _listed(names):
+    more = len(names) - _LISTED_REVISIONS
+    return ", ".join(names[:_LISTED_REVISIONS]) + (f" and {more} more" if more > 0 else "")
 
 
 def finalist_match(geometry, full, light_revision, *, workbook_sha256, catalog_sha256):
@@ -46,12 +53,13 @@ def finalist_match(geometry, full, light_revision, *, workbook_sha256, catalog_s
     if light_revision == NO_LIGHT_REVISION:
         if related:
             raise ValueError(f"{full.revision!r} shares its source, definition or sections with light revision "
-                             f"{', '.join(related)}. Name the one it finalises as light_revision")
+                             f"{_listed(related)}. Name the one it finalises as light_revision")
         return dict(status="no light revision", reason="Declared as a full export without a light search")
     if searched:
-        return dict(status="not verified", light_revisions=related or list(searched),
+        names = related or list(searched)
+        return dict(status="not verified", light_revisions=names[:_LISTED_REVISIONS], light_revision_count=len(names),
                     reason=f"Finalist match not verified. Evaluate again with light_revision set to the light revision "
-                           f"this export finalises ({', '.join(related or searched)}), or to "
+                           f"this export finalises ({_listed(names)}), or to "
                            f"{NO_LIGHT_REVISION!r} if it was never searched light")
     return dict(status="no light revision", reason="Full export. The design has no light revision to match")
 

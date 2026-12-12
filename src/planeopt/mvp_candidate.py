@@ -188,8 +188,11 @@ def read_candidate(folder: Path) -> Candidate | None:
         return None
     manifest_bytes = local_bytes(folder, "candidate.json")
     m = json.loads(manifest_bytes)
-    if m.get("schema_version") != 1 or m.get("revision") != folder.name:
-        raise ValueError("Candidate schema or revision mismatch")
+    if m.get("schema_version") != 1:
+        raise ValueError(f"Candidate {folder.name!r} has schema version {m.get('schema_version')!r}; expected 1")
+    if m.get("revision") != folder.name:
+        raise ValueError(f"The candidate folder's name must match its manifest's revision. Folder {folder.name!r} "
+                         f"holds revision {m.get('revision')!r}")
     section_bytes = local_bytes(folder, "sections.json")
     digest = content_hash(section_bytes)
     if m.get("sections_sha256") != digest:

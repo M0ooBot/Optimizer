@@ -480,6 +480,31 @@ def test_a_finalist_is_eligible_only_with_a_verified_light_revision(fw_design, t
         assert (geometry / name).is_dir()
 
 
+def test_an_unverified_finalist_lists_ten_light_revisions_and_their_count(fw_design, monkeypatch):
+    geometry = _searched_design(fw_design, monkeypatch)
+    manifest = json.loads((geometry / EXAMPLE.name / "candidate.json").read_bytes())
+    names = [EXAMPLE.name, *(f"light-{index:02}" for index in range(24))]
+    for name in names[1:]:
+        (geometry / name).mkdir()
+        (geometry / name / "candidate.json").write_text(json.dumps({**manifest, "revision": name}), encoding="utf-8")
+    result = evaluate(fw_design, "finalist", None, None, CATALOG)
+    match = result["finalist_match"]
+    assert match["light_revisions"] == sorted(names)[:10] and match["light_revision_count"] == 25
+    assert f"({', '.join(sorted(names)[:10])} and 15 more)" in match["reason"]
+    assert match["reason"] in result["not_checked"]
+    assert sorted(names)[10] not in json.dumps(result)
+    with pytest.raises(ValueError, match=r"shares its source.* and 15 more\. Name the one"):
+        evaluate(fw_design, "finalist", None, None, CATALOG, "none")
+
+
+def test_a_renamed_light_revision_names_its_folder_and_its_manifest_revision(fw_design, monkeypatch):
+    geometry = _searched_design(fw_design, monkeypatch)
+    (geometry / EXAMPLE.name).rename(geometry / "renamed")
+    with pytest.raises(ValueError, match=f"name must match its manifest's revision. Folder 'renamed' "
+                                         f"holds revision '{EXAMPLE.name}'"):
+        evaluate(fw_design, "finalist", None, None, CATALOG, "renamed")
+
+
 def test_a_finalist_that_differs_from_its_light_revision_is_refused_before_any_solve(fw_design, tmp_path, monkeypatch):
     geometry = _searched_design(fw_design, monkeypatch)
     solved = []

@@ -6,6 +6,7 @@ import aerosandbox as asb
 import numpy as np
 import pytest
 
+from planeopt import mvp_controls
 from planeopt.cli import load_aircraft
 from planeopt.mvp_controls import ControlEvaluator, _ExactControlAVL, vertical_tail_volume
 from planeopt.mvp_inputs import ControlTravel
@@ -138,6 +139,18 @@ def test_missing_avl_has_explicit_verdict_but_still_checks_tail_geometry(plane, 
     assert result["R10"]["status"] == "cannot_assess"
     assert "executable" in result["R10"]["detail"]
     assert result["R9"]["status"] == "pass"
+
+
+def test_each_avl_run_may_take_a_minute_on_an_overloaded_machine(plane, monkeypatch):
+    limits = []
+
+    def run_avl(executable, directory, keystrokes, timeout):
+        limits.append(timeout)
+        raise ValueError("stand-in")
+
+    monkeypatch.setattr(mvp_controls, "run_avl", run_avl)
+    ControlEvaluator(plane, travel(), **LIMITS, avl_command=sys.executable).evaluate(**STATE)
+    assert set(limits) == {60}
 
 
 def test_real_avl_checks_both_directions_and_reuses_with_new_pitch(plane):
