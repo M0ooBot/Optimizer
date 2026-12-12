@@ -163,3 +163,35 @@ At the KDE set's mass A misses W7's 8.0 m/s by 0.06 m/s at the expected estimate
 The rates need Plane-Slicer's regular-PLA retune (solid flow 1, no hole or contour compensation, PLA temperatures, a wider lattice pitch) and weighed prints; until then they carry the provisional band.
 
 The fw1-005 evidence predates these rates and the workbook hash, so it reads stale until the next export.
+
+## FW-3 loop 1 (2026-12-12)
+
+First search run through both MCP servers. Candidate definitions are on the WingBuilder branch `fw3-loop-1` in `aircraft/fw1/fw3-loop-1/`. Predictions marked *estimate* come from a coarse AVL lattice, a strip stall model and a lumped mass model written for this loop. They are not evidence. Every result below comes from a saved evaluation and names the Optimizer commit it used.
+
+### C1: candidate A with study speeds
+
+**Change.** None to the geometry or the workbook. A's shipped definition has no `study` block, so its first evaluation left W4, W5, W6, W11 and W12 open with "Cruise speed is unavailable". C1 adds 12 m/s cruise and 18 m/s fast, the speeds of the earlier A runs.
+
+| Quantity | Estimate before the run |
+|---|---|
+| First-section stall, 20 °C | 7.9 m/s at 80 % semispan |
+| Static margin | −22 % (pack forward) to −25 % (aft) |
+| Elevon to trim, power off | +28° launch, +18° to +20° cruise, +10° fast |
+| Cn_β at cruise | 0.001 |
+| Dutch roll damping | −0.03 |
+
+### C2: balance first
+
+**Change.** Leading-edge sweep 20° to 35°, the centre nose 75 mm further forward, the pack moved from x 105–150 mm to −50 to −40 mm, taller fins (140 mm rise, 68° cant) and the propeller disc at the mounting face plus the estimated 30 mm stack. MH 45 throughout, with 4° of twist. Cruise 16 m/s, fast 20 m/s.
+
+**Why.** A's neutral point sits about 60 mm ahead of its CG. Sweep moves the neutral point aft of the heavy centre section, and a forward nose lets the pack balance the motor. The same arm gives the fins leverage.
+
+| Quantity | Estimate before the run |
+|---|---|
+| Mass | 0.89 kg |
+| First-section stall, 20 °C | 9.6 m/s near 84 % semispan, so W7 fails |
+| Static margin | 4 to 7 % |
+| Elevon to trim, power off | 0° launch, +3° cruise, +4° fast |
+| Cn_β at cruise | 0.056 |
+| Dutch roll damping | 0.09, 0.075 at the worst band edge |
+| Fin print fit | Fails: about 540 mm long against a 443 mm build-volume diagonal |
