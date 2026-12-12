@@ -61,7 +61,26 @@ The flying wing may use folding propellers only. The intent's `folding_propeller
 
 Order numbers, maximum rpm and the 8 mm blade roots come from the maker's catalog. Sizes assume aero-naut's 42 mm yoke, which UIUC also used. aero-naut sells the 9×5 and 10×6 only as CAMcarbon Z blades, whose root profile was revised for closer folding. [Maker catalog](https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf) · [UIUC volume 3](https://m-selig.ae.illinois.edu/props/volume-3/propDB-volume-3.html)
 
-The UIUC tables were measured only up to about 7,500 rpm. By default the evaluator does not extrapolate past a table's RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above a table's measured RPM or Reynolds range, Ct and Cp are then held at the table's highest measured Reynolds number for the point's advance ratio. Each such operating point carries a `propeller_table` label with status `held`, the held coefficients' RPM and Reynolds number, and how far the point lies past the measured RPM and Reynolds maxima. Each check that read a held point lists it under `propeller_table_held`, and the run lists the checks in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal. On 4S, the 9 and 10 inch entries reach their full-throttle points above that speed on all three Cobra motors, so static thrust, launch and climb checks cannot be assessed. The 10×8 and 11×6 stay inside the table on the C-2808/30 only because its 20 A current limit binds first. Cruise points at part throttle lie inside the tables for every entry. Blade CAD is not recorded for these entries.
+The UIUC tables were measured only up to about 7,500 rpm. By default the evaluator does not extrapolate past a table's RPM, J or Reynolds range. Designer option (a), 2026-12-12: FW-1's intent sets `propeller_table_above_range: hold_top_re`. Above a table's measured RPM or Reynolds range, Ct and Cp are then held at the table's highest measured Reynolds number for the point's advance ratio. Each such operating point carries a `propeller_table` label with status `held`, the held coefficients' RPM and Reynolds number, and how far the point lies past the measured RPM and Reynolds maxima. Each check that read a held point lists it under `propeller_table_held`, and the run lists the checks in `tracked.propeller_table_hold` and `not_checked`. The J range stays strict, and other designs keep the default refusal.
+
+Full-throttle runs on 2026-12-12 with the Tattu 1300 mAh 4S pack at 14.8 V open circuit, 2 W of avionics, 0 °C and 20 °C at 150 m, static and at 9 m/s:
+
+- **Without the hold.** On the KDE2315XF-965 with its proposed Skywalker 30A V2 Mini, every UIUC entry passes the measured range before full throttle or the motor's 26 A limit, so static thrust and the launch point are refused on both days. On the Cobras, only the C-2808/30 keeps any UIUC point inside a table, because its 20 A limit binds first: the 10×8 and 11×6 at 20 °C, and the 11×6 at 9 m/s at 0 °C. The colder, denser air raises the Reynolds number at the same rpm and pushes the other 0 °C points past it. Every UIUC entry is refused at full throttle on the C-2814/16 and C-2814/20.
+- **8×4.** The APC stand-in's table covers these speeds, so the 8×4 is never held or refused.
+- **Cruise.** 1.5 N at 12 m/s lies inside every table on every motor.
+
+With the hold, the KDE's full-throttle points become assessable. The percentage is how far the point lies above the table's measured maximum rpm. `26 A limit` marks a point set by the motor's current rating rather than full throttle.
+
+| Propeller on the KDE | Static, 0 °C | Static, 20 °C | 9 m/s, 0 °C | 9 m/s, 20 °C |
+| --- | --- | --- | --- | --- |
+| 8×4 | 9.8 N, 11,949 rpm | 9.2 N, 12,039 rpm | 7.5 N, 11,980 rpm | 7.1 N, 12,067 rpm |
+| 9×5 Z | 13.6 N, 11,143 rpm, +48 % | 12.9 N, 11,255 rpm, +49 % | 11.0 N, 11,034 rpm, +46 % | 10.4 N, 11,154 rpm, +48 % |
+| 9×6 | 12.9 N, 10,766 rpm, +44 % | 12.3 N, 10,893 rpm, +46 % | 11.3 N, 10,679 rpm, +43 % | 10.8 N, 10,821 rpm, +45 % |
+| 10×6 Z | 17.6 N, 10,189 rpm, +37 % | 16.8 N, 10,326 rpm, +39 % | 15.1 N, 9,959 rpm, 26 A limit, +34 % | 14.6 N, 10,167 rpm, +36 % |
+| 10×8 | 12.6 N, 8,307 rpm, 26 A limit, +11 % | 12.7 N, 8,621 rpm, 26 A limit, +15 % | 12.1 N, 8,147 rpm, 26 A limit, +9 % | 12.1 N, 8,458 rpm, 26 A limit, +13 % |
+| 11×6 | 16.3 N, 8,086 rpm, 26 A limit, +8 % | 16.2 N, 8,376 rpm, 26 A limit, +12 % | 13.1 N, 7,822 rpm, 26 A limit, +5 % | 13.1 N, 8,106 rpm, 26 A limit, +8 % |
+
+The held 9×5, 9×6 and 10×6 points lie 34 to 49 % above the measured rpm, and the held coefficients are uncalibrated there. Blade CAD is not recorded for these entries.
 
 ## Larger 10 mm tube wing
 
