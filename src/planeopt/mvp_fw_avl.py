@@ -32,7 +32,9 @@ _SESSION_PREFIX = ["plop", "g", "", "oper", "o", "r", ""]
 _STRIPS_PER_HALF = 40
 _SESSION_POLL_SECONDS = .002
 # A state that takes longer runs again in a fresh subprocess, which has AVL_TIMEOUT_SECONDS.
-_SESSION_TIMEOUT_SECONDS = 20
+# The first state of a session also loads and factors the lattice. With 3,576 vortices that
+# took up to 19.5 s and with 3,888 over 20 s, so a real wing needs well over 20 s here.
+_SESSION_TIMEOUT_SECONDS = 45
 # Designer ruling 2026-12-12. AVL is linear and inviscid, so a state it solves
 # far past stall can converge to a number with no physical meaning. A solved,
 # not prescribed, angle of attack beyond this magnitude, from a trim or a
