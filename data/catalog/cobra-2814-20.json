@@ -49,5 +49,10 @@
     "basis": "Equivalent-circuit voltage / listed bench input at measured RPM and current using expected resistance. Includes any loss in the bench ESC. The \u00b13% sensitivity assumes the listed voltage reached the ESC."
   },
   "continuous_input_power_3s_w": 280,
-  "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit."
+  "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit.",
+  "approval_gaps": [
+    "Designer approval pending",
+    "No detailed STEP or SolidWorks model of this exact motor located (search 2026-12-11). Cobra Motors USA and Innov8tive Designs publish the specification table and the 28 mm cross-mount drawing only. See docs/FW_CATALOG_GEOMETRY.md for the options",
+    "Confirm geometry and fit for the exact fitted propeller adapter and folding hub"
+  ]
 }

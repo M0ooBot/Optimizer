@@ -22,6 +22,28 @@ The T-Motor AT2308 Long Shaft CAD listing was also checked. Its download returne
 
 The official ModalAI download is `M0184_RevA.step`. It imported as 475 valid solids and has a populated-board envelope of 33.00 × 23.00 × 3.69 mm. Verify the designer's transmitter frequency, firmware and protocol before selecting the receiver. A 2.4 GHz-only transmitter cannot bind to this variant. For offline verification, place the maker's original at `data/catalog/sources/modalai-m0184/M0184_RevA.step`. [Original manufacturer download](https://storage.googleapis.com/modalai_public/modal_drawings/M0184_RevA.step) · [Numeric record and source digest](../data/catalog/modalai-m0184.json)
 
+### Cobra motors (search 2026-12-11)
+
+No detailed STEP or SolidWorks model of the Cobra C-2808/30, C-2814/16 or C-2814/20 was located, so none of the three entries has catalog geometry. The maker pages at Cobra Motors USA and Innov8tive Designs publish a specification table and a photograph of the supplied 28 mm cross mount with its dimensions. They offer no motor drawing, STEP or SolidWorks download. Innov8tive does publish STEP files for its BadAss and Tempest motors, which are different products. [C-2808/30](https://www.cobramotorsusa.com/motors-2808-30.html) · [C-2814/16](https://www.cobramotorsusa.com/motors-2814-16.html) · [C-2814/20](https://www.cobramotorsusa.com/motors-2814-20.html)
+
+| Maker figure | C-2808/30 | C-2814/16 | C-2814/20 |
+| --- | --- | --- | --- |
+| Outside diameter | 35.0 mm | 35.0 mm | 35.0 mm |
+| Body length | 28.1 mm | 34.1 mm (Innov8tive: 34.4 mm) | 34.1 mm (Innov8tive: 34.4 mm) |
+| Shaft diameter and overall shaft length | 5.00 mm, 48.0 mm | 5.00 mm, 54.0 mm | 5.00 mm, 54.0 mm |
+| Mass | 80.5 g | 109 g (Innov8tive: 107 g) | 109 g (Innov8tive: 107 g) |
+
+The cross-mount photograph dimensions the mount, not the motor. It shows four 3.3 mm outer holes on a 42 mm diagonal, 29.7 mm apart, a 12 mm centre bore and two 25 mm dimensions on the inner hole pattern. It does not give the motor's rear-face thread pattern or the bell and shaft profile.
+
+GrabCAD holds one community model, `Cobra C-2814 Brushless Motor`, published by Seth Schaffer on 2020-11-23. It contains a STEP and a SolidWorks assembly. Its author modelled the C-2814/8 from the maker's photographs and mount and prop-adapter drawings and states that the stator and bearings are cylindrical placeholders and the angles are guesses. It does not establish exact detail for the C-2814/16 or C-2814/20. Its files need a GrabCAD login and were not downloaded. Nothing community-made was found for the C-2808/30. [GrabCAD model](https://grabcad.com/library/cobra-c-2814-brushless-motor-1)
+
+Options for the designer:
+
+1. Ask Innov8tive Designs for the Cobra 28 mm series CAD or drawings.
+2. Download the GrabCAD model with a designer login as a visual reference and compare it with a motor in hand. It remains unsuitable as exact evidence on its own.
+3. Measure a purchased motor and build a CadQuery STEP labelled as derived from measurement and the maker's table.
+4. Use the KDE2315XF-965, which already has a maker STEP.
+
 ## Larger 10 mm tube wing
 
 Record the exact manufacturer and model of the D3548 900 KV motor before matching CAD. DongYang `D3548-05` is one manufacturer model with those headline numbers. The same general designation also appears on other products. Record the ESC, propeller and receiver separately once chosen. [DongYang product reference](https://www.dys.hk/product/D3548.html)
