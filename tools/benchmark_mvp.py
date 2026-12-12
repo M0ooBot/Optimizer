@@ -148,6 +148,15 @@ def without_cross_check(value):
     return value
 
 
+# Evidence that this tool's trials have saved only since 2026-12-12.
+LATER_EVIDENCE = ("library_checks", "primary_measure")
+
+
+def not_recorded(first, second):
+    """Name the evidence that an older trial did not save, so that it cannot be compared."""
+    return [key for key in LATER_EVIDENCE if any(key not in record and "trial" in record for record in (first, second))]
+
+
 def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=False,
                      allow_cross_check_difference=False):
     """Compare frozen inputs exactly and numerical evidence within coefficient tolerance."""
@@ -183,9 +192,10 @@ def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=Fal
     compare(*conditions, "comparison_conditions", tolerance=False)
     for key in ("model_sha256", "solver_versions"):
         compare(first["provenance"][key], second["provenance"][key], key, tolerance=False)
-    for key in ("requirements", "library_checks", "primary_measure", "flight_evidence", "recommended_cg", "tracked",
-                "not_checked"):
-        compare(first.get(key), second.get(key), key, tolerance=True)
+    missing = not_recorded(first, second)
+    for key in ("requirements", *LATER_EVIDENCE, "flight_evidence", "recommended_cg", "tracked", "not_checked"):
+        if key not in missing:
+            compare(first.get(key), second.get(key), key, tolerance=True)
     return differences
 
 
@@ -221,7 +231,9 @@ def audit(argv):
             print(json.dumps(dict(file=str(path), run_id=record.get("run_id"), coverage=coverage,
                                   avl_executable_sha256=_avl_build(record),
                                   reference_avl_executable_sha256=_avl_build(reference) if reference else None,
-                                  parity_differences=differences, bounded_cg_missing=cg_failed == NO_BOUNDED_CG,
+                                  parity_differences=differences,
+                                  parity_not_recorded=not_recorded(reference, record) if reference else [],
+                                  bounded_cg_missing=cg_failed == NO_BOUNDED_CG,
                                   cg_gate_failure=cg_failed), allow_nan=False))
     return int(failed)
 

@@ -105,6 +105,30 @@ def pitch_cross_check(requested, candidate):
     return dict(requested=requested, effective=effective, reason=reason)
 
 
+def pitch_cross_check_outcome(flights, effective="on"):
+    """Count the resolved pitch trims the lifting line was tried on, and those with a valid comparison.
+
+    A comparison is valid only when every full-wing mesh resolved, as the checks
+    that need one require. A valid comparison can still disagree with AVL.
+    """
+    reports = [sample.get("ll_full") or {} for day in flights.values() for pair in day.get("cases", {}).values()
+               for sample in (pair.get("off"), pair.get("on")) if sample and "deflection_deg" in sample]
+    attempted = sum("meshes" in report for report in reports)
+    valid = sum(report.get("valid") is True for report in reports)
+    trims = f"{attempted} pitch trim{'s' * (attempted != 1)}"
+    if not attempted:
+        status = "not run"
+        result = "Not run" if reports or effective == "off" else "Not run: no pitch trim was resolved"
+    elif not valid:
+        status, result = "unresolved", f"Ran on {trims} without a single valid comparison"
+    elif valid < attempted:
+        status, result = "partly resolved", f"Ran on {trims}, {valid} with a valid comparison"
+    else:
+        status, result = "resolved", f"Ran on {trims}, all with a valid comparison"
+    return dict(status=status, result=result, resolved_trims=len(reports), attempted_trims=attempted,
+                valid_trims=valid)
+
+
 def _aggregate(rows, missing):
     if not rows:
         return open_row(missing)
@@ -387,8 +411,6 @@ class _Study:
         if self.avl_pitch_authority:
             self.out.tracked["pitch_authority"] = dict(
                 solver="full-geometry AVL", applies_to=["W2", "W3", "W4 pitch", "W5", "recommended CG"],
-                lifting_line=(f"not run: {self.cross_check['reason']}" if self.skip_ll else
-                              "diagnostic comparison on reported flight cases"),
             )
         else:
             self.out.not_checked.append(
@@ -1394,6 +1416,10 @@ class _Study:
                 batch.close()
         if failures:
             raise min(failures, key=lambda failure: failure[0])[1]
+        if self.avl_pitch_authority:
+            self.out.tracked["pitch_authority"]["lifting_line"] = (
+                f"not run: {self.cross_check['reason']}" if self.skip_ll else
+                pitch_cross_check_outcome(self.out.flights)["result"])
         self.out.checks = {key: _aggregate(rows, "Required flight evidence is missing")
                            for key, rows in self.rows.items() if key in self.setup.quantities}
         self.out.library_checks = {key: _aggregate(rows, "Cruise evidence is unavailable")

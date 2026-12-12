@@ -814,12 +814,12 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     if finalist and finalist["status"] == "not verified":
         record["not_checked"].append(finalist["reason"])
     record["not_checked"].extend(record["requirements"].get("envelope_fit", {}).get("not_checked", []))
+    from .mvp_fw_study import HandLaunchSetup, pitch_cross_check_outcome, run_hand_launch
+
     record["pitch_cross_check"] = cross_check
     if candidate and not any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
         record["pitch_cross_check"] = {**cross_check, "effective": "off", "reason": "The intent has no flight checks"}
     elif candidate:
-        from .mvp_fw_study import HandLaunchSetup, run_hand_launch
-
         power, parameters, gap, motors = _power_installation(inputs, catalog, reserve, table_policy)
         setup = HandLaunchSetup(
             candidate=candidate, inputs=inputs, mass=mass, mass_cases=tuple(selected), power=power,
@@ -864,6 +864,8 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
         if record["plots"]["section_lift"]:
             record["plots"]["section_lift_basis"] = "Bare main-wing lifting-line prediction at first section stall"
 
+    record["pitch_cross_check"] = {**record["pitch_cross_check"], **pitch_cross_check_outcome(
+        record.get("flight_evidence") or {}, record["pitch_cross_check"]["effective"])}
     if finalist:
         # As a library check, an unverified match blocks eligibility and is listed with the blockers.
         unverified = finalist["status"] == "not verified"

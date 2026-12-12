@@ -15,7 +15,7 @@ The CAD extra enables distances to supplied STEP skins and manufacturing fit che
 
 | Operation | Arguments | Result |
 |---|---|---|
-| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `light_revision`, `pitch_cross_check`, `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE `light_revision` only for a full flying-wing export, and `pitch_cross_check` only for the flying-wing study. |
+| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `light_revision`, `pitch_cross_check`, `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE, `light_revision` only for a full flying-wing export, and `pitch_cross_check` only for the flying-wing study. |
 | `verify_finalist_export` | `design_folder`, `light_revision`, `full_revision` | Verified shared artifact digests and input bindings for this flying-wing finalist. A mismatch stops verification with the affected file or field named. `evaluate_candidate` makes the same check when given `light_revision`. |
 | `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, study measures, pairwise comparisons, each candidate's export mode and open gaps, and an absolute path to the static HTML. |
 
@@ -78,7 +78,16 @@ For a wing with tip fins, full-geometry AVL decides W2, W3, the pitch input to W
 
 Any other value is refused. A wing without tip fins has no AVL pitch authority. Its W2 to W5 verdicts need the lifting line, so it always runs, whatever the setting.
 
-The record and reply state the decision under `pitch_cross_check`, with the `requested` value, the `effective` one (`on` or `off`) and the `reason`. After a skip, `tracked.pitch_authority.lifting_line` reads `not run` with the reason, and so do the `ll_full` and `ll_main` entries of every resolved trim. The comparison page and reply show for each candidate on how many trims it ran, or that it did not. The setting is not a comparison condition, so a run with the cross-check compares normally with one without it. To replay a run that did not use `auto`, pass its `requested` value again.
+The record and reply state the decision under `pitch_cross_check`, with the `requested` value, the `effective` one (`on` or `off`) and the `reason`. They also state the outcome, and so does the comparison page for each candidate, including one saved before the setting existed. `resolved_trims` counts the pitch trims AVL resolved, `attempted_trims` those the lifting line was run on and `valid_trims` those where both full-wing meshes resolved. `result` says the same in words, and `status` is one of:
+
+| `status` | Meaning |
+|---|---|
+| `resolved` | Every attempted trim has a valid comparison |
+| `partly resolved` | Some attempted trims have one |
+| `unresolved` | It ran, but no trim has one, so it says nothing about AVL's trims |
+| `not run` | The setting skipped it, or no pitch trim was resolved |
+
+A valid comparison can still disagree with AVL. The `ll_full` entry of each trim holds the differences. After a skip, `tracked.pitch_authority.lifting_line` reads `not run` with the reason, and so do the `ll_full` and `ll_main` entries of every resolved trim. After a run it holds the `result` sentence. The setting is not a comparison condition, so a run with the cross-check compares normally with one without it. To replay a run that did not use `auto`, pass its `requested` value again.
 
 ### Power-set rules in the intent
 

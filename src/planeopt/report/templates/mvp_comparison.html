@@ -25,7 +25,7 @@ thead th {background:#163b40;color:white} td span, td small {display:block} smal
 {% endif %}
 {% if result.candidates|selectattr("pitch_cross_check", "defined")|list %}
 <tr><th scope="row">Lifting-line pitch cross-check</th>{% for note in result.candidates %}{% set check = note.pitch_cross_check %}<td>
-{% if check.status == "run" %}Run on {{ check.compared_trims }} of {{ check.resolved_trims }} pitch trims{% else %}Not run{% endif %}<small>{{ check.reason }}</small></td>{% endfor %}</tr>
+{{ check.result }}<small>{{ check.reason }}</small></td>{% endfor %}</tr>
 {% endif %}
 {% if result.primary_measures is defined %}
 {% if result.primary_measures|select|list %}

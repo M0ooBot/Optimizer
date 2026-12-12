@@ -114,6 +114,24 @@ def test_benchmark_accepts_a_skipped_cross_check_only_with_its_setting(tmp_path,
     assert difference.startswith("requirements.W4.full_roll_deg")
 
 
+def test_benchmark_names_evidence_an_older_trial_did_not_save(tmp_path, capsys):
+    current = _record() | {"trial": 1, "library_checks": {"tip_reynolds": {"status": "passes"}},
+                           "primary_measure": {"expected": 7.8}}
+    older = _record() | {"trial": 1}
+    # Only a trial could lack it. A saved result without its library checks is a difference.
+    lost = {key: value for key, value in current.items() if key not in ("trial", "library_checks")}
+    paths = [tmp_path / f"{name}.json" for name in ("current", "older", "lost")]
+    for path, record in zip(paths, (current, older, lost), strict=True):
+        path.write_text(json.dumps(record), encoding="utf-8")
+    assert audit([str(paths[0]), "--compare-to", str(paths[1])]) == 0
+    assert audit([str(paths[2]), "--compare-to", str(paths[0])]) == 1
+    against_older, against_lost = map(json.loads, capsys.readouterr().out.splitlines())
+    assert against_older["parity_differences"] == []
+    assert against_older["parity_not_recorded"] == ["library_checks", "primary_measure"]
+    assert against_lost["parity_not_recorded"] == []
+    assert [difference.split(":")[0] for difference in against_lost["parity_differences"]] == ["library_checks"]
+
+
 def test_benchmark_build_comparison_requires_two_known_digests():
     first = _record()
     second = deepcopy(first)

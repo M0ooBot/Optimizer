@@ -647,34 +647,55 @@ def test_comparison_reply_carries_each_candidates_gaps(design):  # noqa: F811
 
 
 def test_records_that_differ_only_in_the_cross_check_compare_and_show_it(design):  # noqa: F811
-    """A run, a skipped run, one saved before the setting existed and one without trims."""
-    meshes = {"same_geometry": True, "meshes": [{"strips_per_interval": 8, "valid": True}]}
+    """Each outcome of the cross-check, including records saved before the setting existed."""
+    def report(*valid):
+        return {"same_geometry": True, "valid": all(valid), "meshes": [
+            {"strips_per_interval": strips, "valid": mesh} for strips, mesh in zip((8, 16), valid, strict=True)]}
+
+    resolved, half, unresolved = report(True, True), report(True, False), report(False, False)
     skipped = dict(requested="auto", effective="off", reason="Automatic setting skips it for a light export")
     ran = dict(requested="on", effective="on", reason="Turned on for this evaluation")
+    skip = dict(status="not run", reason=skipped["reason"])
 
-    def record(name, report, setting):
-        trim = {"deflection_deg": -3., **({"ll_full": report} if report else {})}
+    def record(name, reports, setting):
         result = _hand_launch_record(name)
+        off, on = ({"deflection_deg": -3., "ll_full": item} for item in reports)
         result["flight_evidence"] = {"warm": {"cases": {
-            "fore launch": {"off": trim, "on": trim, "full": {"deflection_deg": -3.}},
+            "fore launch": {"off": off, "on": on, "full": {"deflection_deg": -3.}},
             "fore cruise": {"off": {"reason": "Cruise speed is unavailable"}}}}}
         return {**result, **({"pitch_cross_check": setting} if setting else {})}
 
     untrimmed = _hand_launch_record("untrimmed") | {"pitch_cross_check": ran}
-    records = [record("ran", meshes, ran), record("skipped", dict(status="not run", reason=skipped["reason"]), skipped),
-               record("archived", meshes, None), untrimmed]
-    assert evaluation_summary(records[1], design)["pitch_cross_check"] == skipped
+    records = [record("ran", (resolved, resolved), ran), record("mixed", (resolved, half), ran),
+               record("failed", (half, unresolved), ran), record("skipped", (skip, skip), skipped),
+               record("archived", (unresolved, unresolved), None), untrimmed]
     ids = [save_run(design, item, "evaluation")["run_id"] for item in records]
     saved = compare(design, ids)
     notes = [note["pitch_cross_check"] for note in comparison_summary(saved, design)["candidates"]]
-    assert [(note["status"], note["compared_trims"], note["resolved_trims"]) for note in notes] == [
-        ("run", 2, 2), ("not run", 0, 2), ("run", 2, 2), ("not run", 0, 0)]
-    assert notes[2]["requested"] is None and notes[2]["reason"] == "Saved before this setting existed"
+    # The evaluation reply says the same.
+    assert notes == [evaluation_summary(item, design)["pitch_cross_check"] for item in records]
+    none_valid = "Ran on 2 pitch trims without a single valid comparison"
+    results = ["Ran on 2 pitch trims, all with a valid comparison", "Ran on 2 pitch trims, 1 with a valid comparison",
+               none_valid, "Not run", none_valid, "Not run: no pitch trim was resolved"]
+    assert [(note["status"], note["resolved_trims"], note["attempted_trims"], note["valid_trims"])
+            for note in notes] == [("resolved", 2, 2, 2), ("partly resolved", 2, 2, 1), ("unresolved", 2, 2, 0),
+                                   ("not run", 2, 0, 0), ("unresolved", 2, 2, 0), ("not run", 0, 0, 0)]
+    assert [note["result"] for note in notes] == results
+    assert notes[4]["requested"] is None and notes[4]["reason"] == "Saved before this setting existed"
     html = " ".join(Path(saved["html"]).read_text(encoding="utf-8").split())
     row = html.split("Lifting-line pitch cross-check</th>")[1].split("</tr>")[0]
-    assert row.count("Run on 2 of 2 pitch trims") == 2
-    assert "Not run<small>Automatic setting skips it for a light export</small>" in row
-    assert "Not run<small>Turned on for this evaluation. No pitch trim was resolved</small>" in row
+    assert [cell.split("</small>")[0].strip() for cell in row.split("<td>")[1:]] == [
+        f"{note['result']}<small>{note['reason']}" for note in notes]
+
+
+@pytest.mark.parametrize("setting", ["auto", "on", "off"])
+def test_the_server_passes_the_cross_check_setting_to_the_evaluation(fw_design, setting):  # noqa: F811
+    pytest.importorskip("mcp")
+    service = server(fw_design.parent, CATALOG)
+    asyncio.run(service.call_tool("evaluate_candidate", {
+        "design_folder": fw_design.name, "candidate_revision": "pending", "pitch_cross_check": setting}))
+    run, = (fw_design / "runs").iterdir()
+    assert json.loads((run / "result.json").read_bytes())["pitch_cross_check"]["requested"] == setting
 
 
 def test_mcp_advertises_and_checks_the_cross_check_values(design):  # noqa: F811

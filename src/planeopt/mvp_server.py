@@ -28,8 +28,8 @@ from .mvp_runtime import ComputeSettings, EvaluationCancelled, EvaluationRuntime
 from .propulsion import PROPS_DIR_ENV
 
 
-SUMMARY_FIELDS = ("run_id", "revision", "export_mode", "finalist_match", "pitch_cross_check", "not_checked",
-                  "prediction_lb", "prediction_disagrees_by_factor_of_two",
+SUMMARY_FIELDS = ("run_id", "revision", "export_mode", "finalist_match", "not_checked", "prediction_lb",
+                  "prediction_disagrees_by_factor_of_two",
                   "geometry_fidelity", "catalog_mass_differences", "departure", "primary_measure")
 ROW_FIELDS = ("status", "reason", "units", "margin", "expected_margin", "case", "variation", "speed_basis", "type",
               "criteria")
@@ -251,22 +251,17 @@ def held_summary(hold):
 
 
 def cross_check_note(record):
-    """State whether the lifting line repeated the pitch trims, and on how many. None outside a flying-wing study.
+    """State what came of the lifting-line pitch cross-check. None outside a flying-wing study.
 
-    A record saved before the setting existed is described from its trims.
+    The outcome is read from the record's trims, so it also describes a record saved before the setting existed.
     """
+    from .mvp_fw_study import pitch_cross_check_outcome
+
     if record.get("departure") != "hand_launch":
         return None
-    trims = [sample for day in (record.get("flight_evidence") or {}).values()
-             for pair in day.get("cases", {}).values()
-             for sample in (pair.get("off"), pair.get("on")) if sample and "deflection_deg" in sample]
-    compared = sum("meshes" in sample.get("ll_full", {}) for sample in trims)
     setting = record.get("pitch_cross_check") or dict(
         requested=None, effective=None, reason="Saved before this setting existed")
-    note = dict(status="run" if compared else "not run", compared_trims=compared, resolved_trims=len(trims), **setting)
-    if not trims and setting["effective"] != "off":
-        note["reason"] += ". No pitch trim was resolved"
-    return note
+    return {**setting, **pitch_cross_check_outcome(record.get("flight_evidence") or {}, setting["effective"])}
 
 
 def candidate_notes(records):
@@ -406,6 +401,8 @@ def evaluation_summary(record, result_path):
     """Return the verdicts an agent acts on. Per-state evidence stays in result.json."""
     summary = {k: record[k] for k in SUMMARY_FIELDS if k in record}
     summary["result"] = str(result_path)
+    if cross_check := cross_check_note(record):
+        summary["pitch_cross_check"] = cross_check
     if "runtime" in record:
         summary["runtime"] = timing_summary(record["runtime"])
     if "recommended_cg" in record:

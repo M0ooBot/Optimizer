@@ -496,8 +496,11 @@ def test_the_automatic_cross_check_skips_light_exports_and_runs_for_full_ones(fw
         ("finalist", "off", "off", "Turned off for this evaluation"),
     ):
         result = evaluate(fw_design, revision, None, None, CATALOG, pitch_cross_check=setting)
-        assert result["pitch_cross_check"] == dict(requested=setting, effective=effective, reason=reason)
-        assert studied[-1] == result["pitch_cross_check"]
+        assert studied[-1] == dict(requested=setting, effective=effective, reason=reason)
+        # The controlled study resolves no trim, so nothing was compared even where the setting is on.
+        assert result["pitch_cross_check"] == dict(
+            **studied[-1], status="not run", resolved_trims=0, attempted_trims=0, valid_trims=0,
+            result="Not run: no pitch trim was resolved" if effective == "on" else "Not run")
         # The setting is not a comparison condition, so runs that differ only in it still compare.
         assert "cross_check" not in json.dumps(result["comparison_conditions"])
     assert len(studied) == 4
@@ -506,7 +509,8 @@ def test_the_automatic_cross_check_skips_light_exports_and_runs_for_full_ones(fw
         with pytest.raises(ValueError, match=f"pitch_cross_check must be one of 'auto', 'on', 'off', not {setting!r}"):
             evaluate(fw_design, revision, None, None, CATALOG, pitch_cross_check=setting)
     pending = evaluate(fw_design, "pending", None, None, CATALOG, pitch_cross_check="on")
-    assert pending["pitch_cross_check"] == dict(requested="on", effective="off", reason="No candidate geometry to trim")
+    assert pending["pitch_cross_check"].items() >= dict(
+        requested="on", effective="off", reason="No candidate geometry to trim", result="Not run").items()
     assert len(studied) == 4
 
 
@@ -754,7 +758,11 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     assert candidate["plots"]["section_lift"]
     tracked = candidate["tracked"]
     assert tracked["pitch_authority"]["solver"] == "full-geometry AVL"
-    assert tracked["pitch_authority"]["lifting_line"] == "diagnostic comparison on reported flight cases"
+    check = candidate["pitch_cross_check"]
+    assert (check["effective"], check["resolved_trims"], check["attempted_trims"]) == ("on", 16, 16)
+    assert check["valid_trims"] == sum(sample["ll_full"]["valid"] for day in flight.values()
+                                       for pair in day["cases"].values() for sample in (pair["off"], pair["on"]))
+    assert tracked["pitch_authority"]["lifting_line"] == check["result"]
     assert [mesh["strips_per_interval"] for mesh in
             flight["warm"]["cases"]["pack_forward launch"]["off"]["ll_full"]["meshes"]] == [8, 16]
     roll = tracked["ll_elevon_roll"]

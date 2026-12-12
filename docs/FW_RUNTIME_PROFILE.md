@@ -34,9 +34,24 @@ The first three rows are the cross-check. For a wing with tip fins, AVL alone ha
 | CG station pair | 1,555 (worker 944, AVL 611) | **1,329** | 1,945 | 25% | 8 → 6 |
 | Cruise evidence | 3,017 | 4,826 | 3,397 | 13% | 2 → 3 |
 | W7 stall | 3,020 | 3,397 | 3,397 | 12% | 3 → 3 |
-| Cross-check, one finned solve at 16 strips | 4,452 | 4,826 | 4,826 | 8% | 2 → 2 |
+| Cross-check, finned wing at 16 strips | 4,452 | 4,826 | 4,826 | 8% | 2 → 2 |
 
 The CG pairs' old reservation left out the AVL process, which is small on the compact wing (about 70 MiB) but 611 MiB on A, so it was below the measured peak. Correcting it lets fewer CG pairs run at once when memory is the limit. W7 and the cruise evidence still solve the bare wing at 16 strips, 3,168 panels on A, and hold about 3 GiB each, so three at a time is their real limit in this budget. The cross-check's own batch keeps the finned 16-strip reservation, so a full export's run is still limited by it.
+
+**Idle workers.** The budget counts 256 MiB for each idle worker. After a CG station pair on A a worker kept 713 MiB, because glibc holds freed solver arrays for reuse. Each worker now returns freed memory after every task, which leaves 160–187 MiB. The pair's result is byte-identical with and without this. Windows and macOS have no such call and are unchanged.
+
+**AVL time per state on A.** A session state may take 20 s and a fresh run 60 s. The first state of a session takes longest, because AVL loads the lattice and factors its matrix. The table runs launch station pairs on A, one per worker. The larger lattices are A's geometry with more AVL strips, set in the probe only.
+
+| Vortices | AVL processes at once | Slowest first state (s) | Slowest later state (s) | States over the 20 s session limit |
+|---:|---:|---:|---:|---:|
+| 3,216 (A) | 1 | 14.1–15.2 | 8.6 | 0 |
+| 3,216 (A) | 6 | 12.2 | 6.6 | 0 of 56, in two runs |
+| 3,216 (A), W5 roll states | 6 | 12.8 | 9.0 | 0 of 32 |
+| 3,576 | 1 | 19.5 | 10.7 | 0 |
+| 3,576 | 4 | 16.6 | 8.7 | 0 |
+| 3,888 | 4 | **over 20** | 10.6 | 4 of 16 |
+
+Running six at once does not slow AVL measurably. The lattice size does: the time grows with about its cube, and a first state passes 20 s somewhere between 3,576 and 3,888 vortices on this device. A busier device reaches the limit sooner. The state then runs again in a fresh AVL process with the 60 s limit, which took 20.6–21.7 s at 3,888 vortices, and gives the same result. The next state starts a new session, which can hit the limit again. A fresh run that also passes 60 s fails the whole evaluation, which saves nothing. The limits are unchanged.
 
 **Estimate for A without the cross-check: about 10 minutes, not measured end to end.** It adds the recorded W7 batch (175 s), the recorded nominal trims (55 s) and one climb screen, which took 372 s alone. The two climb screens follow the trims, fit side by side with the full-throttle trims and then form the longest chain. That would save about 30 of A's 41 minutes. It does not cover a candidate with a cruise speed, whose CG scan adds AVL work that this change does not reduce.
 

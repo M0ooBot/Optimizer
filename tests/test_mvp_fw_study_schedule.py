@@ -103,6 +103,8 @@ def test_skipping_the_cross_check_changes_only_its_own_reports(monkeypatch, comp
     assert _record(skipped) != _record(full)
     reason = "Turned off for this evaluation"
     assert skipped.tracked["pitch_authority"]["lifting_line"] == f"not run: {reason}"
+    assert full.tracked["pitch_authority"]["lifting_line"] == (
+        f"Ran on {14 if gap == 'fast' else 16} pitch trims, all with a valid comparison")
     samples = [(pair[mode], full.flights[day]["cases"][case][mode]) for day, flight in skipped.flights.items()
                for case, pair in flight["cases"].items() for mode in ("off", "on")]
     assert len(samples) == 16
@@ -139,21 +141,36 @@ def test_each_batch_reserves_for_its_own_meshes_and_avl(monkeypatch, finned, set
     doubles.install(monkeypatch)
     setup = doubles.setup(finned=finned)
     bare = setup.candidate.bare_airplane
-    monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda airplane, strips, avl_airplane=None: (
-        "bare" if airplane is bare else "finned", strips, avl_airplane is not None))
+    needs = []
+
+    def memory(airplane, strips, avl_airplane=None):
+        """Stand in for the reservation with a few bytes that identify what it covers."""
+        need = "bare" if airplane is bare else "finned", strips, avl_airplane is not None
+        if need not in needs:
+            needs.append(need)
+        return 1 + needs.index(need)
+
+    monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", memory)
     reserved = {}
-    submit = mvp_fw_study.submit_cases
+    submit, map_cases = mvp_fw_study.submit_cases, mvp_fw_study.map_process_cases
 
     def record(fn, tasks, *, worker_memory_bytes, name, **kwargs):
-        reserved[name] = worker_memory_bytes
+        reserved[name] = needs[worker_memory_bytes - 1]
         return submit(fn, tasks, worker_memory_bytes=worker_memory_bytes, name=name, **kwargs)
 
+    def record_stations(fn, tasks, *, worker_memory_bytes, **kwargs):
+        # A coarse or reported station labels its pairs. A boundary station runs its own batch without one.
+        name = "isolated_cg_pairs" if tasks[0][0] is None else "shared_cg_pairs"
+        reserved.setdefault(name, set()).add(needs[worker_memory_bytes - 1])
+        return map_cases(fn, tasks, worker_memory_bytes=worker_memory_bytes, **kwargs)
+
     monkeypatch.setattr(mvp_fw_study, "submit_cases", record)
-    _evaluate(_with_cross_check(setup, setting), ComputeSettings("custom", 1, False))
+    monkeypatch.setattr(mvp_fw_study, "map_process_cases", record_stations)
+    _evaluate(_with_cross_check(setup, setting), ComputeSettings("custom", 3, False))
     # A finned trim solves the bare wing for drag. A wing without fins also compares both full meshes in its trims.
     trim = "bare", 8 if finned else 16, True
     expected = {"nominal_trims": trim, "full_throttle_trims": trim, "hand_launch_screens": trim,
-                "cruise_evidence": ("bare", 16, False)}
+                "cruise_evidence": ("bare", 16, False), "shared_cg_pairs": {trim}, "isolated_cg_pairs": {trim}}
     if finned:
         expected["roll_authority"] = trim
     if finned and setting == "on":
