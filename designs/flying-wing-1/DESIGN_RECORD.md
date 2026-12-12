@@ -113,6 +113,15 @@ Measured on the fw1-005 export without a re-export (WingBuilder `fw-sg90-servo`,
 
 The WingBuilder branch must merge with or before this workbook. Older WingBuilder code reads the servo rows' empty envelope and stops with "envelope_x requires a finite numeric value", and does not apply the five-diameter floor.
 
+## Clearance between installed parts (2026-12-12)
+
+Designer rulings for W9, from [Wing-Builder issue #11](https://github.com/M0ooBot/Wing-Builder/issues/11):
+- Any two installed parts stay at least 10 mm apart. This covers the maker's size tolerance, pack swelling, leads and connectors. The only exception is a spar tube and the socket on its own side.
+- The pack, ESC and receiver stay at least 10 mm from the outer skin.
+- Servos and tube sockets keep today's 1 mm to the skin. The servo horn has to leave the skin, and the sockets are printed structure.
+
+WingBuilder measures the gaps and the intent holds the two 10 mm minimums. The present stations do not meet them: the ESC is 1.5 mm from the pack at its aft limit and 1.5 mm from the receiver ([ESC fit](#motor-t-motor-mn2806-evo-kv650-2026-12-12)). The stations stay as they are here. FW-3 moves the parts and re-checks the CG window.
+
 ## FW-3 and later evidence
 
 Record candidate predictions and results here, followed by the selected CG window, elevon trim, main-wing span-loading exponent and the sign of yaw due to elevon roll. Enter CFD results, as-built measured masses, the flown CG and observed trim and handling when available.
