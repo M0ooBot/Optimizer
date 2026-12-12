@@ -1,0 +1,100 @@
+{
+  "id": "tmotor-mn2806-evo-650",
+  "kind": "motor",
+  "maker": "T-Motor",
+  "part_number": "MN2806 EVO KV650",
+  "datasheet": "https://uav-en.tmotor.com/2025/Antigravity_0108/1268.html",
+  "read_date": "2026-12-12",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "kv_rpm_per_v": 650,
+  "mass_kg": {
+    "low": 0.04275,
+    "expected": 0.045,
+    "high": 0.04725,
+    "basis": "Maker's 45 g including the 50 mm enamelled leads, with a 5% study allowance either way pending weighing. The propeller mount and hub belong to the propeller entry's installed mass. Lead extensions and connectors belong to the workbook's installation hardware."
+  },
+  "body_diameter_mm": 33.5,
+  "body_length_mm": 26,
+  "body_length_basis": "Maker drawing's overall length, including the 5.5 mm output shaft and the 2.1 mm stub below the mounting face. The mounting face to the rotor's propeller face is 18.4 mm in the STEP. The maker's table rounds the size to 34 x 26 mm.",
+  "shaft_diameter_mm": 4,
+  "configuration": "12N14P",
+  "no_load_current_a": {
+    "low": 0.45,
+    "expected": 0.495,
+    "high": 0.5625,
+    "basis": "Maker figure at 10 V at the low end. Expected and high use 10% and 25% study allowances."
+  },
+  "no_load_test_v": 10,
+  "resistance_ohm": {
+    "low": 0.3,
+    "expected": 0.35,
+    "high": 0.4,
+    "basis": "Effective resistance between the ESC input and the shaft, fitted to the maker's bench, not the winding resistance. At 100% throttle (V - rpm / Kv) / I is 0.345 ohm with the P12x4 and 0.354 ohm with the P13x4.4. It includes the bench ESC's loss, so effective_voltage_ratio is 1 and the flight ESC's efficiency is not applied again. At the two measured 100% currents 0.35 ohm gives the measured speed within 0.7%. From 40% throttle up it gives the measured input power within 3.1%, taking torque as proportional to speed squared. Those rows imply 0.32 to 0.38 ohm, and about 0.33 ohm near 160 W, which the study range covers."
+  },
+  "listed_resistance_ohm": 0.201,
+  "listed_resistance_basis": "Maker's internal resistance, recorded for reference and not read by the model. On its own it predicts 9 to 15% less bench input power than measured from 40% throttle up and 12 to 14% more speed at 100% throttle, so it would overstate thrust.",
+  "effective_voltage_ratio": {
+    "low": 1,
+    "expected": 1,
+    "high": 1,
+    "basis": "Fixed at 1 because the fitted resistance carries every loss from the ESC input to the shaft. Without this field the model would also apply the flight ESC's efficiency and count the ESC loss twice."
+  },
+  "bench_test": {
+    "source": "https://uav-en.tmotor.com/2025/Antigravity_0108/1268.html",
+    "points": [
+      {"propeller": "T-Motor P12x4", "throttle_pct": 100, "voltage_v": 15.78, "current_a": 13.95, "rpm": 7131, "thrust_gf": 1275.96, "input_power_w": 220.12},
+      {"propeller": "T-Motor P13x4.4", "throttle_pct": 100, "voltage_v": 15.75, "current_a": 15.48, "rpm": 6679, "thrust_gf": 1389.45, "input_power_w": 243.81}
+    ],
+    "basis": "Maker's static table. Neither propeller is in the catalog and the maker publishes no 10 inch test, so no propeller coefficient is fitted from it and it is not recorded as a static_test. Both points exceed the maker's own 160 W limit. The motor surface reached 68 C (P12x4) and 98 C (P13x4.4) after 3 minutes at 100% throttle."
+  },
+  "maker_180_s_current_a": 16,
+  "maker_180_s_power_w": 160,
+  "continuous_current_a": 16,
+  "continuous_input_power_4s_w": 160,
+  "continuous_rating_duration_s": 180,
+  "continuous_rating_basis": "The maker's 180 s peak current (16 A) and maximum power (160 W) are used as the study limits. The maker publishes no longer rating. The designer holds 160 W as a hard limit (2026-12-12). It binds before 16 A, since 160 W is 10.8 A at 14.8 V. The model applies it to the power entering the ESC, where the maker's bench measures it. Nothing on the aircraft enforces it, so a fresh pack needs a throttle limit. Unverified for the installed airflow behind the wing with a folding propeller.",
+  "proposed_esc_id": "skywalker-20-mini",
+  "proposed_esc_basis": "Designer's choice (2026-12-12). The Skywalker 20A V2 Mini's 20 A continuous rating covers the motor's 16 A rating on 2-4S, at 15 g and 34 x 15 x 10 mm. The motor's maker recommends its own AIR 40A 6S.",
+  "propeller_mount": {
+    "motor_face": "4 x M3 on a 12 mm circle",
+    "base": "2 x M3 on a 19 mm circle and 2 x M3 on a 25 mm circle",
+    "supplied_mount": "20 mm diameter mount with an M6 stud. The aero-naut 42 mm yoke has an 8 mm bore and needs a 6-to-8 mm sleeve.",
+    "estimated_disc_from_mounting_face_mm": 30,
+    "estimated_disc_basis": "Study estimate, about 11.6 mm past the rotor's propeller face. Unconfirmed until the mount, sleeve and yoke are stacked."
+  },
+  "geometry_mm": {
+    "frame": "Native maker STEP coordinates, in mm. Origin on the shaft axis inside the motor, not at the mounting face. The mounting face lies at x = +13.7 and the rotor's propeller face at x = -4.7. -x runs from the mounting face toward the output end. The shaft coordinates span the matching cylindrical faces, including shaft inside the motor. The envelope includes the stub below the mounting face, up to x = +15.8.",
+    "units": "mm",
+    "envelope": {"min": [-10.2, -16.75, -16.75], "max": [15.8, 16.75, 16.75]},
+    "dimensions_xyz": [26.0, 33.5, 33.5],
+    "source_axes": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    "solid_count": 1,
+    "face_count": 551,
+    "output_shaft": {"base": [15.3, 0, 0], "tip": [-9.7, 0, 0], "direction": [-1, 0, 0], "radius": 2.0}
+  },
+  "geometry_source": {
+    "file": "sources/tmotor-mn2806-evo-650/tmotor-mn2806evo-motor-3d-model.step",
+    "sha256": "d0f72166435be4764036dce5408491251e44028de9920526cc53ee7644762aef",
+    "maker": "T-Motor",
+    "part_number": "MN2806 EVO KV650",
+    "url": "https://cn.tmotor.com/uploadfile/downloads/tmotor-mn2806evo-motor-3d-model.step",
+    "drawing_url": "https://cn.tmotor.com/uploadfile/downloads/tmotor-mn2806evo-motor-2d-drawings.pdf",
+    "drawing_sha256": "c909c8487e84d0455b86f368cca5a88ba72e41fbadb1f0acb55a62a13dbad647",
+    "identity_basis": "The exact MN2806 EVO product page links this STEP and lists only the 650 KV winding. The file names its product 2806EVO. The solid matches the maker's drawing: 33.5 mm diameter, 26 mm overall, 4 mm shaft standing 5.5 mm, 2.1 mm base stub, 4 x M3 on 12 mm at the propeller side, and 2 x M3 on 19 mm and 2 x M3 on 25 mm at the base. The maker's terms reserve redistribution, so the file is not committed.",
+    "derivation": "tools/validate_catalog_geometry.py",
+    "output_shaft": {"direction": [-1, 0, 0], "through_mm": [0, 0, 0], "diameter_mm": 4}
+  },
+  "not_in_geometry": [
+    "motor leads, extensions and connectors",
+    "propeller mount, sleeve and folding hub"
+  ],
+  "approval_gaps": [
+    "Designer approval pending",
+    "Confirm the supplied M6 stud is long enough for the aero-naut 42 mm yoke (8 mm bore) with its 6-to-8 mm sleeve, then measure the propeller disc's distance from the mounting face",
+    "Extend and insulate the 50 mm enamelled leads to reach the ESC",
+    "Keep the open motor's vents behind the mount clear and establish operating current and thermal bounds for installed airflow with the selected folding propeller",
+    "No 10 inch bench test exists. Measure static thrust, current and speed with the fitted propeller, and set the throttle limit that holds 160 W on a fresh pack"
+  ]
+}
