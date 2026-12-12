@@ -264,13 +264,28 @@ def test_source_git_timeout_kills_a_hung_git_and_the_child_holding_its_pipes(tmp
     commands.mkdir()
     holder = tmp_path / "holder.pid"
     stand_in = commands / "git"
-    stand_in.write_text(f"#!/bin/sh\nsleep 60 &\necho $! > '{holder}'\nsleep 60\n", encoding="utf-8")
+    stand_in.write_text(f"#!/bin/sh\nsleep 60 &\necho $! > '{holder}.tmp'\nmv '{holder}.tmp' '{holder}'\nsleep 60\n",
+                        encoding="utf-8")
     stand_in.chmod(0o755)
     monkeypatch.setenv("PATH", os.pathsep.join([str(commands), os.environ.get("PATH", "")]))
     monkeypatch.setattr(mvp_evaluate, "_GIT_TIMEOUT_SECONDS", .5)
-    started = perf_counter()
+    communicate = subprocess.Popen.communicate
+    ready = []
+
+    def communicate_once_holding(self, *args, **kwargs):
+        # Start the timeout only once a child holds the pipes, however loaded the machine is.
+        if not ready:
+            deadline = perf_counter() + 30
+            while not holder.exists() and perf_counter() < deadline:
+                sleep(.01)
+            ready.append(perf_counter())
+            if not holder.exists():
+                pytest.fail("The stand-in git never started the child that holds its pipes")
+        return communicate(self, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess.Popen, "communicate", communicate_once_holding)
     assert _source_git(Path(planeopt.__file__).parent) is None
-    assert perf_counter() - started < 5
+    assert perf_counter() - ready[0] < 5
     child = int(holder.read_text())
     deadline = perf_counter() + 5
     while perf_counter() < deadline:

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import inspect
 import io
 import json
 import math
 import os
 import subprocess
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
@@ -56,8 +58,30 @@ BANDS = {"drag_fraction": .15, "maximum_lift_fraction": .10, "static_margin_mac"
 _GIT_TIMEOUT_SECONDS = 3
 
 
+def _kill_tree(process):
+    """Kill a helper and every descendant, so none of them keeps its pipes open."""
+    descendants = []
+    try:
+        wrapper = psutil.Process(process.pid)
+    except psutil.Error:
+        wrapper = None
+    if wrapper is not None:
+        # A stopped wrapper cannot start another child after the listing. A child
+        # that git itself starts in that window is still missed.
+        with contextlib.suppress(psutil.Error):
+            wrapper.suspend()
+        with contextlib.suppress(psutil.Error):
+            descendants = wrapper.children(recursive=True)
+    process.kill()
+    for descendant in descendants:
+        try:
+            descendant.kill()
+        except psutil.Error:
+            pass
+
+
 def _bounded_output(command, *, timeout, **options):
-    """Return a helper's stdout, killing its whole process tree when the timeout passes.
+    """Return a helper's stdout, killing its whole process tree if the call fails or times out.
 
     On Windows, Git's wrapper hands its pipes to the real git.exe. subprocess.run
     kills only the wrapper and then reads the pipes without a timeout, so a
@@ -70,23 +94,26 @@ def _bounded_output(command, *, timeout, **options):
     process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, **options)
     try:
-        stdout, stderr = process.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
         try:
-            descendants = psutil.Process(process.pid).children(recursive=True)
-        except psutil.Error:
-            descendants = []
-        process.kill()
-        for descendant in descendants:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except BaseException:
+            _kill_tree(process)
             try:
-                descendant.kill()
-            except psutil.Error:
+                process.communicate(timeout=1)
+            except subprocess.TimeoutExpired:
                 pass
+            raise
+    finally:
         try:
-            process.communicate(timeout=1)
+            process.wait(timeout=1)
         except subprocess.TimeoutExpired:
             pass
-        raise
+        # On Windows, communicate's reader threads own the pipes and close them when
+        # their reads end. Closing them here would block behind a read that a
+        # surviving descendant holds open.
+        if sys.platform != "win32":
+            process.stdout.close()
+            process.stderr.close()
     if process.returncode:
         raise subprocess.CalledProcessError(process.returncode, command, stdout, stderr)
     return stdout
