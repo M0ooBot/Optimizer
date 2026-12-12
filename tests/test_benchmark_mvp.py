@@ -88,6 +88,32 @@ def test_benchmark_audit_compares_hashes_labels_and_numerical_evidence(tmp_path,
     assert repeated["parity_differences"] == []
 
 
+def test_benchmark_accepts_a_skipped_cross_check_only_with_its_setting(tmp_path, capsys):
+    ran = _record()
+    skipped = deepcopy(ran)
+    reason = "Automatic setting skips it for a light export"
+    for day in skipped["flight_evidence"].values():
+        for pair in day["cases"].values():
+            for sample in pair.values():
+                sample["ll_full"] = sample["ll_main"] = {"status": "not run", "reason": reason}
+    assert len(flight_workload(skipped)["required_trim_gaps"]) == 32
+    skipped["pitch_cross_check"] = {"requested": "auto", "effective": "off", "reason": reason}
+    coverage = flight_workload(skipped)
+    assert not coverage["required_trim_gaps"]
+    assert coverage["mesh_results"] == {"not run": 48}
+    assert coverage["pitch_cross_check"] == skipped["pitch_cross_check"]
+
+    assert compare_evidence(ran, skipped)
+    assert compare_evidence(ran, skipped, allow_cross_check_difference=True) == []
+    skipped["requirements"]["W4"]["full_roll_deg"] += 1e-2
+    reference, results = tmp_path / "ran.json", tmp_path / "skipped.json"
+    reference.write_text(json.dumps(ran), encoding="utf-8")
+    results.write_text(json.dumps(skipped), encoding="utf-8")
+    assert audit([str(results), "--compare-to", str(reference), "--allow-cross-check-difference"]) == 1
+    difference, = json.loads(capsys.readouterr().out)["parity_differences"]
+    assert difference.startswith("requirements.W4.full_roll_deg")
+
+
 def test_benchmark_build_comparison_requires_two_known_digests():
     first = _record()
     second = deepcopy(first)

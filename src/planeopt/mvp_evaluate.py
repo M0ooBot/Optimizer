@@ -582,12 +582,13 @@ def installation_check(candidate, inputs, catalog, req):
     return row("passes", "Span, installed component counts, pack and thrust-line envelope through the declared liftoff attitude checked")
 
 
-def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_dir: Path, light_revision=None):
+def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_dir: Path, light_revision=None,
+             pitch_cross_check="auto"):
     with stage("evaluation"):
-        return _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision)
+        return _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision, pitch_cross_check)
 
 
-def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision):
+def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision, cross_check_setting):
     if predicted_payload_lb is not None and (
         not math.isfinite(predicted_payload_lb) or predicted_payload_lb < 0
     ):
@@ -603,6 +604,8 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
         raise ValueError("The hand-launch study requires a tailless configuration")
     if hand_launch and predicted_payload_lb is not None:
         raise ValueError("Payload prediction is unavailable for a hand-launch study")
+    if not hand_launch and cross_check_setting != "auto":
+        raise ValueError("pitch_cross_check applies only to a flying-wing study")
     with stage("workbook_parse"):
         inputs = read_workbook(io.BytesIO(workbook_bytes), intent)
     selected = sorted(inputs.cases if cases is None else cases)
@@ -615,6 +618,11 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
         candidate = read_candidate(child(geometry, revision))
     if candidate and (candidate.manifest["tail_type"] == "none") != hand_launch:
         raise ValueError("Candidate tail type and the intent's departure configuration disagree")
+    cross_check = None
+    if hand_launch:
+        from .mvp_fw_study import pitch_cross_check
+
+        cross_check = pitch_cross_check(cross_check_setting, candidate)
     with stage("catalog_and_input_hashes"):
         catalog = catalog_parts(catalog_dir)
         check_power_set_intent(intent, inputs, catalog)
@@ -751,7 +759,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
             record["finalist_match"] = finalist
         return _evaluate_hand_launch(
             record, intent, declared, quantities, candidate, inputs, catalog, mass, selected, study_opts, policy,
-            avl_command=avl_command, table_policy=table_policy,
+            avl_command=avl_command, cross_check=cross_check, table_policy=table_policy,
         )
     if candidate:
         _run_candidate(record, candidate, inputs, catalog, quantities, flight_cases, target, mass,
@@ -773,7 +781,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
 
 
 def _evaluate_hand_launch(record, intent, declared, quantities, candidate, inputs, catalog,
-                          mass, selected, study, policy, *, avl_command, table_policy="refuse"):
+                          mass, selected, study, policy, *, avl_command, cross_check, table_policy="refuse"):
     design, warm, launch_ratio, climb_angle, watts = policy
     reserve = quantities.get("cruise_endurance", {}).get("usable_energy_multiplier", 1.)
     if not 0 < reserve <= 1:
@@ -806,7 +814,10 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     if finalist and finalist["status"] == "not verified":
         record["not_checked"].append(finalist["reason"])
     record["not_checked"].extend(record["requirements"].get("envelope_fit", {}).get("not_checked", []))
-    if candidate and any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
+    record["pitch_cross_check"] = cross_check
+    if candidate and not any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
+        record["pitch_cross_check"] = {**cross_check, "effective": "off", "reason": "The intent has no flight checks"}
+    elif candidate:
         from .mvp_fw_study import HandLaunchSetup, run_hand_launch
 
         power, parameters, gap, motors = _power_installation(inputs, catalog, reserve, table_policy)
@@ -817,6 +828,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             study={**study, "climb_angle_max_deg": climb_angle}, launch_to_stall=launch_ratio,
             avionics_power_w=watts,
             requirement_ids={check: identifier for identifier, checks in declared.items() for check in checks},
+            pitch_cross_check=cross_check,
         )
         with stage("hand_launch_study"):
             result = run_hand_launch(setup, avl_command=avl_command)

@@ -1,12 +1,16 @@
 """The overlapped flying-wing schedule gives the in-order result on every compute setting."""
 
 from collections import Counter
+from dataclasses import replace
 import os
 
 import pytest
 
+from planeopt import mvp_fw_study
+from planeopt.mvp_fw_study import pitch_cross_check
 from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime
 from tests import fw_study_doubles as doubles
+from tools.benchmark_mvp import without_cross_check
 
 
 def _evaluate(setup, compute):
@@ -78,6 +82,83 @@ def test_spawned_schedule_matches_the_in_order_study(monkeypatch, finned, gap):
         assert row["trim"] is sample
         assert [mesh["strips_per_interval"] for mesh in sample["ll_full"]["meshes"]] == [8, 16]
         assert [mesh["strips_per_interval"] for mesh in sample["ll_main"]["meshes"]] == [8]
+
+
+def _with_cross_check(setup, requested):
+    return replace(setup, pitch_cross_check=pitch_cross_check(requested, setup.candidate))
+
+
+@pytest.mark.parametrize("gap", [None, "fast", "roll"])
+@pytest.mark.parametrize("compute", [None, ComputeSettings("custom", 1, False), ComputeSettings("custom", 3, False)])
+def test_skipping_the_cross_check_changes_only_its_own_reports(monkeypatch, compute, gap):
+    doubles.install(monkeypatch)
+    if gap:
+        monkeypatch.setenv(doubles.GAP, gap)
+    setup = doubles.setup()
+    full, _ = _evaluate(_with_cross_check(setup, "on"), compute)
+    skipped, runtime = _evaluate(_with_cross_check(setup, "off"), compute)
+
+    # Verdicts, margins, the W4 command, W5, the recommended CG, library checks and tracked evidence.
+    assert without_cross_check(_record(skipped)) == without_cross_check(_record(full))
+    assert _record(skipped) != _record(full)
+    reason = "Turned off for this evaluation"
+    assert skipped.tracked["pitch_authority"]["lifting_line"] == f"not run: {reason}"
+    samples = [(pair[mode], full.flights[day]["cases"][case][mode]) for day, flight in skipped.flights.items()
+               for case, pair in flight["cases"].items() for mode in ("off", "on")]
+    assert len(samples) == 16
+    for sample, reference in samples:
+        for report in ("ll_full", "ll_main"):
+            # A trim that was not solved has no comparison under either setting.
+            assert (report in sample) == (report in reference) == ("deflection_deg" in sample)
+            if report in sample:
+                assert sample[report] == dict(status="not run", reason=reason)
+    if runtime:
+        assert not [kind for kind in _solver_states(runtime) if kind.startswith("ll ")]
+        assert "nominal_ll_diagnostics" not in {name for name, _ in runtime.counts}
+
+
+@pytest.mark.parametrize("compute", [None, ComputeSettings("custom", 3, False)])
+def test_a_wing_without_avl_pitch_authority_always_runs_the_lifting_line(monkeypatch, compute):
+    doubles.install(monkeypatch)
+    setup = doubles.setup(finned=False)
+    decision = pitch_cross_check("off", setup.candidate)
+    assert decision["requested"] == "off" and decision["effective"] == "on"
+    assert "wing without tip fins" in decision["reason"]
+    reference, _ = _evaluate(setup, compute)
+    # The study keeps the evidence its checks read even if a caller passes it the wrong decision.
+    for setting in (decision, {**decision, "effective": "off"}):
+        result, runtime = _evaluate(replace(setup, pitch_cross_check=setting), compute)
+        assert _record(result) == _record(reference)
+        assert result.checks["static_margin_window"]["evidence_resolved"]
+        if runtime:
+            assert _solver_states(runtime)["ll full 16"] > 16
+
+
+@pytest.mark.parametrize(("finned", "setting"), [(True, "on"), (True, "off"), (False, "off")])
+def test_each_batch_reserves_for_its_own_meshes_and_avl(monkeypatch, finned, setting):
+    doubles.install(monkeypatch)
+    setup = doubles.setup(finned=finned)
+    bare = setup.candidate.bare_airplane
+    monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda airplane, strips, avl_airplane=None: (
+        "bare" if airplane is bare else "finned", strips, avl_airplane is not None))
+    reserved = {}
+    submit = mvp_fw_study.submit_cases
+
+    def record(fn, tasks, *, worker_memory_bytes, name, **kwargs):
+        reserved[name] = worker_memory_bytes
+        return submit(fn, tasks, worker_memory_bytes=worker_memory_bytes, name=name, **kwargs)
+
+    monkeypatch.setattr(mvp_fw_study, "submit_cases", record)
+    _evaluate(_with_cross_check(setup, setting), ComputeSettings("custom", 1, False))
+    # A finned trim solves the bare wing for drag. A wing without fins also compares both full meshes in its trims.
+    trim = "bare", 8 if finned else 16, True
+    expected = {"nominal_trims": trim, "full_throttle_trims": trim, "hand_launch_screens": trim,
+                "cruise_evidence": ("bare", 16, False)}
+    if finned:
+        expected["roll_authority"] = trim
+    if finned and setting == "on":
+        expected["nominal_ll_diagnostics"] = "finned", 16, False
+    assert reserved == expected
 
 
 class _UnexpectedCruise(doubles.Study):

@@ -646,6 +646,51 @@ def test_comparison_reply_carries_each_candidates_gaps(design):  # noqa: F811
     assert "Propeller performance outside the table" in html and "Slipstream" in html
 
 
+def test_records_that_differ_only_in_the_cross_check_compare_and_show_it(design):  # noqa: F811
+    """A run, a skipped run, one saved before the setting existed and one without trims."""
+    meshes = {"same_geometry": True, "meshes": [{"strips_per_interval": 8, "valid": True}]}
+    skipped = dict(requested="auto", effective="off", reason="Automatic setting skips it for a light export")
+    ran = dict(requested="on", effective="on", reason="Turned on for this evaluation")
+
+    def record(name, report, setting):
+        trim = {"deflection_deg": -3., **({"ll_full": report} if report else {})}
+        result = _hand_launch_record(name)
+        result["flight_evidence"] = {"warm": {"cases": {
+            "fore launch": {"off": trim, "on": trim, "full": {"deflection_deg": -3.}},
+            "fore cruise": {"off": {"reason": "Cruise speed is unavailable"}}}}}
+        return {**result, **({"pitch_cross_check": setting} if setting else {})}
+
+    untrimmed = _hand_launch_record("untrimmed") | {"pitch_cross_check": ran}
+    records = [record("ran", meshes, ran), record("skipped", dict(status="not run", reason=skipped["reason"]), skipped),
+               record("archived", meshes, None), untrimmed]
+    assert evaluation_summary(records[1], design)["pitch_cross_check"] == skipped
+    ids = [save_run(design, item, "evaluation")["run_id"] for item in records]
+    saved = compare(design, ids)
+    notes = [note["pitch_cross_check"] for note in comparison_summary(saved, design)["candidates"]]
+    assert [(note["status"], note["compared_trims"], note["resolved_trims"]) for note in notes] == [
+        ("run", 2, 2), ("not run", 0, 2), ("run", 2, 2), ("not run", 0, 0)]
+    assert notes[2]["requested"] is None and notes[2]["reason"] == "Saved before this setting existed"
+    html = " ".join(Path(saved["html"]).read_text(encoding="utf-8").split())
+    row = html.split("Lifting-line pitch cross-check</th>")[1].split("</tr>")[0]
+    assert row.count("Run on 2 of 2 pitch trims") == 2
+    assert "Not run<small>Automatic setting skips it for a light export</small>" in row
+    assert "Not run<small>Turned on for this evaluation. No pitch trim was resolved</small>" in row
+
+
+def test_mcp_advertises_and_checks_the_cross_check_values(design):  # noqa: F811
+    pytest.importorskip("mcp")
+    from planeopt.mvp_fw_study import PITCH_CROSS_CHECK_SETTINGS
+
+    service = server(design.parent, CATALOG)
+    tool, = (tool for tool in asyncio.run(service.list_tools()) if tool.name == "evaluate_candidate")
+    schema = tool.inputSchema["properties"]["pitch_cross_check"]
+    assert tuple(schema["enum"]) == PITCH_CROSS_CHECK_SETTINGS and schema["default"] == "auto"
+    with pytest.raises(Exception, match="pitch_cross_check\n.*Input should be 'auto', 'on' or 'off'"):
+        asyncio.run(service.call_tool("evaluate_candidate", {
+            "design_folder": design.name, "candidate_revision": "pending", "pitch_cross_check": "sometimes"}))
+    assert not (design / "runs").exists()
+
+
 def test_a_cancelled_comparison_stops_and_saves_nothing(design):  # noqa: F811
     ids = [save_run(design, _hand_launch_record(name), "evaluation")["run_id"] for name in ("one", "two")]
     for allowed in range(9):

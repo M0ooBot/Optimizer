@@ -15,7 +15,7 @@ The CAD extra enables distances to supplied STEP skins and manufacturing fit che
 
 | Operation | Arguments | Result |
 |---|---|---|
-| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `light_revision`, `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE and `light_revision` only for a full flying-wing export. |
+| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `light_revision`, `pitch_cross_check`, `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE `light_revision` only for a full flying-wing export, and `pitch_cross_check` only for the flying-wing study. |
 | `verify_finalist_export` | `design_folder`, `light_revision`, `full_revision` | Verified shared artifact digests and input bindings for this flying-wing finalist. A mismatch stops verification with the affected file or field named. `evaluate_candidate` makes the same check when given `light_revision`. |
 | `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, study measures, pairwise comparisons, each candidate's export mode and open gaps, and an absolute path to the static HTML. |
 
@@ -65,6 +65,20 @@ Export only shortlisted finalists in `mode: full` and evaluate each with the lig
 `none` is refused when a light revision in the folder has the same source revision, definition or sections.
 
 For full exports, W8 and W9 report the original WingBuilder spar and installation-clearance results. Both require evidence bound to the candidate CAD and evaluation workbook. W9 also binds the installation catalog and applies the intent's propeller-disc clearance floor. Missing, stale or inconsistent check evidence leaves the requirement open. A failed physical check in current evidence produces a fail verdict. Missing or changed bytes for an advertised artifact stop evaluation with an input error.
+
+### Lifting-line pitch cross-check
+
+For a wing with tip fins, full-geometry AVL decides W2, W3, the pitch input to W4, W5 and the recommended CG. The lifting line can repeat each reported pitch trim as a comparison: the full wing at 8 and 16 strips per section interval, and the bare main wing at 8. No verdict, margin, command, CG or library check reads the result, and on a real wing it takes most of the solver time. `pitch_cross_check` sets whether it runs (designer ruling, 2026-12-12):
+
+| Value | Light export | Full export |
+|---|---|---|
+| `auto` (default) | Skipped | Runs |
+| `on` | Runs | Runs |
+| `off` | Skipped | Skipped |
+
+Any other value is refused. A wing without tip fins has no AVL pitch authority. Its W2 to W5 verdicts need the lifting line, so it always runs, whatever the setting.
+
+The record and reply state the decision under `pitch_cross_check`, with the `requested` value, the `effective` one (`on` or `off`) and the `reason`. After a skip, `tracked.pitch_authority.lifting_line` reads `not run` with the reason, and so do the `ll_full` and `ll_main` entries of every resolved trim. The comparison page and reply show for each candidate on how many trims it ran, or that it did not. The setting is not a comparison condition, so a run with the cross-check compares normally with one without it. To replay a run that did not use `auto`, pass its `requested` value again.
 
 ### Power-set rules in the intent
 
