@@ -124,7 +124,13 @@ requirements:
     statement: >
       WingBuilder confirms clearances for the pack over its station range, ESC,
       receiver, servos, sockets and propeller disc at the workbook installation.
+      Keep part_gap_min between any two installed parts, the motor and spar
+      tubes included, except a spar tube and its own side's socket. Keep
+      equipment_skin_clearance_min from the pack, ESC and receiver to the outer
+      skin. Servos and tube sockets keep WingBuilder's 1 mm (designer, 2026-12-12).
     numbers:
+      part_gap_min: {value: 10, unit: mm, source: Designer 2026-12-12}
+      equipment_skin_clearance_min: {value: 10, unit: mm, source: Designer 2026-12-12}
       propeller_disc_clearance_min: {value: 15, unit: mm}
   - id: W10
     check: hand_launch_screen

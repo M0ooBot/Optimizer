@@ -254,6 +254,9 @@ HAND_LAUNCH_NUMBERS = {
     },
     "stall_speed_measure": {},
 }
+# The frozen FW-3 benchmark intents predate these numbers and keep their bytes.
+# An intent without one parses, and its check stays open and names it.
+UNDECLARED_KEEPS_OPEN = {"envelope_fit": {"part_gap_min": "mm", "equipment_skin_clearance_min": "mm"}}
 PRIMARY_CHECKS = {"payload_capacity", "stall_speed_measure"}
 CONFIRMED = {"passes", "passes across the range"}
 # Eligibility counts only musts, so a misspelt type would silently drop a requirement.
@@ -343,8 +346,9 @@ def parse_requirements(intent):
                 raise ValueError(f"Unknown check {check!r} on requirement {identifier!r}")
             if check in quantities:
                 raise ValueError(f"Check {check!r} is declared more than once")
+            later = {key: unit for key, unit in UNDECLARED_KEEPS_OPEN.get(check, {}).items() if key in numbers}
             quantities[check] = {
-                key: number(numbers, key, unit) for key, unit in check_library[check].items()
+                key: number(numbers, key, unit) for key, unit in {**check_library[check], **later}.items()
             }
         requirements[identifier] = tuple(checks)
     for identifier, checks in requirements.items():
@@ -800,7 +804,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     if light:
         record["not_checked"].append(
             "Flight estimates use section-derived spar mass and mass moments and the design-law cap span. "
-            "CAD spar fit, installation clearances, skin fidelity and capped-fin print fit await full CAD export."
+            "CAD spar fit, skin and propeller clearances, skin fidelity and capped-fin print fit await full CAD export."
         )
     finalist = record.get("finalist_match")
     if finalist and finalist["status"] == "not verified":

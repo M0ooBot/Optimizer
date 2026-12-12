@@ -12,12 +12,14 @@ import yaml
 
 from planeopt.mvp_candidate import FW_STEP_ROLES, candidate_input_names, content_hash
 from planeopt import fingerprint, mvp_evaluate, mvp_fw_study
-from planeopt.mvp_evaluate import evaluate
+from planeopt.mvp_evaluate import evaluate, parse_requirements
 from planeopt.mvp_fw_avl import default_avl_command
 from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, comparison_summary, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
-from test_mvp_fw_candidate import _bound_evidence, _light_and_finalist, _light_evidence
+from test_mvp_fw_candidate import (
+    _bound_evidence, _clear_installation, _light_and_finalist, _light_evidence, _part_clearances,
+)
 from test_mvp_service import CATALOG, REPO, assert_server_source, design as sae_design, server_parameters
 
 
@@ -352,12 +354,13 @@ def test_hand_launch_record_carries_the_envelope_not_checked_items(fw_design):
     items = ["servo horn and pushrod path (the horn exits the skin by design)", "servo cable beyond the case exit"]
     workbook_sha256 = content_hash((fw_design / "workbook.xlsx").read_bytes())
     catalog_sha256 = content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode())
-    _bound_evidence(
-        fw_design / "geometry" / EXAMPLE.name,
-        edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256),
-        edit_envelope=lambda source: source.update(
-            workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256, not_checked=items),
-    )
+
+    def edit_envelope(source):
+        _clear_installation(source)
+        source.update(workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256, not_checked=items)
+
+    _bound_evidence(fw_design / "geometry" / EXAMPLE.name, edit_envelope=edit_envelope,
+                    edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256))
     result = evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
     assert result["departure"] == "hand_launch"
     assert result["requirements"]["W9"]["status"] == "open"
@@ -388,6 +391,37 @@ def test_light_candidate_snapshot_and_evaluation_keep_physical_checks_open(fw_de
     assert mass["mass_kg"] > 0
     assert mass["station_xyz_m"] is not None
     assert "section estimate" in mass["source"]
+
+
+@pytest.mark.parametrize(("gap", "status", "release"), [(-3.5, "fails", "blocked"), (10., "open", "pending")])
+def test_light_part_gap_decides_w9_and_eligibility(fw_design, gap, status, release):
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"] if item["id"] == "W9"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    _light_evidence(fw_design / "geometry" / EXAMPLE.name, content_hash((fw_design / "workbook.xlsx").read_bytes()),
+                    content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode()),
+                    part_clearances=_part_clearances({("esc", "pack"): gap}, light=True))
+    result = evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
+    w9 = result["requirements"]["W9"]
+    assert w9["status"] == status and w9["part_gap_min_mm"] == 10
+    assert ("esc to pack -3.5 mm" in w9["reason"]) == (status == "fails")
+    assert result["recommended_cg"]["flight_release_status"] == release
+    assert result["recommended_cg"]["flight_release_blockers"] == ["W9"]
+
+
+def test_w9_minimums_come_from_the_intent_and_frozen_intents_still_parse(fw_design):
+    disc = {"propeller_disc_clearance_min": 15}
+    intent = yaml.safe_load((fw_design / "intent.yaml").read_bytes())
+    assert parse_requirements(intent)[1]["envelope_fit"] == {
+        **disc, "part_gap_min": 10, "equipment_skin_clearance_min": 10}
+    w9 = next(item for item in intent["requirements"] if item["id"] == "W9")
+    w9["numbers"]["part_gap_min"] = {"value": 10, "unit": "m"}
+    with pytest.raises(ValueError, match="part_gap_min must be a finite value in mm"):
+        parse_requirements(intent)
+    for name in ("compact", "compact-aero-cg"):
+        frozen = yaml.safe_load((REPO / "tools/data/fw3-runtime" / name / "intent.yaml").read_bytes())
+        assert parse_requirements(frozen)[1]["envelope_fit"] == disc
 
 
 def test_light_mcp_summary_includes_the_sampled_print_screen(fw_design):

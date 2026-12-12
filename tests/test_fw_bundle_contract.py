@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from planeopt.mvp_candidate import _sections
+from test_mvp_fw_candidate import _part_clearances
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "fw-bundle"
 EXAMPLE = DOCS / "fw-example"
@@ -44,6 +45,16 @@ def test_example_shapes(filename, definition, validator_class):
     }
     validator_class.check_schema(schema)
     validator_class(schema).validate(load_file(filename))
+
+
+@pytest.mark.parametrize("light", [False, True])
+def test_part_clearances_shape(light, validator_class):
+    block = _part_clearances({("esc", "pack"): -3.5}, light=light, open_pairs=[("motor", "receiver")])
+    validator = validator_class({**SCHEMA, "$ref": "#/$defs/partClearances"})
+    validator.validate(block)
+    validator_class({**SCHEMA, "$ref": "#/$defs/envelopeResult"}).validate(
+        {**load_file("envelope-result.json"), "part_clearances": block})
+    assert not validator.is_valid({**block, "exempt": [["esc", "pack"]]})
 
 
 def test_delivery_requires_manufacturing_artifacts(manifest, validator_class):

@@ -395,11 +395,12 @@ def spar_verdict(candidate, workbook_sha256=None, *, catalog_sha256=None, includ
 
 
 def envelope_verdict(candidate, workbook_sha256, catalog_sha256, *, propeller_disc_clearance_min=15,
-                     inputs=None, catalog=None):
+                     part_gap_min=None, equipment_skin_clearance_min=None, inputs=None, catalog=None):
     from .mvp_fw_evidence import flying_wing_envelope_verdict
 
     return flying_wing_envelope_verdict(
         candidate, workbook_sha256, catalog_sha256, propeller_disc_clearance_min=propeller_disc_clearance_min,
+        part_gap_min=part_gap_min, equipment_skin_clearance_min=equipment_skin_clearance_min,
         inputs=inputs, catalog=catalog,
     )
 

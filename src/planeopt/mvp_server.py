@@ -37,7 +37,7 @@ SCREEN_FIELDS = ("status", "value", "limit", "units", "reason")
 PAYLOAD_FIELDS = ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan", "failing_interval",
                   "failing_must", "unassessed_sample")
 LIGHT_EXPORT = ("Light export. The recommended CG, masses and inertia use the spar length that WingBuilder estimated from "
-                "sampled sections, and W8, W9 and skin fidelity await a full CAD export")
+                "sampled sections. W8, W9's skin and propeller clearances and skin fidelity await a full CAD export")
 # A server holds a lock on this file in its input snapshot, so that another server can tell an abandoned one.
 SNAPSHOT_PREFIX = "planeopt-inputs-"
 SNAPSHOT_LOCK = "owner.lock"

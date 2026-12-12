@@ -223,6 +223,7 @@
           "additionalProperties": false
         },
         "propeller_disc": {"$ref": "#/$defs/clearance"},
+        "part_clearances": {"$ref": "#/$defs/partClearances"},
         "catalog_geometry": {
           "type": "object",
           "propertyNames": {"enum": ["pack", "esc", "receiver", "servo_left", "servo_right", "motor", "propeller"]},
@@ -283,6 +284,58 @@
           "minItems": 2,
           "maxItems": 2,
           "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+        }
+      },
+      "additionalProperties": false
+    },
+    "partPair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "esc", "motor", "pack", "receiver", "servo_left", "servo_right",
+          "spar_left", "spar_right", "tube_socket_left", "tube_socket_right"
+        ]
+      }
+    },
+    "partClearances": {
+      "type": "object",
+      "required": ["required_mm", "exempt", "pairs", "open"],
+      "properties": {
+        "required_mm": {"type": "number", "minimum": 0},
+        "exempt": {
+          "type": "array",
+          "items": {"enum": [["spar_left", "tube_socket_left"], ["spar_right", "tube_socket_right"]]}
+        },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["parts", "gap_mm", "required_mm", "pass"],
+            "properties": {
+              "parts": {"$ref": "#/$defs/partPair"},
+              "gap_mm": {"type": "number"},
+              "required_mm": {"type": "number", "minimum": 0},
+              "pass": {"type": "boolean"},
+              "pack_station_xyz_m": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+              "basis": {"const": "estimated_axis"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["parts", "reason"],
+            "properties": {
+              "parts": {"$ref": "#/$defs/partPair"},
+              "reason": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false
