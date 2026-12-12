@@ -80,7 +80,20 @@ With the hold, the KDE's full-throttle points become assessable. The percentage 
 | 10×8 | 12.6 N, 8,307 rpm, 26 A limit, +11 % | 12.7 N, 8,621 rpm, 26 A limit, +15 % | 12.1 N, 8,147 rpm, 26 A limit, +9 % | 12.1 N, 8,458 rpm, 26 A limit, +13 % |
 | 11×6 | 16.3 N, 8,086 rpm, 26 A limit, +8 % | 16.2 N, 8,376 rpm, 26 A limit, +12 % | 13.1 N, 7,822 rpm, 26 A limit, +5 % | 13.1 N, 8,106 rpm, 26 A limit, +8 % |
 
-The held 9×5, 9×6 and 10×6 points lie 34 to 49 % above the measured rpm, and the held coefficients are uncalibrated there. The hold makes static thrust and the launch point assessable, but not W10's climb rate. In full evaluations of all six propellers with the KDE on the compact runtime fixture (0.61 to 0.62 kg), the climb rate stayed open with no steady force equilibrium at launch speed. The 8×4, whose points are not held, gave the same result, so the limit is the steady-climb model at these thrusts and not the propeller tables. Blade CAD is not recorded for these entries.
+The held 9×5, 9×6 and 10×6 points lie 34 to 49 % above the measured rpm, and the held coefficients are uncalibrated there. Blade CAD is not recorded for these entries.
+
+**Climb.** Every one of these propellers gives the KDE more thrust at launch speed than a steady 15° climb needs, the limit of the climb model, so W10 reports the climb at 15° as a lower bound. The table uses candidate A (the archived `fw1-003` geometry) at spec 1's expected mass, 0.847 to 0.853 kg, launched at 1.2 × stall (9.7 m/s at 20 °C, 9.3 m/s at 0 °C). Surplus is the thrust left after drag and weight in the 15° trim. These figures put the CG at x 108 mm, where A trims. At the workbook's present stations the CG is near x 197 mm, A is unstable, and the 15° trim needs +21 to +27° of elevon, past the 20° stop. W10 then leaves the climb open and names that deflection.
+
+| Propeller on the KDE | Static T/W, 0 / 20 °C | Climb at 15°, 0 °C | Climb at 15°, 20 °C | Surplus, 0 / 20 °C |
+| --- | --- | --- | --- | --- |
+| 8×4 | 1.18 / 1.11 | at least 2.41 m/s | at least 2.50 m/s | 4.7 / 4.1 N |
+| 9×5 Z | 1.64 / 1.54 | at least 2.42 m/s | at least 2.51 m/s | 8.1 / 7.4 N |
+| 9×6 | 1.55 / 1.47 | at least 2.42 m/s | at least 2.51 m/s | 8.5 / 7.9 N |
+| 10×6 Z | 2.11 / 2.01 | at least 2.42 m/s | at least 2.51 m/s | 12.1 / 11.5 N |
+| 10×8 | 1.51 / 1.52 | at least 2.42 m/s | at least 2.51 m/s | 9.2 / 9.1 N |
+| 11×6 | 1.95 / 1.94 | at least 2.42 m/s | at least 2.51 m/s | 10.1 / 10.0 N |
+
+The bound depends only on the launch speed and the angle limit, so it does not rank the propellers. The surplus and the static thrust do.
 
 ## Larger 10 mm tube wing
 

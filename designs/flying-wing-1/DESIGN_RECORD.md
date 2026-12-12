@@ -76,6 +76,19 @@ Rates (provisional, kg/m², low / expected / high):
 - Centre section 1.8 / 2.5 / 3.2. A single closed 0.4 mm regular-PLA skin alone is about 0.94 kg/m² of projected area; the slice's lattice and caps added about 0.97 kg/m² on the 33–48 mm deep root segment, and the 73 mm deep centre built the same way comes to about 2.5. This is a projection from the slice's breakdown, not a slice of the centre. The old 1.2 sat barely above the skin floor.
 - Fins 0.95 / 1.15 / 1.4 and elevons 0.95 / 1.1 / 1.35. The old expected values (0.85, 0.8) sat below the skin floor. These are coordinator estimates from the skin floor, not slices.
 
-A rough sum on A's areas gives an airframe of about 450–520 g and an aircraft of about 0.80–0.87 kg, which puts the stall speed near 8 m/s at 1.2 m; the higher cap gives the search room. The rates need Plane-Slicer's regular-PLA retune (solid flow 1, no hole or contour compensation, PLA temperatures, a wider lattice pitch) and weighed prints; until then they carry the provisional band.
+A rough sum on A's areas gives an airframe of about 450–520 g and an aircraft of about 0.80–0.87 kg, which puts the stall speed near 8 m/s at 1.2 m; the higher cap gives the search room.
+
+Computed on 2026-12-12 from the workbook with the KDE motor, the M0184 receiver, the 30 A ESC and candidate A's geometry (the archived `fw1-003` export): 0.846 kg expected, 0.679 kg with every part at its low estimate and 1.048 kg with every part at its high one. The LW-PLA workbook with the same motor and receiver gave 0.593 kg (0.472 to 0.754). The printed parts add 246 g and the ESC 8 g.
+
+| Candidate A, expected mass | LW-PLA, 0.593 kg | Spec 1, 0.846 kg |
+|---|---|---|
+| First-section stall, 20 °C | 6.75 m/s (scaled with the square root of mass) | 8.06 m/s (6.99 to 9.43 m/s over the W7 range) |
+| First-section stall, 0 °C | 6.50 m/s (scaled) | 7.77 m/s |
+| Launch speed, 20 °C | 8.1 m/s | 9.7 m/s |
+| Static thrust-to-weight, KDE and 8×4, 20 °C / 0 °C | 1.59 / 1.69 | 1.11 / 1.18 |
+
+At spec 1's mass A misses W7's 8.0 m/s by 0.06 m/s at the expected estimate, before its other W7 misses. The build needs more area, less mass or both. The present stations also leave A's CG near x 197 mm, against about 108 mm where A trims.
+
+The rates need Plane-Slicer's regular-PLA retune (solid flow 1, no hole or contour compensation, PLA temperatures, a wider lattice pitch) and weighed prints; until then they carry the provisional band.
 
 The fw1-005 evidence predates these rates and the workbook hash, so it reads stale until the next export.
