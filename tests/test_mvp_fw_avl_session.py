@@ -1,5 +1,6 @@
 """A persistent stock AVL session must reproduce the fresh-subprocess result of every state."""
 
+import math
 import os
 from pathlib import Path
 import random
@@ -71,16 +72,33 @@ def _run(avl, state):
 
 
 def _assert_identical(session, fresh):
+    """Compare bit for bit. Equality alone treats a zero of either sign as the same value."""
     assert session.keys() == fresh.keys()
     for key, value in fresh.items():
         if np.ndim(value) or isinstance(value, (list, tuple)):
-            np.testing.assert_array_equal(np.asarray(session[key], dtype=float), np.asarray(value, dtype=float),
-                                          err_msg=key)
+            actual, expected = np.asarray(session[key], dtype=float), np.asarray(value, dtype=float)
+            np.testing.assert_array_equal(actual, expected, err_msg=key)
+            np.testing.assert_array_equal(np.signbit(actual), np.signbit(expected), err_msg=key)
         elif isinstance(value, float) and np.isnan(value):
             assert np.isnan(session[key]), key
         else:
             assert session[key] == value, key
             assert type(session[key]) is type(value), key
+            if isinstance(value, float):
+                assert math.copysign(1., session[key]) == math.copysign(1., value), key
+
+
+def _raw_outputs(monkeypatch):
+    """Record the stability output text that every fresh or session state parses."""
+    texts = []
+    parse = asb.AVL.parse_unformatted_data_output
+
+    def recorded(s, *args, **kwargs):
+        texts.append(s)
+        return parse(s, *args, **kwargs)
+
+    monkeypatch.setattr(asb.AVL, "parse_unformatted_data_output", staticmethod(recorded))
+    return texts
 
 
 def _avl_children():
@@ -156,7 +174,10 @@ def test_validity_limits_only_solved_alpha_and_elevon(result, cl, cm, reason):
 
 def test_session_states_match_fresh_subprocess_results(avl_path, monkeypatch):
     candidate = _wing(airfoil="mh45", washout=3.)
+    raw = _raw_outputs(monkeypatch)
     fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in _states()]
+    fresh_raw = raw[:]
+    raw.clear()
     started = _sessions(monkeypatch)
     runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
     avl = FlyingWingAVL(candidate, avl_path)
@@ -166,6 +187,8 @@ def test_session_states_match_fresh_subprocess_results(avl_path, monkeypatch):
     for index, (actual, expected) in enumerate(zip(session, fresh, strict=True)):
         _assert_identical(actual, expected)
         assert actual["alpha"] == expected["alpha"], index
+    # AVL printed the same stability output, down to the sign of each zero.
+    assert raw == fresh_raw
     # One process served every state of the lattice and CG.
     assert len(started) == 1
     assert runtime.cache_hits["avl_session_state"] == len(fresh) - 1

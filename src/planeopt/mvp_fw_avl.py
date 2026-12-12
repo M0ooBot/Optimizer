@@ -123,7 +123,9 @@ class _AVLSession:
         deadline = perf_counter() + timeout
         try:
             # EXEC iterates from the current alpha, beta, rates and control
-            # deflections, and resets only those a constraint fixes directly.
+            # deflections. It sets alpha, beta or a rate that a constraint fixes
+            # directly; a directly constrained control reaches its value in the
+            # first Newton step.
             # OPER's I sets all of them to zero, as loading the lattice does,
             # without solving, so every state starts where a fresh process
             # starts. ST writes only after a solution and takes its file name
