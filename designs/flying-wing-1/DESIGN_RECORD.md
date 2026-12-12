@@ -4,7 +4,7 @@
 
 The workbook records an initial installation for the one-motor design. Positions are metres in the aircraft geometry frame, with **x aft, y right, z up** and the origin at the root leading edge. The positions use the illustrative 360 mm root-chord envelope as a starting point. FW-3 can move the equipment and changes the pusher point when the centre-section chord or motor package changes. WingBuilder evidence must come from the same candidate, workbook and catalog.
 
-The pack moves from 105 to 150 mm aft of the root leading edge. Both cases include all components. The FW-2 power set was the Cobra 2808/30, Skywalker 20A V2 Mini and Tattu FunFly 1300 mAh 4S. Since 2026-12-12 the baseline motor is the [T-Motor MN2806 EVO KV650](#motor-t-motor-mn2806-evo-kv650-2026-12-12) with the CAMcarbon 10×6 folding propeller, the Skywalker 20A V2 Mini again and the same pack. Earlier that day the baseline was the [KDE2315XF-965](#motor-kde2315xf-965-2026-12-12) with the [Skywalker 30A V2 Mini](#esc-skywalker-30a-v2-mini-2026-12-12). The FW-2 aero-naut CAMcarbon 8×4 folding-blade proposal uses the maker's nominal size for a 42 mm yoke and uses the APC 8×4E stand-in for aerodynamic coefficients. Its installed mass includes an estimated yoke, shaft adapter and fasteners. The hub assembly and fold clearances need confirmation. All four catalog entries require designer approval before FW-3.
+The pack moves from 105 to 150 mm aft of the root leading edge. Both cases include all components. The FW-2 power set was the Cobra 2808/30, Skywalker 20A V2 Mini and Tattu FunFly 1300 mAh 4S. Since 2026-12-12 the baseline motor is the [T-Motor MN2806 EVO KV650](#motor-t-motor-mn2806-evo-kv650-2026-12-12) with the CAMcarbon 10×6 folding propeller, the Skywalker 20A V2 Mini again and the same pack. Earlier that day the baseline was the [KDE2315XF-965](#motor-kde2315xf-965-2026-12-12) with the [Skywalker 30A V2 Mini](#esc-skywalker-30a-v2-mini-2026-12-12). The FW-2 aero-naut CAMcarbon 8×4 folding-blade proposal uses the maker's nominal size for a 42 mm yoke and uses the APC 8×4E stand-in for aerodynamic coefficients. Its installed mass includes an estimated yoke, shaft adapter and fasteners. The hub assembly and fold clearances need confirmation. The designer approved the current parts on 2026-12-12 ([approvals](#part-approvals-2026-12-12)).
 
 Until spec 1 (2026-12-11) the workbook's `outer_panel` row used `utat-lwpla-outer-panel-v1`, with low, expected and high rates of 0.72, 0.85 and 1.02 kg/m². The rate uses four UTAT UT27 Plane Slicer filament estimates and their matching projected STEP areas. As-weighed calibration remains open. [Preset evidence and usage](../../docs/UTAT_LWPLA_OUTER_PANEL.md) Since spec 1 the row uses `fw1-regular-pla-outer-panel-v1` (see [Spec 1](#spec-1-regular-pla-throughout-span-cap-13-m-2026-12-11)).
 
@@ -20,9 +20,26 @@ For the fixed-tip-fin design, full-geometry AVL governs W2, W3, the pitch input 
 
 The small regular-PLA first flyer needs a purchased motor with detailed CAD for the exact model and variant that the designer can obtain. The designer chose the T-Motor MN2806 EVO KV650 (2026-12-12), whose maker provides the imported and measured motor STEP. It replaced the KDE Direct KDE2315XF-965 chosen earlier that day, which also has one. The propeller adapter and folding hub still need a fit check on the selected installation, and the motor's electrical and thermal match remains open. The designer chose the ModalAI M0184 Rev A receiver (2026-12-12). It has a verified maker STEP and four PWM outputs and requires a compatible 900 MHz ExpressLRS transmitter. RadioMaster ER4 `HP0157.RX-ER4` remains a 2.4 GHz alternative with exact STEP evidence still open. The larger 10 mm tube build keeps its separate D3548 900 KV and 4S 4000 mAh plan. The workbook's receiver and motor rows now name the catalog parts `modalai-m0184` and `tmotor-mn2806-evo-650`. Its printed-part rates follow [Spec 1](#spec-1-regular-pla-throughout-span-cap-13-m-2026-12-11). The workbook otherwise still represents the FW-2 installation while the new parts and WingBuilder exports are pending. [CAD sources and approvals](../../docs/FW_CATALOG_GEOMETRY.md)
 
+## Part approvals (2026-12-12)
+
+The designer approved eleven catalog parts for FW-1, for study and purchase:
+
+| Part | Catalog entries | STEP |
+|---|---|---|
+| Motor | `tmotor-mn2806-evo-650` | Maker file, not committed |
+| Folding propellers | `aero-naut-camcarbon-8x4-folding`, `-z-9x5-folding`, `-9x6-folding`, `-z-10x6-folding`, `-10x8-folding`, `-11x6-folding` | None located |
+| ESC | `skywalker-20-mini` | None located |
+| Pack | `tattu-funfly-1300` | None located |
+| Receiver | `modalai-m0184` | Maker file, not committed |
+| Servos | `sg90` | Committed |
+
+Every other catalog entry stays proposed. The designer also ruled that CAD is required for motors and matters less for the other parts, so an approved part other than a motor may lack a STEP if its entry says so. W9 did not change. It needs STEP-derived geometry for every installed part, so it stays open for the propeller, ESC and pack. The open items are in each entry's `approval_gaps`. They include the yoke and M6 stud fit, the 900 MHz transmitter, the 3.3 V servo signal and the estimated masses. [Catalog rules](../../docs/FW_CATALOG_GEOMETRY.md#validate-before-approval-and-export)
+
+Approving the parts changed the catalog digest, so older exports no longer match it for W9.
+
 ## Motor: T-Motor MN2806 EVO KV650 (2026-12-12)
 
-Designer ruling, replacing the KDE2315XF-965 below: the T-Motor Antigravity MN2806 EVO KV650 (`tmotor-mn2806-evo-650`) is the only FW-1 motor, and 160 W is its hard limit. The power set is the aero-naut CAMcarbon 10×6 folding propeller, the Hobbywing Skywalker 20A V2 Mini and the unchanged Tattu 1300 mAh 4S pack. The motor is locked through the intent's `allowed_motors`. FW-3 may still choose the propeller, ESC and pack, but only the 10×6 suits this motor. The KDE and Cobra entries stay in the catalog for other designs. All approvals stay proposed.
+Designer ruling, replacing the KDE2315XF-965 below: the T-Motor Antigravity MN2806 EVO KV650 (`tmotor-mn2806-evo-650`) is the only FW-1 motor, and 160 W is its hard limit. The power set is the aero-naut CAMcarbon 10×6 folding propeller, the Hobbywing Skywalker 20A V2 Mini and the unchanged Tattu 1300 mAh 4S pack. The motor is locked through the intent's `allowed_motors`. The 10×6 is the starting propeller. FW-3 chooses among the six approved folding propellers on the evidence, and the designer makes the final pick before buying. The KDE and Cobra entries stay in the catalog for other designs. [Approvals](#part-approvals-2026-12-12)
 
 **Electrical model.** The maker lists 201 mΩ, but the maker's own bench needs about 0.35 Ω between the ESC input and the shaft, ESC loss included. The catalog uses 0.30 / 0.35 / 0.40 Ω and does not apply the flight ESC's efficiency on top. The 16 A and 160 W limits are the maker's 180 s ratings. The maker publishes no 10 in test. [Bench fit](../../docs/MVP_POWER_CALIBRATION.md#t-motor-mn2806-evo-kv650-effective-resistance)
 
@@ -62,7 +79,7 @@ The labels describe the propeller table only. Measured points lie inside the UIU
 - **Climb stays open at the workbook stations.** There the 15° trim needs +25° of elevon at full throttle and about +27° for the steady climb, past the 20° stop. With the CG at 108 mm they need −7° to −8° and −5°.
 - **W7 still fails on stall location.** The first section stalls at 84 % semispan against the 60 % limit, so the speed margin alone does not pass it. W2 to W6 and W12 fail too at these stations.
 - **Cruise power is optimistic.** The drag model leaves out the fins, the centre installation and the hinge gaps.
-- **Other propellers at 20 °C, static T/W.** 8×4 0.57, 9×5 0.81, 9×6 0.78, 10×8 0.99 and 11×6 1.25. The 10×8 and 11×6 reach 160 W before full throttle even on a nominal pack.
+- **Other propellers at 20 °C, static T/W.** 8×4 0.57, 9×5 0.81, 9×6 0.78, 10×8 0.99 and 11×6 1.25. The 10×8 and 11×6 reach 160 W before full throttle even on a nominal pack. The 10×6 does so on a fresh pack, so reaching 160 W does not by itself rule a propeller out. The 8×4 figure rests on an APC stand-in table. These figures are for candidate A only, so FW-3 compares all six again for each serious candidate.
 
 ## Motor: KDE2315XF-965 (2026-12-12)
 
@@ -90,7 +107,7 @@ Near the top of these tables Ct still rises with Reynolds number at most advance
 
 ## Receiver: ModalAI M0184 (2026-12-12)
 
-The receiver row uses `mass_model` catalog, `catalog_id` modalai-m0184 and no workbook envelope, like the servo rows. The fixed 4, 8 and 12 g package estimate is gone. The catalog mass is 4.6, 6.1 and 7.6 g: the maker's 2.63 g board without antennas, plus allowances for the two IPEX MHF antennas and the PWM harness pending weighing. The approval stays proposed.
+The receiver row uses `mass_model` catalog, `catalog_id` modalai-m0184 and no workbook envelope, like the servo rows. The fixed 4, 8 and 12 g package estimate is gone. The catalog mass is 4.6, 6.1 and 7.6 g: the maker's 2.63 g board without antennas, plus allowances for the two IPEX MHF antennas and the PWM harness pending weighing. The designer approved it on 2026-12-12.
 
 The station locates the STEP frame origin at a corner of the board, with no rotation. WingBuilder places the 33 × 23 × 3.69 mm envelope from there, so the board's centre sits 16.5 mm aft of, 11.5 mm to the right of and 0.4 mm above the station. The provisional station moved from (0.24, 0, 0) m by (−16.5, −11.5, −0.4) mm to (0.2235, −0.0115, −0.0004) m, which centres the board where the old placeholder box sat (2026-12-12). The mass model puts the receiver's mass at the board's centre, not at the station on the board corner. The maker's 5 V, 350 mA maximum (1.75 W) sits inside the 1–4 W avionics allowance, which also covers both servos, so the allowance is unchanged. [Maker specification](https://docs.modalai.com/M0184/)
 

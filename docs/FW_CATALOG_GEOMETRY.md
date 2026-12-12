@@ -1,6 +1,6 @@
 # FW-3 bought-part CAD evidence
 
-The small regular-PLA first flyer needs a bought motor with a usable detailed CAD model for the exact product and variant. Verify original geometry before recommending the motor and verify each installed bought part's geometry before approving it for export. Keep the small build and the larger D3548 900 KV, 4S 4000 mAh, 10 mm tube design on separate parts lists and workbooks.
+The small regular-PLA first flyer needs a bought motor with a usable detailed CAD model for the exact product and variant. Verify original geometry before recommending the motor. Other bought parts may be approved without a STEP if their entry says so, and W9 stays open for them (designer, 2026-12-12). Keep the small build and the larger D3548 900 KV, 4S 4000 mAh, 10 mm tube design on separate parts lists and workbooks.
 
 ## Small regular-PLA first flyer
 
@@ -52,7 +52,7 @@ The designer chose option 4 on 2026-12-12, then replaced the KDE2315XF-965 with 
 
 ### Folding propellers (2026-12-12)
 
-The flying wing may use folding propellers only. The intent's `folding_propellers_only` makes the evaluator refuse a power set whose propeller entry lacks `folding: true`. The APC fixed-blade entries remain for other designs.
+The flying wing may use folding propellers only. The intent's `folding_propellers_only` makes the evaluator refuse a power set whose propeller entry lacks `folding: true`. The APC fixed-blade entries remain for other designs. The designer approved all six folding entries for FW-1 on 2026-12-12. The 10×6 is the workbook's starting propeller, FW-3 chooses among the six on the evidence, and the designer makes the final pick before buying. None of them has a STEP.
 
 | Entry | Order number | Max rpm | Performance table |
 | --- | --- | --- | --- |
@@ -123,7 +123,7 @@ The bound depends only on the launch speed and the angle limit, so it does not r
 | 10×8 | 7.9 N, 6,810 rpm, 160 W, measured | 7.05 N, 6,700 rpm, 160 W, measured |
 | 11×6 | 10.1 N, 6,642 rpm, 160 W, measured | 7.5 N, 6,512 rpm, 160 W, measured |
 
-On a fresh pack the 10×6 also reaches 160 W before full throttle, at 10.1 N static. [Candidate A with this power set](../designs/flying-wing-1/DESIGN_RECORD.md#motor-t-motor-mn2806-evo-kv650-2026-12-12)
+On a fresh pack the 10×6 also reaches 160 W before full throttle, at 10.1 N static, so reaching 160 W does not by itself rule out the 10×8 or 11×6. [Candidate A with this power set](../designs/flying-wing-1/DESIGN_RECORD.md#motor-t-motor-mn2806-evo-kv650-2026-12-12)
 
 ## Larger 10 mm tube wing
 
@@ -131,9 +131,17 @@ Record the exact manufacturer and model of the D3548 900 KV motor before matchin
 
 ## Validate before approval and export
 
-1. Match the manufacturer's part number and variant to the model. Preserve the original STEP under `sources/<catalog-id>/`, record its SHA-256, source and exact-match basis, and document what the source omits. A part remains proposed while its identity, source or geometry is unresolved. A simple envelope box does not establish exact model detail.
+`approval` and CAD evidence are separate facts. `approved` means the designer accepts the part for study and purchase.
+
+- An approved motor needs a recorded STEP source, SHA-256 and regenerated geometry.
+- Any other approved part may lack a STEP. Its `approval_gaps` must then include an item starting `No matching detailed STEP`, and it carries no `geometry_mm`.
+- A recorded STEP is checked in full whenever the file is present: SHA-256, part number and regenerated geometry.
+- `geometry_source.redistributable: false` marks a maker file we may not commit. Its folder under `sources/` is ignored by git. Without a local copy its tests skip and name the file, and the validator prints `NOT VERIFIED` and exits with an error. Any other missing source fails.
+- W9 is unchanged. It needs an approved part with STEP-derived geometry in every role.
+
+1. Match the manufacturer's part number and variant to the model. Preserve the original STEP under `sources/<catalog-id>/`, record its SHA-256, source and exact-match basis, and document what the source omits. A motor remains proposed while its identity, source or geometry is unresolved. Other parts need at least a settled identity. A simple envelope box does not establish exact model detail.
 2. Derive geometry from the installed part model using the CAD extra. `--derive` emits the STEP-frame dimensions, tight envelope and, for motors and propellers, the reviewed cylindrical shaft or hub feature. Add a text `frame` to explain how the workbook places the part. The SG90 keeps its dedicated feature derivation.
-3. Validate the numeric entry against the original STEP and obtain the designer's approval before changing `approval`. The default command verifies every approved catalog entry. Repeat `--part` to verify proposed entries ahead of approval. Current-repository tests check the source for every approved entry and also regenerate geometry when the CAD extra is installed.
+3. Validate the numeric entry against the original STEP, if it records one, and obtain the designer's approval before changing `approval`. The default command checks every approved catalog entry. Repeat `--part` to check proposed entries against the approval rules first. The tests check every entry's record and every STEP present, and also regenerate geometry when the CAD extra is installed.
 
 ```sh
 uv run --extra cad python -m tools.validate_catalog_geometry --derive tmotor-mn2806-evo-650
@@ -145,4 +153,4 @@ The mass model places a catalog part's mass at the centre of its geometry envelo
 
 Evaluation and replay use the numeric catalog records and preserve older catalog inputs. When approving a part or changing its numeric record, refresh the WingBuilder export and use the corresponding catalog digest for W9. Changing the workbook also requires fresh W8 and W9 evidence.
 
-W9 requires the approved STEP-derived envelopes for the pack, ESC, receiver and both servos. Place each envelope from its native part-frame origin using the workbook station and rotation. Enter the motor and propeller rotations so the installed STEP shaft and hub axes align with the workbook thrust axis. For propeller approval, use a matching STEP of the installed hub and blades in their deployed flight position and record `geometry_source.deployed_assembly: true`. The validator regenerates a conservative swept diameter and outward-rounded axial limits along the signed STEP hub axis. WingBuilder transforms both endpoints into workbook coordinates and measures clearance around the cylinder containing the deployed sweep. A sufficient lower bound confirms clearance. A smaller lower bound leaves W9 open pending a more precise check of the deployed sweep. A physically failing installation measurement remains a failure with matching input hashes. A favorable measurement made with provisional or older geometry leaves W9 open.
+W9 requires approved parts with STEP-derived envelopes for the pack, ESC, receiver and both servos. Place each envelope from its native part-frame origin using the workbook station and rotation. Enter the motor and propeller rotations so the installed STEP shaft and hub axes align with the workbook thrust axis. For a propeller's W9 evidence, use a matching STEP of the installed hub and blades in their deployed flight position and record `geometry_source.deployed_assembly: true`. The validator regenerates a conservative swept diameter and outward-rounded axial limits along the signed STEP hub axis. WingBuilder transforms both endpoints into workbook coordinates and measures clearance around the cylinder containing the deployed sweep. A sufficient lower bound confirms clearance. A smaller lower bound leaves W9 open pending a more precise check of the deployed sweep. A physically failing installation measurement remains a failure with matching input hashes. A favorable measurement made with provisional or older geometry leaves W9 open.

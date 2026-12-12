@@ -86,7 +86,7 @@ On the fixture, the upward fins give Cl_β / Cn_β of about 5.8 at cruise. That 
 **Rulings of 2026-12-12 (designer).**
 - **Motor:** only the motors listed in the intent's `allowed_motors`, at present the T-Motor MN2806 EVO KV650, held to 160 W.
 - **Propeller:** folding catalog entries only (`folding_propellers_only`).
-- **Baseline parts:** the CAMcarbon 10×6 folding propeller, the Skywalker 20A V2 Mini ESC (the 30A V2 Mini was the baseline while the KDE2315XF-965 was the motor) and the ModalAI M0184 receiver.
+- **Baseline parts:** the CAMcarbon 10×6 folding propeller as the starting point (FW-3 chooses among the six approved folding propellers), the Skywalker 20A V2 Mini ESC (the 30A V2 Mini was the baseline while the KDE2315XF-965 was the motor) and the ModalAI M0184 receiver.
 - **Hold rule:** `propeller_table_above_range: hold_top_re`. Above a measured propeller table's overall RPM or Reynolds range, Ct and Cp are held at the table's top Reynolds number instead of refusing the point. The J range stays strict. Each point is labelled against the runs made at its condition, static or wind tunnel: measured, extrapolated or held, with its distance past them. The wind-tunnel runs stop near 6,040 rpm and the static runs near 7,500 rpm. A verdict that read an extrapolated or held point lists it under `propeller_table_held`, and FW-3 reports it beside the verdict. [Usage](MVP_USAGE.md#power-set-rules-in-the-intent)
 - **AVL validity:** a trim or lift-matched state past ±20° angle of attack or ±90° elevon is unresolved evidence, never a number. A believable trim past the installed travel still fails W3 or W4.
 
@@ -109,7 +109,7 @@ These figures use the MN2806 EVO power set. Candidate A has an expected mass of 
 
 **History, KDE2315XF-965 power set (replaced 2026-12-12).** A came to 0.846 kg (0.679 to 1.048), stalled at 8.06 m/s and needed about 0.29 m² by the same formula. The MN2806 EVO set without the mount and sleeve allowance gave 0.813 kg (0.652 to 1.013), 7.91 m/s and 0.28 m².
 
-The power set comes from the catalog's folding propellers with the motor the intent allows. The 8×4 entry uses an APC table as a labelled stand-in (CHARTER I21). The other five (9×5 Z, 9×6, 10×6 Z, 10×8 and 11×6) use measured UIUC folding tables, whose full-throttle points are assessed under the hold rule above. Static thrust, climb and the distance past the measurements are tabulated for each propeller in the [catalog evidence](FW_CATALOG_GEOMETRY.md#folding-propellers-2026-12-12). Every catalog entry is still marked `proposed` and needs the designer's approval before FW-3.
+The power set comes from the catalog's folding propellers with the motor the intent allows. The 8×4 entry uses an APC table as a labelled stand-in (CHARTER I21). The other five (9×5 Z, 9×6, 10×6 Z, 10×8 and 11×6) use measured UIUC folding tables, whose full-throttle points are assessed under the hold rule above. Static thrust, climb and the distance past the measurements are tabulated for each propeller in the [catalog evidence](FW_CATALOG_GEOMETRY.md#folding-propellers-2026-12-12). The designer approved all six, with the motor, ESC, pack, receiver and servos, on 2026-12-12. FW-3 chooses among them on the evidence, and the designer makes the final pick before buying. [Approvals](../designs/flying-wing-1/DESIGN_RECORD.md#part-approvals-2026-12-12)
 
 ## 3. Working rules for executing agents
 
@@ -215,7 +215,7 @@ A fresh agent, not one of the builders, runs the design question through the Win
 1. Writes `intent.yaml` and the P1 formula with its worked example for the designer to confirm.
 2. Chooses the airfoils (root and tip, reflexed or with enough washout) with sources and the condition that would reopen them.
 3. Writes a hand estimate of area, mass, stall speed and power before the first run.
-4. Proposes candidates, writing each one's expected result before evaluating, within the delegation and budget. The motor is fixed to the T-Motor MN2806 EVO KV650 (designer, 2026-12-12). The agent chooses the folding propeller, ESC and pack around it, starting from the workbook's 10×6, 20A Mini and Tattu 1300. Use `fw_export_candidate` with `mode: light` in the search. Evaluate the workbook and catalog bound to the light bundle. Use the sampled print fit, spar screen, calculated flight evidence and mass estimates to shortlist candidates. W8 CAD spar fit, W9 clearances, skin fidelity and capped-fin manufacturing fit remain open pending full CAD export.
+4. Proposes candidates, writing each one's expected result before evaluating, within the delegation and budget. The motor is fixed to the T-Motor MN2806 EVO KV650 (designer, 2026-12-12). The workbook starts with the 10×6, 20A Mini and Tattu 1300. The agent compares the six approved folding propellers for each serious candidate and recommends one, as the design folder's `AGENTS.md` sets out. Another ESC or pack needs the designer's approval first. Use `fw_export_candidate` with `mode: light` in the search. Evaluate the workbook and catalog bound to the light bundle. Use the sampled print fit, spar screen, calculated flight evidence and mass estimates to shortlist candidates. W8 CAD spar fit, W9 clearances, skin fidelity and capped-fin manufacturing fit remain open pending full CAD export.
 5. Use `fw_export_candidate` with `mode: full` only for shortlisted finalists. Save each full bundle in a separate revision folder so the light result can be replayed. Keep the definition, sampling, workbook and catalog fixed. Evaluate the full revision with the searched light revision as `light_revision`. The evaluation first verifies identical definition, sections, controls and Converter file bytes, centre station, open-fin joint and elevon geometry and travel, and the source, workbook and catalog bindings. Use these same comparisons against the frozen pre-optimization full export when verifying the exporter on its reference inputs. Re-evaluate each full bundle and use its current CAD evidence for the finalist report.
 6. Reports the best candidates with their verdicts, what limited each, the recommended CG and trim deflection, which inputs matter most, and what it would try next. Record the chosen candidate's span-loading exponent p and the sign of Cn_δa (CHARTER I24). Revisit I24 if it lands near a bell or if the fins limit the design.
 
@@ -271,7 +271,7 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 |---|---|---|
 | FW-0 spike and bundle schema | builder + reviewer | designer approves FW-1 and FW-2 scope |
 | FW-1 WingBuilder and FW-2 Optimizer | builders, may run in parallel | each reviewed; acceptance in the [WingBuilder plan](https://github.com/M0ooBot/Wing-Builder/blob/main/docs/PLAN-FLYING-WING.md) §5 and §6 above |
-| Catalog approval (T-Motor MN2806 EVO KV650 and the power set chosen around it) | designer | before FW-3 |
+| Catalog approval (T-Motor MN2806 EVO KV650 and the power set chosen around it) | designer | done 2026-12-12 |
 | FW-3 trial | fresh agent | designer picks a candidate |
 | FW-4 CFD | agent + designer launches | designer accepts the surfaces (or adopts a CFD correction) |
 | FW-5 CAD, print, weigh | designer, agent support | as-built re-check passes |
@@ -284,7 +284,7 @@ These numbers are the stack's first flight evidence. Differences go to the desig
 - The values marked † in section 2 (margin window, elevon travel, stall limit and its location, the hand-launch screen, the clearances, endurance) were set by the coordinator.
 - The design day: winter 0 °C, with spring 20 °C also checked. Change it if the first flight will be elsewhere.
 - The FW-4 CFD comparison measures pitch trim authority directly on the selected design. The current tip-fin evaluation authority and lifting-line diagnostic are recorded in the solver spike.
-- Catalog approval, including the T-Motor MN2806 EVO KV650 (the only FW-1 motor, designer, 2026-12-12) and the folding pusher propeller entries. The catalog holds 4S packs only.
+- Settled 2026-12-12: catalog approval of the T-Motor MN2806 EVO KV650, the six folding propellers, the Skywalker 20A V2 Mini, the Tattu 1300 mAh pack, the M0184 receiver and the SG90 servos. Open: the propeller, ESC and pack have no STEP, so W9 stays open. The catalog holds 4S packs only.
 - Settled 2026-12-11 (spec 1): every printed part is regular PLA. Open: Plane-Slicer's regular-PLA retune (solid flow 1, no hole or contour compensation, PLA temperatures, a wider lattice pitch) and weighed prints to replace the provisional regular-PLA rates.
 - Spec 2, the larger aircraft around the designer's D3548 900KV, 4S 4000 mAh pack and 10 mm tubes, is deferred. Its open questions: the pack and motor makes or weighed masses, and the span cap.
 - The flight controller or stabiliser, if any.
