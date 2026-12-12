@@ -9,3 +9,7 @@ dist/
 build/
 data/props/_apc_cache/
 data/props/_uiuc_cache/
+# Maker CAD kept locally for offline validation. These makers reserve their rights, so only the source and digest are committed.
+data/catalog/sources/kde2315xf-965/
+data/catalog/sources/modalai-m0184/
+data/catalog/sources/tmotor-mn2806-evo-650/

@@ -1,0 +1,68 @@
+{
+  "producer": "WingBuilder",
+  "source_revision": "illustrative-fw-0",
+  "sections_sha256": "56581a197b69840868a4a3073c746f8eee2948d4853703d70e6f8c3c2c7c96de",
+  "workbook_sha256": "a0d5ab1cf3128c0f944997a2ae0ce89ae08ce0e33722ed8be19dd5aade366c6c",
+  "envelopes": {
+    "pack": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.0,
+      "limiting_point_xyz_m": [0.14, 0, 0.014],
+      "pass": true
+    },
+    "esc": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.15,
+      "limiting_point_xyz_m": [0.14, 0, 0.014],
+      "pass": true
+    },
+    "receiver": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.3,
+      "limiting_point_xyz_m": [0.14, 0, 0.014],
+      "pass": true
+    },
+    "servo_left": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.45,
+      "limiting_point_xyz_m": [0.14, 0.07, 0.014],
+      "pass": true
+    },
+    "servo_right": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.6,
+      "limiting_point_xyz_m": [0.14, -0.07, 0.014],
+      "pass": true
+    },
+    "tube_socket_left": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.75,
+      "limiting_point_xyz_m": [0.14, 0.07, 0.014],
+      "pass": true
+    },
+    "tube_socket_right": {
+      "required_clearance_mm": 1,
+      "min_clearance_mm": 2.9,
+      "limiting_point_xyz_m": [0.14, -0.07, 0.014],
+      "pass": true
+    }
+  },
+  "propeller_disc": {
+    "required_clearance_mm": 15,
+    "min_clearance_mm": 19,
+    "limiting_point_xyz_m": [0.31, 0, 0.018],
+    "pass": true
+  },
+  "datum_offset_xyz_m": [0, 0, 0],
+  "catalog_sha256": "e867ed4ad7a2eca8c5df4a686e8819a4ae820f2e39b3c8d7ce6327d3b9dbeb58",
+  "step_sha256": {
+    "airframe": "3b2e40f57399df4df86b8b9727f570338f349dd64632d4ff8331ea4b9fa237a3",
+    "centre_section": "9ec23f4a828118a0c5e6f768fea29748ad02d37eb9c1307fa497ebd85cfdfb90",
+    "outer_panel_left": "360f84035942243c6a36537ae2f8673485e6c04455a0a85a0db19690f2541480",
+    "tip_fin_left": "30c320e85d62eacb06c4f99f065ba716585a3cf98334cf77516807def866453e",
+    "elevon_left": "42640f8b5743df6d48977c8b00fe2bb4b7f7f866af5ee9d1f55d51d7e506c9b5",
+    "outer_panel_right": "27042f4e6eca7d0b2a7ee4026df2ecfa51d3339e6d122aa099118ecd8563bad9",
+    "tip_fin_right": "d253ffbdbbc1be2554cd61853d02ad59bffae28b06ae39effd7537d7ea6bf4a5",
+    "elevon_right": "55f5ae006c37f8862bbf6eab1d3f16d241c955ec01129e0b960957a6446cdb7d"
+  }
+}

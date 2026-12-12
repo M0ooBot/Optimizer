@@ -1,0 +1,153 @@
+{
+  "producer": "WingBuilder",
+  "source_revision": "fw1-005-source",
+  "sections_sha256": "906dd03375878d13055f6b3bcf1c6e105daf0ffa8e4cf81fcd40e62fcdeb0129",
+  "workbook_sha256": "e7e10d500793b73508633c822c56c2bc15e65975171851c000ad5bae54cc0479",
+  "datum_offset_xyz_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "catalog_sha256": "7f1e243d0d492b8f615c41c1d38d22c9b47868cc13d63f4f34c9cde8239c807d",
+  "step_sha256": {
+    "airframe": "202aae727a4455243286631c1db0caae20f5be4e0c29ec41795288071ddcf8c1",
+    "centre_section": "4ec0eba641a20f176afe98eeb0d876551c8ec57f5c2bb588b82d00ac1eeaf372",
+    "outer_panel_left": "1f0e436ac78225d13e7c8dc7afe14fec4e21cc6e0eb1ab18e0bc2741356e5bc8",
+    "outer_panel_right": "dce5ec233d27e5277ca1554e19639c8a484b67d4c694a275cfd5519216d42423",
+    "tip_fin_left": "a5736812e1ebbca3e95b9d43b53157252af9bc7af16dfc63e0428137cc1273b6",
+    "tip_fin_right": "f0609ef34b97388959fce4b020ce3256dbb8e9a2fe8efab779dd0ca13788f89b",
+    "elevon_left": "d8d182632210ee6cbb34b3e553644046aa43343961285191baa877332bc09e88",
+    "elevon_right": "4d0b20e98b972827db527353bbe8934e01599f7f9fba40a867007deb9a899853"
+  },
+  "envelopes": {
+    "pack": {
+      "min_clearance_mm": 6.6434768917967135,
+      "required_clearance_mm": 1.0,
+      "limiting_point_xyz_m": [
+        0.187268363203311,
+        0.0177194186727523,
+        -0.02084524515432764
+      ],
+      "pass": true
+    },
+    "esc": {
+      "min_clearance_mm": 11.799937760827861,
+      "required_clearance_mm": 1.0,
+      "limiting_point_xyz_m": [
+        0.22347119837020848,
+        0.007728357184518929,
+        -0.016705637936959505
+      ],
+      "pass": true
+    },
+    "receiver": {
+      "min_clearance_mm": 7.472865120527117,
+      "required_clearance_mm": 1.0,
+      "limiting_point_xyz_m": [
+        0.25694901335475834,
+        0.008708876310734515,
+        -0.012409416808959734
+      ],
+      "pass": true
+    },
+    "servo_left": {
+      "min_clearance_mm": 5.112953796911062,
+      "required_clearance_mm": 1.0,
+      "limiting_point_xyz_m": [
+        0.22978610826999454,
+        -0.07097563721369404,
+        -0.010935850352031914
+      ],
+      "pass": true
+    },
+    "servo_right": {
+      "min_clearance_mm": 5.11295379691107,
+      "required_clearance_mm": 1.0,
+      "limiting_point_xyz_m": [
+        0.22978610826999454,
+        0.07097563721369403,
+        -0.010935850352031916
+      ],
+      "pass": true
+    },
+    "tube_socket_left": {
+      "min_clearance_mm": 1.4967199474573913,
+      "required_clearance_mm": 1.0,
+      "limiting_point_xyz_m": [
+        0.2443369977927749,
+        -0.10016472738811187,
+        0.010958287724964351
+      ],
+      "pass": true
+    },
+    "tube_socket_right": {
+      "min_clearance_mm": 1.4967199474573913,
+      "required_clearance_mm": 1.0,
+      "limiting_point_xyz_m": [
+        0.2443369977927749,
+        0.10016472738811187,
+        0.010958287724964351
+      ],
+      "pass": true
+    }
+  },
+  "catalog_geometry": {
+    "pack": {
+      "catalog_id": "tattu-funfly-1300",
+      "basis": "legacy_catalog_dimensions",
+      "step_sha256": null,
+      "approved_geometry": false
+    },
+    "esc": {
+      "catalog_id": "skywalker-20-mini",
+      "basis": "workbook_envelope",
+      "step_sha256": null,
+      "approved_geometry": false
+    },
+    "receiver": {
+      "catalog_id": null,
+      "basis": "workbook_envelope",
+      "step_sha256": null,
+      "approved_geometry": false
+    },
+    "servo_left": {
+      "catalog_id": "sg90",
+      "basis": "catalog_envelope",
+      "step_sha256": "7aea2f087950e254d79c98648cb05fe6682f60ac3936e5143af2e2ccb77985a8",
+      "approved_geometry": false
+    },
+    "servo_right": {
+      "catalog_id": "sg90",
+      "basis": "catalog_envelope",
+      "step_sha256": "7aea2f087950e254d79c98648cb05fe6682f60ac3936e5143af2e2ccb77985a8",
+      "approved_geometry": false
+    },
+    "motor": {
+      "catalog_id": "cobra-2808-30",
+      "basis": "workbook_thrust_axis",
+      "step_sha256": null,
+      "approved_geometry": false
+    },
+    "propeller": {
+      "catalog_id": "aero-naut-camcarbon-8x4-folding",
+      "basis": "provisional_disc",
+      "step_sha256": null,
+      "approved_geometry": false
+    }
+  },
+  "propeller_disc": {
+    "min_clearance_mm": 36.1910112359551,
+    "required_clearance_mm": 15.0,
+    "limiting_point_xyz_m": [
+      0.3648089887640449,
+      -8.211708762020388e-20,
+      0.0003362575136670142
+    ],
+    "pass": true,
+    "diameter_mm": 203.2
+  },
+  "not_checked": [
+    "servo horn and pushrod path (the horn exits the skin by design)",
+    "servo cable beyond the case exit"
+  ]
+}

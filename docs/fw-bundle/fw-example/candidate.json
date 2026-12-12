@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "revision": "fw-example",
+  "source_revision": "illustrative-fw-0",
+  "sections_sha256": "56581a197b69840868a4a3073c746f8eee2948d4853703d70e6f8c3c2c7c96de",
+  "tail_type": "none",
+  "datum_offset_xyz_m": [0, 0, 0],
+  "wing_key": "main",
+  "wingbuilder_commit": "0000000000000000000000000000000000000000",
+  "definition_sha256": "1c18cfa30a20affd32ed7b9bc0b9896c41658c5d2cc79c8ee7ca556ea418097f",
+  "centre_section": {"outer_station_mm": 75},
+  "tip_fin": {
+    "sections_key": "fin_open",
+    "joint_plane_right": {"point_mm": [-530, 0, -208], "unit_normal": [-1, 0, 0]},
+    "cap": {"id": "fin_cap", "projected_semispan_mm": 553}
+  },
+  "elevons": {
+    "elevon_left": {
+      "guide_interval_mm": [185, 480],
+      "hinge_start_mm": [185, 0, -284.42],
+      "hinge_end_mm": [480, 0, -311.88],
+      "travel_deg": {"min": -20, "max": 20}
+    },
+    "elevon_right": {
+      "guide_interval_mm": [185, 480],
+      "hinge_start_mm": [-185, 0, -284.42],
+      "hinge_end_mm": [-480, 0, -311.88],
+      "travel_deg": {"min": -20, "max": 20}
+    }
+  },
+  "mass_geometry": {
+    "spar_lengths_m": {"wing_spar": 1.02},
+    "spar_stock_ids": {"wing_spar": "carbon-tube-6mm"},
+    "spar_linear_mass_kg_m": {"wing_spar": {"low": 0.015, "expected": 0.017, "high": 0.02}}
+  },
+  "study": {"cruise_speed_ms": 13, "fast_speed_ms": 21},
+  "envelope_sha256": "a6cf1cd4c08d4b20a6a3120e305a3158b52498905807e3a38da0faa6047eea1e",
+  "spar_sha256": "a11b17baaff726a6f3d53e25de85ece69ae5a5de9391a09ce4d645b0661fdbf0"
+}

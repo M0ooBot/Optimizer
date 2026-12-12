@@ -1,0 +1,1730 @@
+{
+  "source_commit": "2389a14015afb92e763ebfdd20f404349b632eb8",
+  "machine": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "node": "solve-device"
+  },
+  "input_hashes": {
+    "intent.yaml": "d90842adfbd93b114326572345cf0b84cbcf73f9cd40ba967861f2fef45dfdd7",
+    "workbook.xlsx": "f4854db82e78084c85cb2b638fbeb6005420da952a168bdfc7d6dcb6a6e3bcbd",
+    "catalog": "28dbd225a8d97f9b605de5e93224285e1a9fabf893e410bac32e3cdf44fb87a6",
+    "candidate.json": "b6db3d4541bcc8e87758f5350043d98b55bdc8727bea582e2e2a7a95b9a70f24",
+    "sections.json": "d8e695bf02e8df2d55952d582372cbffc60ec6e101f81a5973d1c0fc54fb787d",
+    "definition.json": "544ef05edd01a05de59f1fbdd1a6d6ee35d45d30102099854516b633fe0e25de"
+  },
+  "solver_versions": {
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "avl": "3.52"
+  },
+  "model_sha256": "6d1c1561a021f4bc9b51199f1908c687b31aaf793fa34be9b5753985ba50a652",
+  "runs": [
+    {
+      "batch": "fw3-ovl-2389a140-compact-stock",
+      "evaluation_id": "evaluation-2b4faf8e3ccc425cb6e500f44f4f6111",
+      "wall_seconds": 83.64073424799972,
+      "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+      "effective_cpu_limit": 24,
+      "peak_concurrent_workers": 24,
+      "compute": {
+        "mode": "all",
+        "cpu_limit": null,
+        "use_accelerators": true
+      },
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "mesh_results": {
+          "valid": 40,
+          "unresolved": 8
+        },
+        "w7_calls": {
+          "warm expected": 1,
+          "cold low": 1,
+          "warm low": 1,
+          "warm high": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "bounded",
+        "cg_stations_verified": 8,
+        "cg_stations_evaluated": 8
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "passes",
+        "W3": "passes",
+        "W4": "passes",
+        "W5": "passes",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "open"
+      },
+      "stage_totals": {
+        "attached_flow_polars": {
+          "calls": 6,
+          "inclusive_seconds": 1.0526842470007978,
+          "exclusive_seconds": 1.0526842470007978
+        },
+        "avl_call": {
+          "calls": 2194,
+          "inclusive_seconds": 1125.1057989589972,
+          "exclusive_seconds": 1123.8558902510285
+        },
+        "avl_lattice_setup": {
+          "calls": 2194,
+          "inclusive_seconds": 0.11102357200616098,
+          "exclusive_seconds": 0.11102357200616098
+        },
+        "avl_lattice_write": {
+          "calls": 2194,
+          "inclusive_seconds": 1.2499087079686433,
+          "exclusive_seconds": 1.2499087079686433
+        },
+        "avl_trim": {
+          "calls": 478,
+          "inclusive_seconds": 255.33071625000593,
+          "exclusive_seconds": 0.3092146329854586
+        },
+        "case_batch": {
+          "calls": 10,
+          "inclusive_seconds": 156.8339614879951,
+          "exclusive_seconds": 6.560197329996299
+        },
+        "catalog_and_input_hashes": {
+          "calls": 1,
+          "inclusive_seconds": 0.00041525399865349755,
+          "exclusive_seconds": 0.00041525399865349755
+        },
+        "cg_scan": {
+          "calls": 1,
+          "inclusive_seconds": 71.90362036100123,
+          "exclusive_seconds": 0.00645271000394132
+        },
+        "cg_station_pair": {
+          "calls": 144,
+          "inclusive_seconds": 1172.9064994559976,
+          "exclusive_seconds": 0.006159129006846342
+        },
+        "cruise_evidence": {
+          "calls": 1,
+          "inclusive_seconds": 1.7889361249999638,
+          "exclusive_seconds": 0.0003333770000608638
+        },
+        "envelope_fit": {
+          "calls": 1,
+          "inclusive_seconds": 5.539999619941227e-06,
+          "exclusive_seconds": 5.539999619941227e-06
+        },
+        "evaluation": {
+          "calls": 1,
+          "inclusive_seconds": 82.81446219099962,
+          "exclusive_seconds": 0.10510981300285493
+        },
+        "first_section_stall": {
+          "calls": 6,
+          "inclusive_seconds": 20.9309171040004,
+          "exclusive_seconds": 0.00909375298942905
+        },
+        "full_throttle_trims": {
+          "calls": 1,
+          "inclusive_seconds": 2.1479472139999416,
+          "exclusive_seconds": 0.00045735300045635086
+        },
+        "geometry_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.0028812340005970327,
+          "exclusive_seconds": 0.0028812340005970327
+        },
+        "hand_launch_screens": {
+          "calls": 1,
+          "inclusive_seconds": 29.599802325999917,
+          "exclusive_seconds": 0.00023847299962653778
+        },
+        "hand_launch_study": {
+          "calls": 1,
+          "inclusive_seconds": 82.68571559299926,
+          "exclusive_seconds": 0.0
+        },
+        "input_snapshot": {
+          "calls": 1,
+          "inclusive_seconds": 0.0014891299997543683,
+          "exclusive_seconds": 0.0014891299997543683
+        },
+        "intent_workbook_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.00661189899983583,
+          "exclusive_seconds": 0.00661189899983583
+        },
+        "lifting_line": {
+          "calls": 1164,
+          "inclusive_seconds": 527.3329725959957,
+          "exclusive_seconds": 527.3329725959957
+        },
+        "ll_diagnostic_case": {
+          "calls": 48,
+          "inclusive_seconds": 363.6628061129941,
+          "exclusive_seconds": 0.14435583499107452
+        },
+        "nominal_ll_diagnostics": {
+          "calls": 1,
+          "inclusive_seconds": 40.62718334599958,
+          "exclusive_seconds": 0.0003505589993437752
+        },
+        "nominal_trims": {
+          "calls": 1,
+          "inclusive_seconds": 3.286269671998525,
+          "exclusive_seconds": 0.0002891829990403494
+        },
+        "powered_trim": {
+          "calls": 152,
+          "inclusive_seconds": 301.13189032598893,
+          "exclusive_seconds": 0.31325024800389656
+        },
+        "print_fit": {
+          "calls": 1,
+          "inclusive_seconds": 0.007940340999994078,
+          "exclusive_seconds": 0.007940340999994078
+        },
+        "report_preparation": {
+          "calls": 1,
+          "inclusive_seconds": 0.010709029998906772,
+          "exclusive_seconds": 0.010709029998906772
+        },
+        "roll_authority": {
+          "calls": 1,
+          "inclusive_seconds": 3.283632406999459,
+          "exclusive_seconds": 0.0002497000004950678
+        },
+        "section_load": {
+          "calls": 6,
+          "inclusive_seconds": 6.106552994997401,
+          "exclusive_seconds": 5.053868747996603
+        },
+        "section_stall_polars": {
+          "calls": 66,
+          "inclusive_seconds": 14.81527035601357,
+          "exclusive_seconds": 14.81527035601357
+        },
+        "spar": {
+          "calls": 1,
+          "inclusive_seconds": 3.1099989428184927e-06,
+          "exclusive_seconds": 3.1099989428184927e-06
+        },
+        "stall_batch": {
+          "calls": 1,
+          "inclusive_seconds": 4.206441721998999,
+          "exclusive_seconds": 0.001500329999544192
+        },
+        "trim_case": {
+          "calls": 312,
+          "inclusive_seconds": 1198.9707407189962,
+          "exclusive_seconds": 0.136224284004129
+        },
+        "workbook_parse": {
+          "calls": 1,
+          "inclusive_seconds": 0.005779406999863568,
+          "exclusive_seconds": 0.005779406999863568
+        }
+      }
+    },
+    {
+      "batch": "fw3-ovl-2389a140-compact-stock",
+      "evaluation_id": "evaluation-1518aa134027400f82b69969942bd19b",
+      "wall_seconds": 83.52190138499827,
+      "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+      "effective_cpu_limit": 24,
+      "peak_concurrent_workers": 24,
+      "compute": {
+        "mode": "all",
+        "cpu_limit": null,
+        "use_accelerators": true
+      },
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "mesh_results": {
+          "valid": 40,
+          "unresolved": 8
+        },
+        "w7_calls": {
+          "warm high": 1,
+          "cold expected": 1,
+          "warm expected": 1,
+          "cold high": 1,
+          "cold low": 1,
+          "warm low": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "bounded",
+        "cg_stations_verified": 8,
+        "cg_stations_evaluated": 8
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "passes",
+        "W3": "passes",
+        "W4": "passes",
+        "W5": "passes",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "open"
+      },
+      "stage_totals": {
+        "attached_flow_polars": {
+          "calls": 6,
+          "inclusive_seconds": 1.0449701349989482,
+          "exclusive_seconds": 1.0449701349989482
+        },
+        "avl_call": {
+          "calls": 2194,
+          "inclusive_seconds": 1122.4938717649839,
+          "exclusive_seconds": 1121.252101309965
+        },
+        "avl_lattice_setup": {
+          "calls": 2194,
+          "inclusive_seconds": 0.11258668996742927,
+          "exclusive_seconds": 0.11258668996742927
+        },
+        "avl_lattice_write": {
+          "calls": 2194,
+          "inclusive_seconds": 1.2417704550189228,
+          "exclusive_seconds": 1.2417704550189228
+        },
+        "avl_trim": {
+          "calls": 478,
+          "inclusive_seconds": 254.19578851998267,
+          "exclusive_seconds": 0.2936151129742939
+        },
+        "case_batch": {
+          "calls": 10,
+          "inclusive_seconds": 158.23396380500344,
+          "exclusive_seconds": 9.393853669005694
+        },
+        "catalog_and_input_hashes": {
+          "calls": 1,
+          "inclusive_seconds": 0.0003610049989219988,
+          "exclusive_seconds": 0.0003610049989219988
+        },
+        "cg_scan": {
+          "calls": 1,
+          "inclusive_seconds": 71.99959304799995,
+          "exclusive_seconds": 0.0072193339983641636
+        },
+        "cg_station_pair": {
+          "calls": 144,
+          "inclusive_seconds": 1169.6278345280134,
+          "exclusive_seconds": 0.006367478013999062
+        },
+        "cruise_evidence": {
+          "calls": 1,
+          "inclusive_seconds": 1.6619704090007872,
+          "exclusive_seconds": 0.00040728500061959494
+        },
+        "envelope_fit": {
+          "calls": 1,
+          "inclusive_seconds": 7.475999154848978e-06,
+          "exclusive_seconds": 7.475999154848978e-06
+        },
+        "evaluation": {
+          "calls": 1,
+          "inclusive_seconds": 82.75693122899975,
+          "exclusive_seconds": 0.00860180599920568
+        },
+        "first_section_stall": {
+          "calls": 6,
+          "inclusive_seconds": 21.285905811999328,
+          "exclusive_seconds": 0.009365070009152987
+        },
+        "full_throttle_trims": {
+          "calls": 1,
+          "inclusive_seconds": 2.124259185000483,
+          "exclusive_seconds": 0.00030128999969747383
+        },
+        "geometry_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.0027316159994370537,
+          "exclusive_seconds": 0.0027316159994370537
+        },
+        "hand_launch_screens": {
+          "calls": 1,
+          "inclusive_seconds": 30.90314360999946,
+          "exclusive_seconds": 0.0004943309995724121
+        },
+        "hand_launch_study": {
+          "calls": 1,
+          "inclusive_seconds": 82.72630649800158,
+          "exclusive_seconds": 0.0
+        },
+        "input_snapshot": {
+          "calls": 1,
+          "inclusive_seconds": 0.003024940999239334,
+          "exclusive_seconds": 0.003024940999239334
+        },
+        "intent_workbook_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.0081415670010756,
+          "exclusive_seconds": 0.0081415670010756
+        },
+        "lifting_line": {
+          "calls": 1164,
+          "inclusive_seconds": 526.0442432460368,
+          "exclusive_seconds": 526.0442432460368
+        },
+        "ll_diagnostic_case": {
+          "calls": 48,
+          "inclusive_seconds": 363.28352993500084,
+          "exclusive_seconds": 0.13731882900719938
+        },
+        "nominal_ll_diagnostics": {
+          "calls": 1,
+          "inclusive_seconds": 40.83546373200079,
+          "exclusive_seconds": 0.00031031700018502306
+        },
+        "nominal_trims": {
+          "calls": 1,
+          "inclusive_seconds": 3.233216226000877,
+          "exclusive_seconds": 0.0005139910008438164
+        },
+        "powered_trim": {
+          "calls": 152,
+          "inclusive_seconds": 299.4430093419978,
+          "exclusive_seconds": 0.30781806298000447
+        },
+        "print_fit": {
+          "calls": 1,
+          "inclusive_seconds": 0.005539417999898433,
+          "exclusive_seconds": 0.005539417999898433
+        },
+        "report_preparation": {
+          "calls": 1,
+          "inclusive_seconds": 0.010951398000543122,
+          "exclusive_seconds": 0.010951398000543122
+        },
+        "roll_authority": {
+          "calls": 1,
+          "inclusive_seconds": 3.238574177999908,
+          "exclusive_seconds": 0.0002925099997810321
+        },
+        "section_load": {
+          "calls": 6,
+          "inclusive_seconds": 6.05028645600396,
+          "exclusive_seconds": 5.005316321005012
+        },
+        "section_stall_polars": {
+          "calls": 66,
+          "inclusive_seconds": 15.226254285986215,
+          "exclusive_seconds": 15.226254285986215
+        },
+        "spar": {
+          "calls": 1,
+          "inclusive_seconds": 2.889000825234689e-06,
+          "exclusive_seconds": 2.889000825234689e-06
+        },
+        "stall_batch": {
+          "calls": 1,
+          "inclusive_seconds": 4.247951518998889,
+          "exclusive_seconds": 0.0006690439986414276
+        },
+        "trim_case": {
+          "calls": 312,
+          "inclusive_seconds": 1195.840498274998,
+          "exclusive_seconds": 0.13502121904275555
+        },
+        "workbook_parse": {
+          "calls": 1,
+          "inclusive_seconds": 0.00523895399965113,
+          "exclusive_seconds": 0.00523895399965113
+        }
+      }
+    },
+    {
+      "batch": "fw3-ovl-2389a140-compact-stock",
+      "evaluation_id": "evaluation-f794b79178b84d629989283668eee404",
+      "wall_seconds": 84.20131312299964,
+      "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+      "effective_cpu_limit": 24,
+      "peak_concurrent_workers": 24,
+      "compute": {
+        "mode": "all",
+        "cpu_limit": null,
+        "use_accelerators": true
+      },
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "mesh_results": {
+          "valid": 40,
+          "unresolved": 8
+        },
+        "w7_calls": {
+          "cold expected": 1,
+          "cold high": 1,
+          "cold low": 1,
+          "warm high": 1,
+          "warm expected": 1,
+          "warm low": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "bounded",
+        "cg_stations_verified": 8,
+        "cg_stations_evaluated": 8
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "passes",
+        "W3": "passes",
+        "W4": "passes",
+        "W5": "passes",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "open"
+      },
+      "stage_totals": {
+        "attached_flow_polars": {
+          "calls": 6,
+          "inclusive_seconds": 1.0692840430001525,
+          "exclusive_seconds": 1.0692840430001525
+        },
+        "avl_call": {
+          "calls": 2194,
+          "inclusive_seconds": 1128.1301808759563,
+          "exclusive_seconds": 1126.823513160958
+        },
+        "avl_lattice_setup": {
+          "calls": 2194,
+          "inclusive_seconds": 0.10865638498762564,
+          "exclusive_seconds": 0.10865638498762564
+        },
+        "avl_lattice_write": {
+          "calls": 2194,
+          "inclusive_seconds": 1.3066677149981842,
+          "exclusive_seconds": 1.3066677149981842
+        },
+        "avl_trim": {
+          "calls": 478,
+          "inclusive_seconds": 258.9032608919988,
+          "exclusive_seconds": 0.30725874999552616
+        },
+        "case_batch": {
+          "calls": 10,
+          "inclusive_seconds": 159.46160671399957,
+          "exclusive_seconds": 8.520828654001889
+        },
+        "catalog_and_input_hashes": {
+          "calls": 1,
+          "inclusive_seconds": 0.0003444939993642038,
+          "exclusive_seconds": 0.0003444939993642038
+        },
+        "cg_scan": {
+          "calls": 1,
+          "inclusive_seconds": 72.26924862399937,
+          "exclusive_seconds": 0.00828312200064829
+        },
+        "cg_station_pair": {
+          "calls": 144,
+          "inclusive_seconds": 1171.0739319000058,
+          "exclusive_seconds": 0.006629674006035202
+        },
+        "cruise_evidence": {
+          "calls": 1,
+          "inclusive_seconds": 1.7539765139990777,
+          "exclusive_seconds": 0.00033581199932086747
+        },
+        "envelope_fit": {
+          "calls": 1,
+          "inclusive_seconds": 6.2399994931183755e-06,
+          "exclusive_seconds": 6.2399994931183755e-06
+        },
+        "evaluation": {
+          "calls": 1,
+          "inclusive_seconds": 83.3846987220004,
+          "exclusive_seconds": 0.009469853001064621
+        },
+        "first_section_stall": {
+          "calls": 6,
+          "inclusive_seconds": 21.446205839998584,
+          "exclusive_seconds": 0.009441283993510297
+        },
+        "full_throttle_trims": {
+          "calls": 1,
+          "inclusive_seconds": 2.3995705359993735,
+          "exclusive_seconds": 0.0003230869988328777
+        },
+        "geometry_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.002289699001266854,
+          "exclusive_seconds": 0.002289699001266854
+        },
+        "hand_launch_screens": {
+          "calls": 1,
+          "inclusive_seconds": 30.77087863700035,
+          "exclusive_seconds": 0.0002527679989725584
+        },
+        "hand_launch_study": {
+          "calls": 1,
+          "inclusive_seconds": 83.35668383200027,
+          "exclusive_seconds": 0.0
+        },
+        "input_snapshot": {
+          "calls": 1,
+          "inclusive_seconds": 0.0014903840001352364,
+          "exclusive_seconds": 0.0014903840001352364
+        },
+        "intent_workbook_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.005402962000516709,
+          "exclusive_seconds": 0.005402962000516709
+        },
+        "lifting_line": {
+          "calls": 1164,
+          "inclusive_seconds": 529.1583821440072,
+          "exclusive_seconds": 529.1583821440072
+        },
+        "ll_diagnostic_case": {
+          "calls": 48,
+          "inclusive_seconds": 365.2478968919986,
+          "exclusive_seconds": 0.1466755300079967
+        },
+        "nominal_ll_diagnostics": {
+          "calls": 1,
+          "inclusive_seconds": 41.197537068999736,
+          "exclusive_seconds": 0.0004066459987370763
+        },
+        "nominal_trims": {
+          "calls": 1,
+          "inclusive_seconds": 3.5252277230010804,
+          "exclusive_seconds": 0.0005458790019474691
+        },
+        "powered_trim": {
+          "calls": 152,
+          "inclusive_seconds": 301.37649985898497,
+          "exclusive_seconds": 0.31492753996280953
+        },
+        "print_fit": {
+          "calls": 1,
+          "inclusive_seconds": 0.005350900999474106,
+          "exclusive_seconds": 0.005350900999474106
+        },
+        "report_preparation": {
+          "calls": 1,
+          "inclusive_seconds": 0.01213254499998584,
+          "exclusive_seconds": 0.01213254499998584
+        },
+        "roll_authority": {
+          "calls": 1,
+          "inclusive_seconds": 3.2444465320004383,
+          "exclusive_seconds": 0.0006138080007076496
+        },
+        "section_load": {
+          "calls": 6,
+          "inclusive_seconds": 6.05579775499973,
+          "exclusive_seconds": 4.986513711999578
+        },
+        "section_stall_polars": {
+          "calls": 66,
+          "inclusive_seconds": 15.380966801005343,
+          "exclusive_seconds": 15.380966801005343
+        },
+        "spar": {
+          "calls": 1,
+          "inclusive_seconds": 2.6219986466458067e-06,
+          "exclusive_seconds": 2.6219986466458067e-06
+        },
+        "stall_batch": {
+          "calls": 1,
+          "inclusive_seconds": 4.311930104999192,
+          "exclusive_seconds": 0.0004479039998841472
+        },
+        "trim_case": {
+          "calls": 312,
+          "inclusive_seconds": 1201.5718410350091,
+          "exclusive_seconds": 0.1439432550650963
+        },
+        "workbook_parse": {
+          "calls": 1,
+          "inclusive_seconds": 0.005148119000295992,
+          "exclusive_seconds": 0.005148119000295992
+        }
+      }
+    },
+    {
+      "batch": "fw3-ovl-2389a140-compact-custom",
+      "evaluation_id": "evaluation-59dce2c198d244ce866cfe264bb75351",
+      "wall_seconds": 243.19775631599987,
+      "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+      "effective_cpu_limit": 6,
+      "peak_concurrent_workers": 6,
+      "compute": {
+        "mode": "custom",
+        "cpu_limit": 6,
+        "use_accelerators": false
+      },
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "mesh_results": {
+          "valid": 40,
+          "unresolved": 8
+        },
+        "w7_calls": {
+          "warm expected": 1,
+          "cold expected": 1,
+          "cold high": 1,
+          "warm low": 1,
+          "cold low": 1,
+          "warm high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "bounded",
+        "cg_stations_verified": 8,
+        "cg_stations_evaluated": 8
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "passes",
+        "W3": "passes",
+        "W4": "passes",
+        "W5": "passes",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "open"
+      },
+      "stage_totals": {
+        "attached_flow_polars": {
+          "calls": 6,
+          "inclusive_seconds": 1.0607312470001489,
+          "exclusive_seconds": 1.0607312470001489
+        },
+        "avl_call": {
+          "calls": 2194,
+          "inclusive_seconds": 1062.7823931499915,
+          "exclusive_seconds": 1062.3966355099728
+        },
+        "avl_lattice_setup": {
+          "calls": 2194,
+          "inclusive_seconds": 0.05750824398637633,
+          "exclusive_seconds": 0.05750824398637633
+        },
+        "avl_lattice_write": {
+          "calls": 2194,
+          "inclusive_seconds": 0.38575764001870994,
+          "exclusive_seconds": 0.38575764001870994
+        },
+        "avl_trim": {
+          "calls": 478,
+          "inclusive_seconds": 231.9056394509771,
+          "exclusive_seconds": 0.1977855959921726
+        },
+        "case_batch": {
+          "calls": 10,
+          "inclusive_seconds": 491.82565479500045,
+          "exclusive_seconds": 175.44354218600165
+        },
+        "catalog_and_input_hashes": {
+          "calls": 1,
+          "inclusive_seconds": 0.0003415490009501809,
+          "exclusive_seconds": 0.0003415490009501809
+        },
+        "cg_scan": {
+          "calls": 1,
+          "inclusive_seconds": 206.91983919400082,
+          "exclusive_seconds": 0.0067236380000395
+        },
+        "cg_station_pair": {
+          "calls": 144,
+          "inclusive_seconds": 1071.9910520830035,
+          "exclusive_seconds": 0.004938475003655185
+        },
+        "cruise_evidence": {
+          "calls": 1,
+          "inclusive_seconds": 1.0844485180004995,
+          "exclusive_seconds": 0.0003408680004213238
+        },
+        "envelope_fit": {
+          "calls": 1,
+          "inclusive_seconds": 4.9889986257767305e-06,
+          "exclusive_seconds": 4.9889986257767305e-06
+        },
+        "evaluation": {
+          "calls": 1,
+          "inclusive_seconds": 242.71528254700024,
+          "exclusive_seconds": 0.05128682499889692
+        },
+        "first_section_stall": {
+          "calls": 6,
+          "inclusive_seconds": 21.221175583999866,
+          "exclusive_seconds": 0.009565391999785788
+        },
+        "full_throttle_trims": {
+          "calls": 1,
+          "inclusive_seconds": 4.788025723000828,
+          "exclusive_seconds": 0.000508478000483592
+        },
+        "geometry_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.0024871400000847643,
+          "exclusive_seconds": 0.0024871400000847643
+        },
+        "hand_launch_screens": {
+          "calls": 1,
+          "inclusive_seconds": 27.327473412999097,
+          "exclusive_seconds": 0.0002158109982701717
+        },
+        "hand_launch_study": {
+          "calls": 1,
+          "inclusive_seconds": 242.6448440130007,
+          "exclusive_seconds": 0.0
+        },
+        "input_snapshot": {
+          "calls": 1,
+          "inclusive_seconds": 0.0015596349985571578,
+          "exclusive_seconds": 0.0015596349985571578
+        },
+        "intent_workbook_read": {
+          "calls": 1,
+          "inclusive_seconds": 0.005687066000973573,
+          "exclusive_seconds": 0.005687066000973573
+        },
+        "lifting_line": {
+          "calls": 1164,
+          "inclusive_seconds": 354.7988924100009,
+          "exclusive_seconds": 354.7988924100009
+        },
+        "ll_diagnostic_case": {
+          "calls": 48,
+          "inclusive_seconds": 244.6536742249973,
+          "exclusive_seconds": 0.09964297199439898
+        },
+        "nominal_ll_diagnostics": {
+          "calls": 1,
+          "inclusive_seconds": 233.43745592800042,
+          "exclusive_seconds": 0.0002893190012400737
+        },
+        "nominal_trims": {
+          "calls": 1,
+          "inclusive_seconds": 5.02608486400095,
+          "exclusive_seconds": 0.0002843650017894106
+        },
+        "powered_trim": {
+          "calls": 152,
+          "inclusive_seconds": 240.47846623899204,
+          "exclusive_seconds": 0.23027258998990874
+        },
+        "print_fit": {
+          "calls": 1,
+          "inclusive_seconds": 0.00523991299996851,
+          "exclusive_seconds": 0.00523991299996851
+        },
+        "report_preparation": {
+          "calls": 1,
+          "inclusive_seconds": 0.010780547001559171,
+          "exclusive_seconds": 0.010780547001559171
+        },
+        "roll_authority": {
+          "calls": 1,
+          "inclusive_seconds": 9.075980964998962,
+          "exclusive_seconds": 0.0003539079989423044
+        },
+        "section_load": {
+          "calls": 6,
+          "inclusive_seconds": 6.036422099998163,
+          "exclusive_seconds": 4.975690852998014
+        },
+        "section_stall_polars": {
+          "calls": 66,
+          "inclusive_seconds": 15.175188092001918,
+          "exclusive_seconds": 15.175188092001918
+        },
+        "spar": {
+          "calls": 1,
+          "inclusive_seconds": 3.1290001061279327e-06,
+          "exclusive_seconds": 3.1290001061279327e-06
+        },
+        "stall_batch": {
+          "calls": 1,
+          "inclusive_seconds": 4.176333438999791,
+          "exclusive_seconds": 0.0012708619997283677
+        },
+        "trim_case": {
+          "calls": 312,
+          "inclusive_seconds": 1097.9240249769991,
+          "exclusive_seconds": 0.1096529970291158
+        },
+        "workbook_parse": {
+          "calls": 1,
+          "inclusive_seconds": 0.005387922999943839,
+          "exclusive_seconds": 0.005387922999943839
+        }
+      }
+    }
+  ],
+  "trial_wall_seconds_basis": "MCP client round trip",
+  "same_day_control": {
+    "source_commit": "465a0eaaf20adbcbf38df1d5763d474392e76ea4",
+    "model_sha256": "0e0438f3385dc53831002200d365c80b07b61c6a5bb359d1beb363acdb692bea",
+    "runs": [
+      {
+        "batch": "fw3-ovl-control-465a0eaa-compact-stock",
+        "evaluation_id": "evaluation-bf4124ff4678447b84fa16defbd7c7df",
+        "wall_seconds": 189.7733857889998,
+        "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+        "effective_cpu_limit": 24,
+        "peak_concurrent_workers": 24,
+        "compute": {
+          "mode": "all",
+          "cpu_limit": null,
+          "use_accelerators": true
+        },
+        "coverage": {
+          "expected_trim_cases": 16,
+          "solved_trim_cases": 16,
+          "mesh_results": {
+            "valid": 40,
+            "unresolved": 8
+          },
+          "w7_calls": {
+            "cold low": 1,
+            "warm high": 1,
+            "warm low": 1,
+            "cold expected": 1,
+            "cold high": 1,
+            "warm expected": 1
+          },
+          "required_trim_gaps": [],
+          "cg_status": "bounded",
+          "cg_stations_verified": 8,
+          "cg_stations_evaluated": 8
+        },
+        "requirement_status": {
+          "W1": "open",
+          "W2": "passes",
+          "W3": "passes",
+          "W4": "passes",
+          "W5": "passes",
+          "W6": "fails",
+          "W7": "fails",
+          "W8": "open",
+          "W9": "open",
+          "W10": "open",
+          "W11": "passes",
+          "W12": "open"
+        },
+        "stage_totals": {
+          "attached_flow_polars": {
+            "calls": 6,
+            "inclusive_seconds": 1.045888646000094,
+            "exclusive_seconds": 1.045888646000094
+          },
+          "avl_call": {
+            "calls": 2192,
+            "inclusive_seconds": 1068.7748929719728,
+            "exclusive_seconds": 1067.7655873979893
+          },
+          "avl_lattice_setup": {
+            "calls": 2192,
+            "inclusive_seconds": 0.11747161596758815,
+            "exclusive_seconds": 0.11747161596758815
+          },
+          "avl_lattice_write": {
+            "calls": 2192,
+            "inclusive_seconds": 1.0093055739835108,
+            "exclusive_seconds": 1.0093055739835108
+          },
+          "avl_trim": {
+            "calls": 478,
+            "inclusive_seconds": 246.07194765501845,
+            "exclusive_seconds": 0.3009468090858718
+          },
+          "case_batch": {
+            "calls": 7,
+            "inclusive_seconds": 109.46553162700184,
+            "exclusive_seconds": 6.692199267001342
+          },
+          "catalog_and_input_hashes": {
+            "calls": 1,
+            "inclusive_seconds": 0.00034629900073923636,
+            "exclusive_seconds": 0.00034629900073923636
+          },
+          "cg_scan": {
+            "calls": 1,
+            "inclusive_seconds": 61.63226081800167,
+            "exclusive_seconds": 0.01775012100006279
+          },
+          "cg_station_pair": {
+            "calls": 144,
+            "inclusive_seconds": 1116.9092566760137,
+            "exclusive_seconds": 0.007098780006344896
+          },
+          "envelope_fit": {
+            "calls": 1,
+            "inclusive_seconds": 4.954001269652508e-06,
+            "exclusive_seconds": 4.954001269652508e-06
+          },
+          "evaluation": {
+            "calls": 1,
+            "inclusive_seconds": 189.4904335480005,
+            "exclusive_seconds": 0.10911903500345943
+          },
+          "first_section_stall": {
+            "calls": 6,
+            "inclusive_seconds": 21.133704897001735,
+            "exclusive_seconds": 0.00871890400594566
+          },
+          "flight_day": {
+            "calls": 2,
+            "inclusive_seconds": 57.99257136000051,
+            "exclusive_seconds": 1.6970851279984345
+          },
+          "geometry_read": {
+            "calls": 1,
+            "inclusive_seconds": 0.003298747998996987,
+            "exclusive_seconds": 0.003298747998996987
+          },
+          "hand_launch_study": {
+            "calls": 1,
+            "inclusive_seconds": 189.3576637999995,
+            "exclusive_seconds": 0.006589125010577845
+          },
+          "input_snapshot": {
+            "calls": 1,
+            "inclusive_seconds": 0.0015337949989771005,
+            "exclusive_seconds": 0.0015337949989771005
+          },
+          "intent_workbook_read": {
+            "calls": 1,
+            "inclusive_seconds": 0.006373585998517228,
+            "exclusive_seconds": 0.006373585998517228
+          },
+          "lifting_line": {
+            "calls": 1164,
+            "inclusive_seconds": 454.3109569769531,
+            "exclusive_seconds": 454.3109569769531
+          },
+          "ll_diagnostic_case": {
+            "calls": 16,
+            "inclusive_seconds": 284.33956908599976,
+            "exclusive_seconds": 0.1212639650402707
+          },
+          "nominal_ll_diagnostics": {
+            "calls": 1,
+            "inclusive_seconds": 31.901338400000895,
+            "exclusive_seconds": 0.00021389900211943313
+          },
+          "powered_trim": {
+            "calls": 152,
+            "inclusive_seconds": 308.4182496590056,
+            "exclusive_seconds": 0.3452397769960953
+          },
+          "print_fit": {
+            "calls": 1,
+            "inclusive_seconds": 0.007698601000811323,
+            "exclusive_seconds": 0.007698601000811323
+          },
+          "report_preparation": {
+            "calls": 1,
+            "inclusive_seconds": 0.01265125700047065,
+            "exclusive_seconds": 0.01265125700047065
+          },
+          "section_load": {
+            "calls": 6,
+            "inclusive_seconds": 5.945513252998353,
+            "exclusive_seconds": 4.899624606998259
+          },
+          "section_stall_polars": {
+            "calls": 66,
+            "inclusive_seconds": 15.179472739997436,
+            "exclusive_seconds": 15.179472739997436
+          },
+          "spar": {
+            "calls": 1,
+            "inclusive_seconds": 3.2929983717622235e-06,
+            "exclusive_seconds": 3.2929983717622235e-06
+          },
+          "stall_batch": {
+            "calls": 1,
+            "inclusive_seconds": 4.439719282001533,
+            "exclusive_seconds": 0.00012046700067003258
+          },
+          "trim_case": {
+            "calls": 312,
+            "inclusive_seconds": 1161.5953320430126,
+            "exclusive_seconds": 0.13450244598243444
+          },
+          "workbook_parse": {
+            "calls": 1,
+            "inclusive_seconds": 0.005925231998844538,
+            "exclusive_seconds": 0.005925231998844538
+          }
+        }
+      }
+    ]
+  },
+  "schedule": {
+    "basis": "Elapsed seconds of each top-level stage. stall_batch, nominal_trims, roll_authority and cg_scan run in sequence on the evaluation thread. The other batches run beside them on background priority.",
+    "trials": [
+      {
+        "evaluation_id": "evaluation-2b4faf8e3ccc425cb6e500f44f4f6111",
+        "wall_seconds": 83.64073424799972,
+        "stages": {
+          "stall_batch": 4.206441721998999,
+          "full_throttle_trims": 2.1479472139999416,
+          "nominal_trims": 3.286269671998525,
+          "cruise_evidence": 1.7889361249999638,
+          "roll_authority": 3.283632406999459,
+          "hand_launch_screens": 29.599802325999917,
+          "nominal_ll_diagnostics": 40.62718334599958,
+          "cg_scan": 71.90362036100123,
+          "evaluation": 82.81446219099962
+        }
+      },
+      {
+        "evaluation_id": "evaluation-1518aa134027400f82b69969942bd19b",
+        "wall_seconds": 83.52190138499827,
+        "stages": {
+          "stall_batch": 4.247951518998889,
+          "full_throttle_trims": 2.124259185000483,
+          "nominal_trims": 3.233216226000877,
+          "cruise_evidence": 1.6619704090007872,
+          "roll_authority": 3.238574177999908,
+          "hand_launch_screens": 30.90314360999946,
+          "nominal_ll_diagnostics": 40.83546373200079,
+          "cg_scan": 71.99959304799995,
+          "evaluation": 82.75693122899975
+        }
+      },
+      {
+        "evaluation_id": "evaluation-f794b79178b84d629989283668eee404",
+        "wall_seconds": 84.20131312299964,
+        "stages": {
+          "stall_batch": 4.311930104999192,
+          "full_throttle_trims": 2.3995705359993735,
+          "nominal_trims": 3.5252277230010804,
+          "cruise_evidence": 1.7539765139990777,
+          "roll_authority": 3.2444465320004383,
+          "hand_launch_screens": 30.77087863700035,
+          "nominal_ll_diagnostics": 41.197537068999736,
+          "cg_scan": 72.26924862399937,
+          "evaluation": 83.3846987220004
+        }
+      },
+      {
+        "evaluation_id": "evaluation-59dce2c198d244ce866cfe264bb75351",
+        "wall_seconds": 243.19775631599987,
+        "stages": {
+          "stall_batch": 4.176333438999791,
+          "full_throttle_trims": 4.788025723000828,
+          "nominal_trims": 5.02608486400095,
+          "cruise_evidence": 1.0844485180004995,
+          "roll_authority": 9.075980964998962,
+          "hand_launch_screens": 27.327473412999097,
+          "cg_scan": 206.91983919400082,
+          "nominal_ll_diagnostics": 233.43745592800042,
+          "evaluation": 242.71528254700024
+        }
+      }
+    ]
+  },
+  "remaining_costs": {
+    "evaluation_id": "evaluation-1518aa134027400f82b69969942bd19b",
+    "wall_seconds": 83.52190138499827,
+    "basis": "Solver task seconds in the fastest all-compute trial, grouped by the stage that made the call. W7 polar work is recorded separately and is not included. The floor spreads all other solver work perfectly across 24 slots after the W7 batch, which every later stage waits for.",
+    "solver_task_seconds": [
+      {
+        "group": "cg_scan",
+        "solver": "avl_call",
+        "calls": 2013,
+        "task_seconds": 1035.7739191599958,
+        "seconds_per_call": 0.5145424337605543
+      },
+      {
+        "group": "nominal_ll_diagnostics",
+        "solver": "lifting_line",
+        "calls": 615,
+        "task_seconds": 363.14621110599364,
+        "seconds_per_call": 0.5904816440747864
+      },
+      {
+        "group": "cg_scan",
+        "solver": "lifting_line",
+        "calls": 446,
+        "task_seconds": 133.0646532380415,
+        "seconds_per_call": 0.29835124044403927
+      },
+      {
+        "group": "w5_rows_and_hand_launch_climb",
+        "solver": "avl_call",
+        "calls": 131,
+        "task_seconds": 65.90218903198911,
+        "seconds_per_call": 0.5030701452823596
+      },
+      {
+        "group": "w5_rows_and_hand_launch_climb",
+        "solver": "lifting_line",
+        "calls": 67,
+        "task_seconds": 20.353292302997943,
+        "seconds_per_call": 0.30378048213429765
+      },
+      {
+        "group": "nominal_trim_pairs",
+        "solver": "avl_call",
+        "calls": 26,
+        "task_seconds": 10.74171836700043,
+        "seconds_per_call": 0.41314301411540116
+      },
+      {
+        "group": "nominal_full_throttle_trims",
+        "solver": "avl_call",
+        "calls": 24,
+        "task_seconds": 10.076045205998525,
+        "seconds_per_call": 0.41983521691660525
+      },
+      {
+        "group": "nominal_trim_pairs",
+        "solver": "lifting_line",
+        "calls": 24,
+        "task_seconds": 5.350961972000732,
+        "seconds_per_call": 0.22295674883336383
+      },
+      {
+        "group": "cruise_evidence",
+        "solver": "lifting_line",
+        "calls": 12,
+        "task_seconds": 4.129124627002966,
+        "seconds_per_call": 0.3440937189169138
+      }
+    ],
+    "solver_task_seconds_total": 1648.5381150110206,
+    "w7_batch_seconds": 4.247951518998889,
+    "floor_seconds": 72.93703964445808,
+    "lifting_line_task_seconds": 526.0442432460368
+  },
+  "avl_process_occupancy": {
+    "basis": "Live avl processes counted every 0.25 s over 24 allowed CPUs. Background LL diagnostics occupy CPU slots without an avl process, so idle AVL slots are not idle CPUs.",
+    "overlapped": [
+      {
+        "run": "evaluation-2b4faf8e3ccc425cb6e500f44f4f6111",
+        "wall": 83.64,
+        "cg_scan": 71.9,
+        "trial": {
+          "seconds": 83.6,
+          "samples": 326,
+          "mean_avl": 13.31,
+          "idle_slot_fraction": 0.446,
+          "frac_le2": 0.144,
+          "frac_le6": 0.239,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 18045
+        },
+        "cg_window": {
+          "seconds": 72.0,
+          "samples": 279,
+          "mean_avl": 14.63,
+          "idle_slot_fraction": 0.39,
+          "frac_le2": 0.09,
+          "frac_le6": 0.165,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 18045
+        },
+        "pre_cg": {
+          "seconds": 11.6,
+          "samples": 46,
+          "mean_avl": 5.54,
+          "idle_slot_fraction": 0.769,
+          "frac_le2": 0.457,
+          "frac_le6": 0.674,
+          "peak_avl": 20,
+          "min_mem_avail_mib": 18617
+        }
+      },
+      {
+        "run": "evaluation-1518aa134027400f82b69969942bd19b",
+        "wall": 83.52,
+        "cg_scan": 72.0,
+        "trial": {
+          "seconds": 83.5,
+          "samples": 326,
+          "mean_avl": 13.2,
+          "idle_slot_fraction": 0.45,
+          "frac_le2": 0.16,
+          "frac_le6": 0.242,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 17990
+        },
+        "cg_window": {
+          "seconds": 72.0,
+          "samples": 280,
+          "mean_avl": 14.51,
+          "idle_slot_fraction": 0.395,
+          "frac_le2": 0.096,
+          "frac_le6": 0.171,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 17990
+        },
+        "pre_cg": {
+          "seconds": 11.4,
+          "samples": 45,
+          "mean_avl": 5.31,
+          "idle_slot_fraction": 0.779,
+          "frac_le2": 0.533,
+          "frac_le6": 0.667,
+          "peak_avl": 20,
+          "min_mem_avail_mib": 18420
+        }
+      },
+      {
+        "run": "evaluation-f794b79178b84d629989283668eee404",
+        "wall": 84.2,
+        "cg_scan": 72.27,
+        "trial": {
+          "seconds": 84.2,
+          "samples": 328,
+          "mean_avl": 13.3,
+          "idle_slot_fraction": 0.446,
+          "frac_le2": 0.149,
+          "frac_le6": 0.244,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 17990
+        },
+        "cg_window": {
+          "seconds": 72.3,
+          "samples": 281,
+          "mean_avl": 14.55,
+          "idle_slot_fraction": 0.394,
+          "frac_le2": 0.096,
+          "frac_le6": 0.178,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 17990
+        },
+        "pre_cg": {
+          "seconds": 11.8,
+          "samples": 46,
+          "mean_avl": 5.96,
+          "idle_slot_fraction": 0.752,
+          "frac_le2": 0.457,
+          "frac_le6": 0.63,
+          "peak_avl": 19,
+          "min_mem_avail_mib": 18538
+        }
+      }
+    ],
+    "custom_six": [
+      {
+        "run": "evaluation-59dce2c198d244ce866cfe264bb75351",
+        "wall": 243.2,
+        "cg_scan": 206.92,
+        "trial": {
+          "seconds": 243.2,
+          "samples": 965,
+          "mean_avl": 4.33,
+          "idle_slot_fraction": 0.819,
+          "frac_le2": 0.177,
+          "frac_le6": 1.0,
+          "peak_avl": 6,
+          "min_mem_avail_mib": 21043
+        },
+        "cg_window": {
+          "seconds": 207.0,
+          "samples": 821,
+          "mean_avl": 4.55,
+          "idle_slot_fraction": 0.81,
+          "frac_le2": 0.152,
+          "frac_le6": 1.0,
+          "peak_avl": 6,
+          "min_mem_avail_mib": 21043
+        },
+        "pre_cg": {
+          "seconds": 36.2,
+          "samples": 143,
+          "mean_avl": 3.14,
+          "idle_slot_fraction": 0.869,
+          "frac_le2": 0.315,
+          "frac_le6": 1.0,
+          "peak_avl": 6,
+          "min_mem_avail_mib": 21069
+        }
+      }
+    ],
+    "same_day_control": [
+      {
+        "run": "evaluation-bf4124ff4678447b84fa16defbd7c7df",
+        "wall": 189.77,
+        "cg_scan": 61.63,
+        "trial": {
+          "seconds": 189.8,
+          "samples": 749,
+          "mean_avl": 5.53,
+          "idle_slot_fraction": 0.77,
+          "frac_le2": 0.688,
+          "frac_le6": 0.716,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 18262
+        },
+        "cg_window": {
+          "seconds": 61.7,
+          "samples": 240,
+          "mean_avl": 15.88,
+          "idle_slot_fraction": 0.339,
+          "frac_le2": 0.104,
+          "frac_le6": 0.113,
+          "peak_avl": 24,
+          "min_mem_avail_mib": 18262
+        },
+        "pre_cg": {
+          "seconds": 128.0,
+          "samples": 508,
+          "mean_avl": 0.65,
+          "idle_slot_fraction": 0.973,
+          "frac_le2": 0.963,
+          "frac_le6": 1.0,
+          "peak_avl": 4,
+          "min_mem_avail_mib": 20572
+        }
+      }
+    ]
+  },
+  "process_memory": {
+    "basis": "VmHWM of spawned case workers and VmRSS of AVL children and the service, sampled every 0.25 s over the benchmark process tree",
+    "all_compute_three_trials": {
+      "worker_peak_rss_mib": 195,
+      "spawned_workers": 72,
+      "avl_peak_rss_mib": 70,
+      "server_peak_rss_mib": 232,
+      "max_live_avl": 24,
+      "max_live_workers": 24,
+      "min_mem_available_mib": 17990,
+      "max_process_tree_rss_mib": 6400
+    },
+    "custom_six": {
+      "worker_peak_rss_mib": 194,
+      "spawned_workers": 6,
+      "avl_peak_rss_mib": 70,
+      "server_peak_rss_mib": 218,
+      "max_live_avl": 6,
+      "max_live_workers": 6,
+      "min_mem_available_mib": 21043,
+      "max_process_tree_rss_mib": 1814
+    },
+    "same_day_control": {
+      "worker_peak_rss_mib": 195,
+      "spawned_workers": 87,
+      "avl_peak_rss_mib": 70,
+      "server_peak_rss_mib": 245,
+      "max_live_avl": 24,
+      "max_live_workers": 24,
+      "min_mem_available_mib": 18262,
+      "max_process_tree_rss_mib": 5894
+    }
+  },
+  "strict_audit": {
+    "reference": "fw3-stock-final-c7136fba-compact-stock.jsonl (c7136fba compact reference)",
+    "against_reference": "Only comparison_conditions.model_digest and model_sha256 differ for the four 2389a140 records",
+    "against_465a0eaa": "Only the two model-digest fields differ for the four 2389a140 records against fw3-gil-465a0eaa-compact-stock.jsonl",
+    "among_2389a140": "Zero differences between the first all-compute record, the other two and the custom six-CPU record",
+    "same_day_control": "Zero differences between the 465a0eaa control and the earlier 465a0eaa record"
+  },
+  "isolated_station_probe": {
+    "basis": "Compact study run in process to its CG scan, then station_checks at three off-grid stations in sequence, as the boundary bisection runs them. All compute, one evaluation at a time.",
+    "fresh_batch_per_station_924176e2": {
+      "source": "fw3-ovl/src-924176e2/src/planeopt",
+      "stations": [
+        {
+          "cg_mm": 132.9,
+          "seconds": 18.82791015300063,
+          "status": {
+            "static_margin_window": "pass",
+            "pitch_trim_throw": "pass",
+            "helix_angle": "pass"
+          }
+        },
+        {
+          "cg_mm": 133.0,
+          "seconds": 18.93905203600025,
+          "status": {
+            "static_margin_window": "pass",
+            "pitch_trim_throw": "pass",
+            "helix_angle": "pass"
+          }
+        },
+        {
+          "cg_mm": 133.1,
+          "seconds": 19.172030345000167,
+          "status": {
+            "static_margin_window": "pass",
+            "pitch_trim_throw": "pass",
+            "helix_angle": "pass"
+          }
+        }
+      ],
+      "prescan_seconds": 123.8517223050003,
+      "peak_workers": 18
+    },
+    "persistent_pool_2389a140": {
+      "source": "fw3-ovl/wt-2389a140/src/planeopt",
+      "stations": [
+        {
+          "cg_mm": 132.9,
+          "seconds": 18.083332907999647,
+          "status": {
+            "static_margin_window": "pass",
+            "pitch_trim_throw": "pass",
+            "helix_angle": "pass"
+          }
+        },
+        {
+          "cg_mm": 133.0,
+          "seconds": 18.22099245699974,
+          "status": {
+            "static_margin_window": "pass",
+            "pitch_trim_throw": "pass",
+            "helix_angle": "pass"
+          }
+        },
+        {
+          "cg_mm": 133.1,
+          "seconds": 18.130555579999054,
+          "status": {
+            "static_margin_window": "pass",
+            "pitch_trim_throw": "pass",
+            "helix_angle": "pass"
+          }
+        }
+      ],
+      "prescan_seconds": 10.59410876200127,
+      "settle_seconds": 50.0,
+      "peak_workers": 24
+    }
+  },
+  "avl_session_probe": {
+    "basis": "Same installed AVL binary on the compact lattice. Fresh: FlyingWingAVL.run, one subprocess per state. Session: one AVL process fed the same AeroSandbox keystrokes per state without the menu prefix, reading st output after an ft marker file. 20 states from the recorded warm forward launch roll check (CL matched with helix and roll), stationary alpha and pitch states and native CL/Cm trims. Differences compare every raw field AVL printed.",
+    "states": 20,
+    "fresh_mean": 0.48900073580016395,
+    "fresh_times": [
+      0.47423053400052595,
+      0.5163567639992834,
+      0.5162595060010062,
+      0.515889326999968,
+      0.5161621670013119,
+      0.5166101249997155,
+      0.5162637800003722,
+      0.5159472750001441,
+      0.516101871000501,
+      0.5162737820010079,
+      0.5158543120014656,
+      0.5167768470000738,
+      0.4659337859993684,
+      0.41551249399890366,
+      0.46595443099977274,
+      0.5163069769987487,
+      0.41561592100151756,
+      0.41605367199917964,
+      0.41600145700067515,
+      0.5159096879997378
+    ],
+    "session_first": 0.47919206600090547,
+    "session_rest_mean": 0.29642402747374846,
+    "session_times": [
+      0.47919206600090547,
+      0.342236860000412,
+      0.3341789959995367,
+      0.3284994160003407,
+      0.3319836779992329,
+      0.3291138679996948,
+      0.32296080499872915,
+      0.3416251730013755,
+      0.34404469699984475,
+      0.3473507349990541,
+      0.3426567149999755,
+      0.338858094999523,
+      0.25735447500119335,
+      0.18557299799977045,
+      0.2580123560001084,
+      0.2577805420005461,
+      0.2679234080005699,
+      0.17677863800054183,
+      0.26567837599941413,
+      0.259446691001358
+    ],
+    "max_abs_difference": 0.0,
+    "differences": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "keys_only_in_production": [
+      "Cl_roll",
+      "Clb Cnr / Clr Cnb",
+      "Cn_roll",
+      "D",
+      "L",
+      "Y",
+      "l_b",
+      "m_b",
+      "n_b",
+      "p",
+      "q",
+      "r"
+    ],
+    "shutdown_seconds": 0.003265235000071698,
+    "cg_reload_times": [
+      0.48682020799969905,
+      0.47172340100041765,
+      0.4718951129998459,
+      0.4694700899999589,
+      0.344276551000803,
+      0.4878706980016432
+    ],
+    "cg_reload_fresh_times": [
+      0.5164838520013291,
+      0.5166627439994045,
+      0.5167672640000092,
+      0.5166633560002083,
+      0.5162470550003491,
+      0.4659278279996215
+    ],
+    "cg_reload_differences": [
+      [
+        [
+          0.0,
+          "roll"
+        ],
+        [
+          0.0,
+          "rb/2V"
+        ],
+        [
+          0.0,
+          "r'b/2V"
+        ],
+        [
+          0.0,
+          "qc/2V"
+        ]
+      ],
+      [
+        [
+          0.03361500000000017,
+          "CLq"
+        ],
+        [
+          0.023513000000000117,
+          "Cmq"
+        ],
+        [
+          0.016278999999999988,
+          "Cma"
+        ],
+        [
+          0.0016100000000000003,
+          "Cm"
+        ]
+      ],
+      [
+        [
+          0.06723000000000035,
+          "CLq"
+        ],
+        [
+          0.046777999999999986,
+          "Cmq"
+        ],
+        [
+          0.032559000000000005,
+          "Cma"
+        ],
+        [
+          0.0032300000000000002,
+          "Cm"
+        ]
+      ],
+      [
+        [
+          0.10084500000000052,
+          "CLq"
+        ],
+        [
+          0.06979399999999991,
+          "Cmq"
+        ],
+        [
+          0.04883799999999999,
+          "Cma"
+        ],
+        [
+          0.00485,
+          "Cm"
+        ]
+      ],
+      [
+        [
+          0.10084500000000052,
+          "CLq"
+        ],
+        [
+          0.06979399999999991,
+          "Cmq"
+        ],
+        [
+          0.04883799999999999,
+          "Cma"
+        ],
+        [
+          0.00485,
+          "Cm"
+        ]
+      ],
+      [
+        [
+          0.06723000000000035,
+          "CLq"
+        ],
+        [
+          0.046777999999999986,
+          "Cmq"
+        ],
+        [
+          0.032559000000000005,
+          "Cma"
+        ],
+        [
+          0.0032300000000000002,
+          "Cm"
+        ]
+      ]
+    ]
+  }
+}

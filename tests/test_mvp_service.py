@@ -1,16 +1,21 @@
 import asyncio
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
 from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
+from time import perf_counter, sleep
 
+import psutil
 import pytest
 import yaml
 
+import planeopt
+from planeopt import fingerprint, mvp_evaluate
 from planeopt.mvp_candidate import read_candidate, spar_verdict
 from planeopt.mvp_evaluate import _source_git, empty_mass_check, evaluate
 from planeopt.mvp_inputs import ComponentMass, MassResult, read_workbook
@@ -20,6 +25,29 @@ REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "data" / "catalog"
 PROFILE = ((1., 0.), (.5, .08), (0., 0.), (.5, -.08), (1., 0.))
 SPAR_CHECKS = ("straight", "through_all_joints", "tip_engagement", "wall_clearance", "print_height")
+
+
+def server_parameters(*arguments, env=None):
+    """MCP stdio parameters that run the study server on the planeopt this test imported.
+
+    MCP gives its child only a few variables, such as HOME and PATH. Without
+    PYTHONPATH the server would import whatever planeopt the interpreter's
+    site-packages names, which can be another checkout.
+    """
+    from mcp import StdioServerParameters
+
+    source = Path(planeopt.__file__).resolve().parents[1]
+    return StdioServerParameters(
+        command=sys.executable, args=["-m", "planeopt.mvp_server", *arguments],
+        env={**(env or {}), "PYTHONPATH": str(source)}, cwd=source,
+    )
+
+
+def assert_server_source(record):
+    """The server that wrote the record ran the planeopt source under test."""
+    package = Path(planeopt.__file__).resolve().parent
+    assert record["provenance"]["model_sha256"] == fingerprint._package_digest().hex()
+    assert record["provenance"]["source_git"] == _source_git(package)
 
 
 def _write_json(path, data):
@@ -35,6 +63,19 @@ def design(tmp_path):
     for name in ("intent.yaml", "workbook.xlsx"):
         shutil.copyfile(REPO / "designs" / "sae-adv-2027" / name, folder / name)
     return folder
+
+
+def test_null_pack_capacity_leaves_the_installation_check_open(design, tmp_path):
+    catalog = tmp_path / "catalog"
+    shutil.copytree(CATALOG, catalog, ignore=shutil.ignore_patterns("sources"))
+    intent = yaml.safe_load((design / "intent.yaml").read_bytes())
+    pack = catalog / f"{read_workbook(design / 'workbook.xlsx', intent).parts['battery'].catalog_id}.json"
+    entry = json.loads(pack.read_text(encoding="utf-8"))
+    pack.write_text(json.dumps(entry | {"capacity_mah": None}), encoding="utf-8")
+    result = evaluate(design, "pending", None, None, catalog)
+    rows = [requirement for requirement in result["requirements"].values()
+            if f"Catalog battery '{entry['id']}' lacks capacity_mah" in str(requirement["reason"])]
+    assert rows and {requirement["status"] for requirement in rows} <= {"open", "cannot assess"}
 
 
 def _candidate(design, revision="sampled"):
@@ -61,7 +102,7 @@ def _candidate(design, revision="sampled"):
 
 def test_mvp_service_stdio_writes_immutable_evidence(design):
     pytest.importorskip("mcp")
-    from mcp import ClientSession, StdioServerParameters
+    from mcp import ClientSession
     from mcp.client.stdio import stdio_client
 
     _candidate(design)
@@ -70,15 +111,12 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     initial_inputs = {path: path.read_bytes() for path in input_files}
 
     async def exercise():
-        params = StdioServerParameters(
-            command=sys.executable, args=["-m", "planeopt.mvp_server", "--designs-root",
-                                          str(design.parent), "--catalog", str(CATALOG)],
-        )
+        params = server_parameters("--designs-root", str(design.parent), "--catalog", str(CATALOG))
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=30)) as client:
                 await client.initialize()
                 assert {tool.name for tool in (await client.list_tools()).tools} == {
-                    "evaluate_candidate", "compare_candidates",
+                    "evaluate_candidate", "verify_finalist_export", "compare_candidates",
                 }
 
                 async def call(tool, **inputs):
@@ -118,8 +156,13 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
     assert all(name in html for name in ("pending", "uninstalled", "Evidence unavailable"))
     assert original == first_path.read_bytes()
     assert initial_inputs == {path: path.read_bytes() for path in input_files}
-    assert json.loads((html_path.parent / "result.json").read_text(encoding="utf-8")) == comparison
+    assert Path(comparison["result"]) == html_path.parent / "result.json"
+    saved = json.loads(Path(comparison["result"]).read_text(encoding="utf-8"))
+    assert saved["comparison_conditions"] == first["comparison_conditions"]
+    assert comparison["payload_comparisons"] == saved["payload_comparisons"]
 
+    for record in (first, sampled):
+        assert_server_source(record)
     pending_provenance = first["provenance"]
     sampled_provenance = sampled["provenance"]
     assert sampled_provenance["model_sha256"] == sampled["comparison_conditions"]["model_digest"]
@@ -192,6 +235,166 @@ def test_source_git_follows_tracked_package_and_checks_source_dirtiness(tmp_path
     assert _source_git(package) == {"commit": commit, "package_dirty": False}
     module.write_text("# changed")
     assert _source_git(package) == {"commit": commit, "package_dirty": True}
+
+
+def test_service_commands_never_inherit_the_protocol_stdin(tmp_path):
+    """The MCP server reads requests from stdin, so its helper commands must not inherit it.
+
+    Stand-ins read stdin to its end. With the server's open protocol pipe they would
+    wait until the timeout and report nothing.
+    """
+    if sys.platform == "win32":
+        pytest.skip("The stand-in commands are POSIX shell scripts")
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    for name, output in (("git", "0123abcd"), ("nvidia-smi", "Stand-in GPU")):
+        path = commands / name
+        path.write_text(f"#!/bin/sh\ncat > /dev/null\necho {output}\n", encoding="utf-8")
+        path.chmod(0o755)
+    script = (
+        "import json, pathlib, planeopt\n"
+        "from planeopt.mvp_evaluate import _source_git\n"
+        "from planeopt.mvp_runtime import _nvidia_accelerator_models\n"
+        "print(json.dumps([_source_git(pathlib.Path(planeopt.__file__).parent), _nvidia_accelerator_models()]),"
+        " flush=True)\n"
+    )
+    environment = {**os.environ, "PATH": os.pathsep.join([str(commands), os.environ.get("PATH", "")]),
+                   "PYTHONPATH": os.pathsep.join(sys.path)}
+    process = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               text=True, env=environment)
+    try:
+        # Keep stdin open while the child runs, as an MCP client does.
+        source, accelerators = json.loads(process.stdout.readline())
+    finally:
+        process.stdin.close()
+        process.stdout.close()
+        process.wait(timeout=30)
+    assert source == {"commit": "0123abcd", "package_dirty": True}
+    assert accelerators == ["Stand-in GPU"]
+
+
+def test_source_git_timeout_kills_a_hung_git_and_the_child_holding_its_pipes(tmp_path, monkeypatch):
+    """Git's Windows wrapper leaves its pipes to its own child. The timeout must still end the call."""
+    if sys.platform == "win32":
+        pytest.skip("The stand-in git is a POSIX shell script")
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    holder = tmp_path / "holder.pid"
+    stand_in = commands / "git"
+    stand_in.write_text(f"#!/bin/sh\nsleep 60 &\necho $! > '{holder}.tmp'\nmv '{holder}.tmp' '{holder}'\nsleep 60\n",
+                        encoding="utf-8")
+    stand_in.chmod(0o755)
+    monkeypatch.setenv("PATH", os.pathsep.join([str(commands), os.environ.get("PATH", "")]))
+    monkeypatch.setattr(mvp_evaluate, "_GIT_TIMEOUT_SECONDS", .5)
+    communicate = subprocess.Popen.communicate
+    ready = []
+
+    def communicate_once_holding(self, *args, **kwargs):
+        # Start the timeout only once a child holds the pipes, however loaded the machine is.
+        if not ready:
+            deadline = perf_counter() + 30
+            while not holder.exists() and perf_counter() < deadline:
+                sleep(.01)
+            ready.append(perf_counter())
+            if not holder.exists():
+                pytest.fail("The stand-in git never started the child that holds its pipes")
+        return communicate(self, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess.Popen, "communicate", communicate_once_holding)
+    assert _source_git(Path(planeopt.__file__).parent) is None
+    assert perf_counter() - ready[0] < 5
+    child = int(holder.read_text())
+    deadline = perf_counter() + 5
+    while perf_counter() < deadline:
+        try:
+            if psutil.Process(child).status() == psutil.STATUS_ZOMBIE:
+                break
+        except psutil.NoSuchProcess:
+            break
+        sleep(.05)
+    else:
+        pytest.fail("The child holding git's pipes outlived the timeout")
+
+
+def test_failed_tree_kill_keeps_the_original_failure_and_ends_the_helper(monkeypatch):
+    """An error from the kill must not hide the interrupt, skip the drain or leave the helper stopped."""
+    communicate = subprocess.Popen.communicate
+    calls = []
+
+    def interrupted_once(self, *args, **kwargs):
+        calls.append((self, kwargs.get("timeout")))
+        if len(calls) == 1:
+            raise KeyboardInterrupt
+        return communicate(self, *args, **kwargs)
+
+    def kill_fails_after_suspending(process):
+        psutil.Process(process.pid).suspend()
+        raise OSError("kill failed")
+
+    monkeypatch.setattr(subprocess.Popen, "communicate", interrupted_once)
+    monkeypatch.setattr(mvp_evaluate, "_kill_tree", kill_fails_after_suspending)
+    with pytest.raises(KeyboardInterrupt):
+        mvp_evaluate._bounded_output([sys.executable, "-c", "import time; time.sleep(60)"], timeout=30)
+    process = calls[0][0]
+    assert [timeout for _, timeout in calls] == [30, 1]
+    assert process.poll() is not None
+
+
+def test_kill_tree_leaves_a_reaped_helpers_pid_alone(monkeypatch):
+    """A reaped helper's PID may already belong to an unrelated process."""
+    process = subprocess.Popen([sys.executable, "-c", "pass"], stdin=subprocess.DEVNULL)
+    process.wait(timeout=30)
+
+    def untouchable(*args, **kwargs):
+        pytest.fail("_kill_tree looked up a reaped helper's PID")
+
+    monkeypatch.setattr(mvp_evaluate.psutil, "Process", untouchable)
+    mvp_evaluate._kill_tree(process)
+
+
+def test_server_children_inherit_a_null_stdin_while_it_serves(tmp_path):
+    """Spawned case workers and solvers inherit descriptor 0, never the request pipe.
+
+    The case worker is started as production starts it, from a one-worker spawn
+    pool. On Windows a worker that inherited the request pipe hung at start-up.
+    """
+    pytest.importorskip("mcp")
+    script = (
+        "import anyio, json, multiprocessing, os, subprocess, sys\n"
+        "from concurrent.futures import ProcessPoolExecutor\n"
+        "def serve(main):\n"
+        "    child = subprocess.run([sys.executable, '-c', 'import sys; print(len(sys.stdin.read()))'],\n"
+        "                           capture_output=True, text=True, timeout=20)\n"
+        "    pool = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context('spawn'))\n"
+        "    try:\n"
+        "        worker = os.path.samestat(pool.submit(os.fstat, 0).result(timeout=60), os.stat(os.devnull))\n"
+        "    except Exception as error:\n"
+        "        worker = repr(error)\n"
+        "    print(json.dumps(dict(null=os.path.samestat(os.fstat(0), os.stat(os.devnull)),\n"
+        "                          child=child.stdout.strip(), worker=worker)), file=sys.stderr, flush=True)\n"
+        "    if worker is not True:\n"
+        "        # A worker that never started would hold the pool's shutdown.\n"
+        "        os._exit(1)\n"
+        "    pool.shutdown()\n"
+        "anyio.run = serve\n"
+        "from planeopt.mvp_server import main\n"
+        "main()\n"
+    )
+    process = subprocess.Popen(
+        [sys.executable, "-c", script, "--designs-root", str(tmp_path), "--catalog", str(CATALOG)],
+        stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+    )
+    try:
+        # The request pipe stays open, as it does under an MCP client.
+        process.stdin.write("pending request bytes\n")
+        process.stdin.flush()
+        report = json.loads(process.stderr.readline())
+    finally:
+        process.stdin.close()
+        process.stderr.close()
+        process.wait(timeout=30)
+    assert report == {"null": True, "child": "0", "worker": True}
 
 
 def test_candidate_uses_original_spar_checks_and_verifies_provenance(design):

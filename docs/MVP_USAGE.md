@@ -1,6 +1,6 @@
 # Evaluating a fixed aircraft candidate
 
-The SAE study lives in [designs/sae-adv-2027](../designs/sae-adv-2027/). The Optimizer evaluates a named geometry revision and the current workbook. It saves the inputs' hashes, solver settings, per-case results and requirement evidence with each run. The two operations are available over MCP stdio.
+The SAE study lives in [designs/sae-adv-2027](../designs/sae-adv-2027/) and the hand-launched flying-wing study lives in [designs/flying-wing-1](../designs/flying-wing-1/). The Optimizer evaluates a named geometry revision and the current workbook. It saves the inputs' hashes, solver settings, per-case results and requirement evidence with each run. The study server uses MCP stdio.
 
 ## Start the server
 
@@ -11,16 +11,87 @@ uv run --locked --extra mcp --extra cad python -m planeopt.mvp_server \
   --designs-root designs --catalog data/catalog
 ```
 
-The CAD extra enables distances to supplied STEP skins. R7 and R10 use the external MIT AVL executable on the server's PATH. The [AVL setup](MVP_SPIKE_AVL.md) records the tested installation. A missing prerequisite appears on the affected check.
+The CAD extra enables distances to supplied STEP skins and manufacturing fit checks. SAE R7 and R10 and the flying-wing trim, control and stability analyses use the external MIT AVL executable on the server's PATH. The [AVL setup](MVP_SPIKE_AVL.md) records the tested installation. A missing prerequisite appears on the affected check.
 
 | Operation | Arguments | Result |
 |---|---|---|
-| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `cases`, `predicted_payload_lb`, `include_detail` | R1–R11, P1 in pounds, prediction mismatch, sampled loft evidence and the saved evaluation ID. The default cases are empty and loaded. |
-| `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, payload ranges, pairwise comparisons and an absolute path to the static HTML. |
+| `evaluate_candidate` | `design_folder`, `candidate_revision`, optional `light_revision`, `cases`, `predicted_payload_lb`, `include_detail`, `compute` | Requirement verdicts, study measures, geometry evidence and the saved evaluation ID. The default cases come from the design workbook. Supply a payload prediction only for SAE and `light_revision` only for a full flying-wing export. |
+| `verify_finalist_export` | `design_folder`, `light_revision`, `full_revision` | Verified shared artifact digests and input bindings for this flying-wing finalist. A mismatch stops verification with the affected file or field named. `evaluate_candidate` makes the same check when given `light_revision`. |
+| `compare_candidates` | `design_folder`, `evaluation_ids` for two or more distinct revisions | Matched requirements, study measures, pairwise comparisons, each candidate's export mode and open gaps, and an absolute path to the static HTML. |
 
-A call with `{"design_folder":"sae-adv-2027","candidate_revision":"pending"}` exercises the checked-in workbook before geometry is available. The literal revision name `pending` is reserved for this operation. Every other name must identify an existing revision with a manifest. A misspelling produces an input error before a run is saved. For an issued revision, give its directory name and the prediction made before the run. Use `include_detail: true` for the full calculation, or open `runs/<run_id>/result.json`. Each MCP evaluation also saves the exact consumed workbook, intent, catalog and available candidate files in `runs/<run_id>/inputs/`. To replay it, copy that inputs directory to a new location and start the same server revision with its copied designs and catalog directories. A single selected mass case produces diagnostic results. A legal P1 requires both mass cases. Each comparison checks the intent, mass-case selection, atmosphere, runway friction, study speeds, catalog snapshot, model code and solver versions. Reevaluate older revisions under the same settings when these differ. Workbook installations can differ by candidate.
+A call with `{"design_folder":"sae-adv-2027","candidate_revision":"pending"}` exercises the checked-in workbook before geometry is available. The literal revision name `pending` is reserved for this operation. Every other name must identify an existing revision with a manifest. A misspelling produces an input error before a run is saved. For an issued revision, give its directory name and the prediction made before the run. The reply is a summary with the verdicts, the largest timings and the path of `runs/<run_id>/result.json`, which holds the full calculation. `include_detail: true` returns that whole record, which can exceed 1 MB. A comparison also replies with short requirement rows and the paths of its `result.json` and `comparison.html`. Its `candidates` list gives each candidate's `export_mode`, `finalist_match`, own `not_checked` gaps and a count of the operating points past the propeller data by check. Gaps shared by every candidate appear once under `not_checked`. Each MCP evaluation also saves the exact consumed workbook, intent, catalog and available candidate files in `runs/<run_id>/inputs/`. To replay it, copy that inputs directory to a new location and start the same server revision with its copied designs and catalog directories. A single selected mass case produces diagnostic results. A legal P1 requires both mass cases. Each comparison checks the intent, mass-case selection, atmosphere, runway friction, study speeds, catalog snapshot, model code and solver versions. A refused comparison names the settings that differ. Reevaluate older revisions under the same settings when these differ. Workbook installations can differ by candidate.
+
+### Choose the compute budget
+
+The server starts in `--compute-mode all`. A solve may use every CPU available to the process. The number of simultaneous cases also depends on available memory and independent work. Current solver backends use the CPU. To reserve capacity for other applications, start the server with, for example, `--compute-mode custom --cpu-limit 4 --no-accelerators`.
+
+To override the server setting for one call, pass `"compute": {"mode": "custom", "cpu_limit": 1, "use_accelerators": false}` or `"compute": {"mode": "all"}` to `evaluate_candidate`. The saved `result.json` records the requested setting, effective CPU limit, peak workers, native thread pools, accelerator use, cache hits and stage timings under `runtime`. Parallel tasks' times can overlap. To measure the 30-second goal, time the complete MCP request including report persistence. The benchmark starts a service and submits three fresh evaluations by default.
+
+Evaluations run one at a time, each with the full CPU budget. A second call waits for the first and can be cancelled while it waits. The server keeps answering during an evaluation, with pauses while a CAD file is read. Cancelling a call or closing the connection stops its evaluation at the next solver stage, kills its case workers and AVL processes, and saves nothing. A cancelled comparison also stops and saves nothing. If the server itself is killed, its case workers end by themselves and remove their temporary files, and a server that starts at least an hour later removes the input snapshot it left. It takes only a snapshot whose owner's file lock has ended, so servers that share a temporary folder from separate containers leave each other's alone.
+
+A dead process is never evidence. When a case worker dies, or AVL is killed, crashes, can't start or doesn't finish a state within its 60 s time limit, the evaluation stops with that reason and saves nothing. The usual cause is that the machine ran out of memory, so evaluate again with a lower `cpu_limit`. A timeout counts too, because AVL limits its own iterations and solves a state in about half a second. A state that AVL finishes without a solution is evidence and leaves its check open with `AVL found no solution for the state`. A flying-wing state that fails in a persistent AVL session, or takes over 20 s there, is first run again in a fresh process.
+
+Restart the server after editing or updating the Optimizer. It compares the package's code and data files with the ones it started with at the start and end of every evaluation and refuses to save a result when they differ. The server also refuses to start with `PLANEOPT_PROPS_DIR` set, because the model digest in each record covers only the shipped propeller tables. Add a table to `src/planeopt/data/props` instead.
+
+```sh
+uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py \
+  designs data/catalog flying-wing-1 REVISION timings.jsonl
+```
+
+## Hand-launch flying-wing study
+
+The study sends its inputs to the installed AVL executable and the stock AeroSandbox solvers. The Optimizer prepares geometry, selects the prescribed cases, drives trim, checks the returned forces and moments, and schedules independent work within the chosen compute budget. The run records the selected AVL executable's SHA-256.
+
+Call `evaluate_candidate` with `design_folder: flying-wing-1` and a revision from the [tailless bundle contract](FW_SPIKE.md). The workbook uses the `pack_forward` and `pack_aft` cases. Use `pending` to review the workbook before geometry arrives. The main flight day uses 0 °C and the warm day uses 20 °C at the same site elevation. The warm-day bare-wing stall prediction supplies P1 in m/s, with the first-stall station and low, expected and high estimates.
+
+A comparison declares a lower-stall-speed winner only when both candidates have confirmed eligibility and their reported ranges establish the order. W10 remains open for the designer's hand-launch decision, whatever its screens show. The evaluation and comparison replies and the comparison page list each day's launch-speed, thrust-to-weight and climb screen with its status, value, limit and reason. Its climb screen solves a steady climb up to the intent's `climb_angle_max` of 15°. When full throttle leaves thrust over after drag and weight at that angle, the screen reports the climb at 15° as a lower bound, launch speed × sin 15°, and judges the criterion against it. The bound counts only when both the full-throttle trim at 15° and the steady 15° climb at reduced thrust stay within the elevon travel. Otherwise the climb stays open and names the deflection. A screened candidate with incomplete evidence or a selected subset of mass cases has a diagnostic P1. Full run details include the trim comparison, section loads, both flight days, installed propulsion gaps and the proposed CG window or its unresolved reason.
+
+For a wing with tip fins, W4 derives one full-roll differential command. It takes the smallest available travel across both installed elevons, both roll directions and the ±2° band around every required signed AVL pitch trim. These cases cover forward CG at launch, both CGs at cruise and aft CG at fast speed, on both days with power off and on. For symmetric ±20° stops and a worst nominal trim of −5°, the command is 13° and the adverse elevon reaches −20° at the band edge. W4 reports the limiting case, elevon, direction, combined deflection and margin. W5 uses the same command as a bound when it directly tests roll at launch and during the CG search.
+
+AVL trims must stay inside the linear model's validity range (designer ruling 2026-12-12). AVL is linear and inviscid, so it can converge far past stall: the MH45 test wing at 12 m/s trims CL 2.4 at 57° angle of attack with −32° elevon. A trim or lift-matched AVL state whose solved angle of attack exceeds ±20°, or whose solved elevon exceeds ±90°, is unresolved evidence that names the limiting value. It is never used as a number. A required case that cannot trim inside this range leaves W2, W3, W4 and W5 open and the CG search treats the station as unresolved. A believable trim that needs more than the installed travel still fails W3 or W4.
+
+Search with `fw_export_candidate` in `mode: light`. `candidate.json` identifies `export_mode: light` and binds the workbook, catalog, definition, sections, controls, Converter files and `analysis.json` by SHA-256. Evaluate using that workbook and catalog, and re-export if either changes. The saved run includes the sampled panel segmentation, the spar screen and the estimated spar mass used for CG and inertia. W8, W9, skin fidelity and capped-fin manufacturing fit are open pending full CAD export. The comparison labels a light candidate and states that its recommended CG uses the section-estimated spar.
+
+`fw_export_candidate` returns a job at once. Poll `fw_export_status` with its `job_id` until the state is `done`, `failed` or `cancelled`, and treat `queued` and `running` as still in progress. Full exports run one at a time per WingBuilder server. A waiting one reports `queued` with `waiting_for` and `queued_s`. Light exports start straight away. Pass `timeout_s` on full exports, for example 1800, so that a hung one can't block the queue. The limit counts from the export's start.
+
+Export only shortlisted finalists in `mode: full` and evaluate each with the light revision it finalises as `light_revision`. The evaluation compares both exports before any solver runs and refuses a mismatch. The saved inputs then hold both revisions. `finalist_match` in the record and reply gives one of three states:
+
+| `finalist_match` | When | Eligibility |
+|---|---|---|
+| `verified` | The named light revision shares the definition, sections, controls, Converter files, centre station, fin joint, elevons, study settings, stock, workbook and catalog. | Decided by the requirements |
+| `not verified` | No `light_revision` was given and the design folder has light revisions. The reason lists up to ten of them and `light_revision_count` gives their number. | Held open by the `finalist_match` blocker |
+| `no light revision` | The design folder has no light revision, or `light_revision: none` declares that this export was never searched light. | Decided by the requirements |
+
+`none` is refused when a light revision in the folder has the same source revision, definition or sections.
+
+For full exports, W8 and W9 report the original WingBuilder spar and installation-clearance results. Both require evidence bound to the candidate CAD and evaluation workbook. W9 also binds the installation catalog and applies the intent's propeller-disc clearance floor. Missing, stale or inconsistent check evidence leaves the requirement open. A failed physical check in current evidence produces a fail verdict. Missing or changed bytes for an advertised artifact stop evaluation with an input error.
+
+### Power-set rules in the intent
+
+These optional keys sit under `configuration` in `intent.yaml`. The evaluator checks them before any solve.
+
+| Key | Value | Effect |
+|---|---|---|
+| `allowed_motors` | Nonempty list of catalog motor IDs | Refuses a workbook whose motor is another catalog motor. Without the key any catalog motor is accepted. |
+| `folding_propellers_only` | `true` or `false` (default) | `true` refuses a propeller whose catalog entry lacks `folding: true`. |
+| `propeller_table_above_range` | `refuse` (default) or `hold_top_re` | Sets how points above a propeller table's overall RPM or Reynolds range are treated. `refuse` leaves the check open unless a current, power or RPM limit binds inside the range. `hold_top_re` holds Ct and Cp at the table's top Reynolds number. The advance-ratio range is strict under both. |
+
+A broken rule, an unknown policy or a malformed value stops the evaluation with an input error that names the key or part. A part missing from the catalog leaves the dependent checks open instead.
+
+With `hold_top_re`, every operating point carries a `propeller_table` label. Its `status` compares the point with the runs measured at its condition, named in `data`: static runs at J = 0 and wind-tunnel runs in forward flight. A UIUC table's static runs often reach a higher RPM than its wind-tunnel runs, so a point can lie inside the table but past the measurements.
+
+- `measured`: inside those runs' advance ratios and Reynolds numbers, the two quantities Ct and Cp depend on.
+- `extrapolated`: inside the table's overall range but outside those runs. Ct and Cp follow the table's fit. Slow forward flight below the wind-tunnel runs' lowest advance ratio counts here, and its `basis` says the point lies between the static and wind-tunnel runs.
+- `held`: above the overall range, with Ct and Cp held. `coefficient_rpm` and `coefficient_re_75` state where they were read.
+- `computed`: inside an APC table, which is simulation output.
+
+`rpm_beyond_data`, `re_beyond_data` and `j_beyond_data` give the distance past those runs, or past an APC table's simulated range, negative below the slowest one. `data_rpm_max` and `data_re_max` give the top of that range. They are null when the table does not record the runs separately. RPM is reported for reference and does not decide the status. A check that read an extrapolated or held point, directly or through a powered trim, lists it under `propeller_table_held` with its case, status and distance. `tracked.propeller_table_hold` collects those lists by check, including the recommended CG, and `not_checked` names the checks. The default `refuse` policy adds no labels. Its forward-flight points can still follow the fit past the wind-tunnel runs.
+
+Some makers rate a motor for a limited time. When its catalog entry sets `continuous_rating_duration_s`, each operating point carries a `motor_rating` with that duration, and `not_checked` states that the current and power limits are not continuous ratings. A motor whose bench propeller isn't in the catalog can carry an effective resistance fitted from the ESC input instead of a `static_test`. Set its `effective_voltage_ratio` to 1 so the flight ESC's loss isn't counted twice. [Worked example](MVP_POWER_CALIBRATION.md#t-motor-mn2806-evo-kv650-effective-resistance) A required catalog rating that is missing or null leaves the power checks open and names the field. So does an explicit null in a fitted `effective_voltage_ratio`, `thrust_ratio` or `torque_ratio`. Only an absent key takes the default of 1, and a propeller then reads `uncalibrated`.
 
 ## Geometry and evidence
+
+For printed LW-PLA outer panels with comparable construction, apply the [UTAT outer-panel mass preset](UTAT_LWPLA_OUTER_PANEL.md) to the intended surface component in the design workbook; for regular-PLA panels, the provisional [FW1 regular-PLA preset](evidence/fw1-regular-pla-slice/README.md) `fw1-regular-pla-outer-panel-v1`. The evaluation uses the literal rates and source saved in that workbook.
 
 Put the immutable export in `geometry/<candidate_revision>/`. The version-1 reader is on the Optimizer side. The WingBuilder service can supply its native export through a future adapter. The archived geometry probe demonstrates the section format on actual WingBuilder sources. [Exporter and source pins](../tools/mvp_geometry_spike.py)
 

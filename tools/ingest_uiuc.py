@@ -20,7 +20,12 @@ Two honest differences from the APC path, both recorded in the output:
   wrong K is absorbed by the stored normalisation — but the REPORTED Reynolds is
   then good to roughly +/-20%, so `re_estimated` is set true.
 - **Narrower RPM band** (~2000-7000 vs APC's 1000-20000), so the fit extrapolates
-  outside it. `rpm_range` records what was actually covered.
+  outside it. `rpm_range` records what was actually covered. The static sweep
+  often runs faster than the wind-tunnel runs (CAM folding 9x6: 7,453 against
+  6,043 rpm), so `measured_ranges` also records each separately: the table's
+  overall maximum says nothing about forward flight. The 40 aero-naut CAM
+  folding tables of volume 3 carry it (2026-12-12). The other volumes' tables
+  gain it at their next fit.
 
 Run:
     uv run python tools/ingest_uiuc.py --fetch
@@ -67,10 +72,9 @@ C75_OVER_D = 0.0638
 #: so it is declared per (manufacturer, series) and kept reviewable rather than
 #: inferred from a filename. Sources: the UIUC volume pages' own headings, and
 #: AIAA 2020-2762 for the Volume 3 set ("Aero-Naut CAM Folding Propellers").
-#: CAM (Graupner/aero-naut) and Kavan's FK are folding lines; Master Airscrew's
-#: G/F is the glider/folding series; APC's Carbon Fiber blades are their folding
-#: glider product; KP's series is named "Folding" on the volume-2 page itself.
-#: Everything not listed here is treated as FIXED.
+#: CAM (Graupner/aero-naut) and Kavan's FK are folding lines; APC's Carbon Fiber
+#: blades are their folding glider product; KP's series is named "Folding" on the
+#: volume-2 page itself. Everything not listed here is treated as FIXED.
 FOLDING = {
     ("Aeronaut", "CAM Folding"),
     ("Aeronaut", "Carbon Electric"),
@@ -79,7 +83,12 @@ FOLDING = {
     ("Graupner", "CAM Slim"),
     ("Kavon", "FK"),
     ("KP", "Folding"),
-    ("Master_Airscrew", "G/F"),
+}
+
+#: Series once listed as folding that are not, with the correction written into
+#: each table's metadata.
+NOT_FOLDING = {
+    ("Master_Airscrew", "G/F"): "Corrected 2026-12-12 in the FW catalog review: Master Airscrew's G/F series are glass-filled nylon fixed-blade propellers, not folding blades. tools/ingest_uiuc.py had listed the series as folding.",
 }
 
 
@@ -298,6 +307,19 @@ def _rows(prop: dict, cache: Path) -> np.ndarray:
     return np.array(out) if out else np.empty((0, 4))
 
 
+def measured_ranges(rpm: np.ndarray, J: np.ndarray, Re: np.ndarray) -> dict:
+    """RPM and Reynolds coverage of the static (J=0) and wind-tunnel (J>0) rows."""
+    out = {}
+    for name, rows in (("static", J == 0), ("wind_tunnel", J > 0)):
+        if rows.any():
+            out[name] = {
+                "rpm_range": [int(rpm[rows].min()), int(rpm[rows].max())],
+                **({"j_range": [float(J[rows].min()), float(J[rows].max())]} if name == "wind_tunnel" else {}),
+                "re_range": [float(Re[rows].min()), float(Re[rows].max())],
+            }
+    return out
+
+
 def fit(prop: dict, cache: Path, out_dir: Path) -> dict:
     raw = _rows(prop, cache)
     if len(raw) == 0:
@@ -340,6 +362,8 @@ def fit(prop: dict, cache: Path, out_dir: Path) -> dict:
         "manufacturer": prop["manufacturer"],
         "series": prop["series"],
         "folding": (prop["manufacturer"], prop["series"]) in FOLDING,
+        **({"folding_basis": NOT_FOLDING[prop["manufacturer"], prop["series"]]}
+           if (prop["manufacturer"], prop["series"]) in NOT_FOLDING else {}),
         "diameter_in": prop["diameter_in"],
         "pitch_in": prop["pitch_in"],
         "re_coeff": re_coeff,
@@ -356,6 +380,7 @@ def fit(prop: dict, cache: Path, out_dir: Path) -> dict:
         if ok.any() else 0.0,
         "n_points": int(len(J)),
         "rpm_range": [int(rpm.min()), int(rpm.max())],
+        "measured_ranges": measured_ranges(rpm, J, Re),
         # Partial coverage is legitimate — fewer RPM files just means a narrower
         # Reynolds span — but it must be visible rather than folded silently
         # into the fit, so a reader can tell a full prop from a half-fetched one.

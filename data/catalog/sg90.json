@@ -1,0 +1,103 @@
+{
+  "id": "sg90",
+  "kind": "servo",
+  "maker": "Tower Pro",
+  "part_number": "SG90",
+  "datasheet": "https://servodatabase.com/servo/towerpro/sg90",
+  "read_date": "2026-12-10",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "product": "SG90 9 g analog micro servo",
+  "mass_kg": {
+    "low": 0.00855,
+    "expected": 0.009,
+    "high": 0.00945,
+    "basis": "Listed nominal 9.0 g (ServoDatabase listing of the Tower Pro SG90; no maker datasheet found online), ±5% study allowance pending weighing. Clones of the SG90 vary; weigh the installed pair."
+  },
+  "geometry_mm": {
+    "frame": "The servo's own frame is the source STEP's axes, in mm. Origin: centre of the main case box. +y: along the output shaft, from the case bottom out through the spline. x: across the 11.8 mm case width. z: along the case length and the mounting tabs; the output shaft sits toward +z. A workbook row places this origin at its station and turns the frame into workbook axes by rotation_x/y/z, extrinsic rotations about workbook x, then y, then z, in degrees. The fit check uses the envelope box; the horn is not in the source and is not checked.",
+    "units": "mm",
+    "envelope": {
+      "min": [
+        -5.9,
+        -11.35,
+        -16
+      ],
+      "max": [
+        5.9,
+        18.57,
+        16
+      ]
+    },
+    "case": {
+      "min": [
+        -5.9,
+        -11.35,
+        -11.25
+      ],
+      "max": [
+        5.9,
+        11.35,
+        11.25
+      ]
+    },
+    "mounting_tabs": {
+      "min": [
+        -5.9,
+        4.55,
+        -16
+      ],
+      "max": [
+        5.9,
+        7.05,
+        16
+      ]
+    },
+    "gear_tower": {
+      "min": [
+        -5.9,
+        11.35,
+        -3.45
+      ],
+      "max": [
+        5.9,
+        15.35,
+        11.25
+      ]
+    },
+    "output_shaft": {
+      "base": [
+        0,
+        15.35,
+        5.35
+      ],
+      "tip": [
+        0,
+        18.57,
+        5.35
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "radius": 2.3
+    }
+  },
+  "geometry_source": {
+    "file": "sources/sg90/SG90.STEP",
+    "sha256": "7aea2f087950e254d79c98648cb05fe6682f60ac3936e5143af2e2ccb77985a8",
+    "product": "SG90",
+    "maker": "Tower Pro",
+    "part_number": "SG90",
+    "identity_basis": "Designer identified this STEP as the standard SG90 used for the installed servos on 2026-12-10. The nominal case dimensions reproduce the SG90 catalog geometry.",
+    "schema": "AP214 (AUTOMOTIVE_DESIGN), 4 solids, written by SolidWorks 2026",
+    "supplied": "Designer, 2026-12-10, as a standard SG90. Reference only: no check reads it.",
+    "derivation": "tools/derive_servo_geometry.py"
+  },
+  "not_in_geometry": [
+    "output horn",
+    "cable beyond the case exit"
+  ]
+}

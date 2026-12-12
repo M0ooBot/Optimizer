@@ -1,0 +1,168 @@
+schema_version: 1
+design_id: flying-wing-1
+title: Winter flying wing
+brief: Build a simple 1.0–1.3 m flying wing and demonstrate controllable flight.
+sources:
+  - docs/PLAN-FLYING-WING.md section 2
+  - docs/FW_SOLVER_SPIKE.md
+configuration:
+  motors: 1
+  propellers: 1
+  wing: swept flying wing with fixed tip fins, rounded caps and two elevons
+  tail: none
+  departure: hand_launch
+  landing: belly
+  payload: false
+  pod: false
+  construction: regular PLA throughout (Plane-Slicer outer panels and a separate Bambu Studio centre section, fins and elevons) with carbon tubes
+  propulsion: centreline folding pusher
+  folding_propellers_only: true  # Designer ruling 2026-12-12: FW-3 may choose folding propellers only.
+  propeller_table_above_range: hold_top_re  # Designer option (a), 2026-12-12: hold the table's top-Reynolds coefficients above its RPM or Reynolds range; J stays strict.
+  allowed_motors: [tmotor-mn2806-evo-650]  # Designer ruling 2026-12-12: the only FW-1 motor, replacing kde2315xf-965; 160 W is its hard limit. FW-3 chooses the propeller, ESC and pack around it.
+  excluded: [flight control and stabilisation, landing loads, structural strength, gust response, launch dynamics, bounded numerical search]
+flight_cases:
+  site: Toronto area
+  field_elevation: {value: 150, unit: m}
+  design_day:
+    temperature: {value: 0, unit: degC}
+    approximate_density: {value: 1.27, unit: kg/m^3}
+    wind: {value: 0, unit: m/s}
+  warm_day:
+    temperature: {value: 20, unit: degC}
+    approximate_density: {value: 1.18, unit: kg/m^3}
+    wind: {value: 0, unit: m/s}
+  avionics_power: {low: 1, expected: 2, high: 4, unit: W, source: Provisional receiver and two-servo BEC input load}
+  climb_angle_max: {value: 15, unit: deg, source: Optimizer shallow-climb approximation}
+  launch_to_stall: {value: 1.2, unit: ratio}
+  cruise_and_fastest_speeds: Choose and justify for each study.
+mass_cases:
+  pack_forward: Complete flight installation with the pack at its forward station limit.
+  pack_aft: Complete flight installation with the pack at its aft station limit.
+requirements:
+  - id: W1
+    check: print_fit
+    type: must
+    statement: >
+      Projected span includes the fins and caps. Check the outer-panel footprint and
+      height with the root face on a Bambu P1S plate. Report the segments per half.
+      Each capped fin must fit the build volume in a chosen orientation. Report the
+      full centre-section extents for information. The designer splits it for printing.
+    numbers:
+      projected_span_min: {value: 1.00, unit: m}
+      projected_span_max: {value: 1.30, unit: m, source: "Designer 2026-12-11 spec 1 (regular PLA), raised from 1.20"}
+      build_volume_mm: {value: 256, unit: mm}
+  - id: W2
+    check: static_margin_window
+    type: must
+    statement: >
+      The aft CG meets the minimum and the forward CG meets the maximum at trim,
+      with and without power on both days. Apply the model band.
+    numbers:
+      static_margin_min: {value: 0.04, unit: MAC}
+      static_margin_max: {value: 0.15, unit: MAC}
+      static_margin_band: {value: 0.03, unit: MAC}
+  - id: W3
+    check: [pitch_trim_throw, throttle_trim_change]
+    type: must
+    statement: >
+      Symmetric elevon trim uses at most one third of the physical throw in each
+      direction, judged with the pitch model band. Check forward CG at launch,
+      both CGs at cruise and aft CG at fastest speed, on both days and with and
+      without power. Report the change from power off to full power.
+    numbers:
+      trim_throw_max: {value: 0.3333333333333333, unit: ratio}
+      pitch_trim_band: {value: 2, unit: deg}
+      elevon_throw: {value: 20, unit: deg}
+  - id: W4
+    check: control_mixing_travel
+    type: must
+    statement: >
+      Check both elevons in every W3 case with simultaneous pitch trim and
+      full roll command in either direction.
+  - id: W5
+    check: helix_angle
+    type: must
+    statement: >
+      Use AVL to check the wingtip helix angle at launch speed with the roll
+      travel remaining after pitch trim.
+    numbers:
+      wingtip_helix_min: {value: 0.07, unit: pb/(2V)}
+  - id: W6
+    check: lateral_directional
+    type: must
+    statement: >
+      At cruise, use AVL to check the yaw stiffness floor and negative roll
+      response to sideslip. Apply the AVL model band.
+    numbers:
+      cn_beta_min: {value: 0.04, unit: per rad}
+      avl_band: {value: 0.25, unit: ratio}
+  - id: W7
+    check: [stall_speed, stall_location]
+    type: must
+    statement: >
+      Name the first wing section to reach its own maximum lift. Bound the stall
+      speed at takeoff mass, the normalized first-stall station and the lift
+      fraction at the elevon's mid-span. The warm day governs the speed.
+    numbers:
+      stall_speed_max: {value: 8.0, unit: m/s}
+      stall_semispan_max: {value: 0.60, unit: ratio}
+      elevon_section_lift_fraction_max: {value: 0.90, unit: ratio}
+  - id: W8
+    check: spar
+    type: must
+    statement: >
+      One straight spar tube per half passes WingBuilder's check through the
+      root and fin joints. The tube sticks into the centre section's socket by
+      at least five times its size: the diameter of a round tube, the side of
+      a square one (designer, 2026-12-10). Each socket's outboard end sits at
+      the candidate's root joint. Moving the sockets follows the delegation of
+      equipment stations, but this floor always applies. Report the socket engagement
+      against the floor, full-diameter engagement and the wall margin.
+  - id: W9
+    check: envelope_fit
+    type: must
+    statement: >
+      WingBuilder confirms clearances for the pack over its station range, ESC,
+      receiver, servos, sockets and propeller disc at the workbook installation.
+    numbers:
+      propeller_disc_clearance_min: {value: 15, unit: mm}
+  - id: W10
+    check: hand_launch_screen
+    type: must
+    statement: >
+      Screen static thrust-to-weight, launch speed and full-throttle climb at
+      launch speed. Keep the verdict open for the designer's approval.
+    numbers:
+      thrust_to_weight_min: {value: 0.5, unit: ratio}
+      launch_speed_max: {value: 10, unit: m/s}
+      climb_rate_min: {value: 1.5, unit: m/s}
+  - id: W11
+    check: cruise_endurance
+    type: target
+    statement: Estimate cruise endurance. Apply the catalog usable share and landing reserve once each.
+    numbers:
+      cruise_duration_min: {value: 480, unit: s}
+      usable_energy_multiplier: {value: 0.8, unit: ratio, source: Provisional 20 percent landing reserve}
+  - id: W12
+    check: lateral_modes
+    type: must
+    statement: >
+      Compute lateral modes at cruise on both days with the workbook mass and
+      inertias. Require stable roll and adequate Dutch roll damping and spiral
+      stability or time to double. Vary Cn_beta, Cl_beta, Cn_r and Cl_p one at a
+      time. Report frequency, roll time constant and Cl_beta / Cn_beta.
+    numbers:
+      dutch_roll_damping_min: {value: 0.08, unit: ratio}
+      spiral_time_to_double_min: {value: 20, unit: s}
+      avl_band: {value: 0.25, unit: ratio}
+      dutch_roll_frequency_reference: {value: 0.4, unit: rad/s}
+      dutch_roll_damped_frequency_reference: {value: 0.15, unit: rad/s}
+      roll_time_constant_reference: {value: 1.4, unit: s}
+  - id: P1
+    check: stall_speed_measure
+    type: primary
+    statement: >
+      Rank eligible candidates by W7 stall speed, lowest first. Report the low,
+      expected and high estimates and the first-stall station. Of two eligible
+      aircraft, 7.2 m/s at the root ranks ahead of 7.6 m/s at 45 percent semispan.
+    formula: sqrt(2 * mass_kg * g / (air_density_kg_m3 * reference_area_m2 * first_section_stall_CL))

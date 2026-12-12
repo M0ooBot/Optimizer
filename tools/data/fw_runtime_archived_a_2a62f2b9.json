@@ -1,0 +1,751 @@
+{
+  "source_commit": "2a62f2b91a9a3dfd8f0bf8a7419cc0515463a4ce",
+  "evaluation_id": "evaluation-9204ae71c1ce40078ff166385a866572",
+  "wall_seconds": 1310.8401211210003,
+  "machine": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "node": "solve-device"
+  },
+  "solver_versions": {
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "avl": "3.52"
+  },
+  "model_sha256": "450c88232ffd6f577321d4743ddc5fd9200ff4ea4b37398c96b3b0b18ac4b348",
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "input_hashes": {
+    "intent.yaml": "1521d0759f02dbe5d7bed4785800226100541966b0d469f74f22729146aa79ad",
+    "workbook.xlsx": "fb1f8ce07fef98f71497c892cb844f6507131e0829bfe563f9d0fab30e2bb7d2",
+    "catalog": "28dbd225a8d97f9b605de5e93224285e1a9fabf893e410bac32e3cdf44fb87a6",
+    "candidate.json": "ad755106e9f09c13b58b296f51993fa046174b3ca7301c82236b05ca42e11caa",
+    "sections.json": "7d7ec54ec6207945d97b6a1c07bc4e0583eb804e2691eb60f9ad6c3988b75629",
+    "definition.json": "e0f95c29ee82e24c491b573d64348d43dbfd23a6c21e031ed455b3d8121da724",
+    "airframe.step": "03241e1d26548fbd8fcbe191099c087c4cad675b4e5e5af18c226b32babdff9b",
+    "centre_section.step": "4ec0eba641a20f176afe98eeb0d876551c8ec57f5c2bb588b82d00ac1eeaf372",
+    "elevon_left.step": "33e19909162b0f2b7e72c39dd815a3f1eb56440a44cbe9df134288f926a468a0",
+    "elevon_right.step": "cb27fefd06f2f52fc502e7ecd622d2c31d5d138a63243798888f9d87dceaf576",
+    "outer_panel_left.step": "2fef9b7dcf999287fd7d7fc11271d36d2aa2ddc520b42a545ee236d679f15ff6",
+    "outer_panel_right.step": "7e0260179e64b857eddfd4e686512830fbd8e91e538b168c87cf9306267692d0",
+    "tip_fin_left.step": "5a41d154fb729d5663600349ce2ad51a6737315cae6626f7d7fcba7d99f6e7a1",
+    "tip_fin_right.step": "cd2caa6674c4824ed465e7b54cd84a662ddd6ea910ea9cbe9bf59c107c466b02",
+    "wing.step": "9cf4b911b27b2f44d0dfd8d6b7d5799267e3319dcea1321b4ea6cfe2366beb10",
+    "outer_panel_left.airfoils.json": "4841e18d367aa106c3e005f13b7d7031e1ee3e5f3f4395fa332efe1db00e5a34",
+    "outer_panel_left_s01.sldcrv": "bbb03895f26c32665d93b2fe78b6f48d66e82569fbcd00b37ca49ea0d2544fee",
+    "outer_panel_left_s01_te.sldcrv": "3518051832e066a97ac041a85533d506901098c172476d96662df52eeb7ced33",
+    "outer_panel_left_s02.sldcrv": "5a0f4762cbe23eec9e076e8bc0aaaa087eebd6d4d1e4ab735c73c034fd059d37",
+    "outer_panel_left_s02_te.sldcrv": "ce3911eb7c751ad6f7ffc1487641b655c54435d14179619c48e4c9e2edc6b45c",
+    "outer_panel_left_s03.sldcrv": "5ca48a7b0679c22608048893d93acaed90fc4d0af6b7f2a0bb3371b9af2d9e56",
+    "outer_panel_left_s03_te.sldcrv": "8d9e917d29b6a4705367e6ed03cfbe47c563991fccf1df8c7ae9b6f2f074d424",
+    "outer_panel_left_s04.sldcrv": "e1a9161c691348a56e551cdc70181db944e1de887bde71a7665544c81a5e701a",
+    "outer_panel_left_s04_te.sldcrv": "6a9b592f1c16366e42959558b68190e8503a7f41f7aafc481633928c5330a0ad",
+    "outer_panel_left_s05.sldcrv": "e195ddd2640f807790ddbddbb7fc8f701c71f5e39d17ed74cd81e4b2a0c88a2d",
+    "outer_panel_left_s05_te.sldcrv": "e73b865c9f7bbac43a949f9a581b13c71338080c680b54dd269bb9c56b92d04c",
+    "outer_panel_left_s06.sldcrv": "ff34250d64f7b2cbeee5949af898c9ee1738890292dcc6f32787f236d179d4d7",
+    "outer_panel_left_s06_te.sldcrv": "4e86b42bcebee841d060c28b5cf771a614b63e394dda0e2ce3bda319e3ede729",
+    "outer_panel_left_s07.sldcrv": "50fcd8360729f7d8a25bacf0e0432cf6a768eb003b459d33cedded4070c8342b",
+    "outer_panel_left_s07_te.sldcrv": "300a10cc1b181ceea393814aedc8947e9c3854254f2c7f2e5b4294d57c2c83b7",
+    "outer_panel_left_s08.sldcrv": "97a80ab36b06c8fba9ad3e471c5893e8026888abf9fd66536d8174a9727e3aab",
+    "outer_panel_left_s08_te.sldcrv": "8ddba7ac35d5ee776a68ba2f7c3ad1492c891ebf08d4a4612b9a1c2b61f68b2b",
+    "outer_panel_left_s09.sldcrv": "591f86f6a24c2e37163556364f6f8e36a7875aadc09555c37317cfbb80fdafac",
+    "outer_panel_left_s09_te.sldcrv": "b2fe33037ef067abefc5bc15489610dbe7a4cdcbbed5c0d8e6eaac3deab2a313",
+    "outer_panel_left_s10.sldcrv": "5cf74ca181329c2868b02dea7f7dbc89ba85729dcfea990271239fdb56c5b495",
+    "outer_panel_left_s10_te.sldcrv": "6cf9edb6c761fea92f085f54862302ce7e348cffd2816d3249b3328332cf5994",
+    "outer_panel_left_s11.sldcrv": "ba81025ebca835c0147e99eb528a9afba4ce0d80835d0da7724afaaa588dca82",
+    "outer_panel_left_s11_te.sldcrv": "34408c86f9ea2b0b0f3d1d95560cb8484bcc49696d8a4d84fb98ac9a7ab9f7cb",
+    "outer_panel_left_s12.sldcrv": "54ef51a9434cb946cdc8726c171227c20c9897060457f3fa561c33980ac3577f",
+    "outer_panel_left_s12_te.sldcrv": "42133c5789da8ad13dcc07c174dc8cd7f1d64a258fc7a4ebb329ee8315ba3e58",
+    "outer_panel_left_s13.sldcrv": "37436423e6a9d7de60cdf8df774c73183d4a5fd99993150b525589c0f2a293db",
+    "outer_panel_left_s13_te.sldcrv": "e2a9711a107bad4f55d82f2ad52e3692ebf69db0770c0c36c352e61740b0bdd6",
+    "outer_panel_left_s14.sldcrv": "6adfad50078d4d46d05c7c5145a162793e93513bf9849bd4d7b2d72c889165bc",
+    "outer_panel_left_s14_te.sldcrv": "daad67f1923062dc78ee18d87eab111e3f5fdbf380603df80a8dbc1046e50a88",
+    "outer_panel_left_s15.sldcrv": "ff4159a116ee9f4c287a50a5d39423e1408cbcc8d19bc04908ff8c5216d2151f",
+    "outer_panel_left_s15_te.sldcrv": "2be4004a9a47944a1636b34e4c80f084b03e6a4ca487e873185c83307ac6141d",
+    "outer_panel_left_s16.sldcrv": "6b509a71ea8bfc84da712cc2c1b4cb8b25704e6a33357df6547716a9ec7c402d",
+    "outer_panel_left_s16_te.sldcrv": "d0c9d8b306c9a742caa61dba22428ba6fb499743adc2d1021589873eef2c6031",
+    "outer_panel_left_s17.sldcrv": "a726a2f9c488f4d9c2cfa4be1e96063df9f8432cac565030631f60ae2a5377f7",
+    "outer_panel_left_s17_te.sldcrv": "ec617640ed973869ccd5eeef1383926adc1c754e6425c12ee9e08775059fb0db",
+    "outer_panel_left_s18.sldcrv": "44a840900838b7841dbeab6e61c260071668e9c6bc6be49ea64c823022a8793c",
+    "outer_panel_left_s18_te.sldcrv": "b580576dca08e2631dbd19b93390363595a73ccf4ae891e953629ff8868d69c5",
+    "outer_panel_left_s19.sldcrv": "1d827acf7b2df45ce530517406cced9eb194aee82b5d2888c888bd5ec8456a34",
+    "outer_panel_left_s19_te.sldcrv": "e48322a69b7cd47a4601ae0bcab917ea0fcd92c1bf67ca33a087f9d0d87cd8e0",
+    "outer_panel_left_s20.sldcrv": "17e7687e20bb4ec8375e7001b3889e8975b3b0733eab2ffbb70fbca82b381bcb",
+    "outer_panel_left_s20_te.sldcrv": "85a3c621d43f13136fa25ecd18d02dac26924e02f2e975740b0dd9832f46e222",
+    "outer_panel_left_s21.sldcrv": "8a2000933d429858d056bf5489dd04d38557a40fe5e3f1f21d7fd9af0c0a7085",
+    "outer_panel_left_s21_te.sldcrv": "925ff40c2d26a6434f285a2057f23a042fcb9f908755ca2934d8f38ab1e23beb",
+    "outer_panel_left_s22.sldcrv": "1a2250dff2346e2bd359a2bd76667ee551e6373e4dbd0221d3af120338d4d555",
+    "outer_panel_left_s22_te.sldcrv": "93c0a965563ebb8bee5f5029ab4a2816a6015612a042903524c814d224965c61",
+    "outer_panel_left_s23.sldcrv": "e9c6764bc498000584ef5cc72b08fbd8e244f9c117d91ef7a58c97d1d2a74663",
+    "outer_panel_left_s23_te.sldcrv": "63b2fafab26aa01f7b9aec83e31bed9f0d58467b334698a6d6b1a1712cc05ac7",
+    "outer_panel_left_s24.sldcrv": "c2edab329b76a01dcc6060dbaec2027e2cc21ff19d5b0d29cdd5cdac5da49005",
+    "outer_panel_left_s24_te.sldcrv": "8568c90c654f475e80b7cd78083c977618afe00f9aa8e9d50315022a1cd26f81",
+    "outer_panel_left_s25.sldcrv": "0e356fb7950debd71bc3af13b13213064833780a3ed6e899c8c401a10e65cc20",
+    "outer_panel_left_s25_te.sldcrv": "7c5383664c45fa3c3ed24c64d8c662f2d71e07ceee9e7ea7ab15161fb90ec2e2",
+    "outer_panel_left_s26.sldcrv": "97e60cc830a5d59f07ff3e9767ed77eb28cdcc668a019b788c4530bc4e2108a0",
+    "outer_panel_left_s26_te.sldcrv": "db8e80f3fc162457565d710c6f0d06987cc7c95d4b1e0a8918b6a66f43be4ad3",
+    "outer_panel_left_s27.sldcrv": "708373e6c90be2573538b4514a745ccab6229eb2d4266bff7b656a8e2d472c4b",
+    "outer_panel_left_s27_te.sldcrv": "a0bb0e4ff4704c2eeaf9ef6acf109ac0575253240a4b0f79194402ac74aebcd5",
+    "outer_panel_left_s28.sldcrv": "0e902e5867c2669a9dd444791508dc423b50899a386b104c807e8652e7771422",
+    "outer_panel_left_s28_te.sldcrv": "517d0f7d2f4f838f08c07461c6df5793361fc5be4b7fa769b00f36023a259386",
+    "outer_panel_left_s29.sldcrv": "45934e624e39d89052d5f3c5443689c4378b83f3b98440b2c89d00ee40b41c2c",
+    "outer_panel_left_s29_te.sldcrv": "34ec1c787ca2c4b509da2fc52ed4eec6778d345195f21a14f6a752a8514bde4b",
+    "outer_panel_left_s30.sldcrv": "c10c1d381833757acce4d6a3bccb85e6e7218f92b54fab3fd86f26dffe836a18",
+    "outer_panel_left_s30_te.sldcrv": "b04358ee367ca905098d508452defbcad5215c3bbc3ee044aa6d57d228f3f6d7",
+    "outer_panel_left_s31.sldcrv": "1db0d210279daa11f3c20de08db2742a2386a2f8ceb9a52a07618819a91c9894",
+    "outer_panel_left_s31_te.sldcrv": "a5acfa7d7119a9a64a1203a92f800d3af9efd628a10a5ceed2bae30fda9c1520",
+    "outer_panel_left_s32.sldcrv": "280bcbabe8b575b1fba54c52249375efb6ad82e1d4bee26d895a5c70c272fdf4",
+    "outer_panel_left_s32_te.sldcrv": "c07f7cc6851c5f0514dc019311486848c699601870eb4f658bc634dbff3803cb",
+    "outer_panel_left_s33.sldcrv": "45695dc733242047b644e2167a16e21512838082d85c7accda2c275609ac3f35",
+    "outer_panel_left_s33_te.sldcrv": "0b01c4d93cb8a7270faf76ec5143b5f7725dc135ad71009be20abbd01562d197",
+    "outer_panel_right.airfoils.json": "6f3ed396ed203981a84cf0f1e4df4ab582516d325164900a8789a6483ae408ae",
+    "outer_panel_right_s01.sldcrv": "c957a77d14b5c357d0503c94d88ab906bb626ca1df4c91767515520ca7cda575",
+    "outer_panel_right_s01_te.sldcrv": "bd0904363e5bc21d2b5aa7a63e2a07f4049b71eb4e0e394c6ca92354e3cd907f",
+    "outer_panel_right_s02.sldcrv": "d1e0960e3dd2b054311f1ecbcb7e4d96418977caf05a1d280d7273f0c2c95ec2",
+    "outer_panel_right_s02_te.sldcrv": "65a2e5817b6002444262f08356d26c9754d6c84540d405242760d0ee88f85b08",
+    "outer_panel_right_s03.sldcrv": "076e218202b58eac7e47a15c20f1533e55fd4e02f5979db1bd2f770153ce7261",
+    "outer_panel_right_s03_te.sldcrv": "a2a2b6e5895642b9726456732a5f4b081ef0fe0c05139217e7098510a3e248f4",
+    "outer_panel_right_s04.sldcrv": "5f85fd13c356fe30cc43c2e8f3573308a486b2ba9838230c3dbbb83feab2e6a1",
+    "outer_panel_right_s04_te.sldcrv": "4e963b5ebd9a9b707bb7e84ac56ee975baef78ac9db5f67aa03d0c6e65fc6173",
+    "outer_panel_right_s05.sldcrv": "eb3dbb794855d8d26905caffd7a02cf0f11326d66a79a1432aa25d8f729696c9",
+    "outer_panel_right_s05_te.sldcrv": "cf5001c42d6859c133c7f7c57e771124df44603222cee59ea0b5fd2b804b9b95",
+    "outer_panel_right_s06.sldcrv": "7ddadf531021e3c379d58f40e0bd68d71b774602343acc49a8da8f219efb41c5",
+    "outer_panel_right_s06_te.sldcrv": "f23342e1cf360e1f12ca85ff94dedc8842d3aca73be77670380a3ddbcc4ec98f",
+    "outer_panel_right_s07.sldcrv": "b0e50181bc010598dc5fad71599af3a4410efb371d44ffe8c247e0c33f5c8d68",
+    "outer_panel_right_s07_te.sldcrv": "940ff55709868558bbe2649e496494af86ae204370aebe19f5c57623cbc13152",
+    "outer_panel_right_s08.sldcrv": "5441e5f8516e1a06c18221c9c3b425d674c68852cedbfdef9e3ba3a8d794afaf",
+    "outer_panel_right_s08_te.sldcrv": "f7c282a37b6c39c9f4c37ac04d967f89dbd0507371880e963531ea4580900352",
+    "outer_panel_right_s09.sldcrv": "58445e9ac32541ce2b4f4480cbf0101b9afef37bb0da0e2d1970cfd7e64b6eaa",
+    "outer_panel_right_s09_te.sldcrv": "6dfc68ebfe32c3057afe98bc8c2aa0ba055d23ae4770df11ac93a5873c97b59e",
+    "outer_panel_right_s10.sldcrv": "1910b4662be9134abbb0fd0eff39a301b2725f63315ade32e30bc78328b08812",
+    "outer_panel_right_s10_te.sldcrv": "9adcbc87e3b3f9043e6e157de27367c50b10b6ea3a5a16512b890802171c50d8",
+    "outer_panel_right_s11.sldcrv": "8a0fb4b126e66f6adb9f2cfe672e17c317c033bd49d89429e9c273a2632c2925",
+    "outer_panel_right_s11_te.sldcrv": "32791855e96203b5645d5ed072cb1867c62358a113484c5553987ffd64425589",
+    "outer_panel_right_s12.sldcrv": "2d3ea6647058e43225a233aa5d946ba5d9421b961ce6b82b6be9a7209f52b062",
+    "outer_panel_right_s12_te.sldcrv": "3d5d766a605dd4afbda74b4ccaff0f93dc298a63e0bf365a4ab3d434d7f0261b",
+    "outer_panel_right_s13.sldcrv": "2db6608673a93a71c422f9a4195b1bff98c720a56813ad208be9e9953701042e",
+    "outer_panel_right_s13_te.sldcrv": "a5d6f1f5420e4814a8b0d8d0ce41bfcb2b3e9a1ddc40bec2a5d4d2acda2f42e1",
+    "outer_panel_right_s14.sldcrv": "a42dbdfb8ba8cfd5724fe38074f772002405d012a6b41833827bb185ed09f822",
+    "outer_panel_right_s14_te.sldcrv": "92d9e579202a1ecbd8fbaa36e54e649c4f9443d783a23fa705e7c2099dfdfb7b",
+    "outer_panel_right_s15.sldcrv": "2cea3188237b06a5ce1c00d19123453697cb9483f9a8687ed533a6fbe91c1e52",
+    "outer_panel_right_s15_te.sldcrv": "c51997509863599dae07f284110a54a2ad78fd9f9437734a8cbb0854d82f9040",
+    "outer_panel_right_s16.sldcrv": "d019ed50de9639da7368903ac25edc093b94d6bf5c1b4962fa742165fd0698ff",
+    "outer_panel_right_s16_te.sldcrv": "c0fbe3f65b7bc794dc0c1962b87e89e49edc1e427aeab07d2c6172e42597b440",
+    "outer_panel_right_s17.sldcrv": "9505769c93f55c9d2c7dde74fb43b10e17d98f04af360d29b7338dbc03dac8a1",
+    "outer_panel_right_s17_te.sldcrv": "40c95707ce102eb0b0978a574333c6dc4ab33c297549c64c8f492eb3529b29b6",
+    "outer_panel_right_s18.sldcrv": "88315b02414e7f85ef1183cb6b3975cb534957223ab34953b679adcd54b57775",
+    "outer_panel_right_s18_te.sldcrv": "deb10c24b63711f95c376f840abbb8bacebb3cd9e2921b3e2434bb615b87d2f3",
+    "outer_panel_right_s19.sldcrv": "11e40ef63be376adc963493fe5dd23c56faacd45a1dc0ebbe1747d0d4c3ebc23",
+    "outer_panel_right_s19_te.sldcrv": "94d85f7f071ff5bad6915584ed02260c661b5c0cd5edc47c66cbbf04866c6d63",
+    "outer_panel_right_s20.sldcrv": "7dc0dfefd2820cafee348b167b93bc6e14e9ca784236ea3c92c2f0f687a46f38",
+    "outer_panel_right_s20_te.sldcrv": "51aea72c3c8f382fca4888d32bfb7fa1fd1d1649e873a238085bbefac9e37165",
+    "outer_panel_right_s21.sldcrv": "8b2ca9e093de92466ab4afc75dd617f022c59074c54aed145b336a6007bb7034",
+    "outer_panel_right_s21_te.sldcrv": "847b9087b6ded9727c41de2f52d03e85298ff2ba243d98cd2c326d01658d9dfb",
+    "outer_panel_right_s22.sldcrv": "ebce2bad219167904d41c52504c5e51fa29a97d1f1674523c3a7ca4363c1f544",
+    "outer_panel_right_s22_te.sldcrv": "61b8dcaa1a6855c9e47fc0a7974b637da324904bef81d6e30508cfb00f16e63c",
+    "outer_panel_right_s23.sldcrv": "68680cc8a4c181060d4d8bfa9d4d147746d9cfb27cfa621e767938c7be4a21be",
+    "outer_panel_right_s23_te.sldcrv": "a0abff35b7aa731e4a6e1ac7b180fbf786500359a86f75720cf8121b86303dd9",
+    "outer_panel_right_s24.sldcrv": "69756d8e282c59f1fec7f57bb6a8c5f5bb08d3de1dba2213d3c1256065119366",
+    "outer_panel_right_s24_te.sldcrv": "fe9310edd158f8e0412cfe625a786ef2945c1b3ff7f65d533aee8088f1facec8",
+    "outer_panel_right_s25.sldcrv": "7d15a8cf0849580ef07262ffb4d5fcb9c9b90d8706e4f1dd00b59a4fbc06dc1c",
+    "outer_panel_right_s25_te.sldcrv": "b8cb2faa56dda642868a7ab6658de353eaed29df0f4a17b87c0293fba9cea67d",
+    "outer_panel_right_s26.sldcrv": "af6ddf9fa138df87054a2557872c93ed0c8e32764a6b6211d79bf385e4eae62e",
+    "outer_panel_right_s26_te.sldcrv": "055e164673f518f5d4be9c25dd46d314a692fd2563608e1c73afdb9455e06c8e",
+    "outer_panel_right_s27.sldcrv": "9b68ea5632990a5a7ea7692489da54940561591e21af65f6f1a722bd034016e9",
+    "outer_panel_right_s27_te.sldcrv": "c944d4897b4e1cf67e2b2d8070ee9d5dec5e6a1495dfa3056b9bdaab3e1d671e",
+    "outer_panel_right_s28.sldcrv": "1a313056c3e4f1e9927d8e7b3430edd8e5ca6aa72a3baf29d1f210b4aba16ac2",
+    "outer_panel_right_s28_te.sldcrv": "d7d92de523b9a90342a295ff536f116bd7516dc3695420fbe45ec12b45d588d6",
+    "outer_panel_right_s29.sldcrv": "ebe65da2b5ce2168ed18179a4c191842ea583fd8b3ec8792c4935b5d5b6a606b",
+    "outer_panel_right_s29_te.sldcrv": "65b01ec2f5512b487a9d6fc3a26a1ef0f2de47dcb17895cf7f7e5e3e9307782f",
+    "outer_panel_right_s30.sldcrv": "64d2c4a242641a70bad978fa1a4480f91e05fc5936709de6f2f90ce320762d5e",
+    "outer_panel_right_s30_te.sldcrv": "d184100feba7afd9b4e36e8e3c945f90d2b7a735f19e75248c2c0ba8aa78e8eb",
+    "outer_panel_right_s31.sldcrv": "86fc129647e3f99e4b5f4ffa769e38a304c397c635223508df05b80366ed45a0",
+    "outer_panel_right_s31_te.sldcrv": "c3d91db46a39528a390cc14b8b7116b8e60141b81b1fb635401e8a00dd25961a",
+    "outer_panel_right_s32.sldcrv": "8cab620935bec8b6c18b9a52929867df30dc62d4015d391ebed2eae737cbbac0",
+    "outer_panel_right_s32_te.sldcrv": "325c2ab0557fa26f1cf37642134b6642e668acb6cc5a542fb0ad613fb7ce6d16",
+    "outer_panel_right_s33.sldcrv": "02290e5c7b50e3788874b6c005130fc8a5fe9d0b46f31fbeafeb8bb05afad484",
+    "outer_panel_right_s33_te.sldcrv": "44e532fba2a997b5563646028431a6a7be225457ebb90fe23b0bcec75324007d",
+    "spar.json": "92067be42d3b59d82c51e07174d756425f5ac2d084ccce47219871595a2337f8",
+    "envelope-result.json": "1e9c6cd802b37f0b34264953c27e1f91a8ee9a405b475997f300f63b54ca5aa9",
+    "spar-result.json": "df5f88a075e082229d94c71ff4134e06be8c99b66190f35c8122d946fcfe67b2"
+  },
+  "runtime_settings": {
+    "mode": "all",
+    "cpu_limit": null,
+    "use_accelerators": true
+  },
+  "effective_cpu_limit": 24,
+  "peak_concurrent_workers": 8,
+  "native_pools": [
+    {
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "version": "0.3.31.188.0"
+    },
+    {
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "version": "0.3.31.dev"
+    }
+  ],
+  "accelerator_model": "NVIDIA GeForce RTX 5070",
+  "accelerated_stages": [],
+  "timing_basis": "Per-stage inclusive and exclusive task time in seconds. Parallel task times can overlap. The recorded wall time ends before the final result write. Use the MCP round trip for end-to-end wall time.",
+  "cache_hits": {
+    "ll_foil_normalization": 3588216,
+    "ll_kulfan_fit": 3588150,
+    "ll_foil_blend": 1687178,
+    "ll_center_horseshoe": 2079,
+    "avl_lattice": 1834,
+    "trim_power_off_seed": 386,
+    "avl_stationary_state": 764,
+    "cg_station": 21
+  },
+  "coverage": {
+    "expected_trim_cases": 16,
+    "solved_trim_cases": 16,
+    "mesh_results": {
+      "unresolved": 32,
+      "valid": 16
+    },
+    "unresolved_meshes": {
+      "warm pack_aft cruise power off ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_aft cruise power off ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_aft cruise power on ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_aft cruise power on ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_aft fast power off ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_aft fast power off ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_aft fast power on ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_aft fast power on ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_forward cruise power off ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_forward cruise power off ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_forward cruise power on ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_forward cruise power on ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "warm pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+      "warm pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+      "warm pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+      "warm pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved",
+      "cold pack_aft cruise power off ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_aft cruise power off ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_aft cruise power on ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_aft cruise power on ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_aft fast power off ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_aft fast power off ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_aft fast power on ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_aft fast power on ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_forward cruise power off ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_forward cruise power off ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_forward cruise power on ll_full-8": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_forward cruise power on ll_full-16": "LL force/moment equilibrium is unresolved at the +20.00\u00b0 elevon stop",
+      "cold pack_forward launch power off ll_full-8": "LL force/moment equilibrium is unresolved",
+      "cold pack_forward launch power off ll_full-16": "LL force/moment equilibrium is unresolved",
+      "cold pack_forward launch power on ll_full-8": "LL force/moment equilibrium is unresolved",
+      "cold pack_forward launch power on ll_full-16": "LL force/moment equilibrium is unresolved"
+    },
+    "w7_calls": {
+      "cold high": 1,
+      "warm expected": 1,
+      "warm high": 1,
+      "warm low": 1,
+      "cold low": 1,
+      "cold expected": 1
+    },
+    "required_trim_gaps": [],
+    "cg_status": "open",
+    "cg_stations_verified": 0,
+    "cg_stations_evaluated": 21,
+    "passing_cg_stations": 0
+  },
+  "stage_totals": {
+    "attached_flow_polars": {
+      "calls": 12,
+      "inclusive_seconds": 5.309752328990726,
+      "exclusive_seconds": 5.309752328990726
+    },
+    "avl_call": {
+      "calls": 1835,
+      "inclusive_seconds": 3775.31302247243,
+      "exclusive_seconds": 3774.457580465707
+    },
+    "avl_lattice_setup": {
+      "calls": 1835,
+      "inclusive_seconds": 0.0780968108883826,
+      "exclusive_seconds": 0.0780968108883826
+    },
+    "avl_lattice_write": {
+      "calls": 1835,
+      "inclusive_seconds": 0.855442006723024,
+      "exclusive_seconds": 0.855442006723024
+    },
+    "avl_trim": {
+      "calls": 1370,
+      "inclusive_seconds": 3601.7063823311764,
+      "exclusive_seconds": 1.2970640607964015
+    },
+    "case_batch": {
+      "calls": 9,
+      "inclusive_seconds": 1110.994998910959,
+      "exclusive_seconds": 3.1645599509502063
+    },
+    "catalog_and_input_hashes": {
+      "calls": 1,
+      "inclusive_seconds": 0.0006785939913243055,
+      "exclusive_seconds": 0.0006785939913243055
+    },
+    "cg_scan": {
+      "calls": 1,
+      "inclusive_seconds": 918.2594382549869,
+      "exclusive_seconds": 0.03042370401090011
+    },
+    "cg_station": {
+      "calls": 21,
+      "inclusive_seconds": 3788.0877945929824,
+      "exclusive_seconds": 0.05087927004205994
+    },
+    "envelope_fit": {
+      "calls": 1,
+      "inclusive_seconds": 1.1400989023968577e-05,
+      "exclusive_seconds": 1.1400989023968577e-05
+    },
+    "evaluation": {
+      "calls": 1,
+      "inclusive_seconds": 1307.9636711960047,
+      "exclusive_seconds": 0.10014992504147813
+    },
+    "first_section_stall": {
+      "calls": 6,
+      "inclusive_seconds": 110.0730317980051,
+      "exclusive_seconds": 0.055633436029893346
+    },
+    "flight_day": {
+      "calls": 2,
+      "inclusive_seconds": 231.26664781500585,
+      "exclusive_seconds": 3.0195480011607287
+    },
+    "geometry_read": {
+      "calls": 1,
+      "inclusive_seconds": 0.15210641900193878,
+      "exclusive_seconds": 0.15210641900193878
+    },
+    "hand_launch_study": {
+      "calls": 1,
+      "inclusive_seconds": 1304.4770279549848,
+      "exclusive_seconds": 0.035753611984546296
+    },
+    "input_snapshot": {
+      "calls": 1,
+      "inclusive_seconds": 0.2643912170024123,
+      "exclusive_seconds": 0.2643912170024123
+    },
+    "intent_workbook_read": {
+      "calls": 1,
+      "inclusive_seconds": 0.005144024995388463,
+      "exclusive_seconds": 0.005144024995388463
+    },
+    "lifting_line": {
+      "calls": 2093,
+      "inclusive_seconds": 1182.037596147522,
+      "exclusive_seconds": 1182.037596147522
+    },
+    "ll_diagnostic_case": {
+      "calls": 16,
+      "inclusive_seconds": 850.8681222699815,
+      "exclusive_seconds": 0.3982823269907385
+    },
+    "nominal_ll_diagnostics": {
+      "calls": 1,
+      "inclusive_seconds": 134.34133903200564,
+      "exclusive_seconds": 0.0003590400156099349
+    },
+    "powered_trim": {
+      "calls": 386,
+      "inclusive_seconds": 1935.3576637079386,
+      "exclusive_seconds": 1.7660878835158655
+    },
+    "print_fit": {
+      "calls": 1,
+      "inclusive_seconds": 3.2232356070016976,
+      "exclusive_seconds": 3.2232356070016976
+    },
+    "report_preparation": {
+      "calls": 1,
+      "inclusive_seconds": 0.7720254499872681,
+      "exclusive_seconds": 0.7720254499872681
+    },
+    "section_load": {
+      "calls": 6,
+      "inclusive_seconds": 26.459468946995912,
+      "exclusive_seconds": 21.149716618005186
+    },
+    "section_stall_polars": {
+      "calls": 66,
+      "inclusive_seconds": 83.5579294149793,
+      "exclusive_seconds": 83.5579294149793
+    },
+    "spar": {
+      "calls": 1,
+      "inclusive_seconds": 9.572900307830423e-05,
+      "exclusive_seconds": 9.572900307830423e-05
+    },
+    "stall_batch": {
+      "calls": 1,
+      "inclusive_seconds": 20.57384924100188,
+      "exclusive_seconds": 0.00022411199461203068
+    },
+    "trim_case": {
+      "calls": 780,
+      "inclusive_seconds": 3919.7052537049312,
+      "exclusive_seconds": 0.07894684762868565
+    },
+    "workbook_parse": {
+      "calls": 1,
+      "inclusive_seconds": 0.005221540995989926,
+      "exclusive_seconds": 0.005221540995989926
+    }
+  },
+  "avl_calls_by_phase": {
+    "cg cruise": {
+      "calls": 519,
+      "inclusive_seconds": 1053.7877077739395
+    },
+    "cg fast": {
+      "calls": 378,
+      "inclusive_seconds": 773.2553486520192
+    },
+    "cg launch": {
+      "calls": 802,
+      "inclusive_seconds": 1653.3848924085905
+    },
+    "reported cruise": {
+      "calls": 26,
+      "inclusive_seconds": 57.4056261429796
+    },
+    "reported fast": {
+      "calls": 12,
+      "inclusive_seconds": 26.424894717987627
+    },
+    "reported launch": {
+      "calls": 16,
+      "inclusive_seconds": 36.07589863096655
+    },
+    "reported other": {
+      "calls": 82,
+      "inclusive_seconds": 174.97865414594708
+    }
+  },
+  "cg_stations": [
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 239.4116521810983,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 187.91916069199215,
+      "exclusive_seconds": 0.0024019119737204164,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 248.86030810535235,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 187.9200028119958,
+      "exclusive_seconds": 0.0018596349691506475,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 244.1359801432253,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 197.21978273498826,
+      "exclusive_seconds": 0.0017372570291627198,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 241.7738161621618,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 184.08950825201464,
+      "exclusive_seconds": 0.002176000038161874,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 246.49814412428884,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 184.23310414599837,
+      "exclusive_seconds": 0.0019691229972522706,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 245.08084573565074,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 179.3048508639913,
+      "exclusive_seconds": 0.0033373629266861826,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 247.44300971671424,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 181.3714425250073,
+      "exclusive_seconds": 0.0021156269940547645,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 240.3565177735237,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 183.75909205700736,
+      "exclusive_seconds": 0.0019529118435457349,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 242.7186817545872,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 183.8093885910057,
+      "exclusive_seconds": 0.005977419001283124,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 239.884084977311,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 180.74837759300135,
+      "exclusive_seconds": 0.002392929221969098,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 243.1911145507999,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 182.2846223670058,
+      "exclusive_seconds": 0.002207132085459307,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 240.8289505697364,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 182.60666394399595,
+      "exclusive_seconds": 0.0023846140829846263,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 242.2462489583745,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 183.19301222800277,
+      "exclusive_seconds": 0.0021250280260574073,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 244.608412939438,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 183.61737832799554,
+      "exclusive_seconds": 0.0026252470270264894,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 246.97057692050154,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 185.4391278140247,
+      "exclusive_seconds": 0.0020181969448458403,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 245.55327853186344,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 186.7473445769865,
+      "exclusive_seconds": 0.0021699649514630437,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 247.91544251292694,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 187.31246763298986,
+      "exclusive_seconds": 0.0022179690131451935,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 246.02571132807614,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 158.4837692969886,
+      "exclusive_seconds": 0.002349583024624735,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 241.3013833659491,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 161.0787433689984,
+      "exclusive_seconds": 0.002297175960848108,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 248.38787530913964,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 161.36775143101113,
+      "exclusive_seconds": 0.0022100949427112937,
+      "backend": "CPU"
+    },
+    {
+      "stage": "cg_station",
+      "labels": {
+        "cg_mm": 243.6635473470126,
+        "worker_backend": "threads"
+      },
+      "calls": 1,
+      "inclusive_seconds": 165.5822033379809,
+      "exclusive_seconds": 0.002354086987907067,
+      "backend": "CPU"
+    }
+  ],
+  "recommended_cg": {
+    "status": "open",
+    "min_mm": null,
+    "max_mm": null,
+    "width_mm": null,
+    "cruise_trim_deg": null,
+    "reason": "No verified passing stations within the installed root-chord domain",
+    "station_mm": null,
+    "pack_cg_domain": {
+      "low": {
+        "forward_mm": 239.4116521810983,
+        "aft_mm": 251.43127717028096,
+        "pack_case_cg_mm": {
+          "pack_forward": 239.4116521810983,
+          "pack_aft": 251.43127717028096
+        }
+      },
+      "expected": {
+        "forward_mm": 238.55311243843343,
+        "aft_mm": 249.65618923557517,
+        "pack_case_cg_mm": {
+          "pack_forward": 238.55311243843343,
+          "pack_aft": 249.65618923557517
+        }
+      },
+      "high": {
+        "forward_mm": 239.0766112907276,
+        "aft_mm": 248.86030810535235,
+        "pack_case_cg_mm": {
+          "pack_forward": 239.0766112907276,
+          "pack_aft": 248.86030810535235
+        }
+      }
+    },
+    "root_chord_domain_mm": [
+      0.0,
+      400.00000914672995
+    ],
+    "common_pack_domain_mm": [
+      239.4116521810983,
+      248.86030810535235
+    ],
+    "scan_spacing_mm": 0.5,
+    "boundary_tolerance_mm": 0.05,
+    "flight_release_status": "blocked",
+    "flight_release_blockers": [
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W6",
+      "W7",
+      "W12"
+    ],
+    "flight_release_reason": "A must requirement failed"
+  },
+  "verdicts": {
+    "W1": "passes",
+    "W2": "fails",
+    "W3": "fails",
+    "W4": "fails",
+    "W5": "fails",
+    "W6": "fails",
+    "W7": "fails",
+    "W8": "open",
+    "W9": "open",
+    "W10": "open",
+    "W11": "passes",
+    "W12": "fails"
+  },
+  "full_roll_deg": 0.0,
+  "flight_speeds": {
+    "warm": {
+      "launch": 8.302862996337234,
+      "cruise": 12,
+      "fast": 18
+    },
+    "cold": {
+      "launch": 7.936881596150094,
+      "cruise": 12,
+      "fast": 18
+    }
+  },
+  "notes": "A was the only active benchmark of the optimized evaluator. The original baseline and independent device workloads were also active."
+}

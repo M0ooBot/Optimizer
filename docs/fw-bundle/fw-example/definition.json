@@ -1,0 +1,9 @@
+{
+  "purpose": "Illustrative FW-0 input snapshot. The FW-1 producer defines its native input format.",
+  "half_span_mm": 530,
+  "root_chord_mm": 360,
+  "tip_chord_mm": 142,
+  "centre_half_span_mm": 75,
+  "fin_cant_deg": 75,
+  "fin_open_length_mm": 85
+}

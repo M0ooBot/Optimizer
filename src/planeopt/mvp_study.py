@@ -11,7 +11,7 @@ from .atmosphere import Atmosphere
 from .mvp_flight import GRAVITY, NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Level, MassResult, Part, Range, WorkbookInputs
 from .mvp_mission import _must_from_reason, payload_search
-from .mvp_power import TwinPower
+from .mvp_power import InstalledPower
 
 KG_PER_LB = .45359237
 FT_TO_M = .3048
@@ -34,7 +34,7 @@ MODEL_BANDS = (
     ("Propulsion electrical power", "multiplier", .90, 1.10, "electrical_power_factor", {"R4"}),
 )
 MassEvaluator = Callable[[str, float, Level, str | None], MassResult]
-PowerEvaluator = Callable[[Mapping[tuple[str, str], Level]], TwinPower]
+PowerEvaluator = Callable[[Mapping[tuple[str, str], Level]], InstalledPower]
 
 
 class Controls(Protocol):
@@ -48,7 +48,7 @@ class StudyConfig:
     mass: MassEvaluator
     power: PowerEvaluator | None
     power_ranges: Mapping[tuple[str, str], Range]
-    motors: tuple[Part, Part] | None
+    motors: tuple[Part, ...] | None
     fixed_requirements: Mapping[str, dict]
     bodies: tuple[dict, ...]
     flight_options: Mapping[str, Any]
@@ -66,6 +66,8 @@ class StudyConfig:
     coarse_intervals: int = 8
     mass_tolerance_kg: float = .001
     avionics_power_w_range: Range | None = None
+    active_requirements: frozenset[str] = frozenset(REQUIREMENTS)
+    payload_search_enabled: bool = True
 
 
 @dataclass
@@ -242,6 +244,7 @@ class _Study:
         self.flight = lru_cache(maxsize=4096)(self.flight)
         self.control_result = lru_cache(maxsize=1024)(self.control_result)
         self.variations = self._variations()
+        self.dynamic = DYNAMIC & config.active_requirements
         self.fixed = {
             key: _adapt(key, config.fixed_requirements.get(key, _missing("Fixed check unavailable", key)))
             for key in ("R1", "R2", "R8")
@@ -324,10 +327,11 @@ class _Study:
             liftoff_pitch_deg=cfg.liftoff_pitch_deg, **options,
         )
 
-    def case(self, atmosphere, case, payload, variation=EXPECTED, requested=DYNAMIC,
+    def case(self, atmosphere, case, payload, variation=EXPECTED, requested=None,
              *, forward=True, aft=True):
         cfg = self.config
         mass = self.mass(case, payload, variation)
+        requested = self.dynamic if requested is None else requested & self.dynamic
         checks = requested if case == "loaded" else requested - {"R11"}
         if not aft:
             checks -= {"R5"}
@@ -462,20 +466,21 @@ class _Study:
         if pitch is not None and variation.option == "pitch_trim_offset_deg":
             pitch += variation.value
         reference = None
+        reference_mass = cfg.max_mass_kg if isfinite(cfg.max_mass_kg) else flight["mass_kg"]
         if stall and checks & {"R7", "R10"}:
             # Use one nondimensional approach condition across payload trials
             # at the same density and lift-model option. Actual approach
             # speed for this case still uses its own Reynolds-dependent stall.
             lift_option = variation if variation.option == "stall_section_factor" else EXPECTED
             reference = self.flight(
-                atmosphere, cfg.max_mass_kg, (0., 0., 0.), lift_option, frozenset(("R11",)),
+                atmosphere, reference_mass, (0., 0., 0.), lift_option, frozenset(("R11",)),
             )["stall"]
         target_cl = None
         if reference is not None:
             approach_ratio = cfg.flight_options["approach_to_stall"]
             reference_speed = reference["v_stall_ms"] * approach_ratio
             # Critical-section stall and AVL both use the aircraft reference area.
-            target_cl = 2 * cfg.max_mass_kg * GRAVITY / (atmosphere.rho * reference_speed**2 * cfg.airplane.s_ref)
+            target_cl = 2 * reference_mass * GRAVITY / (atmosphere.rho * reference_speed**2 * cfg.airplane.s_ref)
         usable_approach = stall is not None and target_cl is not None
         output = self.control_result(
             atmosphere, flight["case"], tuple(cg), pitch,
@@ -544,7 +549,7 @@ class _Study:
 
     def _fixed_block(self, *, runway_only=False):
         cfg = self.config
-        eligible = {key: self.fixed[key] for key in ("R2", "R8")}
+        eligible = {key: self.fixed[key] for key in ("R2", "R8") if key in cfg.active_requirements}
         for key, row in eligible.items():
             if row["status"] == "fails":
                 return "no passing sample", f"{key} {row['reason']}"
@@ -605,6 +610,8 @@ class _Study:
         return completed
 
     def _diagnostic_payload(self, variation):
+        if not self.config.payload_search_enabled:
+            return 0.
         base_masses = [self.mass(case, 0., variation).mass_kg for case in self.config.mass_cases]
         if any(mass is None for mass in base_masses):
             return 0.
@@ -612,8 +619,10 @@ class _Study:
 
     def _payload_level(self, atmosphere, variation, *, runway_only=False):
         cfg = self.config
+        checks = {"R3"} & self.dynamic if runway_only else self.dynamic
         result = dict(payload_kg=None, payload_lb=None, non_monotonic_scan=False, failing_interval=None,
-                      failing_must=None, unassessed_sample=None, flight_checks=sorted({"R3"} if runway_only else DYNAMIC))
+                      failing_must=None, unassessed_sample=None, flight_checks=sorted(checks),
+                      runway_only=runway_only)
         if runway_only:
             result["scope"] = (
                 "Subject to fixed eligibility and the legal weight cap. Flight checks cover runway "
@@ -780,10 +789,13 @@ class _Study:
 
     def run(self):
         cfg = self.config
-        expected = self._payload_level(self.design, EXPECTED)
+        if cfg.payload_search_enabled:
+            expected = self._payload_level(self.design, EXPECTED)
+        else:
+            expected = {"payload_kg": None, "status": "cannot assess", "reason": "Payload search was not requested"}
         payload_extremes = (
             [self._payload_level(self.design, variation) for variation in self.variations]
-            if self._fixed_block() is None else []
+            if cfg.payload_search_enabled and self._fixed_block() is None else []
         )
         payload = _range_summary(expected, payload_extremes)
         diagnostic = None
@@ -796,8 +808,8 @@ class _Study:
         if diagnostic and "loaded" in flights:
             flights["loaded"].setdefault("selection", diagnostic)
         nominal_rows = {key: [flight["requirements"][key] for flight in flights.values()
-                              if key in flight["requirements"]] for key in DYNAMIC}
-        extremes = {key: [] for key in DYNAMIC}
+                              if key in flight["requirements"]] for key in self.dynamic}
+        extremes = {key: [] for key in self.dynamic}
         model_variations = [
             Variation(label, level, value, units, option=option, checks=frozenset(checks), model=True)
             for label, units, low, high, option, checks in MODEL_BANDS
@@ -851,9 +863,9 @@ class _Study:
         requirements = {
             key: (_aggregate(key, nominal_rows[key], extremes[key]) if key in DYNAMIC else
                   self._fixed_report(key))
-            for key in REQUIREMENTS
+            for key in REQUIREMENTS if key in cfg.active_requirements
         }
-        curve = self.curve(expected)
+        curve = self.curve(expected) if "R3" in self.dynamic and cfg.payload_search_enabled else []
         cold_flights = {
             case: self.case(self.cold, case, 0. if case == "empty" else report_payload,
                             requested=DYNAMIC - {"R11"})
@@ -882,7 +894,7 @@ class _Study:
 
 def run_study(config: StudyConfig) -> StudyResult:
     """Evaluate a candidate, retaining missing evidence as an unresolved result."""
-    if (not isfinite(config.max_mass_kg) or config.max_mass_kg <= 0 or
+    if ((config.payload_search_enabled and not isfinite(config.max_mass_kg)) or config.max_mass_kg <= 0 or
             config.coarse_intervals < 2 or not isfinite(config.mass_tolerance_kg) or
             config.mass_tolerance_kg <= 0):
         raise ValueError("Invalid fixed-candidate search configuration")

@@ -1,0 +1,148 @@
+# Flying wing design record
+
+## FW-2 baseline
+
+The workbook records an initial installation for the one-motor design. Positions are metres in the aircraft geometry frame, with **x aft, y right, z up** and the origin at the root leading edge. The positions use the illustrative 360 mm root-chord envelope as a starting point. FW-3 can move the equipment and changes the pusher point when the centre-section chord or motor package changes. WingBuilder evidence must come from the same candidate, workbook and catalog.
+
+The pack moves from 105 to 150 mm aft of the root leading edge. Both cases include all components. The FW-2 power set was the Cobra 2808/30, Skywalker 20A V2 Mini and Tattu FunFly 1300 mAh 4S. Since 2026-12-12 the baseline motor is the [T-Motor MN2806 EVO KV650](#motor-t-motor-mn2806-evo-kv650-2026-12-12) with the CAMcarbon 10×6 folding propeller, the Skywalker 20A V2 Mini again and the same pack. Earlier that day the baseline was the [KDE2315XF-965](#motor-kde2315xf-965-2026-12-12) with the [Skywalker 30A V2 Mini](#esc-skywalker-30a-v2-mini-2026-12-12). The FW-2 aero-naut CAMcarbon 8×4 folding-blade proposal uses the maker's nominal size for a 42 mm yoke and uses the APC 8×4E stand-in for aerodynamic coefficients. Its installed mass includes an estimated yoke, shaft adapter and fasteners. The hub assembly and fold clearances need confirmation. All four catalog entries require designer approval before FW-3.
+
+Until spec 1 (2026-12-11) the workbook's `outer_panel` row used `utat-lwpla-outer-panel-v1`, with low, expected and high rates of 0.72, 0.85 and 1.02 kg/m². The rate uses four UTAT UT27 Plane Slicer filament estimates and their matching projected STEP areas. As-weighed calibration remains open. [Preset evidence and usage](../../docs/UTAT_LWPLA_OUTER_PANEL.md) Since spec 1 the row uses `fw1-regular-pla-outer-panel-v1` (see [Spec 1](#spec-1-regular-pla-throughout-span-cap-13-m-2026-12-11)).
+
+The centre section, fins and elevons use distinct regular-PLA engineering estimates. Every printed rate is stated per square metre of planform area measured in the panel's own plane, including canted fins. The fins' effective rate includes the caps, with mass distributed over the sampled open fin. Candidate spar stock and installed length supersede the provisional linear rate when the candidate supplies them. The mass model uses verified spar axes for distributed inertia. A catalog part with STEP geometry carries its mass at the centre of its envelope, turned and placed with its workbook row. Other parts carry theirs at their workbook stations.
+
+The starting avionics allowance is 1–4 W, expected 2 W. The endurance calculation applies a provisional 80% study reserve multiplier to catalog usable energy. P1 uses first-section stall speed. The designer confirms the formula and worked example before candidate ranking. Carry the model and cold-pack limitations beside run verdicts.
+
+## FW-3 pitch, roll and balance evidence
+
+For the fixed-tip-fin design, full-geometry AVL governs W2, W3, the pitch input to W4, W5 and the recommended CG. Apply the ±3 percentage-point MAC band to W2 and the ±2° pitch band to trim and travel. Earlier FW-2 runs could leave pitch and CG open because the independent lifting-line result was unavailable or disagreed. FW-3 runs retain the 8- and 16-strip comparison as diagnostic evidence. W4 derives one command across the prescribed cases and W5 tests both launch roll directions under that command, including throughout the CG search. W10 stays open for the designer's case-by-case launch decision. [Solver record](../../docs/FW_SOLVER_SPIKE.md)
+
+## FW-3 bought-part geometry
+
+The small regular-PLA first flyer needs a purchased motor with detailed CAD for the exact model and variant that the designer can obtain. The designer chose the T-Motor MN2806 EVO KV650 (2026-12-12), whose maker provides the imported and measured motor STEP. It replaced the KDE Direct KDE2315XF-965 chosen earlier that day, which also has one. The propeller adapter and folding hub still need a fit check on the selected installation, and the motor's electrical and thermal match remains open. The designer chose the ModalAI M0184 Rev A receiver (2026-12-12). It has a verified maker STEP and four PWM outputs and requires a compatible 900 MHz ExpressLRS transmitter. RadioMaster ER4 `HP0157.RX-ER4` remains a 2.4 GHz alternative with exact STEP evidence still open. The larger 10 mm tube build keeps its separate D3548 900 KV and 4S 4000 mAh plan. The workbook's receiver and motor rows now name the catalog parts `modalai-m0184` and `tmotor-mn2806-evo-650`. Its printed-part rates follow [Spec 1](#spec-1-regular-pla-throughout-span-cap-13-m-2026-12-11). The workbook otherwise still represents the FW-2 installation while the new parts and WingBuilder exports are pending. [CAD sources and approvals](../../docs/FW_CATALOG_GEOMETRY.md)
+
+## Motor: T-Motor MN2806 EVO KV650 (2026-12-12)
+
+Designer ruling, replacing the KDE2315XF-965 below: the T-Motor Antigravity MN2806 EVO KV650 (`tmotor-mn2806-evo-650`) is the only FW-1 motor, and 160 W is its hard limit. The power set is the aero-naut CAMcarbon 10×6 folding propeller, the Hobbywing Skywalker 20A V2 Mini and the unchanged Tattu 1300 mAh 4S pack. The motor is locked through the intent's `allowed_motors`. FW-3 may still choose the propeller, ESC and pack, but only the 10×6 suits this motor. The KDE and Cobra entries stay in the catalog for other designs. All approvals stay proposed.
+
+**Electrical model.** The maker lists 201 mΩ, but the maker's own bench needs about 0.35 Ω between the ESC input and the shaft, ESC loss included. The catalog uses 0.30 / 0.35 / 0.40 Ω and does not apply the flight ESC's efficiency on top. The 16 A and 160 W limits are the maker's 180 s ratings. The maker publishes no 10 in test. [Bench fit](../../docs/MVP_POWER_CALIBRATION.md#t-motor-mn2806-evo-kv650-effective-resistance)
+
+**Station.** The mounting face stays at the provisional x 0.355 m, z 0.016 m. The maker's STEP has its origin inside the motor, 13.7 mm from the mounting face, so the row's station is x 0.3687 m. `rotation_z` 180° turns the output shaft aft. The body spans x 0.3529 to 0.3789 m, including the 2.1 mm stub ahead of the mounting face, and its mass acts at x 0.3659 m. The propeller station keeps the provisional thrust point, x 0.401 m. The supplied mount and the 42 mm yoke put the disc an estimated 30 mm aft of the mounting face, near x 0.385 m, so the motor or the propeller must move by about 16 mm once the stack is confirmed.
+
+**Mounting gaps.** The supplied 20 mm mount has an M6 stud, and the yoke's 8 mm bore needs a 6-to-8 mm sleeve. Whether the stud is long enough for the yoke is unconfirmed. The 50 mm enamelled leads need extensions, and the open motor's vents behind the mount must stay clear.
+
+**Mount and sleeve mass.** The motor entry carries an estimated 8 g (5 to 12 g) for the supplied mount with its nut and screws and the sleeve, on top of the motor's 45 g. The maker lists no mass for them. As aluminium, the 20 mm base and the M6 stud and nut come to about 3 g each, the steel M3 screws to 1 to 2 g and the sleeve to about 0.5 g. The propeller entries do not include these parts. They still allow for a 5 mm shaft adapter this motor does not use, so the total errs slightly heavy. Weigh the assembled stack.
+
+**ESC fit.** The 20A Mini's 34 × 15 × 10 mm box at the unchanged x 0.205 m spans x 0.188 to 0.222 m. It clears the pack at its aft limit (x 0.1865 m) and the receiver board (x 0.2235 m) by 1.5 mm each, so the 30A Mini's 3.5 mm overlaps are gone. No wires, plugs or mounts are included in those gaps.
+
+**Candidate A with the merged workbook** (archived `fw1-003` geometry, 2 W avionics, 14.8 V open circuit unless stated):
+
+| Quantity | Value |
+|---|---|
+| Mass, low / expected / high | 0.657 / 0.821 / 1.025 kg (26 g lighter than the KDE set at the expected estimate) |
+| CG at the workbook stations | x 193 mm with the pack forward, 201 mm aft. A trims near 108 mm. |
+| First-section stall, 20 °C | 7.94 m/s (6.89 to 9.32 over the W7 range), 0.06 m/s inside the 8.0 m/s limit |
+| First-section stall, 0 °C | 7.65 m/s |
+| Launch speed, 20 / 0 °C | 9.53 / 9.18 m/s |
+
+| Power, 10×6 | 20 °C | 0 °C |
+|---|---|---|
+| Static thrust and T/W | 8.71 N, 1.08, measured | 9.15 N, 1.14, held |
+| Static thrust and T/W, fresh pack (16.8 V) held to 160 W | 10.1 N, 1.26, held | 10.4 N, 1.29, held |
+| Thrust at 9 m/s | 6.83 N, extrapolated | 7.18 N, held |
+| Thrust at 9 m/s, fresh pack held to 160 W | 7.87 N, held | 8.01 N, held |
+| Full-throttle motor current, static / 9 m/s | 8.8 / 9.2 A | 9.1 / 9.6 A |
+| Same, fresh pack held to 160 W | 10.1 / 10.3 A | 10.3 / 10.5 A |
+| Climb at launch speed, CG at 108 mm | at least 2.47 m/s at 15°, 4.0 N to spare | at least 2.38 m/s at 15°, 4.5 N to spare |
+| Cruise power at 12 m/s, avionics included, CG at 108 mm | 17.7 W, measured | 17.4 W, measured |
+| Cruise power at 12 m/s, workbook CG | 25 to 27 W, measured | 24 to 25 W, measured |
+
+The labels describe the propeller table only. Measured points lie inside the UIUC runs, extrapolated points follow the table's fit past the wind-tunnel runs, and held points keep the coefficients at the table's top. The measured blade is the predecessor of the CAMcarbon Z blade. The 0.30 to 0.40 Ω range moves static thrust by about ±5 %.
+
+- **160 W needs a throttle limit.** On a nominal pack full throttle takes 127 to 139 W. On a fresh pack it would take 176 W static at 20 °C and 192 W at 9 m/s at 0 °C. Holding 160 W means about 96 % throttle static at 20 °C and 93 % at 9 m/s at 0 °C. Nothing on the aircraft enforces it.
+- **Climb stays open at the workbook stations.** There the 15° trim needs +25° of elevon at full throttle and about +27° for the steady climb, past the 20° stop. With the CG at 108 mm they need −7° to −8° and −5°.
+- **W7 still fails on stall location.** The first section stalls at 84 % semispan against the 60 % limit, so the speed margin alone does not pass it. W2 to W6 and W12 fail too at these stations.
+- **Cruise power is optimistic.** The drag model leaves out the fins, the centre installation and the hinge gaps.
+- **Other propellers at 20 °C, static T/W.** 8×4 0.57, 9×5 0.81, 9×6 0.78, 10×8 0.99 and 11×6 1.25. The 10×8 and 11×6 reach 160 W before full throttle even on a nominal pack.
+
+## Motor: KDE2315XF-965 (2026-12-12)
+
+Superseded the same day by the [T-Motor MN2806 EVO KV650](#motor-t-motor-mn2806-evo-kv650-2026-12-12). Kept as history.
+
+Designer ruling: the KDE Direct KDE2315XF-965 is the only FW-1 motor. It is the lightest candidate (64 g bare, 75 g with wires and connectors) and the only one with a verified maker STEP. The Cobra motors have none. FW-3 chooses the folding propeller, ESC and pack around it. The intent's `allowed_motors` makes the evaluator refuse any other motor, and the Cobra entries stay in the catalog for other designs.
+
+The motor row now uses `catalog_id` kde2315xf-965 with no workbook envelope, like the receiver and servo rows. The Cobra's 28.1 × 35 × 35 mm placeholder box is gone. The approval stays proposed. The station keeps its provisional values, x 0.355 m, y 0, z 0.016 m, and now locates the STEP frame origin: on the shaft axis at the mounting face. `rotation_y` 90° turns the frame's +z output shaft aft onto +x, so the shaft line runs through the unchanged thrust point (0.401, 0, 0.016) m as WingBuilder requires. The body's envelope then spans x 0.3515 to 0.3868 m and the shaft tip sits at x 0.3866 m, 14.4 mm ahead of the thrust point. The adapter and folding hub set the real gap. Move the motor aft or the propeller forward once they are chosen. The mass model puts the motor's mass at the centre of its STEP envelope, x 0.3691 m, 14.1 mm aft of the station.
+
+## ESC: Skywalker 30A V2 Mini (2026-12-12)
+
+Superseded the same day by the Skywalker 20A V2 Mini, which covers the [MN2806 EVO](#motor-t-motor-mn2806-evo-kv650-2026-12-12)'s 16 A. Kept as history.
+
+Designer-approved baseline: the ESC row now names `skywalker-30-mini` in place of `skywalker-20-mini`. Its 30 A continuous rating covers the KDE's 26 A, which the 20 A part would limit at full throttle. It weighs 23 g instead of 15 g. The catalog entry's approval stays proposed like the rest of the power set.
+
+The workbook envelope grows from 34 × 15 × 10 to the maker's 44 × 18 × 10 mm at the unchanged provisional station, x 0.205 m. The ESC then spans x 0.183 to 0.227 m. It overlaps the pack at its aft limit (pack end x 0.1865 m) and the receiver board (front edge x 0.2235 m) by 3.5 mm each. W9 measures each part against the skin, not against the other parts, so it does not report the overlap. FW-3 must move or turn the parts before the next export.
+
+## Propeller tables above their measured range (2026-12-12)
+
+The UIUC folding tables stop near 7,500 rpm, and the evaluator refused W10's static, launch and climb points above them for most folding propellers. Designer option (a): above a table's overall RPM or Reynolds range, the intent's `propeller_table_above_range: hold_top_re` holds Ct and Cp at the table's top Reynolds number. The J range stays strict, points inside the table keep their values, and other designs keep the refusal.
+
+The 7,500 rpm comes from the static runs. The wind-tunnel runs stop at 6,015 to 6,044 rpm, so forward-flight points above that are past the measurements even inside the table. Each point is labelled against the runs for its condition: `measured`, `extrapolated` (inside the table, past those runs) or `held`, with its distance past them. The run names every check that read an extrapolated or held point. The first version measured every distance from the static runs, which understated it in forward flight. The held values did not change. Holding at the wind-tunnel runs' top instead would lower Ct by 1.9 to 5.4 % at the KDE's 9 m/s full-throttle points. Ct and Cp depend only on advance ratio and Reynolds number, so since the review those two decide the label, not rpm.
+
+Near the top of these tables Ct still rises with Reynolds number at most advance ratios, so holding it tends to understate thrust. Cp shows no consistent trend. The held values remain uncalibrated beyond the measurement. [Catalog evidence](../../docs/FW_CATALOG_GEOMETRY.md)
+
+## Receiver: ModalAI M0184 (2026-12-12)
+
+The receiver row uses `mass_model` catalog, `catalog_id` modalai-m0184 and no workbook envelope, like the servo rows. The fixed 4, 8 and 12 g package estimate is gone. The catalog mass is 4.6, 6.1 and 7.6 g: the maker's 2.63 g board without antennas, plus allowances for the two IPEX MHF antennas and the PWM harness pending weighing. The approval stays proposed.
+
+The station locates the STEP frame origin at a corner of the board, with no rotation. WingBuilder places the 33 × 23 × 3.69 mm envelope from there, so the board's centre sits 16.5 mm aft of, 11.5 mm to the right of and 0.4 mm above the station. The provisional station moved from (0.24, 0, 0) m by (−16.5, −11.5, −0.4) mm to (0.2235, −0.0115, −0.0004) m, which centres the board where the old placeholder box sat (2026-12-12). The mass model puts the receiver's mass at the board's centre, not at the station on the board corner. The maker's 5 V, 350 mA maximum (1.75 W) sits inside the 1–4 W avionics allowance, which also covers both servos, so the allowance is unchanged. [Maker specification](https://docs.modalai.com/M0184/)
+
+## Elevon servos: SG90, mounted flat (2026-12-10)
+
+The placeholder servo boxes are replaced by the designer's SG90. The catalog entry `sg90` stores its simplified geometry as plain numbers in the servo's own frame: case, mounting tabs, gear tower, output shaft and the overall envelope (11.8 × 29.92 × 32 mm). `tools/derive_servo_geometry.py` measured them once from the designer's STEP, which is kept as the source reference at `data/catalog/sources/sg90/SG90.STEP` with its sha256; no check reads the STEP. The frame's origin is the case centre, +y runs out along the output shaft, x across the 11.8 mm width and z along the tabs, with the shaft toward +z. Mass is the listed 9 g nominal, ±5 % pending weighing. Designer ruling (2026-12-10): the servo mass stays at the catalog's 9 g (±5 %), with no allowance for the linkage, horn or lead.
+
+Both servo rows now use `mass_model` catalog, `catalog_id` sg90 and no workbook envelope. The station locates the servo frame's origin, and `rotation_x/y/z` turn the frame into workbook axes (extrinsic about x, then y, then z, in degrees). Designer ruling: the servos mount flat by default, and the agent may move and turn them. Flat, the 11.8 mm width is vertical, the output shaft points outboard along the span with the shaft at the case's aft end, and the horn exits through the lower skin. Right (0°, 90°, 0°); left (180°, −90°, 0°), the right servo turned half a turn about the chord, not mirrored, so both shafts sit aft. The stations are the old provisional ones, x 0.213 m, y ±0.052 m, z 0; the designer did not rule on them.
+
+WingBuilder checks the servo envelope box at the workbook station and rotation with the 1 mm clearance. The horn and pushrod path (the horn exits the skin by design) and the cable beyond the case exit are reported as not checked. Full solid collision is not modelled.
+
+## Centre-socket engagement: five times the spar's size (2026-12-10)
+
+Designer ruling: the spar sticks into the centre section by at least five times its size, 5 × the diameter for a round tube and 5 × the side for a square one. WingBuilder applies it in its straight-spar check (W8) as `CENTRE_SOCKET_ENGAGEMENT_DIAMETERS` × the stock diameter and reports the required and measured engagement for each half; a design may raise the floor but not lower it. The stock id fixes the section and size (`carbon-tube-6mm`, `carbon-tube-10mm`); an unknown id, a mismatched diameter or square stock is refused, since the check measures round tubes only. The Optimizer's W8 reader leaves W8 open on evidence with no floor (stale or older WingBuilder) and fails it when the floor is under five stock diameters. The check's stock is `carbon-tube-6mm`, so the floor is 30 mm.
+
+Each socket's outboard end sits at the candidate's root joint and the socket runs inboard from it, so a candidate with a different centre width must move the sockets. Moving them follows the existing delegation of equipment stations (a coordinator default, not a separate designer ruling); the floor always applies.
+
+The stations below are provisional and specific to A. The tube sockets moved from the old 75 mm joint to A's 150 mm joint. Each now runs 50 mm inboard from the joint (span 100 to 150 mm; `envelope_y` 0.05 m, station y ±0.125 m) and is centred on A's free spar axis (station x 0.238 m, z 0.0045 m); width and height are unchanged (12 × 10 mm). Left at the old x 0.244 m, z 0, the box sits aft of where the tube can run: the axis is pushed 5 mm aft toward the elevon hinge cut (wall 0.26 mm) and leaves the box after 5.6 mm.
+Measured on the fw1-005 export without a re-export (WingBuilder `fw-sg90-servo`, docs/studies/2026-12-10-centre-socket): W8 passes on both halves, centre-socket engagement 49.9 mm against 30 mm required, minimum wall 4.05 mm against 1 mm, tip engagement 20.0 mm. W9 socket clearance 1.50 mm against 1 mm; the sockets are 29.6 mm from the servo boxes and over 90 mm from the pack, ESC and receiver.
+
+The WingBuilder branch must merge with or before this workbook. Older WingBuilder code reads the servo rows' empty envelope and stops with "envelope_x requires a finite numeric value", and does not apply the five-diameter floor.
+
+## FW-3 and later evidence
+
+Record candidate predictions and results here, followed by the selected CG window, elevon trim, main-wing span-loading exponent and the sign of yaw due to elevon roll. Enter CFD results, as-built measured masses, the flown CG and observed trim and handling when available.
+
+## Spec 1: regular PLA throughout, span cap 1.3 m (2026-12-11)
+
+Designer ruling: the first aircraft is a small flyer to prove the design before a larger one is committed to. Every printed part is regular PLA, the outer panels included. The designer buys a small motor, since 2026-12-12 the [T-Motor MN2806 EVO KV650](#motor-t-motor-mn2806-evo-kv650-2026-12-12), and new spars; the spar stays `carbon-tube-6mm` with the five-diameter socket floor, the pack stays the 4S 1300 mAh class, and the SG90 servos stay at 9 g. W1's projected span cap rises from 1.20 to 1.30 m. The stall limit (8 m/s on the warm day) and every other requirement are unchanged.
+
+Evidence. Candidate A's left outer panel (fw1-005 `outer_panel_left.step`, sha256 `1f0e436a…`) was sliced through Plane-Slicer twice in two 162.75 mm segments, once with the UT27 LW-PLA job and once with the same geometry and lattice on Plane-Slicer's PLA Basic template. The G-code weights over the projected area (notch excluded, the preset's basis) are 0.82 kg/m² in LW-PLA, in line with the 0.85 preset, and 1.75–1.78 kg/m² in regular PLA (×2.15, almost all of it flow: 0.98 against LW-PLA's 0.45). The panel STEP has no spar bore; its walls add about 3 g a panel. [Slice evidence](../../docs/evidence/fw1-regular-pla-slice/README.md)
+
+Rates (provisional, kg/m², low / expected / high):
+- Outer panels 1.5 / 1.8 / 2.15. Expected is the slice at 1.24 g/cm³ (1.747) plus the bore walls (about 0.056), rounded to 1.8 (about 1.83 at the template's 1.26 g/cm³); low allows for the retune opening the lattice; high is about +20 %, as the LW-PLA preset's band.
+- Centre section 1.8 / 2.5 / 3.2. A single closed 0.4 mm regular-PLA skin alone is about 0.94 kg/m² of projected area; the slice's lattice and caps added about 0.97 kg/m² on the 33–48 mm deep root segment, and the 73 mm deep centre built the same way comes to about 2.5. This is a projection from the slice's breakdown, not a slice of the centre. The old 1.2 sat barely above the skin floor.
+- Fins 0.95 / 1.15 / 1.4 and elevons 0.95 / 1.1 / 1.35. The old expected values (0.85, 0.8) sat below the skin floor. These are coordinator estimates from the skin floor, not slices.
+
+A rough sum on A's areas gives an airframe of about 450–520 g and an aircraft of about 0.80–0.87 kg, which puts the stall speed near 8 m/s at 1.2 m; the higher cap gives the search room.
+
+Computed on 2026-12-12 from the workbook with the KDE motor, the M0184 receiver, the 30 A ESC and candidate A's geometry (the archived `fw1-003` export): 0.846 kg expected, 0.679 kg with every part at its low estimate and 1.048 kg with every part at its high one. The LW-PLA workbook with the same motor and receiver gave 0.593 kg (0.472 to 0.754). The printed parts add 246 g and the ESC 8 g.
+
+| Candidate A, expected mass | LW-PLA, 0.593 kg | Spec 1, 0.846 kg |
+|---|---|---|
+| First-section stall, 20 °C | 6.75 m/s (scaled with the square root of mass) | 8.06 m/s (6.99 to 9.43 m/s over the W7 range) |
+| First-section stall, 0 °C | 6.50 m/s (scaled) | 7.77 m/s |
+| Launch speed, 20 °C | 8.1 m/s | 9.7 m/s |
+| Static thrust-to-weight, KDE and 8×4, 20 °C / 0 °C | 1.59 / 1.69 | 1.11 / 1.18 |
+
+With the [MN2806 EVO power set](#motor-t-motor-mn2806-evo-kv650-2026-12-12) the expected mass falls to 0.821 kg and the 20 °C stall speed to 7.94 m/s. Before the 8 g mount and sleeve allowance they were 0.813 kg and 7.91 m/s.
+
+At the KDE set's mass A misses W7's 8.0 m/s by 0.06 m/s at the expected estimate, before its other W7 misses. The build needs more area, less mass or both. The present stations also leave A's CG near x 197 mm, against about 108 mm where A trims.
+
+The rates need Plane-Slicer's regular-PLA retune (solid flow 1, no hole or contour compensation, PLA temperatures, a wider lattice pitch) and weighed prints; until then they carry the provisional band.
+
+The fw1-005 evidence predates these rates and the workbook hash, so it reads stale until the next export.

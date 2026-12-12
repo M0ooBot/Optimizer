@@ -1,0 +1,72 @@
+{
+  "id": "kde2315xf-965",
+  "kind": "motor",
+  "maker": "KDE Direct",
+  "part_number": "KDE2315XF-965",
+  "datasheet": "https://www.kdedirect.com/products/kde2315xf-965",
+  "read_date": "2026-12-10",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "kv_rpm_per_v": 965,
+  "mass_kg": {
+    "low": 0.064,
+    "expected": 0.075,
+    "high": 0.07875,
+    "basis": "Maker's 64 g bare motor and 75 g with wires and connectors. High is 5% above the complete maker mass pending weighing. Prop adapter and hub use separate installed masses."
+  },
+  "body_diameter_mm": 28.3,
+  "body_length_mm": 28.5,
+  "shaft_diameter_mm": 4,
+  "no_load_current_a": {
+    "low": 0.5,
+    "expected": 0.55,
+    "high": 0.625,
+    "basis": "Maker figure at 10 V at the low end. Expected and high use 10% and 25% study allowances."
+  },
+  "no_load_test_v": 10,
+  "resistance_ohm": {
+    "low": 0.102,
+    "expected": 0.1122,
+    "high": 0.1275,
+    "basis": "Maker's phase-to-phase figure at the low end, with 10% and 25% warm winding allowances."
+  },
+  "maker_180_s_current_a": 26,
+  "maker_180_s_power_w": 385,
+  "continuous_current_a": 26,
+  "continuous_input_power_4s_w": 385,
+  "continuous_rating_duration_s": 180,
+  "continuous_rating_basis": "KDE's 180 s maximum current (26 A) and power (385 W) are used as the continuous study limits. The maker publishes no longer rating. 385 W is 26 A at the 14.8 V nominal 4S voltage. Unverified for the installed airflow behind the wing with a folding propeller.",
+  "proposed_esc_id": "skywalker-30-mini",
+  "proposed_esc_basis": "The Skywalker 30A V2 Mini's 30 A continuous rating covers the motor's 26 A rating with 4 A to spare on 2-4S, at 23 g and 44 x 18 x 10 mm. The 20A V2 Mini (15 g) would bind below the motor's rating at full throttle. The Skywalker 40A V2 adds 13 g and a 60 x 25 x 8 mm board for no benefit at 26 A.",
+  "geometry_mm": {
+    "frame": "Native maker STEP coordinates, in mm. Origin at shaft axis and mounting face. +z runs from the mounting face toward the output end. The shaft coordinates span the matching cylindrical faces, including shaft inside the motor. The envelope includes every solid in the STEP.",
+    "units": "mm",
+    "envelope": {"min": [-14.15, -14.15, -3.5], "max": [14.15, 14.15, 31.75]},
+    "dimensions_xyz": [28.3, 28.3, 35.25],
+    "source_axes": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    "solid_count": 8,
+    "face_count": 971,
+    "output_shaft": {"base": [0, 0, -3.25], "tip": [0, 0, 31.625], "direction": [0, 0, 1], "radius": 2.0}
+  },
+  "geometry_source": {
+    "file": "sources/kde2315xf-965/KDE2315XF-SERIES.STEP",
+    "sha256": "0f7d1067028211bee77ebc626cf676927343a6e365b643d9dbf4475f45ab607a",
+    "maker": "KDE Direct",
+    "part_number": "KDE2315XF-965",
+    "url": "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE2315XF-SERIES-STEP.rar?2869962491249612108=",
+    "archive_sha256": "6699f632fe0201dba51415c1bc35556be427892956c59453b20704700c352000",
+    "identity_basis": "KDE Direct links the shared KDE2315XF-series STEP on the exact 965 KV product page. The solid body matches the listed 28.3 mm diameter and 28.5 mm length. The shaft matches the 4 mm nominal diameter. The STEP covers the common mechanical build, while the 965 KV winding data come from the exact product page.",
+    "derivation": "tools/validate_catalog_geometry.py",
+    "output_shaft": {"direction": [0, 0, 1], "through_mm": [0, 0, 0], "diameter_mm": 4}
+  },
+  "not_in_geometry": [
+    "external leads and bullet connectors",
+    "propeller adapter and folding hub"
+  ],
+  "approval_gaps": [
+    "Designer approval pending",
+    "Confirm geometry and fit for the exact fitted propeller adapter and folding hub",
+    "Establish operating current and thermal bounds for installed airflow with the selected folding propeller"
+  ]
+}

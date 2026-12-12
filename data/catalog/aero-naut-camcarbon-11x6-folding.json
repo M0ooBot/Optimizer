@@ -1,0 +1,33 @@
+{
+  "id": "aero-naut-camcarbon-11x6-folding",
+  "kind": "propeller",
+  "maker": "aero-naut",
+  "part_number": "723439",
+  "datasheet": "https://aero-naut.de/en/CAM-Carbon-Klappluftschraube/SW10967",
+  "read_date": "2026-12-12",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "diameter_in": 11,
+  "pitch_in": 6,
+  "folding": true,
+  "max_rpm": 13000,
+  "rpm_limit_source": "https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf",
+  "blade_root_mm": 8,
+  "reference_yoke_mm": 42,
+  "mass_kg": {
+    "low": 0.02,
+    "expected": 0.027,
+    "high": 0.036,
+    "basis": "Study estimate for blades, 42 mm yoke, 5 mm shaft adapter and fasteners, scaled up from the 8x4 entry for the longer blades. The maker lists no blade mass. Weigh final assembly."
+  },
+  "installation_note": "The SKU supplies folding blades. The maker's size assumes a 42 mm yoke, and other yokes change diameter and pitch. Verify that the selected yoke, adapter and rotation install the blades in the correct orientation and allow pusher folding with positive stops. Run only with ESC soft start, as the maker requires, and verify the maximum RPM of the complete installed assembly.",
+  "table_key": "uiuc_ancf_11x6",
+  "table_proxy_basis": "Measured table, not an APC stand-in. UIUC PDB volume 3 measured aero-naut CAM carbon folding 11x6 blades on a 42 mm yoke in a wind tunnel, the same product line, size and yoke as this entry. The tests were tractor runs, so the table is uncalibrated for pusher placement behind the wing. Reynolds numbers are estimated within about 20%.",
+  "fit_domain": {
+    "j_range": [0.0, 0.7129],
+    "re_range": [12708.0, 98925.0],
+    "rpm_range": [960, 7473],
+    "basis": "Overall ranges of the measured UIUC table. Its static runs reach 7,473 rpm, but its wind-tunnel runs cover only 3,030 to 6,036 rpm, so forward-flight points outside that band follow the table's fit past the measurements. By default the evaluator searches operating points inside the overall RPM, J and Reynolds ranges: a full-throttle point beyond them is refused unless a current, power or RPM limit binds inside the range first, and requested-thrust points outside them are refused. An intent that sets propeller_table_above_range: hold_top_re, as FW-1 does, holds Ct and Cp at the table's top Reynolds number above the overall RPM or Reynolds range. It also labels each point measured, extrapolated or held, judged against the static runs at J = 0 and the wind-tunnel runs in forward flight. The J range stays strict."
+  }
+}

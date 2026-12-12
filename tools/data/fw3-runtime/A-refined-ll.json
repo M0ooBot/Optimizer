@@ -1,0 +1,57 @@
+{
+  "geometry": {
+    "source_revision": "fw1-005-source",
+    "wingbuilder_commit": "38122ca75993ba3e41ee46060ffd45cc6888ceae",
+    "candidate_sha256": "4e0a4c7c23c46949ba661bb8d1510e3fd650380bb452f6b71239fda99cfb0ed4",
+    "sections_sha256": "906dd03375878d13055f6b3bcf1c6e105daf0ffa8e4cf81fcd40e62fcdeb0129",
+    "s_ref_m2": 0.23583764450506056,
+    "mac_m": 0.2636049814792771,
+    "span_m": 1.1169903303448014,
+    "root_le_x_m": -0.03519101123595506
+  },
+  "atmosphere": {
+    "input": "pressure_temperature",
+    "density_altitude_m": null,
+    "pressure_pa": 99535.95631091257,
+    "temperature_k": 293.15,
+    "density_kg_m3": 1.1828451563007547,
+    "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+  },
+  "cg_x_mm_from_root_le": 106.0,
+  "speed_ms": 12.0,
+  "alpha_deg": 3.0,
+  "pitch_deg": -5.0,
+  "method": "Independent ruled lifting-line coefficient calls in fresh single-threaded processes.",
+  "meshes": [
+    {
+      "strips_per_interval": 8,
+      "panels": 2208,
+      "estimated_memory_bytes": 2075164672,
+      "peak_rss_kib": 1635820,
+      "wall_seconds": 11.454432422993705,
+      "coefficients": {
+        "CL": 0.13745165141326493,
+        "CD": 0.01786137577426377,
+        "Cm": -0.03424612635561765,
+        "minimum_projection": 0.35860310728661204,
+        "minimum_reynolds": 24124.208739290465,
+        "nonpositive_reynolds_strips": 0
+      }
+    },
+    {
+      "strips_per_interval": 16,
+      "panels": 4416,
+      "estimated_memory_bytes": 6287392768,
+      "peak_rss_kib": 5754048,
+      "wall_seconds": 32.91940681601409,
+      "coefficients": {
+        "CL": 0.14082888958361778,
+        "CD": 0.01780444873303311,
+        "Cm": -0.035273663858358235,
+        "minimum_projection": 0.35860310528883893,
+        "minimum_reynolds": 24115.477559374172,
+        "nonpositive_reynolds_strips": 0
+      }
+    }
+  ]
+}

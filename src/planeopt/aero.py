@@ -16,12 +16,15 @@ M1 implementation (numeric, fixed design):
 
 from __future__ import annotations
 
+from functools import cache
+
 import aerosandbox as asb
 import numpy as np
 from scipy.optimize import brentq, least_squares, root
 
 from . import geometry
 from .atmosphere import Atmosphere, STANDARD_ATMOSPHERE
+from .mvp_runtime import active_runtime, reserved_case_worker, stage
 from .reference import NEURALFOIL_MODEL_SIZE, moment_reference
 
 EXCRESCENCE = 1.08  # saddle, hatch lips, wires, hinge gaps (section 3.1)
@@ -91,11 +94,40 @@ def with_control_deflection(airplane, control_name: str, deflection):
     return airplane.with_control_deflections({control_name: deflection})
 
 
+LL_WORKSPACE_ALLOWANCE_BYTES = 128 * 1024**2
+
+
+def _panel_count(airplane, strips):
+    return strips * sum((len(wing.xsecs) - 1) * (2 if wing.symmetric else 1)
+                        for wing in airplane.wings)
+
+
+def lifting_line_worker_memory(airplane, strips):
+    # Reserve dense work arrays and workspace in addition to the interpreter
+    # and solver data. A 1,952-panel worker reached 1.29 GiB RSS.
+    return 512 * 1024**2 + LL_WORKSPACE_ALLOWANCE_BYTES + 36 * 8 * _panel_count(airplane, strips)**2
+
+
 def _lifting_line_model(
     airplane, V, alpha, *, spanwise_resolution=None, xyz_ref=None,
     atmosphere=STANDARD_ATMOSPHERE, vortex_core_radius=LL_VORTEX_CORE_RADIUS,
 ):
     mesh = {} if spanwise_resolution is None else {"spanwise_resolution": spanwise_resolution}
+    runtime = active_runtime()
+    if runtime and not reserved_case_worker():
+        panels = _panel_count(airplane, spanwise_resolution if spanwise_resolution is not None else 4)
+        # The interpreter is already resident. Reserve the estimated dense
+        # work arrays and workspace for this solve.
+        arrays = 36 * 8 * panels**2
+        required = arrays + LL_WORKSPACE_ALLOWANCE_BYTES
+        # The system reserve guards against large meshes and new worker processes.
+        # A mesh with less array memory than the workspace allowance only has to fit.
+        small = arrays <= LL_WORKSPACE_ALLOWANCE_BYTES
+        available = runtime.available_memory() if small else runtime.available_worker_memory()
+        if required > available:
+            raise ValueError(f"Lifting-line mesh of {panels} panels needs about {required / 1024**2:.0f} MiB "
+                             f"of free solver memory; {available / 1024**2:.0f} MiB is available"
+                             f"{'' if small else ' after the system reserve'}. Free memory and rerun this mesh.")
     return asb.LiftingLine(
         airplane=airplane,
         op_point=asb.OperatingPoint(atmosphere=atmosphere.asb(), velocity=V, alpha=float(alpha)),
@@ -1084,6 +1116,47 @@ def critical_stall_speed(
     }
 
 
+class _SectionFoilPolars:
+    """Group equal section inputs for AeroSandbox's public vector polar call."""
+
+    def __init__(self, foils, controls):
+        self.count = len(foils)
+        groups = {}
+        for index, (foil, surfaces) in enumerate(zip(foils, controls, strict=True)):
+            if type(foil) is asb.Airfoil and all(
+                type(surface) is asb.ControlSurface and not surface.analysis_specific_options for surface in surfaces
+            ):
+                coordinates = np.asarray(foil.coordinates)
+                controls_key = tuple((surface.name, surface.symmetric, surface.deflection,
+                                      surface.hinge_point, surface.trailing_edge) for surface in surfaces)
+                key = (foil.name, coordinates.shape, coordinates.dtype.str, coordinates.tobytes(), controls_key)
+            else:
+                key = index  # Preserve custom foil and surface behavior in the original one-strip call.
+            groups.setdefault(key, (foil, surfaces, []))[2].append(index)
+        self.groups = tuple(groups.values())
+
+    def lift(self, angles, reynolds, mach):
+        width = angles.shape[-1]
+        angles = np.broadcast_to(angles, (self.count, width))
+        values = np.empty(angles.shape)
+        rows_per_call = max(1, 2048 // width)
+        # Airfoil.get_aero_from_neuralfoil accepts matching vector inputs for
+        # alpha, Reynolds number and Mach. Every batch shares one foil and control list.
+        for foil, surfaces, indices in self.groups:
+            for start in range(0, len(indices), rows_per_call):
+                rows = indices[start:start + rows_per_call]
+                if len(rows) == 1:
+                    index, = rows
+                    alpha, re, m = angles[index], reynolds[index], mach[index]
+                else:
+                    alpha = angles[rows].ravel()
+                    re, m = np.repeat(reynolds[rows], width), np.repeat(mach[rows], width)
+                polar = foil.get_aero_from_neuralfoil(alpha=alpha, Re=re, mach=m, control_surfaces=surfaces,
+                                                      model_size=NEURALFOIL_MODEL_SIZE)
+                values[rows] = np.asarray(polar["CL"]).reshape(len(rows), width)
+        return values
+
+
 def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution):
     """Fit local cl = basic + additional * aircraft CL on the trim mesh."""
     mesh = [
@@ -1107,23 +1180,23 @@ def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution)
     # A positive aircraft lift slope can hide a locally separated, twisted
     # or deflected strip. Check both unit-load solves against each local polar.
     probe = np.arange(-25., 26.)
-    for lattice in mesh:
-        direction = lattice.steady_freestream_direction
-        incidence = np.degrees(np.arcsin(np.clip(lattice.normal_directions @ direction, -1., 1.)))
-        projection = -lattice.local_forward_direction @ direction
-        for i, alpha in enumerate(incidence):
-            reynolds = atmosphere.reynolds(speed, lattice.chords[i] * projection[i])
-            mach = lattice.op_point.mach() * projection[i]
-            angles = np.r_[probe, alpha - 1., alpha, alpha + 1.]
-            cl = np.asarray(lattice.airfoils[i].get_aero_from_neuralfoil(
-                alpha=angles, Re=reynolds, mach=mach, control_surfaces=lattice.control_surfaces[i],
-                model_size=NEURALFOIL_MODEL_SIZE,
-            )["CL"]).ravel()
-            polar = cl[:len(probe)]
-            if (not np.isfinite(cl).all() or not np.all(np.diff(cl[-3:]) > 0)
-                    or not probe[polar.argmin()] + 1 < alpha < probe[polar.argmax()] - 1):
-                raise ValueError(f"Panel {i} at {alpha:.2f}° is outside the attached-flow "
-                                 "range for the linear loading samples")
+    with stage("attached_flow_polars"):
+        for lattice in mesh:
+            direction = lattice.steady_freestream_direction
+            incidence = np.degrees(np.arcsin(np.clip(lattice.normal_directions @ direction, -1., 1.)))
+            projection = -lattice.local_forward_direction @ direction
+            reynolds = atmosphere.reynolds(speed, lattice.chords * projection)
+            mach = lattice.op_point.mach() * projection
+            angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
+                                      incidence[:, None] + [-1., 0., 1.]])
+            polars = _SectionFoilPolars(lattice.airfoils, lattice.control_surfaces)
+            lift = polars.lift(angles, reynolds, mach)
+            for i, (alpha, cl) in enumerate(zip(incidence, lift, strict=True)):
+                polar = cl[:len(probe)]
+                if (not np.isfinite(cl).all() or not np.all(np.diff(cl[-3:]) > 0)
+                        or not probe[polar.argmin()] + 1 < alpha < probe[polar.argmax()] - 1):
+                    raise ValueError(f"Panel {i} at {alpha:.2f}° is outside the attached-flow "
+                                     "range for the linear loading samples")
 
     def panel_load(lattice):
         # Invert the Kutta–Joukowski normalization used in the circulation
@@ -1164,31 +1237,28 @@ def _lifting_line_stall_speed(
 
     speed_at_unit_cl = np.sqrt(2 * weight_n / (atmosphere.rho * area))
     sample_speed = 1.25 * speed_at_unit_cl
-    wing, lattice, panels, basic, additional, aircraft_cl = _lifting_line_section_load(
-        airplane, sample_speed, atmosphere, spanwise_resolution,
-    )
+    with stage("section_load", speed_ms=float(sample_speed), strips=spanwise_resolution):
+        wing, lattice, panels, basic, additional, aircraft_cl = _lifting_line_section_load(
+            airplane, sample_speed, atmosphere, spanwise_resolution,
+        )
     locations = (lattice.front_left_vertices[panels] + lattice.front_right_vertices[panels]) / 2
     # Hold the chord-normal projection of the first attached sample while
     # varying speed, local Reynolds number and Mach for the section polars.
     chord_normal_fraction = -lattice.local_forward_direction[panels] @ lattice.steady_freestream_direction
     chord_normal_chords = lattice.chords[panels] * chord_normal_fraction
     foils = lattice.airfoils[panels]
-    controls = lattice.control_surfaces[panels]
+    polars = _SectionFoilPolars(foils, lattice.control_surfaces[panels])
     alphas = np.arange(-20., 24.01, .25)
     sound_speed = float(atmosphere.asb().speed_of_sound())
 
+    @cache
     def conditions(speed):
         cl = (speed_at_unit_cl / speed)**2
         local_cl = basic + additional * cl
         reynolds = atmosphere.reynolds(speed, chord_normal_chords)
         mach = speed / sound_speed * chord_normal_fraction
-        limits = np.array([
-            np.max(foil.get_aero_from_neuralfoil(
-                alpha=alphas, Re=re, mach=m, control_surfaces=surfaces,
-                model_size=NEURALFOIL_MODEL_SIZE,
-            )["CL"])
-            for foil, re, m, surfaces in zip(foils, reynolds, mach, controls, strict=True)
-        ])
+        with stage("section_stall_polars"):
+            limits = polars.lift(alphas, reynolds, mach).max(axis=1)
         if not np.isfinite(limits).all() or np.any(limits <= 0):
             raise ValueError("A wing section has no finite positive NeuralFoil lift limit")
         return cl, local_cl, reynolds, limits, local_cl / (section_factor * limits)

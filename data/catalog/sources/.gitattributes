@@ -1,0 +1,3 @@
+# Source CAD is kept byte-for-byte so its recorded sha256 stays valid.
+*.STEP -text
+*.step -text

@@ -22,9 +22,10 @@
     "low": 0.53,
     "expected": 0.583,
     "high": 0.6625,
-    "basis": "Maker's 10 V figure at low end, 10% and 25% study allowances. Treated as fixed with voltage and speed in the equivalent-circuit model."
+    "basis": "Maker's 0.53 A figure at low end, 10% and 25% study allowances. Treated as fixed with voltage and speed in the equivalent-circuit model."
   },
   "no_load_test_v": 10,
+  "no_load_test_v_basis": "The two maker sources disagree on the test voltage for the same 0.53 A: Cobra Motors USA's page lists 0.53 A at 8 V, and Innov8tive Designs' specification table lists 0.53 A at 10 V (both read 2026-12-12). The entry follows Innov8tive's 10 V because the static bench point and effective voltage ratio come from the same Innov8tive table. Scaling the 8 V reading to 10 V in proportion to speed gives 0.66 A, the entry's high value. No result reads the test voltage.",
   "resistance_ohm": {
     "low": 0.096,
     "expected": 0.1056,
@@ -49,5 +50,10 @@
     "basis": "Equivalent-circuit voltage / listed bench input at measured RPM and current using expected resistance. Includes any loss in the bench ESC. The \u00b13% sensitivity assumes the listed voltage reached the ESC."
   },
   "continuous_input_power_3s_w": 220,
-  "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit."
+  "continuous_input_power_4s_basis": "Study limit: published continuous current multiplied by nominal 4S voltage and rounded. The distributor's bench chart publishes the separate 3S power limit.",
+  "approval_gaps": [
+    "Designer approval pending",
+    "No detailed STEP or SolidWorks model of this exact motor located (search 2026-12-11). Cobra Motors USA and Innov8tive Designs publish the specification table and the 28 mm cross-mount drawing only. See docs/FW_CATALOG_GEOMETRY.md for the options",
+    "Confirm geometry and fit for the exact fitted propeller adapter and folding hub"
+  ]
 }

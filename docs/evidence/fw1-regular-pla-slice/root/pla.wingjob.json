@@ -1,0 +1,59 @@
+{
+ "format": 2,
+ "name": "FW1-005 A outer panel L root pla",
+ "inputs": {
+  "sections": {
+   "step": "outer_panel_left.step"
+  }
+ },
+ "frame": {
+  "span_axis": [
+   -1,
+   0,
+   0
+  ],
+  "up_axis": [
+   0,
+   1,
+   0
+  ],
+  "span": [
+   -312.75,
+   -150
+  ]
+ },
+ "profile": {
+  "layer_height": 0.2,
+  "line_width": 0.4,
+  "speed": 50,
+  "filament": "PLA Basic",
+  "template": "p1s-pla-basic-textured",
+  "solid_flow": 1,
+  "hole_compensation": 0,
+  "contour_compensation": 0,
+  "start_move": "prime"
+ },
+ "placement": {
+  "angle": "auto"
+ },
+ "settings": {
+  "pattern": "single",
+  "pitch": 20,
+  "phase_mode": "wave",
+  "order": "interleaved",
+  "min_depth": 2,
+  "min_depth_te": 1,
+  "cap_layers": 4,
+  "base_layers": 4,
+  "skin_overlap": 0.25,
+  "nose_web": 8,
+  "nose_doubler": true,
+  "max_overhang_deg": 55,
+  "roof_layers": 2,
+  "floor_layers": 2,
+  "island_links": true,
+  "phase": 0,
+  "max_layer_change": 120
+ },
+ "notes": "scratch mass estimate"
+}

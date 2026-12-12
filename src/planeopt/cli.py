@@ -111,6 +111,25 @@ def load_mission(path: Path) -> tuple[MissionSpec, Path]:
 
 
 @app.command()
+def apply_surface_mass_preset(
+    workbook: Path = typer.Argument(..., exists=True, dir_okay=False, help="Study workbook to update in place"),
+    component_id: str = typer.Argument(..., help="Component ID of a surface row in Parts"),
+    preset_id: str = typer.Argument(..., help="Preset ID, e.g. utat-lwpla-outer-panel-v1"),
+):
+    """Write a surface mass preset's literal rate range and source to one workbook row."""
+    from openpyxl.utils.exceptions import InvalidFileException
+    from zipfile import BadZipFile
+
+    from .mvp_inputs import WorkbookError, apply_surface_mass_preset as apply_preset
+
+    try:
+        apply_preset(workbook, component_id, preset_id)
+    except (WorkbookError, OSError, BadZipFile, InvalidFileException) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"{workbook}: {component_id} uses {preset_id}")
+
+
+@app.command()
 def run(
     mission: Path = typer.Argument(..., help="Mission module, e.g. missions/endurance_sample.py"),
     aircraft: Path = typer.Option(..., "--aircraft", "-a", help="Aircraft package dir or aircraft.py"),

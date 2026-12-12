@@ -8,12 +8,19 @@ from dataclasses import asdict
 import math
 from pathlib import Path
 import shutil
+import signal
+import subprocess
+import tempfile
 
 import aerosandbox as asb
 import numpy as np
 
 from .mvp_inputs import ControlTravel
+from .mvp_runtime import MEMORY_ADVICE, infrastructure_failure
 
+# A state takes about half a second, but 8.9 s with 16 busy processes per core and over 20 s with 48. Past this limit
+# the AVL counts as hung and fails the evaluation.
+AVL_TIMEOUT_SECONDS = 60
 AVL_AUTHORITY_BAND = 0.25
 PITCH_TRIM_BAND_DEG = 2.0
 CG_REUSE_MAC = 0.01
@@ -39,6 +46,16 @@ def _verdict(expected, worst, detail, *, expected_strict=False, worst_strict=Fal
     worst_status = "pass" if worst > 0 or (worst == 0 and not worst_strict) else "fail"
     return dict(status=worst_status, expected_status=expected_status, worst_status=worst_status,
                 expected_margin=expected, worst_margin=worst, detail=detail, **metrics)
+
+
+def _combined_control_travel(pitch, pitch_band, differential, differential_range, minimum, maximum):
+    """Add signed commands and measure nominal and worst remaining physical travel."""
+    combined = pitch + differential
+    low = pitch - pitch_band + differential_range[0]
+    high = pitch + pitch_band + differential_range[1]
+    expected = min(combined - minimum, maximum - combined)
+    worst = min(low - minimum, maximum - high)
+    return combined, [low, high], (expected, worst)
 
 
 def _unavailable(status, detail):
@@ -112,41 +129,155 @@ def _section_hinges(wing, control_name):
     return intervals[:end] + [boundary] + [None] * (len(intervals) - end)
 
 
-def _solver_surface(wing, name, nominal_strips, *, side, component=None):
-    """Retain a continuous lattice and every sampled geometry station."""
+def _oriented_half_surface(wing, name, side):
+    """Copy one half with sections ordered in the positive span direction."""
     surface = deepcopy(wing)
     surface.name = name
-    edges = np.array([section.xyz_le for section in surface.xsecs])
+    if side == "left":
+        for section in surface.xsecs:
+            section.xyz_le[1] *= -1
+        surface.xsecs.reverse()
+    surface.symmetric = False
+    return surface
+
+
+def _solver_surface(wing, name, nominal_strips, *, side, component=None, analysis_class=None):
+    """Retain a continuous lattice and every sampled geometry station."""
+    analysis_class = analysis_class or _ExactControlAVL
+    edges = np.array([section.xyz_le for section in wing.xsecs])
     lengths = np.linalg.norm(np.diff(edges[:, 1:], axis=0), axis=1)
     if (not wing.symmetric or abs(edges[0, 1]) > 1e-8 or not len(lengths)
         or np.any(lengths <= 0)):
         raise ControlInputError(f"{wing.name} needs an ordered, centreline-rooted half-surface")
     counts = np.maximum(1, np.round(nominal_strips * lengths / lengths.sum())).astype(int)
+    surface = _oriented_half_surface(wing, name, side)
     if side == "left":
-        for section in surface.xsecs:
-            section.xyz_le[1] *= -1
-        # AVL's automatic hinge vector follows section order. The physical
-        # trailing-edge-down convention needs both halves pointing right.
-        surface.xsecs.reverse()
         counts = counts[::-1]
-    surface.symmetric = False
     # AeroSandbox looks up analysis options by the concrete class. Allocate
     # panels per interval so closely spaced samples each get a lattice strip.
-    surface.analysis_specific_options[_ExactControlAVL] = dict(
+    surface.analysis_specific_options[analysis_class] = dict(
         wing_level_spanwise_spacing=False, chordwise_resolution=AVL_CHORDWISE_PANELS,
         component=component,
     )
     for i, section in enumerate(surface.xsecs):
         section.control_surfaces = []
         if i < len(counts):
-            section.analysis_specific_options[_ExactControlAVL] = dict(
+            section.analysis_specific_options[analysis_class] = dict(
                 spanwise_resolution=int(counts[i]), spanwise_spacing="uniform",
             )
     return surface
 
 
-class _ExactControlAVL(asb.AVL):
-    """Use AeroSandbox's geometry and airfoil exporter with explicit AVL cards."""
+def run_avl(executable, directory, keystrokes, timeout):
+    """Run AVL on the directory's airplane.avl until it quits, and return its diagnostics.
+
+    AVL exits normally whether or not it solved a state, so the caller reads
+    from its output files what it found, and a missing one means no solution.
+    An AVL that did not start, was killed, crashed or hung found nothing out
+    about the candidate, so that fails the evaluation instead. AVL limits its
+    iterations and solves a state in about half a second, so a timeout is not a
+    slow convergence either.
+    """
+    try:
+        process = subprocess.run(
+            [executable, "airplane.avl"], cwd=directory, input="\n".join(keystrokes), text=True, timeout=timeout,
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise infrastructure_failure(f"AVL did not finish a state within {timeout:g} s. The machine may be "
+                                     f"overloaded. {MEMORY_ADVICE}") from error
+    except OSError as error:
+        raise infrastructure_failure(f"AVL could not run: {error}") from error
+    if code := process.returncode:
+        if code < 0:
+            try:
+                name = signal.Signals(-code).name
+            except ValueError:
+                name = f"signal {-code}"
+            raise infrastructure_failure(f"An AVL process was ended by {name}. {MEMORY_ADVICE}")
+        # A process that Windows killed only has an exit code. A Fortran run-time error explains itself.
+        detail = process.stderr.strip()[-500:]
+        raise infrastructure_failure(f"An AVL process ended abnormally with exit code {code}. "
+                                     + (f"It reported: {detail}" if detail else MEMORY_ADVICE))
+    return process.stderr
+
+
+class _CardAVL(asb.AVL):
+    """Add explicit control cards to AeroSandbox geometry and airfoil exports."""
+
+    def run(self, run_command=None):
+        """AeroSandbox 4.2.10's `AVL.run` in a fresh subprocess, telling no solution from a dead AVL.
+
+        AeroSandbox reports both as the same missing output file.
+        """
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
+            directory = Path(directory)
+            self.write_avl(directory / "airplane.avl")
+            commands = [*self._default_keystroke_file_contents(), *([] if run_command is None else [run_command])]
+            run_avl(self.avl_command, directory, [*commands, "x", "st", "output.txt", "o", "", "", "quit"],
+                    self.timeout)
+            output = directory / "output.txt"
+            if not output.exists():
+                raise ValueError("AVL found no solution for the state")
+            return self._results(output.read_text(encoding="utf-8"))
+
+    def _results(self, output_data):
+        """AeroSandbox 4.2.10's `AVL.run` result from AVL's stability output, after its subprocess."""
+        res = self.parse_unformatted_data_output(output_data, data_identifier=" =", overwrite=False)
+        for key_to_lowerize in ["Alpha", "Beta", "Mach"]:
+            res[key_to_lowerize.lower()] = res.pop(key_to_lowerize)
+        for key in list(res.keys()):
+            if "tot" in key:
+                res[key.replace("tot", "")] = res.pop(key)
+        q = self.op_point.dynamic_pressure()
+        S = self.airplane.s_ref
+        b = self.airplane.b_ref
+        c = self.airplane.c_ref
+        res["p"] = res["pb/2V"] * (2 * self.op_point.velocity / b)
+        res["q"] = res["qc/2V"] * (2 * self.op_point.velocity / c)
+        res["r"] = res["rb/2V"] * (2 * self.op_point.velocity / b)
+        res["L"] = q * S * res["CL"]
+        res["Y"] = q * S * res["CY"]
+        res["D"] = q * S * res["CD"]
+        res["l_b"] = q * S * b * res["Cl"]
+        res["m_b"] = q * S * c * res["Cm"]
+        res["n_b"] = q * S * b * res["Cn"]
+        try:
+            res["Clb Cnr / Clr Cnb"] = res["Clb"] * res["Cnr"] / (res["Clr"] * res["Cnb"])
+        except ZeroDivisionError:
+            res["Clb Cnr / Clr Cnb"] = np.nan
+        res["F_w"] = [-res["D"], res["Y"], -res["L"]]
+        res["F_b"] = self.op_point.convert_axes(*res["F_w"], from_axes="wind", to_axes="body")
+        res["F_g"] = self.op_point.convert_axes(*res["F_b"], from_axes="body", to_axes="geometry")
+        res["M_b"] = [res["l_b"], res["m_b"], res["n_b"]]
+        res["M_g"] = self.op_point.convert_axes(*res["M_b"], from_axes="body", to_axes="geometry")
+        res["M_w"] = self.op_point.convert_axes(*res["M_b"], from_axes="body", to_axes="wind")
+        return res
+
+    def write_avl(self, filepath=None):
+        content = super().write_avl(filepath)
+        if any(line.strip() == "CONTROL" for line in content.splitlines()):
+            raise ControlInputError("Unexpected extra controls in AeroSandbox AVL geometry")
+        section_cards = iter(self._cards)
+        card = []
+        lines = []
+        for line in content.splitlines():
+            keyword = line.strip()
+            if keyword in ("SECTION", "SURFACE", "BODY"):
+                lines.extend(card)
+                card = next(section_cards, []) if keyword == "SECTION" else []
+            lines.append(line)
+        lines.extend(card)
+        if next(section_cards, None) is not None:
+            raise ControlInputError("AVL section export does not match the sampled geometry")
+        content = "\n".join(lines) + "\n"
+        if filepath is not None:
+            Path(filepath).write_text(content, encoding="utf-8")
+        return content
+
+
+class _ExactControlAVL(_CardAVL):
+    """Encode the linked commands used by the conventional control evaluator."""
 
     def __init__(self, *, airplane, gains, control_kind=None, **kwargs):
         wing, tail, *other = airplane.wings
@@ -182,28 +313,6 @@ class _ExactControlAVL(asb.AVL):
         airplane = deepcopy(airplane)
         airplane.wings = parts + other
         super().__init__(airplane=airplane, **kwargs)
-
-    def write_avl(self, filepath=None):
-        content = super().write_avl(filepath)
-        if any(line.strip() == "CONTROL" for line in content.splitlines()):
-            raise ControlInputError("Unexpected extra controls in AeroSandbox AVL geometry")
-        section_cards = iter(self._cards)
-        card = []
-        lines = []
-        for line in content.splitlines():
-            keyword = line.strip()
-            if keyword in ("SECTION", "SURFACE", "BODY"):
-                lines.extend(card)
-                card = next(section_cards, []) if keyword == "SECTION" else []
-            lines.append(line)
-        lines.extend(card)
-        if next(section_cards, None) is not None:
-            raise ControlInputError("AVL section export does not match the sampled geometry")
-        content = "\n".join(lines) + "\n"
-        if filepath is not None:
-            Path(filepath).write_text(content, encoding="utf-8")
-        return content
-
 
 def _balance(run, coefficient, neutral, probe, *, minimum_slope=None):
     """Find a zero moment by secant updates and verify it in an AVL run."""
@@ -266,13 +375,16 @@ class ControlEvaluator:
                 p=roll_rate * 2 * speed / self.airplane.b_ref,
             )
             avl = _ExactControlAVL(airplane=self.airplane, gains=gains or {}, op_point=point,
-                                   control_kind=control_kind, xyz_ref=cg, avl_command=self.executable, timeout=15)
+                                   control_kind=control_kind, xyz_ref=cg, avl_command=self.executable,
+                                   timeout=AVL_TIMEOUT_SECONDS)
             # Low-speed incompressible lattice, with alpha free to match CL in
             # every run. Mach is held at zero so speed changes at equal CL are
             # equivalent for these nondimensional coefficients.
             try:
                 result = avl.run(f"m\nmn 0\n\na c {cl:.12g}")
-            except (OSError, ValueError, KeyError) as error:
+            except OSError as error:
+                raise infrastructure_failure(f"AVL could not run: {error}") from error
+            except (ValueError, KeyError) as error:
                 raise ControlSolveError(f"AVL could not return matched-lift evidence: {error}") from error
             needed = ("alpha", "beta", "mach", "CL", "Cl", "Cn", "CY", "Cm", "pb/2V")
             if not all(k in result and math.isfinite(result[k]) for k in needed):
@@ -384,21 +496,20 @@ class ControlEvaluator:
         for sample in yaw_cases:
             for key, limits in travel.items():
                 yaw = sample[f"{key.removeprefix('ruddervator_')}_yaw_deg"]
-                combined = pitch + yaw
                 # Lower control effectiveness requires larger command for
                 # the same yaw moment. Apply both ends because a pitch/yaw
                 # cancellation can make the higher effectiveness govern.
                 yaw_band = sorted(yaw / (1 + offset * AVL_AUTHORITY_BAND) for offset in (-1, 1))
-                low, high = pitch - PITCH_TRIM_BAND_DEG + yaw_band[0], pitch + PITCH_TRIM_BAND_DEG + yaw_band[1]
+                combined, deflection_band, (mixed_expected, mixed_worst) = _combined_control_travel(
+                    pitch, PITCH_TRIM_BAND_DEG, yaw, yaw_band, limits.min_deflection_deg, limits.max_deflection_deg,
+                )
                 yaw_expected = min(yaw - limits.min_deflection_deg, limits.max_deflection_deg - yaw)
                 yaw_worst = min(yaw_band[0] - limits.min_deflection_deg,
                                 limits.max_deflection_deg - yaw_band[1])
-                mixed_expected = min(combined - limits.min_deflection_deg, limits.max_deflection_deg - combined)
-                mixed_worst = min(low - limits.min_deflection_deg, limits.max_deflection_deg - high)
                 rows.append(dict(
                     surface=key, beta_deg=sample["beta_deg"], yaw_deg=yaw,
                     yaw_only_residual_deg=yaw_expected, yaw_only_worst_residual_deg=yaw_worst,
-                    expected_deflection_deg=combined, band_deflection_deg=[low, high],
+                    expected_deflection_deg=combined, band_deflection_deg=deflection_band,
                     mixed_expected_residual_deg=mixed_expected, mixed_worst_residual_deg=mixed_worst,
                     expected_margin=min(yaw_expected, mixed_expected),
                     worst_margin=min(yaw_worst, mixed_worst), travel=asdict(limits),

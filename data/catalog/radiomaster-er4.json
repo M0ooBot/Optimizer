@@ -1,0 +1,25 @@
+{
+  "id": "radiomaster-er4",
+  "kind": "receiver",
+  "maker": "RadioMaster",
+  "part_number": "HP0157.RX-ER4",
+  "product": "ER4 2.4 GHz ExpressLRS PWM receiver",
+  "datasheet": "https://radiomasterrc.com/collections/er-series-receivers/products/er4-2-4ghz-elrs-pwm-receiver",
+  "read_date": "2026-12-10",
+  "status": "buyable",
+  "approval": "proposed",
+  "override_revision": null,
+  "mass_kg": {
+    "low": 0.00285,
+    "expected": 0.003,
+    "high": 0.00315,
+    "basis": "Maker's 3 g nominal, with ±5% study allowance pending weighing."
+  },
+  "maker_body_dimensions_mm": [30, 15, 5],
+  "input_voltage_v": [4.5, 8.4],
+  "pwm_outputs": 4,
+  "approval_gaps": [
+    "No matching detailed STEP has been verified for this exact SKU",
+    "Confirm supplied antenna and lead routing, connector access, and compatibility with the designer's transmitter"
+  ]
+}
