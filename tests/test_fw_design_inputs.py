@@ -38,6 +38,11 @@ def test_flying_wing_pack_cases_and_distributed_inertias():
     assert all(inputs.parts[key].source.startswith("Regular PLA, provisional (spec 1, 2026-12-11)")
                for key in ("centre_section", "fin", "elevon"))
     entries = catalog_parts(ROOT / "data/catalog")
+    # Baseline power set (designer, 2026-12-12).
+    motor, _, esc = (inputs.parts[key].catalog_id for key in inputs.power_channels[0])
+    assert (motor, esc) == ("kde2315xf-965", "skywalker-30-mini")
+    assert entries[esc]["continuous_current_a"] >= entries[motor]["continuous_current_a"]
+    assert inputs.parts["esc"].envelope_xyz_m == pytest.approx([size / 1000 for size in entries[esc]["dimensions_mm"]])
     installed_catalog_ids = {part.catalog_id for part in inputs.parts.values() if part.mass_model == "catalog"}
     catalog_mass = {
         key: Range(*(part["mass_kg"][level] for level in ("low", "expected", "high")))
