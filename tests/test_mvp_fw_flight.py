@@ -17,7 +17,8 @@ from planeopt.mvp_controls import ControlSolveError
 from planeopt.mvp_evaluate import _eligibility
 from planeopt.mvp_flight import ThrustInstallation
 from planeopt.mvp_fw_avl import (
-    AVLValidityError, FlyingWingAVL, _validity_gap, avl_process_memory, avl_session_scope, avl_sessions_enabled,
+    _SESSIONS, AVLValidityError, FlyingWingAVL, _validity_gap, avl_process_memory, avl_session_scope,
+    avl_sessions_enabled,
 )
 from planeopt.mvp_fw_checks import (
     fit_loading_exponent, full_roll_travel, mixing_travel_check, pitch_trim_check, roll_authority_check,
@@ -87,8 +88,7 @@ def test_the_avl_reservation_covers_a_running_session(avl_path):
     avl = FlyingWingAVL(candidate, avl_path)
     with avl_session_scope():
         avl.run(12., WARM.asb(), (.10, 0., 0.), alpha=3., pitch=-2.)
-        process, = psutil.Process().children()
-        held = process.memory_info().rss
+        held = psutil.Process(_SESSIONS.get().session.process.pid).memory_info().rss
     assert held < avl_process_memory(candidate.airplane) < 3 * held
 
 
