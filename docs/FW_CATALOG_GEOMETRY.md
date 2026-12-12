@@ -6,13 +6,17 @@ The small regular-PLA first flyer needs a bought motor with a usable detailed CA
 
 | Item | Exact product | What remains open |
 | --- | --- | --- |
-| Motor, designer's choice (2026-12-12) | KDE Direct KDE2315XF-965, the only FW-1 motor | Maker STEP downloaded and imported, with the source and measured data bound in the catalog. The exact fitted adapter and folding hub still need their own CAD evidence. Confirm installed airflow and power with the selected folding propeller before approving the motor. [Product and STEP listing](https://www.kdedirect.com/products/kde2315xf-965) |
+| Motor, designer's choice (2026-12-12) | T-Motor Antigravity MN2806 EVO KV650, the only FW-1 motor, held to 160 W | Maker STEP downloaded and imported, with the source and measured data bound in the catalog. The supplied mount has an M6 stud, and the 42 mm yoke's 8 mm bore needs a sleeve. The stud's length against the yoke is unconfirmed. Extend the 50 mm enamelled leads and keep the open motor's vents clear. No 10 in bench test exists. [Product and STEP listing](https://uav-en.tmotor.com/2025/Antigravity_0108/1268.html) |
+| Motor chosen earlier on 2026-12-12, replaced the same day | KDE Direct KDE2315XF-965 | Its entry and measured maker STEP stay in the catalog for other designs. [Product and STEP listing](https://www.kdedirect.com/products/kde2315xf-965) |
 | Receiver, designer's choice (2026-12-12) | ModalAI M0184 Rev A, `MDK-M0184-1-01` | The four PWM outputs are 3.3 V solder pads. Requires a compatible 900 MHz ExpressLRS transmitter module with matching firmware major version. Verify compatibility with the actual ESC and servo signals, harness and connectors. The source lacks external antennas and leads. [Manufacturer specification and CAD listing](https://docs.modalai.com/M0184/) · [Exact buyable kit](https://www.modalai.com/products/m0184) |
 | 2.4 GHz receiver alternative, not chosen | RadioMaster ER4, `HP0157.RX-ER4` | Four PWM channels for throttle and both elevons and a 2.4 GHz ExpressLRS transmitter. The maker gives a 30 × 15 × 5 mm body and 3 g nominal mass. Exact CAD is missing. [Manufacturer specification](https://radiomasterrc.com/collections/er-series-receivers/products/er4-2-4ghz-elrs-pwm-receiver) |
-| ESC, baseline since 2026-12-12 (designer) | Hobbywing Skywalker 30A V2 Mini, `30205202` (`skywalker-30-mini`, 30 A, 23 g) | No matching detailed STEP located. It replaces the Skywalker 20A V2 Mini carried from FW-2, whose 20 A rating sits below the KDE's 26 A 180 s rating. The larger Skywalker V2 models are different parts. Validate the power train with the selected folding propeller. [Manufacturer SKU list](https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc) |
+| ESC, baseline since 2026-12-12 (designer) | Hobbywing Skywalker 20A V2 Mini, `30205201` (`skywalker-20-mini`, 20 A, 15 g) | No matching detailed STEP located. Its 20 A rating covers the MN2806 EVO's 16 A. The Skywalker 30A V2 Mini was the baseline while the KDE's 26 A rating needed it. The larger Skywalker V2 models are different parts. Validate the power train with the selected folding propeller. [Manufacturer SKU list](https://www.hobbywingdirect.com/collections/storewide/products/skywalker-esc) |
 | Battery carried from FW-2 | Tattu FunFly 1300 mAh 4S 100C XT60, `TA-FF13004SP` | No matching detailed STEP located for the pack with its plugs and leads. [Manufacturer specification](https://www.grepow.com/fpv/5-inch-fpv-drone.html) |
-| Folding propeller carried from FW-2 | aero-naut CAMcarbon 8×4 blade pair, `723413` | No matching detailed STEP located for the blades and installed yoke and shaft adapter. The APC aerodynamic surrogate cannot establish installation fit. [Exact blade identification](https://www.modellbau-berlinski.de/rc-planes-and-accessories/accessories/propellers/electric-folding-propellers/cam-carbon-blades-8x4---folding-airscrew) |
+| Folding propeller, baseline since 2026-12-12 (designer) | aero-naut CAMcarbon Z 10×6 blade pair, `723928` | No matching detailed STEP located for the blades and the installed 42 mm yoke, sleeve and mount. The disc is estimated about 30 mm aft of the motor's mounting face. [Maker catalog](https://aero-naut.de/downloads/kataloge/Antriebssysteme-Flugmodelle.pdf) |
+| Folding propeller carried from FW-2, replaced 2026-12-12 | aero-naut CAMcarbon 8×4 blade pair, `723413` | No matching detailed STEP located. The APC aerodynamic surrogate cannot establish installation fit. [Exact blade identification](https://www.modellbau-berlinski.de/rc-planes-and-accessories/accessories/propellers/electric-folding-propellers/cam-carbon-blades-8x4---folding-airscrew) |
 | Elevon servos | Tower Pro SG90, `SG90` | Designer-supplied original STEP and regenerated dimensions. The 9 g installed mass is the designer's value. The output horn and the cable beyond the case exit require separate installation checks. [Catalog record](../data/catalog/sg90.json) |
+
+The maker's `tmotor-mn2806evo-motor-3d-model.step` is linked from the exact MN2806 EVO product page, which lists only the 650 KV winding. The ISO AP214 file identifies SolidWorks 2020 as its authoring application and names its product `2806EVO`. CadQuery imported one valid solid with 551 faces. It measures 26.0 × 33.5 × 33.5 mm including the shaft and the stub below the base, and matches the maker's drawing: a 4 mm shaft standing 5.5 mm, 4 × M3 on 12 mm at the propeller side, and 2 × M3 on 19 mm and 2 × M3 on 25 mm at the base. The output axis is −x in the file. The file's origin lies inside the motor, 13.7 mm from the mounting face, and the rotor's propeller face is 18.4 mm from the mounting face. The STEP omits the leads, the supplied propeller mount and the hub. Place the original at `data/catalog/sources/tmotor-mn2806-evo-650/tmotor-mn2806evo-motor-3d-model.step` for offline validation. T-Motor's terms forbid redistribution, so the repository records only the source and digests. [Original manufacturer download](https://cn.tmotor.com/uploadfile/downloads/tmotor-mn2806evo-motor-3d-model.step) · [Maker drawing](https://cn.tmotor.com/uploadfile/downloads/tmotor-mn2806evo-motor-2d-drawings.pdf) · [Numeric record and source digest](../data/catalog/tmotor-mn2806-evo-650.json) · [Bench fit](MVP_POWER_CALIBRATION.md#t-motor-mn2806-evo-kv650-effective-resistance)
 
 The official KDE archive contains `KDE2315XF-SERIES.STEP`. The maker links the same mechanical model on the exact 965 KV product page. The ISO AP214 file identifies SolidWorks 2016 as its authoring application. CadQuery imported eight valid solids and 971 faces. The case measures 28.3 mm in diameter and 28.5 mm in length. The full assembly envelope including the shaft measures 28.30 × 28.30 × 35.25 mm and the output axis is +z in the file, with a measured shaft diameter of 4.0 mm. The STEP omits the external leads, bullets and prop adapter. [Original manufacturer download](https://cdn.shopify.com/s/files/1/0496/8205/files/KDE2315XF-SERIES-STEP.rar?2869962491249612108=) · [Numeric record and source digest](../data/catalog/kde2315xf-965.json)
 
@@ -44,7 +48,7 @@ Options for the designer:
 3. Measure a purchased motor and build a CadQuery STEP labelled as derived from measurement and the maker's table.
 4. Use the KDE2315XF-965, which already has a maker STEP.
 
-The designer chose option 4 on 2026-12-12. The KDE2315XF-965 is the only FW-1 motor, and the Cobra entries stay in the catalog for other designs.
+The designer chose option 4 on 2026-12-12, then replaced the KDE2315XF-965 with the T-Motor MN2806 EVO KV650 the same day. The KDE and Cobra entries stay in the catalog for other designs.
 
 ### Folding propellers (2026-12-12)
 
@@ -108,6 +112,19 @@ In forward flight every held point lies 30 to 85 % above the wind-tunnel rpm. Th
 
 The bound depends only on the launch speed and the angle limit, so it does not rank the propellers. The surplus and the static thrust do.
 
+**MN2806 EVO KV650 (2026-12-12).** The same runs with FW-1's current motor, the Skywalker 20A V2 Mini and 0.35 Ω effective resistance, at 14.8 V open circuit and 20 °C. `160 W` marks a point held by the power limit.
+
+| Propeller on the MN2806 EVO | Static | 9 m/s |
+| --- | --- | --- |
+| 8×4 | 4.6 N, 8,523 rpm, computed | 2.9 N, 8,598 rpm, computed |
+| 9×5 Z | 6.55 N, 8,036 rpm, held | 4.7 N, 7,980 rpm, held |
+| 9×6 | 6.3 N, 7,803 rpm, held | 5.0 N, 7,767 rpm, held |
+| 10×6 Z | 8.7 N, 7,433 rpm, measured | 6.8 N, 7,311 rpm, extrapolated |
+| 10×8 | 7.9 N, 6,810 rpm, 160 W, measured | 7.05 N, 6,700 rpm, 160 W, measured |
+| 11×6 | 10.1 N, 6,642 rpm, 160 W, measured | 7.5 N, 6,512 rpm, 160 W, measured |
+
+On a fresh pack the 10×6 also reaches 160 W before full throttle, at 10.1 N static. [Candidate A with this power set](../designs/flying-wing-1/DESIGN_RECORD.md#motor-t-motor-mn2806-evo-kv650-2026-12-12)
+
 ## Larger 10 mm tube wing
 
 Record the exact manufacturer and model of the D3548 900 KV motor before matching CAD. DongYang `D3548-05` is one manufacturer model with those headline numbers. The same general designation also appears on other products. Record the ESC, propeller and receiver separately once chosen. [DongYang product reference](https://www.dys.hk/product/D3548.html)
@@ -119,8 +136,8 @@ Record the exact manufacturer and model of the D3548 900 KV motor before matchin
 3. Validate the numeric entry against the original STEP and obtain the designer's approval before changing `approval`. The default command verifies every approved catalog entry. Repeat `--part` to verify proposed entries ahead of approval. Current-repository tests check the source for every approved entry and also regenerate geometry when the CAD extra is installed.
 
 ```sh
-uv run --extra cad python -m tools.validate_catalog_geometry --derive kde2315xf-965
-uv run --extra cad python -m tools.validate_catalog_geometry --part kde2315xf-965 --part modalai-m0184 --part sg90
+uv run --extra cad python -m tools.validate_catalog_geometry --derive tmotor-mn2806-evo-650
+uv run --extra cad python -m tools.validate_catalog_geometry --part tmotor-mn2806-evo-650 --part kde2315xf-965 --part modalai-m0184 --part sg90
 uv run --extra cad python -m tools.validate_catalog_geometry
 ```
 

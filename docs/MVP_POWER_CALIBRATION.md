@@ -20,6 +20,21 @@ Expected-case errors round to 0.00% for all three metrics at each calibration po
 
 The Cobra 2808/30 and 2814/20 charts have 9×6E rows outside the fit. At the listed RPMs, the transferred thrust correction changes the predictions from 1,324 to 1,123 gf and from 1,261 to 1,069 gf, against 1,144 and 1,096 gf measured. The corresponding corrected currents are 18.89 and 15.60 A against 17.39 and 14.79 A measured. These residuals illustrate the uncertainty in moving the fit between motors. The static observations establish no measured tolerance for forward flight. [2808/30 bench chart](https://innov8tivedesigns.com/images/specs/Cobra_2808-30_Specs.htm) · [2814/20 bench chart](https://innov8tivedesigns.com/downloads/Cobra_2814-20_Specs.htm)
 
+## T-Motor MN2806 EVO KV650: effective resistance
+
+The maker's static table tests the P12x4 and P13x4.4, and neither is in the catalog. A `static_test` needs its propeller's table, so this motor is fitted without one. The catalog's `resistance_ohm` is the effective resistance between the ESC input and the shaft, `(V - rpm / Kv) / I` at 100% throttle.
+
+| Maker point | V, A, rpm | Input power | Effective resistance | Speed with 0.35 Ω at the measured V and I |
+| --- | ---: | ---: | ---: | ---: |
+| P12x4, 100% | 15.78, 13.95, 7,131 | 220 W | 0.345 Ω | 7,083 rpm (−0.7%) |
+| P13x4.4, 100% | 15.75, 15.48, 6,679 | 244 W | 0.354 Ω | 6,716 rpm (+0.5%) |
+
+The part-throttle rows check it independently of the duty cycle. Scaling each propeller's torque with speed squared from its 100% point gives the motor current, and 0.35 Ω then predicts the listed input power within 3.1% from 40% throttle up. Those rows imply 0.32 to 0.38 Ω, and about 0.33 Ω near 160 W, so 0.35 Ω errs slightly low on thrust there. The study range is 0.30 to 0.40 Ω. The maker's listed 0.201 Ω predicts 9 to 15% too little input power on the same rows and 12 to 14% too much speed at 100% throttle.
+
+The fit includes the bench ESC's loss. The entry therefore sets `effective_voltage_ratio` to 1 with no bench ESC efficiency, and the model doesn't apply the flight ESC's efficiency again. The power limit acts on the ESC input power, which is what the maker's table lists. No 10 in test exists, so thrust with the 10×6 rests on the UIUC table and this motor fit, with the uncalibrated ±20% propeller range.
+
+## Reproduce
+
 Reproduce the comparison and the unrounded errors from the repo root.
 
 ```sh
