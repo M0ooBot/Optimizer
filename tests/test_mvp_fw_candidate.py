@@ -511,6 +511,16 @@ def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle
         return envelope_verdict(candidate, workbook, catalog, inputs=inputs, catalog=entries)
 
     assert verdict()[0] is True
+    # The designer may approve a part that has no STEP. That never settles W9, whatever the export claims.
+    for role, (component, _) in roles.items():
+        complete = entries[component]
+        entries[component] = {key: value for key, value in complete.items()
+                              if key not in ("geometry_mm", "geometry_source")}
+        assert entries[component]["approval"] == "approved"
+        passed, _, detail = verdict()
+        assert passed is None
+        assert detail["catalog_geometry_gaps"] == [f"{role} lacks approved, matching STEP-derived catalog geometry"]
+        entries[component] = complete
     disc = candidate.envelope["propeller_disc"]
     disc["sweep_endpoints_xyz_m"][0][0] += .02
     assert verdict()[0] is None

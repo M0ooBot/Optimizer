@@ -77,6 +77,7 @@
   "geometry_source": {
     "file": "sources/tmotor-mn2806-evo-650/tmotor-mn2806evo-motor-3d-model.step",
     "sha256": "d0f72166435be4764036dce5408491251e44028de9920526cc53ee7644762aef",
+    "redistributable": false,
     "maker": "T-Motor",
     "part_number": "MN2806 EVO KV650",
     "url": "https://cn.tmotor.com/uploadfile/downloads/tmotor-mn2806evo-motor-3d-model.step",

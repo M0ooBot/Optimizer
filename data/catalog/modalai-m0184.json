@@ -31,6 +31,7 @@
   "geometry_source": {
     "file": "sources/modalai-m0184/M0184_RevA.step",
     "sha256": "7c152772256a336be195a3d829ef7517360567ca317a563f48f7dc60840fb108",
+    "redistributable": false,
     "maker": "ModalAI",
     "part_number": "MDK-M0184-1-01",
     "url": "https://storage.googleapis.com/modalai_public/modal_drawings/M0184_RevA.step",
