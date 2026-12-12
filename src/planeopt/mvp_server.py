@@ -16,10 +16,11 @@ from itertools import combinations
 from pathlib import Path
 from threading import Event
 from typing import Any
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 from uuid import uuid4
 
 from jinja2 import Environment, PackageLoader, select_autoescape
+import psutil
 
 from . import fingerprint
 from .mvp_runtime import ComputeSettings, EvaluationCancelled, EvaluationRuntime, active_runtime, stage as runtime_stage
@@ -33,6 +34,8 @@ ROW_FIELDS = ("status", "reason", "units", "margin", "expected_margin", "case", 
               "criteria")
 PAYLOAD_FIELDS = ("status", "reason", "expected_lb", "low_lb", "high_lb", "non_monotonic_scan", "failing_interval",
                   "failing_must", "unassessed_sample")
+# Each server's input snapshots carry its process ID, so that a later server can tell an abandoned one.
+SNAPSHOT_PREFIX = "planeopt-inputs-"
 
 
 def child(directory: Path, name: str) -> Path:
@@ -44,7 +47,19 @@ def child(directory: Path, name: str) -> Path:
     return path
 
 
+def remove_abandoned_snapshots():
+    """Remove the input snapshots of servers that were killed before they could.
+
+    A snapshot whose process ID is in use is kept, since its server may still run.
+    """
+    for folder in Path(gettempdir()).glob(f"{SNAPSHOT_PREFIX}*"):
+        owner = re.fullmatch(rf"{SNAPSHOT_PREFIX}(\d+)-.*", folder.name)
+        if owner and not psutil.pid_exists(int(owner[1])):
+            shutil.rmtree(folder, ignore_errors=True)
+
+
 def save_run(design, record, prefix, html=None, inputs=None):
+    """Save a complete run folder at once."""
     runs = design / "runs"
     if runs.resolve().parent != design.resolve():
         raise ValueError("Run directory leaves the design folder")
@@ -446,6 +461,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
     # Every evaluation must run the files this process started with.
     fingerprint._package_digest()
     root = designs_root.resolve(strict=True)
+    remove_abandoned_snapshots()
     mcp = FastMCP("Aircraft design studies")
     settings = compute or ComputeSettings()
     evaluating, comparing = anyio.Lock(), anyio.Lock()
@@ -483,7 +499,8 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 
         def work():
             fingerprint.require_unchanged_package()
-            with runtime.scope(), TemporaryDirectory() as tmp:
+            with (runtime.scope(),
+                  TemporaryDirectory(prefix=f"{SNAPSHOT_PREFIX}{os.getpid()}-", ignore_cleanup_errors=True) as tmp):
                 snapshot = Path(tmp)
                 with runtime_stage("input_snapshot"):
                     local, parts = snapshot_inputs(design, candidate_revision, catalog_dir, snapshot,

@@ -25,7 +25,7 @@ from planeopt.mvp_runtime import (
     map_process_cases,
 )
 from planeopt.mvp_server import (
-    compare, comparison_summary, evaluation_summary, run_in_thread, save_run, server,
+    SNAPSHOT_PREFIX, compare, comparison_summary, evaluation_summary, run_in_thread, save_run, server,
 )
 from test_fw_bundle_contract import EXAMPLE
 from test_mvp_fw_candidate import _bound_evidence
@@ -577,6 +577,22 @@ def test_comparison_reply_is_short_and_its_page_lists_library_blockers(design): 
     ids = [save_run(design, _hand_launch_record(name, lift_margin="passes"), "evaluation")["run_id"]
            for name in ("one", "two")]
     assert "cruise_lift_margin" not in Path(compare(design, ids)["html"]).read_text(encoding="utf-8")
+
+
+def test_a_server_removes_only_the_snapshots_of_dead_servers(design, tmp_path, monkeypatch):  # noqa: F811
+    pytest.importorskip("mcp")
+    ended = subprocess.Popen([sys.executable, "-c", ""])
+    ended.wait(timeout=30)
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+    names = [f"{SNAPSHOT_PREFIX}{pid}-x" for pid in (ended.pid, os.getpid(), os.getppid())] + ["planeopt-other"]
+    for name in names:
+        (tmp_path / name / "designs").mkdir(parents=True)
+    server(design.parent, CATALOG)
+    assert [(tmp_path / name).exists() for name in names] == [False, True, True, True]
+
+
+def test_records_do_not_name_the_machine():
+    assert EvaluationRuntime(ComputeSettings()).report()["machine"].keys() == {"platform"}
 
 
 def test_refused_comparison_names_the_differing_conditions(design):  # noqa: F811

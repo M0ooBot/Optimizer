@@ -348,7 +348,7 @@ class EvaluationRuntime:
             detected_accelerator_models=accelerator_models, accelerated_stages=[],
             accelerator_reason=("Disabled by compute setting" if not self.settings.use_accelerators else
                                 "Current evaluation backends use the CPU"),
-            machine={"platform": platform.platform(), "node": platform.node()},
+            machine={"platform": platform.platform()},
             wall_seconds=perf_counter() - self.wall_start,
             timing_basis=("Per-stage inclusive and exclusive task time in seconds. "
                           "Parallel task times can overlap. The recorded wall time ends before the "
