@@ -180,18 +180,27 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | Cn_β at cruise | 0.001 |
 | Dutch roll damping | −0.03 |
 
-### C2: balance first
+The first C1 evaluation saved nothing. The search client's own one-hour call limit expired and closed the connection, so the server stopped the run as designed. The client limit is now four hours.
 
-**Change.** Leading-edge sweep 20° to 35°, the centre nose 75 mm further forward, the pack moved from x 105–150 mm to −50 to −40 mm, taller fins (140 mm rise, 68° cant) and the propeller disc at the mounting face plus the estimated 30 mm stack. MH 45 throughout, with 4° of twist. Cruise 16 m/s, fast 20 m/s.
+### C2: balance and stability first
 
-**Why.** A's neutral point sits about 60 mm ahead of its CG. Sweep moves the neutral point aft of the heavy centre section, and a forward nose lets the pack balance the motor. The same arm gives the fins leverage.
+**Change.**
+- Leading-edge sweep 20° to 37°, with the centre narrowed from 150 to 120 mm per half.
+- The centre nose moves 85 mm forward to x −120 mm, and the pack from x 105–150 mm to −61 to −53 mm. ESC, receiver and servos follow.
+- SD7062 inboard, blending to SD7037 at the tip, in place of MH 45. One twist law from +6.3° at the centreline to −9.6° at the tip.
+- Fins 120 mm high at 54° to 56° cant with 10° toe-out, in place of 60 mm at 75°.
+- The propeller disc sits 30 mm aft of the mounting face, the estimated mount and yoke stack. That closes the 16 mm correction in the [motor record](#motor-t-motor-mn2806-evo-kv650-2026-12-12).
+- Cruise 16 m/s, fast 20 m/s. Lower cruise lift weakens the swept wing's roll response to sideslip, which W12 needs.
+
+**Why.** A's neutral point is 66 mm ahead of its CG. Sweep moves the neutral point aft of the heavy centre section. The forward nose lets the pack balance the motor. SD7062 gives more lift than MH 45, and the washout trims its nose-down moment while it unloads the tips. The lower fin cant is inside what the winglet law builds. The law's progressive-bend rule sets the fin's least sweep from the wing sweep divided by the cosine of the cant, so a 75° fin on this wing would need 71° of sweep.
 
 | Quantity | Estimate before the run |
 |---|---|
-| Mass | 0.89 kg |
-| First-section stall, 20 °C | 9.6 m/s near 84 % semispan, so W7 fails |
-| Static margin | 4 to 7 % |
-| Elevon to trim, power off | 0° launch, +3° cruise, +4° fast |
-| Cn_β at cruise | 0.056 |
-| Dutch roll damping | 0.09, 0.075 at the worst band edge |
-| Fin print fit | Fails: about 540 mm long against a 443 mm build-volume diagonal |
+| Mass | 0.856 kg |
+| Projected span | 1.299 m |
+| First-section stall, 20 °C | 9.2 m/s at 89 % semispan, elevon midspan at 90 %. W7 fails. |
+| Static margin, power off | 7.2 to 9.4 % |
+| Elevon to trim, power off | −4.6° launch, +1° cruise, +2.6° fast |
+| Cn_β at cruise | 0.037, below the 0.04 floor |
+| Dutch roll damping | 0.08, 0.07 at the worst band edge |
+| Fin print fit | Fails. The fin is about 480 mm long in its best sampled orientation. |
