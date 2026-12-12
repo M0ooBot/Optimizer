@@ -52,6 +52,7 @@
   "geometry_source": {
     "file": "sources/kde2315xf-965/KDE2315XF-SERIES.STEP",
     "sha256": "0f7d1067028211bee77ebc626cf676927343a6e365b643d9dbf4475f45ab607a",
+    "redistributable": false,
     "maker": "KDE Direct",
     "part_number": "KDE2315XF-965",
     "url": "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE2315XF-SERIES-STEP.rar?2869962491249612108=",

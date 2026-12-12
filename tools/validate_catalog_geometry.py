@@ -1,4 +1,9 @@
-"""Verify the detailed STEP evidence behind catalog geometry and approvals."""
+"""Verify the detailed STEP evidence behind catalog geometry.
+
+Approval means the designer accepts the part for study and purchase. CAD
+evidence is a separate fact. Motors need it for approval, and any other approved
+part without it must say so in `approval_gaps`.
+"""
 
 from __future__ import annotations
 
@@ -6,18 +11,25 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 
 DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "data" / "catalog"
 SERVO_DERIVATION = "tools/derive_servo_geometry.py"
 PART_DERIVATION = "tools/validate_catalog_geometry.py"
+NO_STEP_GAP = "No matching detailed STEP"
+STEP_SUFFIXES = (".step", ".stp")
 
 
-def checked_source(entry, catalog):
-    """Ensure the local original is the reviewed file for this exact catalog variant."""
+class UncommittedSourceAbsent(ValueError):
+    """The reviewed STEP may not be redistributed and this checkout has no local copy."""
+
+
+def _recorded_source(entry, catalog):
+    """Check the source record and return where the reviewed file belongs."""
     source = entry.get("geometry_source") or {}
-    if not source.get("file") or not source.get("sha256"):
+    if not source.get("file") or not re.fullmatch(r"[a-f0-9]{64}", str(source.get("sha256"))):
         raise ValueError("The catalog entry needs a detailed STEP source and SHA-256")
     if not entry.get("maker") or not entry.get("part_number") or (
         source.get("maker"), source.get("part_number")
@@ -28,9 +40,51 @@ def checked_source(entry, catalog):
     catalog = catalog.resolve()
     path = (catalog / source["file"]).resolve()
     part_dir = catalog / "sources" / entry["id"]
-    if not path.is_relative_to(part_dir) or path.suffix.lower() not in (".step", ".stp"):
+    if not path.is_relative_to(part_dir) or path.suffix.lower() not in STEP_SUFFIXES:
         raise ValueError(f"STEP source must be inside sources/{entry['id']}")
+    return path
+
+
+def check_record(entry, catalog):
+    """Check the CAD evidence an entry claims, without reading the STEP. Return whether it records one."""
+    approved = entry.get("approval") == "approved"
+    gaps = entry.get("approval_gaps", [])
+    if not isinstance(gaps, list) or not all(isinstance(gap, str) for gap in gaps):
+        raise ValueError("approval_gaps must be a list of text items")
+    states_no_step = any(gap.startswith(NO_STEP_GAP) for gap in gaps)
+    if entry.get("geometry_source"):
+        if states_no_step:
+            raise ValueError("The entry records a STEP source and also says it has none")
+        _recorded_source(entry, catalog)
+        geometry = entry.get("geometry_mm") or {}
+        if not geometry.get("frame") or not geometry.get("envelope"):
+            raise ValueError("The catalog needs regenerated geometry and a named installation frame")
+        if approved and entry["kind"] == "motor" and not geometry.get("output_shaft"):
+            raise ValueError("An approved motor needs its STEP output shaft recorded")
+        return True
+    if entry.get("geometry_mm"):
+        raise ValueError("Numeric geometry needs the STEP source it was measured from")
+    folder = catalog / "sources" / entry["id"]
+    unrecorded = sorted(path.name for path in folder.rglob("*") if path.suffix.lower() in STEP_SUFFIXES)
+    if unrecorded:
+        raise ValueError(f"sources/{entry['id']} holds {', '.join(unrecorded)}, but the entry records no STEP source. "
+                         "Record it in geometry_source or remove the file")
+    if approved and entry["kind"] == "motor":
+        raise ValueError("An approved motor needs a recorded STEP source, SHA-256 and geometry")
+    if approved and not states_no_step:
+        raise ValueError(f"An approved part without a STEP must say so in approval_gaps, starting {NO_STEP_GAP!r}")
+    return False
+
+
+def checked_source(entry, catalog):
+    """Ensure the local original is the reviewed file for this exact catalog variant."""
+    path = _recorded_source(entry, catalog)
+    source = entry["geometry_source"]
     if not path.is_file():
+        if source.get("redistributable") is False:
+            raise UncommittedSourceAbsent(
+                f"{source['file']} is absent. It may not be redistributed, so it is not committed. "
+                f"Put the maker's original at {path} to verify this entry")
         raise ValueError(f"The reviewed STEP source is missing at {path}")
     original = path.read_bytes()
     if hashlib.sha256(original).hexdigest() != source["sha256"]:
@@ -148,11 +202,13 @@ def derive_geometry(entry, catalog):
 
 
 def validate_entry(entry, catalog):
-    if not (stored := entry.get("geometry_mm")) or not stored.get("frame"):
-        raise ValueError("The catalog needs regenerated geometry and a named installation frame")
+    """Regenerate an entry's numeric geometry from its recorded STEP and compare."""
+    if not check_record(entry, catalog):
+        raise ValueError("The entry records no STEP source to verify")
+    stored = entry["geometry_mm"]
     measured = derive_geometry(entry, catalog)
     if entry["kind"] == "propeller" and entry.get("approval") == "approved" and "swept_diameter_mm" not in measured:
-        raise ValueError("Propeller approval requires the STEP assembly with blades at the flight position")
+        raise ValueError("A recorded propeller STEP must be the assembly with blades at the flight position")
     if measured != {key: value for key, value in stored.items() if key != "frame"}:
         raise ValueError("Stored numeric geometry disagrees with the reviewed STEP source")
 
@@ -160,12 +216,14 @@ def validate_entry(entry, catalog):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
-    parser.add_argument("--part", action="append", help="Also validate this proposed catalog part ID")
+    parser.add_argument("--part", action="append",
+                        help="Also validate this proposed catalog part ID against the approval rules")
     parser.add_argument("--derive", metavar="PART_ID", help="Print the regenerated numeric geometry for this part")
     args = parser.parse_args()
     entries = {path.stem: json.loads(path.read_bytes()) for path in sorted(args.catalog.glob("*.json"))}
     selected = ({args.derive} if args.derive else set(args.part or ()) |
                 {name for name, entry in entries.items() if entry.get("approval") == "approved"})
+    unverified = 0
     for name in sorted(selected):
         try:
             entry = entries[name]
@@ -173,11 +231,20 @@ def main():
                 raise ValueError("Catalog filename and part ID disagree")
             if args.derive:
                 print(json.dumps(derive_geometry(entry, args.catalog), indent=2))
-            else:
+                continue
+            entry = entry | {"approval": "approved"}
+            if check_record(entry, args.catalog):
                 validate_entry(entry, args.catalog)
-                print(f"{name} geometry verified")
+                print(f"{name}: geometry verified")
+            else:
+                print(f"{name}: no STEP recorded, so there is no geometry to verify")
+        except UncommittedSourceAbsent as error:
+            unverified += 1
+            print(f"{name}: NOT VERIFIED. {error}")
         except (KeyError, OSError, ValueError, RuntimeError, ImportError) as error:
             parser.exit(1, f"{name}: {error}\n")
+    if unverified:
+        parser.exit(1, f"{unverified} of {len(selected)} entries not verified\n")
 
 
 if __name__ == "__main__":

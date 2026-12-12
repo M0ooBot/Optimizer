@@ -6,7 +6,7 @@
   "datasheet": "https://www.hobbywing.com/en/uploads/file/20250930/64b726be7a56c9f415385f77683cdc46.pdf",
   "read_date": "2026-11-28",
   "status": "buyable",
-  "approval": "proposed",
+  "approval": "approved",
   "override_revision": null,
   "product": "Skywalker 20A V2 Mini",
   "part_number_source": "https://www.hobbywing.com/products/skywalker-v2",
@@ -34,5 +34,8 @@
     "basis": "Assumed sensitivity range. Maker does not specify efficiency."
   },
   "peak_duration_s": null,
-  "peak_duration_basis": "The maker's Skywalker V2 manual gives the peak current but no rated peak duration. Use continuous current until an applicable duration is documented."
+  "peak_duration_basis": "The maker's Skywalker V2 manual gives the peak current but no rated peak duration. Use continuous current until an applicable duration is documented.",
+  "approval_gaps": [
+    "No matching detailed STEP located. Its dimensions are the maker's nominal figures, so W9 stays open for the ESC"
+  ]
 }

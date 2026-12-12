@@ -233,6 +233,34 @@ def test_single_pusher_catalog_requires_approval_and_runs_as_proxy():
     assert point["rpm"] <= 16000
 
 
+def test_every_folding_propeller_is_approved_with_the_fw1_power_set():
+    entries = catalog_parts(ROOT / "data/catalog")
+    motor, esc, pack = "tmotor-mn2806-evo-650", "skywalker-20-mini", "tattu-funfly-1300"
+    folding = {key for key, entry in entries.items() if entry.get("folding") is True}
+    assert folding == {f"aero-naut-camcarbon-{size}-folding"
+                       for size in ("8x4", "z-9x5", "9x6", "z-10x6", "10x8", "11x6")}
+    for propeller in folding:
+        power = InstalledPower.from_catalog(entries, [(motor, propeller, esc)], pack, usable_energy_multiplier=.8)
+        assert power.proposal_ids == ()
+        # The delegation screens each one from a candidate's speeds and drag, without a workbook edit or export.
+        screen = InstalledPower.from_catalog(entries, [(motor, propeller, esc)], pack, usable_energy_multiplier=.8,
+                                             table_above_range="hold_top_re")
+        cruise = screen.operating_point(12., STANDARD_ATMOSPHERE, required_thrust_n=.6, auxiliary_power_w=2.)
+        assert cruise["thrust_n"] == pytest.approx(.6) and not cruise["violations"]
+        for speed in (0., 9.2):
+            fresh = screen.operating_point(speed, STANDARD_ATMOSPHERE, open_circuit_v=16.8, auxiliary_power_w=2.)
+            assert 0 < fresh["duty_fraction"] <= 1 + 1e-7 and fresh["margins"]["motor_input_w"] >= -1e-6
+    propeller = "aero-naut-camcarbon-z-10x6-folding"
+    for channel, battery, proposed in (
+        (("kde2315xf-965", propeller, esc), pack, "kde2315xf-965"),
+        ((motor, "apc-9x6e", esc), pack, "apc-9x6e"),
+        ((motor, propeller, "skywalker-30-mini"), pack, "skywalker-30-mini"),
+        ((motor, propeller, esc), "cnhl-3000", "cnhl-3000"),
+    ):
+        with pytest.raises(ValueError, match=f"^Designer approval pending for {proposed}$"):
+            InstalledPower.from_catalog(entries, [channel], battery, usable_energy_multiplier=.8)
+
+
 def test_mixed_channels_share_pack_and_keep_ordered_asymmetric_motor_loads():
     entries = catalog_parts(ROOT / "data/catalog")
     channels = [

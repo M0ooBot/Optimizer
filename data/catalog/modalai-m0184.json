@@ -7,7 +7,7 @@
   "datasheet": "https://docs.modalai.com/M0184/",
   "read_date": "2026-12-11",
   "status": "buyable",
-  "approval": "proposed",
+  "approval": "approved",
   "override_revision": null,
   "maker_board_mass_kg": 0.00263,
   "maker_board_dimensions_mm": [33, 23, 1.03],
@@ -31,6 +31,7 @@
   "geometry_source": {
     "file": "sources/modalai-m0184/M0184_RevA.step",
     "sha256": "7c152772256a336be195a3d829ef7517360567ca317a563f48f7dc60840fb108",
+    "redistributable": false,
     "maker": "ModalAI",
     "part_number": "MDK-M0184-1-01",
     "url": "https://storage.googleapis.com/modalai_public/modal_drawings/M0184_RevA.step",

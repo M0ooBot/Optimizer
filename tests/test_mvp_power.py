@@ -40,7 +40,7 @@ def test_twin_shared_pack_sag_energy_and_inverse():
     partial = power.operating_point(0, STANDARD_ATMOSPHERE, required_thrust_n=.65 * result["thrust_n"])
     assert partial["pack_current_a"] < current and not partial["violations"]
     assert partial["thrust_n"] == pytest.approx(.65 * result["thrust_n"])
-    assert set(partial["proposal_ids"]) == set(IDS)
+    assert set(partial["proposal_ids"]) == {"cobra-2808-30", "apc-8x4e"}
 
 
 def test_worse_resistance_reduces_available_thrust_and_fit_is_bounded():
