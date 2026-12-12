@@ -251,6 +251,7 @@ def test_service_commands_never_inherit_the_protocol_stdin(tmp_path):
         source, accelerators = json.loads(process.stdout.readline())
     finally:
         process.stdin.close()
+        process.stdout.close()
         process.wait(timeout=30)
     assert source == {"commit": "0123abcd", "package_dirty": True}
     assert accelerators == ["Stand-in GPU"]
@@ -299,6 +300,42 @@ def test_source_git_timeout_kills_a_hung_git_and_the_child_holding_its_pipes(tmp
         pytest.fail("The child holding git's pipes outlived the timeout")
 
 
+def test_failed_tree_kill_keeps_the_original_failure_and_ends_the_helper(monkeypatch):
+    """An error from the kill must not hide the interrupt, skip the drain or leave the helper stopped."""
+    communicate = subprocess.Popen.communicate
+    calls = []
+
+    def interrupted_once(self, *args, **kwargs):
+        calls.append((self, kwargs.get("timeout")))
+        if len(calls) == 1:
+            raise KeyboardInterrupt
+        return communicate(self, *args, **kwargs)
+
+    def kill_fails_after_suspending(process):
+        psutil.Process(process.pid).suspend()
+        raise OSError("kill failed")
+
+    monkeypatch.setattr(subprocess.Popen, "communicate", interrupted_once)
+    monkeypatch.setattr(mvp_evaluate, "_kill_tree", kill_fails_after_suspending)
+    with pytest.raises(KeyboardInterrupt):
+        mvp_evaluate._bounded_output([sys.executable, "-c", "import time; time.sleep(60)"], timeout=30)
+    process = calls[0][0]
+    assert [timeout for _, timeout in calls] == [30, 1]
+    assert process.poll() is not None
+
+
+def test_kill_tree_leaves_a_reaped_helpers_pid_alone(monkeypatch):
+    """A reaped helper's PID may already belong to an unrelated process."""
+    process = subprocess.Popen([sys.executable, "-c", "pass"], stdin=subprocess.DEVNULL)
+    process.wait(timeout=30)
+
+    def untouchable(*args, **kwargs):
+        pytest.fail("_kill_tree looked up a reaped helper's PID")
+
+    monkeypatch.setattr(mvp_evaluate.psutil, "Process", untouchable)
+    mvp_evaluate._kill_tree(process)
+
+
 def test_server_children_inherit_a_null_stdin_while_it_serves(tmp_path):
     """Spawned case workers and solvers inherit descriptor 0, never the request pipe.
 
@@ -339,6 +376,7 @@ def test_server_children_inherit_a_null_stdin_while_it_serves(tmp_path):
         report = json.loads(process.stderr.readline())
     finally:
         process.stdin.close()
+        process.stderr.close()
         process.wait(timeout=30)
     assert report == {"null": True, "child": "0", "worker": True}
 

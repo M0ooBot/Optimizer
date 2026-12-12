@@ -60,6 +60,9 @@ _GIT_TIMEOUT_SECONDS = 3
 
 def _kill_tree(process):
     """Kill a helper and every descendant, so none of them keeps its pipes open."""
+    # Once the helper is reaped its PID may belong to an unrelated process.
+    if process.poll() is not None:
+        return
     descendants = []
     try:
         wrapper = psutil.Process(process.pid)
@@ -97,7 +100,16 @@ def _bounded_output(command, *, timeout, **options):
         try:
             stdout, stderr = process.communicate(timeout=timeout)
         except BaseException:
-            _kill_tree(process)
+            # A failed kill must not replace the original failure or skip the drain.
+            try:
+                _kill_tree(process)
+            except Exception:
+                # The kill may have stopped the wrapper first; it must not outlive the call.
+                with contextlib.suppress(Exception):
+                    process.kill()
+                with contextlib.suppress(Exception):
+                    if process.poll() is None:
+                        psutil.Process(process.pid).resume()
             try:
                 process.communicate(timeout=1)
             except subprocess.TimeoutExpired:
