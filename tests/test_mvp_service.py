@@ -255,14 +255,29 @@ def test_service_commands_never_inherit_the_protocol_stdin(tmp_path):
 
 
 def test_server_children_inherit_a_null_stdin_while_it_serves(tmp_path):
-    """Spawned case workers and solvers inherit descriptor 0, never the request pipe."""
+    """Spawned case workers and solvers inherit descriptor 0, never the request pipe.
+
+    The case worker is started as production starts it, from a one-worker spawn
+    pool. On Windows a worker that inherited the request pipe hung at start-up.
+    """
+    pytest.importorskip("mcp")
     script = (
-        "import anyio, json, os, subprocess, sys\n"
+        "import anyio, json, multiprocessing, os, subprocess, sys\n"
+        "from concurrent.futures import ProcessPoolExecutor\n"
         "def serve(main):\n"
         "    child = subprocess.run([sys.executable, '-c', 'import sys; print(len(sys.stdin.read()))'],\n"
         "                           capture_output=True, text=True, timeout=20)\n"
+        "    pool = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context('spawn'))\n"
+        "    try:\n"
+        "        worker = os.path.samestat(pool.submit(os.fstat, 0).result(timeout=60), os.stat(os.devnull))\n"
+        "    except Exception as error:\n"
+        "        worker = repr(error)\n"
         "    print(json.dumps(dict(null=os.path.samestat(os.fstat(0), os.stat(os.devnull)),\n"
-        "                          child=child.stdout.strip())), file=sys.stderr, flush=True)\n"
+        "                          child=child.stdout.strip(), worker=worker)), file=sys.stderr, flush=True)\n"
+        "    if worker is not True:\n"
+        "        # A worker that never started would hold the pool's shutdown.\n"
+        "        os._exit(1)\n"
+        "    pool.shutdown()\n"
         "anyio.run = serve\n"
         "from planeopt.mvp_server import main\n"
         "main()\n"
@@ -280,7 +295,7 @@ def test_server_children_inherit_a_null_stdin_while_it_serves(tmp_path):
     finally:
         process.stdin.close()
         process.wait(timeout=30)
-    assert report == {"null": True, "child": "0"}
+    assert report == {"null": True, "child": "0", "worker": True}
 
 
 def test_candidate_uses_original_spar_checks_and_verifies_provenance(design):
