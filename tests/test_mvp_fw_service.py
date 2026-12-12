@@ -18,7 +18,7 @@ from planeopt.mvp_power import catalog_parts
 from planeopt.mvp_server import compare, comparison_summary, save_run, snapshot_inputs, stall_speed_pair
 from test_fw_bundle_contract import EXAMPLE
 from test_mvp_fw_candidate import (
-    _bound_evidence, _clear_installation, _light_and_finalist, _light_evidence, _part_clearances,
+    _bound_evidence, _clear_installation, _light_and_finalist, _light_evidence, _pair_row, _part_clearances,
 )
 from test_mvp_service import CATALOG, REPO, assert_server_source, design as sae_design, server_parameters
 
@@ -410,6 +410,40 @@ def test_light_part_gap_decides_w9_and_eligibility(fw_design, gap, status, relea
     assert result["recommended_cg"]["flight_release_blockers"] == ["W9"]
 
 
+@pytest.mark.parametrize("light", [False, True])
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), 10**400], ids=["nan", "inf", "huge"])
+@pytest.mark.parametrize("field", ["gap_mm", "required_mm", "pack_station_xyz_m", "block", "catalog_geometry"])
+def test_non_finite_part_clearance_numbers_do_not_lose_the_run(fw_design, field, bad, light):
+    path = fw_design / "intent.yaml"
+    intent = yaml.safe_load(path.read_bytes())
+    intent["requirements"] = [item for item in intent["requirements"] if item["id"] == "W9"]
+    path.write_text(yaml.safe_dump(intent), encoding="utf-8")
+    hashes = dict(workbook_sha256=content_hash((fw_design / "workbook.xlsx").read_bytes()),
+                  catalog_sha256=content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode()))
+    block = _part_clearances({("esc", "receiver"): -3.5}, light=light)
+    if field == "block":
+        block["required_mm"] = bad
+    elif field != "catalog_geometry":
+        _pair_row(block, "esc", "pack")[field] = [bad] * 3 if field == "pack_station_xyz_m" else bad
+
+    def edit_envelope(source):
+        _clear_installation(source)
+        source.update(hashes, part_clearances=block)
+        if field == "catalog_geometry":
+            source["catalog_geometry"] = {"esc": {"catalog_id": "x", "basis": bad}}
+
+    folder = fw_design / "geometry" / EXAMPLE.name
+    if light:
+        _light_evidence(folder, *hashes.values(), part_clearances=block)
+    else:
+        _bound_evidence(folder, edit_envelope=edit_envelope,
+                        edit_spar=lambda source: source.update(workbook_sha256=hashes["workbook_sha256"]))
+    record = save_run(fw_design, evaluate(fw_design, EXAMPLE.name, None, None, CATALOG), "evaluation")
+    saved = json.loads((fw_design / "runs" / record["run_id"] / "result.json").read_bytes())
+    w9 = saved["requirements"]["W9"]
+    assert w9["status"] == "fails" and "esc to receiver -3.5 mm" in w9["reason"]
+
+
 def test_w9_minimums_come_from_the_intent_and_frozen_intents_still_parse(fw_design):
     disc = {"propeller_disc_clearance_min": 15}
     intent = yaml.safe_load((fw_design / "intent.yaml").read_bytes())
@@ -705,12 +739,13 @@ def test_hand_launch_candidate_through_mcp(fw_design, tmp_path, caplog):
     solid = tmp_path / "test-solid.step"
     cq.exporters.export(cq.Workplane().box(100, 80, 20), str(solid))
     step_bytes = dict.fromkeys(FW_STEP_ROLES, solid.read_bytes())
-    _bound_evidence(
-        fw_design / "geometry" / EXAMPLE.name,
-        edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256),
-        edit_envelope=lambda source: source.update(workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256),
-        step_bytes=step_bytes,
-    )
+
+    def edit_envelope(source):
+        _clear_installation(source)
+        source.update(workbook_sha256=workbook_sha256, catalog_sha256=catalog_sha256)
+
+    _bound_evidence(fw_design / "geometry" / EXAMPLE.name, edit_envelope=edit_envelope, step_bytes=step_bytes,
+                    edit_spar=lambda source: source.update(workbook_sha256=workbook_sha256))
 
     async def exercise(designs_root, catalog_dir, *, check_pending=False):
         parameters = server_parameters(

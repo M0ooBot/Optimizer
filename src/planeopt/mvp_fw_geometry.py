@@ -17,7 +17,10 @@ IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 
 
 def finite_number(value):
-    return type(value) in (float, int) and math.isfinite(value)
+    try:
+        return type(value) in (float, int) and math.isfinite(value)
+    except OverflowError:  # an integer beyond the float range
+        return False
 
 
 def finite_vector(value):

@@ -23,6 +23,7 @@ _PART_PAIRS = frozenset(combinations(sorted((*_ENVELOPES, "motor", *_SPARS)), 2)
 # Each tube sits inside the socket on its own side.
 _EXEMPT_PAIRS = frozenset({("spar_left", "tube_socket_left"), ("spar_right", "tube_socket_right")})
 _ESTIMATED_AXIS = "estimated_axis"
+_PACK_TRAVEL_CASES = ("pack_forward", "pack_aft")
 _BOX_PARTS = {
     "pack": ("battery", "battery"), "receiver": ("receiver", "receiver"),
     "servo_left": ("servo_elevon_left", "servo"), "servo_right": ("servo_elevon_right", "servo"),
@@ -314,16 +315,24 @@ def flying_wing_spar_verdict(candidate, workbook_sha256):
     return True, "WingBuilder straight-spar checks passed for both installed halves", detail
 
 
-def _valid_clearance(result):
-    return (
-        isinstance(result, dict)
-        and finite_number(result.get("min_clearance_mm"))
-        and finite_number(result.get("required_clearance_mm"))
-        and result["required_clearance_mm"] >= 0
-        and finite_vector(result.get("limiting_point_xyz_m"))
-        and type(result.get("pass")) is bool
-        and result["pass"] == (result["min_clearance_mm"] >= result["required_clearance_mm"])
-    )
+def _clearance_row(result):
+    """Return the known fields of a complete and consistent clearance, or None."""
+    if not isinstance(result, dict):
+        return None
+    clearance, required = result.get("min_clearance_mm"), result.get("required_clearance_mm")
+    if (not finite_number(clearance) or not finite_number(required) or required < 0
+            or not finite_vector(result.get("limiting_point_xyz_m"))
+            or type(result.get("pass")) is not bool or result["pass"] != (clearance >= required)):
+        return None
+    ends = result.get("sweep_endpoints_xyz_m")
+    optional = {
+        "diameter_mm": finite_number(result.get("diameter_mm")),
+        "coverage": isinstance(result.get("coverage"), str),
+        "sweep_endpoints_xyz_m": isinstance(ends, list) and all(map(finite_vector, ends)),
+    }
+    fields = ("min_clearance_mm", "required_clearance_mm", "limiting_point_xyz_m", "pass",
+              *(key for key, valid in optional.items() if valid))
+    return {key: result[key] for key in fields}
 
 
 def _valid_catalog_axis(value):
@@ -392,6 +401,8 @@ def _installation_geometry_gaps(measured, disc, inputs, catalog):
         if role == "motor":
             if basis != "catalog_shaft_axis" or not _valid_catalog_axis(geometry.get("output_shaft")):
                 gaps.append("motor thrust axis is unverified against the installed shaft geometry")
+            if not _valid_catalog_envelope(geometry.get("envelope")):
+                gaps.append("motor has no valid catalog envelope for its part gaps")
         elif role == "propeller":
             diameter = geometry.get("swept_diameter_mm")
             if (basis != "catalog_hub_and_swept_cylinder" or not finite_number(diameter) or diameter <= 0
@@ -416,25 +427,54 @@ def _pair_names(pairs):
     return ", ".join(" to ".join(pair) for pair in sorted(pairs))
 
 
-def _valid_gap(result):
-    gap, required = result.get("gap_mm"), result.get("required_mm")
-    return (finite_number(gap) and finite_number(required) and required >= 0
-            and type(result.get("pass")) is bool and result["pass"] == (gap >= required))
+def _on_pack_travel(station, inputs):
+    """Whether a pack station lies on the straight travel between the workbook's pack stations."""
+    if inputs is None or not finite_vector(station) or not inputs.cases.keys() >= set(_PACK_TRAVEL_CASES):
+        return False
+    start, end = (np.asarray(inputs.cases[case].placements["battery"]) for case in _PACK_TRAVEL_CASES)
+    point = np.asarray(station, dtype=float)
+    travel = end - start
+    along = np.clip((point - start) @ travel / (travel @ travel), 0, 1)
+    return bool(np.linalg.norm(start + along * travel - point) <= POINT_TOLERANCE_MM / 1000)
 
 
-def _part_gap_rows(block, *, light):
-    """Return each measured pair as (pair, row, estimated), and the reasons the block leaves W9 open."""
-    if not isinstance(block, dict) or not all(isinstance(block.get(key), list) for key in ("exempt", "pairs", "open")):
-        return [], ["WingBuilder part_clearances is missing or malformed"]
-    reasons = []
-    exempt = set()
-    for entry in block["exempt"]:
-        pair = _part_pair(entry)
-        if pair in _EXEMPT_PAIRS:
-            exempt.add(pair)
+def _judge_part_gap(pair, entry, part_gap_min, inputs, *, light):
+    """Return the validated fields of one measured pair, or None without a finite gap, and its problems."""
+    gap, required, basis, station = (entry.get(key) for key in ("gap_mm", "required_mm", "basis", "pack_station_xyz_m"))
+    if not finite_number(gap):
+        return None, ["no finite gap_mm"]
+    spar = not _SPARS.isdisjoint(pair)
+    consistent = (finite_number(required) and required >= 0 and type(entry.get("pass")) is bool
+                  and entry["pass"] == (gap >= required))
+    row = dict(parts=list(pair), gap_mm=gap, minimum_mm=max(part_gap_min or 0, required if consistent else 0))
+    problems = [] if consistent else ["an inconsistent required_mm or pass"]
+    if spar and basis == _ESTIMATED_AXIS:
+        row["basis"] = basis
+    # Only a light export estimates the spar axis. A full export measures it.
+    if basis != (_ESTIMATED_AXIS if light and spar else None):
+        problems.append(f"the wrong basis {basis!r}")
+    if "pack" in pair:
+        if _on_pack_travel(station, inputs):
+            row["pack_station_xyz_m"] = station
         else:
-            reasons.append(f"The exemption {entry} is not allowed")
-    rows, listed, open_pairs = [], Counter(), {}
+            problems.append("no pack_station_xyz_m on the workbook's pack travel")
+    return row, problems
+
+
+def _part_gap_findings(block, part_gap_min, inputs, *, light):
+    """Judge the part gaps against the intent.
+
+    Return the failures, the reasons to keep W9 open and the validated rows.
+    """
+    if not isinstance(block, dict) or not all(isinstance(block.get(key), list) for key in ("exempt", "pairs", "open")):
+        return [], ["The part gaps were not judged: part_clearances is missing or malformed"], []
+    reasons = [] if part_gap_min is not None else ["The intent declares no part_gap_min"]
+    exempt = {_part_pair(entry) for entry in block["exempt"]} & _EXEMPT_PAIRS
+    reasons.extend(f"The exemption {entry} is not allowed" for entry in block["exempt"]
+                   if _part_pair(entry) not in _EXEMPT_PAIRS)
+    if not finite_number(block.get("required_mm")) or block["required_mm"] < 0:
+        reasons.append("part_clearances has no valid required_mm")
+    failures, concerns, rows, listed, open_pairs = [], [], [], Counter(), {}
     for group in ("pairs", "open"):
         for entry in block[group]:
             pair = _part_pair(entry.get("parts")) if isinstance(entry, dict) else None
@@ -444,61 +484,96 @@ def _part_gap_rows(block, *, light):
             listed[pair] += 1
             if group == "open":
                 open_pairs.setdefault(str(entry.get("reason") or "No reason given"), []).append(pair)
-            elif not _valid_gap(entry):
-                reasons.append(f"The measurement of {_pair_names([pair])} is incomplete or inconsistent")
-            else:
-                spar = not _SPARS.isdisjoint(pair)
-                basis = entry.get("basis")
-                rows.append((pair, entry, spar and basis == _ESTIMATED_AXIS))
-                # Only a light export estimates the spar axis. A full export measures it.
-                if basis != (_ESTIMATED_AXIS if light and spar else None):
-                    reasons.append(f"{_pair_names([pair])} has the wrong basis {basis!r}")
+                continue
+            if pair in _EXEMPT_PAIRS:
+                continue
+            row, problems = _judge_part_gap(pair, entry, part_gap_min, inputs, light=light)
+            if problems:
+                reasons.append(f"{_pair_names([pair])} has {' and '.join(problems)}")
+            if row is None:
+                continue
+            rows.append(row)
+            if row["gap_mm"] < row["minimum_mm"]:
+                (concerns if "basis" in row else failures).append(
+                    f"{_pair_names([pair])} {row['gap_mm']:g} mm (minimum {row['minimum_mm']:g} mm)")
+    if concerns:
+        reasons.insert(0, f"Concern on the estimated spar axis: {', '.join(concerns)}")
     reasons.extend(f"{reason} ({_pair_names(pairs)})" for reason, pairs in open_pairs.items())
     for label, pairs in (
         ("listed more than once", [pair for pair, count in listed.items() if count > 1]),
-        ("both exempt and listed", exempt & listed.keys()),
+        ("exempt but listed", _EXEMPT_PAIRS & listed.keys()),
         ("not reported", _PART_PAIRS - exempt - listed.keys()),
     ):
         if pairs:
             reasons.append(f"Pairs {label}: {_pair_names(pairs)}")
-    return rows, reasons
+    return failures, reasons, rows
 
 
-def _part_gap_findings(block, part_gap_min, *, light):
-    """Judge the gaps against the intent. Return the failures and the reasons to keep W9 open."""
-    rows, reasons = _part_gap_rows(block, light=light)
-    if part_gap_min is None:
-        reasons.append("The intent declares no part_gap_min")
-    failures, concerns = [], []
-    for pair, row, estimated in rows:
-        required = max(row["required_mm"], part_gap_min or 0)
-        if row["gap_mm"] < required:
-            (concerns if estimated else failures).append(
-                f"{_pair_names([pair])} {row['gap_mm']:g} mm (minimum {required:g} mm)")
-    if concerns:
-        reasons.insert(0, f"Concern on the estimated spar axis: {', '.join(concerns)}")
-    return failures, reasons
-
-
-def _light_envelope_verdict(candidate, workbook_sha256, catalog_sha256, part_gap_min):
+def _light_envelope_verdict(candidate, workbook_sha256, catalog_sha256, part_gap_min, inputs):
     """Fail a light export on its measured part gaps. Nothing in it can confirm W9."""
-    block = candidate.light_analysis.get("part_clearances")
-    if block is None or not candidate.light_inputs_match(workbook_sha256, catalog_sha256):
-        return None, PENDING_FULL_CAD_EXPORT, {}
-    failures, reasons = _part_gap_findings(block, part_gap_min, light=True)
-    detail = dict(part_clearances=block, part_gap_min_mm=part_gap_min)
-    if reasons:
-        detail["part_clearance_gaps"] = reasons
+    if not candidate.light_inputs_match(workbook_sha256, catalog_sha256):
+        return None, (f"{PENDING_FULL_CAD_EXPORT}. The part gaps were not judged: the light export used "
+                      "a different workbook or catalog"), {}
+    failures, reasons, rows = _part_gap_findings(
+        candidate.light_analysis.get("part_clearances"), part_gap_min, inputs, light=True)
+    detail = dict(part_gaps=rows, part_gap_min_mm=part_gap_min, part_clearance_gaps=reasons)
     if failures:
         return False, f"WingBuilder clearance checks failed for {', '.join(failures)}", detail
     return None, ". ".join([PENDING_FULL_CAD_EXPORT, *reasons]), detail
+
+
+def _installation_findings(source, propeller_disc_clearance_min, equipment_skin_clearance_min, inputs, catalog):
+    """Judge the skin and propeller clearances. Return the failures, the reasons to keep W9 open and the detail."""
+    envelopes = source.get("envelopes")
+    envelopes = envelopes if isinstance(envelopes, dict) else {}
+    skin = {name: _clearance_row(envelopes.get(name)) for name in _ENVELOPES}
+    disc = _clearance_row(source.get("propeller_disc"))
+    not_checked = source.get("not_checked", [])
+    named = [item for item in not_checked if isinstance(item, str) and item.strip()] if isinstance(not_checked, list) else []
+    detail = dict(
+        envelopes={name: row for name, row in skin.items() if row}, propeller_disc=disc,
+        propeller_disc_clearance_mm=disc and disc["min_clearance_mm"],
+        propeller_disc_clearance_min_mm=propeller_disc_clearance_min,
+        equipment_skin_clearance_min_mm=equipment_skin_clearance_min,
+    )
+    # For example a catalog servo's horn, which leaves the skin by design.
+    if named:
+        detail["not_checked"] = named
+    invalid = [*(name for name, row in {**skin, "propeller_disc": disc}.items() if row is None),
+               *sorted(envelopes.keys() - skin.keys()), *(["not_checked"] if named != not_checked else [])]
+    measured = source.get("catalog_geometry")
+    gaps = _installation_geometry_gaps(measured, disc or {}, inputs, catalog)
+    if isinstance(measured, dict):
+        detail["catalog_geometry"] = {
+            role: {key: value for key, value in part.items() if value is None or isinstance(value, (str, bool))}
+            for role, part in measured.items() if isinstance(part, dict)
+        }
+    if invalid:
+        gaps.append(f"WingBuilder installation clearances are incomplete or inconsistent ({', '.join(invalid)})")
+    if equipment_skin_clearance_min is None:
+        gaps.append("The intent declares no equipment_skin_clearance_min")
+    failures = []
+    for name, row in detail["envelopes"].items():
+        required = row["required_clearance_mm"]
+        if name in _SKIN_MINIMUM_PARTS:
+            required = max(required, equipment_skin_clearance_min or 0)
+        if row["min_clearance_mm"] < required:
+            failures.append(f"{name} to skin {row['min_clearance_mm']:g} mm (minimum {required:g} mm)")
+    if disc and (not disc["pass"] or disc["min_clearance_mm"] < propeller_disc_clearance_min):
+        if disc.get("coverage") == "swept_cylinder_lower_bound":
+            gaps.append("The swept cylinder lower bound does not prove the required propeller clearance")
+        else:
+            failures.append("propeller_disc")
+    if gaps:
+        detail["catalog_geometry_gaps"] = gaps
+    return failures, gaps, detail
 
 
 def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
                                 *, propeller_disc_clearance_min=_DISC_CLEARANCE_MM, part_gap_min=None,
                                 equipment_skin_clearance_min=None, inputs=None, catalog=None):
     if candidate is not None and candidate.export_mode == "light":
-        return _light_envelope_verdict(candidate, workbook_sha256, catalog_sha256, part_gap_min)
+        return _light_envelope_verdict(candidate, workbook_sha256, catalog_sha256, part_gap_min, inputs)
     if candidate is None or candidate.envelope is None:
         return None, "WingBuilder envelope evidence is missing for this revision", {}
     source = candidate.envelope
@@ -509,50 +584,12 @@ def flying_wing_envelope_verdict(candidate, workbook_sha256, catalog_sha256,
         return None, "WingBuilder envelope evidence is stale for the installation catalog", {}
     if not _cad_matches(candidate, source.get("step_sha256"), {role: role for role in FW_STEP_ROLES}):
         return None, "WingBuilder envelope evidence is stale for assembled or delivered STEP CAD", {}
-    envelopes = source.get("envelopes")
-    disc = source.get("propeller_disc")
-    not_checked = source.get("not_checked", [])
-    if (not isinstance(envelopes, dict) or set(envelopes) != set(_ENVELOPES)
-            or not all(map(_valid_clearance, envelopes.values())) or not _valid_clearance(disc)
-            or not isinstance(not_checked, list)
-            or not all(isinstance(item, str) and item.strip() for item in not_checked)):
-        return None, "WingBuilder installation clearances are incomplete or inconsistent", {}
-    detail = dict(envelopes=envelopes, propeller_disc=disc,
-                  propeller_disc_clearance_mm=disc["min_clearance_mm"],
-                  propeller_disc_clearance_min_mm=propeller_disc_clearance_min,
-                  part_gap_min_mm=part_gap_min, equipment_skin_clearance_min_mm=equipment_skin_clearance_min)
-    if not_checked:
-        # For example a catalog servo's horn, which leaves the skin by design.
-        detail["not_checked"] = list(not_checked)
-    measured = source.get("catalog_geometry")
-    gaps = _installation_geometry_gaps(measured, disc, inputs, catalog)
-    if isinstance(measured, dict):
-        detail["catalog_geometry"] = measured
-    failures = []
-    for name, result in envelopes.items():
-        required = result["required_clearance_mm"]
-        if name in _SKIN_MINIMUM_PARTS:
-            required = max(required, equipment_skin_clearance_min or 0)
-        if result["min_clearance_mm"] < required:
-            failures.append(f"{name} to skin {result['min_clearance_mm']:g} mm (minimum {required:g} mm)")
-    if not disc["pass"] or disc["min_clearance_mm"] < propeller_disc_clearance_min:
-        if disc.get("coverage") == "swept_cylinder_lower_bound":
-            gaps.append("The swept cylinder lower bound does not prove the required propeller clearance")
-        else:
-            failures.append("propeller_disc")
-    if gaps:
-        detail["catalog_geometry_gaps"] = list(gaps)
-    if "part_clearances" in source:
-        detail["part_clearances"] = source["part_clearances"]
-    part_failures, reasons = _part_gap_findings(source.get("part_clearances"), part_gap_min, light=False)
-    if equipment_skin_clearance_min is None:
-        reasons.append("The intent declares no equipment_skin_clearance_min")
-    if reasons:
-        detail["part_clearance_gaps"] = reasons
-    failures += part_failures
-    gaps += reasons
-    if failures:
-        return False, f"WingBuilder clearance checks failed for {', '.join(failures)}", detail
-    if gaps:
-        return None, "WingBuilder clearances are provisional. " + ". ".join(gaps), detail
+    failures, gaps, detail = _installation_findings(
+        source, propeller_disc_clearance_min, equipment_skin_clearance_min, inputs, catalog)
+    part_failures, reasons, rows = _part_gap_findings(source.get("part_clearances"), part_gap_min, inputs, light=False)
+    detail.update(part_gaps=rows, part_gap_min_mm=part_gap_min, part_clearance_gaps=reasons)
+    if failures + part_failures:
+        return False, f"WingBuilder clearance checks failed for {', '.join(failures + part_failures)}", detail
+    if gaps + reasons:
+        return None, "WingBuilder clearances are provisional. " + ". ".join(gaps + reasons), detail
     return True, "WingBuilder installation, part-gap and propeller-disc clearances passed", detail

@@ -17,6 +17,7 @@ from planeopt.mvp_candidate import (
     spar_verdict,
 )
 from planeopt.mvp_fw_finalist import verify_finalist
+from planeopt.mvp_fw_geometry import finite_number
 from planeopt.mvp_fw_print import _extents, _panel_segments, _sampled_outlines
 from planeopt.mvp_inputs import flying_wing_mass_elements
 from planeopt.wingbuilder import Section
@@ -82,6 +83,9 @@ PARTS = ("esc", "motor", "pack", "receiver", "servo_left", "servo_right",
          "spar_left", "spar_right", "tube_socket_left", "tube_socket_right")
 EXEMPT = (("spar_left", "tube_socket_left"), ("spar_right", "tube_socket_right"))
 MINIMUMS = dict(part_gap_min=10, equipment_skin_clearance_min=10)
+PACK_CASES = {case: SimpleNamespace(placements={"battery": (x, 0., 0.)})
+              for case, x in (("pack_forward", .105), ("pack_aft", .15))}
+INPUTS = SimpleNamespace(parts={}, power_channels=(), cases=PACK_CASES)
 
 
 def _part_clearances(gaps=None, *, light=False, open_pairs=()):
@@ -179,7 +183,10 @@ def test_light_bundle_preserves_sampled_geometry_and_keeps_cad_checks_open(bundl
     w8, reason, detail = spar_verdict(light, workbook, catalog_sha256=catalog, include_detail=True)
     assert w8 is None and reason == "Pending full CAD export. Sampled sections found a concern for the trial spar axis"
     assert detail["section_spar_screen"]["screening"]["status"] == "concern"
-    assert envelope_verdict(light, workbook, catalog, **MINIMUMS) == (None, "Pending full CAD export", {})
+    passed, reason, _ = envelope_verdict(light, workbook, catalog, **MINIMUMS)
+    assert passed is None
+    assert reason == ("Pending full CAD export. The part gaps were not judged: "
+                      "part_clearances is missing or malformed")
     w1, _, detail = print_fit(light)
     assert w1 is None
     assert detail["segments_per_half"] == 2
@@ -535,7 +542,7 @@ def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle
                                  deployed_assembly=role == "propeller"),
         )
         measured[role] = dict(catalog_id=component, basis=basis, step_sha256="a" * 64, approved_geometry=True)
-    inputs = SimpleNamespace(parts=parts, power_channels=(("motor", "prop", "esc"),))
+    inputs = SimpleNamespace(parts=parts, power_channels=(("motor", "prop", "esc"),), cases=PACK_CASES)
 
     def edit(source):
         _clear_installation(source)
@@ -558,6 +565,16 @@ def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle
     del candidate.envelope["part_clearances"]
     assert verdict()[0] is None and "part_clearances is missing" in verdict()[1]
     candidate.envelope["part_clearances"] = block
+    assert verdict()[0] is True
+    station = _pair_row(block, "esc", "pack").pop("pack_station_xyz_m")
+    assert verdict()[0] is None and "esc to pack has no pack_station_xyz_m" in verdict()[1]
+    _pair_row(block, "esc", "pack")["pack_station_xyz_m"] = station
+    motor = entries["motor"]["geometry_mm"]
+    envelope = motor.pop("envelope")
+    assert verdict()[2]["catalog_geometry_gaps"] == ["motor has no valid catalog envelope for its part gaps"]
+    motor["envelope"] = {"min": [0, 0, 0], "max": [0, 0, 0]}
+    assert verdict()[0] is None
+    motor["envelope"] = envelope
     assert verdict()[0] is True
     disc = candidate.envelope["propeller_disc"]
     disc["sweep_endpoints_xyz_m"][0][0] += .02
@@ -582,7 +599,7 @@ def test_envelope_pass_requires_approved_geometry_for_each_installed_part(bundle
 
 def _light_w9(folder, block, **minimums):
     workbook, catalog = _light_evidence(folder, part_clearances=block)
-    return envelope_verdict(read_candidate(folder), workbook, catalog, **(minimums or MINIMUMS))
+    return envelope_verdict(read_candidate(folder), workbook, catalog, inputs=INPUTS, **(minimums or MINIMUMS))
 
 
 def _full_w9(folder, edit=lambda source: None, **minimums):
@@ -591,7 +608,13 @@ def _full_w9(folder, edit=lambda source: None, **minimums):
         edit(source)
 
     workbook, catalog = _bound_evidence(folder, edit_envelope=edit_envelope)
-    return envelope_verdict(read_candidate(folder), workbook, catalog, **(minimums or MINIMUMS))
+    return envelope_verdict(read_candidate(folder), workbook, catalog, inputs=INPUTS, **(minimums or MINIMUMS))
+
+
+def _w9(folder, block, *, light):
+    if light:
+        return _light_w9(folder, block)
+    return _full_w9(folder, lambda source: source.update(part_clearances=block))
 
 
 def test_light_bundle_fails_w9_on_each_measured_gap_under_the_minimum(bundle):
@@ -601,7 +624,8 @@ def test_light_bundle_fails_w9_on_each_measured_gap_under_the_minimum(bundle):
     assert passed is False
     assert reason == ("WingBuilder clearance checks failed for esc to pack -3.5 mm (minimum 10 mm), "
                       "esc to receiver 9.9 mm (minimum 10 mm)")
-    assert detail["part_clearances"] == block
+    assert {"parts": ["esc", "pack"], "gap_mm": -3.5, "minimum_mm": 10.,
+            "pack_station_xyz_m": [.15, 0., 0.]} in detail["part_gaps"]
     assert detail["part_clearance_gaps"] == [
         "Concern on the estimated spar axis: pack to spar_left 4 mm (minimum 10 mm)",
         "motor has no catalog envelope (motor to receiver)",
@@ -624,8 +648,11 @@ def test_light_part_gaps_need_the_evaluated_workbook_and_catalog(bundle):
     workbook, catalog = _light_evidence(
         bundle, part_clearances=_part_clearances({("esc", "pack"): -3.5}, light=True))
     candidate = read_candidate(bundle)
-    assert envelope_verdict(candidate, workbook, catalog, **MINIMUMS)[0] is False
-    assert envelope_verdict(candidate, workbook, "stale", **MINIMUMS) == (None, "Pending full CAD export", {})
+    assert envelope_verdict(candidate, workbook, catalog, inputs=INPUTS, **MINIMUMS)[0] is False
+    for stale in (("stale", catalog), (workbook, "stale")):
+        assert envelope_verdict(candidate, *stale, inputs=INPUTS, **MINIMUMS) == (
+            None, "Pending full CAD export. The part gaps were not judged: the light export used a different "
+                  "workbook or catalog", {})
 
 
 def test_intent_numbers_govern_over_wingbuilder_pass_flags(bundle):
@@ -672,6 +699,9 @@ def _exempt_opposite_socket(block):
     block["exempt"].append(["spar_left", "tube_socket_right"])
 
 
+INCONSISTENT = "esc to pack has an inconsistent required_mm or pass"
+
+
 @pytest.mark.parametrize(("edit", "named"), [
     (_drop, "Pairs not reported: esc to pack"),
     (_exempt_equipment, "The exemption ['esc', 'pack'] is not allowed. Pairs not reported: esc to pack"),
@@ -681,14 +711,18 @@ def _exempt_opposite_socket(block):
     (lambda block: block["open"].append({"parts": ["esc", "pack"], "reason": "no box"}),
      "Pairs listed more than once: esc to pack"),
     (lambda block: block["pairs"].append({**block["pairs"][0], "parts": ["spar_left", "tube_socket_left"]}),
-     "Pairs both exempt and listed: spar_left to tube_socket_left"),
+     "Pairs exempt but listed: spar_left to tube_socket_left"),
     (lambda block: block["pairs"].append({**block["pairs"][0], "parts": ["esc", "propeller"]}),
      "does not name a known pair of parts"),
     (lambda block: block["open"].append(["esc", "pack"]), "does not name a known pair of parts"),
-    (lambda block: _pair_row(block, "esc", "pack").update(gap_mm=None), "The measurement of esc to pack"),
-    (lambda block: _pair_row(block, "esc", "pack").update(gap_mm=float("nan")), "The measurement of esc to pack"),
-    (lambda block: _pair_row(block, "esc", "pack").update(gap_mm=-3.5), "The measurement of esc to pack"),
-    (lambda block: _pair_row(block, "esc", "pack").update(required_mm=-1.), "The measurement of esc to pack"),
+    (lambda block: _pair_row(block, "esc", "pack").update(gap_mm=None), "esc to pack has no finite gap_mm"),
+    (lambda block: _pair_row(block, "esc", "pack").update(gap_mm=float("nan")), "esc to pack has no finite gap_mm"),
+    (lambda block: _pair_row(block, "esc", "pack").update(gap_mm=10**400), "esc to pack has no finite gap_mm"),
+    (lambda block: _pair_row(block, "esc", "pack").update({"pass": False}), INCONSISTENT),
+    (lambda block: _pair_row(block, "esc", "pack").pop("pass"), INCONSISTENT),
+    (lambda block: _pair_row(block, "esc", "pack").update(required_mm=-1.), INCONSISTENT),
+    (lambda block: _pair_row(block, "esc", "pack").update(gap_mm=11., required_mm=12.), INCONSISTENT),
+    (lambda block: block.update(required_mm=float("nan")), "part_clearances has no valid required_mm"),
     (lambda block: block.pop("exempt"), "part_clearances is missing or malformed"),
 ])
 def test_invalid_part_clearances_leave_w9_open_with_a_named_reason(bundle, edit, named):
@@ -698,6 +732,100 @@ def test_invalid_part_clearances_leave_w9_open_with_a_named_reason(bundle, edit,
     passed, reason, detail = _full_w9(bundle, edit_source)
     assert passed is None and named in reason
     assert named in ". ".join(detail["part_clearance_gaps"])
+
+
+@pytest.mark.parametrize("light", [False, True])
+@pytest.mark.parametrize("fields", [
+    {"pass": True}, {"pass": None}, {"pass": 0}, {"required_mm": None}, {"required_mm": -5., "pass": True},
+    {"required_mm": float("nan")},
+])
+def test_short_gap_fails_whatever_its_row_says_about_itself(bundle, fields, light):
+    block = _part_clearances({("esc", "pack"): -3.5}, light=light)
+    _pair_row(block, "esc", "pack").update(fields)
+    passed, reason, detail = _w9(bundle, block, light=light)
+    assert passed is False and reason.endswith("esc to pack -3.5 mm (minimum 10 mm)")
+    assert INCONSISTENT in detail["part_clearance_gaps"]
+
+
+@pytest.mark.parametrize("light", [False, True])
+@pytest.mark.parametrize("station", [None, "aft", [float("nan")] * 3, [.1, 0., 0.], [.16, 0., 0.], [.12, .001, 0.],
+                                     [10**400, 0., 0.]], ids=str)
+def test_pack_gap_needs_a_station_on_the_workbook_travel(bundle, station, light):
+    def verdict(gap, at):
+        block = _part_clearances({("esc", "pack"): gap}, light=light)
+        _pair_row(block, "esc", "pack")["pack_station_xyz_m"] = at
+        return _w9(shutil.copytree(bundle, bundle.parent / f"{gap}-{at == station}" / bundle.name), block, light=light)
+
+    named = "esc to pack has no pack_station_xyz_m on the workbook's pack travel"
+    passed, reason, detail = verdict(25., station)
+    assert passed is None and named in reason
+    json.dumps(detail, allow_nan=False)
+    assert named not in verdict(25., [.12, 0., 0.])[1]
+    passed, reason, _ = verdict(9., station)
+    assert passed is False and "esc to pack 9 mm" in reason
+
+
+@pytest.mark.parametrize("light", [False, True])
+@pytest.mark.parametrize("exempted", [False, True])
+def test_measured_spar_in_its_own_socket_is_not_a_failure(bundle, exempted, light):
+    block = _part_clearances(light=light)
+    if not exempted:
+        block["exempt"].pop(0)
+    block["pairs"].append({"parts": ["spar_left", "tube_socket_left"], "gap_mm": -6., "required_mm": 10., "pass": False})
+    passed, reason, _ = _w9(bundle, block, light=light)
+    assert passed is None and "Pairs exempt but listed: spar_left to tube_socket_left" in reason
+
+
+@pytest.mark.parametrize(("edit", "named"), [
+    (lambda source: source["envelopes"]["servo_left"].pop("limiting_point_xyz_m"), "servo_left"),
+    (lambda source: source["envelopes"].pop("servo_left"), "servo_left"),
+    (lambda source: source["envelopes"].update(motor=source["envelopes"]["esc"]), "motor"),
+    (lambda source: source.update(envelopes=None), "pack, esc, receiver"),
+    (lambda source: source.update(propeller_disc=None), "propeller_disc"),
+    (lambda source: source.update(not_checked=[""]), "not_checked"),
+    (lambda source: source.update(not_checked="horn"), "not_checked"),
+])
+def test_malformed_installation_evidence_does_not_hide_an_overlap(bundle, edit, named):
+    incomplete = "WingBuilder installation clearances are incomplete or inconsistent (" + named
+
+    def overlap(source):
+        source["part_clearances"] = _part_clearances({("esc", "pack"): -3.5})
+        edit(source)
+
+    passed, reason, detail = _full_w9(shutil.copytree(bundle, bundle.parent / "overlap" / bundle.name), overlap)
+    assert passed is False and "esc to pack -3.5 mm" in reason
+    assert any(gap.startswith(incomplete) for gap in detail["catalog_geometry_gaps"])
+    passed, reason, _ = _full_w9(bundle, edit)
+    assert passed is None and incomplete in reason
+
+
+def test_malformed_skin_row_does_not_hide_another_parts_skin_failure(bundle):
+    def edit(source):
+        source["envelopes"]["servo_left"].pop("limiting_point_xyz_m")
+        source["envelopes"]["pack"].update({"min_clearance_mm": -4., "pass": False})
+
+    passed, reason, _ = _full_w9(bundle, edit)
+    assert passed is False and "pack to skin -4 mm" in reason
+
+
+def test_stale_full_bundle_is_open_before_any_gap_is_judged(bundle):
+    workbook, catalog = _bound_evidence(bundle, edit_envelope=lambda source: source.update(
+        part_clearances=_part_clearances({("esc", "pack"): -3.5})))
+    candidate = read_candidate(bundle)
+
+    def verdict(*hashes):
+        return envelope_verdict(candidate, *hashes, inputs=INPUTS, **MINIMUMS)
+
+    assert verdict(workbook, catalog)[0] is False
+    assert [verdict("stale", catalog)[i] for i in (0, 2)] == [None, {}]
+    assert [verdict(workbook, "stale")[i] for i in (0, 2)] == [None, {}]
+    candidate.hashes["airframe.step"] = "0" * 64
+    assert [verdict(workbook, catalog)[i] for i in (0, 2)] == [None, {}]
+
+
+def test_an_integer_beyond_the_float_range_is_not_a_finite_number():
+    assert not finite_number(10**400) and not finite_number(-10**400)
+    assert finite_number(10**300) and not finite_number(True)
 
 
 def test_open_pairs_and_invalid_rows_do_not_hide_a_failed_pair(bundle):
@@ -729,7 +857,8 @@ def test_only_equipment_needs_the_intent_skin_clearance(bundle, name):
 
 def test_undeclared_intent_minimums_leave_w9_open(bundle):
     _, reason, _ = _full_w9(bundle, propeller_disc_clearance_min=15)
-    assert "The intent declares no part_gap_min. The intent declares no equipment_skin_clearance_min" in reason
+    assert "The intent declares no part_gap_min" in reason
+    assert "The intent declares no equipment_skin_clearance_min" in reason
 
 
 def _set_socket(required, measured=None):
@@ -830,7 +959,11 @@ def test_current_check_failures_are_distinct_from_inconsistent_evidence(bundle):
     candidate.spar["checks"]["wall_clearance"] = True
     candidate.envelope["envelopes"]["esc"]["min_clearance_mm"] = -2
     assert spar_verdict(candidate, workbook)[0] is None
-    assert envelope_verdict(candidate, workbook, catalog)[0] is None
+    passed, reason, _ = envelope_verdict(candidate, workbook, catalog)
+    assert passed is False and reason.endswith("propeller_disc")
+    candidate.envelope["propeller_disc"]["min_clearance_mm"] = 19.
+    passed, reason, _ = envelope_verdict(candidate, workbook, catalog)
+    assert passed is None and "incomplete or inconsistent (esc)" in reason
 
 
 def _panel(chord_lengths, sweep, height=500):
