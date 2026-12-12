@@ -38,7 +38,7 @@ The first three rows are the cross-check. For a wing with tip fins, AVL alone ha
 
 The CG pairs' old reservation left out the AVL process, which is small on the compact wing (about 70 MiB) but 611 MiB on A, so it was below the measured peak. Correcting it lets fewer CG pairs run at once when memory is the limit. W7 and the cruise evidence still solve the bare wing at 16 strips, 3,168 panels on A, and hold about 3 GiB each, so three at a time is their real limit in this budget. The cross-check's own batch keeps the finned 16-strip reservation, so a full export's run is still limited by it.
 
-**Idle workers.** The budget counts 256 MiB for each idle worker. After a CG station pair on A a worker kept 713 MiB, because glibc holds freed solver arrays for reuse. Each worker now returns freed memory after every task, which leaves 160–187 MiB. The pair's result is byte-identical with and without this. Windows and macOS have no such call and are unchanged.
+**Idle workers.** The budget counts 256 MiB for each idle worker. After a CG station pair on A a worker kept 713 MiB, because glibc holds freed solver arrays for reuse. Each worker now returns freed memory after every task, which leaves 160–187 MiB, and 216 MiB after the finned cross-check mesh. The pair's result is byte-identical with and without this. Windows and macOS have no such call and are unchanged.
 
 **AVL time per state on A.** A session state may take 20 s and a fresh run 60 s. The first state of a session takes longest, because AVL loads the lattice and factors its matrix. The table runs launch station pairs on A, one per worker. The larger lattices are A's geometry with more AVL strips, set in the probe only.
 
@@ -63,6 +63,8 @@ Running six at once does not slow AVL measurably. The lattice size does: the tim
 | Light, `on` | Run | 359.81 | 1,347 | 2,960 |
 | Full, `auto` | Run | 279.59 | 1,158 | 2,191 |
 | Full, `off` | Not run | 214.57 | 543 | 2,191 |
+
+At `c678687f` the full export was also run against `origin/main` (`87123c26`) with 12 CPUs. It took 92.78 s against 92.43 s, and 69.97 s with the cross-check off. The records of the first two are exactly equal apart from the model digests, the source commit and the new setting and outcome text.
 
 The two exports carry different spar mass estimates, so their CG scans differ in length.
 
