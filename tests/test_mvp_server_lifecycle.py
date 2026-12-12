@@ -600,6 +600,9 @@ def _launch_row():
 def test_replies_and_page_show_each_hand_launch_screen(design):  # noqa: F811
     record = _hand_launch_record("one")
     record["requirements"]["W10"] = _launch_row()
+    # WingBuilder's spar verdict on a full export lists its checks as booleans.
+    record["requirements"]["W8"] = dict(status="passes", reason="Spar checks passed", type="must", criteria=["spar"],
+                                        checks={"straight": True, "wall_clearance": True})
     screens = evaluation_summary({**record, "run_id": "evaluation-1"}, design)["requirements"]["W10"]["screens"]
     assert screens.keys() == {"warm", "cold"}
     assert screens["cold"]["launch_speed"] == dict(status="fail", value=10.8, limit=10., units="m/s",

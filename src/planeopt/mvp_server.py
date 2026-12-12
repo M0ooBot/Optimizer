@@ -235,7 +235,8 @@ def launch_screens(row):
     """Return a hand-launch row's screens by flight day, or an empty dict for any other row."""
     return {case["case"]: {name: {key: screen.get(key) for key in SCREEN_FIELDS}
                            for name, screen in case["screens"].items()}
-            for verdict in (row, *(row.get("checks") or {}).values())
+            # A bundled requirement nests its verdicts under checks, where W8 keeps plain booleans.
+            for verdict in (row, *(row.get("checks") or {}).values()) if isinstance(verdict, dict)
             for case in verdict.get("cases") or () if "screens" in case}
 
 
