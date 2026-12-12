@@ -34,6 +34,7 @@ The first three rows are the cross-check. For a wing with tip fins, AVL alone ha
 | CG station pair | 1,555 (worker 944, AVL 611) | **1,329** | 1,945 | 25% | 8 → 6 |
 | Cruise evidence | 3,017 | 4,826 | 3,397 | 13% | 2 → 3 |
 | W7 stall | 3,020 | 3,397 | 3,397 | 12% | 3 → 3 |
+| Cross-check, one finned solve at 16 strips | 4,452 | 4,826 | 4,826 | 8% | 2 → 2 |
 
 The CG pairs' old reservation left out the AVL process, which is small on the compact wing (about 70 MiB) but 611 MiB on A, so it was below the measured peak. Correcting it lets fewer CG pairs run at once when memory is the limit. W7 and the cruise evidence still solve the bare wing at 16 strips, 3,168 panels on A, and hold about 3 GiB each, so three at a time is their real limit in this budget. The cross-check's own batch keeps the finned 16-strip reservation, so a full export's run is still limited by it.
 
