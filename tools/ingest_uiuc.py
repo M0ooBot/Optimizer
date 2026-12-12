@@ -67,10 +67,9 @@ C75_OVER_D = 0.0638
 #: so it is declared per (manufacturer, series) and kept reviewable rather than
 #: inferred from a filename. Sources: the UIUC volume pages' own headings, and
 #: AIAA 2020-2762 for the Volume 3 set ("Aero-Naut CAM Folding Propellers").
-#: CAM (Graupner/aero-naut) and Kavan's FK are folding lines; Master Airscrew's
-#: G/F is the glider/folding series; APC's Carbon Fiber blades are their folding
-#: glider product; KP's series is named "Folding" on the volume-2 page itself.
-#: Everything not listed here is treated as FIXED.
+#: CAM (Graupner/aero-naut) and Kavan's FK are folding lines; APC's Carbon Fiber
+#: blades are their folding glider product; KP's series is named "Folding" on the
+#: volume-2 page itself. Everything not listed here is treated as FIXED.
 FOLDING = {
     ("Aeronaut", "CAM Folding"),
     ("Aeronaut", "Carbon Electric"),
@@ -79,7 +78,12 @@ FOLDING = {
     ("Graupner", "CAM Slim"),
     ("Kavon", "FK"),
     ("KP", "Folding"),
-    ("Master_Airscrew", "G/F"),
+}
+
+#: Series once listed as folding that are not, with the correction written into
+#: each table's metadata.
+NOT_FOLDING = {
+    ("Master_Airscrew", "G/F"): "Corrected 2026-12-12 in the FW catalog review: Master Airscrew's G/F series are glass-filled nylon fixed-blade propellers, not folding blades. tools/ingest_uiuc.py had listed the series as folding.",
 }
 
 
@@ -340,6 +344,8 @@ def fit(prop: dict, cache: Path, out_dir: Path) -> dict:
         "manufacturer": prop["manufacturer"],
         "series": prop["series"],
         "folding": (prop["manufacturer"], prop["series"]) in FOLDING,
+        **({"folding_basis": NOT_FOLDING[prop["manufacturer"], prop["series"]]}
+           if (prop["manufacturer"], prop["series"]) in NOT_FOLDING else {}),
         "diameter_in": prop["diameter_in"],
         "pitch_in": prop["pitch_in"],
         "re_coeff": re_coeff,
