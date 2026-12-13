@@ -74,7 +74,7 @@ The first cold run took **577.01 s** from Wing-Builder startup through all 30 pe
 
 The stage totals overlap. The run peaked at eight workers. The scheduler had a 14.27 GiB reservation budget and reached 14.24 GiB in active reservations. Sampling every 0.5 s measured 9,858 MiB for the peak process-tree proportional set and 9,970 MiB for the lowest available system memory. One 4,192-panel dense task reserves about 4.68 GiB. Three of these take about 14.04 GiB before accounting for the other workers. Dense tasks consumed the equivalent of 2.02 continuously occupied worker slots across the round trip. More CPU slots alone give those dense tasks no additional reservation space.
 
-### Final cold 30-trial run
+### Attached-flow split with concurrent QA
 
 At `33ab1f04`, the dense stage sends the foil and control rosters and per-strip numeric inputs. The lower-memory stage checks attached flow, fits the strip loading and searches for stall in the same order as the production serial calculation. The second cold run used the same 30 sources, trial atmosphere and mass, eight CPU slots and two Wing-Builder jobs. It took **487.37 s**, 89.65 s faster than the first cold run. The 30 regenerated bundles again matched the archived geometry digests. All 28 successful W7 reports matched the first cold run exactly across 115,008 strip records. Both refusal messages matched, five records shared the identical `c5n1` result, and the six legacy W7 reference comparisons passed again. [Final per-trial timing and audit data](../tools/data/fw_trial_screen_issue21_final.json)
 
@@ -91,4 +91,10 @@ The stage sums overlap. The final run reached eight workers with a 15.35 GiB res
 
 The selected `c5fin` trial bundle matches the full-evaluated `fw3l1-c5-light` in definition, sections, controls, Converter files, workbook and catalog. Its light analysis also carries the same print-fit and spar data. Its source revision is `c5fin` and its Wing-Builder commit is `514bdee9`. The full-evaluation replay bundle records source revision `fw3l1-c5` and Wing-Builder commit `bebc34e`.
 
-The final screen and the 695.64 s stock AVL full evaluation together took **1,183.01 s (19 min 43 s)** before selection and recording. The full evaluation alone exceeds the 10-minute candidate-cycle target by 95.64 s. [Full evaluation measurements](FW_C5_EVALUATION.md)
+### Uncontended repeat
+
+With fresh Wing-Builder outputs and the same commit, sources, atmosphere, mass and worker settings, the fastest parity-verified screen took **478.19 s**. It ran without another evaluation or test suite. The 30 geometry digest sets, 28 successful W7 reports with all 115,008 strip records, two refusal messages and five reuse outcomes matched both preceding runs exactly. The six legacy references again matched within 4.45e−16 absolute, including the same two refusals. [Uncontended per-trial timing and audit data](../tools/data/fw_trial_screen_issue21_clean.json)
+
+Median source-build and light-export times were 1.27 s and 6.10 s. The 25 dense load jobs took 949.42 task-seconds and successful load jobs had a median of 37.48 s. Attached-flow validation used 149.41 task-seconds and the 270 stall-limit polar iterations used 1,237.44 task-seconds in the lower-memory jobs. The peak of eight workers repeated. The sampled peak screen process-tree proportional set was 10,619 MiB and the minimum system available memory was 9,149 MiB.
+
+The fastest screen and the 695.64 s stock AVL full evaluation together took **1,173.83 s (19 min 34 s)** before selection and recording. The full evaluation alone exceeds the 10-minute candidate-cycle target by 95.64 s. [Full evaluation measurements](FW_C5_EVALUATION.md)
