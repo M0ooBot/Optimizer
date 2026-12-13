@@ -192,7 +192,7 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | New C3 | `fw3l1-next3-stable-light` | Evaluated. Passes W6 and W12, fails W7. Designed from C2's result, unrelated to the withdrawn C3. |
 | C4 plan | `fw3l1-c4-motor-fwd-b-light2` | Superseded plan, never evaluated (regular PLA). |
 | C4 at 1.30 m | `fw3l1-c4-lw-light` | Superseded by the 1.5 m redesign. Evaluation stopped, no result. |
-| New C4 | `fw3l1-c4-lw15-light2` | Spec 2: 1.49 m span, LW-PLA outer wing, free tip, motor 70 mm forward in an uncut wing. Evaluation running. |
+| New C4 | `fw3l1-c4-lw15-light2` | Spec 2: 1.49 m span, LW-PLA outer wing, free tip, motor 70 mm forward in an uncut wing. Evaluated: passes W2–W6, W11, W12 and the W10 screens; fails W7 on first-stall location only. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -573,7 +573,7 @@ The predicted CG is therefore slightly aft. That is conservative for the margin 
 
 All six folding propellers will be screened on the saved result.
 
-### C4 at the 1.5 m span cap (2026-12-13, evaluation running)
+### C4 at the 1.5 m span cap (2026-12-13, evaluated)
 
 Designer ruling (spec 2): W1's span cap rises to 1.50 m. C4 is redesigned now, using the extra span. The 1.30 m C4 above (`fw3l1-c4-lw-light`) is superseded. Its evaluation was stopped about two minutes in and saved no result. Its bundle and definition are kept for the record.
 
@@ -610,3 +610,33 @@ Everything else follows the C4 brief:
 | Cn_β, cruise | 0.0546–0.0561 | 0.0606 | about 0.059, a W6 pass |
 | Dutch roll damping, nominal / worst edge | 0.103–0.107 / 0.088 | 0.116 / 0.100 | W12 pass |
 | W7 stall | 9.60 m/s at 94 %, elevon 88 % | 7.39 m/s at 14 %, elevon 88.7 % | about 7.7 m/s, which would pass. Elevon fraction and the stall solver's attached range (0.45° of room) are both close to their limits. |
+
+#### C4 result (`evaluation-d1e95959b4c04e938044dffe99e0a22b`, Optimizer 1b5e6500, light, cruise 16 / fast 20 m/s, cpu 4, wall 26 min 52 s)
+
+| Check | C3 | C4 (1.5 m) |
+|---|---|---|
+| W1 | open; 1.2989 m | open; 1.4902 m, 3 upright outer segments per half, capped fin print fit pending full CAD |
+| W2 static margin | open; 7.1–9.6 % (15/16) | **passes**; 7.12–10.68 %, tightest cold, aft CG, fast, power on |
+| W3 elevon trim | open; −3.5° to +3.1° (15/16) | **passes**; −4.10° to +3.37° |
+| W4 | open | **passes** (elevon reaches −20° at the band edge at cold forward-CG launch) |
+| W5 roll | open | **passes**; roll travel margin +7.12° |
+| W6 | passes; Cn_β 0.0546–0.0561 | passes; Cn_β 0.0592–0.0604, Cl_β −0.084 to −0.087 |
+| W7 stall | fails; 9.60 m/s, first stall 94 %, elevon 88 % | **fails on location only**: 7.65 m/s warm (7.35 cold), first stall at 92.2 % semispan (y 485 mm, the section at the fin attach), elevon midspan fraction 83.9–85.3 % |
+| W8, W9 | open | open (pending full CAD; W9 disc and motor overlap expected by design) |
+| W10 screen | launch 11.5 / 11.1 m/s, fail | **all screens pass**; launch 9.18 / 8.82 m/s, T/W 0.90 / 0.91, climb 2.38 / 2.28 m/s; still open for the designer |
+| W11 | passes; 1,943 s | passes; 1,660 s |
+| W12 | passes; ζ 0.103–0.107, worst edge 0.088 | passes; ζ 0.117–0.121, worst edge 0.101 |
+| Mass, CG | 0.8914 kg, 166.2 / 167.5 mm | 0.9012 kg, 180.4 / 181.7 mm |
+| CG window search | | open: no installed CG interval covers every mass level inside the root chord |
+| P1 stall (low / expected / high) | | 6.64 / 7.65 / 8.90 m/s; ineligible on W7 |
+
+**Estimate against result.**
+- Mass 0.890 against 0.901 kg.
+- CG 1.4 mm aft of the evaluator's.
+- Margin 7.0–10.4 against 7.1–10.7 %.
+- Elevon −3.9° to +3.6° against −4.1° to +3.4°.
+- Cn_β 0.0606 against 0.059–0.060.
+- Dutch roll damping 0.116 / 0.100 against 0.117–0.121 / 0.101.
+- Stall 7.39 against 7.65 m/s.
+
+The estimator was wrong on the first-stall station: 14 % against 92 %. The evaluator's lifting line loads the outboard end of the bare wing much harder, with cl/clmax about 0.96 there against about 0.83 at the centre joint. The estimator's stall-location model is not trustworthy for this planform.
