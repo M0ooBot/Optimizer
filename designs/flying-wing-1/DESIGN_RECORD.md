@@ -185,6 +185,7 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | C5 | `fw3l1-c5-stall-light` | Withdrawn draft |
 | C6 | `fw3l1-c6-compromise-light` | Withdrawn draft |
 | New C3 | `fw3l1-next3-stable-light` | Evaluated. Passes W6 and W12, fails W7. Designed from C2's result, unrelated to the withdrawn C3. |
+| New C4 | `fw3l1-c4-motor-fwd-b-light2` | Planned, not evaluated. Motor 70 mm forward in an uncut wing, less sweep, 10×8 propeller. Waits for the designer. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -430,7 +431,7 @@ The trim, balance and lateral estimates hold. Stall is the weak one. The estimat
 
 The throttle column is the lower of static at 20 °C and launch speed at 0 °C on a fresh pack. The 10×8 draws the least at cruise and covers every trim case. It has not been evaluated on C3.
 
-### C4: motor in a trailing-edge notch (blocked, 2026-12-12)
+### C4: motor in a trailing-edge notch (blocked, 2026-12-12; superseded by the uncut-wing plan below)
 
 Designer ruling: keep the centreline folding pusher, but sit the motor in a notch cut into the centre section's trailing edge, with the propeller turning in the gap. C4 waits for tool support. No C4 geometry was exported or evaluated.
 
@@ -441,3 +442,64 @@ Designer ruling: keep the centreline folding pusher, but sit the motor in a notc
 - No check covers the motor body. It is not one of W9's boxes, in the notch or anywhere else.
 
 **What a real notch would buy** (estimate, C3 with motor and propeller moved forward, notch area not removed): 40 mm forward moves the CG 3.5 mm and adds 1.3 % static margin. 70 mm forward moves it 6.2 mm and adds 2.1 %. By the earlier hand trades, 2 % of margin allows about 5° less sweep and about 0.3 m/s lower stall speed, so roughly 9.3 m/s against the 8.0 m/s limit. Trim, Cn_β and Dutch roll barely change.
+
+### C4 plan: motor forward, wing left uncut (2026-12-12, not evaluated)
+
+Designer ruling: C4 moves the motor and propeller forward through the workbook stations only, and the wing stays uncut. The designer cuts the notch in CAD later. No WingBuilder or Optimizer code was changed, and no notch tool was used. C4 has not been evaluated. It waits for the designer's approval.
+
+**Nothing refuses a motor inside the planform.**
+- WingBuilder's installation check needs only a forward-pointing thrust axis, and a propeller station equal to the thrust point.
+- A light export with the disc at x 268 mm, 51 mm ahead of the centreline trailing edge, finished normally.
+- The Optimizer needs only the thrust axis and the thrust point given together. Its workbook and candidate readers accept the C4 workbook and bundle. This was a read-only dry run; no evaluation was started.
+
+**Consequences accepted by the designer.**
+- The AVL lattice, the stall lifting line and the mass model all see the uncut wing.
+- In a full export, W9 would find the disc and motor overlapping the centre section. That failure is by design, like the fins' W1 result, and stays until the notch is cut in CAD.
+
+**Definition** (`aircraft/fw1/fw3-loop-1/c4-motor-fwd.json` on the WingBuilder branch, revision `fw3l1-c4-motor-fwd-b`). It is the new C3 with these changes:
+- Motor mounting face moved from 308 to 238 mm, so the disc moves from 338 to 268 mm. The motor-mount hardware moves with it.
+- Propeller changed to the 10×8 folding (`aero-naut-camcarbon-10x8-folding`), which covers C3's open cold 20 m/s case.
+- Leading-edge sweep reduced from tan 0.72 to tan 0.62 (192.82 mm over a 311 mm panel). The panel is 9 mm shorter, which keeps the span inside 1.30 m.
+- Fins: rise 163 mm, cant 58°, toe-out 6.5°, leading sweep 56°. Taller fins replace the yaw stiffness lost with the shorter arm. The extra toe-out recentres the cruise elevon.
+- Elevons start at 7 % of the panel. Their inner end sits 151.8 mm off the centreline.
+- An earlier revision with a 0.6 % longer panel (`fw3l1-c4-motor-fwd`) was refused by the fin's zebra check and was never exported.
+- Workbook SHA-256: 9ad88042…; all other part positions are as in C3.
+
+**Notch the designer would cut** (assumed for the estimate): it spans ±142 mm and runs from x 233 mm back to the trailing edge, about 86 mm deep. That leaves:
+- 15 mm between the disc tip and each notch wall
+- 10 mm of wall before each elevon's inner end
+- about 3 mm ahead of the motor's front face.
+
+**Estimator predictions** (all estimates; saved estimator runs; known estimator bias: margin −0.4 %, elevon +0.5 to +0.8°, Cn_β +2.5 %, stall 0.34 m/s low):
+
+| | C3 (estimate) | C4 uncut (what the solvers will see) | C4 with the notch removed |
+|---|---|---|---|
+| Mass | 0.891 kg | 0.889 kg | 0.839 kg (area-based mass, see below) |
+| Wing area | 0.239 m² | 0.235 m² | 0.215 m² |
+| CG, forward / aft | 167.7 / 169.0 mm | 152.2 / 153.5 mm | 144.9 / 146.3 mm |
+| Static margin, cases | 6.8–9.3 % | 6.4–8.7 % | 9.6–11.3 % |
+| Cruise elevon | +1.9° | +1.1° | +3.3° |
+| Cn_β, cruise | 0.0559 | 0.0589 | 0.0678 |
+| Dutch roll damping, nominal / aft | 0.104 / 0.090 | 0.103 / 0.088 | 0.110 / 0.092 |
+| Stall speed (W7 model) | 9.26 m/s at 88 % semispan | 8.96 m/s at 83 % | 10.6 m/s at 26 % |
+
+**How much the uncut wing skews the numbers.**
+- *Margin:* barely, aerodynamically. The neutral point moves about 1 mm forward with the notch. The notched margin looks 3 points higher for two other reasons:
+  - The estimator removes 49 g of wing with the cut area, which moves the CG 7 mm forward. The notch walls and motor mount give some of that back.
+  - The margin is a fraction of a smaller mean chord.
+  - At the uncut CG the notched margin would be about 7 % of the uncut mean chord.
+- *Lift and stall:* yes, and this is the real concern. The lost area alone costs about 0.15 m/s. The rest of the rise comes from the lifting line loading up the strips beside the notch's outer corner, which moves first stall from the outer panel to 26 % semispan. This number is less certain than the uncut one:
+  - A strip model is crude at a chord step.
+  - The cut sections are truncated airfoils with blunt trailing edges, while the estimate uses the uncut profile's polar.
+  - Read it as a warning that the corner may stall first, not as a prediction.
+  - Rounding the corners (40 or 80 mm) changes it by only 0.1 m/s.
+
+**What the freed margin buys.**
+- Moving the motor 70 mm forward adds about 2.4 points of margin and changes the stall speed by nothing.
+- Spending that margin on less sweep (tan 0.72 to 0.62) lowers the estimated stall speed by 0.30 m/s, from 9.26 to 8.96 m/s.
+- With the estimator's bias, the evaluator should report about 9.3 m/s, against C3's 9.60. W7 (8.0 m/s) will still fail. The launch-speed screen (W10) will very likely still fail too.
+- By this estimate the motor move cannot fix the stall on its own. C4 is mainly a trim and margin improvement, with a small stall gain.
+
+**Other open items for C4.**
+- The light spar screen reports 3.6 mm socket engagement. This is the screen whose answer depends on box placement, so it is noted, not acted on.
+- All six folding propellers are screened once C4 has a saved evaluation.
