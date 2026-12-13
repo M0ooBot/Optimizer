@@ -169,3 +169,8 @@ At the KDE set's mass A misses W7's 8.0 m/s by 0.06 m/s at the expected estimate
 The rates need Plane-Slicer's regular-PLA retune (solid flow 1, no hole or contour compensation, PLA temperatures, a wider lattice pitch) and weighed prints; until then they carry the provisional band.
 
 The fw1-005 evidence predates these rates and the workbook hash, so it reads stale until the next export.
+
+## Spec 2: span cap 1.5 m, LW-PLA outside the centre (2026-12-12)
+
+Designer ruling: W1's projected span cap rises from 1.30 to 1.50 m from now on ("it's really not much bigger than 1.3"). For now, every printed part outside the centre section is LW-PLA, except the band where the wing turns into the fin, which stays regular PLA because it needs support. The centre section stays regular PLA. The stall limit (8 m/s on the warm day) and every other requirement are unchanged. Spec 1's material rule applies only to the centre section and the transition band. The LW-PLA rate evidence is the slice above (0.82 kg/m² for candidate A's outer panel) and the `utat-lwpla-outer-panel-v1` preset; as-weighed calibration remains open. Where the transition band starts and ends is recorded with the first candidate that uses it.
+
