@@ -1,5 +1,6 @@
 from copy import copy
 import json
+import sys
 
 import aerosandbox as asb
 import numpy as np
@@ -74,3 +75,23 @@ def test_trial_manifest_rejects_non_object_rows(tmp_path):
     manifest.write_text(json.dumps([123]), encoding="utf8")
     with pytest.raises(ValueError, match="Each trial must be an object"):
         list(screen_fw_trials._trials(manifest))
+
+
+def test_trial_cli_preserves_the_venv_python_launcher(tmp_path, monkeypatch):
+    launcher = tmp_path / "venv-python"
+    try:
+        launcher.symlink_to(sys.executable)
+    except OSError:
+        pytest.skip("This system cannot create a symlink to the test interpreter")
+    manifest = tmp_path / "trials.json"
+    manifest.write_text(json.dumps([{"revision": "trial", "mass_kg": .9, "bundle": "."}]), encoding="utf8")
+    recorded = []
+
+    async def run(args, trials):
+        recorded.append(args.wing_builder_python)
+
+    monkeypatch.setattr(screen_fw_trials, "_run", run)
+    monkeypatch.setattr(sys, "argv", ["screen_fw_trials", str(manifest), "--output", str(tmp_path / "out"),
+                                     "--wing-builder-python", str(launcher)])
+    screen_fw_trials.main()
+    assert recorded == [launcher]
