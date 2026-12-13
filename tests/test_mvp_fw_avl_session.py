@@ -174,19 +174,33 @@ def test_validity_limits_only_solved_alpha_and_elevon(result, cl, cm, reason):
 
 def test_session_states_match_fresh_subprocess_results(avl_path, monkeypatch):
     candidate = _wing(airfoil="mh45", washout=3.)
+    states = _states()
+    states[0].update(roll=1.5, helix=.02)
+    states[1].update(roll=1.5, helix=-.02, atmosphere=COLD)
     raw = _raw_outputs(monkeypatch)
-    fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in _states()]
+    fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in states]
     fresh_raw = raw[:]
     raw.clear()
     started = _sessions(monkeypatch)
+    initialization = []
+    send = _AVLSession._send
+
+    def record_initialization(self, keystrokes):
+        if "x" in keystrokes:
+            initialization.append("i" in keystrokes)
+        send(self, keystrokes)
+
+    monkeypatch.setattr(_AVLSession, "_send", record_initialization)
     runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
     avl = FlyingWingAVL(candidate, avl_path)
     with runtime.scope(), avl_session_scope():
-        session = [_run(avl, state) for state in _states()]
+        session = [_run(avl, state) for state in states]
         assert len(_avl_children()) == 1
     for index, (actual, expected) in enumerate(zip(session, fresh, strict=True)):
         _assert_identical(actual, expected)
         assert actual["alpha"] == expected["alpha"], index
+    # Keep the pitch and roll only for the second, fully prescribed state.
+    assert initialization == [True, False, *([True] * (len(fresh) - 2))]
     # AVL printed the same stability output, down to the sign of each zero.
     assert raw == fresh_raw
     # One process served every state of the lattice and CG.
@@ -423,7 +437,7 @@ def test_a_fresh_avl_run_gets_longer_than_a_session_state(monkeypatch):
         limits.append(("fresh", timeout))
         raise ValueError("stand-in")
 
-    def in_session(self, executable, lattice, keystrokes, timeout):
+    def in_session(self, executable, lattice, keystrokes, timeout, **kwargs):
         limits.append(("session", timeout))
 
     for module in (mvp_controls, mvp_fw_avl):

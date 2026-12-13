@@ -85,7 +85,7 @@ class _AVLSession:
 
     AVL takes the moment reference from the lattice when it loads it, so a
     session never serves another lattice or CG. Each state resets every
-    run-case setting and operating constraint, clears the operating
+    run-case setting and operating constraint, initializes the operating
     variables, executes, and writes its stability output under a new name,
     which avoids AVL's overwrite prompt. A run-case file saved after it marks
     the end of the state. AVL saves that file with or without a solution, so a
@@ -97,6 +97,7 @@ class _AVLSession:
         self.key = executable, lattice
         self.directory = tempfile.TemporaryDirectory(prefix="fw-avl-session-")
         self.states = count()
+        self._prescribed_controls = None
         self.process = None
         try:
             Path(self.directory.name, "airplane.avl").write_text(lattice, encoding="utf-8")
@@ -114,7 +115,7 @@ class _AVLSession:
         self.process.stdin.write("\n".join(keystrokes) + "\n")
         self.process.stdin.flush()
 
-    def run(self, executable, lattice, keystrokes, timeout):
+    def run(self, executable, lattice, keystrokes, timeout, *, prescribed_controls=None):
         """Execute one state's keystrokes after the OPER prefix and return AVL's stability output.
 
         Return None when AVL stops, times out, leaves no marker or finishes
@@ -130,17 +131,16 @@ class _AVLSession:
         if output.exists() or marker.exists():
             raise RuntimeError("AVL session output names must be new")
         deadline = perf_counter() + timeout
+        # EXEC sets prescribed alpha, beta and rates before iterating. When
+        # both states prescribe the same pitch and roll, retaining those
+        # controls saves the Newton step that would move them from zero.
+        # Otherwise I clears all operating variables as in a fresh process.
+        retain_controls = prescribed_controls is not None and prescribed_controls == self._prescribed_controls
+        self._prescribed_controls = None
         try:
-            # EXEC iterates from the current alpha, beta, rates and control
-            # deflections. It sets alpha, beta or a rate that a constraint fixes
-            # directly; a directly constrained control reaches its value in the
-            # first Newton step.
-            # OPER's I sets all of them to zero, as loading the lattice does,
-            # without solving, so every state starts where a fresh process
-            # starts. ST writes only after a solution and takes its file name
-            # inline. S saves the run cases unconditionally and reads its name
-            # from the next line.
-            self._send([*keystrokes, "i", "x", f"st {output.name}", "s", marker.name])
+            initialize = [] if retain_controls else ["i"]
+            # ST only writes a solved state. S always writes the run cases.
+            self._send([*keystrokes, *initialize, "x", f"st {output.name}", "s", marker.name])
         except OSError:
             return None
         while not marker.exists():
@@ -151,9 +151,11 @@ class _AVLSession:
             # A fresh run confirms the unsolved state and gives its error message.
             return None
         try:
-            return output.read_text(encoding="utf-8")
+            result = output.read_text(encoding="utf-8")
         except OSError:
             return None
+        self._prescribed_controls = prescribed_controls
+        return result
 
     def close(self):
         process, self.process = self.process, None
@@ -173,7 +175,7 @@ class _Sessions:
     def __init__(self):
         self.session = None
 
-    def run(self, executable, lattice, keystrokes, timeout):
+    def run(self, executable, lattice, keystrokes, timeout, *, prescribed_controls=None):
         reused = self.session is not None and self.session.key == (executable, lattice)
         if not reused:
             self.close()
@@ -182,7 +184,8 @@ class _Sessions:
             except OSError:
                 # AVL did not start or exited before its setup keystrokes.
                 return None
-        output = self.session.run(executable, lattice, keystrokes, timeout)
+        output = self.session.run(executable, lattice, keystrokes, timeout,
+                                  prescribed_controls=prescribed_controls)
         if output is None:
             self.close()
         elif reused and (runtime := active_runtime()):
@@ -274,9 +277,11 @@ class _ElevonAVL(_CardAVL):
         if keystrokes[:split] != _SESSION_PREFIX:
             raise RuntimeError("AeroSandbox's AVL keystroke prefix changed; the session cannot replay it")
         keystrokes = keystrokes[split:] + ([] if run_command is None else [run_command])
+        prescribed_controls = tuple(keystrokes[-2:]) if run_command is None else None
         lattice = self.lattice_writer(super().write_avl, self.xyz_ref, None)
         output = sessions.run(self.avl_command, lattice, keystrokes,
-                              min(self.timeout, _SESSION_TIMEOUT_SECONDS))
+                              min(self.timeout, _SESSION_TIMEOUT_SECONDS),
+                              prescribed_controls=prescribed_controls)
         if output is None:
             # A fresh run decides the result of a state the session could not finish. It also tells
             # a state without a solution from an AVL that was killed or hung, which fails the evaluation.
