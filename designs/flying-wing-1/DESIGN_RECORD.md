@@ -415,9 +415,9 @@ Stall is checked on A alone, which has 20° of sweep and MH 45. Treat the stall 
 | First-stall station | 88 % | 94 % | **−6 points** |
 | Lift fraction at the elevon | 94 % | 88 % | +6 points |
 
-The trim, balance and lateral estimates hold. Stall is the weak one: the estimator's coarse tip mesh places the first stall too far inboard and too slow by 3.5 %.
+The trim, balance and lateral estimates hold. Stall is the weak one. The estimate was 3.5 % low and placed the first stall too far inboard. A finer mesh moves it to 9.38 m/s, about a third of the gap. The rest is unexplained, so add about 0.3 m/s to the estimator's stall speed for wings like this one.
 
-**Propeller screen** at C3's own mass, drag and speeds. All six climb points are limited to 15° except the 8×4's.
+**Propeller screen** at C3's own mass, drag and speeds. Every climb figure except the 8×4's is the 15° cap.
 
 | Propeller | Static T/W, 20 °C | Climb at launch speed | Cruise power, endurance | Covers the open case | Throttle that holds 160 W |
 |---|---|---|---|---|---|
