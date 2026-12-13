@@ -1,13 +1,14 @@
 # C5 evaluation runtime and replay
 
-The fastest verified FW-3 cycle components total **19 min 52.05 s**
+The fastest verified FW-3 cycle components total **19 min 42.88 s**
 with a fresh selected C5 export. That adds the cold 30-trial screen
-(487.367 s), the full stock C5 replay (695.635 s), and the separately
+(478.194 s), the full stock C5 replay (695.635 s), and the separately
 timed handoff (9.048 s). The fresh export preserves the original C5
 revision and builder provenance. Reusing a trial export that already
-binds all chosen inputs gives **19 min 43.54 s**, including 0.538 s
-for the remaining handoff commands. These are sums of separate timed
-jobs. [Historical runtime and AVL build profiles](FW_RUNTIME_PROFILE.md)
+binds all chosen inputs gives **19 min 34.37 s**, including 0.538 s
+for the remaining handoff commands. These sums of separate timed jobs
+remain above the ten-minute candidate-cycle target.
+[Historical runtime and AVL build profiles](FW_RUNTIME_PROFILE.md)
 
 ## Run the candidate cycle
 
@@ -155,10 +156,13 @@ that dependency chain.
 
 Short QA checks overlapped parts of the four-CPU replay. The twelve-CPU
 replay had its own heavy-job slot. Final QA overlapped about 445 s of the
-cold screen at nice 16, visible CPUs 1–4 and one BLAS thread. The replay
-memory figures are sampled process-tree RSS and host available memory.
-The reservation figures come from the scheduler, and the screening
-report uses proportional set size for its process-tree sample.
+487.37 s cold screen at nice 16, visible CPUs 1–4 and one BLAS thread.
+The 478.19 s repeat used the same published code and screen settings
+after QA finished. All 30 trial outcomes agreed exactly between those
+two runs. The replay memory figures are sampled process-tree RSS and
+host available memory. The reservation figures come from the scheduler,
+and the screening report uses proportional set size for its process-tree
+sample.
 
 ## Conditional runtime bounds
 
@@ -192,7 +196,8 @@ solver costs fixed and assume ideal use of the stated evaluation slots.
 | Measured cold screen | Plus ideal evaluation at eight observed slots | Plus ideal evaluation at twelve configured slots |
 | --- | ---: | ---: |
 | First screen | 1,037.68 s | 884.12 s |
-| Final screen | 948.03 s | 794.48 s |
+| Updated screen overlapping QA | 948.03 s | 794.48 s |
+| Clean repeat | 938.86 s | 785.30 s |
 
 The remaining large costs are dense W7 input preparation and warm AVL
 state execution. Reusing geometry-only lifting-line influence assembly
