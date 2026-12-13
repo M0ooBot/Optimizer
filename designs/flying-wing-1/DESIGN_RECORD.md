@@ -640,3 +640,24 @@ Everything else follows the C4 brief:
 - Stall 7.39 against 7.65 m/s.
 
 The estimator was wrong on the first-stall station: 14 % against 92 %. The evaluator's lifting line loads the outboard end of the bare wing much harder, with cl/clmax about 0.96 there against about 0.83 at the centre joint. The estimator's stall-location model is not trustworthy for this planform.
+
+**Propeller screen on C4's result** (the screen's method, at C4's mass, drag and speeds; 160 W limit):
+
+| Folding propeller | Static T/W | Cruise power | Cruise time | Throttle limit for 160 W, static / launch at 0 °C |
+|---|---|---|---|---|
+| 8×4 | 0.52 | 35.7 W | 24.0 min | 1.00 / 1.00 |
+| 9×6 | 0.71 | 31.6 W | 27.0 min | 1.00 / 1.00 |
+| 9×5 | 0.74 | 33.1 W | 25.8 min | 1.00 / 1.00 |
+| **10×8 (installed)** | 0.90 | **29.8 W** | **28.7 min** | 0.87 / 0.85 |
+| 10×6 | 0.99 | 31.1 W | 27.5 min | 0.96 / 0.93 |
+| 11×6 | 1.14 | 35.2 W | 24.3 min | 0.86 / 0.84 |
+
+The 10×8 stays: it draws the least power at cruise, and its launch thrust comes from measured data.
+
+**No C5 (2026-12-13).** C4 passes every check a light run can pass except W7, and W7 fails only on where the first stall happens. C4's saved W7 load was reproduced by calling the Optimizer's own `wing_stall` on the bundle (read-only, about 2 minutes a run): 92.2 % semispan, elevon 0.84, 7.62 m/s. In that load the outer tenth of the bare wing reaches cl/clmax 1.0 while the best inboard tenth reaches 0.86. Moving first stall inside 60 % needs about 2 to 4° more washout outboard, or the same increase inboard. Every route tried was refused:
+- **Tip washout:** a tip of −7° or more fails the fin's `droop_within_wing_curvature` (0.13 to 0.43 µm against 0.1 µm). A larger tip chord fails `guides_bend_aft_progressively`.
+- **Root incidence:** 9.5 to 10.5° at the centreline makes the stall solver refuse, because a panel's incidence at the 4° load sample lies outside its attached-flow range (13.1 to 14.5°). It also pushes the fast-speed elevon trim past W3 (estimate).
+- **High-lift tip section:** an E423 tip breaks the centre law. With extra profile stations it fails the fin droop and guide checks by hundreds of micrometres.
+- **Less sweep:** this unloads the tip but costs about 3 points of the margin W2 needs. C4's aft-CG margin is 7.12 % against the 7 % band edge.
+
+Without a candidate that moves the stall inboard, a C5 would not be a clear improvement, so none was made. The estimator's stall-location model is wrong for this planform (14 % predicted, 92 % evaluated). Future location work should use the `wing_stall` probe.
