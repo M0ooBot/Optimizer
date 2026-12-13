@@ -193,7 +193,7 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | C4 plan | `fw3l1-c4-motor-fwd-b-light2` | Superseded plan, never evaluated (regular PLA). |
 | C4 at 1.30 m | `fw3l1-c4-lw-light` | Superseded by the 1.5 m redesign. Evaluation stopped, no result. |
 | New C4 | `fw3l1-c4-lw15-light2` | Spec 2: 1.49 m span, LW-PLA outer wing, free tip, motor 70 mm forward in an uncut wing. Evaluated: passes W2–W6, W11, W12 and the W10 screens; fails W7 on first-stall location only. |
-| C5 | `fw3l1-c5-light` | Less sweep, wing moved aft, first stall at the centre joint. Depends on the unmerged WingBuilder tolerance change (06946dc). Evaluation running. |
+| C5 | `fw3l1-c5-light` | Less sweep, wing moved aft, first stall at the centre joint. Depends on the unmerged WingBuilder tolerance change (06946dc). Evaluated: W7 location passes; W7 speed 8.02 m/s and W3 launch trim are open. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -663,7 +663,7 @@ The 10×8 stays: it draws the least power at cruise, and its launch thrust comes
 
 Without a candidate that moves the stall inboard, a C5 would not be a clear improvement, so none was made. The estimator's stall-location model is wrong for this planform (14 % predicted, 92 % evaluated). Future location work should use the `wing_stall` probe.
 
-### C5: first stall moved inboard (2026-12-13, evaluation running)
+### C5: first stall moved inboard (2026-12-13, evaluated)
 
 **Depends on an unmerged, unreviewed WingBuilder change.** The WingBuilder branch `fw3-loop-1` merged `origin/tol-floor-0p01mm` at 06946dc ("TOL-FLOOR READY: raise sub-0.01 mm length acceptance tolerances to 0.01 mm"). The merge commit is bebc34e, and the bundle's `wingbuilder_commit` is bebc34e. The change raises every length acceptance tolerance below 0.01 mm to 0.01 mm, including the fin's `DROOP_TOLERANCE_MM` (1e-4 to 0.01). It is not merged to main and has not been reviewed. Its fin droop is 0.27 µm, which the old tolerance would have refused. Every other rule is as for C4.
 
@@ -699,3 +699,22 @@ Definition: `aircraft/fw1/fw3-loop-1/c5-inboard-stall.json`, revision `fw3l1-c5`
 | Mass | 0.901 kg | about 0.92 kg |
 
 C5 trades C4's stall-speed margin and its trim and damping room for a stall location that passes.
+
+#### C5 result (`evaluation-a98640351aea43c1a0bcac408357a177`, Optimizer 5c58dea2, WingBuilder bebc34e, light, cpu 4, wall 40 min 34 s)
+
+| Check | C4 | C5 |
+|---|---|---|
+| W2 margin | pass, 7.12–10.68 % | pass, 8.04–10.34 % |
+| W3 elevon trim | pass, −4.10° to +3.37° | **open**: cold forward-CG launch needs −6.19° (warm −5.78°). Worst band margin −1.52°; expected margin +0.48° |
+| W4 | pass | pass |
+| W5 roll | pass, +7.12° | pass, +4.45° |
+| W6 | pass, Cn_β 0.059–0.060 | pass, Cn_β 0.060–0.061, Cl_β −0.118 to −0.120 |
+| W7 stall | fails on location: 92.2 %, 7.65 m/s | **location now passes** (13.8 % semispan, elevon 77 %). **Open on speed:** 8.02 m/s warm against the 8.0 limit (P1 7.15 / 8.02 / 9.19) |
+| W10 screens | pass, launch 9.18 / 8.82 m/s | pass, launch 9.63 / 9.11 m/s, T/W 0.88, climb 2.4 m/s |
+| W11 | pass, 1,660 s | pass, 1,720 s |
+| W12 damping | pass, ζ 0.117–0.121, worst 0.101 | pass, ζ 0.098–0.101, worst 0.085 |
+| Mass, CG | 0.901 kg, 180.4 / 181.7 mm | 0.915 kg, 189.0 / 190.3 mm |
+
+**Probe against result.** The stall probe gave 7.95 m/s at 13.8 %; the run gave 8.02 m/s at 13.8 %, so speed ran 0.07 m/s low and location matched. The estimator's trims were right at cruise (about 0.45° too positive) but wrong at launch: −4.41° predicted against −6.19°. It trims launch at its own 9.9 m/s, CL 0.46, while the evaluator flies 1.2 times its stall speed: 9.11 m/s, CL 0.51 on the cold day. Extrapolating the estimator's elevon-per-CL slope to the evaluator's launch CL reproduces −6.15°. From C6 on, launch trim is predicted that way.
+
+C5 imported into the Plane UI store (5 FW-1 evaluations).
