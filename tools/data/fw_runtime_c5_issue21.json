@@ -244,20 +244,32 @@
     }
   ],
   "cycle_component_timings": {
-    "screening_measurement": "fw_trial_screen_issue21_final.json",
-    "screening_seconds": 487.367,
+    "screening_measurement": "fw_trial_screen_issue21_clean.json",
+    "screening_seconds": 478.194,
     "full_evaluation_seconds": 695.635,
     "separately_timed_handoff_seconds": {
       "rebuilt_selected_export": 9.048,
       "reused_bound_trial_export": 0.538
     },
     "measured_component_sum_seconds": {
-      "rebuilt_selected_export": 1192.05,
-      "reused_bound_trial_export": 1183.54
+      "rebuilt_selected_export": 1182.877,
+      "reused_bound_trial_export": 1174.367
     },
-    "ideal_solver_floor_plus_measured_final_screen_seconds": {
-      "at_observed_eight_workers": 948.034,
-      "at_configured_twelve_slots": 794.478
+    "ideal_solver_floor_plus_measured_screen_seconds": {
+      "at_observed_eight_workers": 938.861,
+      "at_configured_twelve_slots": 785.305
+    },
+    "earlier_screen_overlapping_qa": {
+      "screening_measurement": "fw_trial_screen_issue21_final.json",
+      "screening_seconds": 487.367,
+      "measured_component_sum_seconds": {
+        "rebuilt_selected_export": 1192.05,
+        "reused_bound_trial_export": 1183.54
+      },
+      "ideal_solver_floor_plus_measured_screen_seconds": {
+        "at_observed_eight_workers": 948.034,
+        "at_configured_twelve_slots": 794.478
+      }
     }
   }
 }
