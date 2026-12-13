@@ -74,4 +74,21 @@ The first cold run took **577.01 s** from Wing-Builder startup through all 30 pe
 
 The stage totals overlap. The run peaked at eight workers. The scheduler had a 14.27 GiB reservation budget and reached 14.24 GiB in active reservations. Sampling every 0.5 s measured 9,858 MiB for the peak process-tree proportional set and 9,970 MiB for the lowest available system memory. One 4,192-panel dense task reserves about 4.68 GiB. Three of these take about 14.04 GiB before accounting for the other workers. Dense tasks consumed the equivalent of 2.02 continuously occupied worker slots across the round trip. More CPU slots alone give those dense tasks no additional reservation space.
 
-The 577.01 s screen leaves 22.99 s of a 10-minute candidate-cycle budget before selection, full evaluation and recording. Attached-flow polar checks accounted for 151.88 task-seconds within the dense stage. A follow-up moves this work and the section-load fit to the lower-memory phase. The dense stage now sends the foil and control rosters and per-strip numeric inputs, and the receiving stage runs the same validation order and stall bracket. Its measured effect requires a separate cold run.
+### Final cold 30-trial run
+
+At `33ab1f04`, the dense stage sends the foil and control rosters and per-strip numeric inputs. The lower-memory stage checks attached flow, fits the strip loading and searches for stall in the same order as the production serial calculation. The second cold run used the same 30 sources, trial atmosphere and mass, eight CPU slots and two Wing-Builder jobs. It took **487.37 s**, 89.65 s faster than the first cold run. The 30 regenerated bundles again matched the archived geometry digests. All 28 successful W7 reports matched the first cold run exactly across 115,008 strip records. Both refusal messages matched, five records shared the identical `c5n1` result, and the six legacy W7 reference comparisons passed again. [Final per-trial timing and audit data](../tools/data/fw_trial_screen_issue21_final.json)
+
+| Work | Count | Summed task time | Median successful task time |
+| --- | ---: | ---: | ---: |
+| Wing-Builder source build | 30 | 39.78 s | 1.32 s |
+| Wing-Builder light export | 30 | 185.17 s | 6.10 s |
+| W7 dense loading | 25 | 961.31 s | 38.27 s |
+| W7 attached-flow polar validation | 25 | 156.40 s | |
+| W7 stall-limit root solve | 23 | 1,279.64 s | |
+| W7 lower-memory task, including validation, load fit and search | 25 | | 62.36 s |
+
+The stage sums overlap. The final run reached eight workers with a 15.35 GiB reservation budget and 15.12 GiB in peak active reservations. The sampled peak process-tree proportional set was 11,141 MiB and the lowest sampled available memory was 8,278 MiB. Lower-priority test work overlapped from approximately 42 s through the end of the final run. The two runs also started with different available memory, so the wall-time difference covers the changed scheduling conditions as well as the movement of the attached-flow work.
+
+The selected `c5fin` trial bundle matches the full-evaluated `fw3l1-c5-light` in definition, sections, controls, Converter files, workbook and catalog. Its light analysis also carries the same print-fit and spar data. Its source revision is `c5fin` and its Wing-Builder commit is `514bdee9`. The full-evaluation replay bundle records source revision `fw3l1-c5` and Wing-Builder commit `bebc34e`.
+
+The final screen and the 695.64 s stock AVL full evaluation together took **1,183.01 s (19 min 43 s)** before selection and recording. The full evaluation alone exceeds the 10-minute candidate-cycle target by 95.64 s. [Full evaluation measurements](FW_C5_EVALUATION.md)
