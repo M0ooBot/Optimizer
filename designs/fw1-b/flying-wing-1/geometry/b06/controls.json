@@ -1,0 +1,50 @@
+{
+  "elevon_left": {
+    "end": 0.64,
+    "hinge_end_mm": [
+      439.28000000000003,
+      4.830442783300596,
+      -377.0630357431719
+    ],
+    "hinge_start_mm": [
+      195.2,
+      2.2446250922424755,
+      -304.5197816355196
+    ],
+    "inboard_chord_fraction": 0.72,
+    "max_deg": 20.0,
+    "min_deg": -20.0,
+    "outboard_chord_fraction": 0.72,
+    "positive_direction": "trailing_edge_down",
+    "positive_rotation_axis": [
+      -0.9585095336883069,
+      -0.010154584190671471,
+      0.2848795504218212
+    ],
+    "start": 0.1
+  },
+  "elevon_right": {
+    "end": 0.64,
+    "hinge_end_mm": [
+      -439.28000000000003,
+      4.830442783300596,
+      -377.0630357431719
+    ],
+    "hinge_start_mm": [
+      -195.2,
+      2.2446250922424755,
+      -304.5197816355196
+    ],
+    "inboard_chord_fraction": 0.72,
+    "max_deg": 20.0,
+    "min_deg": -20.0,
+    "outboard_chord_fraction": 0.72,
+    "positive_direction": "trailing_edge_down",
+    "positive_rotation_axis": [
+      -0.9585095336883069,
+      0.010154584190671471,
+      -0.2848795504218212
+    ],
+    "start": 0.1
+  }
+}

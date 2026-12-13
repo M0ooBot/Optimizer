@@ -1,0 +1,129 @@
+{
+  "centre": {
+    "half_span_mm": 150,
+    "incidence_deg": 0,
+    "profile": {
+      "profile": {
+        "path": "mh45.dat",
+        "sha256": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612",
+        "source": "wingbuilder-import"
+      },
+      "thickness_scale": 1.5
+    },
+    "root_chord_mm": 364,
+    "root_le_mm": [
+      0,
+      0,
+      0
+    ]
+  },
+  "fin": {
+    "cant_deg": 70,
+    "cap_reach_mm": 12,
+    "leading_sweep_deg": 39,
+    "projected_half_span_mm": 602,
+    "toe_out_deg": 1.0,
+    "total_height_mm": 88,
+    "trailing_sweep_deg": 16
+  },
+  "realized_controls": {
+    "elevon_left": {
+      "end": 0.64,
+      "hinge_end_mm": [
+        439.28000000000003,
+        4.830442783300596,
+        -377.0630357431719
+      ],
+      "hinge_start_mm": [
+        195.2,
+        2.2446250922424755,
+        -304.5197816355196
+      ],
+      "inboard_chord_fraction": 0.72,
+      "max_deg": 20.0,
+      "min_deg": -20.0,
+      "outboard_chord_fraction": 0.72,
+      "positive_direction": "trailing_edge_down",
+      "positive_rotation_axis": [
+        -0.9585095336883069,
+        -0.010154584190671471,
+        0.2848795504218212
+      ],
+      "start": 0.1
+    },
+    "elevon_right": {
+      "end": 0.64,
+      "hinge_end_mm": [
+        -439.28000000000003,
+        4.830442783300596,
+        -377.0630357431719
+      ],
+      "hinge_start_mm": [
+        -195.2,
+        2.2446250922424755,
+        -304.5197816355196
+      ],
+      "inboard_chord_fraction": 0.72,
+      "max_deg": 20.0,
+      "min_deg": -20.0,
+      "outboard_chord_fraction": 0.72,
+      "positive_direction": "trailing_edge_down",
+      "positive_rotation_axis": [
+        -0.9585095336883069,
+        0.010154584190671471,
+        -0.2848795504218212
+      ],
+      "start": 0.1
+    }
+  },
+  "source_definition_sha256": "dc854d1fc8e5ebcddaef3e53aed703e1f8a399f990d1f60c6344f50bbb3964e7",
+  "study": {
+    "cruise_speed_ms": 12.0,
+    "fast_speed_ms": 16.0
+  },
+  "tail_type": "none",
+  "wing": {
+    "half_span_mm": 452,
+    "hinge": {
+      "end": 0.64,
+      "inboard_chord_fraction": 0.72,
+      "outboard_chord_fraction": 0.72,
+      "start": 0.1
+    },
+    "profiles": [
+      {
+        "fraction": 0,
+        "profile": {
+          "path": "mh45.dat",
+          "sha256": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612",
+          "source": "wingbuilder-import"
+        },
+        "thickness_scale": 1.32
+      },
+      {
+        "fraction": 1,
+        "profile": {
+          "path": "mh45.dat",
+          "sha256": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612",
+          "source": "wingbuilder-import"
+        },
+        "thickness_scale": 1.16
+      }
+    ],
+    "rise_mm": 0,
+    "root_chord_mm": 239,
+    "root_le_mm": [
+      -150,
+      0,
+      -119
+    ],
+    "sweep_mm": 200,
+    "tip_chord_mm": 148,
+    "trailing_edge_mm": 0.6,
+    "travel_deg": {
+      "max": 20,
+      "min": -20
+    },
+    "washout_deg": 2.5
+  }
+}

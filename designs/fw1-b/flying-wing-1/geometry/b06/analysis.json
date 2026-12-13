@@ -1,0 +1,123 @@
+{
+  "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+  "datum_offset_xyz_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "definition_sha256": "520e70b0e349ded74c07576ca160af95733d9b1d4f02a7f8981cb158c3f07ddf",
+  "print_fit": {
+    "method": "sampled_sections_and_cap_preview",
+    "pieces": {
+      "centre_section": {
+        "build_volume_mm": [
+          256.0,
+          256.0,
+          256.0
+        ],
+        "oriented_extents_mm": [
+          298.0631849497273,
+          290.3926746389411,
+          298.0631849500537
+        ],
+        "sample_pair_distance_mm": 383.56367716270324,
+        "verdict": "fit_not_found"
+      },
+      "tip_fin_left": {
+        "build_volume_mm": [
+          256.0,
+          256.0,
+          256.0
+        ],
+        "oriented_extents_mm": [
+          191.83847512910995,
+          191.838475129102,
+          185.4349334318895
+        ],
+        "sample_pair_distance_mm": 326.5170951613296,
+        "verdict": "sampled_fit"
+      },
+      "tip_fin_right": {
+        "build_volume_mm": [
+          256.0,
+          256.0,
+          256.0
+        ],
+        "oriented_extents_mm": [
+          191.83847512910995,
+          191.838475129102,
+          185.4349334318895
+        ],
+        "sample_pair_distance_mm": 326.5170951613296,
+        "verdict": "sampled_fit"
+      }
+    }
+  },
+  "producer": "WingBuilder",
+  "sections_sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+  "source_revision": "b06",
+  "spar": {
+    "channel_diameter_mm": 6.4,
+    "halves": {
+      "left": {
+        "axis_direction": [
+          0.9742558385574244,
+          0.004855837356296961,
+          -0.22539294993486103
+        ],
+        "axis_root_mm": [
+          150.0,
+          2.7149524503650504,
+          -235.89404649481574
+        ],
+        "centre_socket_engagement_mm": 3.087042694767042,
+        "installed_length_m": 0.3482716278365655,
+        "required_centre_socket_engagement_mm": 30.0,
+        "required_full_diameter_engagement_mm": 20.0,
+        "screening": {
+          "issues": [
+            "estimated_socket_engagement_below_requirement"
+          ],
+          "sampled_end_cad_x_mm": 486.0915558812185,
+          "sampled_start_cad_x_mm": 120.0,
+          "sampled_wall_margin_mm": 6.011454083269159,
+          "status": "concern"
+        }
+      },
+      "right": {
+        "axis_direction": [
+          -0.9742558385574244,
+          0.004855837356296961,
+          -0.22539294993486103
+        ],
+        "axis_root_mm": [
+          -150.0,
+          2.7149524503650504,
+          -235.89404649481574
+        ],
+        "centre_socket_engagement_mm": 3.087042694767042,
+        "installed_length_m": 0.3482716278365655,
+        "required_centre_socket_engagement_mm": 30.0,
+        "required_full_diameter_engagement_mm": 20.0,
+        "screening": {
+          "issues": [
+            "estimated_socket_engagement_below_requirement"
+          ],
+          "sampled_end_cad_x_mm": -486.0915558812185,
+          "sampled_start_cad_x_mm": -120.0,
+          "sampled_wall_margin_mm": 6.011454083269159,
+          "status": "concern"
+        }
+      }
+    },
+    "installed_length_m": 0.696543255673131,
+    "screening": {
+      "method": "sampled_sections",
+      "status": "concern"
+    },
+    "stock": "carbon-tube-6mm",
+    "stock_diameter_mm": 6.0
+  },
+  "wingbuilder_commit": "06946dcab3d137175d2a87506b2701c41cf45dd1",
+  "workbook_sha256": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+}
