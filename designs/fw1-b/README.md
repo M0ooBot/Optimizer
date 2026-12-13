@@ -1,6 +1,26 @@
 # FW1 B · B06 CG scan replay
 
-B06 is the first evaluated shape in the independent FW1 B study. This snapshot captures the inputs while the run is in progress. The 1.204 m projected span includes both capped fins. W1 limits span to 1.30 m. The design tests a shorter span and smaller fins to reduce mass. The sampled fin print check found a fit. The light spar estimate flags short socket engagement (about 3.1 mm against 30 mm). No build or flight verdict is claimed.
+**B06 failed six mandatory checks.** The optimizer found no passing centre of gravity across the installed pack range. The 1.204 m projected span includes both capped fins and meets the 1.30 m limit. The light export leaves CAD fit, spar clearance and skin fidelity open. The sampled spar engages only 3.09 mm of the required 30 mm.
+
+[Full saved evaluation](flying-wing-1/runs/evaluation-cfbdc213877d4857a1a080f7148207c1/result.json) · [W1–W12 and stall estimates](flying-wing-1/runs/evaluation-cfbdc213877d4857a1a080f7148207c1/b06-checks.md) · [Six-propeller screen](flying-wing-1/runs/evaluation-cfbdc213877d4857a1a080f7148207c1/propellers.csv) · [Performance issue #24](https://github.com/M0ooBot/Optimizer/issues/24)
+
+## Measured baseline
+
+| Measurement | B06 |
+| --- | ---: |
+| Optimizer wall time | 8,021.29 s |
+| CG scan, inclusive | 7,773.19 s (96.9% of wall time) |
+| Shared CG interval from the nose | 238.851–246.177 mm |
+| Distinct CG stations | 17 |
+| Power-off/on pairs | 306 (18 per station) |
+| AVL calls across the entire evaluation | 4,881 |
+| CPU ceiling / peak concurrent workers | 18 / 12 |
+
+The CG scan overlapped other tasks. Subtracting its inclusive time from the total does not predict the savings from a faster scan. The [earlier benchmark](../../docs/FW_C5_EVALUATION.md#full-stock-replays) had no common interval and ran no station trims. Some preliminary screening overlapped the first minutes of this run. Use a same-device baseline for speed comparisons.
+
+The saved record contains the 16 nominal trims and eight full-throttle cases. Automatic mode skipped the optional lifting-line pitch comparison for this light export. The expected warm stall speed was 8.789 m/s. First stall occurred at 79.1% of semispan against a 60% limit. The aft CG case reached −12.01% static margin, and the worst pitch trim left just 4.72° for roll. Yaw stiffness and Dutch roll damping also failed.
+
+The CSV is a separate calculation using B06 forward-pack speeds and drag. It adjusts for propeller mass and estimates the CG shift. The 8×4 uses an APC proxy. The Z blades use predecessor data. Values above the table range use the study's hold-top-Re policy. The duty columns cover a fresh pack at 20 °C static and 0 °C launch. The lowR columns use the lower motor resistance estimate. The min column is estimated cruise endurance in minutes. W10 remains open and launch speed failed on both days.
 
 ## Reproduce from the repository root
 
@@ -28,6 +48,14 @@ The nested design root keeps the schema's flying-wing-1 identifier separate from
 
 To regenerate the design, use [B06 parameters](b06.parameters.json) with Wing Builder fw_create_candidate, revision b06, then fw_export_candidate in light mode with source and output revision b06 in a fresh study and export directory. Use the packaged workbook and the repository catalog. The 12 m/s cruise case gives lift margin above the 8 m/s stall target. The 16 m/s case checks trim at higher dynamic pressure.
 
-## Profile the CG scan
+## Compare a new timing record
 
-The installed CG travel intervals overlap at approximately 238.85–246.18 mm from the centre nose. At 0.5 mm spacing this schedules 17 grid stations if the scan completes without an early exit. Boundary refinement can add more. Inspect cg_scan, cg_station, solved AVL states, trim cases and the recommended CG evidence. An open CG verdict can still involve an expensive scan. Check the actual station work before comparing timings. The [earlier benchmark](../../docs/FW_C5_EVALUATION.md#where-the-time-went) had no common interval.
+The saved native result has SHA-256 `c6346fcc2fb3d31ad9be43886a23dd17b84513c95861bd7e97970f159dbb823c`. The workbook, intent and geometry are in the parent design directory. Audit the replay against it from the repository root. Use the model-change flag only when comparing a changed solver implementation.
+
+```sh
+uv run --locked --extra mcp --extra cad python tools/benchmark_mvp.py audit \
+  --compare-to designs/fw1-b/flying-wing-1/runs/evaluation-cfbdc213877d4857a1a080f7148207c1/result.json \
+  b06-timing.jsonl
+```
+
+Check the distinct `cg_mm` labels and calls under `runtime.stages` for `cg_station_pair`, plus the `cg_scan` elapsed time. An open CG result alone does not establish equivalent coverage.
