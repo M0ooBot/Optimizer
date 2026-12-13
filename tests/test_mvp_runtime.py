@@ -229,7 +229,6 @@ def test_case_tasks_start_only_within_the_memory_budget(monkeypatch):
                         lambda: SimpleNamespace(available=7 << 29, total=1 << 33))
     runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
     with runtime.scope():
-        assert runtime.case_worker_capacity(1 << 30) == 2
         outcomes = map_process_cases(_timed_case, [("case", .3)] * 6, worker_memory_bytes=1 << 30)
     assert len(outcomes) == 6
     report = runtime.report()
@@ -240,15 +239,6 @@ def test_case_tasks_start_only_within_the_memory_budget(monkeypatch):
     assert memory["task_reservation_bytes"] == {"min": 1 << 30, "max": 1 << 30}
     assert memory["peak_reserved_bytes"] == 2 << 30
     assert memory["idle_worker_bytes"] == 256 << 20
-
-
-def test_case_capacity_includes_idle_worker_memory():
-    scheduler = _ProcessScheduler.__new__(_ProcessScheduler)
-    scheduler.condition = threading.Condition()
-    scheduler.slots = scheduler.started = 4
-    scheduler.budget = 2 << 30
-    assert scheduler.capacity(1 << 30) == 1
-    assert scheduler.capacity(512 << 20) == 4
 
 
 def test_smaller_task_can_use_memory_blocked_slot_without_delaying_the_head():

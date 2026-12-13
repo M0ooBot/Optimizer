@@ -1,7 +1,7 @@
 """The reported balancing window only uses connected, verified installed stations."""
 
 from collections import Counter
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 import os
 from types import SimpleNamespace
 
@@ -10,7 +10,7 @@ import pytest
 from planeopt import mvp_fw_study
 from planeopt.mvp_fw_cg import cg_interval
 from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
-from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases, stage
 
 
 ROOT_LE = .020
@@ -70,16 +70,6 @@ class _LateLaunchGap(_StationStudy):
 class _LaunchGaps(_StationStudy):
     unavailable = (("launch", 1.1, "off", 0.),)
     open_low_mass_launch = True
-
-
-class _UnexpectedStationGaps(_StationStudy):
-    def _station_pair(self, physics, requests):
-        day, phase, _, mass, cg = physics
-        if (day, phase, mass, cg[0]) == ("cold", "fast", .9, .109):
-            raise AssertionError("Earlier fast pair failed")
-        if (day, phase, mass, cg[0]) == ("cold", "launch", 1.1, .111):
-            raise AssertionError("Later launch pair failed")
-        return super()._station_pair(physics, requests)
 
 
 def _station_study(cls=_StationStudy):
@@ -213,55 +203,6 @@ def _station_checks_task(shared, station):
     return study.station_checks(station, mass_pairs)
 
 
-def test_station_pair_chunks_balance_launch_and_share_one_session(monkeypatch):
-    monkeypatch.setenv("PLANEOPT_AVL_SESSIONS", "1")
-    study, mass_pairs = _station_study()
-    # The initial B06 layer has 18 launch and 36 shorter pairs across three stations.
-    pairs = [(None, *pair) for station in (.109, .110, .111) for pair in study._station_plan(station, mass_pairs)[0]]
-    expected = study._solve_station_pairs(pairs, 1)
-    sessions = []
-
-    @contextmanager
-    def session():
-        contents = []
-        sessions.append(contents)
-        yield contents
-
-    def invoke(fn, chunks, *, worker_memory_bytes, shared, order):
-        assert [task[1] for chunk in chunks for task in chunk] == [pair[1] for pair in pairs]
-        results = [None] * len(chunks)
-        for index in order:
-            before = len(sessions)
-            results[index] = fn(shared, chunks[index])
-            assert len(sessions) == before + 1
-            sessions[-1].extend(task[1][1] for task in chunks[index])
-        return results
-
-    monkeypatch.setattr(EvaluationRuntime, "case_worker_capacity", lambda *args: 10)
-    monkeypatch.setattr(mvp_fw_study, "avl_session_scope", session)
-    monkeypatch.setattr(mvp_fw_study, "map_process_cases", invoke)
-    with EvaluationRuntime(ComputeSettings("custom", 10, False)).scope():
-        assert study._solve_station_pairs(pairs, 1) == expected
-    assert len(sessions) == 10
-    assert sum(session.count("launch") for session in sessions) == 18
-    assert sum(map(len, sessions)) == 54
-    costs = [sum(6 if phase == "launch" else 1 for phase in session) for session in sessions]
-    assert max(costs) == 18
-    assert costs == sorted(costs, reverse=True)
-
-
-def test_station_pair_chunk_reports_first_unexpected_error_in_pair_order(monkeypatch):
-    monkeypatch.setenv("PLANEOPT_AVL_SESSIONS", "1")
-    study, mass_pairs = _station_study(_UnexpectedStationGaps)
-    runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
-    with runtime.scope():
-        with pytest.raises(AssertionError, match="^Earlier fast pair failed") as failure:
-            list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
-    assert "_station_pair" in str(failure.value.__cause__)
-    assert any(name == "cg_station_chunk" and dict(labels).get("case_outcome") == "failed"
-               for name, labels in runtime.counts)
-
-
 def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeypatch):
     monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
     study, mass_pairs = _station_study()
@@ -323,14 +264,12 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
     assert _stage_calls(flat_runtime, "case_batch") == 1
 
     with monkeypatch.context() as context:
-        context.setenv("PLANEOPT_AVL_SESSIONS", "1")
         context.setattr(EvaluationRuntime, "available_worker_memory", staticmethod(lambda: 2))
         memory_limited = EvaluationRuntime(ComputeSettings("custom", 4, False))
         with memory_limited.scope():
             limited = list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
     assert limited == expected
     assert memory_limited.peak_workers <= 2
-    assert _stage_calls(memory_limited, "cg_station_chunk") == 2
 
     study, _ = _station_study(_LaunchGaps)
     for setting in (ComputeSettings("custom", 1, False), ComputeSettings("custom", 4, False)):
@@ -570,16 +509,18 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
             self.atmosphere = atmosphere
 
         def trim(self, speed, mass, cg, thrust):
-            if missing_avl[0] and self.atmosphere is design and speed == 18.:
-                raise ValueError("AVL case missing")
-            x_mm = 1000 * (cg[0] - ROOT_LE)
-            pitch = -1. if speed < 18. else fast_pitch[0]
-            margin = .07 + (106.8 - x_mm) * .005
-            return dict(deflection_deg=pitch, static_margin=margin, speed_ms=speed, cg_xyz_m=cg,
-                        aircraft_cl=.4)
+            with stage("avl_call", speed_ms=speed):
+                if missing_avl[0] and self.atmosphere is design and speed == 18.:
+                    raise ValueError("AVL case missing")
+                x_mm = 1000 * (cg[0] - ROOT_LE)
+                pitch = -1. if speed < 18. else fast_pitch[0]
+                margin = .07 + (106.8 - x_mm) * .005
+                return dict(deflection_deg=pitch, static_margin=margin, speed_ms=speed, cg_xyz_m=cg,
+                            aircraft_cl=.4)
 
         def coefficients(self, speed, cg, alpha, pitch, *, roll, helix, cl):
-            return dict(Cl=.01 * roll - helix, Cl_roll=.01)
+            with stage("avl_call", speed_ms=speed):
+                return dict(Cl=.01 * roll - helix, Cl_roll=.01)
 
     def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry, travel, ruled, meshes):
         assert ruled is same_geometry
@@ -666,7 +607,15 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     assert deferred.flights == baseline.flights
     assert deferred.checks == baseline.checks
     assert deferred.recommended_cg == baseline.recommended_cg
-    assert _stage_calls(runtime, "cg_launch_roll") == 4 * window["verified_station_count"]
+    station_rolls = 4 * window["verified_station_count"]
+    assert _stage_calls(runtime, "cg_launch_roll") == station_rolls
+    avl_calls = [(dict(labels), count) for (name, labels), (count, *_) in runtime.counts.items() if name == "avl_call"]
+    tagged_calls = [(labels, count) for labels, count in avl_calls if "cg_roll" in labels]
+    # The linear double needs two calls at each of the six W5 settings.
+    assert sum(count for _, count in tagged_calls) == 12 * station_rolls
+    assert all(labels["cg_roll"] is True and "cg_mm" in labels for labels, _ in tagged_calls)
+    assert any("helix" in labels and "cg_mm" not in labels and "cg_roll" not in labels for labels, _ in avl_calls)
+    assert any("cg_mm" in labels and "cg_roll" not in labels for labels, _ in avl_calls)
 
     def ll(result):
         return result.flights["warm"]["cases"]["fore launch"]["off"]["ll_full"]

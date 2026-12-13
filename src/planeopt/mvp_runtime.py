@@ -296,12 +296,6 @@ class EvaluationRuntime:
         return self.submit(fn, values, worker_memory_bytes=worker_memory_bytes, shared=shared, order=order,
                            priority=priority).values()
 
-    def case_worker_capacity(self, worker_memory_bytes):
-        """Estimate peak concurrency for tasks with one reservation size."""
-        if self.cpu_limit == 1 or reserved_case_worker():
-            return 1
-        return self._process_scheduler().capacity(worker_memory_bytes)
-
     def _process_scheduler(self):
         self.check()
         with self.lock:
@@ -631,16 +625,6 @@ class _ProcessScheduler:
             heappush(self.pending, job)
             self.condition.notify_all()
         return job.future
-
-    def capacity(self, memory):
-        """Count the slots this reservation could occupy once other tasks finish."""
-        with self.condition:
-            for slots in range(self.slots, 1, -1):
-                idle = max(0, self.started - slots)
-                if slots * memory + idle * _IDLE_WORKER_BYTES <= self.budget:
-                    return slots
-        # The scheduler can always admit a single task into an empty pool.
-        return 1
 
     def _fits(self, job):
         if not self.running:
