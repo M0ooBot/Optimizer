@@ -8,6 +8,31 @@ The designer parked the 30-second goal on 2026-12-11, after the persistent AVL s
 
 This report preserves historical measurements by source commit and solver digest. Trials linked to the experimental solver integration and private OpenBLAS build are development history. The OpenBLAS archived-A trial was stopped before it returned and has no wall-time or physics result. The adopted service path uses installed stock solver executables and the public AeroSandbox API.
 
+## C5 stock and OpenBLAS AVL comparison
+
+C5's saved nominal launch trim reports 4,752 vortices in 396 strips with 12 chordwise panels. The earlier A lattice had 3,216 vortices, so C5 has 2.18 times as many vortex pairs and 3.23 times the cubic factorization work. C5's evaluation recorded 213 AVL calls and 171 completed states that reused a session. The 165 AVL calls and 3,584 task-seconds labelled only by launch speed include W5 and W10. The W10 batch spanned 1,874 s and the W5 batch spanned 497 s, including scheduling and overlapping worker time. Session reuse avoids rebuilding and factoring the AIC when the lattice and Mach are unchanged. Each new state still solves the unit-flow and control circulation right-hand sides and recomputes the induced velocity sums and forces.
+
+The probe used the fine finned lattice from the C5 light export frozen in `evaluation-a98640351aea43c1a0bcac408357a177`. On the WSL2 Intel Core Ultra 9 285 host, the pre-change evaluator at `f08c72a1` ran seven states first with installed stock AVL 3.52 and then with the upstream OpenBLAS build compiled at `-O3`. A fresh Python AVL session for each executable held the same lattice and CG throughout the sequence. The probe pinned Python and its child to logical CPU 2 and set `OPENBLAS_NUM_THREADS`, `GOTO_NUM_THREADS` and `OMP_NUM_THREADS` to one. Other machine workloads varied across the sequence. Each time includes the normal production lattice preparation, execution, parsing and validation for that state.
+
+| C5 warm-day launch state | Stock AVL (s) | OpenBLAS AVL (s) |
+|---|---:|---:|
+| First prescribed alpha and pitch, including lattice factorization | 31.46 | 23.86 |
+| Prescribed alpha and pitch from the W10 climb bound | 17.69 | 19.72 |
+| W10 climb-bound alpha +0.1° | 17.56 | 19.27 |
+| W10 climb-bound pitch +0.1° | 17.41 | 21.80 |
+| Native trim to launch CL and zero Cm | 28.61 | 33.53 |
+| Matched lift, positive helix and negative roll command | 32.13 | 25.03 |
+| Matched lift, negative helix and positive roll command | 22.14 | 26.43 |
+| Seven states | 167.02 | 169.65 |
+
+Every parsed output field was numerically equal across builds for these states. The first state took 7.60 s less with OpenBLAS. The three following W10 states averaged 17.56 s in stock and 20.26 s with OpenBLAS on this sequence. The seven-state probe showed little overall difference. These timings cover the AVL driver alone. [AVL source, executable and library SHA-256 values](FW_AVL_OPENBLAS.md)
+
+To repeat, load the frozen `inputs/designs/flying-wing-1/geometry/fw3l1-c5-light` with `read_candidate` and instantiate `FlyingWingAVL(candidate, executable)` separately for each executable. At Mach zero and the saved warm-day atmosphere, use the nominal pack-forward launch speed and CG, about 9.62808 m/s and (0.1889932272, 0, 0.0018228760) m. Run all seven `FlyingWingAVL.run` states in order in one `avl_session_scope()`, timing each with `perf_counter`. Start with (`alpha=5`, `pitch=-3`). Read the exact alpha and deflection for the next state from `requirements.W10.screens.climb_rate.climb` in the saved result, and add each 0.1° perturbation to that state independently. Use the nominal warm pack-forward power-off launch `aircraft_cl` as `cl` in the last three states, with `cm=0` for native trim. For the last two, prescribe the nominal power-off launch pitch, set `helix` to +0.07 and −0.07 and set `roll` to −6° and +6° respectively. Compare every parsed scalar and vector.
+
+For consecutive states that prescribe the same pitch and roll, the driver now retains those two control values. AVL sets the other prescribed operating variables directly before it iterates, so the existing controls save a Newton update from zero. Solved lift or moment constraints still start from zero. On stock AVL the C5 W10 alpha perturbation took 18.00 and 19.17 s with the usual reset and 12.30 and 12.83 s when retaining the two controls, in the same warm session. AVL's raw stability files and all parsed coefficients and forces were identical. This comparison measures the saving on eligible states. The number of eligible states depends on the case and trim sequence.
+
+On the benchmark host the stock executable is resolved through `~/.local/bin/avl`. The OpenBLAS executable can be selected for a single full evaluation by putting `$HOME/opt/avl-3.52-openblas-o3/elf-bin` first on that command's `PATH`, with `$HOME/opt/avl-3.52-openblas-o3/lib` first on its `LD_LIBRARY_PATH`. The evaluator then records the ELF's SHA-256. The stock executable stays the default.
+
 ## Real candidate A and the optional cross-check
 
 `evaluation-e89de4121330455292a1b99add2c9636` evaluated the light export `fw3l1-a-light` on 2026-12-12 with a custom limit of 12 CPUs. Its wall time was 2,441 s. The candidate declares no cruise or fast speed, so only the four launch trims resolved, and there was no cruise evidence and no CG scan.
