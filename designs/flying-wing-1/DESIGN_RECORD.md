@@ -191,7 +191,8 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | C6 | `fw3l1-c6-compromise-light` | Withdrawn draft |
 | New C3 | `fw3l1-next3-stable-light` | Evaluated. Passes W6 and W12, fails W7. Designed from C2's result, unrelated to the withdrawn C3. |
 | C4 plan | `fw3l1-c4-motor-fwd-b-light2` | Superseded plan, never evaluated (regular PLA). |
-| New C4 | `fw3l1-c4-lw-light` | LW-PLA outer wing, free tip, motor 70 mm forward in an uncut wing. Evaluation running. |
+| C4 at 1.30 m | `fw3l1-c4-lw-light` | Superseded by the 1.5 m redesign. Evaluation stopped, no result. |
+| New C4 | `fw3l1-c4-lw15-light2` | Spec 2: 1.49 m span, LW-PLA outer wing, free tip, motor 70 mm forward in an uncut wing. Evaluation running. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -510,7 +511,7 @@ Designer ruling: C4 moves the motor and propeller forward through the workbook s
 - The light spar screen reports 3.6 mm socket engagement. This is the screen whose answer depends on box placement, so it is noted, not acted on.
 - All six folding propellers are screened once C4 has a saved evaluation.
 
-### C4: LW-PLA outer wing, free tip, motor forward (2026-12-12, evaluated)
+### C4: LW-PLA outer wing, free tip, motor forward, 1.30 m (2026-12-12, superseded, not evaluated)
 
 Designer rulings since the C4 plan:
 - The tip and fins are the agent's choice within WingBuilder's fin rules, which are unchanged. The 1.30 m span limit is hard.
@@ -571,3 +572,41 @@ The predicted CG is therefore slightly aft. That is conservative for the margin 
 | Launch speed (W10) | 11.5 / 11.1 m/s | | roughly 9.8 m/s if it scales with stall speed; rough |
 
 All six folding propellers will be screened on the saved result.
+
+### C4 at the 1.5 m span cap (2026-12-13, evaluation running)
+
+Designer ruling (spec 2): W1's span cap rises to 1.50 m. C4 is redesigned now, using the extra span. The 1.30 m C4 above (`fw3l1-c4-lw-light`) is superseded. Its evaluation was stopped about two minutes in and saved no result. Its bundle and definition are kept for the record.
+
+Everything else follows the C4 brief:
+- spec 2 materials, with the rates and band definition given in the 1.30 m section
+- motor and propeller 70 mm forward, wing uncut, so the full-export W9 disc and motor overlap still fails by design
+- 10×8 folding propeller
+- no code changes.
+
+**Definition** (`aircraft/fw1/fw3-loop-1/c4-lw-span15.json` on the WingBuilder branch, revision `fw3l1-c4-lw15`, bundle `fw3l1-c4-lw15-light2`, workbook SHA-256 8ef31b88…):
+- **Wing:** panel 440 mm long, root chord 330 mm, tip chord 230 mm, leading-edge sweep tan 0.59 (30.5°). Centre chord 520 mm.
+- **Twist:** 7° at the centreline, −3° at η 0.5 and −6° at the tip.
+- **Profiles:** as C3.
+- **Fins:** cant 65°, leading sweep 63.4° (9° above the rule's minimum), rise 177 mm, tip chord 90 mm, toe-out 9.5°, attach at 0.9, bend 0.8.
+- **Span:** 1.490 m (fin-cap semispan 745.1 mm).
+- **Rates:** fin rate 0.863 / 1.036 / 1.256 kg/m². The band is the first 301.4 mm of the 602.8 mm fin arc and holds 62.1 % of the fin area. A single fin rate puts the CG about 1.8 mm aft (up to 3.87 mm).
+- **Sockets:** moved to x 50 mm, z 3 mm, 34 mm wide, so the swept tube sits deeper in them. The light screen still reports 26.8 mm of engagement against the 30 mm floor, with 0.07 mm to the skin. It cannot credit a socket turned to the tube's 35° (it reports 0 for any rotation). A turned socket in CAD is the real fix. W8 stays open until a full export.
+
+**Why.**
+- **Span used for area:** the extra span goes into the panel (346 to 440 mm), so the area grows to 0.335 m² at about 0.89 kg. The estimated stall speed falls from 7.9 to 7.4 m/s.
+- **Margin:** the longer panel puts more area aft at the same sweep angle, which raises the margin. Sweep is set at tan 0.59 for an aft-CG margin near 7 %. Lower sweep (tan 0.42 to 0.5) left the margin at 2 to 5 %.
+- **Twist:** the deeper mid-span washout keeps the elevon's stall-lift fraction under 0.90 and the first stall inboard.
+- **Fins:** upright (65°) to keep the fin caps inside the span cap, and 177 mm tall for yaw stiffness on the longer wing.
+- **Fin cant:** fins at 45° to 55° fitted only with a shorter panel, which costs area. 45° fins also gave Cn_β 0.037 to 0.046 and Dutch roll damping 0.069 to 0.077, below their bands. So the swept-back, near-upright fin stays. The designer gave no rule on its looks.
+
+**Estimator prediction** (saved run; bias: margin −0.4 %, elevon +0.5 to +0.8°, Cn_β +2.5 %, stall 0.34 m/s low):
+
+| | C3 (evaluated) | C4 at 1.5 m, estimate | Expected from the evaluator |
+|---|---|---|---|
+| Mass | 0.891 kg | 0.8902 kg | |
+| Wing area | 0.239 m² | 0.335 m² | |
+| Static margin, cases | 7.1–9.6 % | 7.0–10.4 % | about 7.4–10.8 %. W2 should pass, but only just at aft CG and fast. |
+| Elevon trim | −3.5° to +3.1° | −3.9° to +3.6° | W3 pass |
+| Cn_β, cruise | 0.0546–0.0561 | 0.0606 | about 0.059, a W6 pass |
+| Dutch roll damping, nominal / worst edge | 0.103–0.107 / 0.088 | 0.116 / 0.100 | W12 pass |
+| W7 stall | 9.60 m/s at 94 %, elevon 88 % | 7.39 m/s at 14 %, elevon 88.7 % | about 7.7 m/s, which would pass. Elevon fraction and the stall solver's attached range (0.45° of room) are both close to their limits. |
