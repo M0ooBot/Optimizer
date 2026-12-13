@@ -88,6 +88,22 @@ def test_benchmark_audit_compares_hashes_labels_and_numerical_evidence(tmp_path,
     assert repeated["parity_differences"] == []
 
 
+def test_benchmark_counts_full_throttle_work_when_the_check_is_declared():
+    record = _record()
+    record["requirements"]["W3"] = {"checks": {"throttle_trim_change": {}}}
+    coverage = flight_workload(record)
+    assert coverage["expected_full_throttle_cases"] == 8
+    assert len(coverage["required_trim_gaps"]) == 8
+    for flight in record["flight_evidence"].values():
+        for sample in flight["cases"].values():
+            sample["full"] = {"deflection_deg": -2.}
+    record["flight_evidence"]["warm"]["cases"]["pack_forward launch"]["full"] = {"reason": "Out of range"}
+    coverage = flight_workload(record)
+    assert coverage["recorded_full_throttle_cases"] == 8
+    assert coverage["solved_full_throttle_cases"] == 7
+    assert not coverage["required_trim_gaps"]
+
+
 def test_benchmark_accepts_a_skipped_cross_check_only_with_its_setting(tmp_path, capsys):
     ran = _record()
     skipped = deepcopy(ran)
@@ -146,6 +162,24 @@ def test_benchmark_build_comparison_requires_two_known_digests():
     second["provenance"]["avl_executable_sha256"] = None
     assert any("requires two identified" in diff
                for diff in compare_evidence(first, second, allow_avl_build_difference=True))
+
+
+def test_benchmark_can_compare_saved_evidence_after_code_changes():
+    first = _record() | {"kind": "evaluation", "solver_settings": {"fit_tolerance": 0.00002}}
+    first["comparison_conditions"]["model_digest"] = "old"
+    second = deepcopy(first)
+    second["comparison_conditions"]["model_digest"] = "new"
+    second["provenance"]["model_sha256"] = "new"
+    second["provenance"]["source_git"] = {"commit": "new"}
+    assert len(compare_evidence(first, second)) == 2
+    assert compare_evidence(first, second, allow_model_change=True) == []
+
+    second["solver_settings"]["fit_tolerance"] = 0.000021
+    second["requirements"]["W4"]["status"] = "open"
+    assert compare_evidence(first, second, allow_model_change=True) == [
+        "evaluation.requirements.W4.status: 'passes' vs 'open'",
+        "solver_settings.fit_tolerance: 2e-05 vs 2.1e-05",
+    ]
 
 
 def test_benchmark_records_cg_governors_and_gates_aerodynamic_ends(tmp_path, capsys):

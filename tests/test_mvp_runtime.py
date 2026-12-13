@@ -1,5 +1,6 @@
 """Compute limits must apply to independent jobs and loaded native math pools."""
 
+from collections import Counter
 from contextvars import copy_context
 import os
 import threading
@@ -238,6 +239,29 @@ def test_case_tasks_start_only_within_the_memory_budget(monkeypatch):
     assert memory["task_reservation_bytes"] == {"min": 1 << 30, "max": 1 << 30}
     assert memory["peak_reserved_bytes"] == 2 << 30
     assert memory["idle_worker_bytes"] == 256 << 20
+
+
+def test_smaller_task_can_use_memory_blocked_slot_without_delaying_the_head():
+    scheduler = _ProcessScheduler.__new__(_ProcessScheduler)
+    scheduler.running = scheduler.started = 2
+    scheduler.slots = 4
+    scheduler.reservations = Counter({3 << 30: 2})
+    scheduler.reserved = 6 << 30
+    scheduler.budget = 8 << 30
+    head = _Job((0, 0, 0), 4 << 30, None)
+    delays_head = _Job((1, 0, 1), 2 << 30, None)
+    spare = _Job((1, 1, 2), 1 << 30, None)
+    scheduler.pending = [head, delays_head, spare]
+
+    assert scheduler._fits(delays_head)
+    assert scheduler._next_job() is spare
+    assert scheduler.pending == [head, delays_head]
+    assert scheduler._next_job() is None
+    # The spare task was admitted. An original task finished before it.
+    scheduler.started = 3
+    scheduler.reserved = 4 << 30
+    scheduler.reservations = Counter({3 << 30: 1, 1 << 30: 1})
+    assert scheduler._next_job() is head
 
 
 def test_batches_run_in_place_without_spare_cpus():

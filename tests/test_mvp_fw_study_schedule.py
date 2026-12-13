@@ -145,17 +145,19 @@ def test_each_batch_reserves_for_its_own_meshes_and_avl(monkeypatch, finned, set
 
     def memory(airplane, strips, avl_airplane=None):
         """Stand in for the reservation with a few bytes that identify what it covers."""
-        need = "bare" if airplane is bare else "finned", strips, avl_airplane is not None
+        geometry = None if airplane is None else "bare" if airplane is bare else "finned"
+        need = geometry, strips, avl_airplane is not None
         if need not in needs:
             needs.append(need)
         return 1 + needs.index(need)
 
     monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", memory)
-    reserved = {}
+    reserved, priorities = {}, {}
     submit, map_cases = mvp_fw_study.submit_cases, mvp_fw_study.map_process_cases
 
     def record(fn, tasks, *, worker_memory_bytes, name, **kwargs):
         reserved[name] = needs[worker_memory_bytes - 1]
+        priorities[name] = kwargs.get("priority", 0)
         return submit(fn, tasks, worker_memory_bytes=worker_memory_bytes, name=name, **kwargs)
 
     def record_stations(fn, tasks, *, worker_memory_bytes, **kwargs):
@@ -169,13 +171,16 @@ def test_each_batch_reserves_for_its_own_meshes_and_avl(monkeypatch, finned, set
     _evaluate(_with_cross_check(setup, setting), ComputeSettings("custom", 3, False))
     # A finned trim solves the bare wing for drag. A wing without fins also compares both full meshes in its trims.
     trim = "bare", 8 if finned else 16, True
-    expected = {"nominal_trims": trim, "full_throttle_trims": trim, "hand_launch_screens": trim,
+    avl = None, None, True
+    expected = {"nominal_trims": trim, "full_throttle_trims": avl, "hand_launch_screens": trim,
                 "cruise_evidence": ("bare", 16, False), "shared_cg_pairs": {trim}, "isolated_cg_pairs": {trim}}
     if finned:
-        expected["roll_authority"] = trim
+        expected["roll_authority"] = avl
     if finned and setting == "on":
         expected["nominal_ll_diagnostics"] = "finned", 16, False
     assert reserved == expected
+    assert priorities["nominal_trims"] < priorities["hand_launch_screens"]
+    assert list(reserved).index("hand_launch_screens") < list(reserved).index("full_throttle_trims")
 
 
 class _UnexpectedCruise(doubles.Study):

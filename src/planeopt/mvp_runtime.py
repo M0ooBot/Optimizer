@@ -1,6 +1,6 @@
 """Per-evaluation CPU budget and nested performance measurements."""
 
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from concurrent.futures import Future, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import contextmanager, nullcontext
@@ -8,7 +8,7 @@ from contextvars import ContextVar
 import ctypes
 from dataclasses import dataclass, field
 from functools import partial
-from heapq import heappop, heappush
+from heapq import heapify, heappop, heappush
 from itertools import count
 from multiprocessing import get_context, parent_process, resource_tracker
 import os
@@ -563,7 +563,8 @@ class _ProcessBatch:
         for tasks, hits, failed in leftovers:
             self.runtime._merge_process_case(tasks, hits, "failed" if failed else "unused")
         runtime = self.runtime
-        batch = _Span(self.labels, list(self.spans.values()))
+        labels = {**self.labels, "batch": self.name} if self.name else self.labels
+        batch = _Span(labels, list(self.spans.values()))
         if self.name:
             named = _Span(self.parent.labels if self.parent else {})
             runtime._record("case_batch", batch, named, self.start, self.end)
@@ -601,6 +602,7 @@ class _ProcessScheduler:
         self.running = 0
         self.started = 0
         self.reserved = 0
+        self.reservations = Counter()
         self.closed = False
         self.sequence = count()
         self.budget = runtime.available_worker_memory()
@@ -631,19 +633,40 @@ class _ProcessScheduler:
         return (self.running < self.slots
                 and self.reserved + job.memory + idle * _IDLE_WORKER_BYTES <= self.budget)
 
+    def _next_job(self):
+        while self.pending and self.pending[0].future.cancelled():
+            heappop(self.pending).future.set_running_or_notify_cancel()
+        if not self.pending or self.running == self.slots:
+            return None
+        head = self.pending[0]
+        if self._fits(head):
+            return heappop(self.pending)
+        # A smaller task can use the idle slot while the head waits for
+        # memory. Leave enough for the head after any already running task
+        # finishes, so using that slot cannot keep the head waiting longer.
+        idle = max(self.started, self.running + 1) - self.running - 1
+        free = self.budget - self.reserved - idle * _IDLE_WORKER_BYTES
+        room = min(free, free + min(self.reservations) - head.memory)
+        job = min((job for job in self.pending
+                   if job.memory <= room and not job.future.cancelled()), default=None)
+        if job is not None:
+            self.pending.remove(job)
+            heapify(self.pending)
+        return job
+
     def _dispatch(self):
         while True:
             with self.condition:
-                while not self.closed and not (self.pending and self._fits(self.pending[0])):
+                while not self.closed and (job := self._next_job()) is None:
                     self.condition.wait()
                 if self.closed:
                     return
-                job = heappop(self.pending)
                 if not job.future.set_running_or_notify_cancel():
                     continue
                 self.running += 1
                 self.started = max(self.started, self.running)
                 self.reserved += job.memory
+                self.reservations[job.memory] += 1
                 runtime = self.runtime
                 runtime.peak_workers = max(runtime.peak_workers, self.running)
                 runtime.peak_reserved_memory = max(runtime.peak_reserved_memory, self.reserved)
@@ -677,6 +700,9 @@ class _ProcessScheduler:
         with self.condition:
             self.running -= 1
             self.reserved -= job.memory
+            self.reservations[job.memory] -= 1
+            if not self.reservations[job.memory]:
+                del self.reservations[job.memory]
             self.condition.notify_all()
         if error is None:
             job.future.set_result(result)

@@ -3,7 +3,8 @@
 from bisect import bisect_right
 from contextlib import nullcontext
 from dataclasses import dataclass, field
-from math import isfinite
+from functools import cache
+from math import isfinite, radians, sin
 
 import numpy as np
 
@@ -15,8 +16,10 @@ from .mvp_runtime import (
 )
 from .mvp_fw_cg import CG_MUSTS, cg_interval
 from .mvp_fw_checks import (
-    full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, roll_authority_check,
+    finish_wing_stall, full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, prepare_wing_stall,
+    roll_authority_check,
     roll_command_limits, roll_setting, roll_settings, span_loading, static_margin_check, wing_stall,
+    wing_stall_polar_memory,
 )
 from .mvp_fw_flight import AVLTrimModel, MESH_CHECK_STRIPS, WING_LL_STRIPS, ll_comparison, ll_elevon_roll
 
@@ -282,6 +285,47 @@ def _stall_result(task):
         return task[1], error
 
 
+def _stall_loading(task):
+    day, level, bare, mass_kg, atmosphere, interval, section_factor = task
+    try:
+        if mass_kg is None or mass_kg <= 0:
+            raise ValueError(f"{level} mass is unavailable for stall")
+        with stage("first_section_stall_loading", day=day, variation=level):
+            return prepare_wing_stall(bare, mass_kg, atmosphere, interval, section_factor=section_factor)
+    except _ERRORS as error:
+        return error
+
+
+def _stall_polars(task):
+    day, level, prepared = task
+    try:
+        with stage("first_section_stall", day=day, variation=level):
+            return level, finish_wing_stall(prepared)
+    except _ERRORS as error:
+        return level, error
+
+
+def _split_stall_batch(tasks, load_memory, polar_memory):
+    """Release the dense lifting-line reservation before finishing each job's section polars."""
+    loading = submit_cases(_stall_loading, tasks, worker_memory_bytes=load_memory,
+                           priority=BACKGROUND, name="stall_loading")
+    batches = {}
+    failed = {}
+    try:
+        for index, (day, level, *_) in enumerate(tasks):
+            prepared = loading.take(index)
+            if isinstance(prepared, Exception):
+                failed[index] = level, prepared
+            else:
+                batches[index] = submit_cases(_stall_polars, [(day, level, prepared)],
+                                              worker_memory_bytes=polar_memory, name="stall_polars")
+        return [failed[index] if index in failed else batches[index].take(0) for index in range(len(tasks))]
+    finally:
+        loading.close()
+        for batch in batches.values():
+            batch.close()
+
+
 def _ll_strips(same_geometry):
     return (WING_LL_STRIPS, MESH_CHECK_STRIPS) if same_geometry else (WING_LL_STRIPS,)
 
@@ -338,7 +382,9 @@ def _case_worker_memory(airplane, strips, avl_airplane=None):
     """A case task's reservation: its largest lifting-line mesh, and the AVL session beside it if it uses one."""
     if not active_runtime():
         return 256 * 1024**2
-    memory = aero.lifting_line_worker_memory(airplane, strips)
+    # Full-throttle trims and roll settings use no lifting-line arrays. Keep
+    # the same base allowance for the worker interpreter and solver imports.
+    memory = 512 * 1024**2 if strips is None else aero.lifting_line_worker_memory(airplane, strips)
     return memory if avl_airplane is None else memory + avl_process_memory(avl_airplane)
 
 
@@ -484,9 +530,13 @@ class _Study:
                 tasks.extend(self._stall_tasks(name, atmosphere, masses))
             except _ERRORS as error:
                 self.precomputed_stalls[name] = error
-        memory = _case_worker_memory(self.setup.candidate.bare_airplane, MESH_CHECK_STRIPS)
+        bare = self.setup.candidate.bare_airplane
+        memory = _case_worker_memory(bare, MESH_CHECK_STRIPS)
         with stage("stall_batch"):
-            results = map_process_cases(_stall_result, tasks, worker_memory_bytes=memory)
+            if active_runtime().cpu_limit > 1 and not reserved_case_worker():
+                results = _split_stall_batch(tasks, memory, wing_stall_polar_memory(bare))
+            else:
+                results = map_process_cases(_stall_result, tasks, worker_memory_bytes=memory)
         for (day, *_), (level, result) in zip(tasks, results, strict=True):
             if isinstance(self.precomputed_stalls.get(day), Exception):
                 continue
@@ -628,7 +678,7 @@ class _Study:
                     if phase == "launch" and self.thresholds("helix_angle"):
                         # The check reads the settings in order and stops where the in-order
                         # solve stops. Settings it never reads are not counted as its work.
-                        solved = (settings.take(index)[0] for index in next(plans))
+                        solved = (outcome for index in next(plans) for outcome in settings.take(index)[0])
                         self.add("helix_angle", tag, self.roll_row(
                             model, sample, band, full_roll=self.full_roll_deg, solved=solved,
                         ))
@@ -638,7 +688,7 @@ class _Study:
         return finish, settings
 
     def _submit_roll_settings(self, launches, band, worker, memory):
-        """Start every launch case's direct roll settings in one batch. Return each case's task indices and the batch."""
+        """Batch the direct roll settings, sharing a lattice between opposite helix settings."""
         plans, tasks = [], []
         for day, sample in launches:
             try:
@@ -647,11 +697,22 @@ class _Study:
             except _ERRORS:
                 # The check raises the same error again where it builds its settings.
                 settings = []
-            plans.append(range(len(tasks), len(tasks) + len(settings)))
-            tasks.extend(("_roll_setting", day, (sample, setting)) for setting in settings)
+            pairs = [settings[index:index + 2] for index in range(0, len(settings), 2)]
+            plans.append(range(len(tasks), len(tasks) + len(pairs)))
+            tasks.extend(("_roll_settings_pair", day, (sample, pair)) for pair in pairs)
         batch = submit_cases(_study_task, tasks, worker_memory_bytes=memory, shared=worker,
                              name="roll_authority", speculative=True)
         return iter(plans), batch
+
+    def _roll_settings_pair(self, day, model, sample, pair):
+        outcomes = []
+        for setting in pair:
+            with stage("launch_roll_setting", day=day, helix=setting[2]):
+                outcome = self._roll_setting(day, model, sample, setting)
+            outcomes.append(outcome)
+            if isinstance(outcome, Exception) or not outcome[0]:
+                break
+        return outcomes
 
     def _roll_setting(self, day, model, sample, setting):
         try:
@@ -972,17 +1033,38 @@ class _Study:
             if mass.cg_xyz_m is None or mass.mass_kg is None:
                 raise ValueError("Mass and installed CG are needed for climb trim")
             angle_limit = self.setup.study.get("climb_angle_max_deg")
-            try:
-                climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
-            except _ERRORS:
-                # Thrust above drag plus weight leaves no steady climb at this speed.
-                bound = self.climb_bound(model, mass, speed, point, limits["climb_rate_min"])
-                if bound is None:
-                    raise
-                climb = None
-            else:
-                bound = (self.climb_bound(model, mass, speed, point, limits["climb_rate_min"])
-                         if angle_limit is not None and climb["climb_angle_deg"] > angle_limit else None)
+            minimum_rate = limits["climb_rate_min"]
+
+            @cache
+            def at_angle_limit():
+                with stage("launch_climb_angle_limit", day=day):
+                    return self.climb_bound(model, mass, speed, point, minimum_rate)
+
+            # A trimmed excess of thrust at the limit and a verified steady
+            # climb there at reduced throttle settle the lower bound. In that
+            # case the result does not need an equilibrium beyond model scope.
+            bound = None
+            if (self.travel is not None and angle_limit is not None and 0 < angle_limit < 90
+                    and speed is not None and isfinite(speed) and speed > 0
+                    and speed * sin(radians(angle_limit)) >= minimum_rate):
+                proof = at_angle_limit()
+                if (proof is not None and proof["status"] == "pass"
+                        and proof["climb"]["excess_thrust_n"] > _CLIMB_THRUST_TOL * mass.mass_kg * GRAVITY
+                        and 0 < proof["steady_climb"]["thrust_share"] < 1):
+                    bound = proof
+            climb = None
+            if bound is None:
+                try:
+                    with stage("launch_full_throttle_climb", day=day):
+                        climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], climb=True)
+                except _ERRORS:
+                    # Thrust above drag plus weight can leave no steady climb at this speed.
+                    bound = at_angle_limit()
+                    if bound is None:
+                        raise
+                else:
+                    if angle_limit is not None and climb["climb_angle_deg"] > angle_limit:
+                        bound = at_angle_limit()
             if bound is not None:
                 screens["climb_rate"] = bound
             elif self.travel is None:
@@ -1027,9 +1109,10 @@ class _Study:
             return None
         try:
             climb = model.trim(speed, mass.mass_kg, mass.cg_xyz_m, point["motor_thrusts_n"], path_angle_deg=angle)
+            excess = climb["excess_thrust_n"]
         except _ERRORS:
             return None
-        if climb["excess_thrust_n"] <= 0:
+        if not isfinite(excess) or excess <= 0:
             return None
 
         def within_travel(pitch):
@@ -1267,6 +1350,7 @@ class _Study:
         worker = self._station_worker(), {day: plan[0] for day, plan in plans.items()}
         # Each batch reserves for its own meshes. Only the cross-check solves the finned ones.
         memory = self._trim_memory()
+        avl_memory = _case_worker_memory(None, None, self.avl.airplane)
         cases = [(day, phase, case) for day in plans for phase, names in self.pitch_cases.items() for case in names]
         batches = []
         # An unexpected error is reported in the order of the in-order study: each
@@ -1287,6 +1371,16 @@ class _Study:
                 for day, phase, case in cases
             ], worker_memory_bytes=memory, shared=worker, name="nominal_trims")
             batches.append(trims)
+            # The W10 screens can run as soon as their stall speed is known.
+            # Give nominal trims first claim on slots so W4 and W5 can start
+            # while any remaining climb work runs.
+            forward_case, = self.pitch_cases["launch"]
+            screen_days = [day for day, (_, nominal, _, _) in plans.items() if forward_case in nominal]
+            screens = submit_cases(_study_task, [
+                ("hand_launch", day, (plans[day][1][forward_case], plans[day][2]["launch"])) for day in screen_days
+            ], worker_memory_bytes=memory, shared=worker, priority=BACKGROUND,
+                                    name="hand_launch_screens", speculative=True)
+            batches.append(screens)
             # Full-throttle trims need no nominal trim, and only the throttle row reads
             # them, once the power-off trim has succeeded.
             full = None
@@ -1294,7 +1388,7 @@ class _Study:
                 full = submit_cases(_study_task, [
                     ("_full_trim", day, (phase, case, plans[day][1].get(case), plans[day][2][phase]))
                     for day, phase, case in cases
-                ], worker_memory_bytes=memory, shared=worker, priority=BACKGROUND, name="full_throttle_trims",
+                ], worker_memory_bytes=avl_memory, shared=worker, priority=BACKGROUND, name="full_throttle_trims",
                     speculative=True)
                 batches.append(full)
             solved, failure = trims.prefix()
@@ -1324,7 +1418,7 @@ class _Study:
             finish_roll = None
             if critical and self.avl_pitch_authority:
                 try:
-                    started = self.start_finned_roll_checks(worker, memory)
+                    started = self.start_finned_roll_checks(worker, avl_memory)
                 except Exception as error:
                     failures.append(((2,), error))
                 else:
@@ -1343,12 +1437,6 @@ class _Study:
                 diagnostics = self._background("nominal_ll_diagnostics", worker, _case_worker_memory(
                     self.avl.airplane, MESH_CHECK_STRIPS), ll_tasks, ll_order)
                 batches.append(diagnostics)
-            forward_case, = self.pitch_cases["launch"]
-            screen_days = [day for day, (_, nominal, _, _) in plans.items() if forward_case in nominal]
-            screens = self._background("hand_launch_screens", worker, memory, [
-                ("hand_launch", day, (plans[day][1][forward_case], plans[day][2]["launch"])) for day in screen_days
-            ])
-            batches.append(screens)
             if not failures:
                 try:
                     if finish_roll is not None:

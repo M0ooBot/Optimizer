@@ -189,6 +189,8 @@ def ll_comparison(*args, same_geometry, meshes, **kwargs):
 
 # The stall and the diagnostics are controlled, so that the dying task is soon the last one.
 mvp_fw_study.wing_stall, mvp_fw_study.ll_comparison = wing_stall, ll_comparison
+mvp_fw_study.prepare_wing_stall = wing_stall
+mvp_fw_study.finish_wing_stall = lambda prepared: prepared
 mvp_fw_study.span_loading = mvp_fw_study.ll_elevon_roll = lambda *args: {}
 mvp_fw_study._Study.recommend_cg = lambda self: dict(status="open", reason="Not scanned")
 if step := os.environ["DYING_STEP"]:
