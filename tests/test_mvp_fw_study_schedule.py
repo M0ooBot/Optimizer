@@ -162,7 +162,10 @@ def test_each_batch_reserves_for_its_own_meshes_and_avl(monkeypatch, finned, set
 
     def record_stations(fn, tasks, *, worker_memory_bytes, **kwargs):
         # A coarse or reported station labels its pairs. A boundary station runs its own batch without one.
-        name = "isolated_cg_pairs" if tasks[0][0] is None else "shared_cg_pairs"
+        pairs = (pair for chunk in tasks for pair in chunk) if fn is mvp_fw_study._station_chunk_task else tasks
+        label_kinds = {cg_mm is None for cg_mm, _, _ in pairs}
+        assert len(label_kinds) == 1
+        name = "isolated_cg_pairs" if label_kinds == {True} else "shared_cg_pairs"
         reserved.setdefault(name, set()).add(needs[worker_memory_bytes - 1])
         return map_cases(fn, tasks, worker_memory_bytes=worker_memory_bytes, **kwargs)
 
