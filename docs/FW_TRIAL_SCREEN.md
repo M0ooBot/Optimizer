@@ -60,3 +60,18 @@ python tools/screen_fw_trials.py c5-trials.json \
 For parity against archived geometry, rerun the same manifest with each `parameters` path replaced by a `bundle` path from the archive. Compare successful trial evidence at the same mass and atmosphere. Compare refusals by stage, reason and first reported strip. A complete timed run starts before Wing-Builder and ends after the last trial record is written. Measure the chosen candidate's full evaluation separately and include both measurements in the candidate-cycle total.
 
 On WSL2 with AeroSandbox 4.2.10, NeuralFoil 0.3.3 and one BLAS thread, a regenerated `c5fin` light export matched the archived definition, sections, controls and Converter file digests. The source build took 1.47 s and the light export took 6.10 s. A W7 check of the archived `c5fin` at 0.9195 kg took 101.44 s, down from 128.59 s. Stall speed was 7.950372053805157 m/s in both. Twenty-five of 27 fields matched exactly, and all 4,192 strip lift limits and ratios agreed within 4.45e−16 absolute. Blocked lifting-line force recovery peaked at 4.07 GiB RSS in the optimized run.
+
+### First cold 30-trial run
+
+The first cold run took **577.01 s** from Wing-Builder startup through all 30 persisted trial records. It used the Core Ultra 9 285 WSL2 host, eight Optimizer worker slots, at most two simultaneous Wing-Builder jobs and one BLAS thread per process. All 30 source definitions and light bundles were built again. Their definition, section, control and Converter digests matched the archived geometry. Twenty-three distinct W7 inputs produced stall results and two were refused for detached flow. The five `c5sk*` records reused the numerically identical `c5n1` result. Four complete W7 results and two refusals also had unmodified reference runs at the same mass and atmosphere. The refusal messages and strip indices matched. The largest absolute difference anywhere in the four successful reports was 4.45e−16. [Per-trial timing and audit data](../tools/data/fw_trial_screen_issue21_first.json)
+
+| Work | Count | Summed task time | Median successful task time |
+| --- | ---: | ---: | ---: |
+| Wing-Builder source build | 30 | 41.31 s | 1.37 s |
+| Wing-Builder light export | 30 | 191.87 s | 6.34 s |
+| W7 dense stage, including attached-flow validation in this snapshot | 25 | 1,166.93 s | 46.34 s |
+| W7 stall-limit root solve | 23 | 1,264.74 s | 56.02 s |
+
+The stage totals overlap. The run peaked at eight workers. The scheduler had a 14.27 GiB reservation budget and reached 14.24 GiB in active reservations. Sampling every 0.5 s measured 9,858 MiB for the peak process-tree proportional set and 9,970 MiB for the lowest available system memory. One 4,192-panel dense task reserves about 4.68 GiB. Three of these take about 14.04 GiB before accounting for the other workers. Dense tasks consumed the equivalent of 2.02 continuously occupied worker slots across the round trip. More CPU slots alone give those dense tasks no additional reservation space.
+
+The 577.01 s screen leaves 22.99 s of a 10-minute candidate-cycle budget before selection, full evaluation and recording. Attached-flow polar checks accounted for 151.88 task-seconds within the dense stage. A follow-up moves this work and the section-load fit to the lower-memory phase. The dense stage now sends the foil and control rosters and per-strip numeric inputs, and the receiving stage runs the same validation order and stall bracket. Its measured effect requires a separate cold run.
