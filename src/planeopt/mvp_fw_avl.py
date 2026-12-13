@@ -7,6 +7,7 @@ from itertools import count
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -28,6 +29,10 @@ _SESSIONS = ContextVar("avl_sessions", default=None)
 # AeroSandbox's keystrokes before its run-case settings. They switch off
 # graphics, enter OPER and toggle body-axis rates, so a session sends them once.
 _SESSION_PREFIX = ["plop", "g", "", "oper", "o", "r", ""]
+_REFERENCE_HEADER = "#Xref    Yref    Zref\n"
+_REFERENCE_COORDINATE = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+_BODY_CARD = re.compile(r"^[ \t]*BODY", re.IGNORECASE | re.MULTILINE)
+_ST_REFERENCE = re.compile(r"^ +Xref = *(\S+) +Yref = *(\S+) +Zref = *(\S+) *$", re.MULTILINE)
 # Strips asked for per half of the continuous wing. Every section interval gets at least one.
 _STRIPS_PER_HALF = 40
 _SESSION_POLL_SECONDS = .002
@@ -55,8 +60,8 @@ def avl_sessions_enabled():
 def avl_execution():
     """Describe how flying-wing AVL states are executed, for the run record."""
     if avl_sessions_enabled():
-        return ("persistent stock AVL session per case task, lattice and moment reference; "
-                "fresh subprocess for a state the session cannot complete")
+        return ("persistent stock AVL session per case task and wing lattice with run-case moment references. "
+                "Incomplete session states are retried in a fresh subprocess.")
     return "fresh stock AVL subprocess per state"
 
 
@@ -80,21 +85,55 @@ def _validity_gap(result, *, cl, cm):
     return None
 
 
-class _AVLSession:
-    """One running stock AVL process bound to one lattice file and its moment reference.
+def _lattice_key_and_reference(lattice):
+    """Ignore only the reference line of a recognized wing-only lattice."""
+    before, header, rest = lattice.partition(_REFERENCE_HEADER)
+    reference_line, newline, after = rest.partition("\n")
+    fields = tuple(reference_line.split(" "))
+    # AVL's cached body source and doublet strengths depend on XYZref.
+    if (not header or not newline or len(fields) != 3 or _REFERENCE_HEADER in after
+            or _BODY_CARD.search(after)):
+        return lattice, None
+    # Pass the header's decimal text through AVL's fixed-width command input.
+    if not all(len(field) <= 64 and _REFERENCE_COORDINATE.fullmatch(field) and math.isfinite(float(field))
+               for field in fields):
+        return lattice, None
+    return (before, after), fields
 
-    AVL takes the moment reference from the lattice when it loads it, so a
-    session never serves another lattice or CG. Each state resets every
-    run-case setting and operating constraint, initializes the operating
-    variables, executes, and writes its stability output under a new name,
-    which avoids AVL's overwrite prompt. A run-case file saved after it marks
+
+def _st_coordinate(value):
+    """Round a coordinate to the five significant digits in AVL's ST header."""
+    return float(f"{value:.5g}")
+
+
+def _read_st_reference(output):
+    reported = _ST_REFERENCE.search(output)
+    if reported is None:
+        return None
+    try:
+        coordinates = tuple(map(float, reported.groups()))
+    except ValueError:
+        return None
+    return coordinates if all(map(math.isfinite, coordinates)) else None
+
+
+class _AVLSession:
+    """One running stock AVL process bound to one lattice.
+
+    AVL reads the initial moment reference from the geometry header. The
+    run-case parameters can move it for wing-only lattices while preserving
+    the matrix factorization. Each state resets the run-case settings and
+    operating constraints, executes, and writes stability output under a new
+    name to avoid AVL's overwrite prompt. A run-case file saved after it marks
     the end of the state. AVL saves that file with or without a solution, so a
     marker without output means that AVL found no solution, as an unconverged
     trim does, and a fresh run then decides the state.
     """
 
-    def __init__(self, executable, lattice):
-        self.key = executable, lattice
+    def __init__(self, executable, lattice, key, reference):
+        self.key = key
+        self._reference = reference
+        self._reported_reference = None
         self.directory = tempfile.TemporaryDirectory(prefix="fw-avl-session-")
         self.states = count()
         self._prescribed_controls = None
@@ -115,27 +154,54 @@ class _AVLSession:
         self.process.stdin.write("\n".join(keystrokes) + "\n")
         self.process.stdin.flush()
 
-    def run(self, executable, lattice, keystrokes, timeout, *, prescribed_controls=None):
+    def _reference_changes(self, reference):
+        if reference is None or reference == self._reference:
+            return ()
+        pairs = zip(map(float, self._reference), map(float, reference), strict=True)
+        return tuple((axis, new) for axis, (old, new) in enumerate(pairs) if old.hex() != new.hex())
+
+    def can_serve(self, key, reference):
+        if key != self.key:
+            return False
+        changes = self._reference_changes(reference)
+        if not changes:
+            return True
+        # Use AVL's actual prior display. Its rounding can differ from
+        # Python's at a tie. Treat the signs of zero as indistinguishable.
+        return self._reported_reference is not None and all(
+            self._reported_reference[axis] != _st_coordinate(new) for axis, new in changes
+        )
+
+    def run(self, key, reference, keystrokes, timeout, *, prescribed_controls=None):
         """Execute one state's keystrokes after the OPER prefix and return AVL's stability output.
 
-        Return None when AVL stops, times out, leaves no marker or finishes
-        the state without a solution. The caller then discards the session
+        Return None when AVL stops, times out, fails to move the reference
+        or finishes the state without a solution. The caller discards the session
         and runs the state in a fresh subprocess. After a state without a
         solution the session's input stays in step, since a refused `st`
         reads no further line.
         """
-        if (executable, lattice) != self.key:
-            raise RuntimeError("An AVL session serves only its own lattice and moment reference")
+        if key != self.key:
+            raise RuntimeError("An AVL session serves only its own lattice")
         state = next(self.states)
         output, marker = (Path(self.directory.name, f"state{state}.{suffix}") for suffix in ("st", "ready"))
         if output.exists() or marker.exists():
             raise RuntimeError("AVL session output names must be new")
         deadline = perf_counter() + timeout
-        # EXEC sets prescribed alpha, beta and rates before iterating. When
-        # both states prescribe the same pitch and roll, retaining those
-        # controls saves the Newton step that would move them from zero.
-        # Otherwise I clears all operating variables as in a fresh process.
-        retain_controls = prescribed_controls is not None and prescribed_controls == self._prescribed_controls
+        reference_changes = self._reference_changes(reference)
+        if reference_changes:
+            # OPER M sets the run-case reference that EXEC passes to GUCALC
+            # and AERO. Insert the coordinates before the parameter menu exits.
+            if self._reported_reference is None or keystrokes[:1] != ["m"] or "" not in keystrokes:
+                return None
+            settings_end = keystrokes.index("")
+            coordinates = [f"{axis} {value}" for axis, value in zip("xyz", reference, strict=True)]
+            keystrokes = [*keystrokes[:settings_end], *coordinates, *keystrokes[settings_end:]]
+        # EXEC sets prescribed alpha, beta and rates before iterating. With
+        # the same pitch, roll and reference, retaining the prescribed
+        # controls saves a Newton step. Otherwise I gives a fresh start.
+        retain_controls = (not reference_changes and prescribed_controls is not None
+                           and prescribed_controls == self._prescribed_controls)
         self._prescribed_controls = None
         try:
             initialize = [] if retain_controls else ["i"]
@@ -154,6 +220,17 @@ class _AVLSession:
             result = output.read_text(encoding="utf-8")
         except OSError:
             return None
+        if reference is not None and (reference_changes or self._reported_reference is None):
+            reported = _read_st_reference(result)
+            if reference_changes:
+                # An unchanged coordinate keeps AVL's prior rounding.
+                expected = [value.hex() for value in self._reported_reference]
+                for axis, value in reference_changes:
+                    expected[axis] = _st_coordinate(value).hex()
+                if reported is None or [value.hex() for value in reported] != expected:
+                    return None
+            self._reported_reference = reported
+        self._reference = reference
         self._prescribed_controls = prescribed_controls
         return result
 
@@ -170,21 +247,23 @@ class _AVLSession:
 
 
 class _Sessions:
-    """The AVL session of one case task. A different lattice or CG replaces it."""
+    """The AVL session of one case task, reused for verifiable reference changes."""
 
     def __init__(self):
         self.session = None
 
     def run(self, executable, lattice, keystrokes, timeout, *, prescribed_controls=None):
-        reused = self.session is not None and self.session.key == (executable, lattice)
+        lattice_key, reference = _lattice_key_and_reference(lattice)
+        key = executable, lattice_key
+        reused = self.session is not None and self.session.can_serve(key, reference)
         if not reused:
             self.close()
             try:
-                self.session = _AVLSession(executable, lattice)
+                self.session = _AVLSession(executable, lattice, key, reference)
             except OSError:
                 # AVL did not start or exited before its setup keystrokes.
                 return None
-        output = self.session.run(executable, lattice, keystrokes, timeout,
+        output = self.session.run(key, reference, keystrokes, timeout,
                                   prescribed_controls=prescribed_controls)
         if output is None:
             self.close()
@@ -200,7 +279,7 @@ class _Sessions:
 
 @contextmanager
 def avl_session_scope():
-    """Let flying-wing AVL states in this scope share one running AVL per lattice and CG.
+    """Let flying-wing AVL states in this scope share one running AVL per lattice.
 
     A case task opens one scope. Its session closes when the scope ends, so a
     worker has at most one AVL child, which waits while the worker computes.
@@ -368,7 +447,7 @@ class FlyingWingAVL:
                 directory = tempfile.TemporaryDirectory(prefix="fw-avl-")
                 try:
                     content = write_geometry(Path(directory.name) / "airplane.avl")
-                    before, separator, rest = content.partition("#Xref    Yref    Zref\n")
+                    before, separator, rest = content.partition(_REFERENCE_HEADER)
                     reference, newline, after = rest.partition("\n")
                     if not separator or not newline or len(reference.split()) != 3:
                         raise ValueError("AVL reference coordinates are missing from the lattice")

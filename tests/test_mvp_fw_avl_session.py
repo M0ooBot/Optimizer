@@ -209,34 +209,151 @@ def test_session_states_match_fresh_subprocess_results(avl_path, monkeypatch):
     assert not _avl_children()
 
 
-def test_a_session_serves_one_lattice_and_moment_reference(avl_path, monkeypatch):
+def test_one_session_serves_alternating_moment_references(avl_path, monkeypatch):
     candidate = _wing(airfoil="mh45", washout=3.)
-    aft = (.17, 0., .004)
-    order = [CG, aft, CG]
-    fresh = {cg: [_run(FlyingWingAVL(candidate, avl_path), state) for state in _states(cg)[:3]] for cg in (CG, aft)}
-    # The moment reference changes the pitching moment and its derivatives.
-    assert fresh[CG][0]["Cm"] != fresh[aft][0]["Cm"] and fresh[CG][0]["Cmq"] != fresh[aft][0]["Cmq"]
+    aft = (.17, -.013123458, .004)
+    forward = (.129543276, .017, -.007654321)
+    order = [(0, CG), (0, aft), (2, CG), (2, forward), (5, aft), (5, forward),
+             (6, CG), (7, aft), (7, forward), (4, CG), (0, aft), (0, CG)]
+    states = [_states(cg)[index] for index, cg in order]
+    raw = _raw_outputs(monkeypatch)
+    fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in states]
+    fresh_raw = raw[:]
+    raw.clear()
+    # The new reference affects fixed-state moments, pitching derivatives and roll moments.
+    assert fresh[0]["Cm"] != fresh[1]["Cm"] and fresh[0]["Cmq"] != fresh[1]["Cmq"]
+    assert fresh[4]["Cl"] != fresh[5]["Cl"]
     started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
     avl = FlyingWingAVL(candidate, avl_path)
-    with avl_session_scope():
-        for cg in order:
-            for actual, expected in zip([_run(avl, state) for state in _states(cg)[:3]], fresh[cg], strict=True):
-                _assert_identical(actual, expected)
-            # A new CG starts a new session and the previous one has quit.
-            assert sum(process.poll() is None for process in started) == 1
-    assert len(started) == len(order)
+    with runtime.scope(), avl_session_scope():
+        for state, expected in zip(states, fresh, strict=True):
+            _assert_identical(_run(avl, state), expected)
+        assert len(started) == len(_avl_children()) == 1
+    assert raw == fresh_raw
+    assert not fresh_runs
+    assert runtime.cache_hits["avl_session_state"] == len(states) - 1
     assert all(process.poll() is not None for process in started)
 
-    session = _AVLSession(avl.executable, "lattice")
+
+def test_a_move_below_st_precision_starts_a_new_session(avl_path, monkeypatch):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    references = [
+        CG,
+        (.15, 0, 0),
+        (.1500002, .014, 0.),
+        (.16, .014, -0.),
+        (.17, -.013, .004),
+    ]
+    states = [_states(cg)[5] for cg in references]
+    raw = _raw_outputs(monkeypatch)
+    fresh = [_run(FlyingWingAVL(candidate, avl_path), state) for state in states]
+    fresh_raw = raw[:]
+    raw.clear()
+    started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        for state, expected, session_count in zip(states, fresh, (1, 1, 2, 3, 3), strict=True):
+            _assert_identical(_run(avl, state), expected)
+            assert len(started) == session_count
+            assert all(process.poll() is not None for process in started[:-1])
+            assert started[-1].poll() is None
+    assert raw == fresh_raw
+    assert not fresh_runs
+    assert not _avl_children()
+
+
+def test_a_reference_move_uses_the_coordinate_avl_actually_reported(avl_path, monkeypatch):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    first, lateral_move, x_move = [_states(cg)[0] for cg in (
+        (.999995, 0., 0.), (.999995, .014, 0.), (1., .014, 0.),
+    )]
+    fresh_lateral = _run(FlyingWingAVL(candidate, avl_path), lateral_move)
+    fresh_x = _run(FlyingWingAVL(candidate, avl_path), x_move)
+    started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        previous = _run(avl, first)
+        assert previous["Xref"] == fresh_lateral["Xref"]
+        _assert_identical(_run(avl, lateral_move), fresh_lateral)
+        assert len(started) == 1
+        _assert_identical(_run(avl, x_move), fresh_x)
+        # Stock AVL 3.52 can round 0.999995 up to 1.0. The output of
+        # this build determines whether AVL can verify that Xref changed.
+        if fresh_lateral["Xref"] == fresh_x["Xref"]:
+            assert len(started) == 2 and started[0].poll() is not None
+        else:
+            assert len(started) == 1 and started[0].poll() is None
+    assert not fresh_runs
+    assert not _avl_children()
+
+
+def test_a_different_lattice_replaces_the_session(avl_path, monkeypatch):
+    first = FlyingWingAVL(_wing(airfoil="naca0012"), avl_path)
+    second = FlyingWingAVL(_wing(airfoil="mh45", washout=3.), avl_path)
+    state = _states()[0]
+    expected = [_run(avl, state) for avl in (first, second)]
+    started = _sessions(monkeypatch)
+    with avl_session_scope():
+        for avl, fresh in zip((first, second), expected, strict=True):
+            _assert_identical(_run(avl, state), fresh)
+        assert len(started) == 2
+        assert started[0].poll() is not None and started[1].poll() is None
+    assert not _avl_children()
+
+
+@pytest.mark.parametrize("reference_line, following", [
+    ("0.15 0.0 0.0", "  BoDy #"),
+    ("0.15 nan 0.0", "SURFACE"),
+    ("0.15 1e999 0.0", "SURFACE"),
+    ("0.15 0.0! 0.0", "SURFACE"),
+    ("0.15 0.0", "SURFACE"),
+])
+def test_a_body_or_unexpected_reference_line_retains_the_exact_lattice_key(reference_line, following):
+    lattice = f"title\n#Xref    Yref    Zref\n{reference_line}\n{following}\n"
+    assert mvp_fw_avl._lattice_key_and_reference(lattice) == (lattice, None)
+
+
+def test_a_session_rejects_another_lattice_and_preexisting_output(avl_path):
+    key = (avl_path, "lattice")
+    session = _AVLSession(avl_path, "lattice", key, None)
     try:
         with pytest.raises(RuntimeError, match="only its own lattice"):
-            session.run(avl.executable, "other lattice", [], 1.)
+            session.run((avl_path, "other lattice"), None, [], 1.)
         Path(session.directory.name, "state0.st").write_text("", encoding="utf-8")
         with pytest.raises(RuntimeError, match="must be new"):
-            session.run(avl.executable, "lattice", [], 1.)
+            session.run(key, None, [], 1.)
     finally:
         session.close()
     assert not Path(session.directory.name).exists()
+
+
+def test_a_reference_that_avl_did_not_apply_is_retried_with_the_requested_lattice(avl_path, monkeypatch):
+    candidate = _wing(airfoil="mh45", washout=3.)
+    first = _states()[0]
+    moved = _states((.17, .014, -.005))[5]
+    fresh = _run(FlyingWingAVL(candidate, avl_path), moved)
+    send = _AVLSession._send
+
+    def skip_y_update(self, keystrokes):
+        send(self, [key for key in keystrokes if key != "y 0.014"])
+
+    monkeypatch.setattr(_AVLSession, "_send", skip_y_update)
+    started = _sessions(monkeypatch)
+    fresh_runs = _fresh_runs(monkeypatch)
+    avl = FlyingWingAVL(candidate, avl_path)
+    with avl_session_scope():
+        _run(avl, first)
+        _assert_identical(_run(avl, moved), fresh)
+        assert started[0].poll() is not None
+        assert len(fresh_runs) == 1
+        _assert_identical(_run(avl, moved), fresh)
+    assert len(started) == 2
+    assert len(fresh_runs) == 1
+    assert not _avl_children()
 
 
 def test_unconverged_trim_gives_the_fresh_error_and_a_fresh_session(avl_path, monkeypatch):

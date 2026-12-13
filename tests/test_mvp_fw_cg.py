@@ -1,7 +1,7 @@
 """The reported balancing window only uses connected, verified installed stations."""
 
 from collections import Counter
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import os
 from types import SimpleNamespace
 
@@ -70,6 +70,16 @@ class _LateLaunchGap(_StationStudy):
 class _LaunchGaps(_StationStudy):
     unavailable = (("launch", 1.1, "off", 0.),)
     open_low_mass_launch = True
+
+
+class _UnexpectedStationGaps(_StationStudy):
+    def _station_pair(self, physics, requests):
+        day, phase, _, mass, cg = physics
+        if (day, phase, mass, cg[0]) == ("cold", "fast", .9, .109):
+            raise AssertionError("Earlier fast pair failed")
+        if (day, phase, mass, cg[0]) == ("cold", "launch", 1.1, .111):
+            raise AssertionError("Later launch pair failed")
+        return super()._station_pair(physics, requests)
 
 
 def _station_study(cls=_StationStudy):
@@ -203,6 +213,55 @@ def _station_checks_task(shared, station):
     return study.station_checks(station, mass_pairs)
 
 
+def test_station_pair_chunks_balance_launch_and_share_one_session(monkeypatch):
+    monkeypatch.setenv("PLANEOPT_AVL_SESSIONS", "1")
+    study, mass_pairs = _station_study()
+    # The initial B06 layer has 18 launch and 36 shorter pairs across three stations.
+    pairs = [(None, *pair) for station in (.109, .110, .111) for pair in study._station_plan(station, mass_pairs)[0]]
+    expected = study._solve_station_pairs(pairs, 1)
+    sessions = []
+
+    @contextmanager
+    def session():
+        contents = []
+        sessions.append(contents)
+        yield contents
+
+    def invoke(fn, chunks, *, worker_memory_bytes, shared, order):
+        assert [task[1] for chunk in chunks for task in chunk] == [pair[1] for pair in pairs]
+        results = [None] * len(chunks)
+        for index in order:
+            before = len(sessions)
+            results[index] = fn(shared, chunks[index])
+            assert len(sessions) == before + 1
+            sessions[-1].extend(task[1][1] for task in chunks[index])
+        return results
+
+    monkeypatch.setattr(EvaluationRuntime, "case_worker_capacity", lambda *args: 10)
+    monkeypatch.setattr(mvp_fw_study, "avl_session_scope", session)
+    monkeypatch.setattr(mvp_fw_study, "map_process_cases", invoke)
+    with EvaluationRuntime(ComputeSettings("custom", 10, False)).scope():
+        assert study._solve_station_pairs(pairs, 1) == expected
+    assert len(sessions) == 10
+    assert sum(session.count("launch") for session in sessions) == 18
+    assert sum(map(len, sessions)) == 54
+    costs = [sum(6 if phase == "launch" else 1 for phase in session) for session in sessions]
+    assert max(costs) == 18
+    assert costs == sorted(costs, reverse=True)
+
+
+def test_station_pair_chunk_reports_first_unexpected_error_in_pair_order(monkeypatch):
+    monkeypatch.setenv("PLANEOPT_AVL_SESSIONS", "1")
+    study, mass_pairs = _station_study(_UnexpectedStationGaps)
+    runtime = EvaluationRuntime(ComputeSettings("custom", 4, False))
+    with runtime.scope():
+        with pytest.raises(AssertionError, match="^Earlier fast pair failed") as failure:
+            list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
+    assert "_station_pair" in str(failure.value.__cause__)
+    assert any(name == "cg_station_chunk" and dict(labels).get("case_outcome") == "failed"
+               for name, labels in runtime.counts)
+
+
 def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeypatch):
     monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
     study, mass_pairs = _station_study()
@@ -264,12 +323,14 @@ def test_station_retrims_power_modes_and_mass_levels_at_one_installed_cg(monkeyp
     assert _stage_calls(flat_runtime, "case_batch") == 1
 
     with monkeypatch.context() as context:
+        context.setenv("PLANEOPT_AVL_SESSIONS", "1")
         context.setattr(EvaluationRuntime, "available_worker_memory", staticmethod(lambda: 2))
         memory_limited = EvaluationRuntime(ComputeSettings("custom", 4, False))
         with memory_limited.scope():
             limited = list(study._coarse_station_checks((.109, .111), mass_pairs, ROOT_LE, 1))
     assert limited == expected
     assert memory_limited.peak_workers <= 2
+    assert _stage_calls(memory_limited, "cg_station_chunk") == 2
 
     study, _ = _station_study(_LaunchGaps)
     for setting in (ComputeSettings("custom", 1, False), ComputeSettings("custom", 4, False)):
@@ -599,11 +660,13 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     assert window["cruise_trim_deg"] == -1.
     assert window["verified_station_count"] > 3
 
-    with EvaluationRuntime(ComputeSettings("custom", 1)).scope():
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1))
+    with runtime.scope():
         deferred = mvp_fw_study.run_hand_launch(setup)
     assert deferred.flights == baseline.flights
     assert deferred.checks == baseline.checks
     assert deferred.recommended_cg == baseline.recommended_cg
+    assert _stage_calls(runtime, "cg_launch_roll") == 4 * window["verified_station_count"]
 
     def ll(result):
         return result.flights["warm"]["cases"]["fore launch"]["off"]["ll_full"]

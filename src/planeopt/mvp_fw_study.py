@@ -4,13 +4,14 @@ from bisect import bisect_right
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from functools import cache
+from itertools import accumulate
 from math import isfinite, radians, sin
 
 import numpy as np
 
 from . import aero
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
-from .mvp_fw_avl import FlyingWingAVL, avl_process_memory, avl_session_scope, default_avl_command
+from .mvp_fw_avl import FlyingWingAVL, avl_process_memory, avl_session_scope, avl_sessions_enabled, default_avl_command
 from .mvp_runtime import (
     BACKGROUND, active_runtime, map_process_cases, reserved_case_worker, stage, submit_cases,
 )
@@ -429,12 +430,59 @@ def _study_task(worker, task):
     return value, rows, tracked
 
 
-def _station_pair_task(worker, task):
+def _solve_station_pair(worker, task):
     study, models = worker
     cg_mm, physics, requests = task
     requests = {mode: (models[model], case, level) for mode, (model, case, level) in requests.items()}
-    with stage("cg_station_pair", cg_mm=cg_mm) if cg_mm is not None else nullcontext(), avl_session_scope():
+    with stage("cg_station_pair", cg_mm=cg_mm) if cg_mm is not None else nullcontext():
         return study._station_pair(physics, requests)
+
+
+def _station_pair_task(worker, task):
+    with avl_session_scope():
+        return _solve_station_pair(worker, task)
+
+
+def _station_chunk_task(worker, tasks):
+    with stage("cg_station_chunk"), avl_session_scope():
+        return [_solve_station_pair(worker, task) for task in tasks]
+
+
+def _station_chunk_ranges(costs, capacity):
+    """Partition into contiguous ranges to keep the scheduler's original failure order."""
+    totals = list(accumulate(costs, initial=0))
+
+    def partition(limit):
+        start = 0
+        while start < len(costs):
+            end = bisect_right(totals, totals[start] + limit) - 1
+            yield start, end
+            start = end
+
+    def cost(bounds):
+        start, end = bounds
+        return totals[end] - totals[start]
+
+    # Greedily filling each range needs the fewest ranges for a given workload limit.
+    lower = max(max(costs), (totals[-1] + capacity - 1) // capacity)
+    upper = totals[-1]
+    while lower < upper:
+        limit = (lower + upper) // 2
+        if sum(1 for _ in partition(limit)) > capacity:
+            lower = limit + 1
+        else:
+            upper = limit
+
+    ranges = list(partition(lower))
+    # Use every slot if the smallest feasible limit leaves room for more ranges.
+    while len(ranges) < capacity:
+        slot = max((i for i, (start, end) in enumerate(ranges) if end - start > 1),
+                   key=lambda i: cost(ranges[i]))
+        start, end = ranges[slot]
+        split = min(range(start + 1, end), key=lambda i: abs(cost((start, i)) - cost((i, end))))
+        ranges[slot:slot + 1] = [(start, split), (split, end)]
+    order = sorted(range(len(ranges)), key=lambda i: cost(ranges[i]), reverse=True)
+    return ranges, order
 
 
 class _Study:
@@ -616,14 +664,18 @@ class _Study:
             rows["pitch_trim_throw"] = open_row(self.travel_gap or "Pitch model band is unavailable")
         if self.avl_pitch_authority:
             if station and phase == "launch" and self.thresholds("helix_angle"):
-                rows["helix_angle"] = (open_row("W4 command is unresolved") if self.full_roll_deg is None else
-                                       self.roll_row(model, sample, band, full_roll=self.full_roll_deg))
+                if self.full_roll_deg is None:
+                    rows["helix_angle"] = open_row("W4 command is unresolved")
+                else:
+                    with stage("cg_launch_roll", cg_roll=True):
+                        rows["helix_angle"] = self.roll_row(model, sample, band, full_roll=self.full_roll_deg)
         elif self.travel is not None and band is not None:
             rows["control_mixing_travel"] = mixing_travel_check(
                 sample, self.travel, band, self.setup.study.get("full_roll_deg"),
             )
             if phase == "launch" and self.thresholds("helix_angle"):
-                rows["helix_angle"] = self.roll_row(model, sample, band)
+                with stage("cg_launch_roll", cg_roll=True) if station else nullcontext():
+                    rows["helix_angle"] = self.roll_row(model, sample, band)
         else:
             for name in ("control_mixing_travel", "helix_angle"):
                 if name != "helix_angle" or phase == "launch":
@@ -897,11 +949,21 @@ class _Study:
                 models.setdefault(id(model), model)
             tasks.append((cg_mm, physics, {mode: (id(model), case, level)
                                            for mode, (model, case, level) in requests.items()}))
-        # Launch pairs take longest. Starting them first keeps short pairs for the end of the batch.
-        # A failure is still reported in job order.
-        order = sorted(range(len(tasks)), key=lambda index: tasks[index][1][1] != "launch")
-        return map_process_cases(_station_pair_task, tasks, worker_memory_bytes=memory,
-                                 shared=(self._station_worker(geometry=False), models), order=order)
+        # Launch pairs also solve W5, making them several times more expensive than other pairs.
+        costs = [6 if physics[1] == "launch" else 1 for _, physics, _ in tasks]
+        runtime = active_runtime()
+        shared = self._station_worker(geometry=False), models
+        capacity = (runtime.case_worker_capacity(memory) if runtime and runtime.cpu_limit > 1
+                    and not reserved_case_worker() and len(tasks) > 1 and avl_sessions_enabled() else len(tasks))
+        if capacity >= len(tasks):
+            order = sorted(range(len(tasks)), key=costs.__getitem__, reverse=True)
+            return map_process_cases(_station_pair_task, tasks, worker_memory_bytes=memory, shared=shared, order=order)
+
+        ranges, order = _station_chunk_ranges(costs, capacity)
+        chunks = [tasks[start:end] for start, end in ranges]
+        results = map_process_cases(_station_chunk_task, chunks, worker_memory_bytes=memory,
+                                    shared=shared, order=order)
+        return [pair for chunk in results for pair in chunk]
 
     def _trim_memory(self):
         """The reservation of a task that trims with AVL and reads drag from the bare-wing lifting line.
