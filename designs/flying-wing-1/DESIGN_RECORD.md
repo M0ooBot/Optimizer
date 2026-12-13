@@ -429,3 +429,15 @@ The trim, balance and lateral estimates hold. Stall is the weak one. The estimat
 | 11×6 | 1.15 | 2.98 m/s | 30.0 W, 29 min | no | 0.84 |
 
 The throttle column is the lower of static at 20 °C and launch speed at 0 °C on a fresh pack. The 10×8 draws the least at cruise and covers every trim case. It has not been evaluated on C3.
+
+### C4: motor in a trailing-edge notch (blocked, 2026-12-12)
+
+Designer ruling: keep the centreline folding pusher, but sit the motor in a notch cut into the centre section's trailing edge, with the propeller turning in the gap. C4 waits for tool support. No C4 geometry was exported or evaluated.
+
+**What the tools can do today.**
+- WingBuilder has no notch or cut-out.
+- The centre-section law can draw the centreline trailing edge forward, as a smooth V into the panel's trailing edge. That is not a notch. On this swept wing the trailing edge at the tip of a 10-inch disc stays near x 300 to 316 mm, so the disc can move forward only 8 to 20 mm, against C3's 338 mm.
+- The Optimizer would follow a notch without changes, because the AVL lattice and the mass model are built from WingBuilder's sampled sections. Full-export W9 measures the disc against the real airframe solid.
+- No check covers the motor body. It is not one of W9's boxes, in the notch or anywhere else.
+
+**What a real notch would buy** (estimate, C3 with motor and propeller moved forward, notch area not removed): 40 mm forward moves the CG 3.5 mm and adds 1.3 % static margin. 70 mm forward moves it 6.2 mm and adds 2.1 %. By the earlier hand trades, 2 % of margin allows about 5° less sweep and about 0.3 m/s lower stall speed, so roughly 9.3 m/s against the 8.0 m/s limit. Trim, Cn_β and Dutch roll barely change.
