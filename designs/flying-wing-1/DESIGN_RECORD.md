@@ -184,7 +184,7 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | C4 | `fw3l1-c4-gentle-stall-light` | Withdrawn draft |
 | C5 | `fw3l1-c5-stall-light` | Withdrawn draft |
 | C6 | `fw3l1-c6-compromise-light` | Withdrawn draft |
-| New C3 | will start with `fw3l1-next3-` | Not designed yet. A new design from C2's result, unrelated to the withdrawn C3. |
+| New C3 | `fw3l1-next3-stable-light` | Current. Designed from C2's result, unrelated to the withdrawn C3. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -263,6 +263,52 @@ The stall solver refused C2. It loads the wing at 0° and 4° angle of attack, a
 **What the estimator got wrong.** It scaled the fins' incidence to 30 %, a shortcut left from fins with no toe-out, and it measured incidence vertically instead of square to the canted section. C2's fins have 10° of toe-out on top of the wing's washout. At full incidence they push down and inward far behind the CG, and that nose-up moment is worth about 15° of elevon. A has no toe-out, so checking against A did not expose it. Both errors are fixed. The estimator now also tests the stall solver's acceptance rule, which it had not modelled.
 
 **What C2 teaches.** The toe-out and the strong washout were added to satisfy the fin law's trailing-edge rule and to trim SD7062. Together they overshoot. The sweep and the forward pack did fix the balance.
+
+### New C3: `fw3l1-next3-stable`
+
+Designed from C2's result, with the same 16 m/s cruise and 20 m/s fast speeds. The checked-in workbook is this candidate's. C2's workbook is in its run's saved inputs.
+
+**Estimator check first.** Evaluator result minus corrected estimate, for the two saved evaluations:
+
+| Quantity | A, launch | C2, cruise and fast |
+|---|---|---|
+| Mass | 0 g | +5 g |
+| CG | −0.5 mm | −1.2 mm |
+| Static margin | +0.1 % | +0.4 % |
+| Elevon to trim | −0.9° | −0.7° to −0.8° |
+| Cn_β | not evaluated | −0.0012 (−2.5 %) |
+| Dutch roll damping, nominal and worst edge | not evaluated | −0.001 |
+| Stall speed | +0.06 m/s | not assessed |
+| First-stall station | +0.3 % of semispan | not assessed |
+| Lift fraction at the elevon | −2.8 points | not assessed |
+
+Stall is checked on A alone, which has 20° of sweep and MH 45. Treat the stall prediction for a swept SD7062 wing as the least certain one.
+
+**Change from C2.**
+- **Less nose-up moment:** toe-out 10° to 5°, twist +4° to −5.7° in place of +6.3° to −9.6°. A hand estimate with no toe-out needed about 3° more up-elevon at launch, so some is kept to centre the trim.
+- **Sweep 37° to 36°,** and the nose 38 mm further forward at x −158 mm. The pack moves to −98 to −90 mm with ESC and receiver behind it. The centre is 130 mm per half.
+- **Larger fins, better used:** 152 mm high at the same 56° cant, with the bend finished in the first 80 % of the fin and an 88 mm tip chord. Yaw stiffness now comes from fin area, not from loading the fins with incidence.
+- **Motor 10 mm further forward,** mounting face x 308 mm. The disc at x 338 mm stays about 21 mm aft of the trailing edge inside its radius, by hand measurement on the sampled sections.
+
+**Stall solver's range.** The tips keep 1.1° of room above the solver's lower limit at its 0° sample, and the root keeps 5.0° at its 4° sample. C2 missed the lower limit by 2.6° on the same measure.
+
+| Quantity | Estimate | Expected result, with the errors above |
+|---|---|---|
+| Mass | 0.891 kg | 0.89 to 0.90 kg |
+| Projected span | 1.299 m | 1.299 m |
+| Static margin, power off | 6.7 to 9.2 % | 7.1 to 9.4 %. W2 clears its band narrowly. |
+| Elevon to trim, power off | −3.3° launch, +1.8° to +2.1° cruise, +3.4° fast | −4° to +2.7°. W3 clears its band. |
+| Cn_β at cruise | 0.055 | 0.054. W6 needs 0.0533 to clear the band. |
+| Dutch roll damping, nominal and worst edge | 0.103, 0.088 | 0.10, 0.087. W12 passes. |
+| First-section stall, 20 °C | 9.3 m/s at 88 % semispan, elevon midspan at 94 % | 9.3 m/s, 88 %, 91 %. W7 fails on all three. |
+| Launch speed, 20 °C | 11.1 m/s | 11.1 m/s, over the W10 limit of 10 m/s |
+| Fin print fit | 537 mm long | Does not fit in one piece |
+
+**Why not 8.0 m/s.** The stall speed is limited by sweep. Section lift is judged square to the swept leading edge, so each strip reaches its limit at a lower aircraft lift, and the long nose leaves the centre lightly loaded. The sweep and nose are what hold the CG ahead of the neutral point. In the hand estimates, the shapes near 8 m/s had negative static margin.
+
+**Why the fins don't print in one piece.** On this wing the fin law sweeps the fin to about 60°. The printable fins estimated by hand, about 110 mm high, reached a Cn_β near 0.025 and a damping near 0.066, below both floors. Stability was favoured, as instructed.
+
+**Installation, checked by hand** on the sampled sections. No two boxes overlap. The tightest gaps are 3.5 mm between pack, ESC and receiver, and the pack keeps 3.0 mm to the skin. Wires and plugs are not included. The motor sits on the upper surface at the trailing edge and needs the designer's pod. Servos stay inboard of the elevons (WingBuilder issue 14).
 
 ### C3 (withdrawn draft): fins that print in one piece
 
