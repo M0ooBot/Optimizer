@@ -1,6 +1,9 @@
 # FW-3 evaluation runtime
 
-The target is **30 seconds for a complete `evaluate_candidate` MCP round trip**. The client starts its timer after MCP initialization and stops when the completed tool response arrives. The server snapshots input bytes, evaluates the required cases and diagnostics, and publishes the full run before returning. The [benchmark client](../tools/benchmark_mvp.py) records every trial and can require both the normal flight matrix and a bounded CG scan. See [the runtime fixtures](FW_RUNTIME_FIXTURES.md) for the original and controlled inputs.
+Issue #21 follows the full FW-3 candidate cycle, including 30 W7 trial
+shapes and a complete C5 evaluation. [C5 workflow, parity and measured cycle time](FW_C5_EVALUATION.md)
+
+The earlier evaluation-only target was **30 seconds for a complete `evaluate_candidate` MCP round trip**. The client starts its timer after MCP initialization and stops when the completed tool response arrives. The server snapshots input bytes, evaluates the required cases and diagnostics, and publishes the full run before returning. The [benchmark client](../tools/benchmark_mvp.py) records every trial and can require both the normal flight matrix and a bounded CG scan. See [the runtime fixtures](FW_RUNTIME_FIXTURES.md) for the original and controlled inputs.
 
 **Status, 2026-12-12.** The ~60 s figure in this report is for the **compact test wing**, which has 6 wing cross-sections. It is not the time of a real candidate. The real candidate A (`fw3l1-a-light`, 100 wing and 24 fin cross-sections) took **2,441 s** with 3 workers at most, although it had no cruise speed and no CG scan. A candidate with both does more work. The lifting-line pitch cross-check, about 70% of A's solver time, is now optional and skipped for light exports. A is estimated at about 10 minutes without it, which has not been measured end to end. See [Real candidate A and the optional cross-check](#real-candidate-a-and-the-optional-cross-check).
 

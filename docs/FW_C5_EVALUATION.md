@@ -1,8 +1,13 @@
 # C5 evaluation runtime and replay
 
-The fastest verified full C5 replay returned in **11 min 35.64 s**, with
-the archived inputs and flight evidence preserved within the audit
-tolerance. Screening and handoff are measured separately.
+The fastest verified FW-3 cycle components total **19 min 52.05 s**
+with a fresh selected C5 export. That adds the cold 30-trial screen
+(487.367 s), the full stock C5 replay (695.635 s), and the separately
+timed handoff (9.048 s). The fresh export preserves the original C5
+revision and builder provenance. Reusing a trial export that already
+binds all chosen inputs gives **19 min 43.54 s**, including 0.538 s
+for the remaining handoff commands. These are sums of separate timed
+jobs. [Historical runtime and AVL build profiles](FW_RUNTIME_PROFILE.md)
 
 ## Run the candidate cycle
 
@@ -149,10 +154,11 @@ trims. The W10, full-throttle and cruise evidence batches ran alongside
 that dependency chain.
 
 Short QA checks overlapped parts of the four-CPU replay. The twelve-CPU
-replay had its own heavy-job slot. The memory figures are sampled
-process-tree RSS and host available memory. The reservation figures come
-from the scheduler, and the screening report uses proportional set size
-for its process-tree sample.
+replay had its own heavy-job slot. Final QA overlapped about 445 s of the
+cold screen at nice 16, visible CPUs 1–4 and one BLAS thread. The replay
+memory figures are sampled process-tree RSS and host available memory.
+The reservation figures come from the scheduler, and the screening
+report uses proportional set size for its process-tree sample.
 
 ## Conditional runtime bounds
 
@@ -178,11 +184,15 @@ of the measured W5 AVL work gives 182.54 s for that work alone. Keeping
 the measured W7 and nominal phases, that puts the evaluation at about
 523.12 s before the other work.
 
-Adding the first measured screen's 577.01 seconds to the ideal evaluation
-figures gives **1,037.68 s** at eight slots or **884.12 s** at twelve
-slots, before selection, recording and any necessary rebuild. These are
-illustrations for the measured tasks and settings. The trials and the
-full replay were timed separately. [Screening workload and results](FW_TRIAL_SCREEN.md)
+Adding each observed cold screen time to the ideal evaluation figures
+gives the following estimates before handoff. They hold the measured
+solver costs fixed and assume ideal use of the stated evaluation slots.
+[Screening workload and results](FW_TRIAL_SCREEN.md)
+
+| Measured cold screen | Plus ideal evaluation at eight observed slots | Plus ideal evaluation at twelve configured slots |
+| --- | ---: | ---: |
+| First screen | 1,037.68 s | 884.12 s |
+| Final screen | 948.03 s | 794.48 s |
 
 The remaining large costs are dense W7 input preparation and warm AVL
 state execution. Reusing geometry-only lifting-line influence assembly
@@ -190,6 +200,17 @@ could reduce repeated allocation and work while preserving each
 state's solve. Improving the locality of AVL's warm-state computation
 could also reduce task time. Those changes would need independent
 speed and parity tests before using them in a full replay.
+
+## Tests
+
+The default QA suite for `33ab1f04` code and tests with the FW design
+data from `origin/main` at `60be5ada` recorded 1,273 passes, 18 skips,
+18 deselections and 12 warnings. Skips cover missing vendor STEP and
+checkpoint fixtures and macOS-specific tests. The default filter
+deselects slow and solve tests. Two existing workbook assertions fail
+against the unmodified C5 workbook at `f08c72a1` because it differs in
+material rates and motor station from the main-branch fixture. Both
+assertions also fail at the C5 baseline.
 
 ## Replay and compare
 
