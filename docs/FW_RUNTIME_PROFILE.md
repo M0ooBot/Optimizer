@@ -33,6 +33,8 @@ For consecutive states that prescribe the same pitch and roll, the driver now re
 
 On the benchmark host the stock executable is resolved through `~/.local/bin/avl`. The OpenBLAS executable can be selected for a single full evaluation by putting `$HOME/opt/avl-3.52-openblas-o3/elf-bin` first on that command's `PATH`, with `$HOME/opt/avl-3.52-openblas-o3/lib` first on its `LD_LIBRARY_PATH`. The evaluator then records the ELF's SHA-256. The stock executable stays the default.
 
+Reproduce the selected light export, verdict table and Plane UI import with the saved C5 inputs. [C5 handoff replay](FW_C5_HANDOFF.md)
+
 ## Real candidate A and the optional cross-check
 
 `evaluation-e89de4121330455292a1b99add2c9636` evaluated the light export `fw3l1-a-light` on 2026-12-12 with a custom limit of 12 CPUs. Its wall time was 2,441 s. The candidate declares no cruise or fast speed, so only the four launch trims resolved, and there was no cruise evidence and no CG scan.
