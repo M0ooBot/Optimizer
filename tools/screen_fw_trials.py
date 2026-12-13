@@ -273,7 +273,11 @@ def main():
             setattr(args, name, value.resolve())
     args.output = args.output.resolve()
     if args.wing_builder_python:
-        args.wing_builder_python = args.wing_builder_python.resolve(strict=True)
+        # The venv launcher may be a symlink. Execute it at its original
+        # location so Python discovers the adjacent pyvenv.cfg.
+        args.wing_builder_python = args.wing_builder_python.absolute()
+        if not args.wing_builder_python.is_file():
+            parser.error("--wing-builder-python must identify an existing executable")
     try:
         asyncio.run(_run(args, trials))
     except KeyboardInterrupt:
