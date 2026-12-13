@@ -1,5 +1,6 @@
 from copy import copy
 import json
+import pickle
 import sys
 
 import aerosandbox as asb
@@ -68,6 +69,27 @@ def test_trial_reuse_keys_geometry_mass_atmosphere_and_interval():
     changed = _wing()
     changed.wings[0].xsecs[1].twist += .01
     assert screen_fw_trials._stall_key(changed, .9195, atmosphere, interval) != key
+
+
+def test_staged_stall_loading_preserves_pickled_result_and_first_refusal():
+    plane = _wing()
+    loading = aero._prepare_stall_loading(plane, 12., STANDARD_ATMOSPHERE, 1., 4, None)
+    expected = aero._stall_from_loading(loading)
+    decoded = pickle.loads(pickle.dumps(loading))
+    assert aero._stall_from_loading(decoded) == expected
+
+    low, high = decoded.samples
+    # A failed attached-flow sample precedes the chord-normal fit.
+    low.freestream = -low.freestream
+    high.normals = np.broadcast_to(high.freestream_direction, high.normals.shape)
+    with pytest.raises(ValueError, match=r"Panel 0 at 90.00° is outside the attached-flow"):
+        aero._stall_from_loading(decoded)
+
+    # The first failed sample takes precedence over a malformed later roster.
+    low.normals = np.broadcast_to(low.freestream_direction, low.normals.shape)
+    high.control_surfaces = high.control_surfaces[:0]
+    with pytest.raises(ValueError, match=r"Panel 0 at 90.00° is outside the attached-flow"):
+        aero._stall_from_loading(decoded)
 
 
 def test_trial_manifest_rejects_non_object_rows(tmp_path):
