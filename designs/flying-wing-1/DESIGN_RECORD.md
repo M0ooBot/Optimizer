@@ -179,14 +179,14 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | Label | Revision | Status |
 |---|---|---|
 | C1 | `fw3l1-c1-light` | Withdrawn draft |
-| C2 | `fw3l1-c2-light` | Current, waiting for its evaluation |
+| C2 | `fw3l1-c2-light` | Evaluated. Fails W3 and W12. |
 | C3 | `fw3l1-c3-printable-fins-light` | Withdrawn draft |
 | C4 | `fw3l1-c4-gentle-stall-light` | Withdrawn draft |
 | C5 | `fw3l1-c5-stall-light` | Withdrawn draft |
 | C6 | `fw3l1-c6-compromise-light` | Withdrawn draft |
 | New C3 | will start with `fw3l1-next3-` | Not designed yet. A new design from C2's result, unrelated to the withdrawn C3. |
 
-None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. The definitions and history stay for reference.
+None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
 ### C1 (withdrawn draft): candidate A with study speeds
 
@@ -227,7 +227,42 @@ The first C1 evaluation saved nothing. The search client's own one-hour call lim
 | Dutch roll damping | 0.08, 0.07 at the worst band edge |
 | Fin print fit | Fails. The fin is about 480 mm long in its best sampled orientation. |
 
-The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the launching shell's limit ended the client. C2 waits for the Optimizer version that makes the lifting-line cross-check optional.
+The C2 evaluation on `87123c26` also saved nothing. It passed two hours, and the launching shell's limit ended the client. The run below used the version that makes the lifting-line cross-check optional.
+
+**Result** (`evaluation-5e5bb03258b44fb79c0b484ca1096e1c`, Optimizer `3582eadf` with main `42f38ba1`, light export, cross-check not run). The call took 3 min 17 s.
+
+| Check | Verdict | Value | Limit |
+|---|---|---|---|
+| W1 print fit | open | Span 1.299 m, 2 segments per half. The light screen finds each fin longer than the build-volume diagonal. | 1.00 to 1.30 m, 256 mm cube |
+| W2 static margin | open | 6.6 to 7.7 % | 4 to 15 %, ±3 % band |
+| W3 elevon to trim | **fails** | +16.4° to +18.6° | ±6.7°, ±2° band |
+| W4 mixing, W5 roll | open | Not assessed, no launch speed | ±20° travel, pb/2V 0.07 |
+| W6 yaw stiffness | open | Cn_β 0.049 to 0.051, Cl_β −0.055 to −0.058 | 0.04, with the −25 % band |
+| W7 stall | open | Not assessed, see below | 8.0 m/s, 60 % semispan, 90 % at the elevon |
+| W8 spar, W9 envelopes | open | Need a full export. The sampled spar screen found no issue. | |
+| W10 hand launch | open | Static thrust-to-weight 1.03 warm, 1.08 cold. Launch speed and climb not assessed. | 0.5, 10 m/s, 1.5 m/s |
+| W11 endurance | passes | 1,351 s, lowest case | 480 s (target) |
+| W12 Dutch roll | **fails** | Damping 0.072 to 0.077, 0.059 at the worst band edge | 0.08 |
+
+The stall solver refused C2. It loads the wing at 0° and 4° angle of attack, and at 0° the tip sections sit near −6.4° and below, where their lift no longer rises with angle. Without a stall speed there is no launch speed, so W4, W5, the W10 launch screens and the CG search could not run either.
+
+**Estimate against result**
+
+| Quantity | Estimate | Result | Error | Corrected estimator |
+|---|---|---|---|---|
+| Mass | 0.856 kg | 0.861 kg | −0.005 | 0.856 |
+| CG, pack forward | 180.2 mm | 179.0 mm | +1.2 | 180.2 |
+| Static margin, warm cruise, pack forward | 8.1 % | 7.7 % | +0.4 | 7.3 |
+| Elevon, warm cruise, pack forward | +0.8° | +16.4° | **−15.6** | +17.2° |
+| Elevon, warm fast, pack aft | +2.5° | +18.1° | **−15.5** | +18.7° |
+| Angle of attack, warm cruise | −1.4° | −4.4° | +3.0 | −4.6° |
+| Cn_β, warm cruise | 0.037 | 0.049 | −0.011 | 0.050 |
+| Dutch roll damping, warm cruise | 0.081 | 0.072 | +0.009 | 0.073 |
+| Stall speed and launch trim | 9.2 m/s, −4.6° | Not assessed | | 9.2 m/s, +12.2° |
+
+**What the estimator got wrong.** It scaled the fins' incidence to 30 %, a shortcut left from fins with no toe-out, and it measured incidence vertically instead of square to the canted section. C2's fins have 10° of toe-out on top of the wing's washout. At full incidence they push down and inward far behind the CG, and that nose-up moment is worth about 15° of elevon. A has no toe-out, so checking against A did not expose it. Both errors are fixed. The estimator now also tests the stall solver's acceptance rule, which it had not modelled.
+
+**What C2 teaches.** The toe-out and the strong washout were added to satisfy the fin law's trailing-edge rule and to trim SD7062. Together they overshoot. The sweep and the forward pack did fix the balance.
 
 ### C3 (withdrawn draft): fins that print in one piece
 
