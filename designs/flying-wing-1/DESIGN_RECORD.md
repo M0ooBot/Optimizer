@@ -184,7 +184,7 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | C4 | `fw3l1-c4-gentle-stall-light` | Withdrawn draft |
 | C5 | `fw3l1-c5-stall-light` | Withdrawn draft |
 | C6 | `fw3l1-c6-compromise-light` | Withdrawn draft |
-| New C3 | `fw3l1-next3-stable-light` | Current. Designed from C2's result, unrelated to the withdrawn C3. |
+| New C3 | `fw3l1-next3-stable-light` | Evaluated. Passes W6 and W12, fails W7. Designed from C2's result, unrelated to the withdrawn C3. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -385,3 +385,47 @@ Stall is checked on A alone, which has 20° of sweep and MH 45. Treat the stall 
 | Cn_β at cruise | 0.040, on the floor |
 | Dutch roll damping | 0.086, 0.075 at the worst band edge |
 | Fin print fit | Fails, about 464 mm long |
+
+**Result** (`evaluation-055327a7c512431cb598e4476ef09c6b`, Optimizer `ce088905`, the same model version as C2, light export, cross-check not run). The call took 19 min 45 s with a limit of 4 CPUs.
+
+| Check | Verdict | Value | Limit |
+|---|---|---|---|
+| W1 print fit | open | Span 1.299 m, 2 segments per half. The light screen finds each fin longer than the build-volume diagonal, so one-piece fins fail. | 1.00 to 1.30 m, 256 mm cube |
+| W2 static margin | open | 7.1 to 9.6 %. 15 of 16 cases pass with the band, one is unresolved. | 4 to 15 %, ±3 % band |
+| W3 elevon to trim | open | −3.5° to +3.1°. 15 of 16 cases pass with the band, the same one is unresolved. | ±6.7°, ±2° band |
+| W4 mixing, W5 roll | open | Not assessed, they need all 16 trims | ±20° travel, pb/2V 0.07 |
+| W6 yaw stiffness | **passes** | Cn_β 0.055 to 0.056, Cl_β −0.122 to −0.125 | 0.04 with the −25 % band |
+| W7 stall | **fails** | 9.60 m/s (8.31 to 11.23), first stall at 94 % semispan. The elevon midspan is at 88 %, which meets its own limit. | 8.0 m/s, 60 % semispan, 90 % at the elevon |
+| W8 spar, W9 envelopes | open | Need a full export | |
+| W10 hand launch | open | Launch speed 11.5 m/s warm and 11.1 m/s cold fails its screen. Thrust-to-weight 1.00 and climb of at least 2.87 m/s pass. | 10 m/s, 0.5, 1.5 m/s |
+| W11 endurance | passes | 1,943 s, lowest case | 480 s (target) |
+| W12 Dutch roll | **passes** | Damping 0.103 to 0.107, 0.088 at the worst band edge | 0.08 |
+
+**The unresolved case** is the cold day, pack aft, fast speed, power on. C3 needs less than 0.8 N there, and the 10×6 propeller table does not reach that little thrust at 20 m/s. It alone holds W2 and W3 open and stops W4, W5 and the CG search. The same trim resolves with power off and at full power, at 7.1 % margin and +3.1° to +3.5°. The 11×6 table has the same gap. The 8×4, 9×5, 9×6 and 10×8 tables cover the point.
+
+| Quantity | Estimate | Result | Error |
+|---|---|---|---|
+| Mass | 0.891 kg | 0.891 kg | −0.001 |
+| CG, pack forward | 167.7 mm | 166.2 mm | +1.5 |
+| Static margin, launch / cruise / fast | 9.2 / 7.6 / 6.7 % | 9.6 / 8.2 / 7.2 % | −0.4 / −0.6 / −0.5 |
+| Elevon, launch / cruise / fast | −3.3 / +1.8 / +3.4° | −3.4 / +1.2 / +2.9° | +0.2 / +0.6 / +0.5 |
+| Cn_β, warm cruise | 0.0554 | 0.0546 | +0.0008 |
+| Dutch roll damping, warm cruise, nominal / worst edge | 0.103 / 0.088 | 0.103 / 0.088 | 0 |
+| First-section stall, 20 °C | 9.26 m/s | 9.60 m/s | **−0.34** |
+| First-stall station | 88 % | 94 % | **−6 points** |
+| Lift fraction at the elevon | 94 % | 88 % | +6 points |
+
+The trim, balance and lateral estimates hold. Stall is the weak one: the estimator's coarse tip mesh places the first stall too far inboard and too slow by 3.5 %.
+
+**Propeller screen** at C3's own mass, drag and speeds. All six climb points are limited to 15° except the 8×4's.
+
+| Propeller | Static T/W, 20 °C | Climb at launch speed | Cruise power, endurance | Covers the open case | Throttle that holds 160 W |
+|---|---|---|---|---|---|
+| 8×4 (APC stand-in table) | 0.53 | 2.5 m/s | 30.4 W, 28 min | yes | 1.00 |
+| 9×5 Z | 0.75 | 2.98 m/s | 28.1 W, 31 min | yes | 1.00 |
+| 9×6 | 0.72 | 2.98 m/s | 26.1 W, 33 min | yes | 1.00, with 4 W to spare |
+| 10×6 Z (installed) | 1.00 | 2.98 m/s | 25.9 W, 33 min | no | 0.93 |
+| 10×8 | 0.91 | 2.98 m/s | 24.4 W, 35 min | yes | 0.85 |
+| 11×6 | 1.15 | 2.98 m/s | 30.0 W, 29 min | no | 0.84 |
+
+The throttle column is the lower of static at 20 °C and launch speed at 0 °C on a fresh pack. The 10×8 draws the least at cruise and covers every trim case. It has not been evaluated on C3.
