@@ -261,7 +261,7 @@ def test_w1_print_fit_uses_the_intent_span_cap(fw_design, monkeypatch):
 
     monkeypatch.setattr(mvp_evaluate, "print_fit", recording_print_fit)
     result = evaluate(fw_design, EXAMPLE.name, None, None, CATALOG)
-    assert limits == {"projected_span_min": 1.0, "projected_span_max": 1.5, "build_volume_mm": 256}
+    assert limits == {"projected_span_min": 1.0, "projected_span_max": 1.3, "build_volume_mm": 256}
     assert result["requirements"]["W1"]["status"] == "open"
 
 
