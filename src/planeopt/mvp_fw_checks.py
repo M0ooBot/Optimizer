@@ -154,8 +154,15 @@ def roll_setting(model, sample, setting):
     delta, pitch, helix, low, high = setting
     speed, cg, cl = sample["speed_ms"], sample["cg_xyz_m"], sample["aircraft_cl"]
 
+    cached = {}
+
     def rolling(roll):
-        return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
+        # The bracket finds its endpoints before Brent's method reads them
+        # again. It also verifies the final root using the same input.
+        key = float(roll).hex()
+        if key not in cached:
+            cached[key] = model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
+        return cached[key]
 
     if low > high:
         margin = high - low

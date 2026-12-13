@@ -43,11 +43,21 @@ def flight_workload(record):
     cross_check = record.get("pitch_cross_check")
     skipped = bool(cross_check) and cross_check["effective"] == "off"
     flight = record.get("flight_evidence") or {}
+    full_required = "throttle_trim_change" in record.get("requirements", {}).get("W3", {}).get("checks", {})
+    full_recorded = full_solved = 0
     for day in ("warm", "cold"):
         cases = flight.get(day, {}).get("cases", {})
         if set(cases) != expected:
             gaps.append(f"{day} expected {sorted(expected)} flight cases, received {sorted(cases)}")
         for case in sorted(expected & cases.keys()):
+            full = cases[case].get("full") or {}
+            if finite(full.get("deflection_deg")):
+                full_solved += 1
+                full_recorded += 1
+            elif full.get("reason"):
+                full_recorded += 1
+            elif full_required:
+                gaps.append(f"{day} {case} power full: missing trim or unresolved reason")
             for mode in ("off", "on"):
                 tag = f"{day} {case} power {mode}"
                 sample = cases[case].get(mode, {})
@@ -100,6 +110,8 @@ def flight_workload(record):
     governors = {end: {key: (cg.get(f"{end}_governor") or {}).get(key) for key in ("kind", "limit", "case")}
                  for end in ("min", "max")}
     return dict(expected_trim_cases=4 * len(expected), solved_trim_cases=solved,
+                expected_full_throttle_cases=2 * len(expected) if full_required else 0,
+                recorded_full_throttle_cases=full_recorded, solved_full_throttle_cases=full_solved,
                 pitch_cross_check=cross_check, mesh_results=dict(diagnostics), unresolved_meshes=unresolved,
                 w7_calls={f"{day} {level}": count for (day, level), count in stall.items()},
                 required_trim_gaps=gaps, cg_status=cg.get("status"),
@@ -158,7 +170,7 @@ def not_recorded(first, second):
 
 
 def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=False,
-                     allow_cross_check_difference=False):
+                     allow_cross_check_difference=False, allow_model_change=False):
     """Compare frozen inputs exactly and numerical evidence within coefficient tolerance."""
     differences = []
     if allow_cross_check_difference:
@@ -181,6 +193,9 @@ def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=Fal
 
     compare(first["input_hashes"], second["input_hashes"], "input_hashes", tolerance=False)
     conditions = [record["comparison_conditions"] for record in (first, second)]
+    if allow_model_change:
+        conditions = [{key: value for key, value in condition.items() if key != "model_digest"}
+                      for condition in conditions]
     if allow_avl_build_difference and all(_avl_build(record) for record in (first, second)):
         conditions = [{key: value for key, value in condition.items() if key != "avl_executable_sha256"}
                       for condition in conditions]
@@ -190,8 +205,25 @@ def compare_evidence(first, second, *, atol=2e-5, allow_avl_build_difference=Fal
         compare(first["provenance"].get("avl_executable_sha256"), second["provenance"].get("avl_executable_sha256"),
                 "provenance.avl_executable_sha256", tolerance=False)
     compare(*conditions, "comparison_conditions", tolerance=False)
-    for key in ("model_sha256", "solver_versions"):
+    provenance_keys = ("solver_versions",) if allow_model_change else ("model_sha256", "solver_versions")
+    for key in provenance_keys:
         compare(first["provenance"][key], second["provenance"][key], key, tolerance=False)
+    if first.get("kind") == second.get("kind") == "evaluation":
+        metadata = {"run_id", "created_at", "input_hashes", "provenance", "comparison_conditions",
+                    "solver_settings", "trial", "wall_seconds", "runtime", "coverage", "cache_state"}
+        if allow_cross_check_difference:
+            metadata.add("pitch_cross_check")
+        compare(*({key: value for key, value in record.items() if key not in metadata}
+                  for record in (first, second)), "evaluation", tolerance=True)
+        compare(first.get("solver_settings"), second.get("solver_settings"), "solver_settings", tolerance=False)
+        # The build and source identify which implementation produced the
+        # records. Compare all other provenance, including model settings.
+        provenance_metadata = {"source_git", "avl_execution", "avl_executable_sha256", *provenance_keys}
+        if allow_model_change:
+            provenance_metadata.add("model_sha256")
+        compare(*({key: value for key, value in record["provenance"].items() if key not in provenance_metadata}
+                  for record in (first, second)), "provenance", tolerance=False)
+        return differences
     missing = not_recorded(first, second)
     for key in ("requirements", *LATER_EVIDENCE, "flight_evidence", "recommended_cg", "tracked", "not_checked"):
         if key not in missing:
@@ -207,6 +239,8 @@ def audit(argv):
                         help="Compare evidence across two explicitly identified AVL executable digests")
     parser.add_argument("--allow-cross-check-difference", action="store_true",
                         help="Compare runs with and without the lifting-line pitch cross-check on everything else")
+    parser.add_argument("--allow-model-change", action="store_true",
+                        help="Allow source code digests to differ while comparing inputs, settings and evidence")
     parser.add_argument("--numeric-atol", type=float, default=2e-5)
     parser.add_argument("--require-bounded-cg", action="store_true")
     parser.add_argument("--require-aerodynamic-cg-ends", action="store_true")
@@ -217,6 +251,8 @@ def audit(argv):
         parser.error("--allow-avl-build-difference requires --compare-to")
     if args.allow_cross_check_difference and args.compare_to is None:
         parser.error("--allow-cross-check-difference requires --compare-to")
+    if args.allow_model_change and args.compare_to is None:
+        parser.error("--allow-model-change requires --compare-to")
     reference = read_records(args.compare_to)[0] if args.compare_to else None
     failed = False
     for path in args.results:
@@ -224,13 +260,16 @@ def audit(argv):
             coverage = flight_workload(record)
             differences = compare_evidence(
                 reference, record, atol=args.numeric_atol, allow_avl_build_difference=args.allow_avl_build_difference,
-                allow_cross_check_difference=args.allow_cross_check_difference) if reference else []
+                allow_cross_check_difference=args.allow_cross_check_difference,
+                allow_model_change=args.allow_model_change) if reference else []
             cg_failed = cg_gate_failure(coverage, bounded=args.require_bounded_cg,
                                         aerodynamic_ends=args.require_aerodynamic_cg_ends)
             failed |= bool(differences or coverage["required_trim_gaps"] or cg_failed)
             print(json.dumps(dict(file=str(path), run_id=record.get("run_id"), coverage=coverage,
                                   avl_executable_sha256=_avl_build(record),
                                   reference_avl_executable_sha256=_avl_build(reference) if reference else None,
+                                  model_sha256=record.get("provenance", {}).get("model_sha256"),
+                                  reference_model_sha256=reference["provenance"]["model_sha256"] if reference else None,
                                   parity_differences=differences,
                                   parity_not_recorded=not_recorded(reference, record) if reference else [],
                                   bounded_cg_missing=cg_failed == NO_BOUNDED_CG,
@@ -267,18 +306,8 @@ async def benchmark(args):
                     raise RuntimeError(result.content)
                 record = result.structuredContent
                 coverage = flight_workload(record)
-                evidence = dict(
-                    trial=trial, wall_seconds=elapsed, run_id=record["run_id"],
-                    input_hashes=record["input_hashes"], provenance=record["provenance"],
-                    comparison_conditions=record["comparison_conditions"],
-                    mass_cases=record.get("mass_cases"),
-                    pitch_cross_check=record.get("pitch_cross_check"),
-                    requirements=record["requirements"], recommended_cg=record.get("recommended_cg"),
-                    library_checks=record.get("library_checks"), primary_measure=record.get("primary_measure"),
-                    flight_evidence=record.get("flight_evidence"), tracked=record.get("tracked"),
-                    not_checked=record["not_checked"], runtime=record.get("runtime"), coverage=coverage,
-                    cache_state="fresh per-evaluation model; frozen input and OS caches retained",
-                )
+                evidence = {**record, "trial": trial, "wall_seconds": elapsed, "coverage": coverage,
+                            "cache_state": "fresh per-evaluation model; frozen input and OS caches retained"}
                 with args.output.open("a", encoding="utf-8") as output:
                     output.write(json.dumps(evidence, allow_nan=False) + "\n")
                 print(f"Trial {trial}: {elapsed:.2f} s ({record['run_id']})", flush=True)
