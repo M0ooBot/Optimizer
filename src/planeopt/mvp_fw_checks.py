@@ -262,7 +262,7 @@ class _WingStallLoading:
 
 def wing_stall_polar_memory(airplane):
     """Reserve the interpreter, bounded NeuralFoil batches and prepared strips."""
-    return 512 * 1024**2 + 8 * 1024 * aero._panel_count(airplane, MESH_CHECK_STRIPS)
+    return 512 * 1024**2 + 16 * 1024 * aero._panel_count(airplane, MESH_CHECK_STRIPS)
 
 
 def prepare_wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_factor, pitch=0.):

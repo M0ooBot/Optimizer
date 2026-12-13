@@ -1196,8 +1196,50 @@ class _SectionFoilPolars:
         return values
 
 
+@dataclass
+class _SectionLoadSample:
+    foils: np.ndarray
+    control_surfaces: np.ndarray
+    normals: np.ndarray
+    chords: np.ndarray
+    mach: float
+    freestream: np.ndarray
+    freestream_direction: np.ndarray
+    forward_directions: np.ndarray
+    bound_legs: np.ndarray
+    strengths: np.ndarray
+    areas: np.ndarray
+
+    def check_attached_flow(self, probe, atmosphere, speed):
+        incidence = np.degrees(np.arcsin(np.clip(self.normals @ self.freestream_direction, -1., 1.)))
+        projection = -self.forward_directions @ self.freestream_direction
+        reynolds = atmosphere.reynolds(speed, self.chords * projection)
+        mach = self.mach * projection
+        angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
+                                  incidence[:, None] + [-1., 0., 1.]])
+        lift = _SectionFoilPolars(self.foils, self.control_surfaces).lift(angles, reynolds, mach)
+        polar = lift[:, :len(probe)]
+        attached = (np.isfinite(lift).all(axis=1) & (np.diff(lift[:, -3:], axis=1) > 0).all(axis=1)
+                    & (probe[polar.argmin(axis=1)] + 1 < incidence)
+                    & (incidence < probe[polar.argmax(axis=1)] - 1))
+        if not attached.all():
+            i = int(np.flatnonzero(~attached)[0])
+            raise ValueError(f"Panel {i} at {incidence[i]:.2f}° is outside the attached-flow "
+                             "range for the linear loading samples")
+
+    def section_lift(self, panels):
+        # Invert the Kutta–Joukowski normalization used in the circulation
+        # solve. Wing-axis lift divided by freestream q would instead include
+        # dihedral projection and would not match the section polar.
+        normal_speed = -self.forward_directions[panels] @ self.freestream
+        cross_speed = np.linalg.norm(np.cross(self.freestream, self.bound_legs[panels]), axis=1)
+        if np.any(normal_speed <= 0):
+            raise ValueError("A main-wing panel has no forward chord-normal airflow")
+        return 2 * cross_speed * self.strengths[panels] / (normal_speed**2 * self.areas[panels])
+
+
 def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution):
-    """Fit local cl = basic + additional * aircraft CL on the trim mesh."""
+    """Solve the trim mesh and keep the strip data needed to validate and fit its loads."""
     mesh = [
         _lifting_line_model(
             airplane, speed, alpha, atmosphere=atmosphere, spanwise_resolution=spanwise_resolution,
@@ -1215,49 +1257,12 @@ def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution)
     count = (len(main_wing.xsecs) - 1) * mesh[0].spanwise_resolution
     main_panels = slice(0, count * (2 if main_wing.symmetric else 1))
 
-    # The installed solver samples the section polar at geometric incidence.
-    # A positive aircraft lift slope can hide a locally separated, twisted
-    # or deflected strip. Check both unit-load solves against each local polar.
-    probe = np.arange(-25., 26.)
-    with stage("attached_flow_polars"):
-        for lattice in mesh:
-            direction = lattice.steady_freestream_direction
-            incidence = np.degrees(np.arcsin(np.clip(lattice.normal_directions @ direction, -1., 1.)))
-            projection = -lattice.local_forward_direction @ direction
-            reynolds = atmosphere.reynolds(speed, lattice.chords * projection)
-            mach = lattice.op_point.mach() * projection
-            angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
-                                      incidence[:, None] + [-1., 0., 1.]])
-            polars = _SectionFoilPolars(lattice.airfoils, lattice.control_surfaces)
-            lift = polars.lift(angles, reynolds, mach)
-            polar = lift[:, :len(probe)]
-            attached = (np.isfinite(lift).all(axis=1) & (np.diff(lift[:, -3:], axis=1) > 0).all(axis=1)
-                        & (probe[polar.argmin(axis=1)] + 1 < incidence)
-                        & (incidence < probe[polar.argmax(axis=1)] - 1))
-            if not attached.all():
-                i = int(np.flatnonzero(~attached)[0])
-                raise ValueError(f"Panel {i} at {incidence[i]:.2f}° is outside the attached-flow "
-                                 "range for the linear loading samples")
-
-    def panel_load(lattice):
-        # Invert the Kutta–Joukowski normalization used in the circulation
-        # solve. Wing-axis lift divided by freestream q would instead include
-        # dihedral projection and would not match the section polar.
-        freestream = lattice.steady_freestream_velocity
-        normal_speed = -lattice.local_forward_direction[main_panels] @ freestream
-        cross_speed = np.linalg.norm(np.cross(freestream, lattice.vortex_bound_leg[main_panels]), axis=1)
-        gamma = np.ravel(lattice.vortex_strengths)[main_panels]
-        if np.any(normal_speed <= 0):
-            raise ValueError("A main-wing panel has no forward chord-normal airflow")
-        return 2 * cross_speed * gamma / (normal_speed**2 * lattice.areas[main_panels])
-
-    sample_lo, sample_hi = [panel_load(lattice) for lattice in mesh]
-    additional = (sample_hi - sample_lo) / (aircraft_cl[1] - aircraft_cl[0])
-    basic = sample_lo - additional * aircraft_cl[0]
-    if not np.isfinite([basic, additional]).all() or not np.any(additional > 0):
-        raise ValueError("The attached-flow lifting-line samples yield no usable wing section load")
-
-    return main_wing, mesh[0], main_panels, basic, additional, aircraft_cl
+    samples = tuple(_SectionLoadSample(
+        lattice.airfoils, lattice.control_surfaces, lattice.normal_directions, lattice.chords,
+        lattice.op_point.mach(), lattice.steady_freestream_velocity, lattice.steady_freestream_direction,
+        lattice.local_forward_direction, lattice.vortex_bound_leg, np.ravel(lattice.vortex_strengths), lattice.areas,
+    ) for lattice in mesh)
+    return main_wing, mesh[0], main_panels, samples, aircraft_cl
 
 
 def _lifting_line_stall_speed(
@@ -1280,13 +1285,9 @@ class _StallLoading:
     wing_name: str
     spanwise_resolution: int
     aircraft_cl: list[float]
-    basic: np.ndarray
-    additional: np.ndarray
+    samples: tuple[_SectionLoadSample, _SectionLoadSample]
+    main_panels: slice
     locations: np.ndarray
-    chord_normal_fraction: np.ndarray
-    chord_normal_chords: np.ndarray
-    foil_names: tuple[str, ...]
-    polars: _SectionFoilPolars
 
 
 def _prepare_stall_loading(
@@ -1309,20 +1310,13 @@ def _prepare_stall_loading(
     speed_at_unit_cl = np.sqrt(2 * weight_n / (atmosphere.rho * area))
     sample_speed = 1.25 * speed_at_unit_cl
     with stage("section_load", speed_ms=float(sample_speed), strips=spanwise_resolution):
-        wing, lattice, panels, basic, additional, aircraft_cl = _lifting_line_section_load(
+        wing, lattice, panels, samples, aircraft_cl = _lifting_line_section_load(
             airplane, sample_speed, atmosphere, spanwise_resolution,
         )
     locations = (lattice.front_left_vertices[panels] + lattice.front_right_vertices[panels]) / 2
-    # Hold the chord-normal projection of the first attached sample while
-    # varying speed, local Reynolds number and Mach for the section polars.
-    chord_normal_fraction = -lattice.local_forward_direction[panels] @ lattice.steady_freestream_direction
-    chord_normal_chords = lattice.chords[panels] * chord_normal_fraction
-    foils = lattice.airfoils[panels]
-    polars = _SectionFoilPolars(foils, lattice.control_surfaces[panels])
     return _StallLoading(
         atmosphere, area, section_factor, deflections, speed_at_unit_cl, sample_speed,
-        wing.name, lattice.spanwise_resolution, aircraft_cl, basic, additional, locations,
-        chord_normal_fraction, chord_normal_chords, tuple(foil.name for foil in foils), polars,
+        wing.name, lattice.spanwise_resolution, aircraft_cl, samples, panels, locations,
     )
 
 
@@ -1330,10 +1324,29 @@ def _stall_from_loading(loading: _StallLoading):
     """Solve the unchanged stall bracket and retain evidence for every strip."""
     atmosphere = loading.atmosphere
     speed_at_unit_cl = loading.speed_at_unit_cl
-    basic, additional = loading.basic, loading.additional
     locations = loading.locations
-    chord_normal_chords = loading.chord_normal_chords
     section_factor = loading.section_factor
+    # A positive airplane lift slope can hide separation on a twisted or
+    # deflected strip. As in the trim solve, sample the polar at geometric
+    # incidence. Check both samples before fitting section lift versus CL.
+    probe = np.arange(-25., 26.)
+    with stage("attached_flow_polars", speed_ms=float(loading.sample_speed), strips=loading.spanwise_resolution):
+        for sample in loading.samples:
+            sample.check_attached_flow(probe, atmosphere, loading.sample_speed)
+    panels = loading.main_panels
+    sample_lo, sample_hi = (sample.section_lift(panels) for sample in loading.samples)
+    cl_lo, cl_hi = loading.aircraft_cl
+    additional = (sample_hi - sample_lo) / (cl_hi - cl_lo)
+    basic = sample_lo - additional * cl_lo
+    if not np.isfinite([basic, additional]).all() or not np.any(additional > 0):
+        raise ValueError("The attached-flow lifting-line samples yield no usable wing section load")
+    # Hold the chord-normal projection of the first attached sample while
+    # varying speed, local Reynolds number and Mach for the section polars.
+    first = loading.samples[0]
+    chord_normal_fraction = -first.forward_directions[panels] @ first.freestream_direction
+    chord_normal_chords = first.chords[panels] * chord_normal_fraction
+    foils = first.foils[panels]
+    polars = _SectionFoilPolars(foils, first.control_surfaces[panels])
     alphas = np.arange(-20., 24.01, .25)
     sound_speed = float(atmosphere.asb().speed_of_sound())
 
@@ -1342,9 +1355,9 @@ def _stall_from_loading(loading: _StallLoading):
         cl = (speed_at_unit_cl / speed)**2
         local_cl = basic + additional * cl
         reynolds = atmosphere.reynolds(speed, chord_normal_chords)
-        mach = speed / sound_speed * loading.chord_normal_fraction
+        mach = speed / sound_speed * chord_normal_fraction
         with stage("section_stall_polars"):
-            limits = loading.polars.lift(alphas, reynolds, mach).max(axis=1)
+            limits = polars.lift(alphas, reynolds, mach).max(axis=1)
         if not np.isfinite(limits).all() or np.any(limits <= 0):
             raise ValueError("A wing section has no finite positive NeuralFoil lift limit")
         return cl, local_cl, reynolds, limits, local_cl / (section_factor * limits)
@@ -1370,7 +1383,7 @@ def _stall_from_loading(loading: _StallLoading):
         "critical_y": float(location[1]),
         "critical_station": {
             "surface": loading.wing_name, "index": index, "xyz_m": location.tolist(),
-            "airfoil": loading.foil_names[index], "re": float(reynolds[index]),
+            "airfoil": foils[index].name, "re": float(reynolds[index]),
             "chord_normal_chord_m": float(chord_normal_chords[index]),
         },
         "re": float(reynolds[index]),
