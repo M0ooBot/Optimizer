@@ -193,6 +193,7 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | C4 plan | `fw3l1-c4-motor-fwd-b-light2` | Superseded plan, never evaluated (regular PLA). |
 | C4 at 1.30 m | `fw3l1-c4-lw-light` | Superseded by the 1.5 m redesign. Evaluation stopped, no result. |
 | New C4 | `fw3l1-c4-lw15-light2` | Spec 2: 1.49 m span, LW-PLA outer wing, free tip, motor 70 mm forward in an uncut wing. Evaluated: passes W2–W6, W11, W12 and the W10 screens; fails W7 on first-stall location only. |
+| C5 | `fw3l1-c5-light` | Less sweep, wing moved aft, first stall at the centre joint. Depends on the unmerged WingBuilder tolerance change (06946dc). Evaluation running. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -661,3 +662,40 @@ The 10×8 stays: it draws the least power at cruise, and its launch thrust comes
 - **Less sweep:** this unloads the tip but costs about 3 points of the margin W2 needs. C4's aft-CG margin is 7.12 % against the 7 % band edge.
 
 Without a candidate that moves the stall inboard, a C5 would not be a clear improvement, so none was made. The estimator's stall-location model is wrong for this planform (14 % predicted, 92 % evaluated). Future location work should use the `wing_stall` probe.
+
+### C5: first stall moved inboard (2026-12-13, evaluation running)
+
+**Depends on an unmerged, unreviewed WingBuilder change.** The WingBuilder branch `fw3-loop-1` merged `origin/tol-floor-0p01mm` at 06946dc ("TOL-FLOOR READY: raise sub-0.01 mm length acceptance tolerances to 0.01 mm"). The merge commit is bebc34e, and the bundle's `wingbuilder_commit` is bebc34e. The change raises every length acceptance tolerance below 0.01 mm to 0.01 mm, including the fin's `DROOP_TOLERANCE_MM` (1e-4 to 0.01). It is not merged to main and has not been reviewed. Its fin droop is 0.27 µm, which the old tolerance would have refused. Every other rule is as for C4.
+
+**Aim.** Move W7's first stall inboard of 60 % semispan from C4's saved result, while keeping C4's passes and its stall speed. Stall location and speed come from the Optimizer's own `wing_stall` run on each bundle (warm day, mass 0.9195 kg), not from the estimator.
+
+**What did not work, even with the looser droop tolerance.**
+- **More tip washout:** a −9° tip makes the stall solver refuse, because a panel sits at −6.9° at the 0° load sample, outside its attached range. A −10 to −12° tip fails the fin's front-view trailing-edge rule.
+- **Root incidence:** it is capped near 8.5° by the 4° load sample. Shifting the whole twist distribution by 1.5° left the stall loading almost unchanged (92.6 % semispan).
+- **Thicker tip section:** SD7037 at 16 to 18 % moved first stall only to 90.6 %, and the estimator put W2's aft margin at 4–6 %.
+
+**What did work: less sweep, with the wing moved aft for margin.**
+- **Wing:** leading-edge sweep cut from tan 0.59 to 0.45 (24°). The sweep was what loaded the tip.
+- **Margin recovered:** the panel root leading edge moves 40 mm aft (WingBuilder z −70 mm), and the centre chord grows by 40 mm to 560 mm so the trailing edges still meet. The equipment stays put.
+- **Stall moved inboard:** first stall moves to the centre–panel joint, at 13.8 % semispan.
+- **Trim and stall-speed balance:** twist 5.5° at the centreline, −1.5° at η 0.5, −4° at the tip. This balances the stall speed against elevon trim. Steeper washout raised the stall speed (7.98 m/s at −4.5°); flatter twist left too much nose-down trim at launch (−5.8°).
+- **Fins:** toe-out raised from 9.5° to 17° to recentre the trim, and rise from 177 to 192 mm to hold yaw stiffness and Dutch roll damping on the shorter arm. Fin leading sweep is 55.8° at cant 65°, 7.6° less than C4's.
+- **Span:** the panel is 424 mm long (C4: 440) to stay inside 1.50 m with the taller fins. Span is 1.4964 m (fin-cap semispan 748.2 mm).
+- **Sockets:** moved to x 90 mm to follow the root. The light screen gives 45.7 mm engagement, the wall 10.85 mm and the hand check 0.15 mm to the skin.
+- **Fin rate:** 0.864 / 1.038 / 1.259 kg/m². The band is the first 267.5 mm of the 535 mm fin arc and holds 62.8 % of the fin area. The single-rate CG error is about 1.5 mm aft.
+- **Unchanged from C4:** installation, propeller (10×8) and materials.
+
+Definition: `aircraft/fw1/fw3-loop-1/c5-inboard-stall.json`, revision `fw3l1-c5`, bundle `fw3l1-c5-light`, workbook SHA-256 7a8c8734….
+
+**Prediction.** The stall probe is the evaluator's own function. The other rows are estimator values; on C4 the estimator ran margin +0.1 to +0.3 points low, elevon about 0.2° less negative, and damping about right.
+
+| | C4 (evaluated) | C5, predicted |
+|---|---|---|
+| W7 stall | 7.65 m/s, first stall at 92.2 %, elevon 84 % (fails on location) | probe: 7.95 m/s, first stall at 13.8 %, elevon 77.5 %. Passes, with about 0.05 m/s to the 8.0 m/s limit. |
+| W2 margin | 7.12–10.68 % | 8.0–9.8 % |
+| W3 elevon | −4.10° to +3.37° | −4.4° to +1.8°. Launch is tight against the 4.67° limit inside the model band. |
+| W6 Cn_β | 0.059–0.060 | 0.0614 |
+| W12 damping, nominal / worst edge | 0.117–0.121 / 0.101 | 0.097 / 0.083, close to the 0.08 floor |
+| Mass | 0.901 kg | about 0.92 kg |
+
+C5 trades C4's stall-speed margin and its trim and damping room for a stall location that passes.
