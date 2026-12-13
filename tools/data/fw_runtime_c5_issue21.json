@@ -242,5 +242,22 @@
       },
       "critical_chain_elapsed_seconds": 674.403
     }
-  ]
+  ],
+  "cycle_component_timings": {
+    "screening_measurement": "fw_trial_screen_issue21_final.json",
+    "screening_seconds": 487.367,
+    "full_evaluation_seconds": 695.635,
+    "separately_timed_handoff_seconds": {
+      "rebuilt_selected_export": 9.048,
+      "reused_bound_trial_export": 0.538
+    },
+    "measured_component_sum_seconds": {
+      "rebuilt_selected_export": 1192.05,
+      "reused_bound_trial_export": 1183.54
+    },
+    "ideal_solver_floor_plus_measured_final_screen_seconds": {
+      "at_observed_eight_workers": 948.034,
+      "at_configured_twelve_slots": 794.478
+    }
+  }
 }
