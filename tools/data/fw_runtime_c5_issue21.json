@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-13",
+  "candidate_revision": "fw3l1-c5-light",
+  "avl_vortices": 4752,
+  "device": {
+    "processor": "Intel Core Ultra 9 285",
+    "logical_cpus": 24,
+    "wsl_guest_memory_bytes": 25196937216
+  },
+  "input_hashes": {
+    "candidate.json": "3da73fe9e219eb91904ba182c4b2e7e3a3357f053d1ac9239bccde8a053c8906",
+    "sections.json": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "definition.json": "9b0a9ada83580a53a58ac4918e88ad0390db0603879e628ea1579ea84e9d6de2",
+    "workbook.xlsx": "7a8c87344746e510b7277d8c1d72a26cbfad669908f2b28f5a9fee25807fe761",
+    "intent.yaml": "62f463f82da925fa10d9cc5967b62eed6f931e61bc383e3021e049f431e01c61",
+    "catalog": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264"
+  },
+  "solver_versions": {
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "avl": "3.52"
+  },
+  "stock_avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "archived": {
+    "evaluation_id": "evaluation-a98640351aea43c1a0bcac408357a177",
+    "source_commit": "5c58dea2ae01305db5de1319248bafd31e365353",
+    "model_sha256": "bc8c4c836b3e6f2651c7f49fd89d16666f654cbeaddac32de957e2c720645c0e",
+    "effective_cpu_limit": 4,
+    "peak_workers": 4,
+    "evaluation_wall_seconds": 2433.164,
+    "worker_memory_budget_bytes": 16053688730,
+    "peak_active_task_reservation_bytes": 15536097280,
+    "stage_elapsed_seconds": {
+      "stall_batch": 379.564,
+      "nominal_trims": 178.226,
+      "hand_launch_screens": 1874.332,
+      "roll_authority": 496.573,
+      "full_throttle_trims": 922.338,
+      "cruise_evidence": 632.849,
+      "cg_scan": 0.044
+    },
+    "case_batch_exclusive_seconds": 1732.667,
+    "solver_tasks": {
+      "avl_call": {
+        "calls": 213,
+        "seconds": 4567.95
+      },
+      "lifting_line": {
+        "calls": 133,
+        "seconds": 967.646
+      },
+      "section_load": {
+        "calls": 6,
+        "seconds": 274.34
+      },
+      "section_stall_polars": {
+        "calls": 72,
+        "seconds": 472.052
+      }
+    }
+  },
+  "stock_replays": [
+    {
+      "evaluation_id": "evaluation-07d4da22132e45919d45b032a819d619",
+      "source_commit": "f08c72a1342ac28b6b4448071838767e129aeb7d",
+      "model_sha256": "df5791a859f0fc556b6ab060653d1f07f3d110f4c1b7f18974184493a3186c14",
+      "effective_cpu_limit": 4,
+      "peak_workers": 4,
+      "evaluation_wall_seconds": 1208.847,
+      "worker_memory_budget_bytes": 15216982426,
+      "peak_active_task_reservation_bytes": 15201234944,
+      "stage_elapsed_seconds": {
+        "stall_batch": 307.232,
+        "nominal_trims": 281.241,
+        "hand_launch_screens": 132.383,
+        "roll_authority": 501.692,
+        "full_throttle_trims": 900.659,
+        "cruise_evidence": 581.006,
+        "cg_scan": 0.048
+      },
+      "case_batch_exclusive_seconds": 1133.973,
+      "solver_tasks": {
+        "avl_call": {
+          "calls": 124,
+          "seconds": 3009.598
+        },
+        "lifting_line": {
+          "calls": 42,
+          "seconds": 346.714
+        },
+        "section_load": {
+          "calls": 6,
+          "seconds": 268.13
+        },
+        "section_stall_polars": {
+          "calls": 72,
+          "seconds": 336.097
+        }
+      },
+      "mcp_round_trip_seconds": 1211.187,
+      "source_patch_sha256": "c1d7b61bb843cc4bb920e890cd069b4985b842e9a9c67973eb9f2af11a5e7bae",
+      "peak_sampled_process_tree_rss_bytes": 9283035136,
+      "minimum_sampled_wsl_available_bytes": 11020566528,
+      "launch_solver_tasks": {
+        "w5_avl": {
+          "calls": 64,
+          "seconds": 1756.352
+        },
+        "w10_avl": {
+          "calls": 12,
+          "seconds": 206.777
+        }
+      },
+      "coverage": {
+        "solved_trim_cases": 16,
+        "solved_full_throttle_cases": 8,
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "cg_status": "open",
+        "cg_stations_verified": 0
+      },
+      "parity": {
+        "archive_input_hashes_match": true,
+        "whole_record_audit_differences": 0,
+        "audit_absolute_tolerance": 1e-12,
+        "audit_relative_tolerance": 1e-8,
+        "differing_evidence_numeric_values": 22,
+        "maximum_absolute_evidence_numeric_difference": 4.440892098500626e-16
+      },
+      "ideal_measured_work_floor": {
+        "disjoint_solver_task_seconds": 3960.539,
+        "seconds_at_measured_cpu_limit": 990.135
+      },
+      "case_batch_exclusive_seconds_by_batch": {
+        "stall_batch": 0.649,
+        "nominal_trims": 0.023,
+        "roll_authority": 4.173,
+        "full_throttle_trims": 680.724,
+        "cruise_evidence": 448.381,
+        "hand_launch_screens": 0.023
+      }
+    },
+    {
+      "evaluation_id": "evaluation-87b27acd9ea44ee7a9b7f29d7355d779",
+      "source_commit": "33ab1f0430dbd07f9528f8955361bd552b1d9c9b",
+      "model_sha256": "6f5b0f36a076ff4f8d5101f31748eb5f15094dbffc178b7dbd9437b13705a0d4",
+      "effective_cpu_limit": 12,
+      "peak_workers": 8,
+      "evaluation_wall_seconds": 693.376,
+      "mcp_round_trip_seconds": 695.635,
+      "worker_memory_budget_bytes": 16757807514,
+      "peak_active_task_reservation_bytes": 16751013888,
+      "peak_sampled_process_tree_rss_bytes": 13944901632,
+      "minimum_sampled_wsl_available_bytes": 7381082112,
+      "peak_sampled_avl_processes": 8,
+      "stage_elapsed_seconds": {
+        "stall_batch": 160.241,
+        "nominal_trims": 180.339,
+        "hand_launch_screens": 280.527,
+        "roll_authority": 333.823,
+        "full_throttle_trims": 532.022,
+        "cruise_evidence": 315.699,
+        "cg_scan": 0.047
+      },
+      "case_batch_exclusive_seconds": 712.292,
+      "case_batch_exclusive_seconds_by_batch": {
+        "stall_loading": 0.748,
+        "stall_polars": 50.083,
+        "nominal_trims": 0.029,
+        "roll_authority": 44.929,
+        "full_throttle_trims": 340.352,
+        "cruise_evidence": 184.085,
+        "hand_launch_screens": 92.066
+      },
+      "solver_tasks": {
+        "avl_call": {
+          "calls": 124,
+          "seconds": 2697.357
+        },
+        "lifting_line": {
+          "calls": 42,
+          "seconds": 325.811
+        },
+        "section_load": {
+          "calls": 6,
+          "seconds": 294.075
+        },
+        "attached_flow_polars": {
+          "calls": 6,
+          "seconds": 36.857
+        },
+        "section_stall_polars": {
+          "calls": 72,
+          "seconds": 331.235
+        }
+      },
+      "launch_solver_tasks": {
+        "w5_avl": {
+          "calls": 64,
+          "seconds": 1460.344
+        },
+        "w10_avl": {
+          "calls": 12,
+          "seconds": 212.684
+        }
+      },
+      "coverage": {
+        "solved_trim_cases": 16,
+        "solved_full_throttle_cases": 8,
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "cg_status": "open",
+        "cg_stations_verified": 0
+      },
+      "parity": {
+        "archive_input_hashes_match": true,
+        "whole_record_audit_differences": 0,
+        "audit_absolute_tolerance": 1e-12,
+        "audit_relative_tolerance": 1e-8,
+        "differing_evidence_numeric_values": 22,
+        "maximum_absolute_evidence_numeric_difference": 4.440892098500626e-16,
+        "differing_other_evidence_values": 0
+      },
+      "ideal_measured_work_floor": {
+        "disjoint_solver_task_seconds": 3685.335,
+        "seconds_at_measured_cpu_limit": 307.111,
+        "seconds_at_observed_peak_workers": 460.667,
+        "w5_seconds_at_observed_peak_workers": 182.543
+      },
+      "critical_chain_elapsed_seconds": 674.403
+    }
+  ],
+  "cycle_component_timings": {
+    "screening_measurement": "fw_trial_screen_issue21_clean.json",
+    "screening_seconds": 478.194,
+    "full_evaluation_seconds": 695.635,
+    "separately_timed_handoff_seconds": {
+      "rebuilt_selected_export": 9.048,
+      "reused_bound_trial_export": 0.538
+    },
+    "measured_component_sum_seconds": {
+      "rebuilt_selected_export": 1182.877,
+      "reused_bound_trial_export": 1174.367
+    },
+    "ideal_solver_floor_plus_measured_screen_seconds": {
+      "at_observed_eight_workers": 938.861,
+      "at_configured_twelve_slots": 785.305
+    },
+    "earlier_screen_overlapping_qa": {
+      "screening_measurement": "fw_trial_screen_issue21_final.json",
+      "screening_seconds": 487.367,
+      "measured_component_sum_seconds": {
+        "rebuilt_selected_export": 1192.05,
+        "reused_bound_trial_export": 1183.54
+      },
+      "ideal_solver_floor_plus_measured_screen_seconds": {
+        "at_observed_eight_workers": 948.034,
+        "at_configured_twelve_slots": 794.478
+      }
+    }
+  }
+}

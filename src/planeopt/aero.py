@@ -16,6 +16,7 @@ M1 implementation (numeric, fixed design):
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from functools import cache
 
 import aerosandbox as asb
@@ -95,17 +96,39 @@ def with_control_deflection(airplane, control_name: str, deflection):
 
 
 LL_WORKSPACE_ALLOWANCE_BYTES = 128 * 1024**2
+LL_VELOCITY_BLOCK_PAIRS = 256 * 1024
 
 
 def _panel_count(airplane, strips):
-    return strips * sum((len(wing.xsecs) - 1) * (2 if wing.symmetric else 1)
+    return strips * sum((len(wing.xsecs) - 1) * (2 if getattr(wing, "symmetric", False) else 1)
                         for wing in airplane.wings)
+
+
+def _lifting_line_array_memory(panels):
+    # Stock collocation still forms dense arrays. The larger solver only
+    # blocks the subsequent velocity recovery. C5's 4,192-panel solve peaked
+    # at 4.07 GiB with the blocked recovery.
+    arrays = 31 if panels**2 > LL_VELOCITY_BLOCK_PAIRS else 36
+    return arrays * 8 * panels**2
 
 
 def lifting_line_worker_memory(airplane, strips):
     # Reserve dense work arrays and workspace in addition to the interpreter
     # and solver data. A 1,952-panel worker reached 1.29 GiB RSS.
-    return 512 * 1024**2 + LL_WORKSPACE_ALLOWANCE_BYTES + 36 * 8 * _panel_count(airplane, strips)**2
+    return 512 * 1024**2 + LL_WORKSPACE_ALLOWANCE_BYTES + _lifting_line_array_memory(_panel_count(airplane, strips))
+
+
+class _BlockedVelocityLiftingLine(asb.LiftingLine):
+    def get_induced_velocity_at_points(self, points, vortex_strengths=None):
+        # Each field point sums over all horseshoes independently. Keep those
+        # sums intact while limiting the array size during force recovery,
+        # where the collocation and solve arrays are still in scope.
+        solve = super().get_induced_velocity_at_points
+        rows = max(1, LL_VELOCITY_BLOCK_PAIRS // len(self.left_vortex_vertices))
+        if len(points) <= rows:
+            return solve(points, vortex_strengths)
+        return np.concatenate([solve(points[start:start + rows], vortex_strengths)
+                               for start in range(0, len(points), rows)])
 
 
 def _lifting_line_model(
@@ -113,12 +136,12 @@ def _lifting_line_model(
     atmosphere=STANDARD_ATMOSPHERE, vortex_core_radius=LL_VORTEX_CORE_RADIUS,
 ):
     mesh = {} if spanwise_resolution is None else {"spanwise_resolution": spanwise_resolution}
+    panels = _panel_count(airplane, spanwise_resolution if spanwise_resolution is not None else 4)
     runtime = active_runtime()
     if runtime and not reserved_case_worker():
-        panels = _panel_count(airplane, spanwise_resolution if spanwise_resolution is not None else 4)
         # The interpreter is already resident. Reserve the estimated dense
         # work arrays and workspace for this solve.
-        arrays = 36 * 8 * panels**2
+        arrays = _lifting_line_array_memory(panels)
         required = arrays + LL_WORKSPACE_ALLOWANCE_BYTES
         # The system reserve guards against large meshes and new worker processes.
         # A mesh with less array memory than the workspace allowance only has to fit.
@@ -128,7 +151,8 @@ def _lifting_line_model(
             raise ValueError(f"Lifting-line mesh of {panels} panels needs about {required / 1024**2:.0f} MiB "
                              f"of free solver memory; {available / 1024**2:.0f} MiB is available"
                              f"{'' if small else ' after the system reserve'}. Free memory and rerun this mesh.")
-    return asb.LiftingLine(
+    solver = _BlockedVelocityLiftingLine if panels**2 > LL_VELOCITY_BLOCK_PAIRS else asb.LiftingLine
+    return solver(
         airplane=airplane,
         op_point=asb.OperatingPoint(atmosphere=atmosphere.asb(), velocity=V, alpha=float(alpha)),
         xyz_ref=xyz_ref,
@@ -1143,8 +1167,21 @@ class _SectionFoilPolars:
         # Airfoil.get_aero_from_neuralfoil accepts matching vector inputs for
         # alpha, Reynolds number and Mach. Every batch shares one foil and control list.
         for foil, surfaces, indices in self.groups:
-            for start in range(0, len(indices), rows_per_call):
-                rows = indices[start:start + rows_per_call]
+            # Symmetric strips can have exactly the same operating conditions.
+            # Evaluate one such query, then retain both strips in the result.
+            # Use the actual numeric inputs so asymmetric or slightly different
+            # strips never reuse a result.
+            if len(indices) > 1:
+                queries = {}
+                for index in indices:
+                    key = (angles[index].tobytes(), reynolds[index].tobytes(), mach[index].tobytes())
+                    queries.setdefault(key, []).append(index)
+                matching_rows = list(queries.values())
+            else:
+                matching_rows = [indices]
+            for start in range(0, len(matching_rows), rows_per_call):
+                destinations = matching_rows[start:start + rows_per_call]
+                rows = [group[0] for group in destinations]
                 if len(rows) == 1:
                     index, = rows
                     alpha, re, m = angles[index], reynolds[index], mach[index]
@@ -1153,12 +1190,56 @@ class _SectionFoilPolars:
                     re, m = np.repeat(reynolds[rows], width), np.repeat(mach[rows], width)
                 polar = foil.get_aero_from_neuralfoil(alpha=alpha, Re=re, mach=m, control_surfaces=surfaces,
                                                       model_size=NEURALFOIL_MODEL_SIZE)
-                values[rows] = np.asarray(polar["CL"]).reshape(len(rows), width)
+                coefficients = np.asarray(polar["CL"]).reshape(len(rows), width)
+                for same_query, coefficient in zip(destinations, coefficients, strict=True):
+                    values[same_query] = coefficient
         return values
 
 
+@dataclass
+class _SectionLoadSample:
+    foils: np.ndarray
+    control_surfaces: np.ndarray
+    normals: np.ndarray
+    chords: np.ndarray
+    mach: float
+    freestream: np.ndarray
+    freestream_direction: np.ndarray
+    forward_directions: np.ndarray
+    bound_legs: np.ndarray
+    strengths: np.ndarray
+    areas: np.ndarray
+
+    def check_attached_flow(self, probe, atmosphere, speed):
+        incidence = np.degrees(np.arcsin(np.clip(self.normals @ self.freestream_direction, -1., 1.)))
+        projection = -self.forward_directions @ self.freestream_direction
+        reynolds = atmosphere.reynolds(speed, self.chords * projection)
+        mach = self.mach * projection
+        angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
+                                  incidence[:, None] + [-1., 0., 1.]])
+        lift = _SectionFoilPolars(self.foils, self.control_surfaces).lift(angles, reynolds, mach)
+        polar = lift[:, :len(probe)]
+        attached = (np.isfinite(lift).all(axis=1) & (np.diff(lift[:, -3:], axis=1) > 0).all(axis=1)
+                    & (probe[polar.argmin(axis=1)] + 1 < incidence)
+                    & (incidence < probe[polar.argmax(axis=1)] - 1))
+        if not attached.all():
+            i = int(np.flatnonzero(~attached)[0])
+            raise ValueError(f"Panel {i} at {incidence[i]:.2f}° is outside the attached-flow "
+                             "range for the linear loading samples")
+
+    def section_lift(self, panels):
+        # Invert the Kutta–Joukowski normalization used in the circulation
+        # solve. Wing-axis lift divided by freestream q would instead include
+        # dihedral projection and would not match the section polar.
+        normal_speed = -self.forward_directions[panels] @ self.freestream
+        cross_speed = np.linalg.norm(np.cross(self.freestream, self.bound_legs[panels]), axis=1)
+        if np.any(normal_speed <= 0):
+            raise ValueError("A main-wing panel has no forward chord-normal airflow")
+        return 2 * cross_speed * self.strengths[panels] / (normal_speed**2 * self.areas[panels])
+
+
 def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution):
-    """Fit local cl = basic + additional * aircraft CL on the trim mesh."""
+    """Solve the trim mesh and keep the strip data needed to validate and fit its loads."""
     mesh = [
         _lifting_line_model(
             airplane, speed, alpha, atmosphere=atmosphere, spanwise_resolution=spanwise_resolution,
@@ -1176,52 +1257,43 @@ def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution)
     count = (len(main_wing.xsecs) - 1) * mesh[0].spanwise_resolution
     main_panels = slice(0, count * (2 if main_wing.symmetric else 1))
 
-    # The installed solver samples the section polar at geometric incidence.
-    # A positive aircraft lift slope can hide a locally separated, twisted
-    # or deflected strip. Check both unit-load solves against each local polar.
-    probe = np.arange(-25., 26.)
-    with stage("attached_flow_polars"):
-        for lattice in mesh:
-            direction = lattice.steady_freestream_direction
-            incidence = np.degrees(np.arcsin(np.clip(lattice.normal_directions @ direction, -1., 1.)))
-            projection = -lattice.local_forward_direction @ direction
-            reynolds = atmosphere.reynolds(speed, lattice.chords * projection)
-            mach = lattice.op_point.mach() * projection
-            angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
-                                      incidence[:, None] + [-1., 0., 1.]])
-            polars = _SectionFoilPolars(lattice.airfoils, lattice.control_surfaces)
-            lift = polars.lift(angles, reynolds, mach)
-            for i, (alpha, cl) in enumerate(zip(incidence, lift, strict=True)):
-                polar = cl[:len(probe)]
-                if (not np.isfinite(cl).all() or not np.all(np.diff(cl[-3:]) > 0)
-                        or not probe[polar.argmin()] + 1 < alpha < probe[polar.argmax()] - 1):
-                    raise ValueError(f"Panel {i} at {alpha:.2f}° is outside the attached-flow "
-                                     "range for the linear loading samples")
-
-    def panel_load(lattice):
-        # Invert the Kutta–Joukowski normalization used in the circulation
-        # solve. Wing-axis lift divided by freestream q would instead include
-        # dihedral projection and would not match the section polar.
-        freestream = lattice.steady_freestream_velocity
-        normal_speed = -lattice.local_forward_direction[main_panels] @ freestream
-        cross_speed = np.linalg.norm(np.cross(freestream, lattice.vortex_bound_leg[main_panels]), axis=1)
-        gamma = np.ravel(lattice.vortex_strengths)[main_panels]
-        if np.any(normal_speed <= 0):
-            raise ValueError("A main-wing panel has no forward chord-normal airflow")
-        return 2 * cross_speed * gamma / (normal_speed**2 * lattice.areas[main_panels])
-
-    sample_lo, sample_hi = [panel_load(lattice) for lattice in mesh]
-    additional = (sample_hi - sample_lo) / (aircraft_cl[1] - aircraft_cl[0])
-    basic = sample_lo - additional * aircraft_cl[0]
-    if not np.isfinite([basic, additional]).all() or not np.any(additional > 0):
-        raise ValueError("The attached-flow lifting-line samples yield no usable wing section load")
-
-    return main_wing, mesh[0], main_panels, basic, additional, aircraft_cl
+    samples = tuple(_SectionLoadSample(
+        lattice.airfoils, lattice.control_surfaces, lattice.normal_directions, lattice.chords,
+        lattice.op_point.mach(), lattice.steady_freestream_velocity, lattice.steady_freestream_direction,
+        lattice.local_forward_direction, lattice.vortex_bound_leg, np.ravel(lattice.vortex_strengths), lattice.areas,
+    ) for lattice in mesh)
+    return main_wing, mesh[0], main_panels, samples, aircraft_cl
 
 
 def _lifting_line_stall_speed(
     airplane, weight_n, atmosphere, section_factor, spanwise_resolution, control_deflections,
 ):
+    loading = _prepare_stall_loading(
+        airplane, weight_n, atmosphere, section_factor, spanwise_resolution, control_deflections,
+    )
+    return _stall_from_loading(loading)
+
+
+@dataclass
+class _StallLoading:
+    atmosphere: Atmosphere
+    area: float
+    section_factor: float
+    deflections: dict
+    speed_at_unit_cl: float
+    sample_speed: float
+    wing_name: str
+    spanwise_resolution: int
+    aircraft_cl: list[float]
+    samples: tuple[_SectionLoadSample, _SectionLoadSample]
+    main_panels: slice
+    locations: np.ndarray
+
+
+def _prepare_stall_loading(
+    airplane, weight_n, atmosphere, section_factor, spanwise_resolution, control_deflections,
+):
+    """Run the two dense attached-flow solves and keep the data needed for stall."""
     area = float(airplane.s_ref)
     for name, value in (("Aircraft reference area", area), ("Weight", weight_n),
                         ("Section lift multiplier", section_factor)):
@@ -1238,16 +1310,43 @@ def _lifting_line_stall_speed(
     speed_at_unit_cl = np.sqrt(2 * weight_n / (atmosphere.rho * area))
     sample_speed = 1.25 * speed_at_unit_cl
     with stage("section_load", speed_ms=float(sample_speed), strips=spanwise_resolution):
-        wing, lattice, panels, basic, additional, aircraft_cl = _lifting_line_section_load(
+        wing, lattice, panels, samples, aircraft_cl = _lifting_line_section_load(
             airplane, sample_speed, atmosphere, spanwise_resolution,
         )
     locations = (lattice.front_left_vertices[panels] + lattice.front_right_vertices[panels]) / 2
+    return _StallLoading(
+        atmosphere, area, section_factor, deflections, speed_at_unit_cl, sample_speed,
+        wing.name, lattice.spanwise_resolution, aircraft_cl, samples, panels, locations,
+    )
+
+
+def _stall_from_loading(loading: _StallLoading):
+    """Solve the unchanged stall bracket and retain evidence for every strip."""
+    atmosphere = loading.atmosphere
+    speed_at_unit_cl = loading.speed_at_unit_cl
+    locations = loading.locations
+    section_factor = loading.section_factor
+    # A positive airplane lift slope can hide separation on a twisted or
+    # deflected strip. As in the trim solve, sample the polar at geometric
+    # incidence. Check both samples before fitting section lift versus CL.
+    probe = np.arange(-25., 26.)
+    with stage("attached_flow_polars", speed_ms=float(loading.sample_speed), strips=loading.spanwise_resolution):
+        for sample in loading.samples:
+            sample.check_attached_flow(probe, atmosphere, loading.sample_speed)
+    panels = loading.main_panels
+    sample_lo, sample_hi = (sample.section_lift(panels) for sample in loading.samples)
+    cl_lo, cl_hi = loading.aircraft_cl
+    additional = (sample_hi - sample_lo) / (cl_hi - cl_lo)
+    basic = sample_lo - additional * cl_lo
+    if not np.isfinite([basic, additional]).all() or not np.any(additional > 0):
+        raise ValueError("The attached-flow lifting-line samples yield no usable wing section load")
     # Hold the chord-normal projection of the first attached sample while
     # varying speed, local Reynolds number and Mach for the section polars.
-    chord_normal_fraction = -lattice.local_forward_direction[panels] @ lattice.steady_freestream_direction
-    chord_normal_chords = lattice.chords[panels] * chord_normal_fraction
-    foils = lattice.airfoils[panels]
-    polars = _SectionFoilPolars(foils, lattice.control_surfaces[panels])
+    first = loading.samples[0]
+    chord_normal_fraction = -first.forward_directions[panels] @ first.freestream_direction
+    chord_normal_chords = first.chords[panels] * chord_normal_fraction
+    foils = first.foils[panels]
+    polars = _SectionFoilPolars(foils, first.control_surfaces[panels])
     alphas = np.arange(-20., 24.01, .25)
     sound_speed = float(atmosphere.asb().speed_of_sound())
 
@@ -1283,20 +1382,20 @@ def _lifting_line_stall_speed(
         "stations_re": reynolds.tolist(),
         "critical_y": float(location[1]),
         "critical_station": {
-            "surface": wing.name, "index": index, "xyz_m": location.tolist(),
+            "surface": loading.wing_name, "index": index, "xyz_m": location.tolist(),
             "airfoil": foils[index].name, "re": float(reynolds[index]),
             "chord_normal_chord_m": float(chord_normal_chords[index]),
         },
         "re": float(reynolds[index]),
         "cl_max_2d": float(limits[index]),
         "cl_at_first_section_stall": float(cl),
-        "s_ref_m2": area,
+        "s_ref_m2": loading.area,
         "section_factor": float(section_factor),
-        "control_deflections_deg": deflections,
-        "spanwise_resolution": lattice.spanwise_resolution,
+        "control_deflections_deg": loading.deflections,
+        "spanwise_resolution": loading.spanwise_resolution,
         "linear_load_sample_alpha_deg": list(_STALL_LOAD_ALPHA_SAMPLES),
-        "linear_load_sample_cl": aircraft_cl,
-        "linear_load_sample_speed_ms": float(sample_speed),
+        "linear_load_sample_cl": loading.aircraft_cl,
+        "linear_load_sample_speed_ms": float(loading.sample_speed),
         "method": "lifting_line_critical_section",
         "first_section_validated": True,
         "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE,

@@ -647,7 +647,10 @@ def test_climb_at_the_model_angle_limit_bounds_a_steeper_climb_from_below():
     (ValueError("AVL trim unresolved"), "open", "No steady axial/normal force equilibrium"),
 ])
 def test_climb_without_a_steady_solution_needs_a_trimmed_surplus_at_the_limit(held, status, reason):
+    calls = []
+
     def trim(speed, mass_kg, cg, thrusts, *, climb=False, path_angle_deg=None, guess=None):
+        calls.append((climb, path_angle_deg, sum(thrusts)))
         if climb:
             raise ValueError("No steady axial/normal force equilibrium at the given climb speed")
         assert path_angle_deg == 15.
@@ -663,10 +666,29 @@ def test_climb_without_a_steady_solution_needs_a_trimmed_surplus_at_the_limit(he
     model = SimpleNamespace(atmosphere=WARM, trim=trim)
     climb = _climb_screen(model, 9.)
     assert climb["status"] == status and reason in climb["reason"]
+    assert any(direct for direct, _, _ in calls) is (status != "pass")
+    assert calls.count((False, 15., 9.)) == 1
     # A bound below the criterion settles nothing.
     if status == "pass":
+        calls.clear()
         short = _climb_screen(model, 9., climb_rate_min=3.)
         assert short["status"] == "open" and "does not settle" in short["reason"]
+        assert calls[0] == (True, None, 9.)
+
+
+def test_marginal_thrust_surplus_at_the_angle_limit_keeps_the_direct_climb():
+    def trim(speed, mass_kg, cg, thrusts, *, climb=False, path_angle_deg=None, guess=None):
+        thrust = sum(thrusts)
+        if climb:
+            return dict(climb_angle_deg=12., climb_rate_ms=2., alpha_deg=5., deflection_deg=-4.)
+        return dict(climb_angle_deg=15., climb_rate_ms=speed * np.sin(radians(15.)), alpha_deg=5.,
+                    deflection_deg=-4., thrust_forward_n=thrust, excess_thrust_n=thrust - 9. + .0001)
+
+    result = _climb_screen(SimpleNamespace(atmosphere=WARM, trim=trim), 9.)
+    assert result["status"] == "pass"
+    assert result["value"] == 2.
+    assert "climb_rate_lower_bound_ms" not in result
+    assert result["climb"]["climb_angle_deg"] == 12.
 
 
 def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
@@ -679,6 +701,21 @@ def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
     assert len(result["samples"]) == 6
     assert {row["helix"] for row in result["samples"]} == {-.07, .07}
     assert max(abs(row["roll_residual"]) for row in result["samples"]) < 2e-5
+
+
+def test_roll_setting_reuses_exact_endpoint_and_final_root_solves():
+    calls = []
+
+    def coefficients(speed, cg, alpha, pitch, *, roll, helix, cl):
+        calls.append(roll)
+        return {"Cl": roll**3 - helix, "Cl_roll": .5}
+
+    model = SimpleNamespace(coefficients=coefficients)
+    sample = {"speed_ms": 8., "cg_xyz_m": (.15, 0., 0.), "aircraft_cl": .4}
+    resolved, row = roll_setting(model, sample, (0., -3., .07, -1., 1.))
+    assert resolved and row["required_roll_deg"] == pytest.approx(.07**(1 / 3), abs=1e-4)
+    assert -1. in calls and 1. in calls
+    assert len(calls) == len(set(calls))
 
 
 @pytest.mark.slow

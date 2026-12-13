@@ -1,5 +1,6 @@
 """Flying-wing screens from measured solver and installed-control evidence."""
 
+from dataclasses import dataclass
 from math import isfinite
 
 import numpy as np
@@ -153,8 +154,15 @@ def roll_setting(model, sample, setting):
     delta, pitch, helix, low, high = setting
     speed, cg, cl = sample["speed_ms"], sample["cg_xyz_m"], sample["aircraft_cl"]
 
+    cached = {}
+
     def rolling(roll):
-        return model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
+        # The bracket finds its endpoints before Brent's method reads them
+        # again. It also verifies the final root using the same input.
+        key = float(roll).hex()
+        if key not in cached:
+            cached[key] = model.coefficients(speed, cg, 0., pitch, roll=roll, helix=helix, cl=cl)
+        return cached[key]
 
     if low > high:
         margin = high - low
@@ -244,18 +252,35 @@ def roll_command_limits(row, sample, quantities, travel, band, full_roll):
     return low <= high and row["samples"][worst]["available_roll_range_deg"] != [low, high]
 
 
-def wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_factor, pitch=0.):
-    result = aero.critical_stall_speed(
-        airplane, mass_kg * GRAVITY, atmosphere=atmosphere,
-        spanwise_resolution=MESH_CHECK_STRIPS, section_factor=section_factor,
-        control_deflections={"elevon": pitch},
+@dataclass
+class _WingStallLoading:
+    loading: aero._StallLoading
+    wing_root_m: float
+    wing_tip_m: float
+    elevon_mid_m: float
+
+
+def wing_stall_polar_memory(airplane):
+    """Reserve the interpreter, bounded NeuralFoil batches and prepared strips."""
+    return 512 * 1024**2 + 16 * 1024 * aero._panel_count(airplane, MESH_CHECK_STRIPS)
+
+
+def prepare_wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_factor, pitch=0.):
+    """Prepare the W7 loads for an independent, lower-memory polar solve."""
+    loading = aero._prepare_stall_loading(
+        airplane, mass_kg * GRAVITY, atmosphere, section_factor, MESH_CHECK_STRIPS, {"elevon": pitch},
     )
     wing = airplane.wings[0]
     root, tip = (float(wing.xsecs[index].xyz_le[1]) for index in (0, -1))
+    return _WingStallLoading(loading, root, tip, sum(hinge_interval_m) / 2)
+
+
+def finish_wing_stall(prepared):
+    result = aero._stall_from_loading(prepared.loading)
+    root, tip, mid = prepared.wing_root_m, prepared.wing_tip_m, prepared.elevon_mid_m
     positions = np.asarray(result["stations_y"])
     right = np.flatnonzero(positions >= root)
     right = right[np.argsort(positions[right])]
-    mid = sum(hinge_interval_m) / 2
     if not len(right) or not positions[right[0]] <= mid <= positions[right[-1]]:
         raise ValueError("No LL strips bracket the elevon's projected midspan")
     result["elevon_mid_y_m"] = mid
@@ -265,6 +290,12 @@ def wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_facto
     ))
     result["geometry"] = "bare main wing with elevons, omitting tip-fin blend and fins"
     return result
+
+
+def wing_stall(airplane, mass_kg, atmosphere, hinge_interval_m, *, section_factor, pitch=0.):
+    return finish_wing_stall(prepare_wing_stall(
+        airplane, mass_kg, atmosphere, hinge_interval_m, section_factor=section_factor, pitch=pitch,
+    ))
 
 
 def fit_loading_exponent(eta, circulation):
