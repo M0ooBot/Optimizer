@@ -146,6 +146,101 @@
         "cruise_evidence": 448.381,
         "hand_launch_screens": 0.023
       }
+    },
+    {
+      "evaluation_id": "evaluation-87b27acd9ea44ee7a9b7f29d7355d779",
+      "source_commit": "33ab1f0430dbd07f9528f8955361bd552b1d9c9b",
+      "model_sha256": "6f5b0f36a076ff4f8d5101f31748eb5f15094dbffc178b7dbd9437b13705a0d4",
+      "effective_cpu_limit": 12,
+      "peak_workers": 8,
+      "evaluation_wall_seconds": 693.376,
+      "mcp_round_trip_seconds": 695.635,
+      "worker_memory_budget_bytes": 16757807514,
+      "peak_active_task_reservation_bytes": 16751013888,
+      "peak_sampled_process_tree_rss_bytes": 13944901632,
+      "minimum_sampled_wsl_available_bytes": 7381082112,
+      "peak_sampled_avl_processes": 8,
+      "stage_elapsed_seconds": {
+        "stall_batch": 160.241,
+        "nominal_trims": 180.339,
+        "hand_launch_screens": 280.527,
+        "roll_authority": 333.823,
+        "full_throttle_trims": 532.022,
+        "cruise_evidence": 315.699,
+        "cg_scan": 0.047
+      },
+      "case_batch_exclusive_seconds": 712.292,
+      "case_batch_exclusive_seconds_by_batch": {
+        "stall_loading": 0.748,
+        "stall_polars": 50.083,
+        "nominal_trims": 0.029,
+        "roll_authority": 44.929,
+        "full_throttle_trims": 340.352,
+        "cruise_evidence": 184.085,
+        "hand_launch_screens": 92.066
+      },
+      "solver_tasks": {
+        "avl_call": {
+          "calls": 124,
+          "seconds": 2697.357
+        },
+        "lifting_line": {
+          "calls": 42,
+          "seconds": 325.811
+        },
+        "section_load": {
+          "calls": 6,
+          "seconds": 294.075
+        },
+        "attached_flow_polars": {
+          "calls": 6,
+          "seconds": 36.857
+        },
+        "section_stall_polars": {
+          "calls": 72,
+          "seconds": 331.235
+        }
+      },
+      "launch_solver_tasks": {
+        "w5_avl": {
+          "calls": 64,
+          "seconds": 1460.344
+        },
+        "w10_avl": {
+          "calls": 12,
+          "seconds": 212.684
+        }
+      },
+      "coverage": {
+        "solved_trim_cases": 16,
+        "solved_full_throttle_cases": 8,
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "cg_status": "open",
+        "cg_stations_verified": 0
+      },
+      "parity": {
+        "archive_input_hashes_match": true,
+        "whole_record_audit_differences": 0,
+        "audit_absolute_tolerance": 1e-12,
+        "audit_relative_tolerance": 1e-8,
+        "differing_evidence_numeric_values": 22,
+        "maximum_absolute_evidence_numeric_difference": 4.440892098500626e-16,
+        "differing_other_evidence_values": 0
+      },
+      "ideal_measured_work_floor": {
+        "disjoint_solver_task_seconds": 3685.335,
+        "seconds_at_measured_cpu_limit": 307.111,
+        "seconds_at_observed_peak_workers": 460.667,
+        "w5_seconds_at_observed_peak_workers": 182.543
+      },
+      "critical_chain_elapsed_seconds": 674.403
     }
   ]
 }
