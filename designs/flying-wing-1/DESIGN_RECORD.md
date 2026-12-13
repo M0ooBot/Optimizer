@@ -185,7 +185,8 @@ First search run through both MCP servers. Candidate definitions are on the Wing
 | C5 | `fw3l1-c5-stall-light` | Withdrawn draft |
 | C6 | `fw3l1-c6-compromise-light` | Withdrawn draft |
 | New C3 | `fw3l1-next3-stable-light` | Evaluated. Passes W6 and W12, fails W7. Designed from C2's result, unrelated to the withdrawn C3. |
-| New C4 | `fw3l1-c4-motor-fwd-b-light2` | Planned, not evaluated. Motor 70 mm forward in an uncut wing, less sweep, 10×8 propeller. Waits for the designer. |
+| C4 plan | `fw3l1-c4-motor-fwd-b-light2` | Superseded plan, never evaluated (regular PLA). |
+| New C4 | `fw3l1-c4-lw-light` | LW-PLA outer wing, free tip, motor 70 mm forward in an uncut wing. Evaluation running. |
 
 None of the withdrawn drafts has a result. Their shapes came from the estimator alone, or from A unchanged for C1. Their numbers below are estimates and must not be used as evidence or to rank C2. C2's result also showed that the estimator treated toed-out fins wrongly, so the trim, yaw and Dutch roll estimates for C3 to C6 are wrong, not just unproven. The definitions and history stay for reference.
 
@@ -503,3 +504,65 @@ Designer ruling: C4 moves the motor and propeller forward through the workbook s
 **Other open items for C4.**
 - The light spar screen reports 3.6 mm socket engagement. This is the screen whose answer depends on box placement, so it is noted, not acted on.
 - All six folding propellers are screened once C4 has a saved evaluation.
+
+### C4: LW-PLA outer wing, free tip, motor forward (2026-12-12, evaluated)
+
+Designer rulings since the C4 plan:
+- The tip and fins are the agent's choice within WingBuilder's fin rules, which are unchanged. The 1.30 m span limit is hard.
+- The rest of the wing is normal design freedom. "No deeper chord" is lifted.
+- The motor and propeller stay 70 mm forward, the wing stays uncut, and the 10×8 folding is kept.
+- Material: LW-PLA everywhere outside the centre section, except the band where the wing turns into each fin, which stays regular PLA.
+- These rulings replace the earlier cant-45° request. This C4 replaces the regular-PLA C4 plan above, which was never evaluated.
+
+**Material rates** (provisional, kg/m² projected, low / expected / high; none is from a weighed print):
+
+| Row | Regular PLA (spec 1) | C4 | Source |
+|---|---|---|---|
+| Outer panels | 1.5 / 1.8 / 2.15 | 0.72 / 0.85 / 1.02 | `utat-lwpla-outer-panel-v1`: four UT27 v2.7/v3.0 Plane Slicer estimates ([preset](../../docs/UTAT_LWPLA_OUTER_PANEL.md)). The FW1 candidate A outer panel sliced in LW-PLA gave 0.824. |
+| Elevons | 0.95 / 1.1 / 1.35 | 0.62 / 0.75 / 0.90 | UT27 v2.7 and v3.0 aileron Plane Slicer estimates over the aileron STEPs' projected areas: 3.42 g / 4573 mm² = 0.748 and 3.55 g / 4951 mm² = 0.717 (brim included). The band is −17 / +20 %, as in the outer-panel preset. |
+| Fins | 0.95 / 1.15 / 1.4 | 0.866 / 1.04 / 1.261 | Area-weighted: the transition band at the regular-PLA fin rate, the rest at the LW-PLA outer-panel rate (below). |
+| Centre section | 1.8 / 2.5 / 3.2 | unchanged | Regular PLA. |
+
+**Transition band, as treated.** The band is the lower half of each fin by leading-edge arc length, measured from the attach section (wing η 0.9) along the sampled leading edge.
+- On this fin the arc is 612.4 mm, so the band is the first 306.2 mm. It ends near 601.1 mm off the centreline and 74.4 mm above the wing datum.
+- The band holds 63.5 % of the fin area, because the fin's chord is largest there.
+- The designer can move this boundary. A shorter band lowers the fin rate.
+
+**Simplification.** The mass model gives each fin a single rate, spread evenly over the fin. The heavier band really sits lower and further forward, so the model puts the fin's mass too far aft and too high:
+- about 1.8 mm of aircraft CG aft, using the estimator's fin mass
+- up to 3.9 mm aft and 1.5 mm up if the fin area is counted along the 3D leading edge.
+
+The predicted CG is therefore slightly aft. That is conservative for the margin floor (W2) and not conservative for the forward-CG checks.
+
+**Definition** (`aircraft/fw1/fw3-loop-1/c4-lw-tip.json` on the WingBuilder branch, revision `fw3l1-c4-lw`, bundle `fw3l1-c4-lw-light`, workbook SHA-256 9b5787d5…):
+- **Wing:** panel 346 mm long, root chord 330 mm, tip chord 230 mm, leading-edge sweep tan 0.60 (31°). Centre chord 520 mm, with the nose unchanged.
+- **Twist:** 7° at the centreline, −2° at η 0.6 and −5.7° at the tip.
+- **Profiles:** as C3.
+- **Fins:** cant 64°, leading sweep 65.8° (13° above the rule's minimum for this cant and wing sweep), rise 163 mm, tip chord 90 mm, toe-out 9.5°, attach at 0.9, bend 0.8.
+- **Installation:** the uncut-wing C4 plan's (motor face 238 mm, disc 268 mm, 10×8 folding, pack −98 to −90 mm), with the new rates.
+- **Span:** 1.2958 m (fin-cap semispan 647.9 mm).
+
+**Why this tip and wing.**
+- **Area and mass:** the lighter outer wing pays for more area. The panel is 35 mm longer and the chords are deeper, so the area grows from 0.235 to 0.287 m² at about 0.84 kg.
+- **Twist:** C3's twist made the outer panel stall first. Here the root is set high and the mid-span washed out, so the first section to stall is at 17 % semispan.
+- **Fins:** upright (cant 64°) to keep the longer panel inside 1.30 m.
+- **Fin sizes the rules refused:**
+  - Fins lower than 163 mm failed `droop_within_wing_curvature` by 0.01 to 0.04 µm over its 0.1 µm tolerance.
+  - More tip washout broke the front-view trailing-edge rule.
+  - A longer nose to carry the pack forward raised the estimated stall speed.
+- **Toe-out:** the 9.5° toe-out recentres the elevon trim.
+
+**Estimator prediction** (saved run; known bias: margin −0.4 %, elevon +0.5 to +0.8°, Cn_β +2.5 %, stall 0.34 m/s low):
+
+| | C3 (evaluated) | C4 estimate | C4 expected from evaluator (estimate plus bias) |
+|---|---|---|---|
+| Mass | 0.891 kg | 0.8403 kg | about 0.84 kg |
+| Wing area | 0.239 m² | 0.287 m² | |
+| Static margin, cases | 7.1–9.6 % | 4.7–8.5 % | about 5.1–8.9 %, so W2 is likely open below the 7 % band edge |
+| Elevon trim, launch to fast | −3.5° to +3.1° | −4.4° to +1.6° | inside one third of throw |
+| Cn_β, cruise | 0.0546–0.0561 | 0.0594 | about 0.058, a W6 pass |
+| Dutch roll damping, nominal / worst edge | 0.103–0.107 / 0.088 | 0.111 / 0.096 | a W12 pass |
+| First-section stall (W7) | 9.60 m/s at 94 %, elevon 88 % | 7.89 m/s at 17 %, elevon 93 % | about 8.2 m/s. Speed and elevon fraction still fail; location passes. |
+| Launch speed (W10) | 11.5 / 11.1 m/s | | roughly 9.8 m/s if it scales with stall speed; rough |
+
+All six folding propellers will be screened on the saved result.
