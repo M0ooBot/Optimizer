@@ -1,9 +1,12 @@
+from contextlib import redirect_stdout
+import io
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tools.fw_successor_fixtures import (
-    FIXTURE_IDS, MANIFEST, read_json, sha256, verify_fixture_roster, verify_pin,
+    FIXTURE_IDS, MANIFEST, audit_launch, read_json, sha256, verify_fixture_roster, verify_pin,
 )
 
 
@@ -38,3 +41,21 @@ class SuccessorFixtureTests(unittest.TestCase):
             artifact.write_bytes(b"\x00\n")
             with self.assertRaisesRegex(ValueError, "artifact"):
                 verify_pin(pin, root)
+
+    def test_launch_verifier_distinguishes_primary_from_lookup_sensitivity(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            state = {"id": "full", "profile": {"covered": 189}}
+            (folder / "combined.json").write_text(json.dumps({"cases": [
+                {"speed_ms": 8, "mode": "full", "status": "unresolved", "state": state}
+            ]}))
+            (folder / "window-results.json").write_text(json.dumps({"recovered": [
+                {"id": "full", "axial_error_n": 4.19}
+            ]}))
+            output = io.StringIO()
+            with redirect_stdout(output):
+                report = audit_launch(folder, lambda *args, **kwargs: "8 m/s, excess N 4.19")
+            self.assertIn("sensitivity only | 8 m/s", output.getvalue())
+            self.assertIn("primary full-thrust axial excess unresolved", output.getvalue())
+            self.assertIsNone(report["primary_8_ms_full_thrust"]["axial_excess_n"])
+            self.assertEqual(report["lookup_sensitivity_plus_9_deg_8_ms_full_thrust"]["axial_excess_n"], 4.19)

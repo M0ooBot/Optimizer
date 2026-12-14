@@ -28,6 +28,14 @@ def _valid_number(value, low=0):
     return type(value) in (int, float) and isfinite(value) and value > low
 
 
+def _freeze(value):
+    if isinstance(value, dict):
+        return tuple((key, _freeze(item)) for key, item in sorted(value.items()))
+    if isinstance(value, (list, tuple)):
+        return tuple(map(_freeze, value))
+    return value
+
+
 def _named(rows, label):
     names = [row["id"] for row in rows]
     if any(not isinstance(name, str) or not name or "." in name for name in names):
@@ -143,10 +151,12 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
 
     rows = {}
     shares = []
+    reusable = {}
     recovery_candidates = 0
 
     def condition(point, placement, *, power=None, path=None, extra=None):
-        result = {"speed_m_s": point.get("speed_m_s"), "speed_source": point.get("source"),
+        speed = point.get("speed_m_s")
+        result = {"speed_m_s": speed if _valid_number(speed, -1) else None, "speed_source": point.get("source"),
                   "power": power, "path_deg": path, "placement": placements[placement],
                   "purpose": point.get("rationale"), "revision": mission["revision"],
                   "atmosphere": mission["primary"]["atmosphere"],
@@ -217,6 +227,20 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
         }
         return case_id
 
+    def share(case_id, producer, op, requirements, physical):
+        shares.append({
+            "requested_case_id": case_id, "satisfied_by": producer,
+            "placement": physical["placement"]["id"], "physical_condition": physical,
+            "operation": op, "requirement": requirements, "schedule": rows[producer]["schedule"],
+        })
+        rows[producer]["requirement"] = list(dict.fromkeys([*rows[producer]["requirement"], *requirements]))
+        return producer
+
+    def state_key(physical):
+        data = {key: value for key, value in physical.items() if key not in ("purpose", "speed_source")}
+        data["placement"] = {key: value for key, value in data["placement"].items() if key != "id"}
+        return _freeze(data)
+
     def ready(case_id, point, placement, op, requirements, dependencies, **kwargs):
         if not _valid_number(point.get("speed_m_s")) or not point.get("source"):
             return add(case_id, "unresolved", requirements, dependencies, schedule="gap",
@@ -224,6 +248,12 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
                        eligibility="required speed or declaration source missing or invalid")
         physical = condition(point, placement, power=kwargs.pop("power", None),
                              path=kwargs.pop("path", None), extra=kwargs.pop("extra", None))
+        if op in ("off", "powered", "roll-estimate", "roll-direct"):
+            key = (op, tuple(dict.fromkeys(dependencies)), kwargs.get("schedule", "required"), state_key(physical))
+            if producer := reusable.get(key):
+                rows[producer]["priority"] = min(rows[producer]["priority"], kwargs.get("priority", 40))
+                return share(case_id, producer, op, requirements, physical)
+            reusable[key] = case_id
         return add(case_id, op, requirements, dependencies, physical=physical, **kwargs)
 
     geometry = add("geometry", "geometry", ["W1", "W8", "W9", "W10"], priority=0,
@@ -238,7 +268,6 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
     cruise_powered = []
     cruise_direct = {}
     if cruise is not None:
-        direct_keys = {}
         grid_placements = [placements[key] for key in grid]
         grid_signatures = {
             (row["battery_x_m"], row["mass_kg"], tuple(row["cg_xyz_m"])) for row in grid_placements
@@ -246,15 +275,10 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
         for index, place in enumerate(dict.fromkeys([*cruise_placements, grid[0], grid[-1]])):
             state = placements[place]
             signature = (state["battery_x_m"], state["mass_kg"], tuple(state["cg_xyz_m"]))
-            if signature not in direct_keys:
-                direct_keys[signature] = ready(
-                    f"cruise.{place}.off", cruise, place, "off", ["W2", "W3", "W4", "W6", "W12"],
-                    base, priority=10 + index, power="off", path=0,
-                    direct_cg_check=signature in grid_signatures)
-            else:
-                shares.append({"requested_case_id": f"cruise.{place}.off",
-                               "satisfied_by": direct_keys[signature], "placement": place})
-            cruise_direct[place] = direct_keys[signature]
+            cruise_direct[place] = ready(
+                f"cruise.{place}.off", cruise, place, "off", ["W2", "W3", "W4", "W6", "W12"],
+                base, priority=10 + index, power="off", path=0,
+                direct_cg_check=signature in grid_signatures)
         for place in cruise_placements:
             cruise_powered.append(ready(
                 f"cruise.{place}.powered", cruise, place, "powered", ["W2", "W3", "W4", "endurance"],
@@ -297,16 +321,20 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
     control_sources = [*cruise_direct.values(), *cruise_powered, *fast_cases]
     for _, _, trims in launch_groups:
         control_sources.extend(trims)
+    refinements = [row["id"] for row in rows.values()
+                   if row.get("direct_cg_check") and row["schedule"] == "refinement"]
     if control_sources:
-        common = add("controls.common-travel", "control-travel", ["W3", "W4"], control_sources,
+        common = add("controls.common-travel", "control-travel", ["W3", "W4"], [*control_sources, *refinements],
                      physical={"signed_stops_deg": mission.get("signed_control_stops_deg"),
                                "pitch_offsets_deg": pitch}, priority=35,
-                     eligibility="update provisional travel as trims or gaps arrive; final coverage waits for each dependency")
+                     eligibility="update provisional travel as trims or gaps arrive; final coverage waits for each dependency's terminal outcome",
+                     skippable_dependencies=refinements,
+                     skipped_dependency_outcome="settled without dispatch when refinement is ineligible")
     for prefix, point, trims in launch_groups:
         estimates = [
-            ready(f"{trim}.roll-estimate", point, forward, "roll-estimate", ["W4", "W5"],
+            ready(f"{prefix}.{mode}.roll-estimate", point, forward, "roll-estimate", ["W4", "W5"],
                   (trim,), extra={"pitch_offsets_deg": pitch, "helix_targets": [-helix, helix]})
-            for trim in trims
+            for mode, trim in zip(("off", "level", "full-path", "steady"), trims, strict=True)
         ]
         initial_rolls = []
         for selection in range(1 + limits["roll_reselection_per_speed"]):
@@ -342,26 +370,38 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
                     priority=50, schedule="gap", eligibility="phase declared with no valid speed")
                 continue
             add(f"flow5.{phase}", "flow5", ["induced drag diagnostic"], candidates,
-                physical={"bind_to_selected_case": candidates, "selection_metric": selection,
+                physical={"bind_to_selected_case": list(dict.fromkeys(candidates)), "selection_metric": selection,
                           "tie_break": "declared candidate order"},
                 priority=50, schedule="conditional",
                 eligibility="phase settled, select supported directly verified state; no replacement work",
                 bracket_samples=limits["flow5_bracket_samples"], direct_matches=1)
 
-    eligible_variation_sources = [
-        row for row in rows.values()
-        if row["operation"] in ("off", "powered", "static", "cg-estimate")
-        and row["schedule"] != "refinement"
+    variation_operations = {"off", "powered", "static", "cg-estimate"}
+    logical_variation_sources = [
+        (row["id"], row["id"], row["physical_condition"], row["requirement"])
+        for row in rows.values()
+        if row["operation"] in variation_operations and row["schedule"] != "refinement"
     ]
+    logical_variation_sources.extend(
+        (alias["requested_case_id"], alias["satisfied_by"], alias["physical_condition"], alias["requirement"])
+        for alias in shares
+        if alias["operation"] in variation_operations and alias["schedule"] != "refinement"
+    )
     for variation in mission["variations"]:
         variant_placements = {row["id"]: row for row in variation["placements"]}
-        for source in eligible_variation_sources:
-            physical = dict(source["physical_condition"])
-            physical["placement"] = variant_placements[physical["placement"]["id"]]
+        variant_states = {}
+        for requested, producer, original, requirements in logical_variation_sources:
+            physical = dict(original)
+            physical["placement"] = variant_placements[original["placement"]["id"]]
             physical["mass_case"] = variation["mass_case"]
             physical["atmosphere"] = variation["atmosphere"]
-            add(f"variation.{variation['id']}.{source['id']}", "variations", source["requirement"],
-                (source["id"],), physical=physical, priority=45,
+            case_id = f"variation.{variation['id']}.{requested}"
+            key = (producer, state_key(physical))
+            if alias_producer := variant_states.get(key):
+                share(case_id, alias_producer, "variations", requirements, physical)
+                continue
+            variant_states[key] = add(
+                case_id, "variations", requirements, (producer,), physical=physical, priority=45,
                 eligibility="assess compatibility and recompute; missing direct evidence remains open")
 
     for requirement, reason in (
@@ -402,7 +442,8 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
         "protocol_id": protocol["id"], "limits": limits, "rows": list(rows.values()),
         "tolerances": protocol["tolerances"],
         "shared_cases": shares,
-        "required_cases": len(shares) + sum(group["requested_cases"] for group in by_operation.values()),
+        "required_cases": sum(alias["schedule"] != "refinement" for alias in shares)
+                          + sum(group["requested_cases"] for group in by_operation.values()),
         "by_operation": by_operation, "mandatory_work": asdict(mandatory), "nominal_work": asdict(nominal),
         "request_maximum": asdict(maximum),
         "resources": {"workers": workers, "memory_budget_mib": memory_mib,

@@ -91,6 +91,29 @@ def audit_drag(replays, study):
                   f"Changed MH45 coverage or error count for {name}")
 
 
+def audit_launch(folder, run):
+    output = run(folder / "verify.py", capture=True)
+    primary = read_json(folder / "combined.json")
+    sensitivity = read_json(folder / "window-results.json")
+    full = next(row for row in primary["cases"] if row["speed_ms"] == 8 and row["mode"] == "full")
+    state = full["state"]
+    changed = next(row for row in sensitivity["recovered"] if row["id"] == state["id"])
+    check(full["status"] == "unresolved" and state["profile"]["covered"] == 189
+          and state.get("axial_error_n") is None and changed["axial_error_n"] > 0,
+          "Launch primary axial gap or +9 degree sensitivity differs")
+    for line in output.splitlines():
+        if line.startswith("8 m/s, excess N"):
+            print(f"+9 deg lookup sensitivity only | {line}")
+        else:
+            print(line)
+    print("8 m/s primary full-thrust axial excess unresolved | profile coverage 189/190")
+    return {
+        "primary_8_ms_full_thrust": {"axial_excess_n": None, "profile_covered": 189,
+                                     "profile_total": 190, "status": "unresolved"},
+        "lookup_sensitivity_plus_9_deg_8_ms_full_thrust": {"axial_excess_n": changed["axial_error_n"]},
+    }
+
+
 def verify_b06_catalog(b06, frozen):
     actual = {file.name: sha256(file, normalize_lf=True)
               for file in (b06 / "data/catalog").glob("*.json")}
@@ -139,8 +162,9 @@ def verify(output):
         "QT_QPA_PLATFORM": "offscreen",
     }
 
-    def run(*args):
-        subprocess.run([sys.executable, "-B", *map(str, args)], cwd=study, env=env, check=True)
+    def run(*args, capture=False):
+        return subprocess.run([sys.executable, "-B", *map(str, args)], cwd=study, env=env, check=True,
+                              stdout=subprocess.PIPE if capture else None, text=capture).stdout
 
     run("-m", "tools.fw_study_2.verify")
     frozen = output / "frozen-b19"
@@ -173,7 +197,7 @@ def verify(output):
         check(lf_bytes(result) == lf_bytes(controls / f"{name}-parity.json"),
               f"Archived {name} parity result differs")
     audit_drag(replays, study)
-    run(replays / "docs/studies/fw-launch-b/verify.py")
+    launch = audit_launch(replays / "docs/studies/fw-launch-b", run)
     flow = output / "flow"
     flow.mkdir()
     flow_replay = replays / "docs/studies/fw-flow-b"
@@ -192,6 +216,7 @@ def verify(output):
         "checks": ["fixture_roster", "input_hashes", "study2_and_parent_manifests", "pinned_b19_unpack",
                    "b06_catalog_identity", "compact_and_aero_parity", "drag_saved_records",
                    "launch_offline_audit", "flow_native_reconstruction", "cg_interval_labels"],
+        "launch": launch,
         "solver_calls": 0,
         "lifting_line_calls": 0,
     }

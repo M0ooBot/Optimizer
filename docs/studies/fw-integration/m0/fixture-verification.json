@@ -44,6 +44,17 @@
     "flow_native_reconstruction",
     "cg_interval_labels"
   ],
+  "launch": {
+    "primary_8_ms_full_thrust": {
+      "axial_excess_n": null,
+      "profile_covered": 189,
+      "profile_total": 190,
+      "status": "unresolved"
+    },
+    "lookup_sensitivity_plus_9_deg_8_ms_full_thrust": {
+      "axial_excess_n": 4.187458933577227
+    }
+  },
   "solver_calls": 0,
   "lifting_line_calls": 0
 }

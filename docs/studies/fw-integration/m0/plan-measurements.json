@@ -1,10 +1,10 @@
 {
   "schema": "fw-m0-plan-measurement-v1",
-  "protocol_id": "fw-m0-b19-dry-run-v1",
+  "protocol_id": "fw-m0-b19-dry-run-v2",
   "environment": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
     "cpu_model": "Intel(R) Core(TM) Ultra 9 285",
-    "available_memory_kib": 17166232,
+    "available_memory_kib": 15498640,
     "affinity": [
       0,
       1,
@@ -16,9 +16,9 @@
       7
     ],
     "load_average": [
-      1.2978515625,
-      1.26806640625,
-      0.88916015625
+      2.14111328125,
+      1.39697265625,
+      1.04296875
     ],
     "memory_pressure": [
       "some avg10=0.00 avg60=0.00 avg300=0.00 total=27091667",
@@ -28,7 +28,7 @@
   "final_environment": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
     "cpu_model": "Intel(R) Core(TM) Ultra 9 285",
-    "available_memory_kib": 17137484,
+    "available_memory_kib": 15413100,
     "affinity": [
       0,
       1,
@@ -40,23 +40,23 @@
       7
     ],
     "load_average": [
-      1.2978515625,
-      1.26806640625,
-      0.88916015625
+      2.14111328125,
+      1.39697265625,
+      1.04296875
     ],
     "memory_pressure": [
       "some avg10=0.00 avg60=0.00 avg300=0.00 total=27091667",
       "full avg10=0.00 avg60=0.00 avg300=0.00 total=27014053"
     ]
   },
-  "client_process_high_water_kib": 30200,
+  "client_process_high_water_kib": 31112,
   "provenance": {
-    "source_revision": "7b5618d348bb991ef97bc78b7eb70390eabe8ac1",
+    "source_revision": "c5dff848f26c99c36f913d76591819dc65405953",
     "source_sha256": {
-      "src/planeopt/fw_successor_plan.py": "e842ffe717a6990d9b6d57fca0025489391c6a14863c4c0e5ade7aefd0422392",
+      "src/planeopt/fw_successor_plan.py": "cf596c6f321edafd6fcc39cfce2cb8089d44b914c535c173b3e3bd40f200ca18",
       "tools/fw_successor_plan.py": "959bbae4acf94482ea4da9db3322c35502700dc6b4d6668459cfeda70bbf0022",
       "tools/fw_successor_plan_benchmark.py": "a4d970102fa344e900a8528ab7f1e75ec47d4ab53d6d14006dd798ca0133443d",
-      "docs/studies/fw-integration/m0/plan-protocol.json": "3c91dc58baafb3c9efe91d576d9132b5420cd63c7098c264b0336352ff2fc39d",
+      "docs/studies/fw-integration/m0/plan-protocol.json": "49c60b032af259e7568862e5d1e2c7c21cdc01aa3145d8ae7a83a1977b7b73ef",
       "docs/studies/fw-integration/m0/plan-b19.json": "6b30eb251df49c324a8d347178616dcf743378c135107160d801a93b55e68eea"
     },
     "python_version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
@@ -71,16 +71,16 @@
     "cold": [
       {
         "arm": "baseline",
-        "startup_ns": 104678500,
-        "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-        "required_cases": 183,
+        "startup_ns": 109440815,
+        "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+        "required_cases": 188,
         "nominal_work": {
-          "task_dispatches": 178,
+          "task_dispatches": 182,
           "native_invocations": 40,
           "native_operating_points": 48,
           "retries": 0,
-          "profile_passes": 135,
-          "propulsion_calculations": 136,
+          "profile_passes": 139,
+          "propulsion_calculations": 140,
           "local_trim_iterations": 9,
           "direct_cg_checks": 2,
           "roll_commands": 12,
@@ -90,12 +90,12 @@
           "flow5_points_selected": 2
         },
         "request_maximum": {
-          "task_dispatches": 197,
+          "task_dispatches": 201,
           "native_invocations": 163,
           "native_operating_points": 171,
           "retries": 8,
-          "profile_passes": 153,
-          "propulsion_calculations": 154,
+          "profile_passes": 157,
+          "propulsion_calculations": 158,
           "local_trim_iterations": 486,
           "direct_cg_checks": 9,
           "roll_commands": 24,
@@ -104,30 +104,30 @@
           "vsm_samples": 13,
           "flow5_points_selected": 2
         },
-        "server_wall_ns": 4993972,
-        "server_cpu_ns": 4994481,
-        "client_wall_ns": 5140419,
+        "server_wall_ns": 7288693,
+        "server_cpu_ns": 7289975,
+        "client_wall_ns": 7434557,
         "worker_rss_before_kib": {
-          "VmHWM": 20812,
-          "VmRSS": 20812
+          "VmHWM": 20712,
+          "VmRSS": 20712
         },
         "worker_rss_after_kib": {
-          "VmHWM": 22244,
-          "VmRSS": 21740
+          "VmHWM": 22384,
+          "VmRSS": 21716
         }
       },
       {
         "arm": "instrumented",
-        "startup_ns": 99957841,
-        "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-        "required_cases": 183,
+        "startup_ns": 109590003,
+        "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+        "required_cases": 188,
         "nominal_work": {
-          "task_dispatches": 178,
+          "task_dispatches": 182,
           "native_invocations": 40,
           "native_operating_points": 48,
           "retries": 0,
-          "profile_passes": 135,
-          "propulsion_calculations": 136,
+          "profile_passes": 139,
+          "propulsion_calculations": 140,
           "local_trim_iterations": 9,
           "direct_cg_checks": 2,
           "roll_commands": 12,
@@ -137,12 +137,12 @@
           "flow5_points_selected": 2
         },
         "request_maximum": {
-          "task_dispatches": 197,
+          "task_dispatches": 201,
           "native_invocations": 163,
           "native_operating_points": 171,
           "retries": 8,
-          "profile_passes": 153,
-          "propulsion_calculations": 154,
+          "profile_passes": 157,
+          "propulsion_calculations": 158,
           "local_trim_iterations": 486,
           "direct_cg_checks": 9,
           "roll_commands": 24,
@@ -151,22 +151,22 @@
           "vsm_samples": 13,
           "flow5_points_selected": 2
         },
-        "allocations_peak_bytes": 1217818,
+        "allocations_peak_bytes": 1381052,
         "stages_ns": {
-          "parse": 365504,
-          "build": 19197641,
-          "serialize_and_hash": 14387423
+          "parse": 388383,
+          "build": 24863100,
+          "serialize_and_hash": 12563963
         },
-        "server_wall_ns": 34167288,
-        "server_cpu_ns": 34136316,
-        "client_wall_ns": 34360369,
+        "server_wall_ns": 38107572,
+        "server_cpu_ns": 38098779,
+        "client_wall_ns": 38265088,
         "worker_rss_before_kib": {
-          "VmHWM": 20744,
-          "VmRSS": 20744
+          "VmHWM": 20836,
+          "VmRSS": 20836
         },
         "worker_rss_after_kib": {
-          "VmHWM": 22560,
-          "VmRSS": 21932
+          "VmHWM": 23208,
+          "VmRSS": 22464
         }
       }
     ],
@@ -174,15 +174,15 @@
       [
         {
           "arm": "baseline",
-          "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-          "required_cases": 183,
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
           "nominal_work": {
-            "task_dispatches": 178,
+            "task_dispatches": 182,
             "native_invocations": 40,
             "native_operating_points": 48,
             "retries": 0,
-            "profile_passes": 135,
-            "propulsion_calculations": 136,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
             "local_trim_iterations": 9,
             "direct_cg_checks": 2,
             "roll_commands": 12,
@@ -192,12 +192,12 @@
             "flow5_points_selected": 2
           },
           "request_maximum": {
-            "task_dispatches": 197,
+            "task_dispatches": 201,
             "native_invocations": 163,
             "native_operating_points": 171,
             "retries": 8,
-            "profile_passes": 153,
-            "propulsion_calculations": 154,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
             "local_trim_iterations": 486,
             "direct_cg_checks": 9,
             "roll_commands": 24,
@@ -206,29 +206,29 @@
             "vsm_samples": 13,
             "flow5_points_selected": 2
           },
-          "server_wall_ns": 4895286,
-          "server_cpu_ns": 4897092,
-          "client_wall_ns": 5199616,
+          "server_wall_ns": 5747050,
+          "server_cpu_ns": 5730263,
+          "client_wall_ns": 6030536,
           "worker_rss_before_kib": {
-            "VmHWM": 22244,
-            "VmRSS": 21740
+            "VmHWM": 22384,
+            "VmRSS": 21716
           },
           "worker_rss_after_kib": {
-            "VmHWM": 22572,
-            "VmRSS": 22424
+            "VmHWM": 22676,
+            "VmRSS": 22420
           }
         },
         {
           "arm": "instrumented",
-          "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-          "required_cases": 183,
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
           "nominal_work": {
-            "task_dispatches": 178,
+            "task_dispatches": 182,
             "native_invocations": 40,
             "native_operating_points": 48,
             "retries": 0,
-            "profile_passes": 135,
-            "propulsion_calculations": 136,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
             "local_trim_iterations": 9,
             "direct_cg_checks": 2,
             "roll_commands": 12,
@@ -238,12 +238,12 @@
             "flow5_points_selected": 2
           },
           "request_maximum": {
-            "task_dispatches": 197,
+            "task_dispatches": 201,
             "native_invocations": 163,
             "native_operating_points": 171,
             "retries": 8,
-            "profile_passes": 153,
-            "propulsion_calculations": 154,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
             "local_trim_iterations": 486,
             "direct_cg_checks": 9,
             "roll_commands": 24,
@@ -252,37 +252,37 @@
             "vsm_samples": 13,
             "flow5_points_selected": 2
           },
-          "allocations_peak_bytes": 1219930,
+          "allocations_peak_bytes": 1248484,
           "stages_ns": {
-            "parse": 362976,
-            "build": 19220291,
-            "serialize_and_hash": 11577411
+            "parse": 396083,
+            "build": 21147710,
+            "serialize_and_hash": 10838523
           },
-          "server_wall_ns": 31358254,
-          "server_cpu_ns": 31358952,
-          "client_wall_ns": 31695543,
+          "server_wall_ns": 32579519,
+          "server_cpu_ns": 32580567,
+          "client_wall_ns": 32945903,
           "worker_rss_before_kib": {
-            "VmHWM": 22560,
-            "VmRSS": 21932
+            "VmHWM": 23208,
+            "VmRSS": 22464
           },
           "worker_rss_after_kib": {
-            "VmHWM": 22764,
-            "VmRSS": 22280
+            "VmHWM": 23424,
+            "VmRSS": 22812
           }
         }
       ],
       [
         {
           "arm": "instrumented",
-          "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-          "required_cases": 183,
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
           "nominal_work": {
-            "task_dispatches": 178,
+            "task_dispatches": 182,
             "native_invocations": 40,
             "native_operating_points": 48,
             "retries": 0,
-            "profile_passes": 135,
-            "propulsion_calculations": 136,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
             "local_trim_iterations": 9,
             "direct_cg_checks": 2,
             "roll_commands": 12,
@@ -292,12 +292,12 @@
             "flow5_points_selected": 2
           },
           "request_maximum": {
-            "task_dispatches": 197,
+            "task_dispatches": 201,
             "native_invocations": 163,
             "native_operating_points": 171,
             "retries": 8,
-            "profile_passes": 153,
-            "propulsion_calculations": 154,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
             "local_trim_iterations": 486,
             "direct_cg_checks": 9,
             "roll_commands": 24,
@@ -306,35 +306,35 @@
             "vsm_samples": 13,
             "flow5_points_selected": 2
           },
-          "allocations_peak_bytes": 1203674,
+          "allocations_peak_bytes": 1232244,
           "stages_ns": {
-            "parse": 557178,
-            "build": 18527579,
-            "serialize_and_hash": 9821266
+            "parse": 279487,
+            "build": 24177041,
+            "serialize_and_hash": 10390615
           },
-          "server_wall_ns": 29105655,
-          "server_cpu_ns": 29107678,
-          "client_wall_ns": 29394617,
+          "server_wall_ns": 35038827,
+          "server_cpu_ns": 35040861,
+          "client_wall_ns": 35304299,
           "worker_rss_before_kib": {
-            "VmHWM": 22764,
-            "VmRSS": 22280
+            "VmHWM": 23424,
+            "VmRSS": 22812
           },
           "worker_rss_after_kib": {
-            "VmHWM": 22764,
-            "VmRSS": 22548
+            "VmHWM": 23424,
+            "VmRSS": 23088
           }
         },
         {
           "arm": "baseline",
-          "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-          "required_cases": 183,
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
           "nominal_work": {
-            "task_dispatches": 178,
+            "task_dispatches": 182,
             "native_invocations": 40,
             "native_operating_points": 48,
             "retries": 0,
-            "profile_passes": 135,
-            "propulsion_calculations": 136,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
             "local_trim_iterations": 9,
             "direct_cg_checks": 2,
             "roll_commands": 12,
@@ -344,12 +344,12 @@
             "flow5_points_selected": 2
           },
           "request_maximum": {
-            "task_dispatches": 197,
+            "task_dispatches": 201,
             "native_invocations": 163,
             "native_operating_points": 171,
             "retries": 8,
-            "profile_passes": 153,
-            "propulsion_calculations": 154,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
             "local_trim_iterations": 486,
             "direct_cg_checks": 9,
             "roll_commands": 24,
@@ -358,116 +358,116 @@
             "vsm_samples": 13,
             "flow5_points_selected": 2
           },
-          "server_wall_ns": 4800026,
-          "server_cpu_ns": 4800118,
-          "client_wall_ns": 5064169,
+          "server_wall_ns": 5585757,
+          "server_cpu_ns": 5586709,
+          "client_wall_ns": 5886767,
           "worker_rss_before_kib": {
-            "VmHWM": 22572,
-            "VmRSS": 22424
-          },
-          "worker_rss_after_kib": {
-            "VmHWM": 22680,
-            "VmRSS": 22444
-          }
-        }
-      ],
-      [
-        {
-          "arm": "baseline",
-          "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-          "required_cases": 183,
-          "nominal_work": {
-            "task_dispatches": 178,
-            "native_invocations": 40,
-            "native_operating_points": 48,
-            "retries": 0,
-            "profile_passes": 135,
-            "propulsion_calculations": 136,
-            "local_trim_iterations": 9,
-            "direct_cg_checks": 2,
-            "roll_commands": 12,
-            "roll_corrections": 0,
-            "powered_corrections": 0,
-            "vsm_samples": 9,
-            "flow5_points_selected": 2
-          },
-          "request_maximum": {
-            "task_dispatches": 197,
-            "native_invocations": 163,
-            "native_operating_points": 171,
-            "retries": 8,
-            "profile_passes": 153,
-            "propulsion_calculations": 154,
-            "local_trim_iterations": 486,
-            "direct_cg_checks": 9,
-            "roll_commands": 24,
-            "roll_corrections": 48,
-            "powered_corrections": 18,
-            "vsm_samples": 13,
-            "flow5_points_selected": 2
-          },
-          "server_wall_ns": 4312131,
-          "server_cpu_ns": 4312831,
-          "client_wall_ns": 4505630,
-          "worker_rss_before_kib": {
-            "VmHWM": 22680,
-            "VmRSS": 22444
-          },
-          "worker_rss_after_kib": {
-            "VmHWM": 22700,
-            "VmRSS": 22468
-          }
-        },
-        {
-          "arm": "instrumented",
-          "ledger_sha256": "6084948d061c7a6c30f11f512fb73006f5b4ec4bbcd05ff1d4d904d22d2b56e1",
-          "required_cases": 183,
-          "nominal_work": {
-            "task_dispatches": 178,
-            "native_invocations": 40,
-            "native_operating_points": 48,
-            "retries": 0,
-            "profile_passes": 135,
-            "propulsion_calculations": 136,
-            "local_trim_iterations": 9,
-            "direct_cg_checks": 2,
-            "roll_commands": 12,
-            "roll_corrections": 0,
-            "powered_corrections": 0,
-            "vsm_samples": 9,
-            "flow5_points_selected": 2
-          },
-          "request_maximum": {
-            "task_dispatches": 197,
-            "native_invocations": 163,
-            "native_operating_points": 171,
-            "retries": 8,
-            "profile_passes": 153,
-            "propulsion_calculations": 154,
-            "local_trim_iterations": 486,
-            "direct_cg_checks": 9,
-            "roll_commands": 24,
-            "roll_corrections": 48,
-            "powered_corrections": 18,
-            "vsm_samples": 13,
-            "flow5_points_selected": 2
-          },
-          "allocations_peak_bytes": 1203674,
-          "stages_ns": {
-            "parse": 333919,
-            "build": 19641280,
-            "serialize_and_hash": 10191995
-          },
-          "server_wall_ns": 30328280,
-          "server_cpu_ns": 30329616,
-          "client_wall_ns": 30601691,
-          "worker_rss_before_kib": {
-            "VmHWM": 22764,
-            "VmRSS": 22548
+            "VmHWM": 22676,
+            "VmRSS": 22420
           },
           "worker_rss_after_kib": {
             "VmHWM": 22804,
-            "VmRSS": 22576
+            "VmRSS": 22184
+          }
+        }
+      ],
+      [
+        {
+          "arm": "baseline",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "server_wall_ns": 5728887,
+          "server_cpu_ns": 5730031,
+          "client_wall_ns": 5964414,
+          "worker_rss_before_kib": {
+            "VmHWM": 22804,
+            "VmRSS": 22184
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 22804,
+            "VmRSS": 22464
+          }
+        },
+        {
+          "arm": "instrumented",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "allocations_peak_bytes": 1232244,
+          "stages_ns": {
+            "parse": 332616,
+            "build": 20342653,
+            "serialize_and_hash": 10403041
+          },
+          "server_wall_ns": 31283657,
+          "server_cpu_ns": 31284928,
+          "client_wall_ns": 31611814,
+          "worker_rss_before_kib": {
+            "VmHWM": 23424,
+            "VmRSS": 23088
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 23424,
+            "VmRSS": 22620
           }
         }
       ]
@@ -475,17 +475,17 @@
   },
   "warm_client_summary": {
     "baseline": {
-      "median_ns": 5064169,
+      "median_ns": 5964414,
       "range_ns": [
-        4505630,
-        5199616
+        5886767,
+        6030536
       ]
     },
     "instrumented": {
-      "median_ns": 30601691,
+      "median_ns": 32945903,
       "range_ns": [
-        29394617,
-        31695543
+        31611814,
+        35304299
       ]
     }
   },
