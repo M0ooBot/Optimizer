@@ -42,6 +42,14 @@ def _archive(run_dir, paths, archive):
                     stream.addfile(member, data)
 
 
+def verify_inputs(destination, manifest):
+    """Require the archived digest of every frozen input before replay."""
+    for filename, expected in manifest["input_sha256"].items():
+        path = destination / filename
+        if not path.is_file() or sha256(path) != expected:
+            raise ValueError(f"Mismatch in frozen B19 file {filename}")
+
+
 def unpack(destination, archive=ARCHIVE):
     """Unpack the verified archive for replay. Returns the B19 geometry bundle."""
     data = json.loads(MANIFEST.read_text())
@@ -50,9 +58,7 @@ def unpack(destination, archive=ARCHIVE):
     destination.mkdir(parents=True, exist_ok=False)
     with tarfile.open(archive, "r:gz") as evidence:
         evidence.extractall(path=destination, filter="data")
-    for filename, expected in data["input_sha256"].items():
-        if sha256(destination / filename) != expected:
-            raise ValueError(f"Mismatch in unpacked B19 file {filename}")
+    verify_inputs(destination, data)
     return destination / BUNDLE
 
 

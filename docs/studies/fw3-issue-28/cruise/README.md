@@ -88,7 +88,7 @@ The full neutral CFD pair at the same angles and CG gives a body-normal secant n
 
 ## Replay
 
-Use the pinned solver environment and one compute core. The benchmark and the cruise replay use separate outputs. Run the following from the repository root after unpacking the [verified archive](../baseline/README.md).
+Use the pinned solver environment and one compute core. Cruise and pitch replay verify every frozen file digest and the prepared input bindings before evaluating loads. The benchmark and the cruise replay use separate outputs. Run the following from the repository root after unpacking the [verified archive](../baseline/README.md).
 
 ```bash
 export PYTHONPATH=src:.
@@ -97,7 +97,7 @@ python -m tools.aero29.cruise.replay --frozen /path/to/frozen --out /path/to/new
 python -m tools.aero29.cruise.plot /path/to/new-cruise/b19-cruise.json /path/to/new-cruise
 python -m tools.aero29.cruise.audit_profile /path/to/frozen /path/to/new-cruise \
   /path/to/new-cruise/b19-profile-range-audit.json
-python -m pytest -q tools/aero29/cruise/test_profiles.py
+python -m pytest -q tools/aero29/cruise
 ```
 
 The timing records measure complete requests through the public `screen_design` route.

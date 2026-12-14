@@ -10,15 +10,19 @@ from planeopt.mvp_evaluate import prepare_flying_wing_screen
 from planeopt.mvp_fw_avl import avl_session_scope
 from planeopt.mvp_fw_study import _Study
 
-from ..baseline.freeze import MANIFEST, STUDY, write_json
+from ..baseline.freeze import MANIFEST, STUDY, verify_inputs, write_json
 from ..baseline.solvers import run_avl
 
 
 def load_study(frozen):
     manifest = json.loads(MANIFEST.read_text())
+    verify_inputs(frozen, manifest)
     prepared = prepare_flying_wing_screen(
         frozen / "inputs/designs/flying-wing-1", "b19", frozen / "inputs/catalog",
     )
+    archived = json.loads((frozen / "result.json").read_text())
+    if prepared.input_hashes != archived["input_hashes"]:
+        raise ValueError("Prepared cruise inputs differ from the frozen B19 screen bindings")
     bindings = manifest["bindings"]
     for package in ("aerosandbox", "neuralfoil"):
         if prepared.provenance["solver_versions"][package] != bindings[package]:
