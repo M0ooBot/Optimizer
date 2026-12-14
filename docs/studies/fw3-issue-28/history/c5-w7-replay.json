@@ -1,0 +1,140 @@
+{
+  "evaluation": "evaluation-a98640351aea43c1a0bcac408357a177",
+  "optimizer_commit": "5c58dea2ae01305db5de1319248bafd31e365353",
+  "wingbuilder_commit": "bebc34ec1169b7af3b6700c213f15c358e0ce8f0",
+  "source_revision": "fw3l1-c5",
+  "versions": {
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "avl": "3.52"
+  },
+  "sha256": {
+    "result.json": "c7b7269e49413f21485110cf6894c2116a7a6c1e4604455dd75296de973bb332",
+    "candidate.json": "3da73fe9e219eb91904ba182c4b2e7e3a3357f053d1ac9239bccde8a053c8906",
+    "sections.json": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "definition.json": "9b0a9ada83580a53a58ac4918e88ad0390db0603879e628ea1579ea84e9d6de2",
+    "workbook.xlsx": "7a8c87344746e510b7277d8c1d72a26cbfad669908f2b28f5a9fee25807fe761"
+  },
+  "mass_kg": 0.9147507083932752,
+  "atmosphere": {
+    "input": "pressure_temperature",
+    "density_altitude_m": null,
+    "pressure_pa": 99535.95631091257,
+    "temperature_k": 293.15,
+    "density_kg_m3": 1.1828451563007547,
+    "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+  },
+  "reference": {
+    "area_convention": "main wing AeroSandbox planform area (true surface area, counted once)",
+    "area_m2": 0.3319567379176614,
+    "chord_convention": "main wing mean aerodynamic chord",
+    "chord_m": 0.3447757733649475,
+    "span_convention": "horizontally projected assembly span including fins and caps",
+    "span_m": 1.4964348210544884,
+    "coordinate_axes": {
+      "x": "aft",
+      "y": "right",
+      "z": "up"
+    },
+    "moment_reference_convention": "Use the full [x, y, z] CG in metres relative to the aircraft datum for each available flight state. Reused AVL results record their original solved CG. CG-independent ground-roll solves can use the aircraft datum."
+  },
+  "full_w7_status": "open",
+  "reported_expected_speed_margin_ms": -0.023399796871254708,
+  "replay_minus_archive_max_absolute": {
+    "v_stall_ms": 0.0,
+    "critical_semispan_fraction": 0.0,
+    "elevon_section_lift_fraction": 0.0,
+    "cl_at_first_section_stall": 0.0,
+    "linear_load_sample_cl": 0.0,
+    "ratios_at_stall": 0.0,
+    "stations_y": 0.0,
+    "stations_cl_max": 0.0
+  },
+  "modeled_first_section_limit": {
+    "v_stall_ms": 8.023399796871255,
+    "critical_semispan_fraction": 0.13762736841960482,
+    "critical_y": 0.07041016168346984,
+    "cl_at_first_section_stall": 0.7097855856667258,
+    "section_factor": 1.0,
+    "linear_load_sample_alpha_deg": [
+      0.0,
+      4.0
+    ],
+    "linear_load_sample_cl": [
+      0.15158863555103091,
+      0.27145865152946513
+    ],
+    "linear_load_sample_speed_ms": 8.44951991448203,
+    "spanwise_resolution": 16
+  },
+  "station_audit": {
+    "inboard_peak": {
+      "eta": 0.13762736841960482,
+      "y_m": 0.07041016168346984,
+      "utilization": 0.9999999990967633
+    },
+    "outboard_peak": {
+      "eta": 0.8599207041329245,
+      "y_m": 0.43993543223440423,
+      "utilization": 0.8189666830482254
+    },
+    "inboard_minus_outboard": 0.1810333160485379,
+    "outboard_last_tenth": {
+      "eta": 0.9013853826156737,
+      "y_m": 0.4611487617461787,
+      "utilization": 0.8112834973846994
+    },
+    "elevon_midpoint_utilization": 0.769592079079139,
+    "elevon_midpoint_reserve": 0.23040792092086104
+  },
+  "saved_launch": {
+    "warm": {
+      "off": {
+        "speed_ms": 9.628079756245505,
+        "alpha_deg": 3.83861,
+        "deflection_deg": -5.77715,
+        "cg_xyz_m": [
+          0.18899322716497266,
+          1.9867444028841737e-20,
+          0.0018228759883224845
+        ],
+        "aircraft_cl": 0.49291
+      },
+      "on": {
+        "speed_ms": 9.628079756245505,
+        "alpha_deg": 3.758726159260598,
+        "deflection_deg": -5.577364050764456,
+        "cg_xyz_m": [
+          0.18899322716497266,
+          1.9867444028841737e-20,
+          0.0018228759883224845
+        ],
+        "aircraft_cl": 0.49128
+      }
+    },
+    "cold": {
+      "off": {
+        "speed_ms": 9.110079146332593,
+        "alpha_deg": 4.17771,
+        "deflection_deg": -6.18553,
+        "cg_xyz_m": [
+          0.18899322716497266,
+          1.9867444028841737e-20,
+          0.0018228759883224845
+        ],
+        "aircraft_cl": 0.51299
+      },
+      "on": {
+        "speed_ms": 9.110079146332593,
+        "alpha_deg": 4.095021888433828,
+        "deflection_deg": -5.981430775477007,
+        "cg_xyz_m": [
+          0.18899322716497266,
+          1.9867444028841737e-20,
+          0.0018228759883224845
+        ],
+        "aircraft_cl": 0.51123
+      }
+    }
+  }
+}
