@@ -60,6 +60,57 @@
           }
         }
       }
+    },
+    {
+      "case": "true-scale-fx63137-alpha-4",
+      "chord_m": 0.0889,
+      "span_m": 0.3556,
+      "scale_relative_to_test": 1.0,
+      "reynolds": 100000.0,
+      "base_cell_m": 0.033,
+      "cells": 1004018,
+      "branches": {
+        "up": {
+          "CL": {
+            "experiment": 0.710744,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.023667775200000005,
+            "cfd": 0.7746501049111868,
+            "signed_cfd_minus_experiment": 0.06390610491118676
+          },
+          "CD": {
+            "experiment": 0.0791192,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.0021520422399999998,
+            "cfd": 0.07923526402484496,
+            "signed_cfd_minus_experiment": 0.00011606402484495848
+          },
+          "CM": {
+            "experiment": -0.14254,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.0065853479999999995,
+            "cfd": -0.17263185252272095,
+            "signed_cfd_minus_experiment": -0.030091852522720952
+          }
+        },
+        "down": {
+          "CL": {
+            "experiment": 0.7152222222222222,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.023816900000000002,
+            "cfd": 0.7746501049111868,
+            "signed_cfd_minus_experiment": 0.059427882688964595
+          },
+          "CD": {
+            "experiment": 0.0778,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.0021161599999999997,
+            "cfd": 0.07923526402484496,
+            "signed_cfd_minus_experiment": 0.001435264024844965
+          },
+          "CM": {
+            "experiment": -0.15057777777777778,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.006956693333333333,
+            "cfd": -0.17263185252272095,
+            "signed_cfd_minus_experiment": -0.02205407474494317
+          }
+        }
+      }
     }
   ]
 }

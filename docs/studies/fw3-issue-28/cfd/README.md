@@ -233,23 +233,32 @@ with no measured span loading at this condition.
 
 ### Measured 4° result
 
-| Coefficient | Tunnel ascending | Tunnel descending | 6/7-scale SA, 666,724 cells | SA minus the two branches |
+| Coefficient | Tunnel ascending | Tunnel descending | Scaled SA, 666,724 cells | True-scale finer SA, 1,004,018 cells |
 | --- | ---: | ---: | ---: | ---: |
-| CL | 0.710744 | 0.715222 | 0.793178 | +0.082434 / +0.077955 |
-| CD | 0.079119 | 0.077800 | 0.081651 | +0.002532 / +0.003851 |
-| CM at quarter chord | −0.142540 | −0.150578 | −0.177989 | −0.035449 / −0.027411 |
+| CL | 0.710744 | 0.715222 | 0.793178 | 0.774650 |
+| CD | 0.079119 | 0.077800 | 0.081651 | 0.079235 |
+| CM at quarter chord | −0.142540 | −0.150578 | −0.177989 | −0.172632 |
 
-At the fixed angle, SA overpredicts lift by 10.90–11.60%, drag by
-3.20–4.95% and the magnitude of nose-down moment by 18.20–24.87%.
-The propagated example uncertainty scales in the score provide context.
-This hold-out has no pointwise acceptance limits. The last-80 maximum initial residual is 1.85e−5,
-the lift range is 0.00157 N, lift drift is 0.000770 N and the relative
-mass-flux error is 5.28e−10. Face-median y+ is 21.12 and the maximum is
-67.74. The model returned zero reversed projected shear on the resolved
-upper wall. These checks support numerical settling while the measured
-comparison exposes a model or mesh bias. A single fixed-angle point
-tests neither drag at matched CL nor physical separation. The independent
-true-scale finer-grid check is queued. [Case data](fx63137-alpha-4.json),
+The true-scale finer grid reduces the lift overprediction from
+10.90–11.60% to 8.31–8.99%. Its drag is 0.00012 / 0.00144 above the
+ascending / descending measurements at the fixed angle. Its nose-down
+CM exceeds the corresponding measured magnitudes by 0.03009 / 0.02205.
+These changes with grid resolution are smaller than the remaining lift
+and moment errors. The propagated uncertainty scales in the score
+provide context from the thesis worked example. The test reports no
+pointwise error bounds at Re 100k and 4°. Drag at matched CL and the
+physical separation pattern require additional comparisons.
+
+| SA run | Last-80 max initial residual | Last-80 lift range, N | Last-80 lift drift, N | Last-80 drag range, N | Last-80 pitch range, N·m | Median / max y+ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Scaled | 1.85e−5 | .00157 | +.000770 | .000105 | .0000224 | 21.12 / 67.74 |
+| True-scale finer | 3.53e−5 | .00366 | +.001813 | .000253 | .0000648 | 18.52 / 57.34 |
+
+Both are numerically settled by the issue criteria, with zero
+reversed projected traction on the resolved upper walls. This distinction
+matters when considering the steady SA recipe for transition-sensitive
+forces. [Scaled case](fx63137-alpha-4.json),
+[true-scale finer case](true-scale-fx63137-alpha-4.json),
 [held-out errors](fx63137-holdout-score.json)
 
 ## Full neutral pitch and next model
