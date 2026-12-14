@@ -1,0 +1,30 @@
+Stock control, conventional geometry = True
+Running linear solver...
+Running nonlinear solver...
+    Relaxation: 1.0
+    Convergence: 1e-10
+Iteration           Error
+----------------------------------------
+1                   0.2767713074507897
+2                   0.015174598862274543
+3                   0.0001462967025524423
+4                   3.909246930617393e-06
+5                   1.0367390669711376e-07
+6                   2.747473779575408e-09
+7                   7.282821138936666e-11
+Nonlinear solver successfully converged. Final error: 1.9301121425271827e-12
+Time to compute circulation distribution using linear equations: 0.0030999183654785156 s
+Time to compute nonlinear improvement to circulation distribution: 0.03653407096862793 s
+Time to integrate forces: 0.0019412040710449219 s
+Total time: 0.04157519340515137 s
+Solution rate: 24.052804523480464 Hz
+
+{'lift_n': 5.097619854504621, 'strip_lift_n': 5.09761985450462, 'closure_n': -8.881784197001252e-16, 'mirror_error_n': 1.3877787807814457e-17, 'center_50_n': 0.5817677030446681, 'center_50_share': 0.11412536039355244, 'center_150_n': 1.7339523744707601, 'center_150_share': 0.3401494077551735, 'status': 'ok', 'polar_queries_clipped': 0, 'cl': np.float64(0.37027614142186993), 'cd': np.float64(0.02268319419303007), 'cm': np.float64(-0.11177201203399564), 'drag_n': 0.31228126294594805, 'drag_induced_n': {'total': 0.14485910520130446}, 'drag_profile_n': {'total': 0.1674221577446436}, 'pitch_nm': -0.3846934517131521, 'native_area_m2': 0.25}
+Stock control, conventional geometry = False
+RuntimeError Nonfinite polar lookup
+Running linear solver...
+Running nonlinear solver...
+    Relaxation: 1.0
+    Convergence: 1e-10
+Iteration           Error
+----------------------------------------
