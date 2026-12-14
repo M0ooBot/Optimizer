@@ -62,6 +62,12 @@ For example, the archived screen alone could return this **illustrative** warnin
 }
 ```
 
+### Cruise stability summary
+
+Show W6 (directional stability and dihedral effect) and W12 (lateral dynamics) in the saved mission summary, compact agent response and Plane UI overview. For each requirement give the applicable cruise count, passes, marginal cases, failures and unresolved cases. Identify conditional evidence separately. Include the governing case ID, mass, day, placement, power state, limiting quantity, units, limit, signed margin and uncertainty band where available. Link to the underlying derivatives, inertia, modes and case rows. Preserve known failures when other cases lack support. Missing prerequisites cannot yield a pass.
+
+**Frozen M3 regression.** Recompute the summary from the [12-panel case rows](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/expanded/expanded-cold-cases.csv) and [saved result](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/expanded/requests/expanded-cold/result.json.gz). The original [mission summary](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/expanded/expanded-cold-mission.json) omitted both checks. All 24 cruise cases failed both. Directional stability derivative Cnβ ranged from 0.022334 to 0.025556 per radian against a 0.040 minimum. Dutch-roll damping ratio ranged from 0.01812 to 0.07076 against a 0.080 minimum. Both minima occurred at `warm-high.cruise.pack_aft.off`. Label these as model results. Test missing derivatives and missing matched inertia separately. Verify that W6 remains readable when W12 lacks inertia and that both clients reproduce the saved summary without solver calls.
+
 ### Proposed read-only MCP tools
 
 All reads take a design and run ID. Scope every case, evidence ID and artifact to that run. Validate ownership and hashes. Reject arbitrary paths. Comparison reads also require the second run and case when different. Prefer explicit case IDs over implicit defaults.
@@ -89,6 +95,7 @@ Extend the existing [Plane UI evaluation import](FW_C5_HANDOFF.md) and Aerodynam
 | Aerodynamic response | Aircraft CL versus angle, CD versus CL, Cm versus angle, lift-to-drag ratio, supported branches and directly sampled versus fitted points |
 | Low-speed sweep | At each speed, link a wing-angle slider to saved stations, span loads, inboard, outboard and elevon-region loading, local effective angles, section cl, wing CL and slope, pitching moment, convergence and coverage. Show control response only when separately computed. |
 | Balance and controls | Installed CG range and discrete station results, governing constraints, static margin and trim versus CG, trim versus speed, mixing travel, pitch and roll reserve, and eigenvalues where supported |
+| Cruise stability | W6 and W12 outcomes, governing cases and margins, sideslip derivatives, Dutch-roll damping, spiral behaviour and roll time constant with support status |
 | Propulsion and endurance | Available and required thrust, AVL induced drag, NeuralFoil profile drag, other modeled drag, electrical power and endurance at solved mission points |
 | [Selective flow5 check](FW_SOLVER_ARCHITECTURE.md#decision-5b--two-routine-flow5-checks) | Label the comparison as diagnostic. Identify the selected condition, cruise demand or climb margin, ties and coverage gaps. Show both incidences, lift mismatch, span loading, induced-drag difference, pitch discrepancy, axial residual change and warnings. Keep the comparison out of the reported drag sum. |
 | Diagnostics | Solver call counts, waits, critical path, errors, near-tied limits, model disagreements and comparison with a compatible earlier revision |
