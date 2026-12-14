@@ -26,6 +26,10 @@ The separately approved exploratory inverse uses CL 0.25, 0.50 and 0.75 with adj
 
 The separate [raster outline stress test](drawing-summary/README.md) uses the illustrated root and tip chord and quarter-chord offset as exploratory inputs. Its larger shifts change several tie calls without providing evidence of manufacturing error.
 
+## RPI oil-flow sequence
+
+Five published specimens give three two-sided onset-angle intervals and two left-censored observations. Two of the three two-sided observations include a coarse span interval near midspan. No observed span interval meets the registered 0.10 semispan resolution gate. The three methods attempt both nominal and rounded trailing-edge sweep geometry for each specimen. None of the 30 model representations supports a whole-wing event comparison. A and B leave the section peak or operating branch unresolved. C has no continuous supported first passage on the same strip. The published surface reverse flow and the modeled local limit are distinct observables. [Paired interval and censoring table](rpi-intervals.csv) · [Frozen measurement criteria](../VALIDATION.md)
+
 ## Other physical scope
 
 The [TN 2284 attached geometry and moment check](../../fw-study-1/naca/README.md) supports the original higher-Re swept loading comparison. It does not establish low-Re B19 onset. The [MH45 section audit](../../fw-study-1/mh45/README.md) retains matched contour and transition assumptions and substantial trailing-edge-fitting sensitivity in 2D. It cannot establish a finite-wing stall ranking.

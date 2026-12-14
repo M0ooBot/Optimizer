@@ -1,0 +1,10 @@
+{
+  "xfoil_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd",
+  "matched_rows": 24,
+  "workers": 4,
+  "wall_s": 49.62753673500265,
+  "mh45_scope": "Study 1 clean as-built section observation; separate from fitted B19 specimens",
+  "mh45_physical_scores_sha256": "489601c3497ffa946aa0ece3b45d173ba2e96c597d10d4f1cea9fbd29bee6f31",
+  "mh45_contour_sensitivity_sha256": "d14d7a0700c163576c601918398c44e6cf6ba8b9cc12ab8900813e4174d02a23",
+  "caveat": "Same-contour numerical comparison isolates source at sampled conditions, with no independent B19 section data."
+}

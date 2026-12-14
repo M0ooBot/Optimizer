@@ -352,6 +352,7 @@ def controlled(fixtures, output, selected):
         attempt_count = 0
         with gzip.open(output / f"controlled-{name}.jsonl.gz", "wt", encoding="utf-8", compresslevel=5) as stream:
             for n in N_PANELS:
+                connected_to_high_speed = True
                 for speed in SPEEDS:
                     track = Track(fixture, table, speed, n)
                     schedule = track.scheduled(range(13))
@@ -362,7 +363,8 @@ def controlled(fixtures, output, selected):
                     weight = fixture["mass_kg"] * fixture["gravity_ms2"]
                     track.demand(schedule, "weight", weight)
                     result = track.event(schedule)
-                    result["connected_higher_speed_anchor_established"] = False
+                    connected_to_high_speed = connected_to_high_speed and result["whole_wing_event_supported"]
+                    result["connected_higher_speed_anchor_established"] = connected_to_high_speed
                     event_index.append(result)
                     # One separate fresh-start check at the first ambiguous
                     # sample. Both tracks retain their own case identifiers.

@@ -1,0 +1,50 @@
+{
+  "angles": [
+    {
+      "incidence_deg": 0.0,
+      "verified": true,
+      "coefficient_max_delta": 0.0,
+      "strip_max_delta": 0.0,
+      "strip_force_max_delta_n": 3.469446951953614e-18
+    },
+    {
+      "incidence_deg": 4.0,
+      "verified": true,
+      "coefficient_max_delta": 0.0,
+      "strip_max_delta": 0.0,
+      "strip_force_max_delta_n": 3.469446951953614e-18
+    },
+    {
+      "incidence_deg": 14.0,
+      "verified": true,
+      "coefficient_max_delta": 0.0,
+      "strip_max_delta": 0.0,
+      "strip_force_max_delta_n": 2.7755575615628914e-17
+    }
+  ],
+  "verified": true,
+  "calls": [
+    {
+      "speed_ms": 8.0,
+      "angles": [
+        0.0,
+        4.0,
+        14.0
+      ],
+      "status": "ok",
+      "directory": "native-avl-0000",
+      "wall_s": 37.128279320997535
+    },
+    {
+      "speed_ms": 11.5,
+      "angles": [
+        0.0,
+        4.0,
+        14.0
+      ],
+      "status": "ok",
+      "directory": "native-avl-0001",
+      "wall_s": 37.74112485200021
+    }
+  ]
+}

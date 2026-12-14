@@ -8,6 +8,8 @@ from tools.fw_study_1b.compare.reduce import saved_events
 
 
 SHAPES = ("nominal", "te_sweep_rounding")
+INCIDENCE_RESOLUTION_DEG = 2.
+LOCATION_RESOLUTION_SEMISPAN = .10
 
 
 def score_interval(lower, upper, prediction):
@@ -64,12 +66,17 @@ def reduce_rpi(observations, model_inputs, output):
         obs_a,obs_b=(finite(source[k]) for k in ("last_clear_deg","first_reversed_deg"))
         eta0,eta1=(finite(source[k]) for k in ("eta_min","eta_max"))
         censored=obs_a is None or obs_b is None
-        measured_location=eta0 is not None and eta1 is not None and eta1-eta0<.99
+        eta_width=eta1-eta0 if eta0 is not None and eta1 is not None else None
+        measured_location=eta_width is not None and eta_width<1.
+        localizable=measured_location and not censored
         for method in METHODS:
             row=dict(source,method=method,observation_left_or_right_censored=censored,
                      observed_angle_bracket_available=not censored,
-                     observed_location_localized=measured_location,
-                     observed_location_score_available=measured_location and not censored,
+                     observed_angle_resolution_pass=not censored and obs_b-obs_a<=INCIDENCE_RESOLUTION_DEG,
+                     observed_location_interval_width_eta=eta_width,
+                     observed_location_interval_descriptive_available=localizable,
+                     observed_location_resolution_pass=localizable and eta_width<=LOCATION_RESOLUTION_SEMISPAN,
+                     physical_station_threshold_eligible=False,
                      physically_equivalent_event=False)
             for shape in SHAPES:
                 candidates=models.get((method,specimen,shape),[])
@@ -103,8 +110,8 @@ def reduce_rpi(observations, model_inputs, output):
                 row.update(disposition="diagnostic_comparison" if not censored else "observation_censored",
                            model_local_limit_deg=alpha,modeled_alpha_lo_deg=alpha_low,modeled_alpha_hi_deg=alpha_high,
                            model_eta=eta,modeled_eta_lo=eta_low,modeled_eta_hi=eta_high,
-                           angle_offset_to_observed_interval_deg=score_interval(obs_a,obs_b,alpha),
-                           eta_offset_to_reported_interval=score_interval(eta0,eta1,eta) if measured_location and not censored else None,
+                           descriptive_angle_offset_to_observed_interval_deg=score_interval(obs_a,obs_b,alpha),
+                           descriptive_eta_offset_to_reported_interval=score_interval(eta0,eta1,eta) if localizable else None,
                            exclusion="" if not censored else "missing_observed_flank")
             row["validation_scope"]="retrospective_surface_reverse_flow_distinct_from_local_polar_limit"
             row["directional_reliability"]="unresolved"
