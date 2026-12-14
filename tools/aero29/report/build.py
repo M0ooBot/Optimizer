@@ -439,6 +439,44 @@ def coarse_neutral_point():
     )
 
 
+def companion_table():
+    methods = {
+        ("AVL", "inviscid"): "AVL",
+        ("LL", "native"): "Lifting line (LL)",
+        ("VSM", "rib"): "VSM rib",
+        ("MachUpX", "nonlinear"): "Patched MachUpX nonlinear",
+        ("MachUpX", "linear"): "Patched MachUpX linear",
+        ("flow5", "thick-xfoil"): "flow5 thick + XFOIL",
+        ("flow5", "thin-inviscid"): "flow5 thin inviscid",
+        ("AVL+NF", "streamwise"): "AVL Trefftz + NeuralFoil",
+    }
+    quantities = (("fixed alpha", "CL"), ("matched CL", "CD"), ("fixed alpha", "Cm"))
+    scores = {}
+    for row in csv_rows("companion/fx-attached-overview.csv"):
+        method = row["solver"], row["configuration"]
+        if method in methods:
+            key = method, (row["comparison"], row["quantity"]), fx_reynolds(row["reynolds"])
+            unique_fx(scores, key, row)
+
+    def pair(method, quantity):
+        values = []
+        for re in FX_REYNOLDS:
+            row = scores[method, quantity, re]
+            valid, attempted = int(row["valid"]), int(row["attempted"])
+            if valid:
+                error = f'{fx_number(row["MAE"]):.5f}'
+                values.append(f"{error} ({valid}/{attempted})" if valid < attempted else error)
+            else:
+                values.append("—")
+        return " / ".join(values)
+
+    return table(
+        ("Method", "CL at fixed angle", "Total CD at matched lift", "Cm at fixed angle"),
+        ((label, *(pair(method, quantity) for quantity in quantities)) for method, label in methods.items()),
+        "FX 63-137 attached sweep · mean absolute error at Re 80k / 100k",
+    )
+
+
 def png(name):
     return "data:image/png;base64," + base64.b64encode((STUDY / name).read_bytes()).decode("ascii")
 
@@ -458,6 +496,8 @@ def render():
             "B19 solver output at 4° · integral lift and central shares",
         ),
         fx_table=fx_table(reference, sa),
+        companion_table=companion_table(),
+        companion_png=png("companion/fx-companion.png"),
         fx_same_grid=fx_same_grid_note(reference, sa),
         coarse_neutral_point=coarse_neutral_point(),
         naca_png=png("tunnel/naca-tunnel-loading-slope.png"),

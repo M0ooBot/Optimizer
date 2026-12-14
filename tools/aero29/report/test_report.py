@@ -43,6 +43,12 @@ class FxReportTest(unittest.TestCase):
         )
         self.assertIn("+0.0219", build.fx_same_grid_note(references, cfd))
 
+    def test_companion_table_uses_attached_lift_and_matched_lift_drag(self):
+        table = build.companion_table()
+        self.assertIn("VSM rib</th><td>0.11152 / 0.01606</td>", table)
+        self.assertIn("<td>0.03102 / 0.01012 (8/10)</td>", table)
+        self.assertIn("<td>0.02525 / 0.00311</td>", table)
+
     def test_baseline_rejects_wrong_identity_condition_geometry_and_duplicate(self):
         baseline = CSV_ROWS(BASELINE)
         for updates in (

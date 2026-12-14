@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="FW-3 solver comparison for the B19 flying wing and the C4 to C5 design decision">
-<title>FW-3 solver comparison · Issue 28</title>
+<meta name="description" content="Measured benchmarks and a recommendation for the solver to run alongside AVL">
+<title>What should run alongside AVL? · FW-3 solver comparison</title>
 <style>
 :root{color-scheme:light;--ink:#162a3a;--muted:#435d6c;--edge:#cbd8df;--paper:#f3f7f8;--white:#fff;--teal:#07635b;--rust:#9f341b;--navy:#162d43}
 *{box-sizing:border-box}
@@ -46,6 +46,9 @@ td,th{text-align:left;padding:.52rem .72rem;border-top:1px solid #dce5eb;vertica
 thead th{background:#f2f6f8;white-space:nowrap;text-align:left}
 tbody tr:nth-child(even){background:#f7fafb}
 .numeric td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.companion-metrics tr>:first-child{position:sticky;left:0;background:#fff}
+.companion-metrics thead tr>:first-child{background:#f2f6f8}
+.companion-metrics tbody tr:nth-child(even)>:first-child{background:#f7fafb}
 details{background:#fff;border:1px solid var(--edge);border-radius:.55rem;margin:.32rem 0 .65rem;padding:.68rem .82rem}
 summary{font-weight:700;cursor:pointer;color:#185b6a}
 details figure{padding:.35rem .55rem}
@@ -63,38 +66,58 @@ footer{border-top:1px solid var(--edge);padding:1rem 0 2rem;font-size:.85rem;col
 <header>
 <div class="wrap">
 <p class="header-meta">FW-3 · Issue 28 / PR #29 · 14 December 2026</p>
-<h1>Solver comparison</h1>
-<p class="lede">B19’s lifting-line solution underloads the centre relative to every other tested solver family. The blind swept-wing tunnel test favors AVL for attached loading. The evidence supports a second loading check and a review of the C4 design reasoning. Physical stall, installed drag and B19 trim remain unresolved.</p>
-<nav aria-label="Report sections"><a href="#loading">B19 loading</a><a href="#measurements">Physical benchmarks</a><a href="#w7">W7 and launch</a><a href="#cruise">Cruise and pitch</a><a href="#history">C4 → C5</a><a href="#methods">Methods and replay</a></nav>
+<h1>What should run alongside AVL?</h1>
+<p class="lede">Start with the Vortex Step Method (VSM) as an experimental check on Reynolds-sensitive attached lift and nonlinear lift trends. Keep AVL for attached span loading, stability and trim. Use a separate flow5 drag audit at equal lift. The wind-tunnel evidence leaves physical stall and replacement pitch predictions unresolved.</p>
+<nav aria-label="Report sections"><a href="#companion">Measured comparison</a><a href="#implementation">Integration plan</a><a href="#measurements">Other physical benchmarks</a><a href="#loading">B19 loading</a><a href="#w7">W7 and launch</a><a href="#cruise">Cruise and pitch</a><a href="#history">C4 → C5</a><a href="#methods">Methods and replay</a></nav>
 </div>
 </header>
 <main id="main">
 <section aria-labelledby="decisions">
-<h2 id="decisions">Study decisions</h2>
+<h2 id="decisions">Recommended roles</h2>
 <div class="cards">
-<div class="card"><p class="decision">Recommend an experimental check</p><h3>Span loading and W7</h3><p>Use full-aircraft AVL as the primary attached span-load cross-check beside W7, the original first-section stall screen. Flag native lifting-line (LL) centre loading and hold decisions that depend on disputed W7 alone.</p></div>
-<div class="card"><p class="decision">Retain provisionally</p><h3>Cruise drag and power</h3><p>Keep the installed production path. Track a paired finned AVL Trefftz and streamwise NeuralFoil budget at matched lift and trim.</p></div>
-<div class="card"><p class="decision">Retain</p><h3>Pitch and trim</h3><p>Keep full AVL as the production authority. Both CFD grids show an absolute neutral pitch offset equivalent to more than 2° of AVL elevon command at the cruise attitude.</p></div>
-<div class="card"><p class="decision">Reopen</p><h3>C4 design reasoning</h3><p>Revisit sweep and twist at the current 1.30 m cap. Preserve independent constraints and the original trial evidence. The historical first-stall location remains unresolved.</p></div>
+<div class="card"><p class="decision">First companion to add</p><h3>VSM for lift</h3><p>The rib-aligned VSM gave the smallest attached lift errors on the measured FX wing at both Reynolds numbers. Carry its geometry, convergence and polar validity with each result.</p></div>
+<div class="card"><p class="decision">Separate experimental audit</p><h3>flow5 for drag and pitch</h3><p>Use thick flow5 + XFOIL at equal lift. Keep thin flow5 as an alternate pitch check. Its low swept-wing strip error needs closure verification.</p></div>
+<div class="card"><p class="decision">Retain as authority</p><h3>AVL for loads and trim</h3><p>The blind swept case favors AVL for attached span loads and pitch slope. Adding section profile drag alone leaves its lift and moment unchanged.</p></div>
+<div class="card"><p class="decision">Insufficient evidence</p><h3>Physical stall</h3><p>The tested methods missed the measured high-angle progression or lost coverage. Keep physical stall and pitch validation independent of the experimental comparison.</p></div>
 </div>
-<p class="callout">Keep the original W7 method. Where W7 alone would determine a candidate decision, use the discrepancy to trigger another check. Launch, centre-of-gravity (CG) and physical performance decisions remain open.</p>
+<p class="callout">Use disagreement to trigger review. Keep the current production paths, including W7 (the first-section stall screen), while the companion earns separate validation for each task.</p>
 </section>
 
-<section id="loading" aria-labelledby="loading-title">
-<h2 id="loading-title">B19 at the same angle</h2>
-<p>At 4°, original LL16 carries <strong>23.9%</strong> of total lift inside ±150 mm. Original AVL gives <strong>52.8%</strong>. The Vortex Step Method (VSM), patched MachUpX, flow5 and bare OpenFOAM 14 Spalart–Allmaras (SA) give <strong>45.5–49.7%</strong> in the displayed cases. Total bare SA lift changes 9.4% across the two meshes and its central share changes by 0.16 percentage points.</p>
-<p>At the same <strong>2.75 N total lift</strong>, restoring the frozen centre planform from a constant-chord continuation drops LL’s ±150 mm share from <strong>42.95% to 19.51%</strong>. AVL gives <strong>46.21% on both shapes</strong> to the displayed precision. This test uses the neutral-elevon sweeps. <a href="baseline/b19-neutral-matched-force.json">Matched-force data</a></p>
-<figure>
-<figcaption>Frozen B19, 9.6494 m/s, neutral elevons and zero sideslip. All traces show wind-axis lift in common nominal 25 mm bands. End bands are clipped to the main-wing span. Flow5 table totals use native lift and retain the small strip closure residual in the scorecard. Finned SA plots the reported main-wing bands and uses full-aircraft lift for its shares.</figcaption>
-$b19_overlay
-</figure>
-<div class="numeric">$b19_table</div>
-<p>The replay localizes the LL trough to the solved circulation. The mean induced angle is −4.45° in the 0–50 mm starboard band and −0.63° in the 275–300 mm band. The trough survives the LL resolution and core changes tested and already exists in the earliest same-export revision tested, <code>b618c06e</code>. B19’s onset and the exact responsible term remain open. Flow5’s matched-grid centre restoration changes the ±150 mm share by only −0.023 points at 4°.</p>
-<p class="source"><a href="baseline/b19-overlay-summary.csv">Original and replay integrals</a> · <a href="baseline/b19-ll-trace-bands.csv">LL circulation trace</a> · <a href="baseline/b19-revision-provenance.json">Revision replay</a> · <a href="baseline/geometry.md">Geometry and matched-lift probes</a> · <a href="adapters/smoke-4deg.csv">Adapter case settings</a> · <a href="adapters/followup/flow5-centre-cases.csv">Flow5 matched grid</a></p>
+<section id="companion" aria-labelledby="companion-title">
+<h2 id="companion-title">Measured comparison across geometries</h2>
+<p>The FX 63-137 wing tests transition-sensitive lift, drag and pitching moment at Re 80k and 100k. The NACA TN 2284 wings test swept planforms at Re 1.49–1.99 million. The FX sweep extends the earlier 4° point to five attached angles from 0° through 8° and checks high-angle behavior through 20°.</p>
+<div class="numeric companion-metrics">$companion_table</div>
+<p class="small">Each Reynolds number has five attached angles and two measured branches. For a solver with one state per angle, the same prediction appears in both branch comparisons. Fractions show incomplete coverage. A dash marks inapplicable total-drag scores for inviscid methods. Reference geometry and Re match, with a 1.8% speed difference between the native and adapter air states.</p>
+<p><strong>Lift.</strong> VSM cuts attached CL mean absolute error to 0.112 at 80k and 0.016 at 100k, versus 0.224 and 0.087 for lifting line (LL) and 0.469 and 0.280 for native AVL. At 4°, the tunnel lift increases by about 0.18 CL across the two Reynolds numbers. Patched nonlinear MachUpX captures about 0.081 of this change, VSM 0.070, and both tested flow5 modes essentially zero. VSM combines a Reynolds-sensitive circulation response and the lowest errors across the attached sweep. This is the reason to prioritize it as the nonlinear lift companion.</p>
+<p><strong>Drag.</strong> Thick flow5 with XFOIL has matched-lift CD errors of 0.02525 and 0.00311 versus LL’s 0.02985 and 0.00723, on identical measured points. It remains an experimental total-drag audit with native viscous iteration off. The AVL Trefftz + NeuralFoil (NF) add-on keeps the original AVL CL and Cm and returns larger paired drag errors than LL on its 6/10 and 8/10 supported comparisons. Use one induced-drag term and one profile term in any budget.</p>
+<p><strong>Pitch.</strong> Thin flow5 has the best FX attached Cm errors, 0.0314 and 0.0226, versus AVL’s 0.0691 and 0.0603, with systematic nose-down bias. Retain thin flow5 as an alternate pitch check with coverage and geometry verified. AVL keeps production authority on swept loading, stability and trim.</p>
+<p><strong>Beyond attached flow.</strong> At 100k the measured lift peaks differ by branch. The VSM ascending paths still gain lift through 20°, and only 7–8 of 13 descending states per Reynolds number pass the screens. Patched nonlinear MachUpX is close on the 100k ascending high-angle branch through 18° with CL MAE 0.044 on five of six stress points, but loses the last angle and the corresponding descending coverage. LL’s peak sits at 10° at both Reynolds numbers. Physical stall and hysteresis remain unresolved.</p>
+<details>
+<summary>Lift, matched-lift drag and moment curves</summary>
+<figure><img src="$companion_png" alt="FX 63-137 lift, total drag at equal lift and pitching moment at two Reynolds numbers. VSM follows attached lift closely at 100,000 and has a larger bias at 80,000. Flow5 thick XFOIL follows the measured 100,000 drag curve more closely than the other shown methods.">
+<figcaption>One displayed model path per solver. The branchwise score and failure tables retain separate ascending, descending and independent paths. The shaded high-angle regime tests model behavior and coverage.</figcaption></figure>
+</details>
+<p class="source"><a href="companion/README.md">Full companion comparison</a> · <a href="companion/fx-attached-overview.csv">Attached scores and coverage</a> · <a href="companion/fx-drag-paired-with-ll.csv">Drag on identical observation pairs</a> · <a href="companion/fx-peaks.csv">High-angle coverage and peaks</a> · <a href="cruise/ananda-avl-nf.md">AVL + NeuralFoil drag test</a> · <a href="adapters/sweeps/README.md">Expanded solver sweeps</a></p>
+<h3>What transfers to swept wings?</h3>
+<p>On TN 2284 the original LL and AVL results alone include the blind 45° holdout. AVL’s weighted span-slope error is 0.051 versus LL’s 0.176, and AVL’s corrected pitch slope is closer to measurement. In the retrospective runs, VSM warns of a reversed lifting line near the rounded tip on every 45° case, and MachUpX loses usable states to polar coverage screens. Thin flow5 produces all five angles across all three sweeps and its 45° span-shape error is 0.022, diagnostic because the strips differ from integrated lift by about 2.2 N. Thick flow5 refuses the smallest 45° tip elements. These checks support retaining AVL on swept loading and testing thin flow5 further.</p>
+<p>At 35° sweep, VSM and AVL give similar local lift slopes on the same supported −2° to 4° interval (0.0591 and 0.0599 per degree). The published slope through zero is 0.0530. VSM gives a moment slope of −0.0136 versus +0.0132 for AVL and −0.0059 measured near zero lift. At zero sweep VSM gets the sign of moment slope wrong. The limited angle coverage and 45° geometry warning bound this result.</p>
+<p><strong>Cost.</strong> For 13-angle FX runs, AVL took 21.6–21.9 s and LL 2.2 s. VSM took 1.4–3.9 s per continuation, nonlinear MachUpX 0.50–2.13 s per continuation, and thick flow5 + XFOIL 3.7–4.3 s. The Python adapter times omit table precomputation and process start, while flow5 includes launch and XFOIL. Use equal end-to-end workloads before estimating production cost.</p>
+<p class="source"><a href="companion/naca-companion-summary.csv">Retrospective NACA coverage and original scores</a> · <a href="companion/naca-near-zero-diagnostic.csv">Locally supported VSM and AVL slopes</a> · <a href="tunnel/naca-pitch-datum-correction.csv">Blind moment translation</a> · <a href="adapters/sweeps/ananda-batches.csv">Adapter timing basis</a> · <a href="companion/native-fx-timing.csv">LL and AVL timing basis</a></p>
+</section>
+
+<section id="implementation" aria-labelledby="implementation-title">
+<h2 id="implementation-title">How to add the companion</h2>
+<ol>
+<li>Run a pinned VSM rib configuration beside full AVL on the same exported planform, camber, twist, control geometry, atmosphere, incidence schedule and force and moment references. Version the section polars, transition assumptions, geometry adapter and mesh. Use the same geometry hash in both result records.</li>
+<li>Save raw forces and strips, paired fixed-angle CL and Cm and matched-lift strip comparisons, operating range, convergence, polar coverage and confidence, initialization and elapsed time. Keep misses and disagreements visible. Record ascending and descending solution paths when looking for nonlinear sensitivity.</li>
+<li>Abstain on rejected geometry, unresolved force closure, nonconvergence and out-of-domain or low-confidence strips. Use identical valid lift support for an optional thick flow5 drag audit. Track a single induced and profile contribution each. Leave original production decisions in place while reporting coverage separately.</li>
+<li>Before promoting any new output, repeat on independent low-Re wings with sweep, taper and controls, measured forces and moments, and separation data where a stall claim is needed. Require tighter paired errors on the intended quantity with adequate coverage, numerical repeatability and acceptable full-workflow cost. Retain a distinct AVL comparison and the original LL path until the evidence meets its task-specific gate.</li>
+</ol>
+<p class="source"><a href="companion/protocol.md">Locked scoring protocol</a> · <a href="EVIDENCE.md">Verification and replay index</a></p>
 </section>
 
 <section id="measurements" aria-labelledby="measurements-title">
-<h2 id="measurements-title">What the tunnels establish</h2>
+<h2 id="measurements-title">Details of the physical benchmarks</h2>
 <h3>NACA TN 2284 · blind 45° sweep</h3>
 <p>Over the measured pressure stations, weighted span-slope MAE is <strong>0.051 for AVL and 0.176 for LL</strong>. AVL captures the measured inboard loading more closely and still underpredicts the outermost station. The measured dCm/dCL is −0.043, versus −0.028 AVL and −0.198 LL after translating the frozen predictions to the corrected quarter-MAC datum. The frozen predictions are preserved. The holdout at Re 1.99 million tests geometry and attached span loading at sweep. B19 has a different Reynolds regime, planform and sections.</p>
 <details open>
@@ -115,6 +138,20 @@ $fx_same_grid
 <p>At Re 102,100 and 203,700, XFOIL’s raw-contour lift biases of +0.214 and +0.196 fall to +0.039 and +0.010 using NeuralFoil’s common Kulfan contour. NeuralFoil gives +0.034 and +0.011 there. The original attached-lift ranking chiefly measured the contour representation. The controlled rerun covers five matched angles at each Re. Peak and drag comparisons retain contour and transition uncertainty. B19’s thicker, sometimes deflected contours and centreline cruise Reynolds numbers outside the measurements add uncertainty.</p>
 <p class="source"><a href="sections/mh45-contour-summary.json">Common-contour scores</a> · <a href="sections/mh45-errors.json">Original scores and coverage</a> · <a href="sections/b19-section-summary.json">Exported-section and elevon sensitivity</a> · <a href="https://m-selig.ae.illinois.edu/uiuc_lsat/Low-Speed-Airfoil-Data-V1.pdf#page=287">UIUC measured geometry</a></p>
 <p>On the separate clean two-dimensional MH45 test at Re 201,900 and 4.68°, the fine-grid 3,600-step SA estimate is <strong>Cl 0.6262 and Cd 0.01585</strong>, versus 0.6500 and 0.01300 in the tunnel. The fine-only 4,500-step replay gives Cd 0.01627. The drag excess is 22–25% at those checkpoints, and both fine estimates miss the pressure-residual gate. On an identical coarse grid, fully turbulent SST gives Cd 0.01587 and transition SST-LM gives 0.01365. SST-LM reduces viscous drag and increases pressure drag. Persistent transition-iteration warnings and residual and force-window misses make that apparent improvement diagnostic. <a href="cfd_section/README.md">Clean MH45 CFD and SST-LM diagnostics</a></p>
+</section>
+
+<section id="loading" aria-labelledby="loading-title">
+<h2 id="loading-title">B19 at the same angle</h2>
+<p>At 4°, original LL16 carries <strong>23.9%</strong> of total lift inside ±150 mm. Original AVL gives <strong>52.8%</strong>. The Vortex Step Method (VSM), patched MachUpX, flow5 and bare OpenFOAM 14 Spalart–Allmaras (SA) give <strong>45.5–49.7%</strong> in the displayed cases. Total bare SA lift changes 9.4% across the two meshes and its central share changes by 0.16 percentage points.</p>
+<p>At the same <strong>2.75 N total lift</strong>, restoring the frozen centre planform from a constant-chord continuation drops LL’s ±150 mm share from <strong>42.95% to 19.51%</strong>. AVL gives <strong>46.21% on both shapes</strong> to the displayed precision. This test uses the neutral-elevon sweeps. <a href="baseline/b19-neutral-matched-force.json">Matched-force data</a></p>
+<figure>
+<figcaption>Frozen B19, 9.6494 m/s, neutral elevons and zero sideslip. All traces show wind-axis lift in common nominal 25 mm bands. End bands are clipped to the main-wing span. Flow5 table totals use native lift and retain the small strip closure residual in the scorecard. Finned SA plots the reported main-wing bands and uses full-aircraft lift for its shares.</figcaption>
+$b19_overlay
+</figure>
+<div class="numeric">$b19_table</div>
+<p>The replay localizes the LL trough to the solved circulation. The mean induced angle is −4.45° in the 0–50 mm starboard band and −0.63° in the 275–300 mm band. The trough survives the LL resolution and core changes tested and already exists in the earliest same-export revision tested, <code>b618c06e</code>. B19’s onset and the exact responsible term remain open. Flow5’s matched-grid centre restoration changes the ±150 mm share by only −0.023 points at 4°.</p>
+<p>The B19 VSM rib polar table covers Re 35k–550k and section angle −22° to +32°. The finned 12 m/s run has two strips below the Reynolds floor, reaches Re 21,644, and has minimum NeuralFoil confidence of 0.012 against the study’s 0.50 gate. Its forces are diagnostic. Keep full AVL as the primary experimental attached-load cross-check beside original W7 for this installation. Candidate acceptance or elimination based on a disputed W7 value stays open.</p>
+<p class="source"><a href="baseline/b19-overlay-summary.csv">Original and replay integrals</a> · <a href="baseline/b19-ll-trace-bands.csv">LL circulation trace</a> · <a href="baseline/b19-revision-provenance.json">Revision replay</a> · <a href="baseline/geometry.md">Geometry and matched-lift probes</a> · <a href="adapters/smoke-4deg.csv">Adapter case settings</a> · <a href="adapters/followup/flow5-centre-cases.csv">Flow5 matched grid</a></p>
 </section>
 
 <section id="w7" aria-labelledby="w7-title">
@@ -185,15 +222,15 @@ $fx_same_grid
 <thead><tr><th scope="col">Method</th><th scope="col">Evidence used</th><th scope="col">Decision limits</th></tr></thead>
 <tbody>
 <tr><th scope="row">AeroSandbox LL 4.2.10 + NF 0.3.3</th><td>Original W7 fit, original drag surrogate and exact B19 replay.</td><td>Centre trough develops in solved circulation. Swept NACA span and low-Re FX forces give independent reasons to flag the loading.</td></tr>
-<tr><th scope="row">AVL 3.52</th><td>Primary experimental attached span-loading cross-check on the full wing. Production pitch and trim. Finned Trefftz + NF streamwise budget experimental.</td><td>Bare replay resolves measured NACA sweep trend. Inviscid total drag excluded from FX total-CD score. Local coefficient convention and section limits control the W7 sensitivity.</td></tr>
-<tr><th scope="row">VSM 2.3.0</th><td>Rib-aligned neutral load comparison and geometry checks.</td><td>Crossing perpendicular legs refused B19. Continuation and polar confidence limit high-angle use. No supported weight-matched W7 bracket.</td></tr>
+<tr><th scope="row">AVL 3.52</th><td>Reference attached span loading, production pitch and trim. Finned Trefftz + NF streamwise budget remains experimental.</td><td>Bare replay resolves measured NACA sweep trend. Inviscid total drag excluded from FX total-CD score. Local coefficient convention and section limits control the W7 sensitivity.</td></tr>
+<tr><th scope="row">VSM 2.3.0</th><td>First experimental companion for Reynolds-sensitive attached lift, with rib-aligned legs and explicit applicability checks.</td><td>45° rounded-tip geometry warning. Perpendicular legs refuse B19, and finned B19 misses polar bounds. High-angle paths and weight-matched W7 remain unresolved.</td></tr>
 <tr><th scope="row">Patched MachUpX 2.7.2</th><td>Explicit-coordinate fix enabled bare B19 linear and nonlinear runs.</td><td>Stock explicit B19 path fails. Nonlinear 64-strip/side 4° case and several angles fail to converge. Finned strip-bound check declines the geometry.</td></tr>
-<tr><th scope="row">flow5 7.58 + XFOIL</th><td>Thin and thick neutral B19, matched centre grid, measured FX checks.</td><td>Viscous interpolation recovered after contour repaneling. Coupled viscous loop off. No covered finned or deflected retrim.</td></tr>
+<tr><th scope="row">flow5 7.58 + XFOIL</th><td>Thick-panel profile estimate for a matched-lift drag audit. Thin inviscid mode for an alternate pitch check.</td><td>Viscous interpolation recovered after contour repaneling. Coupled viscous loop off. Swept strip closure and finned/deflected retrim remain open.</td></tr>
 <tr><th scope="row">OpenFOAM 14 steady SA</th><td>Numerical comparator for neutral loads, finned pitch and measured FX and MH45 benchmarks.</td><td>Fully turbulent wall functions, limited near-wall resolution and substantial measured force differences. SST-LM requires a numerically settled transition comparison.</td></tr>
 <tr><th scope="row">XFOIL 6.99 and NeuralFoil 0.3.3</th><td>Measured MH45 and the common-contour test. Section sensitivities for exported B19.</td><td>Related polar models. Thicker profiles, flap geometry, transition and measurement coverage limit W7 and cruise.</td></tr>
 </tbody></table></div>
 <p>The one-worker public screen took <strong>783 s cold and 979–1,100 s warm</strong> on the same host. All requests used 14 AVL session attempts and five LL calls, with 2–7 fresh AVL fallbacks. Sampled process-tree memory peaked near 5.0 GiB across the warm requests. The original 203 s run used up to 11 case workers. Alternative adapters were timed per case only. CFD mesh, field and settling evidence is separate from screen timing.</p>
-<h3>Next checks in decision order</h3>
+<h3>Follow-up on B19</h3>
 <ol>
 <li>Save full AVL strips alongside original W7 and pin regressions for force closure, symmetry, command signs, polar coverage and cache identities. Compare at matched lift and over adjacent angles before relying on a first-location change.</li>
 <li>Repeat the sweep and twist counterfactual on a compliant geometry. Use consistent mass and controls and resolve differences larger than mesh and model uncertainty before revising any stall rationale.</li>

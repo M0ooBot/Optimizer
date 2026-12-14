@@ -1,16 +1,69 @@
-# FW-3 solver comparison results
+# What should run alongside AVL?
 
 [Open the report with figures](REPORT.html) · [Evidence verifier and replay index](EVIDENCE.md) · [Issue 28](https://github.com/M0ooBot/Optimizer/issues/28) · [PR #29](https://github.com/M0ooBot/Optimizer/pull/29) · [Study plan](README.md)
 
-## Decisions
+## Recommended roles
 
 | Task | Recommendation | Evidence and limit |
 |---|---|---|
-| Attached span loading | **Recommend full-aircraft AVL as the primary experimental cross-check.** Save it beside original W7. Flag native LL centre loading on B19. | Other tested solver families put more load inboard on B19. In the blind swept tunnel case, AVL is closer to the measured span slope. Full-aircraft use retains blends and fins. |
-| Physical separation, stall and W7 | **Retain original production W7 provisionally.** Treat streamwise AVL + NeuralFoil as experimental. Hold candidate acceptance and elimination that turn on disputed W7 alone. | Numerical conclusions cross W7 and launch thresholds as the strip convention changes. Physical stall, launch and CG remain open. |
-| Cruise drag and installed power | **Retain production provisionally.** Track a separate finned AVL Trefftz + streamwise NeuralFoil budget at matched lift and trim. | Nearly equal totals mask different components. The perpendicular budget is unsupported at 12 m/s and decision-ineligible at 16. Installed drag and endurance remain unverified. |
-| Pitch, trim and CG | **Retain full AVL production authority.** | Both CFD meshes show an absolute neutral Cm offset at the exact cruise attitude equivalent to more than 2° of local AVL control command. |
-| C4 to C5 | **Reopen the first-station rationale at or below 1.30 m.** Preserve the original geometry and optimizer evidence, cap and independent constraints. | Two LL workflows disagreed. A sweep shear changes the LL prediction and gives small redistribution in CFD. The historical physical stall benefit remains unresolved. |
+| Attached lift and nonlinear response | **Add rib-aligned VSM first, as an experimental companion.** | It has the lowest attached lift error at both tested Reynolds numbers and captures part of the measured Reynolds response. Geometry, polar validity, and convergence restrict its use. |
+| Matched-lift drag | **Use thick flow5 + XFOIL as a separate experimental audit.** | It leads the tested methods at both Reynolds numbers. Its low-Re error remains large. AVL + NeuralFoil adds only profile drag and gives larger paired errors than LL here. |
+| Span loading, stability and trim | **Retain full AVL authority.** Consider thin flow5 as a separate pitch check. | AVL leads the original blind swept span comparison. Thin flow5 has the best FX pitch errors and a promising, unverified 45° span-shape diagnostic. |
+| Physical separation, stall and launch | **Retain current production checks provisionally.** Leave decision authority open. | No tested method establishes physical stall across the measured branches. Keep original W7, the first-section stall screen, and hold candidate decisions that turn on disputed W7 alone. |
+
+## Measured companion performance
+
+The true-size FX 63-137 rectangular AR4 sweep compares five fixed attached angles from 0° to 8° against ascending and descending tunnel observations. Each error estimate has up to ten paired comparisons per Reynolds number across five angles. The same prediction is reused for the two observations where the method gives one state per angle. Drag is scored at common lift, within consecutive supported attached points. The native and adapter runs match geometry and Reynolds number with a 1.8% difference in speed due to their air states.
+
+| Method | Fixed-angle CL MAE, 80k / 100k | Matched-lift total CD MAE, 80k / 100k | Fixed-angle Cm MAE, 80k / 100k |
+|---|---:|---:|---:|
+| Native AVL | 0.469 / 0.280 | — | 0.0691 / 0.0603 |
+| Lifting line (LL) | 0.224 / 0.087 | 0.02985 / 0.00723 | 0.0407 / 0.0447 |
+| VSM rib | **0.112 / 0.016** | 0.03102 / 0.01012 (8/10 at 100k) | 0.0414 / 0.0472 |
+| Patched MachUpX nonlinear | 0.199 / 0.084 | 0.03048 / 0.00856 | 0.0419 / 0.0475 |
+| Patched MachUpX linear | 0.220 / 0.136 (8/10 at 100k) | 0.03522 (8/10) / 0.00758 (6/10) | 0.0402 / 0.0483 (8/10 at 100k) |
+| flow5 thick + XFOIL | 0.240 / 0.051 | **0.02525 / 0.00311** | 0.0333 / 0.0245 |
+| flow5 thin inviscid | 0.221 / 0.038 | — | **0.0314 / 0.0226** |
+| AVL Trefftz + NeuralFoil | 0.469 / 0.280 | 0.04260 (6/10) / 0.00967 (8/10) | 0.0691 / 0.0603 |
+
+At 4°, the measured CL increase across Re 80k–100k is about 0.18. VSM predicts about +0.070 and patched nonlinear MachUpX +0.081. The tested flow5 modes predict essentially the same CL at both Reynolds numbers because the profile interpolation is uncoupled from circulation. VSM combines a measurable Reynolds response with the lowest attached errors across the sweep. Thin flow5's stronger fixed-angle pitch result adds a useful secondary check when geometry and coverage are verified. [Full comparison with curves and coverage](companion/README.md) · [Attached scores](companion/fx-attached-overview.csv)
+
+On the 10/10 paired matched-lift comparisons, thick flow5 improves on LL at both Reynolds numbers. The difference between the measured and predicted drag at 80k is still material. The AVL + NeuralFoil add-on preserves AVL lift and moments by design. Its paired LL CD errors are 0.04162 at 80k and 0.00846 at 100k, smaller than the add-on on the same points. Count the induced and profile contributions once each. [Paired errors](companion/fx-drag-paired-with-ll.csv) · [AVL + NeuralFoil](cruise/ananda-avl-nf.md)
+
+At 100k VSM continues to increase lift through 20° on the ascending path. Its descending screen supports seven of thirteen states there and eight at 80k. Patched nonlinear MachUpX is close on five of six 100k ascending high-angle points, with CL MAE 0.044 on those points. It fails at 20° and lacks usable high-angle descending coverage. LL peaks at 10° at both Reynolds numbers. Physical stall and hysteresis remain unresolved. [High-angle peaks and failures](companion/fx-peaks.csv) · [Adapter provenance](adapters/sweeps/README.md)
+
+The NACA sweep tests breadth from 0° to 45° at Re 1.49–1.99 million. The original LL and AVL predictions alone were blind on the 45° case. In the retrospective runs, all ten 45° VSM cases carry a rounded-tip lifting-line geometry warning. MachUpX has polar coverage gaps. Thin flow5 returns five valid global states at each sweep and a 45° span-shape MAE of 0.022. The uncorrected strip sum differs from integrated lift by about 2.2 N, so this span error is diagnostic. Thick flow5 refuses the smallest 45° tip elements. [Coverage and span closure](companion/naca-companion-summary.csv) · [Original blind evidence](tunnel/README.md#p05--naca-tn-2284-approximately-ar-34)
+
+On a common eligible −2° to 4° interval at 35° sweep, VSM gives dCL/dα of 0.0591/° versus 0.0599/° AVL and a published 0.0530/° through zero. Its linear dCm/dCL is −0.0136 versus +0.0132 AVL and −0.0059 in the measured reference. VSM predicts the wrong sign of moment slope at zero sweep. [Locally supported fits](companion/naca-near-zero-diagnostic.csv)
+
+For 13-angle FX batches, AVL took 21.6–21.9 s, LL 2.2 s, VSM 1.4–3.9 s per continuation, nonlinear MachUpX 0.50–2.13 s per continuation and thick flow5 + XFOIL 3.7–4.3 s. The Python adapter timings exclude table precomputation, imports and launch. The flow5 timer includes launch and XFOIL. Compare production cost with equal end-to-end workloads. [Reference timing](companion/native-fx-timing.csv) · [Adapter timing basis](adapters/sweeps/README.md#status-and-timing)
+
+## Integration plan
+
+1. Run pinned VSM rib beside full AVL from the same geometry export, with shared planform, camber, twist, control geometry, flow state, incidence schedule and dimensional references. Preserve versioned geometry, section polars, transition assumptions and control and force conventions.
+2. Save raw and reduced forces and strips with closure, convergence, geometry checks, polar coverage, local confidence, branch and initialization. Compare CL and Cm at fixed angle and loads at equal lift. Match equal valid lift for the separate thick flow5 total-drag audit and keep the alternate thin flow5 pitch comparison explicit.
+3. Abstain when geometry, closure, convergence, or polar conditions miss the screen. Route disagreement to review with the production result and both validity records. Use the original W7 and LL paths until the task-specific comparison supports a change.
+4. Validate on independent low-Re wings with different sweep, taper and control states. Require better paired errors with adequate, repeatable coverage and acceptable full-workflow cost before promoting any output. Measure separation and control effectiveness directly before granting physical stall or pitch authority.
+
+[Locked scoring protocol](companion/protocol.md) · [Offline evidence checks and replay](EVIDENCE.md)
+
+## Independent physical comparisons
+
+- **NACA TN 2284, blind 45° holdout.** Weighted span-slope MAE over seven stations is 0.051 AVL and 0.176 LL. Measured dCL/dα is 0.0507/°, versus 0.0559/° AVL and 0.0353/° LL. Measured dCm/dCL is −0.043 versus −0.028 AVL and −0.198 LL after the 14.196 mm moment-datum translation. The frozen predictions remain archived. At Re 1.99 million this supports a swept geometry and attached-loading comparison. [Holdout predictions and errors](tunnel/README.md#p05--naca-tn-2284-approximately-ar-34) · [Datum correction](tunnel/naca-pitch-datum-correction.csv) · [Original NACA report](https://ntrs.nasa.gov/api/citations/19930082940/downloads/19930082940.pdf)
+- **FX 63-137, AR4, 4°.** The 80k tunnel branches bracket CL 0.52980–0.53505, CD 0.08496–0.08551 and Cm −0.13421 to −0.13394. At 100k the values are CL 0.71074–0.71522, CD 0.07780–0.07912 and Cm −0.15058 to −0.14254. All available 80k solver predictions overpredict lift. At 100k VSM gives the nearest CL (0.71818), alongside CD 0.06736 and Cm −0.19779. True-size 100k SA gives CL 0.77465, CD 0.07924 and Cm −0.17263. The 6/7-size SA comparison gives CL 0.79318, CD 0.08165 and Cm −0.17799. [Indexed branches](tunnel/ananda-4deg-numeric-crosscheck.csv) · [True-size LL and AVL](tunnel/ananda-full-size-predictions.csv) · [Adapter comparison](adapters/followup/ananda-comparison.csv) · [100k SA cases](cfd/fx63137-holdout-score.json)
+- **MH45, clean C. Fox section.** At Re 102,100 and 203,700, the common Kulfan contour reduces XFOIL's attached-lift bias from +0.2142/+0.1955 to +0.0393/+0.0100. NeuralFoil with that contour gives +0.0340/+0.0106. The original ranking was chiefly a contour effect over these five attached points per Re. Peak and drag comparisons retain contour and transition uncertainty. B19 uses different thicknesses and elevon geometry and exceeds the clean Re range at the cruise centreline. [Contour replay](sections/mh45-contour-summary.json) · [MH45 and B19 scores](sections/README.md)
+
+### Why the tested steady CFD overpredicts FX lift
+
+The physical wing shows a critical regime around Re 90k in a low-turbulence tunnel with natural transition. At 4°, measured CL rises by 0.176 ascending and 0.185 descending from 80k to 100k. The fully turbulent SA setup uses wall functions and no prism layers. It has no model for the onset of natural transition. Laminar separation and transition can change the pressure distribution that produces wing lift and pitch. [UIUC description of the measured critical Reynolds number](https://experts.illinois.edu/en/publications/low-to-moderate-aspect-ratio-wings-tested-at-low-reynolds-numbers/)
+
+The identical 1,004,018-cell true-size mesh gives CL 0.75271 at 80k and 0.77465 at 100k. The calculated rise of +0.02194 is about 12% of the measured +0.17569 ascending and +0.18543 descending. The 80k SA case exceeds measured CL by 0.218–0.223, underpredicts CD by 0.00642–0.00697 and is more nose down by about 0.032 Cm. SA CD rises by 0.00069 with Re, while measured CD drops by 0.00639–0.00716. [80k scores and matched-grid change](cfd/fx63137-re80-holdout-score.json)
+
+At 100k the true-size finer grid still exceeds measured lift by 0.059–0.064 CL and predicts a more nose-down moment by 0.022–0.030 Cm, although its fixed-angle CD is close. Both true-size runs meet the settling criteria. Wall pressure and shear reintegration closes to the solver logs within 10⁻¹² N and about 2.4 × 10⁻¹⁰ N·m. That consistency checks extraction of the numerical force and moment. The muted Reynolds response makes transition treatment a plausible contributor. Wall resolution, as-built geometry and facility effects also remain possible. Retain configuration-specific errors and leave code-level attribution open. [100k scores](cfd/fx63137-holdout-score.json) · [True-size convergence and force closure](cfd/true-scale-fx63137-alpha-4.json)
+
+### Clean 2D MH45 CFD check
+
+At Re 201,900 and 4.68°, the fine 3,600-step SA run gives Cl 0.6262 and Cd 0.01585 against measured 0.6500 and 0.01300. The fine-only 4,500-step extension gives Cl 0.6282 and Cd 0.01627. Drag is 22–25% above the tunnel value across those checkpoints, and the fine pressure residual misses the gate in both. On the identical coarse SST and SST-LM grid, enabling transition gives Cl 0.64054 and lowers Cd from 0.01587 to 0.01365. The −0.00222 change combines −0.00463 viscous drag and +0.00241 pressure drag. SST-LM fails its residual and final-window force limits and continually reaches its transition-iteration limit. The apparent improvement is diagnostic. The fully turbulent section lift error and FX wing lift error point in opposite directions under different conditions. [MH45 CFD replay and SST-LM diagnostics](cfd_section/README.md)
 
 ## Same-angle B19 comparison
 
@@ -33,23 +86,7 @@ The LL trough is already in the circulation solve and survives the LL core and r
 
 At the same 2.75 N total lift with neutral elevons, restoring B19's centre planform from a constant-chord continuation reduces LL's ±150 mm share from **42.95% to 19.51%**. AVL gives **46.21% on both shapes** to the displayed precision. [Neutral matched-force comparison](baseline/b19-neutral-matched-force.json)
 
-## Independent physical comparisons
-
-- **NACA TN 2284, blind 45° holdout.** Weighted span-slope MAE over seven stations is 0.051 AVL and 0.176 LL. Measured dCL/dα is 0.0507/°, versus 0.0559/° AVL and 0.0353/° LL. Measured dCm/dCL is −0.043 versus −0.028 AVL and −0.198 LL after the 14.196 mm moment-datum translation. The frozen predictions remain archived. At Re 1.99 million this supports a swept geometry and attached-loading comparison. [Holdout predictions and errors](tunnel/README.md#p05--naca-tn-2284-approximately-ar-34) · [Datum correction](tunnel/naca-pitch-datum-correction.csv) · [Original NACA report](https://ntrs.nasa.gov/api/citations/19930082940/downloads/19930082940.pdf)
-- **FX 63-137, AR4, 4°.** The 80k tunnel branches bracket CL 0.52980–0.53505, CD 0.08496–0.08551 and Cm −0.13421 to −0.13394. At 100k the values are CL 0.71074–0.71522, CD 0.07780–0.07912 and Cm −0.15058 to −0.14254. All available 80k solver predictions overpredict lift. At 100k VSM gives the nearest CL (0.71818), alongside CD 0.06736 and Cm −0.19779. True-size 100k SA gives CL 0.77465, CD 0.07924 and Cm −0.17263. The 6/7-size SA comparison gives CL 0.79318, CD 0.08165 and Cm −0.17799. [Indexed branches](tunnel/ananda-4deg-numeric-crosscheck.csv) · [True-size LL and AVL](tunnel/ananda-full-size-predictions.csv) · [Adapter comparison](adapters/followup/ananda-comparison.csv) · [100k SA cases](cfd/fx63137-holdout-score.json)
-- **MH45, clean C. Fox section.** At Re 102,100 and 203,700, the common Kulfan contour reduces XFOIL's attached-lift bias from +0.2142/+0.1955 to +0.0393/+0.0100. NeuralFoil with that contour gives +0.0340/+0.0106. The original ranking was chiefly a contour effect over these five attached points per Re. Peak and drag comparisons retain contour and transition uncertainty. B19 uses different thicknesses and elevon geometry and exceeds the clean Re range at the cruise centreline. [Contour replay](sections/mh45-contour-summary.json) · [MH45 and B19 scores](sections/README.md)
-
-### Why the tested steady CFD overpredicts FX lift
-
-The physical wing shows a critical regime around Re 90k in a low-turbulence tunnel with natural transition. At 4°, measured CL rises by 0.176 ascending and 0.185 descending from 80k to 100k. The fully turbulent SA setup uses wall functions and no prism layers. It has no model for the onset of natural transition. Laminar separation and transition can change the pressure distribution that produces wing lift and pitch. [UIUC description of the measured critical Reynolds number](https://experts.illinois.edu/en/publications/low-to-moderate-aspect-ratio-wings-tested-at-low-reynolds-numbers/)
-
-The identical 1,004,018-cell true-size mesh gives CL 0.75271 at 80k and 0.77465 at 100k. The calculated rise of +0.02194 is about 12% of the measured +0.17569 ascending and +0.18543 descending. The 80k SA case exceeds measured CL by 0.218–0.223, underpredicts CD by 0.00642–0.00697 and is more nose down by about 0.032 Cm. SA CD rises by 0.00069 with Re, while measured CD drops by 0.00639–0.00716. [80k scores and matched-grid change](cfd/fx63137-re80-holdout-score.json)
-
-At 100k the true-size finer grid still exceeds measured lift by 0.059–0.064 CL and predicts a more nose-down moment by 0.022–0.030 Cm, although its fixed-angle CD is close. Both true-size runs meet the settling criteria. Wall pressure and shear reintegration closes to the solver logs within 10⁻¹² N and about 2.4 × 10⁻¹⁰ N·m. That consistency checks extraction of the numerical force and moment. The muted Reynolds response makes transition treatment a plausible contributor. Wall resolution, as-built geometry and facility effects also remain possible. Retain configuration-specific errors and leave code-level attribution open. [100k scores](cfd/fx63137-holdout-score.json) · [True-size convergence and force closure](cfd/true-scale-fx63137-alpha-4.json)
-
-### Clean 2D MH45 CFD check
-
-At Re 201,900 and 4.68°, the fine 3,600-step SA run gives Cl 0.6262 and Cd 0.01585 against measured 0.6500 and 0.01300. The fine-only 4,500-step extension gives Cl 0.6282 and Cd 0.01627. Drag is 22–25% above the tunnel value across those checkpoints, and the fine pressure residual misses the gate in both. On the identical coarse SST and SST-LM grid, enabling transition gives Cl 0.64054 and lowers Cd from 0.01587 to 0.01365. The −0.00222 change combines −0.00463 viscous drag and +0.00241 pressure drag. SST-LM fails its residual and final-window force limits and continually reaches its transition-iteration limit. The apparent improvement is diagnostic. The fully turbulent section lift error and FX wing lift error point in opposite directions under different conditions. [MH45 CFD replay and SST-LM diagnostics](cfd_section/README.md)
+B19's VSM polar input covers Re 35k–550k and section angle −22° to +32°. At 12 m/s on the full finned shape, two VSM strips fall below that Reynolds floor, to Re 21,644, and minimum confidence is 0.012 against the 0.50 study gate. Keep those force results diagnostic. Retain full AVL as the primary experimental B19 attached-load cross-check beside the original W7. [B19 adapter coverage](adapters/README.md) · [W7 score and dispositions](baseline/W7.md)
 
 ## W7, cruise and trim
 
