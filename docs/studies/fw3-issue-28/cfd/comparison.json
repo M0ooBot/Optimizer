@@ -23,7 +23,19 @@
       "delta_lift_n": 0.0029410080738303535,
       "delta_cd": 0.000616271997716758,
       "delta_cm": 0.022868646511312957,
+      "delta_nose_up_pitch_nm": 0.10834507574630181,
+      "delta_centre_150mm_lift_n": 0.0289341857955292,
       "delta_inner_60pct_share_points": 0.3856232669508963
+    },
+    {
+      "original": "coarse-c4-alpha-5",
+      "swept": "coarse-c4-sweep-only-alpha-5",
+      "delta_lift_n": -0.04704242827319849,
+      "delta_cd": 0.0006914128346590387,
+      "delta_cm": 0.025115070038969806,
+      "delta_nose_up_pitch_nm": 0.11898798489887685,
+      "delta_centre_150mm_lift_n": 0.028563973908297235,
+      "delta_inner_60pct_share_points": 0.728731995278431
     }
   ],
   "matched_cl_c4_sweep_pair": null,

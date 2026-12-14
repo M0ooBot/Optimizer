@@ -34,7 +34,7 @@ The fine-grid lift slopes are 0.8244 N/° from 0° to 4°, 0.8247 N/° from
 lift per degree and the outermost bands gain more. The 12° sample reaches
 CL 0.62684 and roughly 98% of the nominal 0.9192 kg weight at the issue
 speed. Its 0.00606 N last-window range is small relative to the change in
-lift, and the peak still lies farther inboard than the outer tips. The
+lift. The highest 25 mm band loads are between 50 and 75 mm on either side. The
 0° shares divide signed local loads by negative total lift.
 The [published finned strips](../b19-4deg-strips.csv) cover ±475 mm and
 integrate to 2.306669 N. The remaining 0.060438 N closes to the 2.367107 N
@@ -67,6 +67,8 @@ bare grid, with the same viscosity, relaxation and numerics.
 | C4 fine 5° | 1.59e−4 | 0.01710 | +0.00862 | 26.16 | 99.39 |
 | C4 sweep-only fine 5° | 1.44e−4 | 0.01634 | +0.00823 | 26.24 | 100.18 |
 | C5 fine 5° | 1.11e−4 | 0.01371 | +0.00690 | 27.49 | 98.81 |
+| C4 coarse 5° | 5.51e−5 | 0.00132 | +0.00064 | 45.39 | 179.89 |
+| C4 sweep-only coarse 5° | 5.19e−5 | 0.00120 | +0.00058 | 45.40 | 180.66 |
 
 The force histories pair the same numerical iteration's forces, moments,
 outer/outlet mass fluxes and worst initial residual per equation. The
@@ -118,8 +120,25 @@ within ±150 mm differ by 0.097 percentage point. This is a fixed-angle
 numerical loading comparison. All three CFD cases meet the force-settling limits
 and miss the maximum initial residual criterion over the last 80 iterations.
 The first C4 solution was reconstructed after retrying the postprocessor.
-Continue both cases on their original grids to verify the weak lift change
-and repeat the pair on a coarser common recipe. [Fixed-angle LL and AVL records](historical-ll-avl-5-6.json)
+[Fixed-angle LL and AVL records](historical-ll-avl-5-6.json)
+
+| 5° C4 sweep-only change | Coarse pair, levels 4 / 5 | Fine pair, levels 5 / 6 |
+| --- | ---: | ---: |
+| Aircraft lift, N | −0.04704 | +0.00294 |
+| Lift gained within ±150 mm, N | +0.02856 | +0.02893 |
+| Lift share within ±150 mm, percentage points | +0.6071 | +0.3605 |
+| Lift share inside 60% semispan, percentage points | +0.7287 | +0.3856 |
+| Nose-up pitch at common CG, N·m | +0.11899 | +0.10835 |
+
+The [568,274-cell original](coarse-c4-alpha-5.json) and
+[567,538-cell sweep-only](coarse-c4-sweep-only-alpha-5.json) share the fine
+grid cases' background domain and wake envelope. The resolved inboard
+force gain persists across both grids. The outer force loss and the net
+lift difference are mesh-sensitive. For original C4, lift changes by
+−0.3263 N on the finer grid while the ±150 mm share changes by only
++0.050 percentage point. Both coarse cases satisfy the residual and
+settling checks at 500 steps. The continuation of the fine pair addresses
+their residual and force drift separately from the grid comparison.
 
 The complete C5 redesign increases lift by 0.1336 N and shifts 2.828
 percentage points of lift out of the inner 60% relative to C4. LL4 and

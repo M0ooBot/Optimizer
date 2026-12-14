@@ -1,0 +1,298 @@
+{
+  "case": "coarse-c4-alpha-5",
+  "conditions": {
+    "speed_m_s": 8.45,
+    "alpha_deg": 5.0,
+    "density_kg_m3": 1.1828451563007547,
+    "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
+    "mesh": {
+      "base_cell_m": 0.105,
+      "surface_level": 4,
+      "feature_level": 5,
+      "wake_level": 2,
+      "domain_margin_spans": 2.55,
+      "max_cells": 2500000
+    },
+    "stopping": {
+      "iteration_limit": 500,
+      "checkpoint_interval": 100
+    }
+  },
+  "reference": {
+    "area_m2": 0.3355584039034545,
+    "chord_m": 0.33434072357321437,
+    "semispan_m": 0.526,
+    "section_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "q_times_area_n": 14.170312829902608
+  },
+  "input_sha256": {
+    "setup.json": "a17c5eeac75eff260c4ea33eaae2b0fcc5fc6721b9e6097d6a2e3e67bfb206e9",
+    "constant/geometry/wing.stl": "5cd0d0173e6f2fa53dbc26a75c131ae48eb82a9ea1a8015ff168642a4b347a20",
+    "constant/polyMesh/points": "cd6a4723e7681fa377a67a3f4a089a7fa5ace64bdd03b26a9c342f58281d791b",
+    "log.solve": "90b7d98753d6f4bca46199e8793ebe6cbb82f08ed182930534a6ca4ba69b10e9",
+    "500/p": "e8d7a734c2f595a8babe7ff35d992f6209a2355b209cdb6d36896e9d6590a9d9",
+    "500/wallShearStress": "ff2915ee651c0c3e53d156adea1284f8808e987d487a1ca7dbe8b552332e3780"
+  },
+  "geometry_metadata": {
+    "sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "source_sections": "/home/m0obot/repos/Optimizer-fw3-loop/designs/flying-wing-1/runs/evaluation-d1e95959b4c04e938044dffe99e0a22b/inputs/designs/flying-wing-1/geometry/fw3l1-c4-lw15-light2/sections.json",
+    "domain_encloses": {
+      "/home/m0obot/repos/Optimizer-fw3-loop/designs/flying-wing-1/runs/evaluation-d1e95959b4c04e938044dffe99e0a22b/inputs/designs/flying-wing-1/geometry/fw3l1-c4-lw15-light2/sections.json": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+      "/mnt/c/Users/M0obo/.codex/worktrees/aero29/Optimizer/runs/aero29-history/c4-sweep-only/sections.json": "2f3c0bd259ccbe809319169a0422d672c1f627b3bbc7f0f53572501425d724be",
+      "/home/m0obot/repos/Optimizer-fw3-loop/designs/flying-wing-1/runs/evaluation-a98640351aea43c1a0bcac408357a177/inputs/designs/flying-wing-1/geometry/fw3l1-c5-light/sections.json": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768"
+    },
+    "stl_sha256": "5cd0d0173e6f2fa53dbc26a75c131ae48eb82a9ea1a8015ff168642a4b347a20",
+    "foam_case_py_sha256": "9e0b440e59ea8d397dbbd72b68fe7d8bd0935671e10b4ad5576d25585c4ff754",
+    "loft": {
+      "facets": 226066,
+      "area_m2": 0.7248166843773722,
+      "volume_m3": 0.011164871645766882
+    },
+    "reference_area_m2": 0.3355584039034545,
+    "reference_chord_m": 0.33434072357321437,
+    "reference_moment_point_m": [
+      0,
+      0,
+      0
+    ]
+  },
+  "mesh_setup": {
+    "base_cell_m": 0.105,
+    "surface_level": 4,
+    "feature_level": 5,
+    "max_cells": 2500000,
+    "wake_level": 2,
+    "wake_bounds_m": [
+      [
+        -0.6838000297546387,
+        -0.27406428158283236,
+        -2.606343984603882
+      ],
+      [
+        0.6838000297546387,
+        0.26401890963315966,
+        0.26329889595508577
+      ]
+    ],
+    "domain_margin_spans": 2.55,
+    "domain_bounds_m": [
+      [
+        -3.2086001396179196,
+        -2.746264389157295,
+        -5.867544126510619
+      ],
+      [
+        3.2086001396179196,
+        2.736219017207622,
+        2.840699008107185
+      ]
+    ],
+    "background_cells_xyz": [
+      62,
+      53,
+      83
+    ],
+    "background_spacing_m": [
+      0.10350323031025548,
+      0.1034430831389607,
+      0.10491859198334703
+    ]
+  },
+  "mesh_quality": {
+    "cells": 568274,
+    "max_aspect_ratio": 7.00622057898,
+    "max_nonorthogonality_deg": 62.5487697433,
+    "avg_nonorthogonality_deg": 7.18006475917,
+    "max_skewness": 3.96018857544,
+    "min_cell_volume_m3": 2.70593024144e-09,
+    "check_mesh_ok": true
+  },
+  "domain_bounds_m": [
+    [
+      -3.20860013962,
+      -2.74626438916,
+      -5.86754412651
+    ],
+    [
+      3.20860013962,
+      2.73621901721,
+      2.84069900811
+    ]
+  ],
+  "openfoam": "14-a4867fc914c1",
+  "terminal": {
+    "iteration": 500,
+    "lift_n": 8.007316361439857,
+    "drag_n": 0.8520375499409412,
+    "force_xyz_n": [
+      0.0002479479877984925,
+      8.051106070723671,
+      -0.15091168492948
+    ],
+    "pressure_force_xyz_n": [
+      0.0002472889155634,
+      8.038073331168,
+      0.07345369967672
+    ],
+    "shear_force_xyz_n": [
+      6.590722350925e-07,
+      0.01303273955567,
+      -0.2243653846062
+    ],
+    "moment_reference_of_log_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "moment_at_log_reference_xyz_nm": [
+      1.441843906043992,
+      -2.3947030246005e-05,
+      -0.00099914713033626
+    ],
+    "moment_reference_m": [
+      0.0,
+      0.0003793806966396749,
+      -0.18036526445045903
+    ],
+    "moment_at_reference_xyz_nm": [
+      -0.010238716540619253,
+      2.077417414322929e-05,
+      -0.0009990530636559186
+    ],
+    "nose_up_pitch_nm": 0.010238716540619253,
+    "cl": 0.5650768940360007,
+    "cd": 0.06012835144633834,
+    "cm": 0.0021611096552761134
+  },
+  "last_80_steps": {
+    "first_iteration": 421,
+    "last_iteration": 500,
+    "n": 80,
+    "max_initial_residual": 5.50638535719e-05,
+    "terminal_residuals": {
+      "initial": {
+        "Ux": 1.71607930474e-06,
+        "Uy": 3.68833502705e-07,
+        "Uz": 1.70655805469e-07,
+        "p": 1.3072208488e-05,
+        "nuTilda": 6.8690413027e-07
+      },
+      "linear_final": {
+        "Ux": 1.43232112258e-07,
+        "Uy": 3.12437805324e-08,
+        "Uz": 1.44776780649e-08,
+        "p": 6.89423505135e-07,
+        "nuTilda": 3.88830298146e-08
+      },
+      "continuity": [
+        1.42220455253e-09,
+        1.23458003684e-10,
+        4.99116174861e-06
+      ]
+    },
+    "max_relative_outer_outlet_mass_flux_error": 5.760433678044948e-10,
+    "force_moment_stats": {
+      "lift_n": {
+        "terminal": 8.007316361439857,
+        "mean": 8.006805107193253,
+        "range": 0.0013195641940679792,
+        "last_half_minus_first_half": 0.000642353380227334
+      },
+      "drag_n": {
+        "terminal": 0.8520375499409412,
+        "mean": 0.8520055163088689,
+        "range": 8.258863490728796e-05,
+        "last_half_minus_first_half": 4.0240800069590854e-05
+      },
+      "pitch_nm": {
+        "terminal": 0.010238716540619253,
+        "mean": 0.010258249315384969,
+        "range": 5.038678241486849e-05,
+        "last_half_minus_first_half": -2.45471119271045e-05
+      },
+      "cl": {
+        "terminal": 0.5650768940360007,
+        "mean": 0.5650408147868873,
+        "range": 9.312174049425082e-05,
+        "last_half_minus_first_half": 4.533092444314324e-05
+      },
+      "cd": {
+        "terminal": 0.06012835144633834,
+        "mean": 0.06012609083060903,
+        "range": 5.828285931208654e-06,
+        "last_half_minus_first_half": 2.839796167712627e-06
+      },
+      "cm": {
+        "terminal": 0.0021611096552761134,
+        "mean": 0.002165232483364288,
+        "range": 1.0635255067671136e-05,
+        "last_half_minus_first_half": -5.181215866691211e-06
+      }
+    }
+  },
+  "reintegration": {
+    "face_count": 32854,
+    "force_xyz_n": [
+      0.000247947987892414,
+      8.051106070728686,
+      -0.150911684930244
+    ],
+    "moment_about_reference_xyz_nm": [
+      -0.010238801123057195,
+      2.077672552261513e-05,
+      -0.000999052179014234
+    ],
+    "force_minus_log_xyz_n": [
+      9.392150685655354e-14,
+      5.014655357626907e-12,
+      -7.639999743958015e-13
+    ],
+    "moment_minus_log_xyz_nm": [
+      -8.45824379425153e-08,
+      2.5513793858384422e-09,
+      8.84641684493736e-10
+    ],
+    "half_lift_n_increasing_cad_span": [
+      4.005210538283761,
+      4.002105823161157
+    ],
+    "separate_upper_and_lower_reversed_shear_area_fraction": [
+      0.0,
+      0.0
+    ],
+    "band_lift_by_half_width_mm": {
+      "50.000000": {
+        "lift_n": 1.161627183582791,
+        "lift_fraction": 0.14507072421617104,
+        "upper_reversed_shear_area_fraction": 0.0
+      },
+      "150.000000": {
+        "lift_n": 3.3637282763439056,
+        "lift_fraction": 0.4200818507109636,
+        "upper_reversed_shear_area_fraction": 0.0
+      },
+      "315.600000": {
+        "lift_n": 6.156102330897087,
+        "lift_fraction": 0.7688096801743349,
+        "upper_reversed_shear_area_fraction": 0.0
+      },
+      "526.000000": {
+        "lift_n": 8.007013056919117,
+        "lift_fraction": 0.9999621215758214,
+        "upper_reversed_shear_area_fraction": 0.0
+      }
+    }
+  },
+  "yplus": {
+    "min": 7.93354945731,
+    "max": 179.888281127,
+    "area_weighted_mean": 67.2823424361428,
+    "face_p05_p50_p95": [
+      16.11433372055,
+      45.3879679802,
+      117.5546308822
+    ],
+    "wall_area_yplus_at_most_1_fraction": 0.0,
+    "wall_area_yplus_at_least_30_fraction": 0.8497010245014397
+  }
+}

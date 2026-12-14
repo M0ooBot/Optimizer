@@ -34,6 +34,9 @@ def fixed_c4_sweep_delta(original, swept):
         "original": original["case"], "swept": swept["case"],
         "delta_lift_n": b["lift_n"] - a["lift_n"],
         "delta_cd": b["cd"] - a["cd"], "delta_cm": b["cm"] - a["cm"],
+        "delta_nose_up_pitch_nm": b["nose_up_pitch_nm"] - a["nose_up_pitch_nm"],
+        "delta_centre_150mm_lift_n": (swept["reintegration"]["band_lift_by_half_width_mm"]["150.000000"]["lift_n"]
+                                     - original["reintegration"]["band_lift_by_half_width_mm"]["150.000000"]["lift_n"]),
         "delta_inner_60pct_share_points": 100 * (inner_b - inner_a),
     }
 
