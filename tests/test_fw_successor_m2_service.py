@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 from threading import Event
-from time import sleep
+from time import perf_counter, sleep
 
 import anyio
 import pytest
@@ -37,35 +37,56 @@ def install_doubles():
             "strip_id", "surface", "leading_edge_xyz_m", "edge_start_xyz_m", "edge_end_xyz_m", "area_m2", "chord_m",
             "span_width_m", "cl_local", "cl_normal", "cd_local", "force_body_n", "force_wind_n",
         ), 1)
-        loads = dict(condition=prepared.geometry["condition"], state={"cg": 1}, support="direct",
-                     axes={"method": 1}, totals={"lift_n": 9.}, closure={"tolerance_n": 1.},
+        strip.update(surface="wing right", leading_edge_xyz_m=[0., .1, 0.])
+        totals = dict(lift_n=9., force_body_n=[0., 0., -9.], force_wind_n=[0., 0., -9.],
+                      trefftz_induced_drag_n=1., coefficients={"CDff": .01})
+        loads = dict(condition=prepared.geometry["condition"], state={"cg_xyz_m": [0., 0., 0.]}, support="direct",
+                     axes={"method": 1}, totals=totals, closure={"tolerance_n": 1.},
                      solver=prepared.bindings["solver"], strips=[strip])
         counts = dict(requested_cases=1, scheduled_tasks=1, native_invocations=1, operating_points=1,
                       retries=0, lifting_line_attempts=0)
-        artifacts = dict.fromkeys(("totals.txt", "stability.txt", "body.txt", "strips.txt", "cpoml.dat"), b"native")
+        artifacts = dict.fromkeys(m2.AVL_REFERENCE_SOURCES + m2.PROFILE_REFERENCE_SOURCES, b"native")
         return fw_successor_native.NativeResult(loads, artifacts, counts)
 
     def avl(prepared, result):
         from hashlib import sha256
 
-        observed = {key: result.loads[key] for key in ("solver", "state", "condition", "support")}
-        return dict(observed, schema="fw-successor-avl-reference-v1",
-                    source_sha256={"totals.txt": sha256(b"native").hexdigest()}, counts=result.counts,
-                    force={"force_n": 9.}, moment={"strips": [{"strip_id": 1, "moment_nm": 0.}]},
-                    reference={"center": 0.}, mesh={"panels": 1}, stability={"cm_a": -1.},
-                    induced_drag={"force_n": 1.})
+        observed = {key: result.loads[key] for key in ("solver", "state", "condition", "support", "axes")}
+        coefficients = {f"{coefficient}{variable}": 0. for coefficient in ("CL", "CY", "CD", "Cl", "Cm", "Cn")
+                        for variable in ("a", "b", "p", "q", "r", "d01", "d02")}
+        coefficients.update(CDffd01=0., CDffd02=0., ed01=0., ed02=0.)
+        moments = [{"strip_id": 1, "quarter_chord_xyz_m": [0., .1, 0.],
+                    "moment_body_about_quarter_chord_nm": [0., 0., 0.],
+                    "moment_body_about_reference_nm": [0., 0., 0.]}]
+        zeros = [0., 0., 0.]
+        return dict(
+            observed, schema="fw-successor-avl-reference-v1",
+            source_sha256={name: sha256(b"native").hexdigest() for name in m2.AVL_REFERENCE_SOURCES},
+            counts=result.counts, force=dict(body_n=[0., 0., -9.], wind_n=[0., 0., -9.], closure=result.loads["closure"]),
+            moment=dict(strips=moments, body_about_reference_nm=zeros, body_about_cg_nm=zeros,
+                        strip_sum_body_about_reference_nm=zeros, strip_residual_body_nm=zeros, tolerance_nm=.01),
+            reference=dict(dimensions=dict(area_m2=1., span_m=1., chord_m=1.), point_geometry_m=zeros,
+                           actual_cg_geometry_m=zeros),
+            mesh=dict(lattice_sha256={"airplane.avl": sha256(b"native").hexdigest()},
+                      surfaces=[dict(name="wing right", strips=1, chordwise_panels=12)]),
+            stability=dict(coefficients=coefficients, neutral_point_x_geometry_m=.1),
+            induced_drag=dict(coefficient=.01, force_n=1., q_area_n=100.),
+        )
 
     def profile(prepared, result, *, cutoff):
         from hashlib import sha256
 
-        return dict(schema="fw-successor-profile-v1", status="unsupported", condition=prepared.geometry["condition"],
+        return dict(schema="fw-successor-profile-v1", status="unsupported", condition=dict(prepared.geometry["condition"], mach=.04),
                     policy=IDENTITIES["profile"]["policy"], counts={"lifting_line_attempts": 0, "xfoil_attempts": 0},
                     coverage=dict(total_strips=1, supported_strips=0, missing_strip_ids=[1], complete=False,
                                   total_area_m2=1., supported_area_m2=0., area_fraction=0.),
                     drag_budget=dict(supports_dependent_power=False, profile_drag_n=None, total_drag_n=None,
+                                     known_profile_drag_n=0., trefftz_induced_drag_n=1.,
                                      omissions=["installation"], reasons=["missing section support"]),
-                    source_sha256={"strips.txt": sha256(b"native").hexdigest()},
-                    strips=[{"strip_id": 1, "section_cd": None, "profile_drag_n": None, "reason": "support"}],
+                    source_sha256={name: sha256(b"native").hexdigest() for name in m2.PROFILE_REFERENCE_SOURCES},
+                    strips=[dict(strip_id=1, section_cd=None, profile_drag_n=None, reason="support",
+                                 surface="wing right", leading_edge_xyz_m=[0., .1, 0.], area_m2=1.,
+                                 chord_m=1., target_cl=1., mach=.04, reynolds=8e4)],
                     timing_s={"total": .01})
 
     def vsm(prepared, speed_ms, *, cutoff):
@@ -82,6 +103,21 @@ def install_doubles():
     def references(prepared, mission, enabled, cutoff, cruise, publish, **kwargs):
         def publish_present(method, evidence):
             if mode != "missing" or method != "profile":
+                if method == "avl" and mode == "bad_moments":
+                    evidence["moment"]["strips"][0]["quarter_chord_xyz_m"] = [0.]
+                if method == "avl" and mode == "missing_avl_force":
+                    evidence["force"].pop("body_n")
+                if method == "profile" and mode == "bad_total":
+                    row = evidence["strips"][0]
+                    row.update(section_cd=.1, profile_drag_n=.5)
+                    evidence["status"] = "complete"
+                    evidence["coverage"].update(supported_strips=1, missing_strip_ids=[], complete=True)
+                    evidence["drag_budget"].update(supports_dependent_power=True, known_profile_drag_n=.5,
+                                                   profile_drag_n=.5, total_drag_n=2.)
+                if method == "profile" and mode == "bad_digest":
+                    evidence["source_sha256"]["strips.txt"] = "1" * 64
+                if method == "profile" and mode == "bad_profile_geometry":
+                    evidence["strips"][0]["area_m2"] *= 2
                 publish(method, evidence)
         return run_methods(prepared, mission, enabled, cutoff, cruise, publish_present, **kwargs)
 
@@ -118,6 +154,11 @@ def injected(case, monkeypatch):
     ("blocked_crash", "vsm branch RuntimeError"),
     ("malformed", "Malformed M2 vsm reference evidence"),
     ("missing", "omitted reference evidence for profile"),
+    ("bad_moments", "Inconsistent M2 avl reference evidence"),
+    ("missing_avl_force", "Malformed M2 avl reference evidence"),
+    ("bad_total", "Inconsistent M2 profile reference evidence"),
+    ("bad_digest", "Inconsistent M2 profile reference evidence"),
+    ("bad_profile_geometry", "Inconsistent M2 profile reference evidence"),
 ])
 def test_m2_rejects_crash_and_malformed_or_missing_completion(case, injected, monkeypatch, mode, message):
     pidfile, options = injected
@@ -195,3 +236,28 @@ def test_m2_stop_and_cancel_reap_blocked_avl(case, injected, monkeypatch, action
     else:
         assert records == []
         assert_nothing_published(case)
+
+def test_m2_defers_cruise_references_until_loads_are_observed(case, injected, monkeypatch):
+    _, options = injected
+    monkeypatch.setenv("FW_M2_TEST_MODE", "gap")
+    completed_loads = service._completed_loads
+    withheld = False
+
+    def miss_first_loads_poll(worker, cutoff):
+        nonlocal withheld
+        payload = completed_loads(worker, cutoff)
+        if payload is not None and not withheld:
+            end = perf_counter() + 3.
+            while worker.read("reference-avl-completion") is None and perf_counter() < end:
+                sleep(.005)
+            assert worker.read("reference-avl-completion") is not None
+            withheld = True
+            return None
+        return payload
+
+    monkeypatch.setattr(service, "_completed_loads", miss_first_loads_poll)
+    events = []
+    result = run(case, event=events.append, **options)
+    chronology = [event["event"] for event in events]
+    assert withheld and chronology.index("loads") < chronology.index("avl") < chronology.index("profile")
+    assert result["references"]["avl"]["status"] == "complete"

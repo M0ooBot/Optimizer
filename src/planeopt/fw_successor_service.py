@@ -406,7 +406,7 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
 
         def observe_references(cutoff):
             for method in methods:
-                if method in references:
+                if method in references or (method != "vsm" and outcome is None):
                     continue
                 completion = worker.read(f"reference-{method}-completion")
                 if completion is not None and completion["available_at"] < cutoff:

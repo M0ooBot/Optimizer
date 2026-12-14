@@ -128,3 +128,71 @@ def test_reference_pages_recover_optional_fields_and_vsm_strip_links(tmp_path, c
         assert samples["rows"][1]["failure_reason"] == "solver_numerical_error"
     else:
         assert all("curves" not in case for case in index["cases"])
+
+@pytest.mark.parametrize("damage", ["panel_count", "ordered_panel_ids", "lift", "events", "gap"])
+def test_vsm_guard_rejects_incomplete_physical_evidence(damage):
+    from planeopt.fw_successor_vsm_events import qualify_events
+    from planeopt.fw_successor_vsm_polar import HALF_PANELS
+
+    mission = m2.read_mission(PLAN.read_bytes(), "b19")
+    condition = dict(
+        mission["atmosphere"], speed_ms=mission["low_speed"]["speed_ms"], fins=False, elevon_deg=0.,
+        thrust_n=0., workbook_case=mission["forward"], mass_level="expected", mass_kg=mission["mass_kg"],
+        moment_reference_xyz_m=mission["cg_xyz_m"],
+    )
+    samples = []
+    panel_count = 2 * HALF_PANELS
+    for index, angle in enumerate(fw_successor_vsm.ANGLES_DEG):
+        strips = [dict(
+            strip_id=i, y_m=i / 100, edge_xyz_m=[[0., 0., 0.], [0., .01, 0.]], quarter_chord_xyz_m=[0., 0., 0.],
+            area_m2=.01, effective_chord_m=.2, alpha_section_deg=angle, alpha_quarter_chord_deg=angle,
+            re=9e4, table_re=9e4, cl_section=angle / 10, gamma_m2_s=.1, confidence=.9,
+            final_lookup_supported=True, operating_supported=True, trial_alpha_clipped=False, refresh_re_clipped=False,
+            peak=None, peak_status="lookup_endpoint", angle_margin_deg=None, lift_n=.1, drag_n=.01,
+            force_geometry_n=[.01, 0., .1], moment_about_cg_geometry_nm=[0., 0., 0.],
+        ) for i in range(panel_count)]
+        state = dict(
+            id=f"ascending:{index}", history="ascending",
+            continuation_parent=f"ascending:{index - 1}" if index else None, alpha_deg=angle,
+            speed_ms=condition["speed_ms"], numerical_status="converged", wall_seconds=.001,
+            operating_supported=True, failure_reason=None, strips=strips,
+            coverage=dict(panels=panel_count, supported_panels=panel_count, supported_area_fraction=1.,
+                          interior_peak_panels=0),
+            lift_n=angle / 5, drag_n=.2, trefftz_induced_drag_n=.1, pitch_nm=0., cl=angle / 10,
+            cd=.03, cm=0., lift_to_weight=angle / 10, lift_minus_weight_n=-5., native_area_m2=.64,
+            force_geometry_n=[.2, 0., angle / 5], moment_about_cg_geometry_nm=[0., 0., 0.],
+            force_residual_n=[0.] * 5, moment_residual_nm=[0.] * 3,
+        )
+        samples.append(state)
+    identities = {"vsm": {"status": "available", "solver": {"method": "test"}}}
+    counts = dict(
+        lifting_line_calls=0, xfoil_calls=0, requested_states=len(samples), attempted_states=len(samples),
+        supported_states=len(samples), refinement_allowance=fw_successor_vsm.REFINEMENT_LIMIT, refinements=0,
+    )
+    evidence = dict(
+        schema="fw-successor-vsm-v1", status="complete", solver=identities["vsm"]["solver"],
+        condition=condition, counts=counts, samples=samples, polar={"method": "test"},
+        events=qualify_events(samples), timing_s={"total": .01},
+    )
+    m2.validate_reference("vsm", evidence, mission, identities, None)
+    first = samples[0]
+    if damage == "panel_count":
+        first["strips"] = first["strips"][:1]
+        first["coverage"].update(panels=1, supported_panels=1)
+    elif damage == "ordered_panel_ids":
+        first["strips"][1]["strip_id"] = 0
+    elif damage == "lift":
+        first.pop("lift_n")
+    elif damage == "events":
+        evidence["events"].update(local=None, wing=None)
+    else:
+        samples[0] = {key: first[key] for key in ("alpha_deg", "id", "history", "speed_ms", "wall_seconds")}
+        samples[0].update(strips=[], operating_supported=False, numerical_status="solver_numerical_error",
+                          failure_reason="solver_numerical_error", detail="nonfinite circulation")
+        counts["supported_states"] -= 1
+        evidence["status"] = "operating_support_gap"
+        evidence["events"] = qualify_events(samples)
+        m2.validate_reference("vsm", evidence, mission, identities, None)
+        return
+    with pytest.raises(ValueError, match="M2 vsm reference evidence"):
+        m2.validate_reference("vsm", evidence, mission, identities, None)

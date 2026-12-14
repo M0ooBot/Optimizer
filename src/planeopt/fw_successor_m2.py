@@ -5,7 +5,7 @@ from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 from importlib.util import find_spec
 import json
-from math import isclose, isfinite
+from math import fsum, isclose, isfinite
 import os
 from pathlib import Path
 import re
@@ -178,14 +178,7 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
         if method == "avl":
             require(status == "complete" and evidence["schema"] == "fw-successor-avl-reference-v1")
             require(evidence["state"] == loads["state"] and evidence["solver"] == loads["solver"])
-            require(all(isinstance(evidence[key], dict) and evidence[key] for key in
-                        ("force", "reference", "mesh", "stability", "induced_drag", "source_sha256")))
-            require(evidence["support"] == loads["support"])
-            moments = evidence["moment"]["strips"]
-            require([row["strip_id"] for row in moments] == native_ids)
-            require(all(type(row["strip_id"]) is int and all(_vector(row[key]) for key in (
-                "quarter_chord_xyz_m", "moment_body_about_quarter_chord_nm", "moment_body_about_reference_nm",
-            )) for row in moments))
+            _validate_avl(evidence, loads, native_ids, require)
             return
         require(status in {"complete", "unsupported"} and evidence["schema"] == "fw-successor-profile-v1")
         require(evidence["policy"] == identities["profile"]["policy"])
@@ -211,13 +204,63 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
                 and coverage["missing_strip_ids"] == missing and coverage["complete"] is complete
                 and budget["supports_dependent_power"] is (status == "complete")
                 and bool(budget["omissions"]) and bool(evidence["source_sha256"]))
-        require(_number(budget["profile_drag_n"]) if complete else budget["profile_drag_n"] is None)
-        if status == "complete":
-            require(complete and _number(budget["total_drag_n"]))
+        known = fsum(row["profile_drag_n"] for row in rows if row["profile_drag_n"] is not None)
+        known_drag, profile_drag = budget["known_profile_drag_n"], budget["profile_drag_n"]
+        induced, native_induced = budget["trefftz_induced_drag_n"], loads["totals"]["trefftz_induced_drag_n"]
+        require(_number(known_drag) and known_drag >= 0 and isclose(known_drag, known, abs_tol=1e-10))
+        if native_induced >= 0:
+            require(_number(induced) and induced >= 0 and isclose(induced, native_induced, abs_tol=1e-10))
         else:
-            require(budget["total_drag_n"] is None and bool(budget["reasons"]))
+            require(induced is None)
+        require(profile_drag is None if not complete else _number(profile_drag) and profile_drag >= 0
+                and isclose(profile_drag, known, abs_tol=1e-10))
+        total = budget["total_drag_n"]
+        if status == "complete":
+            require(complete and induced is not None and _number(total) and total >= 0
+                    and isclose(total, known + induced, abs_tol=1e-10))
+        else:
+            require(total is None and bool(budget["reasons"]))
     except (KeyError, AttributeError, TypeError) as error:
         raise ValueError(f"Malformed M2 {method} reference evidence") from error
+
+
+def _validate_avl(evidence, loads, native_ids, require):
+    require(evidence["support"] == loads["support"] and evidence["axes"] == loads["axes"])
+    force, reference, moment, mesh, stability, induced = (
+        evidence[key] for key in ("force", "reference", "moment", "mesh", "stability", "induced_drag")
+    )
+    totals = loads["totals"]
+    require(_vector(force["body_n"]) and force["body_n"] == totals["force_body_n"]
+            and _vector(force["wind_n"]) and force["wind_n"] == totals["force_wind_n"]
+            and force["closure"] == loads["closure"])
+    dimensions = reference["dimensions"]
+    require(all(_number(dimensions[key]) and dimensions[key] > 0 for key in ("area_m2", "span_m", "chord_m"))
+            and _vector(reference["point_geometry_m"]) and _vector(reference["actual_cg_geometry_m"])
+            and reference["actual_cg_geometry_m"] == loads["state"]["cg_xyz_m"])
+    require(all(_vector(moment[key]) for key in ("body_about_reference_nm", "body_about_cg_nm",
+                                                "strip_sum_body_about_reference_nm", "strip_residual_body_nm"))
+            and _number(moment["tolerance_nm"]) and moment["tolerance_nm"] > 0
+            and all(abs(value) <= moment["tolerance_nm"] for value in moment["strip_residual_body_nm"]))
+    moments = moment["strips"]
+    require([row["strip_id"] for row in moments] == native_ids)
+    require(all(type(row["strip_id"]) is int and all(_vector(row[key]) for key in (
+        "quarter_chord_xyz_m", "moment_body_about_quarter_chord_nm", "moment_body_about_reference_nm",
+    )) for row in moments))
+    surfaces = mesh["surfaces"]
+    require(bool(surfaces) and all(isinstance(row["name"], str) and bool(row["name"])
+                                   and type(row["chordwise_panels"]) is int and row["chordwise_panels"] > 0
+                                   and type(row["strips"]) is int and row["strips"] > 0 for row in surfaces)
+            and sum(row["strips"] for row in surfaces) == len(native_ids)
+            and bool(re.fullmatch(r"[a-f0-9]{64}", mesh["lattice_sha256"]["airplane.avl"])))
+    keys = {f"{coefficient}{variable}" for coefficient in ("CL", "CY", "CD", "Cl", "Cm", "Cn")
+            for variable in ("a", "b", "p", "q", "r", "d01", "d02")}
+    keys.update(("CDffd01", "CDffd02", "ed01", "ed02"))
+    derivatives = stability["coefficients"]
+    require(set(derivatives) == keys and all(map(_number, derivatives.values()))
+            and _number(stability["neutral_point_x_geometry_m"]))
+    require(all(_number(induced[key]) for key in ("coefficient", "force_n", "q_area_n"))
+            and induced["coefficient"] == totals["coefficients"]["CDff"]
+            and induced["force_n"] == totals["trefftz_induced_drag_n"] and induced["q_area_n"] > 0)
 
 
 def _validate_sweep(evidence, mission, identity, require):
