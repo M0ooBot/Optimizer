@@ -115,7 +115,8 @@ class _NativeSweep:
             outside = (re < REYNOLDS[0]) | (re > REYNOLDS[-1])
             clamped |= outside
             audit["re_refresh_row_clips"] += int(outside.sum())
-            tables = self._lookup(re)
+            table_re = re
+            tables = self._lookup(table_re)
             for panel, values in zip(self.body.panels, tables, strict=True):
                 panel._panel_polar_data = np.column_stack((ANGLE_RAD, values[:, :3]))
             audit["native_calls"] += 1
@@ -135,7 +136,7 @@ class _NativeSweep:
         row.update(re_relative_error=residual, gamma_converged=bool(result["gamma_converged"]),
                    gamma_relative_residual=float(np.max(np.abs(gamma - .5 * speed * self.chord * cl)) /
                                                  max(np.max(np.abs(gamma)), 1e-9)))
-        self._evidence(row, result, drag_dir, lift_dir, effective, next_re, cl, gamma, re, clamped, angle_outside)
+        self._evidence(row, result, drag_dir, lift_dir, effective, next_re, cl, gamma, table_re, clamped, angle_outside)
         row["wall_seconds"] = perf_counter() - start
         return gamma if row["numerical_status"] == "converged" else None
 

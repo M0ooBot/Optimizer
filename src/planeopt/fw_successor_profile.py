@@ -26,13 +26,14 @@ OMISSIONS = (
 )
 
 
-def _policy(window):
+def _policy(window, *, legacy_hinge=False):
     lower, upper = window
     model = dict(engine="NeuralFoil", model_size=NEURALFOIL_MODEL_SIZE,
                  aerosandbox=version("aerosandbox"), neuralfoil=version("neuralfoil"),
                  local_alpha_window_deg=[lower, upper], alpha_step_deg=ANGLE_STEP_DEG,
                  confidence_floor=CONFIDENCE_FLOOR, ncrit=9., xtr_upper=1., xtr_lower=1.,
                  geometry="physical trailing-edge deformation in exported chord frame",
+                 hinge_mapping="inboard rib fraction" if legacy_hinge else "straight hinge in local strip chord",
                  reynolds="streamwise, nearest integer")
     model["sha256"] = sha256(json.dumps(model, sort_keys=True).encode()).hexdigest()
     return model
@@ -104,7 +105,7 @@ def _match_sections(demands, cutoff=None, *, window=PRIMARY_WINDOW):
                     n_crit=9., xtr_upper=1., xtr_lower=1., model_size=NEURALFOIL_MODEL_SIZE,
                 )
                 samples = np.asarray([raw[field] for field in FIELDS]).reshape(len(FIELDS), len(batch), width)
-            except (TypeError, KeyError, ValueError, RuntimeError, FloatingPointError, NotImplementedError) as error:
+            except (FloatingPointError, np.linalg.LinAlgError) as error:
                 counts["neuralfoil_failed_batches"] += 1
                 for state in batch:
                     for identifier, _ in queries[state]:
@@ -124,11 +125,14 @@ def _wing_geometry(prepared, fins):
     ys = np.array([section.xyz_le[1] for section in sections])
     if not np.isfinite(ys).all() or not np.all(np.diff(ys) > 0):
         raise ValueError("section stations must increase from root to fin tip")
-    return wing.name, sections, ys, float(bare.xsecs[-1].xyz_le[1])
+    hinges = prepared.vsm_geometry.hinge_fractions
+    if len(hinges) != len(bare.xsecs):
+        raise ValueError("missing exported straight-hinge station fractions")
+    return wing.name, sections, ys, float(bare.xsecs[-1].xyz_le[1]), hinges
 
 
-def _strip_geometry(geometry, side, xyz, chord, pitch, roll):
-    _, sections, ys, _ = geometry
+def _strip_geometry(geometry, side, xyz, chord, pitch, roll, *, legacy_hinge=False):
+    _, sections, ys, _, hinges = geometry
     y = abs(xyz[1])
     index = int(np.searchsorted(ys, y, side="right") - 1)
     if not 0 <= index < len(sections) - 1:
@@ -147,6 +151,16 @@ def _strip_geometry(geometry, side, xyz, chord, pitch, roll):
         if (control.name != "elevon" or not control.trailing_edge or not isfinite(hinge)
                 or not 0. < hinge < 1.):
             raise ValueError("unsupported elevon geometry")
+        if not legacy_hinge:
+            root, tip = hinges[index:index + 2]
+            if (root is None or tip is None or not isclose(root, hinge, abs_tol=1e-12, rel_tol=0.)
+                    or not 0. < tip < 1.):
+                raise ValueError("missing or inconsistent straight-hinge endpoint")
+            # Interpolate chordwise distance before normalizing by the strip chord.
+            # The outboard rib supplies the end fraction of the last active interval.
+            hinge = ((1 - blend) * lo.chord * root + blend * hi.chord * tip) / chord
+            if not 0. < hinge < 1.:
+                raise ValueError("straight hinge falls outside strip chord")
         controls.append(dict(hinge_x_over_c=hinge, deflection_deg=pitch + (roll if side == "right" else -roll)))
     return index, blend, controls
 
@@ -214,7 +228,7 @@ def run_profile(prepared, native_result, *, cutoff=None):
             or not isclose(speed, float(prepared.avl.op_point.velocity), rel_tol=1e-12)):
         raise ValueError("native loads disagree with AVL totals or the bound flow state")
     mach = speed / float(air.asb().speed_of_sound())
-    name, sections, _, tip = geometry = _wing_geometry(prepared, condition["fins"])
+    name, sections, _, tip, _ = geometry = _wing_geometry(prepared, condition["fins"])
     strip_artifact = native_result.artifacts["strips.txt"]
     direct = _native_strips(strip_artifact.decode("ascii"))
     observed = iter(loads["strips"])
@@ -278,4 +292,3 @@ def run_profile(prepared, native_result, *, cutoff=None):
         strips=rows, timing_s=dict(preparation=prepared_at - started, neuralfoil_match=matched_at - prepared_at,
                                    assembly=perf_counter() - matched_at, total=perf_counter() - started),
     )
-
