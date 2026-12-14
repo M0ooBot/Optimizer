@@ -29,7 +29,7 @@ from uuid import uuid4
 import psutil
 from threadpoolctl import threadpool_info, threadpool_limits
 
-from .mvp_worker_scope import isolate_worker_tree
+from .mvp_worker_scope import WORKER_EXIT_SECONDS, isolate_worker_tree, screen_process_context
 
 
 class EvaluationCancelled(BaseException):
@@ -117,8 +117,6 @@ FOREGROUND = 0
 BACKGROUND = 1
 # Marks a process batch whose tasks take no shared worker state.
 _UNSHARED = object()
-# A killed process normally exits at once. The wait ends as soon as it has.
-_KILLED_EXIT_SECONDS = 5
 _SHUT_DOWN = "The evaluation's case workers have shut down"
 MEMORY_ADVICE = ("The likely cause is that the machine ran out of memory. "
                  "Evaluate again with a lower cpu_limit in custom compute mode.")
@@ -974,7 +972,7 @@ class _ProcessScheduler:
         self.dispatcher.join()
         self.pool.shutdown(wait=True, cancel_futures=True)
         # Windows cannot remove a folder that a killed AVL process still works in.
-        psutil.wait_procs(list(self.runtime._killed.values()), timeout=_KILLED_EXIT_SECONDS)
+        psutil.wait_procs(list(self.runtime._killed.values()), timeout=WORKER_EXIT_SECONDS)
         self.directory.cleanup()
 
 
@@ -998,7 +996,7 @@ class _ScreenScheduler(_ProcessScheduler):
             self._cutoff_watch.start()
 
     def _new_pool(self):
-        return ProcessPoolExecutor(max_workers=self.slots, mp_context=get_context("spawn"),
+        return ProcessPoolExecutor(max_workers=self.slots, mp_context=screen_process_context(),
                                    initializer=_initialize_screen_process,
                                    initargs=(self.directory.name, self.deadline))
 
@@ -1097,15 +1095,25 @@ class _ScreenScheduler(_ProcessScheduler):
             self._interrupted_at_cutoff = cutoff
             self._interrupting = True
             for worker in workers:
-                self._remember_worker_descendants(worker.pid)
+                if os.name == "nt":
+                    self._remember_worker_descendants(worker.pid)
                 self._stop_live_worker(worker)
-            for worker in workers:
-                self._stop_worker_group(worker.pid)
 
     def _stop_live_worker(self, worker):
+        if os.name == "posix":
+            try:
+                if worker.stop_if_running(self._stop_requested):
+                    return
+            except (OSError, psutil.Error) as error:
+                self.runtime.fail(f"Could not stop case worker {worker.pid}: {error}")
+                return
+            if not self._stop_requested or worker.exitcode not in (None, -signal.SIGTERM):
+                self.runtime.fail(_WORKER_DIED)
+            return
+
         # Recheck immediately before sending our signal. A worker might have
-        # died while its subprocesses were being enumerated. The pool's
-        # management thread can be reaping it while the exit code is unset.
+        # died while its subprocesses were being enumerated. The process
+        # handle identifies the original worker even if its PID is reused.
         try:
             alive = psutil.Process(worker.pid).status() not in (psutil.STATUS_ZOMBIE, psutil.STATUS_DEAD)
         except psutil.NoSuchProcess:
@@ -1119,10 +1127,7 @@ class _ScreenScheduler(_ProcessScheduler):
             return
         self._stop_requested.add(worker.pid)
         try:
-            if os.name == "posix":
-                os.kill(worker.pid, signal.SIGKILL)
-            else:
-                worker.kill()
+            worker.kill()
         except ProcessLookupError:
             self._stop_requested.discard(worker.pid)
             if not self._stop_requested or worker.exitcode != -signal.SIGTERM:
@@ -1139,42 +1144,20 @@ class _ScreenScheduler(_ProcessScheduler):
         except psutil.Error as error:
             self.runtime.fail(f"Could not inspect solvers of case worker {pid}: {error}")
 
-    def _stop_worker_group(self, pid):
-        if os.name != "posix":
-            return False
-        # The worker starts its own process group before it can run a solver.
-        # That group can still exist after its leader crashes and is reaped.
-        try:
-            os.killpg(pid, signal.SIGKILL)
-            return True
-        except ProcessLookupError:
-            return False
-        except OSError as error:
-            self.runtime.fail(f"Could not stop solvers of case worker {pid}: {error}")
-            return True
-
-    def _remember_orphaned_solvers(self, workers):
-        groups = {worker.pid for worker in workers if self._stop_worker_group(worker.pid)}
-        if not groups:
-            return
-        # Once a worker crashes, its solvers are reparented. Verify shutdown
-        # using process group membership, which survives that reparenting.
-        for process in psutil.process_iter():
-            try:
-                if os.getpgid(process.pid) in groups:
-                    self._descendants.append(process)
-            except ProcessLookupError:
-                pass
-
     def _close_pool(self):
         workers = list((self.pool._processes or {}).values())
-        for worker in workers:
-            self._remember_worker_descendants(worker.pid)
+        if os.name == "nt":
+            for worker in workers:
+                self._remember_worker_descendants(worker.pid)
         try:
             self.pool.shutdown(wait=True, cancel_futures=True)
         finally:
-            self._remember_orphaned_solvers(workers)
-            self._confirm_descendants_stopped()
+            if os.name == "nt":
+                self._confirm_descendants_stopped()
+        if os.name == "posix":
+            for worker in workers:
+                if worker.cleanup_error is not None:
+                    raise InfrastructureFailure(f"Could not clean up case worker {worker.pid}: {worker.cleanup_error}")
         if any(worker.is_alive() for worker in workers):
             raise InfrastructureFailure("Could not confirm that all case workers exited")
         if not self._interrupting:
@@ -1192,7 +1175,7 @@ class _ScreenScheduler(_ProcessScheduler):
             raise InfrastructureFailure(_WORKER_DIED)
 
     def _confirm_descendants_stopped(self):
-        until = perf_counter() + _KILLED_EXIT_SECONDS
+        until = perf_counter() + WORKER_EXIT_SECONDS
         remaining = set(self._descendants)
         while remaining:
             for child in tuple(remaining):
@@ -1308,7 +1291,7 @@ def _exit_with_parent(directory):
     """
     parent_process().join()
     try:
-        psutil.wait_procs(_kill_children(), timeout=_KILLED_EXIT_SECONDS)
+        psutil.wait_procs(_kill_children(), timeout=WORKER_EXIT_SECONDS)
         if directory is not None:
             rmtree(directory, ignore_errors=True)
     finally:

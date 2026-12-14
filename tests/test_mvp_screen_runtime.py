@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 import os
 from pathlib import Path
 import signal
@@ -32,10 +33,14 @@ def _crash(_):
     os._exit(4)
 
 
-def _crash_with_solver(marker):
+def _leave_solver_running(task):
+    marker, crash = task
     child = subprocess.Popen([sys.executable, "-c", "from time import sleep; sleep(60)"])
-    Path(marker).write_text(str(child.pid), encoding="ascii")
-    os._exit(4)
+    started = psutil.Process(child.pid).create_time()
+    Path(marker).write_text(f"{child.pid} {started}", encoding="ascii")
+    if crash:
+        os._exit(4)
+    return child.pid
 
 
 def _crash_on_marker(markers):
@@ -262,25 +267,52 @@ def test_worker_crash_raises_infrastructure_failure_even_with_deadline():
 
 
 @pytest.mark.parametrize("duration", [None, 5.])
-def test_worker_crash_reaps_the_solvers_it_left_running(tmp_path, duration):
+@pytest.mark.parametrize("crash", [False, True])
+def test_worker_exit_stops_the_solvers_it_left_running(monkeypatch, tmp_path, duration, crash):
     marker = tmp_path / "solver-pid"
     runtime = EvaluationRuntime(ComputeSettings("custom", 2), screening=True,
                                 deadline=WorkDeadline.from_time_limit(duration))
     if duration is None and runtime.cpu_limit == 1:
         pytest.skip("Without a deadline, one-CPU screen work runs in place")
-    try:
-        with pytest.raises(InfrastructureFailure, match="ended abruptly"), runtime.scope():
-            ids = runtime.submit_tasks(_crash_with_solver, [("crash", marker)], worker_memory_bytes=256 << 20)
-            _collect(runtime, ids)
+    signals = []
+    if os.name == "posix":
+        from planeopt.mvp_worker_scope import _worker_exited
+
+        killpg = os.killpg
+
+        def stop_owned_group(group, sig):
+            assert _worker_exited(group)
+            signals.append(group)
+            killpg(group, sig)
+
+        monkeypatch.setattr(os, "killpg", stop_owned_group)
+
+    def original_solver():
+        pid, started = marker.read_text(encoding="ascii").split()
         try:
-            child = psutil.Process(int(marker.read_text(encoding="ascii")))
-            assert child.status() == psutil.STATUS_ZOMBIE
+            child = psutil.Process(int(pid))
+            return child if child.create_time() == float(started) else None
+        except psutil.NoSuchProcess:
+            return None
+
+    try:
+        expected = pytest.raises(InfrastructureFailure, match="ended abruptly") if crash else nullcontext()
+        with expected, runtime.scope():
+            ids = runtime.submit_tasks(_leave_solver_running, [("case", (marker, crash))], worker_memory_bytes=256 << 20)
+            assert _collect(runtime, ids)["case"].value > 0
+        try:
+            child = original_solver()
+            assert child is None or child.status() == psutil.STATUS_ZOMBIE
         except psutil.NoSuchProcess:
             pass
+        if os.name == "posix":
+            assert signals
     finally:
         if marker.is_file():
             try:
-                psutil.Process(int(marker.read_text(encoding="ascii"))).kill()
+                child = original_solver()
+                if child is not None and child.status() != psutil.STATUS_ZOMBIE:
+                    child.kill()
             except psutil.NoSuchProcess:
                 pass
 
@@ -293,7 +325,7 @@ def test_worker_crash_during_cutoff_is_not_a_budget_stop(monkeypatch, tmp_path, 
     runtime = EvaluationRuntime(ComputeSettings("custom", 1), deadline=deadline)
     children = psutil.Process.children
 
-    def crash_before_signal(process, *args, **kwargs):
+    def crash_before_signal(process):
         if current_thread().name == "case-cutoff" and ready.exists():
             if external_kill:
                 os.kill(process.pid, signal.SIGKILL)
@@ -306,9 +338,22 @@ def test_worker_crash_during_cutoff_is_not_a_budget_stop(monkeypatch, tmp_path, 
                 except psutil.NoSuchProcess:
                     break
                 sleep(.001)
-        return children(process, *args, **kwargs)
+    if os.name == "posix":
+        from planeopt.mvp_worker_scope import _ScreenWorkerProcess
 
-    monkeypatch.setattr(psutil.Process, "children", crash_before_signal)
+        stop_worker = _ScreenWorkerProcess.stop_if_running
+
+        def stop_after_crash(worker, requested):
+            crash_before_signal(psutil.Process(worker.pid))
+            return stop_worker(worker, requested)
+
+        monkeypatch.setattr(_ScreenWorkerProcess, "stop_if_running", stop_after_crash)
+    else:
+        def children_after_crash(process, *args, **kwargs):
+            crash_before_signal(process)
+            return children(process, *args, **kwargs)
+
+        monkeypatch.setattr(psutil.Process, "children", children_after_crash)
     with pytest.raises(InfrastructureFailure, match="ended abruptly"), runtime.scope():
         ids = runtime.submit_tasks(_crash_on_marker, [("crash", (ready, trigger))], worker_memory_bytes=256 << 20)
         while not trigger.exists() and perf_counter() < deadline.cutoff + .5:
@@ -351,3 +396,69 @@ def test_cleanup_failure_raises_after_completed_work(monkeypatch):
     with pytest.raises(InfrastructureFailure, match="simulated shutdown failure"), runtime.scope():
         ids = runtime.submit_tasks(_task, [("work", (0., 8))], worker_memory_bytes=256 << 20)
         assert _collect(runtime, ids)["work"].value == 8
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Uses POSIX process groups")
+@pytest.mark.parametrize("idle_swap", [False, True])
+def test_worker_group_is_signaled_before_reaping(monkeypatch, idle_swap):
+    from planeopt.mvp_runtime import _IDLE_WORKER_BYTES
+    from planeopt.mvp_worker_scope import _worker_exited
+
+    # A signal to an already reaped worker's ID could reach a new group.
+    # Record the syscall without delivering it, even if the ID exists.
+    signals = []
+
+    def record_signal(group, sig):
+        try:
+            owned = _worker_exited(group)
+        except ChildProcessError:
+            owned = False
+        signals.append((group, sig, owned))
+
+    monkeypatch.setattr(os, "killpg", record_signal)
+    runtime = EvaluationRuntime(ComputeSettings("custom", 2 if idle_swap else 1),
+                                deadline=WorkDeadline.from_time_limit(10.))
+    if idle_swap and runtime.cpu_limit < 2:
+        pytest.skip("Two worker CPUs are required")
+
+    with runtime.scope():
+        ids = runtime.submit_tasks(_task, [("one", (.25, 1)), ("two", (.25, 2))], worker_memory_bytes=1)
+        results = _collect(runtime, ids)
+        assert [results[key].value for key in ids] == [1, 2]
+        scheduler = runtime._scheduler
+        old_pool = scheduler.pool
+        expected_groups = set(old_pool._processes)
+        if idle_swap:
+            assert scheduler.started == 2
+            ids = runtime.submit_tasks(_task, [("large", (0., 3))],
+                                       worker_memory_bytes=scheduler.budget - _IDLE_WORKER_BYTES + 1)
+            assert _collect(runtime, ids)["large"].value == 3
+            assert scheduler.pool is not old_pool
+            expected_groups.update(scheduler.pool._processes)
+
+    assert set(signals) == {(group, signal.SIGKILL, True) for group in expected_groups}
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Uses POSIX waitid")
+def test_interrupt_cannot_signal_a_worker_whose_pid_was_released(monkeypatch):
+    from threading import Lock
+
+    from planeopt.mvp_worker_scope import _ScreenWorkerHandle
+
+    def reaped(pid):
+        raise ChildProcessError(pid)
+
+    monkeypatch.setattr("planeopt.mvp_worker_scope._worker_exited", reaped)
+    signals = []
+    monkeypatch.setattr(os, "kill", lambda pid, sig: signals.append((pid, sig)))
+    monkeypatch.setattr(os, "killpg", lambda pid, sig: signals.append((pid, sig)))
+    worker = object.__new__(_ScreenWorkerHandle)
+    worker.pid = 12345
+    worker.returncode = None
+    worker._reap_lock = Lock()
+    requested = set()
+
+    assert not worker._send_signal(signal.SIGKILL, requested)
+    assert worker.poll() != 0
+    assert not requested
+    assert signals == []
