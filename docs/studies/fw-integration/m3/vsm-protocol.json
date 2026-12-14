@@ -1,0 +1,11 @@
+{
+  "schema": "fw-m3-vsm-comparison-v1",
+  "reference_protocol": {"path": "../m2/vsm-protocol.json", "sha256": "8e59aa4967101f6b0208bf5255dd1d5be3d74a66a95029b8a670935ad650e29e"},
+  "reference_sweep": {"path": "../m2/vsm-reference.json.gz", "sha256": "9f0595f2451efe48c94ef0d55e990899d98817de609f2bf9336ab0e57eeb30fc"},
+  "fixture": "M0 frozen B19, warm atmosphere, forward expected installed mass",
+  "scope": "8 m/s bare neutral ascending, zero initial circulation, no new physical points, no lifting-line work",
+  "work": {"native_attempts_per_angle": "M2 native.reynolds_refreshes_per_angle", "refinement_slots": "M2 refinement_ceiling", "retries_per_angle": 1, "retry_rule": "Retry a numerical exception from native solve once at the same Reynolds state only if both native budgets have room"},
+  "comparison": {"absolute_tolerance": 1e-8, "relative_tolerance": 1e-8, "exact": ["angles", "continuation", "per-angle native counts", "support flags", "qualified events and gaps"], "numerical": ["loads, moments, coefficients, coverage and strips"]},
+  "timing": {"logical_cpus": "19-23", "math_threads": 1, "scope": "isolated sweep cost; no speedup claim against archived timings"},
+  "acceptance": ["recover nine base angles, zero refinements and 17 native attempts", "derive ceiling of 13 angles and 104 attempts", "enforce both ceilings and count attempted retries", "keep fixed-speed dispatch independent", "preserve B19 support gap above 6 degrees and keep W7 open"]
+}
