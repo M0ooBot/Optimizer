@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "VSM": "2.3.0",
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "numba": "0.68.1"
+    },
+    "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+    "workers": 1,
+    "math_threads": 1,
+    "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+    "mass_kg": 0.9192,
+    "weight_n": 9.01427268,
+    "rho_kg_m3": 1.1828451563,
+    "nu_m2_s": 1.53308814e-05,
+    "area_m2": 0.25576847416923915,
+    "semispan_mm": 473.70781515834216,
+    "mac_m": 0.291101177674866,
+    "geometry": "bare B19 neutral and uncut",
+    "confidence_floor": 0.5,
+    "lookup_re": [
+      35000.0,
+      44031.07257431702,
+      55392.43862985075,
+      69685.38529655314,
+      87666.35021033644,
+      110286.95509819496,
+      138744.36925511612,
+      174544.6683414245,
+      219582.54169146775,
+      276241.56655057165,
+      347520.3561380356,
+      437191.2577761821,
+      550000.0
+    ],
+    "lookup_alpha_deg": [
+      -22.0,
+      32.0
+    ],
+    "section_normalization": "0.5*rho*crossflow_speed^2*effective_chord"
+  },
+  "data": [
+    {
+      "trial": "cold_process",
+      "preparation_seconds": 0.7514362000001711,
+      "solver_and_archive_reduction_seconds": 3.4671151000002283,
+      "import_seconds": 2.2766454000011436,
+      "wall_seconds": 6.522747100003471,
+      "states": 9,
+      "peak_process_rss_bytes": 316649472
+    },
+    {
+      "trial": "warm_process",
+      "preparation_seconds": 0.7171555000022636,
+      "solver_and_archive_reduction_seconds": 1.1121283000029507,
+      "import_seconds": 0.0,
+      "wall_seconds": 1.8607162999978755,
+      "states": 9,
+      "peak_process_rss_bytes": 372301824
+    }
+  ]
+}

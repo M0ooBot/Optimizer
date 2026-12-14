@@ -264,6 +264,16 @@ def main():
                                    delta_chord_over_c=(chord-CHORD)/CHORD, nominal_twist_deg=0.,
                                    nominal_sweep_deg=0.))
     pd.DataFrame(panel_rows).to_csv(out/"lattice-stations.csv", index=False)
+    shape_rows = []
+    for solver, panels in (
+        ("VSM", np.array([panel.corner_points for panel in probe.body.panels])),
+        ("LL", np.stack([ll.front_left_vertices, ll.back_left_vertices,
+                         ll.back_right_vertices, ll.front_right_vertices], axis=1)),
+    ):
+        for panel, vertices in enumerate(panels):
+            for vertex, (x, y, z) in enumerate(vertices):
+                shape_rows.append(dict(solver=solver, panel=panel, vertex=vertex, x_m=x, y_m=y, z_m=z))
+    pd.DataFrame(shape_rows).to_csv(out/"lattice-vertices.csv", index=False)
     plan = []
     for name, dims, point, evidence in (
         ("drawing/Table 5.1", [CHORD*SPAN,CHORD,SPAN], [CHORD/4, 0., 0.], "specified nominal"),

@@ -1,0 +1,13 @@
+reynolds,reference_branch,model_branch,solver,configuration,attempted,supported,tunnel_peak_alpha_deg,tunnel_peak_CL,tunnel_peak_status,tunnel_flank_step_deg,model_peak_alpha_deg,model_peak_CL,model_peak_status,model_flank_step_deg,angle_error_deg,relative_CL_error,within_both_sampled_targets
+80000,up,independent,LL,native,11,11,20.0,0.90961,endpoint maximum,,10.0,1.0985381695352896,bounded,2.0,,,
+80000,up,independent,AVL,inviscid,11,11,20.0,0.90961,endpoint maximum,,20.0,1.902422052616776,endpoint maximum,,,,
+80000,up,up,VSM,rib,11,11,20.0,0.90961,endpoint maximum,,20.0,1.536362516855674,endpoint maximum,,,,
+80000,down,independent,LL,native,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0985381695352896,bounded,2.0,,,
+80000,down,independent,AVL,inviscid,11,11,20.0,0.9129388571428572,endpoint maximum,,20.0,1.902422052616776,endpoint maximum,,,,
+80000,down,down,VSM,rib,11,6,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0428057187704358,unsupported adjacent flank,,,,
+100000,up,independent,LL,native,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1052425827155399,bounded,2.0,-8.0,-0.2988243260424343,False
+100000,up,independent,AVL,inviscid,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.902422052616776,endpoint maximum,,,,
+100000,up,up,VSM,rib,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.5391014985900762,endpoint maximum,,,,
+100000,down,independent,LL,native,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1052425827155399,bounded,2.0,-4.0,-0.24485279362997575,False
+100000,down,independent,AVL,inviscid,11,11,14.0,1.4636120923076923,bounded,2.0,20.0,1.902422052616776,endpoint maximum,,,,
+100000,down,down,VSM,rib,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9747999002440255,unsupported adjacent flank,,,,

@@ -1,0 +1,146 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "workers": 1,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "versions": {
+    "VSM": "2.3.0",
+    "neuralfoil": "0.3.3",
+    "aerosandbox": "4.2.10",
+    "numpy": "2.2.6",
+    "numba": "0.68.1",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2"
+  },
+  "vsm_origin": {
+    "dir_info": {},
+    "url": "file:///C:/Users/M0obo/AppData/Local/Temp/aero29-adapters/Vortex-Step-Method"
+  },
+  "input_hashes": {
+    "docs\\studies\\fw3-issue-28\\cfd\\fx63137-ananda-coordinates.csv": "e35a8465e4d9e6ca0ea58363f025a2963118a11a0add128309765254208cc93f",
+    "docs\\studies\\fw3-issue-28\\tunnel\\ananda-observations.csv": "af6f23b399079523230d0f5073683e62b9a736d9f02ef7eac3e9dea7f75ce3c9",
+    "docs\\studies\\fw3-issue-28\\companion\\native-fx.csv": "7fa460ab1dc397d3aca28a2cedec1ead7124cc5530d979449f80c2e43c89d134",
+    "docs\\studies\\fw3-issue-28\\adapters\\sweeps\\ananda-predictions.csv": "24208a2f04aa813faf9844a365a62cce11f5c6ec50f1affea7b0eeb827c39e9f"
+  },
+  "script_sha256": "ebcad8395fa07c73e826ac6b66ff4266b809d2a678623f21410556ea380a0eb8",
+  "import_s": 2.5225084999983665,
+  "frozen_geometry_preparation_s": 0.0007790999952703714,
+  "timings": {
+    "cold": {
+      "polar_preparation_s": 0.0820504000002984,
+      "wall_s": 8.353166399996553,
+      "process_peak_mib": 299.05859375,
+      "batches": [
+        {
+          "reynolds": 80000,
+          "branch": "up",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 13,
+          "probe_setup_s": 0.015088800006196834,
+          "points_s": 3.810691400009091,
+          "wall_s": 3.845609100004367,
+          "process_peak_mib": 298.34375
+        },
+        {
+          "reynolds": 80000,
+          "branch": "down",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 8,
+          "probe_setup_s": 0.016700200001650956,
+          "points_s": 1.548009500009357,
+          "wall_s": 1.5807356000004802,
+          "process_peak_mib": 298.9375
+        },
+        {
+          "reynolds": 100000,
+          "branch": "up",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 13,
+          "probe_setup_s": 0.014954699996451382,
+          "points_s": 1.344526400003815,
+          "wall_s": 1.3752106999963871,
+          "process_peak_mib": 299.05078125
+        },
+        {
+          "reynolds": 100000,
+          "branch": "down",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 7,
+          "probe_setup_s": 0.014874599997710902,
+          "points_s": 1.4346762000132003,
+          "wall_s": 1.4660451999952784,
+          "process_peak_mib": 299.05859375
+        }
+      ]
+    },
+    "warm": {
+      "polar_preparation_s": 0.07743219999974826,
+      "wall_s": 5.91624249999586,
+      "process_peak_mib": 336.8515625,
+      "batches": [
+        {
+          "reynolds": 80000,
+          "branch": "up",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 13,
+          "probe_setup_s": 0.01605369999742834,
+          "points_s": 1.4118367999981274,
+          "wall_s": 1.443967999999586,
+          "process_peak_mib": 336.8515625
+        },
+        {
+          "reynolds": 80000,
+          "branch": "down",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 8,
+          "probe_setup_s": 0.017101400000683498,
+          "points_s": 1.5141456000128528,
+          "wall_s": 1.546557900001062,
+          "process_peak_mib": 336.8515625
+        },
+        {
+          "reynolds": 100000,
+          "branch": "up",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 13,
+          "probe_setup_s": 0.014825099999143276,
+          "points_s": 1.3440997000070638,
+          "wall_s": 1.3751409999968018,
+          "process_peak_mib": 336.8515625
+        },
+        {
+          "reynolds": 100000,
+          "branch": "down",
+          "attempted": 13,
+          "converged": 13,
+          "screened": 7,
+          "probe_setup_s": 0.016584999997576233,
+          "points_s": 1.4337243999834755,
+          "wall_s": 1.466458100003365,
+          "process_peak_mib": 336.8515625
+        }
+      ]
+    }
+  },
+  "cold_end_to_end_through_first_write_s": 10.87645399999019,
+  "reduction_and_plot_s": 0.9013048999986495,
+  "total_python_wall_s": 17.697015300000203,
+  "timing_scope": "Cold is first pass of process with installed disk cache. Warm repeats table build and solver work in the same process.",
+  "archived_native_timing": "docs/studies/fw3-issue-28/companion/native-fx-timing.csv"
+}

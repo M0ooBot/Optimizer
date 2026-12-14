@@ -1,0 +1,5811 @@
+{
+  "metadata": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "VSM": "2.3.0",
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "numba": "0.68.1"
+    },
+    "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+    "workers": 1,
+    "math_threads": 1,
+    "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+    "rho_kg_m3": 1.1828451563,
+    "nu_m2_s": 1.53308814e-05,
+    "reference_cg_m": [
+      0.3064936194080153,
+      1.97713686571081e-20,
+      0.007493010164351341
+    ],
+    "geometry": "bare B19 uncut",
+    "boundary_condition": "power_off_fixed_speed",
+    "physical_validation": "unavailable_for_B19"
+  },
+  "timing": {
+    "import_seconds": 2.270064399999683,
+    "preparation_seconds": 2.7560260000027483,
+    "elapsed_since_preparation_start_seconds": 62.74099060000299,
+    "peak_rss_bytes": 338542592
+  },
+  "curves": [
+    {
+      "branch": "up_1deg",
+      "speed_ms": 8.0,
+      "half_panels": 16,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 6.213029018151527e-06
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 2.2874420931191736e-07
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 5.807836913223149e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 5.6250853604575385e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 5.671617293059178e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 5.513061632485312e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 5.370985512026653e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 5.128134289147157e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 5.385950302874264,
+        "cl": 0.5563363732625155,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": {
+        "alpha_bracket_deg": [
+          5.0,
+          6.0
+        ],
+        "alpha_deg": 5.8820550523478525,
+        "lift_n": 2.521922646284288,
+        "endpoint_polar_screens": [
+          true,
+          true
+        ],
+        "endpoint_table_coverage": [
+          "within",
+          "within"
+        ],
+        "endpoint_min_confidence": [
+          0.9529553255818787,
+          0.7912653011286587
+        ],
+        "endpoint_station_mm": [
+          75.00000172368264,
+          75.00000172368264
+        ],
+        "physical_validation": "unavailable_for_B19",
+        "w7_eligible": false
+      }
+    },
+    {
+      "branch": "up_1deg",
+      "speed_ms": 8.0,
+      "half_panels": 32,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.024353885765097064
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 7.264176074859304e-07
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 5.904025058498062e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 5.570497812911396e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 5.48522116293474e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 5.329074006292221e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.961050877049853e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.887747324300759e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 5.514725258098457,
+        "cl": 0.5696380540296473,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": {
+        "alpha_bracket_deg": [
+          6.0,
+          7.0
+        ],
+        "alpha_deg": 6.206718777047416,
+        "lift_n": 2.580365115611534,
+        "endpoint_polar_screens": [
+          true,
+          false
+        ],
+        "endpoint_table_coverage": [
+          "within",
+          "within"
+        ],
+        "endpoint_min_confidence": [
+          0.9225661263566645,
+          0.024353885765097064
+        ],
+        "endpoint_station_mm": [
+          82.50000203497378,
+          82.50000203497378
+        ],
+        "physical_validation": "unavailable_for_B19",
+        "w7_eligible": false
+      }
+    },
+    {
+      "branch": "up_1deg",
+      "speed_ms": 8.0,
+      "half_panels": 64,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.11431475642579109
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 5.363757110249646e-10
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 5.839323118242454e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 5.559741947497154e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 5.389687567910064e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 5.119726489831365e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 5.037471044972282e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.798417407218769e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 5.462293784285637,
+        "cl": 0.5642221971528644,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": {
+        "alpha_bracket_deg": [
+          6.0,
+          7.0
+        ],
+        "alpha_deg": 6.312183534294671,
+        "lift_n": 2.5509826046050494,
+        "endpoint_polar_screens": [
+          true,
+          false
+        ],
+        "endpoint_table_coverage": [
+          "within",
+          "within"
+        ],
+        "endpoint_min_confidence": [
+          0.911154323174051,
+          0.11431475642579109
+        ],
+        "endpoint_station_mm": [
+          78.75000195981507,
+          78.75000195981507
+        ],
+        "physical_validation": "unavailable_for_B19",
+        "w7_eligible": false
+      }
+    },
+    {
+      "branch": "up_0.5deg",
+      "speed_ms": 8.0,
+      "half_panels": 32,
+      "attempted": 29,
+      "converged": 29,
+      "support_count": 14,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.02435388593282957
+        },
+        {
+          "alpha_deg": 7.5,
+          "coverage": "within",
+          "confidence": 0.00439178726744126
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 7.264183854946016e-07
+        },
+        {
+          "alpha_deg": 8.5,
+          "coverage": "within",
+          "confidence": 1.0352025632363923e-13
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 5.904025056980111e-22
+        },
+        {
+          "alpha_deg": 9.5,
+          "coverage": "outside",
+          "confidence": 5.660924279812267e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 5.570497813457113e-22
+        },
+        {
+          "alpha_deg": 10.5,
+          "coverage": "outside",
+          "confidence": 5.445899000913711e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 5.485222588827624e-22
+        },
+        {
+          "alpha_deg": 11.5,
+          "coverage": "outside",
+          "confidence": 5.40678413534792e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 5.329073994688781e-22
+        },
+        {
+          "alpha_deg": 12.5,
+          "coverage": "outside",
+          "confidence": 4.997612268999716e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.961050877382374e-22
+        },
+        {
+          "alpha_deg": 13.5,
+          "coverage": "outside",
+          "confidence": 4.924388102731799e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.887747321648909e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 5.514725265045209,
+        "cl": 0.5696380547472052,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": {
+        "alpha_bracket_deg": [
+          6.0,
+          6.5
+        ],
+        "alpha_deg": 6.212864114159232,
+        "lift_n": 2.58153368218912,
+        "endpoint_polar_screens": [
+          true,
+          true
+        ],
+        "endpoint_table_coverage": [
+          "within",
+          "within"
+        ],
+        "endpoint_min_confidence": [
+          0.9225661262417385,
+          0.6417493479205892
+        ],
+        "endpoint_station_mm": [
+          82.50000203497378,
+          82.50000203497378
+        ],
+        "physical_validation": "unavailable_for_B19",
+        "w7_eligible": false
+      }
+    },
+    {
+      "branch": "down_1deg",
+      "speed_ms": 8.0,
+      "half_panels": 32,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.968180677001309e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 5.298817948614909e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 5.412829723344111e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 5.485222586130931e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 5.652531344583177e-22
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "within",
+          "confidence": 1.436165428566965e-15
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 7.267038787164402e-07
+        },
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.3624944883445973
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 5.407310678683876,
+        "cl": 0.558542772011331,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": null
+    },
+    {
+      "branch": "fresh_1deg",
+      "speed_ms": 8.0,
+      "half_panels": 32,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.36249279601927464
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 7.264181989517209e-07
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "within",
+          "confidence": 1.4361081893436688e-15
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 5.652525895921411e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 5.485220982410473e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 5.412829361768145e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 5.298817528167923e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.968180677001309e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 5.407310678683876,
+        "cl": 0.558542772011331,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": {
+        "alpha_bracket_deg": [
+          6.0,
+          7.0
+        ],
+        "alpha_deg": 6.48091857461618,
+        "lift_n": 2.635120854472083,
+        "endpoint_polar_screens": [
+          true,
+          false
+        ],
+        "endpoint_table_coverage": [
+          "within",
+          "within"
+        ],
+        "endpoint_min_confidence": [
+          0.8802732978712587,
+          0.36249279601927464
+        ],
+        "endpoint_station_mm": [
+          82.50000203497378,
+          82.50000203497378
+        ],
+        "physical_validation": "unavailable_for_B19",
+        "w7_eligible": false
+      }
+    },
+    {
+      "branch": "up_1deg",
+      "speed_ms": 10.5,
+      "half_panels": 16,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 2.910785934167805e-06
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "outside",
+          "confidence": 5.055051342587079e-22
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 4.931890137033566e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 4.974940069095866e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 4.887813218869619e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 4.818389911621862e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.855525479459417e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.6959295584791835e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 9.26335232550965,
+        "cl": 0.5554496169008345,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": null
+    },
+    {
+      "branch": "up_1deg",
+      "speed_ms": 10.5,
+      "half_panels": 32,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 6,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 6.0,
+          "coverage": "within",
+          "confidence": 0.42543357888691646
+        },
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.01593202698344787
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 1.0002141496693511e-13
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 4.9348591820674945e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 4.927644342075912e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 4.844814124593994e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 4.562046470263382e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.506548188498037e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.482322727225718e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 9.48547331142877,
+        "cl": 0.5687684470822852,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": null
+    },
+    {
+      "branch": "up_1deg",
+      "speed_ms": 10.5,
+      "half_panels": 64,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 6,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 6.0,
+          "coverage": "within",
+          "confidence": 0.38924857327692736
+        },
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 5.1289978696674745e-05
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 2.9945326707076738e-15
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 5.058435424029358e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 4.841061247367603e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 4.65406124466069e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 4.638526022106943e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.595440547304818e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.402775429920207e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 9.400072667292115,
+        "cl": 0.5636476491894793,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": null
+    },
+    {
+      "branch": "up_0.5deg",
+      "speed_ms": 10.5,
+      "half_panels": 32,
+      "attempted": 29,
+      "converged": 29,
+      "support_count": 12,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 6.0,
+          "coverage": "within",
+          "confidence": 0.42543358890996985
+        },
+        {
+          "alpha_deg": 6.5,
+          "coverage": "within",
+          "confidence": 0.0017784725987370774
+        },
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.01593271747055712
+        },
+        {
+          "alpha_deg": 7.5,
+          "coverage": "within",
+          "confidence": 1.558480876336827e-06
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 1.0002130009539062e-13
+        },
+        {
+          "alpha_deg": 8.5,
+          "coverage": "outside",
+          "confidence": 4.991144327503504e-22
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 4.934859181963324e-22
+        },
+        {
+          "alpha_deg": 9.5,
+          "coverage": "outside",
+          "confidence": 4.878851247963779e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 4.927644560321892e-22
+        },
+        {
+          "alpha_deg": 10.5,
+          "coverage": "outside",
+          "confidence": 4.879481052223297e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 4.844814121623248e-22
+        },
+        {
+          "alpha_deg": 11.5,
+          "coverage": "outside",
+          "confidence": 4.812242084266876e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 4.562046467922862e-22
+        },
+        {
+          "alpha_deg": 12.5,
+          "coverage": "outside",
+          "confidence": 4.534321148186249e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.506548187604663e-22
+        },
+        {
+          "alpha_deg": 13.5,
+          "coverage": "outside",
+          "confidence": 4.479273283011766e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.482322814640609e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 9.485473394942726,
+        "cl": 0.5687684520899535,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": null
+    },
+    {
+      "branch": "down_1deg",
+      "speed_ms": 10.5,
+      "half_panels": 32,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.540641608507874e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.795604044443006e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 4.849819693916199e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 4.880364883493388e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 4.974798036507585e-22
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "within",
+          "confidence": 8.171644503713118e-15
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 9.63704559539219e-07
+        },
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.29390167759070224
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 9.299244572423415,
+        "cl": 0.5576017896885476,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": null
+    },
+    {
+      "branch": "fresh_1deg",
+      "speed_ms": 10.5,
+      "half_panels": 32,
+      "attempted": 15,
+      "converged": 15,
+      "support_count": 7,
+      "failures": [],
+      "coverage_or_confidence_gaps": [
+        {
+          "alpha_deg": 7.0,
+          "coverage": "within",
+          "confidence": 0.29389897338200116
+        },
+        {
+          "alpha_deg": 8.0,
+          "coverage": "within",
+          "confidence": 9.636385588893821e-07
+        },
+        {
+          "alpha_deg": 9.0,
+          "coverage": "outside",
+          "confidence": 5.1379895478054955e-22
+        },
+        {
+          "alpha_deg": 10.0,
+          "coverage": "outside",
+          "confidence": 4.974797658212603e-22
+        },
+        {
+          "alpha_deg": 11.0,
+          "coverage": "outside",
+          "confidence": 4.880364440937889e-22
+        },
+        {
+          "alpha_deg": 12.0,
+          "coverage": "outside",
+          "confidence": 4.849819701644748e-22
+        },
+        {
+          "alpha_deg": 13.0,
+          "coverage": "outside",
+          "confidence": 4.795603651200455e-22
+        },
+        {
+          "alpha_deg": 14.0,
+          "coverage": "outside",
+          "confidence": 4.540641608507874e-22
+        }
+      ],
+      "sampled_peak": {
+        "largest_sampled_lift_n": 9.299244572423415,
+        "cl": 0.5576017896885476,
+        "alpha_deg": 14.0,
+        "final_polar_screen_passes": false,
+        "supported_adjacent_flanks": false
+      },
+      "first_upward_crossing": null
+    }
+  ],
+  "comparisons": [
+    {
+      "variable": "panel_density",
+      "speed_ms": 8.0,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 16,
+      "comparison_branch": "up_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9769755244571063,
+            0.9773637063970003
+          ],
+          "delta": {
+            "lift_n": 0.017196355578415035,
+            "cl": 0.0017762804255216647,
+            "peak_utilization": -0.0017427283692823597,
+            "peak_station_mm": 7.500000090708077,
+            "wider_peak_utilization": -0.0017427283692823597,
+            "wider_peak_station_mm": 7.500000090708077,
+            "pitch_nm": -0.0005604221855589047
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9777492834886166,
+            0.9767242315728604
+          ],
+          "delta": {
+            "lift_n": 0.017666853563597706,
+            "cl": 0.0018248800463841468,
+            "peak_utilization": 0.00249435947117696,
+            "peak_station_mm": 7.500000194432047,
+            "wider_peak_utilization": 0.0021570854378363535,
+            "wider_peak_station_mm": 7.500000194432047,
+            "pitch_nm": -0.0003274197532329914
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9735528134942081,
+            0.9758113231074542
+          ],
+          "delta": {
+            "lift_n": 0.002627304642533246,
+            "cl": 0.0002713848168080235,
+            "peak_utilization": -0.007435336888743815,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.006427208200437129,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": -0.0005736242467956516
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9211672646288734,
+            0.9474834211178399
+          ],
+          "delta": {
+            "lift_n": 0.031909003828864524,
+            "cl": 0.003296008775850859,
+            "peak_utilization": 0.03380307584598352,
+            "peak_station_mm": 7.500000194432047,
+            "wider_peak_utilization": 0.02922344264919452,
+            "wider_peak_station_mm": 7.500000194432047,
+            "pitch_nm": 0.001307777271239978
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9443371755736334,
+            0.947255235468186
+          ],
+          "delta": {
+            "lift_n": -0.0007716176924121854,
+            "cl": -7.97034811688968e-05,
+            "peak_utilization": -0.015034209958368794,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.012993019374886505,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.000565896070876766
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9224204416403012,
+            0.9529553255818787
+          ],
+          "delta": {
+            "lift_n": 0.05711053227415874,
+            "cl": 0.005899175561189546,
+            "peak_utilization": 0.01595979804030212,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 0.013789787576973134,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.003894169031363373
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9225661263566645,
+            0.7912653011286587
+          ],
+          "delta": {
+            "lift_n": 0.08118749730160646,
+            "cl": 0.008386181688110228,
+            "peak_utilization": 0.024320881310298192,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 0.02100245228880604,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.006519422102074637
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.024353885765097064,
+            6.213029018151527e-06
+          ],
+          "delta": {
+            "lift_n": 0.11321000482394838,
+            "cl": 0.011693914714953069,
+            "peak_utilization": 0.037158449507378455,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 0.0320844892834411,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.01031527726537497
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            7.264176074859304e-07,
+            2.2874420931191736e-07
+          ],
+          "delta": {
+            "lift_n": -0.0005576005111120885,
+            "cl": -5.7596789542591065e-05,
+            "peak_utilization": 0.0029898488364348275,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 0.00257489591985971,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.006642107798386154
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.904025058498062e-22,
+            5.807836913223149e-22
+          ],
+          "delta": {
+            "lift_n": -0.022120735694048488,
+            "cl": -0.0022849393659198913,
+            "peak_utilization": 1.1125498966535474e-06,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -6.931200058346576e-11,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.005070058227637897
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.570497812911396e-22,
+            5.6250853604575385e-22
+          ],
+          "delta": {
+            "lift_n": -0.03231124521632012,
+            "cl": -0.0033375578994203625,
+            "peak_utilization": -0.030109288743511264,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -2.1945756323304977e-10,
+            "wider_peak_station_mm": 7.500000194432047,
+            "pitch_nm": 0.004749680600909689
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.48522116293474e-22,
+            5.671617293059178e-22
+          ],
+          "delta": {
+            "lift_n": -0.12233175457361689,
+            "cl": -0.01263613677200226,
+            "peak_utilization": 0.013686140421429238,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -6.863021262404345e-11,
+            "wider_peak_station_mm": 7.500000194432047,
+            "pitch_nm": -0.0075373424151158434
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.329074006292221e-22,
+            5.513061632485312e-22
+          ],
+          "delta": {
+            "lift_n": -0.1239559951849758,
+            "cl": -0.012803911088550779,
+            "peak_utilization": 0.00818803942993962,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 1.5010215292932116e-13,
+            "wider_peak_station_mm": -22.50000046461379,
+            "pitch_nm": -0.00793668194305559
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.961050877049853e-22,
+            5.370985512026653e-22
+          ],
+          "delta": {
+            "lift_n": -0.11494701589496703,
+            "cl": -0.01187333754383646,
+            "peak_utilization": -0.007619337400815107,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 1.837197061149709e-11,
+            "wider_peak_station_mm": -22.50000046461379,
+            "pitch_nm": -0.007365479472746107
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.887747324300759e-22,
+            5.128134289147157e-22
+          ],
+          "delta": {
+            "lift_n": -0.12877495522419302,
+            "cl": -0.013301680767131785,
+            "peak_utilization": -0.005272215098241939,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.00021911183659062416,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": -0.0072570730516719195
+          }
+        }
+      ]
+    },
+    {
+      "variable": "panel_density",
+      "speed_ms": 8.0,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 64,
+      "comparison_branch": "up_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9769755244571063,
+            0.9768800537741027
+          ],
+          "delta": {
+            "lift_n": 0.027025130461087454,
+            "cl": 0.0027915339396362635,
+            "peak_utilization": 0.0008500665802938425,
+            "peak_station_mm": -3.7500000136623277,
+            "wider_peak_utilization": 0.0008500665802938425,
+            "wider_peak_station_mm": -3.7500000136623277,
+            "pitch_nm": -0.0006138695404017923
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9777492834886166,
+            0.9767667712746029
+          ],
+          "delta": {
+            "lift_n": 0.020296956790679964,
+            "cl": 0.0020965539401963714,
+            "peak_utilization": 0.007712647879636769,
+            "peak_station_mm": 3.7500001598808836,
+            "wider_peak_utilization": 0.006674063819062798,
+            "wider_peak_station_mm": 3.7500001598808836,
+            "pitch_nm": -0.00046559883101931696
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9735528134942081,
+            0.9721419936827889
+          ],
+          "delta": {
+            "lift_n": 0.010786812689613234,
+            "cl": 0.0011142130753785395,
+            "peak_utilization": 0.010804919441689709,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.009355237773074121,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": -0.0003786296385084702
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9211672646288734,
+            0.9409897979490844
+          ],
+          "delta": {
+            "lift_n": 0.008181661509813809,
+            "cl": 0.0008451165784434111,
+            "peak_utilization": 0.022796533936096153,
+            "peak_station_mm": 3.7500001598808836,
+            "wider_peak_utilization": 0.019727138913045894,
+            "wider_peak_station_mm": 3.7500001598808836,
+            "pitch_nm": 0.00048250807501657236
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9443371755736334,
+            0.932899290093148
+          ],
+          "delta": {
+            "lift_n": -0.04289329949414,
+            "cl": -0.004430620658548962,
+            "peak_utilization": -0.012221033141064486,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": -0.010539444137621978,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": -0.0007882291106432113
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9224204416403012,
+            0.9381925901317061
+          ],
+          "delta": {
+            "lift_n": -0.003976153179680697,
+            "cl": -0.0004107127832834456,
+            "peak_utilization": 0.016122196888134877,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.013956241829093163,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 0.0016641208128539108
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9225661263566645,
+            0.911154323174051
+          ],
+          "delta": {
+            "lift_n": -0.06684096098570036,
+            "cl": -0.006904270505489252,
+            "peak_utilization": -0.006364398438234886,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": -0.005468170005533901,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": -0.0009858595209706403
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.024353885765097064,
+            0.11431475642579109
+          ],
+          "delta": {
+            "lift_n": -0.08995091181846604,
+            "cl": -0.009291389864112931,
+            "peak_utilization": -0.011971630707568126,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": -0.010305961162249022,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": -0.002212814171479619
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            7.264176074859304e-07,
+            5.363757110249646e-10
+          ],
+          "delta": {
+            "lift_n": -0.008790999857122284,
+            "cl": -0.000908057576255894,
+            "peak_utilization": 0.017029723003180397,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.014739780527628366,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 0.0055593872245186145
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.904025058498062e-22,
+            5.839323118242454e-22
+          ],
+          "delta": {
+            "lift_n": -0.0746246582607899,
+            "cl": -0.007708279764595483,
+            "peak_utilization": -3.986757447860256e-05,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": -3.2121749704572267e-11,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 0.002475073940490874
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.570497812911396e-22,
+            5.559741947497154e-22
+          ],
+          "delta": {
+            "lift_n": -0.1374473050615217,
+            "cl": -0.014197482507743608,
+            "peak_utilization": -1.9697733081969204e-05,
+            "peak_station_mm": 3.750000119273338,
+            "wider_peak_utilization": 1.4530809888668728e-10,
+            "wider_peak_station_mm": -3.750000151410241,
+            "pitch_nm": -0.002574552982253571
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.48522116293474e-22,
+            5.389687567910064e-22
+          ],
+          "delta": {
+            "lift_n": -0.03163994973179651,
+            "cl": -0.0032682171008154848,
+            "peak_utilization": -0.010960881966944669,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": -2.5488056110134494e-11,
+            "wider_peak_station_mm": -3.750000151410241,
+            "pitch_nm": 0.0056667667505980665
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.329074006292221e-22,
+            5.119726489831365e-22
+          ],
+          "delta": {
+            "lift_n": -0.037969798571968916,
+            "cl": -0.0039220525335639245,
+            "peak_utilization": -0.010286075027085229,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": -7.509703969788006e-11,
+            "wider_peak_station_mm": -26.250000499164955,
+            "pitch_nm": 0.006194008008607449
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.961050877049853e-22,
+            5.037471044972282e-22
+          ],
+          "delta": {
+            "lift_n": -0.03999961176994837,
+            "cl": -0.004131720066582467,
+            "peak_utilization": -0.0003233641279758448,
+            "peak_station_mm": 3.750000119273338,
+            "wider_peak_utilization": -2.398982124063309e-10,
+            "wider_peak_station_mm": -26.250000499164955,
+            "pitch_nm": 0.007025405460679958
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.887747324300759e-22,
+            4.798417407218769e-22
+          ],
+          "delta": {
+            "lift_n": -0.05243147381281954,
+            "cl": -0.005415856876782921,
+            "peak_utilization": -0.000870148167826823,
+            "peak_station_mm": 3.750000119273338,
+            "wider_peak_utilization": -7.252166644988733e-10,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 0.007423872106759093
+          }
+        }
+      ]
+    },
+    {
+      "variable": "angle_step",
+      "speed_ms": 8.0,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 32,
+      "comparison_branch": "up_0.5deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9769755244571063,
+            0.9769755244571063
+          ],
+          "delta": {
+            "lift_n": 0.0,
+            "cl": 0.0,
+            "peak_utilization": 0.0,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.0,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 0.0
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9777492834886166,
+            0.9777492834889165
+          ],
+          "delta": {
+            "lift_n": 3.3183831116972984e-10,
+            "cl": 3.427690791792115e-11,
+            "peak_utilization": 1.5972387301665947e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.3807827103917703e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 7.568713884797962e-12
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9735528134942081,
+            0.9735528138219997
+          ],
+          "delta": {
+            "lift_n": -9.855803173586253e-09,
+            "cl": -1.01804538410466e-09,
+            "peak_utilization": -5.485341736388705e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -4.741943115948999e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.2615967779082702e-10
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9211672646288734,
+            0.9211672647066146
+          ],
+          "delta": {
+            "lift_n": -1.1173018066301665e-10,
+            "cl": -1.1541059774522466e-11,
+            "peak_utilization": -8.506118032158838e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -7.353262443388076e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -4.3206653532745776e-12
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9443371755736334,
+            0.9443371755785761
+          ],
+          "delta": {
+            "lift_n": 1.990392295425636e-10,
+            "cl": 2.05595540592185e-11,
+            "peak_utilization": 1.1075029782148249e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 9.572731496376718e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 5.075155573575074e-12
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9224204416403012,
+            0.9224204416536201
+          ],
+          "delta": {
+            "lift_n": 3.6116398760555057e-10,
+            "cl": 3.7306074895937513e-11,
+            "peak_utilization": 1.5662970920260477e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.3534517950830605e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 9.68154376113084e-12
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9225661263566645,
+            0.9225661262417385
+          ],
+          "delta": {
+            "lift_n": 1.4238210610528768e-10,
+            "cl": 1.470723542951191e-11,
+            "peak_utilization": 4.6727288705028514e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 4.0359382502686e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 3.397507969404856e-12
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.024353885765097064,
+            0.02435388593282957
+          ],
+          "delta": {
+            "lift_n": -1.7575629840393958e-10,
+            "cl": -1.8154588943275485e-11,
+            "peak_utilization": -5.4997784104671155e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -4.750078108628486e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -5.1300248771202206e-12
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            7.264176074859304e-07,
+            7.264183854946016e-07
+          ],
+          "delta": {
+            "lift_n": -8.420119712582164e-09,
+            "cl": -8.697478848240792e-10,
+            "peak_utilization": -2.353479411354442e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.0322652449777934e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -3.2278625952675277e-10
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.904025058498062e-22,
+            5.904025056980111e-22
+          ],
+          "delta": {
+            "lift_n": 1.2577010544134737e-09,
+            "cl": 1.2991296927111762e-10,
+            "peak_utilization": 8.206768598029157e-13,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -8.881784197001252e-16,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 5.374760359000419e-11
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.570497812911396e-22,
+            5.570497813457113e-22
+          ],
+          "delta": {
+            "lift_n": -5.102736011508568e-10,
+            "cl": -5.2708226672137926e-11,
+            "peak_utilization": -3.0175861809311755e-13,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 3.552713678800501e-15,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.4165371093065602e-11
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.48522116293474e-22,
+            5.485222588827624e-22
+          ],
+          "delta": {
+            "lift_n": 1.8928613245705606e-06,
+            "cl": 1.955212255988492e-07,
+            "peak_utilization": 1.4738972085037716e-06,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 2.1669332994633805e-12,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.3555782206464695e-07
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.329074006292221e-22,
+            5.329073994688781e-22
+          ],
+          "delta": {
+            "lift_n": -2.358738333541055e-07,
+            "cl": -2.4364352702033187e-08,
+            "peak_utilization": -1.519417591744343e-08,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -1.021405182655144e-14,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 4.750718152202182e-09
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.961050877049853e-22,
+            4.961050877382374e-22
+          ],
+          "delta": {
+            "lift_n": -6.908393856974726e-10,
+            "cl": -7.135947388547947e-11,
+            "peak_utilization": 6.561040599706303e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 4.440892098500626e-16,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -4.038399475936316e-11
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.887747324300759e-22,
+            4.887747321648909e-22
+          ],
+          "delta": {
+            "lift_n": 6.946752506564735e-09,
+            "cl": 7.175579019857992e-10,
+            "peak_utilization": -5.659797075452389e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -8.215650382226158e-15,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 3.386202568345098e-10
+          }
+        }
+      ]
+    },
+    {
+      "variable": "continuation_direction",
+      "speed_ms": 8.0,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 32,
+      "comparison_branch": "down_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9769755244571063,
+            0.9769755244560286
+          ],
+          "delta": {
+            "lift_n": 4.0255865307869954e-10,
+            "cl": 4.158189764735809e-11,
+            "peak_utilization": 2.2685823705681507e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 2.2685823705681507e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 1.2415823577582863e-11
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9777492834886166,
+            0.9777492834827848
+          ],
+          "delta": {
+            "lift_n": -4.656862343747209e-08,
+            "cl": -4.81025958542808e-09,
+            "peak_utilization": 1.058048121338473e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 9.14660791551114e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 1.438130233823165e-09
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9735528134942081,
+            0.973552958076235
+          ],
+          "delta": {
+            "lift_n": -4.3472257007515225e-06,
+            "cl": -4.49042349845441e-07,
+            "peak_utilization": -2.4194702691326953e-06,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.0915725493786397e-06,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -9.97528789362101e-08
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9211672646288734,
+            0.9211673260025967
+          ],
+          "delta": {
+            "lift_n": -8.821088459676218e-08,
+            "cl": -9.111655485671832e-09,
+            "peak_utilization": -6.715439526683298e-08,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -5.8052809892572554e-08,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -3.4109657182090913e-09
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9443371755736334,
+            0.9443371767696898
+          ],
+          "delta": {
+            "lift_n": -1.1090380169775926e-08,
+            "cl": -1.1455697779272356e-09,
+            "peak_utilization": -9.309171877802669e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -8.048943400673636e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 2.391643827426293e-10
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9224204416403012,
+            0.9224204442907955
+          ],
+          "delta": {
+            "lift_n": -1.2506938595890915e-08,
+            "cl": -1.2918917602355862e-09,
+            "peak_utilization": 1.332352350669197e-08,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.1512517272826983e-08,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 2.434835076614572e-09
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9225661263566645,
+            0.8802730545847006
+          ],
+          "delta": {
+            "lift_n": -0.05122757622493701,
+            "cl": -0.00529150147427121,
+            "peak_utilization": -0.016800570028079997,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.014511035690234042,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.003438158682248664
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.024353885765097064,
+            0.3624944883445973
+          ],
+          "delta": {
+            "lift_n": -0.0723592896534817,
+            "cl": -0.007474280770133901,
+            "peak_utilization": -0.025737062664556998,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.022229396885910746,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.005394089982632837
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            7.264176074859304e-07,
+            7.267038787164402e-07
+          ],
+          "delta": {
+            "lift_n": -5.97430045434777e-07,
+            "cl": -6.171094163454072e-08,
+            "peak_utilization": -8.659650219122739e-07,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -7.477664448751753e-07,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.3713236354389045e-07
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "within"
+          ],
+          "minimum_confidence": [
+            5.904025058498062e-22,
+            1.436165428566965e-15
+          ],
+          "delta": {
+            "lift_n": -0.09789592582408391,
+            "cl": -0.010112062174261471,
+            "peak_utilization": -0.015580122311502631,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.013432144161600434,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.004875170268645524
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.570497812911396e-22,
+            5.652531344583177e-22
+          ],
+          "delta": {
+            "lift_n": -0.11216037762502395,
+            "cl": -0.011585494518647932,
+            "peak_utilization": -6.066338875942989e-05,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.4199919018409446e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.007080707132763167
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.48522116293474e-22,
+            5.485222586130931e-22
+          ],
+          "delta": {
+            "lift_n": 1.8954452025710111e-06,
+            "cl": 1.9578812471277018e-07,
+            "peak_utilization": 1.4723866981203315e-06,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 2.164046719599355e-12,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.3543471504007254e-07
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.329074006292221e-22,
+            5.412829723344111e-22
+          ],
+          "delta": {
+            "lift_n": -0.08152613402927322,
+            "cl": -0.00842116083168365,
+            "peak_utilization": 0.028904244532041323,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 2.4593660441496468e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.007843997643969876
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.961050877049853e-22,
+            5.298817948614909e-22
+          ],
+          "delta": {
+            "lift_n": -0.09193515665762497,
+            "cl": -0.009496350458883529,
+            "peak_utilization": 0.00740891676499289,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 5.009237469266736e-11,
+            "wider_peak_station_mm": -30.00000065904584,
+            "pitch_nm": -0.010296906488847839
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.887747324300759e-22,
+            4.968180677001309e-22
+          ],
+          "delta": {
+            "lift_n": -0.10741457941458066,
+            "cl": -0.011095282018316333,
+            "peak_utilization": 0.007202899077193514,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 7.20640214169066e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.012423070170497059
+          }
+        }
+      ]
+    },
+    {
+      "variable": "initialization",
+      "speed_ms": 8.0,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 32,
+      "comparison_branch": "fresh_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9769755244571063,
+            0.9769755244571063
+          ],
+          "delta": {
+            "lift_n": 0.0,
+            "cl": 0.0,
+            "peak_utilization": 0.0,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.0,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 0.0
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9777492834886166,
+            0.9777492834885293
+          ],
+          "delta": {
+            "lift_n": -9.700152833747033e-11,
+            "cl": -1.0019676277908673e-11,
+            "peak_utilization": -4.6550763244113114e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -4.024230948473928e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.200485453573986e-12
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9735528134942081,
+            0.9735528136985466
+          ],
+          "delta": {
+            "lift_n": -6.144051711842735e-09,
+            "cl": -6.346437125825943e-10,
+            "peak_utilization": -3.4194505005302744e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.9560308090204046e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.4097711192873064e-10
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9211672646288734,
+            0.9211672649064713
+          ],
+          "delta": {
+            "lift_n": -3.989817365379622e-10,
+            "cl": -4.121242236365674e-11,
+            "peak_utilization": -3.03749136953968e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.6258129004474995e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.5428033850461986e-11
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9443371755736334,
+            0.9443371755720986
+          ],
+          "delta": {
+            "lift_n": -6.181410938665977e-11,
+            "cl": -6.3850313924973534e-12,
+            "peak_utilization": -3.4394931347492275e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.972944113110998e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.5764507754756352e-12
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9224204416403012,
+            0.9224204416430086
+          ],
+          "delta": {
+            "lift_n": 7.347145114522391e-11,
+            "cl": 7.589151529430183e-12,
+            "peak_utilization": 3.186939601107497e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 2.7538527014314695e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 1.97071178820174e-12
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9225661263566645,
+            0.8802732978712587
+          ],
+          "delta": {
+            "lift_n": -0.05122762872804332,
+            "cl": -0.005291506897527276,
+            "peak_utilization": -0.01680014748901848,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.01451067070826162,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.0034380288118900683
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.024353885765097064,
+            0.36249279601927464
+          ],
+          "delta": {
+            "lift_n": -0.07235967100748208,
+            "cl": -0.00747432016171562,
+            "peak_utilization": -0.025736985648737942,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.02222933035899033,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.0053940441064401
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            7.264176074859304e-07,
+            7.264181989517209e-07
+          ],
+          "delta": {
+            "lift_n": -6.48803855085589e-09,
+            "cl": -6.701755261850906e-10,
+            "peak_utilization": -1.7891870207620286e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -1.5449900248043491e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.4326460637547065e-10
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "within"
+          ],
+          "minimum_confidence": [
+            5.904025058498062e-22,
+            1.4361081893436688e-15
+          ],
+          "delta": {
+            "lift_n": -0.09789593704089139,
+            "cl": -0.010112063332890442,
+            "peak_utilization": -0.015580113334574985,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.013432136412668827,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.004875169703038248
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.570497812911396e-22,
+            5.652525895921411e-22
+          ],
+          "delta": {
+            "lift_n": -0.11215568862339964,
+            "cl": -0.011585010172894428,
+            "peak_utilization": -6.066186940523188e-05,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.4148671123592749e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.0070805533600081065
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.48522116293474e-22,
+            5.485220982410473e-22
+          ],
+          "delta": {
+            "lift_n": -4.35034671397716e-07,
+            "cl": -4.4936473209133965e-08,
+            "peak_utilization": -1.6203800923264566e-07,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.9398705692074145e-13,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 1.9122129921167463e-08
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            5.329074006292221e-22,
+            5.412829361768145e-22
+          ],
+          "delta": {
+            "lift_n": -0.08152850161311775,
+            "cl": -0.008421405388899295,
+            "peak_utilization": 0.02890341271171848,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 2.1715518272458212e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.00784392913071048
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.961050877049853e-22,
+            5.298817528167923e-22
+          ],
+          "delta": {
+            "lift_n": -0.09193671876734388,
+            "cl": -0.009496511815451414,
+            "peak_utilization": 0.007408226509090232,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 4.681721677002315e-11,
+            "wider_peak_station_mm": -30.00000065904584,
+            "pitch_nm": -0.010296832579994288
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.887747324300759e-22,
+            4.968180677001309e-22
+          ],
+          "delta": {
+            "lift_n": -0.10741457941458066,
+            "cl": -0.011095282018316333,
+            "peak_utilization": 0.007202899077193514,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 7.20640214169066e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.012423070170497059
+          }
+        }
+      ]
+    },
+    {
+      "variable": "panel_density",
+      "speed_ms": 10.5,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 16,
+      "comparison_branch": "up_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9768319085822887,
+            0.9772499310824313
+          ],
+          "delta": {
+            "lift_n": 0.04429565586665829,
+            "cl": 0.0026560584351036087,
+            "peak_utilization": -0.0014320937857508114,
+            "peak_station_mm": 7.500000090708077,
+            "wider_peak_utilization": -0.0014320937857508114,
+            "wider_peak_station_mm": 7.500000090708077,
+            "pitch_nm": -0.0010179287646473478
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9767687022967395,
+            0.9775850856224433
+          ],
+          "delta": {
+            "lift_n": 0.0180150087752962,
+            "cl": 0.0010802168989241072,
+            "peak_utilization": -0.009191605017663779,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.0026158774724966416,
+            "wider_peak_station_mm": 7.500000194432047,
+            "pitch_nm": -0.0011630288353103625
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9760216459880695,
+            0.9803160161987848
+          ],
+          "delta": {
+            "lift_n": 0.006379735756910976,
+            "cl": 0.0003825420493125675,
+            "peak_utilization": -0.02657670353899555,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.005838947758912527,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": -0.0008694493148454704
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9725043255845396,
+            0.975117693707385
+          ],
+          "delta": {
+            "lift_n": -0.010450135426593343,
+            "cl": -0.0006266115673133205,
+            "peak_utilization": -0.04449318265157465,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.012801694041344569,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": -0.0005843799874379399
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9544402901959471,
+            0.96352718395635
+          ],
+          "delta": {
+            "lift_n": -0.014670017487220743,
+            "cl": -0.000879644356262449,
+            "peak_utilization": -0.053323654188847436,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.01272584338599747,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.00030564816922902527
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.872921138551342,
+            0.8870610693587373
+          ],
+          "delta": {
+            "lift_n": -0.15148102974942157,
+            "cl": -0.00908311343295809,
+            "peak_utilization": -0.13582719814880584,
+            "peak_station_mm": 7.500000194432047,
+            "wider_peak_utilization": -0.13303806388131012,
+            "wider_peak_station_mm": 7.500000194432047,
+            "pitch_nm": -0.00602043771867293
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.42543357888691646,
+            0.7030201248488621
+          ],
+          "delta": {
+            "lift_n": -0.01600969978952005,
+            "cl": -0.000959974456579582,
+            "peak_utilization": -0.07089466372470088,
+            "peak_station_mm": -22.50000046461379,
+            "wider_peak_utilization": -0.07089466372470088,
+            "wider_peak_station_mm": -22.50000046461379,
+            "pitch_nm": 0.002710365863544048
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.01593202698344787,
+            2.910785934167805e-06
+          ],
+          "delta": {
+            "lift_n": 0.20742988074864854,
+            "cl": 0.012437921364421789,
+            "peak_utilization": 0.009823210315769715,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 0.009823210315769715,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.017344304538010488
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "outside"
+          ],
+          "minimum_confidence": [
+            1.0002141496693511e-13,
+            5.055051342587079e-22
+          ],
+          "delta": {
+            "lift_n": 0.21567245526944578,
+            "cl": 0.012932163049178325,
+            "peak_utilization": -0.01914807368498017,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.01914807368498017,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.019968337660184507
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.9348591820674945e-22,
+            4.931890137033566e-22
+          ],
+          "delta": {
+            "lift_n": 0.20678451071999326,
+            "cl": 0.012399223652990787,
+            "peak_utilization": 0.021469138232298346,
+            "peak_station_mm": 22.49999981778923,
+            "wider_peak_utilization": 0.021469138232298346,
+            "wider_peak_station_mm": 22.49999981778923,
+            "pitch_nm": 0.02146946488849258
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.927644342075912e-22,
+            4.974940069095866e-22
+          ],
+          "delta": {
+            "lift_n": -0.05415814407944186,
+            "cl": -0.0032474334694304607,
+            "peak_utilization": -0.03039973911374827,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": -0.03039973911374827,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": 0.008081323756944384
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.844814124593994e-22,
+            4.887813218869619e-22
+          ],
+          "delta": {
+            "lift_n": -0.03823937578977077,
+            "cl": -0.0022929114522032834,
+            "peak_utilization": 0.03914328740676509,
+            "peak_station_mm": -67.50000109465375,
+            "wider_peak_utilization": 0.03914328740676509,
+            "wider_peak_station_mm": -67.50000109465375,
+            "pitch_nm": 0.008991765694844875
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.562046470263382e-22,
+            4.818389911621862e-22
+          ],
+          "delta": {
+            "lift_n": -0.021295058608368223,
+            "cl": -0.0012768954186623827,
+            "peak_utilization": 0.041279050233409165,
+            "peak_station_mm": -67.50000109465375,
+            "wider_peak_utilization": 0.041279050233409165,
+            "wider_peak_station_mm": -67.50000109465375,
+            "pitch_nm": 0.00977980553440655
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.506548188498037e-22,
+            4.855525479459417e-22
+          ],
+          "delta": {
+            "lift_n": -0.43638559877627436,
+            "cl": -0.026166576110229878,
+            "peak_utilization": -0.13488716640452292,
+            "peak_station_mm": -37.500000087970975,
+            "wider_peak_utilization": -0.13488716640452292,
+            "wider_peak_station_mm": -37.500000087970975,
+            "pitch_nm": -0.030452888825483387
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.482322727225718e-22,
+            4.6959295584791835e-22
+          ],
+          "delta": {
+            "lift_n": -0.2221209859191191,
+            "cl": -0.013318830181450747,
+            "peak_utilization": 0.0008853063878567768,
+            "peak_station_mm": -7.5000003112911315,
+            "wider_peak_utilization": 0.0008853063878567768,
+            "wider_peak_station_mm": -7.5000003112911315,
+            "pitch_nm": -0.012527566351431332
+          }
+        }
+      ]
+    },
+    {
+      "variable": "panel_density",
+      "speed_ms": 10.5,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 64,
+      "comparison_branch": "up_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9768319085822887,
+            0.9748141824588913
+          ],
+          "delta": {
+            "lift_n": 0.05025074602171564,
+            "cl": 0.0030131378626157834,
+            "peak_utilization": 0.0009444797489945962,
+            "peak_station_mm": -3.7500000136623277,
+            "wider_peak_utilization": 0.0009444797489945962,
+            "wider_peak_station_mm": -3.7500000136623277,
+            "pitch_nm": -0.0013654996780301787
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9767687022967395,
+            0.9750280874461335
+          ],
+          "delta": {
+            "lift_n": 0.03914513380797087,
+            "cl": 0.0023472225618896628,
+            "peak_utilization": 0.013207613637991472,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.0072624419480736835,
+            "wider_peak_station_mm": 3.7500001598808836,
+            "pitch_nm": -0.0008630782527136137
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9760216459880695,
+            0.9744118829741639
+          ],
+          "delta": {
+            "lift_n": 0.022850595056269296,
+            "cl": 0.0013701685765539068,
+            "peak_utilization": 0.017900699703973788,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.009964310822559441,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": -0.0006623289532370624
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9725043255845396,
+            0.9711134403562496
+          ],
+          "delta": {
+            "lift_n": 0.0036653140503613013,
+            "cl": 0.0002197797528965817,
+            "peak_utilization": 0.022614901647405317,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.01104302980771077,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 4.7008072500472065e-05
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9544402901959471,
+            0.9506858737125332
+          ],
+          "delta": {
+            "lift_n": -0.020763867810611458,
+            "cl": -0.0012450441282496616,
+            "peak_utilization": 0.023256430254238514,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.009557726928907995,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 0.0008115353921186869
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.872921138551342,
+            0.8421988006637613
+          ],
+          "delta": {
+            "lift_n": -0.04793746532438137,
+            "cl": -0.002874428804386403,
+            "peak_utilization": 0.039126593813252564,
+            "peak_station_mm": 3.7500001598808836,
+            "wider_peak_utilization": 0.008217885296404881,
+            "wider_peak_station_mm": 3.7500001598808836,
+            "pitch_nm": 0.0011146991199702805
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.42543357888691646,
+            0.38924857327692736
+          ],
+          "delta": {
+            "lift_n": -0.0706340985080276,
+            "cl": -0.004235365511077116,
+            "peak_utilization": 0.03484516138040239,
+            "peak_station_mm": -33.75000081045608,
+            "wider_peak_utilization": 0.03484516138040239,
+            "wider_peak_station_mm": -33.75000081045608,
+            "pitch_nm": 0.0025333163325086255
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.01593202698344787,
+            5.1289978696674745e-05
+          ],
+          "delta": {
+            "lift_n": 0.02105482337277209,
+            "cl": 0.0012624904208938803,
+            "peak_utilization": 0.02106176507069768,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": 0.02106176507069768,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 0.008172287536517525
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            1.0002141496693511e-13,
+            2.9945326707076738e-15
+          ],
+          "delta": {
+            "lift_n": -0.10024835027882606,
+            "cl": -0.006011096825495221,
+            "peak_utilization": 0.03482700415778184,
+            "peak_station_mm": 18.75000016786197,
+            "wider_peak_utilization": 0.03482700415778184,
+            "wider_peak_station_mm": 18.75000016786197,
+            "pitch_nm": 0.0007331984905242367
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.9348591820674945e-22,
+            5.058435424029358e-22
+          ],
+          "delta": {
+            "lift_n": -0.21211376248070213,
+            "cl": -0.012718776525950437,
+            "peak_utilization": 0.017307618864908725,
+            "peak_station_mm": 3.750000119273338,
+            "wider_peak_utilization": 0.017307618864908725,
+            "wider_peak_station_mm": 3.750000119273338,
+            "pitch_nm": -0.005344330333506647
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.927644342075912e-22,
+            4.841061247367603e-22
+          ],
+          "delta": {
+            "lift_n": -0.04874048302704459,
+            "cl": -0.002922579393896063,
+            "peak_utilization": -0.008154732021571576,
+            "peak_station_mm": -3.7500000751587095,
+            "wider_peak_utilization": -0.008154732021571576,
+            "wider_peak_station_mm": -3.7500000751587095,
+            "pitch_nm": 0.01145643567652066
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.844814124593994e-22,
+            4.65406124466069e-22
+          ],
+          "delta": {
+            "lift_n": -0.06257549117748251,
+            "cl": -0.0037521548766096258,
+            "peak_utilization": 0.07604583418381128,
+            "peak_station_mm": -63.75000104797329,
+            "wider_peak_utilization": 0.07604583418381128,
+            "wider_peak_station_mm": -63.75000104797329,
+            "pitch_nm": 0.011923878603766938
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.562046470263382e-22,
+            4.638526022106943e-22
+          ],
+          "delta": {
+            "lift_n": -0.1802929544018923,
+            "cl": -0.01081073556672052,
+            "peak_utilization": 0.05758446314356758,
+            "peak_station_mm": -3.749999797921973,
+            "wider_peak_utilization": 0.05758446314356758,
+            "wider_peak_station_mm": -3.749999797921973,
+            "pitch_nm": 0.002798338596014749
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.506548188498037e-22,
+            4.595440547304818e-22
+          ],
+          "delta": {
+            "lift_n": -0.30442930123127,
+            "cl": -0.01825420569145786,
+            "peak_utilization": -0.12890566921658198,
+            "peak_station_mm": 3.7499998665445986,
+            "wider_peak_utilization": -0.12890566921658198,
+            "wider_peak_station_mm": 3.7499998665445986,
+            "pitch_nm": -0.005215684282072697
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.482322727225718e-22,
+            4.402775429920207e-22
+          ],
+          "delta": {
+            "lift_n": -0.08540064413665505,
+            "cl": -0.0051207978928059505,
+            "peak_utilization": 0.05500524508619986,
+            "peak_station_mm": 33.74999964322444,
+            "wider_peak_utilization": 0.05500524508619986,
+            "wider_peak_station_mm": 33.74999964322444,
+            "pitch_nm": 0.013300542161569465
+          }
+        }
+      ]
+    },
+    {
+      "variable": "angle_step",
+      "speed_ms": 10.5,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 32,
+      "comparison_branch": "up_0.5deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9768319085822887,
+            0.9768319085822887
+          ],
+          "delta": {
+            "lift_n": 0.0,
+            "cl": 0.0,
+            "peak_utilization": 0.0,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.0,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 0.0
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9767687022967395,
+            0.976768702296967
+          ],
+          "delta": {
+            "lift_n": -4.5147741101203565e-10,
+            "cl": -2.7071511699006123e-11,
+            "peak_utilization": -1.24546123414504e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -1.0894277147066589e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.1305692493301933e-11
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9760216459880695,
+            0.9760216460076839
+          ],
+          "delta": {
+            "lift_n": -2.9270066370656878e-08,
+            "cl": -1.7550932512877537e-09,
+            "peak_utilization": -8.711724397425513e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -8.122492678452886e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -7.225859077752972e-10
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9725043255845396,
+            0.9725043255427437
+          ],
+          "delta": {
+            "lift_n": 2.260404086129597e-09,
+            "cl": 1.3553846933689329e-10,
+            "peak_utilization": 6.57369492174098e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 6.225984172658627e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 5.0406304130667934e-11
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9544402901959471,
+            0.9544402901954425
+          ],
+          "delta": {
+            "lift_n": 6.124611928726154e-11,
+            "cl": 3.672451232006324e-12,
+            "peak_utilization": 1.8354096020800625e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.7617907133171684e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 1.509820046763366e-12
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.872921138551342,
+            0.8729211392290639
+          ],
+          "delta": {
+            "lift_n": -1.3631877848752083e-09,
+            "cl": -8.173953180978799e-11,
+            "peak_utilization": -3.4316494090802507e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -3.4428193629310044e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -3.62069402237708e-11
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.42543357888691646,
+            0.42543358890996985
+          ],
+          "delta": {
+            "lift_n": -2.728124393058806e-09,
+            "cl": -1.6358392418425183e-10,
+            "peak_utilization": -5.926151791513234e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -5.926151791513234e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -8.896498815413878e-11
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.01593202698344787,
+            0.01593271747055712
+          ],
+          "delta": {
+            "lift_n": 3.349865698609733e-06,
+            "cl": 2.008648223306153e-07,
+            "peak_utilization": -2.684731966740017e-07,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.684731966740017e-07,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.5484230273264963e-07
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            1.0002141496693511e-13,
+            1.0002130009539062e-13
+          ],
+          "delta": {
+            "lift_n": 8.906853032897288e-09,
+            "cl": 5.340731745739902e-10,
+            "peak_utilization": 7.565957860222738e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 7.565957860222738e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 3.318730706913797e-10
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.9348591820674945e-22,
+            4.934859181963324e-22
+          ],
+          "delta": {
+            "lift_n": 2.8202418178580047e-10,
+            "cl": 1.691075057763669e-11,
+            "peak_utilization": -5.376377121280029e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -5.376377121280029e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 1.2073106403498457e-11
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.927644342075912e-22,
+            4.927644560321892e-22
+          ],
+          "delta": {
+            "lift_n": 5.6496382958570734e-06,
+            "cl": 3.387639071483761e-07,
+            "peak_utilization": 3.317429631111146e-06,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 3.317429631111146e-06,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.9696256076118246e-07
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.844814124593994e-22,
+            4.844814121623248e-22
+          ],
+          "delta": {
+            "lift_n": 1.3578064006480872e-08,
+            "cl": 8.141686214102606e-10,
+            "peak_utilization": 1.4206493759161276e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.4206493759161276e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 6.596723584051389e-10
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.562046470263382e-22,
+            4.562046467922862e-22
+          ],
+          "delta": {
+            "lift_n": 1.3299260359644904e-08,
+            "cl": 7.974509941277574e-10,
+            "peak_utilization": 1.331492360812092e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.331492360812092e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 6.87266896171046e-10
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.506548188498037e-22,
+            4.506548187604663e-22
+          ],
+          "delta": {
+            "lift_n": 5.51768408740827e-09,
+            "cl": 3.308515683642099e-10,
+            "peak_utilization": 5.36848232535192e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 5.36848232535192e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 2.720393216248951e-10
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.482322727225718e-22,
+            4.482322814640609e-22
+          ],
+          "delta": {
+            "lift_n": 8.351395663908079e-08,
+            "cl": 5.007668280043731e-09,
+            "peak_utilization": 4.651988905202131e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 4.651988905202131e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -3.4269803411701716e-08
+          }
+        }
+      ]
+    },
+    {
+      "variable": "continuation_direction",
+      "speed_ms": 10.5,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 32,
+      "comparison_branch": "down_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9768319085822887,
+            0.9768319085816586
+          ],
+          "delta": {
+            "lift_n": -9.237119957816731e-10,
+            "cl": -5.5387666675343894e-11,
+            "peak_utilization": -3.069913594166973e-11,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -3.069913594166973e-11,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.8241895801139894e-11
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9767687022967395,
+            0.976768702709793
+          ],
+          "delta": {
+            "lift_n": -3.5380681830121663e-07,
+            "cl": -2.1214982953536576e-08,
+            "peak_utilization": -2.1974291183890493e-07,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -1.955504063122504e-07,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -3.35376846571922e-08
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9760216459880695,
+            0.9760216506782764
+          ],
+          "delta": {
+            "lift_n": -6.999140754859745e-06,
+            "cl": -4.1968284421323165e-07,
+            "peak_utilization": -2.0831442129609634e-06,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -1.9422471673191666e-06,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -1.727807035153961e-07
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9725043255845396,
+            0.9725043265459591
+          ],
+          "delta": {
+            "lift_n": 1.017008814940823e-07,
+            "cl": 6.09819358898811e-09,
+            "peak_utilization": -2.193481163370592e-08,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.063022297438266e-08,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -9.38226187019442e-09
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9544402901959471,
+            0.8841740757006609
+          ],
+          "delta": {
+            "lift_n": -0.15260611444474925,
+            "cl": -0.009150575820335877,
+            "peak_utilization": -0.1416236771841265,
+            "peak_station_mm": -15.000000505723179,
+            "wider_peak_utilization": -0.08676513058231783,
+            "wider_peak_station_mm": -15.000000505723179,
+            "pitch_nm": -0.007427113427785362
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.872921138551342,
+            0.8754010147094644
+          ],
+          "delta": {
+            "lift_n": -0.14472662478537668,
+            "cl": -0.008678105449040602,
+            "peak_utilization": -0.114299496308096,
+            "peak_station_mm": 15.000000505723179,
+            "wider_peak_utilization": -0.12276615894740084,
+            "wider_peak_station_mm": 15.000000505723179,
+            "pitch_nm": -0.008151062786957028
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.42543357888691646,
+            0.8351954993720538
+          ],
+          "delta": {
+            "lift_n": -0.15825294887806507,
+            "cl": -0.009489171602129753,
+            "peak_utilization": -0.0748342680422599,
+            "peak_station_mm": -15.00000015332266,
+            "wider_peak_utilization": -0.08135880079849034,
+            "wider_peak_station_mm": -15.00000015332266,
+            "pitch_nm": -0.007703489282565937
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.01593202698344787,
+            0.29390167759070224
+          ],
+          "delta": {
+            "lift_n": -0.1379520036309403,
+            "cl": -0.008271885260856926,
+            "peak_utilization": -0.02073707096745836,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.022054039222342392,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.009767067100678949
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            1.0002141496693511e-13,
+            9.63704559539219e-07
+          ],
+          "delta": {
+            "lift_n": -0.1964272764591577,
+            "cl": -0.011778182630240275,
+            "peak_utilization": -0.019885874910534507,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.019885874910534507,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.015924502154048836
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "within"
+          ],
+          "minimum_confidence": [
+            4.9348591820674945e-22,
+            8.171644503713118e-15
+          ],
+          "delta": {
+            "lift_n": -0.3558155607886224,
+            "cl": -0.02133543127611981,
+            "peak_utilization": 0.019522311174886786,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.019522311174886786,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.024587802469034387
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.927644342075912e-22,
+            4.974798036507585e-22
+          ],
+          "delta": {
+            "lift_n": -0.19776164645297367,
+            "cl": -0.011858194193638094,
+            "peak_utilization": 0.04298177550469473,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.04298177550469473,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.012054703077214506
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.844814124593994e-22,
+            4.880364883493388e-22
+          ],
+          "delta": {
+            "lift_n": -0.20605559513123595,
+            "cl": -0.012355516378313003,
+            "peak_utilization": 0.018345530225902684,
+            "peak_station_mm": -29.999999776679843,
+            "wider_peak_utilization": 0.018345530225902684,
+            "wider_peak_station_mm": -29.999999776679843,
+            "pitch_nm": -0.014500008149296986
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.562046470263382e-22,
+            4.849819693916199e-22
+          ],
+          "delta": {
+            "lift_n": -0.3651993723212126,
+            "cl": -0.0218981038742993,
+            "peak_utilization": -0.07803367638807213,
+            "peak_station_mm": -29.999999776679843,
+            "wider_peak_utilization": -0.07803367638807213,
+            "wider_peak_station_mm": -29.999999776679843,
+            "pitch_nm": -0.029680038719165705
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.506548188498037e-22,
+            4.795604044443006e-22
+          ],
+          "delta": {
+            "lift_n": -0.3963235667117626,
+            "cl": -0.023764374447099557,
+            "peak_utilization": -0.13412875485406728,
+            "peak_station_mm": -29.999999776679843,
+            "wider_peak_utilization": -0.13412875485406728,
+            "wider_peak_station_mm": -29.999999776679843,
+            "pitch_nm": -0.035159458477672635
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.482322727225718e-22,
+            4.540641608507874e-22
+          ],
+          "delta": {
+            "lift_n": -0.18622873900535453,
+            "cl": -0.011166657393737678,
+            "peak_utilization": 0.0015712352892559567,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.0015712352892559567,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.021257055021694282
+          }
+        }
+      ]
+    },
+    {
+      "variable": "initialization",
+      "speed_ms": 10.5,
+      "reference_panels": 32,
+      "reference_branch": "up_1deg",
+      "comparison_panels": 32,
+      "comparison_branch": "fresh_1deg",
+      "state_pairs": [
+        {
+          "alpha_deg": 0.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9768319085822887,
+            0.9768319085822887
+          ],
+          "delta": {
+            "lift_n": 0.0,
+            "cl": 0.0,
+            "peak_utilization": 0.0,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.0,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 0.0
+          }
+        },
+        {
+          "alpha_deg": 1.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9767687022967395,
+            0.9767687022972374
+          ],
+          "delta": {
+            "lift_n": -9.89175963361788e-10,
+            "cl": -5.931302064082766e-11,
+            "peak_utilization": -2.722237157914975e-10,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -2.380976249494182e-10,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -2.4643509455302137e-11
+          }
+        },
+        {
+          "alpha_deg": 2.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9760216459880695,
+            0.9760216460082142
+          ],
+          "delta": {
+            "lift_n": -3.006257220938835e-08,
+            "cl": -1.8026135237270147e-09,
+            "peak_utilization": -8.947272978065968e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -8.342109780734575e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -7.420800293700403e-10
+          }
+        },
+        {
+          "alpha_deg": 3.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9725043255845396,
+            0.9725043255164632
+          ],
+          "delta": {
+            "lift_n": 3.6816967252661925e-09,
+            "cl": 2.2076210304255994e-10,
+            "peak_utilization": 1.070709187978025e-09,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 1.0140752682019638e-09,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": 8.210063184854732e-11
+          }
+        },
+        {
+          "alpha_deg": 4.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.9544402901959471,
+            0.8841740783138843
+          ],
+          "delta": {
+            "lift_n": -0.15260606482620398,
+            "cl": -0.009150572845106064,
+            "peak_utilization": -0.1416236667051316,
+            "peak_station_mm": -15.000000505723179,
+            "wider_peak_utilization": -0.08676512011857496,
+            "wider_peak_station_mm": -15.000000505723179,
+            "pitch_nm": -0.007427113282369627
+          }
+        },
+        {
+          "alpha_deg": 5.0,
+          "both_converged": true,
+          "both_polar_screens_pass": true,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.872921138551342,
+            0.8754010179961288
+          ],
+          "delta": {
+            "lift_n": -0.14472661924294128,
+            "cl": -0.008678105116704804,
+            "peak_utilization": -0.11429949741605494,
+            "peak_station_mm": 15.000000505723179,
+            "wider_peak_utilization": -0.12276615840728056,
+            "wider_peak_station_mm": 15.000000505723179,
+            "pitch_nm": -0.008151062517941808
+          }
+        },
+        {
+          "alpha_deg": 6.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.42543357888691646,
+            0.8351955381871208
+          ],
+          "delta": {
+            "lift_n": -0.15825372656767644,
+            "cl": -0.0094892182339949,
+            "peak_utilization": -0.07483423711592219,
+            "peak_station_mm": -15.00000015332266,
+            "wider_peak_utilization": -0.0813587647252566,
+            "wider_peak_station_mm": -15.00000015332266,
+            "pitch_nm": -0.007703461223951429
+          }
+        },
+        {
+          "alpha_deg": 7.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            0.01593202698344787,
+            0.29389897338200116
+          ],
+          "delta": {
+            "lift_n": -0.13795366875406057,
+            "cl": -0.008271985105056612,
+            "peak_utilization": -0.02073695022242894,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.02205390196034518,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.009766802392349658
+          }
+        },
+        {
+          "alpha_deg": 8.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "within",
+            "within"
+          ],
+          "minimum_confidence": [
+            1.0002141496693511e-13,
+            9.636385588893821e-07
+          ],
+          "delta": {
+            "lift_n": -0.19642223975813877,
+            "cl": -0.011777880619310177,
+            "peak_utilization": -0.019885700243355453,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": -0.019885700243355453,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.015924745847112176
+          }
+        },
+        {
+          "alpha_deg": 9.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.9348591820674945e-22,
+            5.1379895478054955e-22
+          ],
+          "delta": {
+            "lift_n": -0.1849293642073695,
+            "cl": -0.011088744214103607,
+            "peak_utilization": 0.023370367321805308,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.023370367321805308,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.016365245705378936
+          }
+        },
+        {
+          "alpha_deg": 10.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.927644342075912e-22,
+            4.974797658212603e-22
+          ],
+          "delta": {
+            "lift_n": -0.19776470657501743,
+            "cl": -0.011858377684836219,
+            "peak_utilization": 0.04298138756221903,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.04298138756221903,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.012054582972200072
+          }
+        },
+        {
+          "alpha_deg": 11.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.844814124593994e-22,
+            4.880364440937889e-22
+          ],
+          "delta": {
+            "lift_n": -0.20605866144141327,
+            "cl": -0.012355700240564316,
+            "peak_utilization": 0.018344945432869797,
+            "peak_station_mm": -29.999999776679843,
+            "wider_peak_utilization": 0.018344945432869797,
+            "wider_peak_station_mm": -29.999999776679843,
+            "pitch_nm": -0.014499882373190984
+          }
+        },
+        {
+          "alpha_deg": 12.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.562046470263382e-22,
+            4.849819701644748e-22
+          ],
+          "delta": {
+            "lift_n": -0.36520075091106285,
+            "cl": -0.02189818653737602,
+            "peak_utilization": -0.07803368808851652,
+            "peak_station_mm": -29.999999776679843,
+            "wider_peak_utilization": -0.07803368808851652,
+            "wider_peak_station_mm": -29.999999776679843,
+            "pitch_nm": -0.029680000986140022
+          }
+        },
+        {
+          "alpha_deg": 13.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.506548188498037e-22,
+            4.795603651200455e-22
+          ],
+          "delta": {
+            "lift_n": -0.39632731645005315,
+            "cl": -0.023764599289103128,
+            "peak_utilization": -0.13412878842278064,
+            "peak_station_mm": -29.999999776679843,
+            "wider_peak_utilization": -0.13412878842278064,
+            "wider_peak_station_mm": -29.999999776679843,
+            "pitch_nm": -0.03515929180617104
+          }
+        },
+        {
+          "alpha_deg": 14.0,
+          "both_converged": true,
+          "both_polar_screens_pass": false,
+          "solver_status": [
+            "ok",
+            "ok"
+          ],
+          "coverage": [
+            "outside",
+            "outside"
+          ],
+          "minimum_confidence": [
+            4.482322727225718e-22,
+            4.540641608507874e-22
+          ],
+          "delta": {
+            "lift_n": -0.18622873900535453,
+            "cl": -0.011166657393737678,
+            "peak_utilization": 0.0015712352892559567,
+            "peak_station_mm": 0.0,
+            "wider_peak_utilization": 0.0015712352892559567,
+            "wider_peak_station_mm": 0.0,
+            "pitch_nm": -0.021257055021694282
+          }
+        }
+      ]
+    }
+  ],
+  "symmetric_control_response": [
+    {
+      "speed_ms": 8.0,
+      "half_panels": 32,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9443371767730591,
+        0.9455664030404273,
+        0.9429487001482528
+      ],
+      "delta_positive": {
+        "lift_n": 0.14232572991121284,
+        "pitch_nm": -0.0037918777342981318,
+        "cm": -0.0013455054966822417,
+        "roll_nm": 3.1305660104161137e-16,
+        "peak_utilization": 0.017057530045958225,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.1465258719568845,
+        "pitch_nm": 0.004042714174059665,
+        "cm": 0.001434512007998415,
+        "roll_nm": 2.862052330971764e-16,
+        "peak_utilization": -0.018364794915248117,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.14442580093404866,
+        "pitch_nm": -0.0039172959541788985,
+        "cm": -0.0013900087523403284,
+        "roll_nm": 1.3425683972217474e-17,
+        "peak_utilization": 0.01771116248060317,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 8.0,
+      "half_panels": 32,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9225661263365122,
+        0.8986169097863158,
+        0.928415217669383
+      ],
+      "delta_positive": {
+        "lift_n": 0.12277961755460742,
+        "pitch_nm": -0.0026135344468454433,
+        "cm": -0.0009273835314338877,
+        "roll_nm": 6.520120814784702e-16,
+        "peak_utilization": 0.008054798082586134,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.12471826177943557,
+        "pitch_nm": 0.002866425868733164,
+        "cm": 0.001017119230223948,
+        "roll_nm": 6.170397851522347e-16,
+        "peak_utilization": -0.007958553849515604,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.1237489396670215,
+        "pitch_nm": -0.0027399801577893037,
+        "cm": -0.0009722513808289178,
+        "roll_nm": 1.7486148163117776e-17,
+        "peak_utilization": 0.008006675966050869,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 8.0,
+      "half_panels": 64,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9328992936874377,
+        0.9340588351292036,
+        0.9304362995722785
+      ],
+      "delta_positive": {
+        "lift_n": 0.1378290459857594,
+        "pitch_nm": -0.003671231371344976,
+        "cm": -0.0013026954812010239,
+        "roll_nm": -3.5333301768355335e-16,
+        "peak_utilization": 0.016317204125782192,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.13907228835084484,
+        "pitch_nm": 0.0040203392419809365,
+        "cm": 0.0014265725130543899,
+        "roll_nm": -1.5179042173033876e-15,
+        "peak_utilization": -0.01577066168632657,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.13845066716830212,
+        "pitch_nm": -0.0038457853066629563,
+        "cm": -0.0013646339971277069,
+        "roll_nm": 5.822855998099171e-16,
+        "peak_utilization": 0.01604393290605438,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 8.0,
+      "half_panels": 64,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9111543220124213,
+        0.9119647921966536,
+        0.9105389071837554
+      ],
+      "delta_positive": {
+        "lift_n": 0.1178831808117562,
+        "pitch_nm": -0.002678781573614779,
+        "cm": -0.00095053574621043,
+        "roll_nm": -5.260684466171228e-16,
+        "peak_utilization": 0.006766623520217285,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.11971861275233797,
+        "pitch_nm": 0.002937025794205062,
+        "cm": 0.0010421708258828936,
+        "roll_nm": -5.239542523807761e-16,
+        "peak_utilization": -0.006593470272072577,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.11880089678204708,
+        "pitch_nm": -0.0028079036839099205,
+        "cm": -0.0009963532860466618,
+        "roll_nm": -1.0570971181733668e-18,
+        "peak_utilization": 0.006680046896144931,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 10.5,
+      "half_panels": 32,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9544402792523493,
+        0.9530158363354553,
+        0.9563120048738615
+      ],
+      "delta_positive": {
+        "lift_n": 0.2666727930176451,
+        "pitch_nm": -0.006242053481045354,
+        "cm": -0.0012857602998093305,
+        "roll_nm": 1.6225000807950848e-16,
+        "peak_utilization": 0.02535112561969044,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.2704883657316075,
+        "pitch_nm": 0.006426304198917918,
+        "cm": 0.0013237129157187104,
+        "roll_nm": 6.201932888148624e-16,
+        "peak_utilization": -0.02624777122762112,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.2685805793746263,
+        "pitch_nm": -0.006334178839981636,
+        "cm": -0.0013047366077640205,
+        "roll_nm": -2.28971640367677e-16,
+        "peak_utilization": 0.02579944842365578,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 10.5,
+      "half_panels": 32,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": false,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.4254334482967579,
+        0.223950629251415,
+        0.6131136107713869
+      ],
+      "delta_positive": {
+        "lift_n": 0.23095243132962917,
+        "pitch_nm": -0.004913814360239327,
+        "cm": -0.0010121648980121589,
+        "roll_nm": -7.558650970754255e-16,
+        "peak_utilization": 0.015488426874012196,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.23504396070055567,
+        "pitch_nm": 0.005406409129562778,
+        "cm": 0.001113631314506841,
+        "roll_nm": -1.0740106720641407e-15,
+        "peak_utilization": -0.015885303927817396,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.23299819601509242,
+        "pitch_nm": -0.0051601117449010525,
+        "cm": -0.0010628981062595,
+        "roll_nm": 1.590727874943576e-16,
+        "peak_utilization": 0.015686865400914796,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 10.5,
+      "half_panels": 64,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9506858333391551,
+        0.9495553997338135,
+        0.9521163105829559
+      ],
+      "delta_positive": {
+        "lift_n": 0.2583114435925924,
+        "pitch_nm": -0.0059142261714709154,
+        "cm": -0.001218233268660997,
+        "roll_nm": -4.3574085312192423e-16,
+        "peak_utilization": 0.024395889081989863,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.2619583366496019,
+        "pitch_nm": 0.00609539897686949,
+        "cm": 0.0012555518852499017,
+        "roll_nm": -1.5387221695645301e-15,
+        "peak_utilization": -0.025394222659836707,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.26013489012109714,
+        "pitch_nm": -0.006004812574170203,
+        "cm": -0.0012368925769554494,
+        "roll_nm": 5.5149065822130295e-16,
+        "peak_utilization": 0.024895055870913285,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 10.5,
+      "half_panels": 64,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": false,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.38924851472528676,
+        0.20733356250246554,
+        0.5685047254450474
+      ],
+      "delta_positive": {
+        "lift_n": 0.2238220541539233,
+        "pitch_nm": -0.004785368999035131,
+        "cm": -0.0009857072672609136,
+        "roll_nm": 2.8126643809162077e-15,
+        "peak_utilization": 0.012979295021748216,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.22737850159926953,
+        "pitch_nm": 0.005274669544393526,
+        "cm": 0.0010864951278275158,
+        "roll_nm": 1.1584429162464494e-15,
+        "peak_utilization": -0.013264941681129572,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.22560027787659642,
+        "pitch_nm": -0.005030019271714328,
+        "cm": -0.0010361011975442147,
+        "roll_nm": 8.271107323348792e-16,
+        "peak_utilization": 0.013122118351438894,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 12.0,
+      "half_panels": 32,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9710168979622985,
+        0.9706594864722509,
+        0.9714210764653871
+      ],
+      "delta_positive": {
+        "lift_n": 0.3544763657951804,
+        "pitch_nm": -0.008276432888764493,
+        "cm": -0.0013052443758378666,
+        "roll_nm": 1.821214857253891e-15,
+        "peak_utilization": 0.026240482779641527,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.3575915685694313,
+        "pitch_nm": 0.00835683350204168,
+        "cm": 0.001317924047104995,
+        "roll_nm": 9.286386424916214e-16,
+        "peak_utilization": -0.026789117765638082,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.35603396718230584,
+        "pitch_nm": -0.008316633195403086,
+        "cm": -0.0013115842114714308,
+        "roll_nm": 4.462881073811348e-16,
+        "peak_utilization": 0.026514800272639805,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 12.0,
+      "half_panels": 32,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": false,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.38694715971111704,
+        0.19969997240765888,
+        0.5690257882472642
+      ],
+      "delta_positive": {
+        "lift_n": 0.30878735733689044,
+        "pitch_nm": -0.007055918150314658,
+        "cm": -0.001112761694059404,
+        "roll_nm": 2.2627299339772478e-15,
+        "peak_utilization": 0.006070200755592281,
+        "peak_station_mm": 15.00000015332266
+      },
+      "delta_negative": {
+        "lift_n": -0.31402453985855594,
+        "pitch_nm": 0.0076875235230911415,
+        "cm": 0.001212369746422715,
+        "roll_nm": 1.7426788094174195e-15,
+        "peak_utilization": -0.002593779277549002,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.3114059485977232,
+        "pitch_nm": -0.0073717208367029,
+        "cm": -0.0011625657202410595,
+        "roll_nm": 2.6002556227991414e-16,
+        "peak_utilization": 0.0043319900165706415,
+        "peak_station_mm": 7.50000007666133
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 12.0,
+      "half_panels": 64,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9699730956682212,
+        0.9699433667802938,
+        0.9699886600496574
+      ],
+      "delta_positive": {
+        "lift_n": 0.34388028256750625,
+        "pitch_nm": -0.007813562937867835,
+        "cm": -0.001232246937415771,
+        "roll_nm": -4.84746791318269e-16,
+        "peak_utilization": 0.025646880763937396,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.34665978793091545,
+        "pitch_nm": 0.007875185752301422,
+        "cm": 0.001241965234300882,
+        "roll_nm": -6.044355113806171e-16,
+        "peak_utilization": -0.026153996031253346,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.34527003524921085,
+        "pitch_nm": -0.007844374345084629,
+        "cm": -0.0012371060858583265,
+        "roll_nm": 5.984436003117401e-17,
+        "peak_utilization": 0.02590043839759537,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 12.0,
+      "half_panels": 64,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": false,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.02072826163542483,
+        0.0034798826252117145,
+        0.08532877160245703
+      ],
+      "delta_positive": {
+        "lift_n": 0.30217772865739256,
+        "pitch_nm": -0.006450013763490817,
+        "cm": -0.0010172068452705095,
+        "roll_nm": 1.6294745500827768e-15,
+        "peak_utilization": 0.012804069665243722,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.3075194455075074,
+        "pitch_nm": 0.006966477816546426,
+        "cm": 0.001098656403266493,
+        "roll_nm": 1.6006347722946623e-15,
+        "peak_utilization": -0.013298879073377234,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.30484858708245,
+        "pitch_nm": -0.0067082457900186215,
+        "cm": -0.0010579316242685013,
+        "roll_nm": 1.441988889405721e-17,
+        "peak_utilization": 0.013051474369310478,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 16.0,
+      "half_panels": 32,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9633550077135401,
+        0.9633552404609008,
+        0.9633547502973
+      ],
+      "delta_positive": {
+        "lift_n": 0.6369256202423701,
+        "pitch_nm": -0.014597377099509617,
+        "cm": -0.0012949290892793723,
+        "roll_nm": 1.9566566960692745e-16,
+        "peak_utilization": 0.023185782710796743,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.6345365878392899,
+        "pitch_nm": 0.013919642255037667,
+        "cm": 0.0012348074277683876,
+        "roll_nm": -8.757598579021931e-16,
+        "peak_utilization": -0.023255671008727052,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.63573110404083,
+        "pitch_nm": -0.014258509677273642,
+        "cm": -0.00126486825852388,
+        "roll_nm": 5.357127637545603e-16,
+        "peak_utilization": 0.023220726859761898,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 16.0,
+      "half_panels": 32,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": false,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        6.441455569582647e-05,
+        2.7039114063374102e-06,
+        0.0011810703890112564
+      ],
+      "delta_positive": {
+        "lift_n": 0.5782943381109877,
+        "pitch_nm": -0.013602835219059112,
+        "cm": -0.0012067035674803092,
+        "roll_nm": -2.724871109999194e-16,
+        "peak_utilization": 0.014451818574179653,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.5877759049458948,
+        "pitch_nm": 0.014330169485113509,
+        "cm": 0.001271225179296117,
+        "roll_nm": -3.087672261967156e-15,
+        "peak_utilization": -0.014995251114331754,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.5830351215284413,
+        "pitch_nm": -0.01396650235208631,
+        "cm": -0.001238964373388213,
+        "roll_nm": 1.4075925754836183e-15,
+        "peak_utilization": 0.014723534844255703,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 16.0,
+      "half_panels": 64,
+      "angle_deg": 4.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": true,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        0.9612240485138749,
+        0.9611493029006903,
+        0.9612988162439519
+      ],
+      "delta_positive": {
+        "lift_n": 0.6177009134869911,
+        "pitch_nm": -0.013747927876581578,
+        "cm": -0.001219574695052468,
+        "roll_nm": -1.7794468155918342e-16,
+        "peak_utilization": 0.022658908633472863,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.6156532834083412,
+        "pitch_nm": 0.013130886822279475,
+        "cm": 0.0011648371620663345,
+        "roll_nm": -1.8691168997617266e-16,
+        "peak_utilization": -0.022737056962905622,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.6166770984476662,
+        "pitch_nm": -0.013439407349430527,
+        "cm": -0.0011922059285594012,
+        "roll_nm": 4.483504208494622e-18,
+        "peak_utilization": 0.022697982798189242,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    },
+    {
+      "speed_ms": 16.0,
+      "half_panels": 64,
+      "angle_deg": 6.0,
+      "commands_deg": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "all_converged": true,
+      "all_polar_screens_pass": false,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "coverage": [
+        "within",
+        "within",
+        "within"
+      ],
+      "minimum_confidence": [
+        2.855179709578673e-16,
+        1.6961608675210432e-20,
+        3.0086091707082196e-13
+      ],
+      "delta_positive": {
+        "lift_n": 0.5603574419408872,
+        "pitch_nm": -0.012597470036853325,
+        "cm": -0.0011175179137212742,
+        "roll_nm": -2.637375994679614e-15,
+        "peak_utilization": 0.014001687277749197,
+        "peak_station_mm": 0.0
+      },
+      "delta_negative": {
+        "lift_n": -0.5704520509306565,
+        "pitch_nm": 0.01319254942781567,
+        "cm": 0.0011703072339213846,
+        "roll_nm": -5.3529229659954325e-15,
+        "peak_utilization": -0.01488028412576936,
+        "peak_station_mm": 0.0
+      },
+      "central_per_deg": {
+        "lift_n": 0.5654047464357719,
+        "pitch_nm": -0.012895009732334498,
+        "cm": -0.0011439125738213294,
+        "roll_nm": 1.3577734856579093e-15,
+        "peak_utilization": 0.014440985701759279,
+        "peak_station_mm": 0.0
+      },
+      "roll_command": "symmetric_only",
+      "interpretation": "fixed_angle_sensitivity"
+    }
+  ]
+}
