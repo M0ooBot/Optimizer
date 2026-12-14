@@ -1,0 +1,7 @@
+cmake	4.2.3-2ubuntu2
+gcc-15	15.2.0-16ubuntu1
+libgmsh-dev:amd64	4.14.0+ds1-1build4
+liblapacke-dev:amd64	3.12.1-7ubuntu1
+libocct-data-exchange-dev:amd64	7.9.2+dfsg-4
+libopenblas-dev:amd64	0.3.32+ds-5
+qt6-base-dev:amd64	6.10.2+dfsg-7

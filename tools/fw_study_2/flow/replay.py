@@ -29,6 +29,7 @@ PRIMARY = {
     "b19-thick-xfoil": "f5repanel-b19-bare-thick-xfoil-n28-c8",
 }
 ISOLATION = ("a1", "b-mesh", "b-polar", "bad-b19", "a2")
+IMPORT_ISOLATION = ("a1", "bad-import", "a2")
 CHALLENGES = (*ISOLATION, "bad-import", "b19-descending")
 MODEL = PRIMARY["rectangle-thick-xfoil"]
 ALTERNATE = dict.fromkeys(ISOLATION, MODEL) | {
@@ -216,17 +217,22 @@ def run(args) -> None:
                         stage(archive, request, case, original=repeat == 0)
                         invoke(backend_paths[mode], mode, [request], request)
         else:
+            challenges = IMPORT_ISOLATION if args.suite == "import-isolation" else CHALLENGES
             for mode, binary in backend_paths.items():
-                for case in CHALLENGES:
+                for case in challenges:
                     request = output / f"fresh-{mode}-{case}"
                     stage(archive, request, case)
                     invoke(binary, mode, [request], request)
                 if mode == "worker":
-                    root = output / "reused-worker"
-                    root.mkdir()
-                    for case in ISOLATION:
-                        stage(archive, root / case, case)
-                    invoke(binary, mode, [root / case for case in ISOLATION], root)
+                    sequences = [("reused-import-worker", IMPORT_ISOLATION)]
+                    if args.suite == "isolation":
+                        sequences.insert(0, ("reused-worker", ISOLATION))
+                    for label, sequence in sequences:
+                        root = output / label
+                        root.mkdir()
+                        for case in sequence:
+                            stage(archive, root / case, case)
+                        invoke(binary, mode, [root / case for case in sequence], root)
 
 
 if __name__ == "__main__":
@@ -235,7 +241,7 @@ if __name__ == "__main__":
     parser.add_argument("--worker", type=Path)
     parser.add_argument("--archive", type=Path, default=REFERENCE)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--suite", choices=("timing", "isolation"), default="timing")
+    parser.add_argument("--suite", choices=("timing", "isolation", "import-isolation"), default="timing")
     parser.add_argument("--case", choices=PRIMARY, nargs="+")
     parser.add_argument("--repeats", type=int, choices=range(1, 5), default=4)
     parser.add_argument("--cpus", help="comma-separated logical CPUs")

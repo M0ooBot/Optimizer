@@ -1,0 +1,27 @@
+{
+  "ascending": {
+    "lift_n": 2.413378647012524,
+    "four_degree_key": "18a8c9077d7ae5a2a1c378e3ac8b84d323350b521112990295470f37a5c192c7",
+    "compared_points": 3
+  },
+  "descending": {
+    "lift_n": 2.328930327177217,
+    "four_degree_key": "42ae1a55d5ca29be26c3571a91742315f63c9be677d9b4ff9c1d38c05b91632a",
+    "compared_points": 13
+  },
+  "distinct_histories": true,
+  "angle_only_aliases": true,
+  "matches_archived_rounding": {
+    "ascending": true,
+    "descending": true
+  },
+  "packages": {
+    "vsm": "2.3.0",
+    "numpy": "2.2.6",
+    "scipy": "1.18.1",
+    "numba": "0.68.1",
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3"
+  },
+  "vsm_solver_sha256": "4bd8831af2b93fa920b11f97e734d657258f5f7564c0c301d85b46f384906508"
+}

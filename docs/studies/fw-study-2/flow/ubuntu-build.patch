@@ -1,0 +1,154 @@
+diff --git a/flow5-app/flow5-app.pro b/flow5-app/flow5-app.pro
+index 8e20e33..a087630 100644
+--- a/flow5-app/flow5-app.pro
++++ b/flow5-app/flow5-app.pro
+@@ -94,7 +94,7 @@ linux-g++ {
+         #   openblasp: multi-threading without OMP
+ #        LIBS += -lopenblas
+ #        LIBS += -lopenblaso
+-        LIBS += -lopenblasp
++        LIBS += -lopenblas
+ 
+     }
+ 
+@@ -123,7 +123,6 @@ linux-g++ {
+ 
+ 
+     #prevent sfinae warnings in the Qt libs
+-    QMAKE_CXXFLAGS += -Wsfinae-incomplete=0
+ }
+ 
+ 
+diff --git a/flow5-app/globals/mainframe.cpp b/flow5-app/globals/mainframe.cpp
+index f1d6b3f..915b64d 100644
+--- a/flow5-app/globals/mainframe.cpp
++++ b/flow5-app/globals/mainframe.cpp
+@@ -47,7 +47,7 @@
+ #include <gmsh.h>
+ 
+ #ifdef OPENBLAS
+-    #include <openblas/cblas.h>
++    #include <cblas.h>
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #endif
+diff --git a/flow5-app/test/tests/testmatrix.cpp b/flow5-app/test/tests/testmatrix.cpp
+index 26c8dce..a560f73 100644
+--- a/flow5-app/test/tests/testmatrix.cpp
++++ b/flow5-app/test/tests/testmatrix.cpp
+@@ -38,7 +38,7 @@
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #elif defined OPENBLAS
+-    #include <openblas/lapack.h>
++    #include <lapack.h>
+ #endif
+ 
+ 
+diff --git a/flow5-io-lib/flow5-io-lib.pro b/flow5-io-lib/flow5-io-lib.pro
+index 5e12946..70ca90c 100644
+--- a/flow5-io-lib/flow5-io-lib.pro
++++ b/flow5-io-lib/flow5-io-lib.pro
+@@ -60,7 +60,6 @@ linux-g++ {
+ 
+ 
+     #prevent sfinae warnings in the Qt libs
+-    QMAKE_CXXFLAGS += -Wsfinae-incomplete=0
+ 
+ 
+ }
+diff --git a/flow5-lib/analysis3d/p3linanalysis.cpp b/flow5-lib/analysis3d/p3linanalysis.cpp
+index 951a8c3..885d00c 100644
+--- a/flow5-lib/analysis3d/p3linanalysis.cpp
++++ b/flow5-lib/analysis3d/p3linanalysis.cpp
+@@ -43,7 +43,7 @@
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #elif defined OPENBLAS
+-    #include <openblas/lapack.h>
++    #include <lapack.h>
+ #endif
+ 
+ 
+diff --git a/flow5-lib/analysis3d/p3unianalysis.cpp b/flow5-lib/analysis3d/p3unianalysis.cpp
+index f7ba9a5..6b3af33 100644
+--- a/flow5-lib/analysis3d/p3unianalysis.cpp
++++ b/flow5-lib/analysis3d/p3unianalysis.cpp
+@@ -40,7 +40,7 @@
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #elif defined OPENBLAS
+-    #include <openblas/lapack.h>
++    #include <lapack.h>
+ #endif
+ 
+ 
+diff --git a/flow5-lib/analysis3d/panelanalysis.cpp b/flow5-lib/analysis3d/panelanalysis.cpp
+index 82c5263..f2d97b9 100644
+--- a/flow5-lib/analysis3d/panelanalysis.cpp
++++ b/flow5-lib/analysis3d/panelanalysis.cpp
+@@ -46,8 +46,8 @@
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #elif defined OPENBLAS
+-    #include <openblas/cblas.h>
+-    #include <openblas/lapack.h>
++    #include <cblas.h>
++    #include <lapack.h>
+ #endif
+ 
+ 
+diff --git a/flow5-lib/analysis3d/planetask.cpp b/flow5-lib/analysis3d/planetask.cpp
+index 5c29e3d..0a43dee 100644
+--- a/flow5-lib/analysis3d/planetask.cpp
++++ b/flow5-lib/analysis3d/planetask.cpp
+@@ -37,7 +37,7 @@
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #elif defined OPENBLAS
+-    #include <openblas/lapack.h>
++    #include <lapack.h>
+ #endif
+ 
+ 
+diff --git a/flow5-lib/flow5-lib.pro b/flow5-lib/flow5-lib.pro
+index 75dcba4..85453f1 100644
+--- a/flow5-lib/flow5-lib.pro
++++ b/flow5-lib/flow5-lib.pro
+@@ -80,7 +80,7 @@ linux-g++ {
+         #   openblasp: multi-threading without OMP
+ #        LIBS += -lopenblas
+ #        LIBS += -lopenblaso
+-        LIBS += -lopenblasp
++        LIBS += -lopenblas
+     }
+ 
+ 
+diff --git a/flow5-lib/math/matrix.cpp b/flow5-lib/math/matrix.cpp
+index 6fae74c..adf7214 100644
+--- a/flow5-lib/math/matrix.cpp
++++ b/flow5-lib/math/matrix.cpp
+@@ -36,8 +36,8 @@
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #elif defined OPENBLAS
+-    #include <openblas/lapack.h>
+-    #include <openblas/cblas.h>
++    #include <lapack.h>
++    #include <cblas.h>
+ #endif
+ 
+ 
+diff --git a/flow5-lib/utils/utils.cpp b/flow5-lib/utils/utils.cpp
+index 7012dea..dbd8d73 100644
+--- a/flow5-lib/utils/utils.cpp
++++ b/flow5-lib/utils/utils.cpp
+@@ -34,7 +34,7 @@
+ #elif defined INTEL_MKL
+     #include <mkl.h>
+ #elif defined OPENBLAS
+-    #include <openblas/lapack.h>
++    #include <lapack.h>
+ #endif
+ 
+ 

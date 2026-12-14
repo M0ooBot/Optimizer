@@ -13,7 +13,7 @@ import statistics
 from time import perf_counter
 import xml.etree.ElementTree as ET
 
-from replay import ISOLATION, PRIMARY, input_identity, write_json
+from replay import IMPORT_ISOLATION, ISOLATION, PRIMARY, input_identity, write_json
 
 
 VALUES = {
@@ -149,6 +149,17 @@ def parse_request(directory: Path, native: Path, log: str = "") -> dict:
                 state["status"] = "covered"
         states[angle] = state
 
+    foil_settings = probe.find("foil_analysis")
+    requested_sections = set()
+    if foil_settings is not None:
+        batch = foil_settings.find("Batch_Analysis_Data/Batch_Range")
+        reynolds = map(float, batch.findtext("Reynolds").split(","))
+        ncrit = map(float, batch.findtext("NCrit").split(","))
+        grid = list(zip(reynolds, ncrit, strict=True))
+        for file in foil_settings.findall("Foil_Files/Foil_File_Name"):
+            foil = Path(file.text).stem
+            requested_sections.update(f"{foil}/T1-Re{re / 1e6:.3f}-N{n:.1f}.csv" for re, n in grid)
+
     sections = {}
     for path in sorted((native / "Foil_polars").glob("*/*.csv")):
         rows = table(load_text(path).splitlines(), "alpha,", optional=True)
@@ -163,7 +174,10 @@ def parse_request(directory: Path, native: Path, log: str = "") -> dict:
 
     return {"plane": name, "polar": variant, "angle_order_submitted": angles,
             "angle_order_exported": list(raw), "strip_count": len(expected), "states": states,
-            "section_polar_angles": sections}
+            "section_polar_angles": sections, "section_polar_roster_matches": set(sections) == requested_sections,
+            "section_polars_missing": sorted(requested_sections - set(sections)),
+            "section_polars_unexpected": sorted(set(sections) - requested_sections),
+            "section_points_requested": 47 * len(requested_sections)}
 
 
 def differs(a: float, b: float, absolute: float, relative=1e-4) -> bool:
@@ -171,7 +185,7 @@ def differs(a: float, b: float, absolute: float, relative=1e-4) -> bool:
 
 
 def compare(a: dict, b: dict, *, compare_submitted=True) -> dict:
-    identity_fields = ["plane", "polar", "strip_count", "section_polar_angles"]
+    identity_fields = ["plane", "polar", "strip_count", "section_polar_angles", "section_polar_roster_matches"]
     if compare_submitted:
         identity_fields.append("angle_order_submitted")
     problems = [field for field in identity_fields if a.get(field) != b.get(field)]
@@ -248,6 +262,7 @@ def timing(records: dict, mode: str, case: str) -> dict:
     warm = times[1:]
     complete = [
         trial["process"]["returncode"] == 0 and "invalid_output" not in trial
+        and trial["outputs"]["section_polar_roster_matches"]
         and all(state["status"] == "covered" for state in trial["outputs"]["states"].values())
         for trial in trials
     ]
@@ -263,9 +278,10 @@ def read_run(run: Path) -> dict:
     for directory in sorted(run.iterdir()):
         if not (directory / "process.json").exists():
             continue
-        if directory.name == "reused-worker":
-            for case in ISOLATION:
-                raw[f"reused-worker-{case}"] = reduce(directory / case, directory)
+        if directory.name in ("reused-worker", "reused-import-worker"):
+            sequence = ISOLATION if directory.name == "reused-worker" else IMPORT_ISOLATION
+            for case in sequence:
+                raw[f"{directory.name}-{case}"] = reduce(directory / case, directory)
         else:
             raw[directory.name] = reduce(directory)
     return raw
@@ -275,12 +291,19 @@ def assemble(raw: dict) -> dict:
     pairs = {}
     for key, case in raw.items():
         candidate = key.replace("-worker-", "-reference-")
-        if key.startswith("reused-worker-"):
-            candidate = key.replace("reused-", "fresh-")
+        if key.startswith(("reused-worker-", "reused-import-worker-")):
+            candidate = f"fresh-worker-{key.split('worker-', 1)[1]}"
         if candidate != key and candidate in raw and "outputs" in case and "outputs" in raw[candidate]:
             pairs[key] = compare(case["outputs"], raw[candidate]["outputs"])
             pairs[key]["same_inputs"] = case["identity_sha256"] == raw[candidate]["identity_sha256"]
             pairs[key]["parity"] &= pairs[key]["same_inputs"]
+            if case["angle_order_solved"] != raw[candidate]["angle_order_solved"]:
+                pairs[key]["native_solve_order_matches"] = False
+                if not key.endswith("b19-descending"):
+                    pairs[key]["violations"].append("native_solve_order")
+                    pairs[key]["parity"] = False
+            else:
+                pairs[key]["native_solve_order_matches"] = True
     report = {"comparisons": pairs, "records": {}, "timings": {}}
     for key, value in raw.items():
         record = report["records"][key] = {field: data for field, data in value.items() if field != "outputs"}
@@ -292,6 +315,9 @@ def assemble(raw: dict) -> dict:
             }
             record["section_polars"] = len(details["section_polar_angles"])
             record["section_points"] = sum(map(len, details["section_polar_angles"].values()))
+            for field in ("section_polar_roster_matches", "section_polars_missing",
+                          "section_polars_unexpected", "section_points_requested"):
+                record[field] = details[field]
             record["angle_order_submitted"] = details["angle_order_submitted"]
             record["angle_order_exported"] = details["angle_order_exported"]
     for case in PRIMARY:

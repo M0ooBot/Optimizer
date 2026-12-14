@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from analyze import registered_strips, table
+from analyze import parse_request, registered_strips, table
 
 
 class FlowOutputIdentity(unittest.TestCase):
@@ -63,6 +63,33 @@ class FlowOutputIdentity(unittest.TestCase):
         self.assertEqual(table(["Ctrl", "1, 2, "], "Ctrl"), [[1, 2]])
         with self.assertRaises(ValueError):
             table(["Ctrl", "1,, 2"], "Ctrl")
+
+    def test_missing_section_polar_is_independently_reported(self):
+        (self.root / "plane.xml").write_text(
+            "<xflplane><Plane><Name>plane</Name><wing><Sections>"
+            "<Section><y_position>0</y_position><y_number_of_panels>1</y_number_of_panels></Section>"
+            "<Section><y_position>0.5</y_position></Section></Sections></wing></Plane></xflplane>",
+            encoding="utf-8",
+        )
+        (self.root / "polar.xml").write_text(
+            "<xflPlanePolar><Polar><Plane_Name>plane</Plane_Name><Polar_Name>polar</Polar_Name>"
+            "<Viscous_Analysis><Is_Viscous_Analysis>true</Is_Viscous_Analysis></Viscous_Analysis>"
+            "</Polar></xflPlanePolar>",
+            encoding="utf-8",
+        )
+        (self.root / "probe.xml").write_text(
+            "<xflscript><foil_analysis><Foil_Files><Foil_File_Name>Foil.dat</Foil_File_Name>"
+            "</Foil_Files><Batch_Analysis_Data><Batch_Range><Reynolds>85000</Reynolds>"
+            "<NCrit>9</NCrit></Batch_Range></Batch_Analysis_Data></foil_analysis>"
+            "<Plane_analysis><Plane_Analysis_Files><Analysis_File_Name>polar.xml</Analysis_File_Name>"
+            "</Plane_Analysis_Files><Plane_Analysis_Data><T12_Range>4,4,1</T12_Range></Plane_Analysis_Data>"
+            "</Plane_analysis></xflscript>",
+            encoding="utf-8",
+        )
+        outputs = parse_request(self.root, self.root / "no-native-results")
+        self.assertFalse(outputs["section_polar_roster_matches"])
+        self.assertEqual(outputs["section_polars_missing"], ["Foil/T1-Re0.085-N9.0.csv"])
+        self.assertEqual(outputs["section_points_requested"], 47)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,3 @@
+/tmp/fw2-flow-build/build.log:../../fw2-flow-upstream/flow5-lib/analysis3d/p3linanalysis.cpp:46:14: fatal error: openblas/lapack.h: No such file or directory
+/tmp/fw2-flow-build/build-retry.log:g++: error: unrecognized command-line option ‘-Wsfinae-incomplete=0’; did you mean ‘-Wdelete-incomplete’?
+/tmp/fw2-flow-build/build-retry.log:g++: error: unrecognized command-line option ‘-Wsfinae-incomplete=0’; did you mean ‘-Wdelete-incomplete’?
