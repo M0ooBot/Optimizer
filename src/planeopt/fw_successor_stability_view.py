@@ -31,6 +31,16 @@ def cruise_stability_overview(saved):
                     for row in build_roster(declaration) if row["phase"] == "cruise"]
         else:
             rows = [row for row in records.values() if row.get("phase") == "cruise"]
+            if mission.get("schema") == "fw-direct-mission-m3-v1":
+                for case_id in dict.fromkeys(mission.get("omitted", ())):
+                    if case_id in records:
+                        continue
+                    _, cruise, suffix = case_id.rpartition(".cruise.")
+                    placement, separator, mode = suffix.rpartition(".")
+                    if cruise and separator and placement and mode in ("off", "level"):
+                        rows.append(dict(id=case_id, phase="cruise", mode=mode,
+                                         condition=dict(day="unknown", mass_case="unknown",
+                                                        placement=placement)))
         if rows or mission.get("schema") == "fw-direct-mission-m3-v1":
             summary = summarize_cruise_stability(rows)
     if not isinstance(summary, dict) or not all(key in summary for key in REQUIREMENTS):

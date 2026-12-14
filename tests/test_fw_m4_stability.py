@@ -142,7 +142,11 @@ def test_partial_legacy_archive_retains_omitted_cruise_cases(receipt):
     source = receipt["mission_result"]
     partial = {
         "mission": receipt["mission"],
-        "mission_result": {**source, "records": {GOVERNING: source["records"][GOVERNING]}},
+        "mission_result": {
+            **source,
+            "records": {GOVERNING: source["records"][GOVERNING]},
+            "omitted": [case_id for case_id in source["records"] if case_id != GOVERNING],
+        },
     }
     view = cruise_stability_overview(partial)
     for requirement in ("W6", "W12"):
@@ -151,8 +155,25 @@ def test_partial_legacy_archive_retains_omitted_cruise_cases(receipt):
         assert view[requirement]["counts"]["unresolved"] == 23
         assert view[requirement]["by_day"]["cold"]["counts"]["unresolved"] == 12
         assert view[requirement]["governing"]["case_id"] == GOVERNING
-    # An older export without a saved declaration still exposes its available case.
-    assert cruise_stability_overview(partial["mission_result"])["W6"]["counts"]["applicable"] == 1
+    bare = cruise_stability_overview(partial["mission_result"])
+    for requirement in ("W6", "W12"):
+        assert bare[requirement]["counts"]["applicable"] == 24
+        assert bare[requirement]["counts"]["unresolved"] == 23
+        assert bare[requirement]["by_day"]["unknown"]["counts"]["unresolved"] == 23
+        assert bare[requirement]["by_day"]["warm"]["counts"]["fail"] == 1
+
+
+def test_bare_legacy_archive_with_only_omitted_cruise_is_unresolved():
+    saved = {
+        "schema": "fw-direct-mission-m3-v1",
+        "records": {},
+        "omitted": ["custom.cruise.pack_aft.off", "custom.static"],
+    }
+    overview = cruise_stability_overview(saved)
+    for requirement in ("W6", "W12"):
+        assert overview[requirement]["assessment"] == "unresolved"
+        assert overview[requirement]["counts"]["applicable"] == 1
+        assert overview[requirement]["counts"]["unresolved"] == 1
 
 
 @pytest.mark.parametrize("direct_label, band", [("pass", [.05, .09]), ("marginal", [.03, .09])])
