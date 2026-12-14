@@ -1,0 +1,88 @@
+{
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "bracket_amendment_commit": "6cff28cbec57d139fc206a1a8d384801c58bd9c1",
+  "flow5_patch_sha256": "45cbcf211bf86b80d2f86771a8cf331c354c0b9377042050c025dfedcf8b5d91",
+  "flow5_revision": "498394f34520513bb110a0d7a21c230f97ae943b",
+  "m3_fixture_sha256": {
+    "evidence-000.zip": "8bf929c1b3f15e647dfa1b54f4ab83556afc7879b85a48a670cc2421f74b26c5",
+    "evidence-001.zip": "896d87fd2d5f704c2808249e465d58b6e170f6b7d5345d3467a9d0788cee43e1",
+    "evidence-002.zip": "587426f7c6c8bcffce9bc57dd0b04e1df7330993495a2ec59301ecbc6c96d61c",
+    "evidence-003.zip": "71fd67c957e6ef3389a69cddee7ea913bfde486c6a8679b37b070993d873c1b6",
+    "release.json": "6c4237e7efa24b1dcc1ad46b9599b3315a731a4e15223fcdba273124991fc3ae",
+    "result.json.gz": "ccd86166cf73b3f2db4f7e6ad73121416a4df3f15e831eb22c29165d8d8310a7"
+  },
+  "m3_reference_commit": "ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf",
+  "native_library_sha256": {
+    "XFoil-lib/libXFoil.so.1": "42904e5b307dfffc5c5f7f3204bf3f5825a91f9995d47ce144eabb08fb5660dc",
+    "flow5-io-lib/libflow5-io-lib.so.1": "662e3509f0fd28200a15bf4c09b2316e2b045d63270c9cca72d4d8c23bca3b58",
+    "flow5-lib/libflow5-lib.so.1": "3d65efa4be4b4830cb6bd8df85d22e4d69a73ef2b7bf1e8d6bba64b5e0e8c5e0"
+  },
+  "protocol_commit": "48cb94af88b2d4f95bc54fce4f5eafc154c87b9d",
+  "schema": "fw-m4-flow5-study-provenance-v1",
+  "study2_source_commit": "a78b47fbd62a3b83396267892227eb41eb526409",
+  "timed_source_sha256": "0637b91e628a4a510f01fdf0db6a08a30eb0cc439ea9191fc9190593bf961b05",
+  "timing_environment": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "package_versions": {
+      "aerosandbox": "4.2.10",
+      "numpy": "2.4.6",
+      "psutil": "7.2.2",
+      "scipy": "1.18.0"
+    },
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]",
+    "thread_environment": {
+      "BLIS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1"
+    },
+    "worker_sha256": "81baaa552947b28ef28917190967eff3c4000c7bddc31f5939ef8ff15765af75"
+  },
+  "tool_versions": {
+    "cmake": [
+      "cmake version 4.2.3",
+      "",
+      "CMake suite maintained and supported by Kitware (kitware.com/cmake)."
+    ],
+    "g++": [
+      "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "Copyright (C) 2025 Free Software Foundation, Inc.",
+      "This is free software; see the source for copying conditions.  There is NO",
+      "warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      ""
+    ],
+    "ninja": [
+      "1.13.2"
+    ],
+    "qmake6": [
+      "QMake version 3.1",
+      "Using Qt version 6.10.2 in /usr/lib/x86_64-linux-gnu"
+    ]
+  },
+  "verification": {
+    "focused_tests_passed": 16,
+    "native_invocations_per_replay": 0,
+    "post_capture_guards": {
+      "evidence_changed": false,
+      "native_incidence_significant_digits": 6,
+      "production_worker_sha256": "81baaa552947b28ef28917190967eff3c4000c7bddc31f5939ef8ff15765af75",
+      "qualified_in_memory_contour_sha256": "1e308e9c8cd5ea3da16ec41a314b3c841b5f166d116b2956d944059bca6195c6",
+      "qualified_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267"
+    },
+    "separate_correctness_replays": 1,
+    "timed_enabled_or_conditioning_replays": 5
+  },
+  "worker_sha256": "81baaa552947b28ef28917190967eff3c4000c7bddc31f5939ef8ff15765af75"
+}
