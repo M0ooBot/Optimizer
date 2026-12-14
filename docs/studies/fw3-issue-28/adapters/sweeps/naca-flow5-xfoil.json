@@ -1,0 +1,34 @@
+[
+  {
+    "stem": "flow5-TN2284-00-thin-inviscid",
+    "coverage": [],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-TN2284-00-thick-inviscid",
+    "coverage": [],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-TN2284-35-thin-inviscid",
+    "coverage": [],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-TN2284-35-thick-inviscid",
+    "coverage": [],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-TN2284-45-thin-inviscid",
+    "coverage": [],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-TN2284-45-thick-inviscid",
+    "coverage": [],
+    "warnings": [
+      "Panel analysis completed ... Errors encountered"
+    ]
+  }
+]

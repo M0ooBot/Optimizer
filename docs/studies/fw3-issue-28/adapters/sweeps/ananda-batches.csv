@@ -1,0 +1,17 @@
+case,solver,configuration,model_branch,elapsed_s,n_requested,failures
+Ananda-80000,VSM,rib,up,3.9169604999988223,13,0
+Ananda-80000,VSM,rib,down,1.5680060000013327,13,0
+Ananda-80000,MachUpX,linear,independent,0.1694747000001371,13,0
+Ananda-80000,MachUpX,nonlinear,independent,1.8160360000001674,13,4
+Ananda-80000,MachUpX,nonlinear,up,0.49978659999760566,13,0
+Ananda-80000,MachUpX,nonlinear,down,1.361480900002789,13,1
+Ananda-80000,flow5,thick-xfoil,independent,4.292748699997901,13,0
+Ananda-80000,flow5,thin-inviscid,independent,1.3875460999988718,13,0
+Ananda-100000,VSM,rib,up,1.4351190000015777,13,0
+Ananda-100000,VSM,rib,down,1.5048285000011674,13,0
+Ananda-100000,MachUpX,linear,independent,0.14987079999991693,13,0
+Ananda-100000,MachUpX,nonlinear,independent,2.130973500003165,13,4
+Ananda-100000,MachUpX,nonlinear,up,0.5588459000027797,13,0
+Ananda-100000,MachUpX,nonlinear,down,2.1348861000005854,13,4
+Ananda-100000,flow5,thick-xfoil,independent,3.7415756000009424,13,0
+Ananda-100000,flow5,thin-inviscid,independent,1.3846311999986938,13,0

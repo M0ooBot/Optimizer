@@ -1,0 +1,138 @@
+[
+  {
+    "stem": "flow5-fx-re80000-thick-xfoil",
+    "coverage": [
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.065-N9.0",
+        "expected": 47,
+        "returned": 44,
+        "missed": [
+          -4.0,
+          7.0,
+          8.5
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.085-N9.0",
+        "expected": 47,
+        "returned": 46,
+        "missed": [
+          -6.5
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.125-N9.0",
+        "expected": 47,
+        "returned": 47,
+        "missed": []
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.175-N9.0",
+        "expected": 47,
+        "returned": 43,
+        "missed": [
+          -7.5,
+          -6.5,
+          -5.0,
+          5.5
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.250-N9.0",
+        "expected": 47,
+        "returned": 44,
+        "missed": [
+          -8.0,
+          -6.5,
+          -6.0
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.355-N9.0",
+        "expected": 47,
+        "returned": 47,
+        "missed": []
+      }
+    ],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-fx-re80000-thin-inviscid",
+    "coverage": [],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-fx-re100000-thick-xfoil",
+    "coverage": [
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.065-N9.0",
+        "expected": 47,
+        "returned": 44,
+        "missed": [
+          -4.0,
+          7.0,
+          8.5
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.085-N9.0",
+        "expected": 47,
+        "returned": 46,
+        "missed": [
+          -6.5
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.125-N9.0",
+        "expected": 47,
+        "returned": 47,
+        "missed": []
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.175-N9.0",
+        "expected": 47,
+        "returned": 43,
+        "missed": [
+          -7.5,
+          -6.5,
+          -5.0,
+          5.5
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.250-N9.0",
+        "expected": 47,
+        "returned": 44,
+        "missed": [
+          -8.0,
+          -6.5,
+          -6.0
+        ]
+      },
+      {
+        "foil": "ananda-fx63137",
+        "polar": "T1-Re0.355-N9.0",
+        "expected": 47,
+        "returned": 47,
+        "missed": []
+      }
+    ],
+    "warnings": []
+  },
+  {
+    "stem": "flow5-fx-re100000-thin-inviscid",
+    "coverage": [],
+    "warnings": []
+  }
+]
