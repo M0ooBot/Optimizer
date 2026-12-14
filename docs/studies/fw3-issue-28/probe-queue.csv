@@ -1,0 +1,14 @@
+id,owner,depends_on,priority,scope,expected_output,status
+H01,Decision audit,,1,Recover C4 and C5 records and trace lifting-line tuning and rejected alternatives,decision-log.csv and source-linked before and after cases,planned
+P00,Coordinator,,1,Pin revisions and geometry and conditions and score contract,manifest and adapter parity report,planned
+P01,Reference data,P00,1,UIUC MH45 direct clean polars at measured Reynolds numbers,LFT and DRG pointwise errors for XFOIL and NeuralFoil,planned
+P02,Reference data,P00,1,Extract UIUC AR4 and NACA TN2284 experimental targets with uncertainty,source table and checked digitization,planned
+P03,Baseline,P00,1,Reproduce bare B19 LL and AVL and audit existing OpenFOAM strip table,reference overlay and 0 to 4 degree load trace,planned
+P04,Adapters,P00,1,Run canonical simple wing and B19 4 degree smoke tests in all five solvers,capability and geometry exceptions matrix,planned
+P05,Comparison,P02+P04,2,Blind predictions on tunnel wings then release withheld observations,global and station errors with coverage,planned
+P06,Comparison,P03+P04,2,Geometry isolation and matched angle and matched lift sweeps,station plots and mesh sensitivity,planned
+P07,CFD,H01+P03+P06,2,Audit B19 CFD and prioritize paired comparisons of disputed design changes with documented authorization,matched load changes and uncertainty and strip closure,planned
+P08,W7,P01+P06,2,Estimate first section limit and compare against higher angle evidence when available,stall speed and region and elevon reserve,planned
+P09,Cruise,P01+P06,2,Compare drag at shared trim and retrim tracks with identical propulsion model,drag budget and power and endurance,planned
+P10,Coordinator,H01+P06+P08+P09,2,Replay the C4 to C5 decision and isolate sweep and other tuning changes,before and after deltas and decisions to revisit,planned
+P11,Coordinator,P05+P07+P10,3,Review independent evidence and classify past decisions and recommend solvers,updated decision log and replay package,planned

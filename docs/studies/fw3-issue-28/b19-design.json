@@ -1,0 +1,99 @@
+{
+  "tail_type": "none",
+  "centre": {
+    "root_le_mm": [
+      0,
+      0,
+      0
+    ],
+    "half_span_mm": 150,
+    "root_chord_mm": 480,
+    "profile": {
+      "profile": {
+        "source": "wingbuilder-import",
+        "path": "mh45.dat"
+      },
+      "thickness_scale": 1.26
+    }
+  },
+  "wing": {
+    "root_le_mm": [
+      -150,
+      0,
+      -234
+    ],
+    "half_span_mm": 497,
+    "root_chord_mm": 248,
+    "tip_chord_mm": 193,
+    "trailing_edge_mm": 0.6,
+    "sweep_mm": 158,
+    "rise_mm": 0,
+    "profiles": [
+      {
+        "fraction": 0,
+        "profile": {
+          "source": "wingbuilder-import",
+          "path": "mh45.dat"
+        },
+        "thickness_scale": 1.32
+      },
+      {
+        "fraction": 1,
+        "profile": {
+          "source": "wingbuilder-import",
+          "path": "mh45.dat"
+        },
+        "thickness_scale": 1.16
+      }
+    ],
+    "hinge": {
+      "start": 0.18,
+      "end": 0.61,
+      "inboard_chord_fraction": 0.64,
+      "outboard_chord_fraction": 0.64
+    },
+    "travel_deg": {
+      "min": -20,
+      "max": 20
+    },
+    "twist_stations": [
+      {
+        "fraction": 0,
+        "twist_deg": 0
+      },
+      {
+        "fraction": 0.23183925811437403,
+        "twist_deg": -0.9
+      },
+      {
+        "fraction": 0.42,
+        "twist_deg": -2.6
+      },
+      {
+        "fraction": 0.61,
+        "twist_deg": -5.2
+      },
+      {
+        "fraction": 0.78,
+        "twist_deg": -6
+      },
+      {
+        "fraction": 1,
+        "twist_deg": -6.5
+      }
+    ]
+  },
+  "fin": {
+    "projected_half_span_mm": 647,
+    "total_height_mm": 116,
+    "cant_deg": 75,
+    "leading_sweep_deg": 30,
+    "trailing_sweep_deg": 20,
+    "cap_reach_mm": 12,
+    "toe_out_deg": 0.5
+  },
+  "study": {
+    "cruise_speed_ms": 12,
+    "fast_speed_ms": 16
+  }
+}
