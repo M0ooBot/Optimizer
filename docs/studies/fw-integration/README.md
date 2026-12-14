@@ -12,3 +12,7 @@ M0 freezes the reference fixtures and plans a bounded routine workload. M1 measu
 - The [native protocol](m1/native-protocol.md) and [finned and bare results](m1/native-results.md) document AVL trim, native strip geometry, force closure and lifting-line exclusion.
 - The [experimental client](m1/client.md) shows how to submit the case, receive provisional output, cancel or explicitly stop-and-save, and read stored arrays. The [lifecycle fault replay](m1/faults.md) records injected-failure, deadline, cleanup and publication tests.
 - The [client benchmark and replay](m1/benchmark.md) covers the finned B19 power-off cruise at source `b32fdfc620224735af8aa746c8b66cb1bc16476b`. It records two fresh servers, cold and paired warm requests, and a capture-off control. The compressed evidence bundle preserves two complete saved runs and every timing sample. Later lifecycle hardening has separate verification. Full-routine performance remains unmeasured.
+
+## M2 direct reference evidence
+
+The [M2 status and evidence](m2/README.md) covers refreshed M1, isolated AVL, profile and VSM checks, the opt-in client and the paired accumulated M2 reference workload.
