@@ -3,7 +3,7 @@
   "cases": {
     "base": {
       "geometry_sha256": "0e516fb644efa4298025e9badc6a5cedd9c04f95343a884ed4ac585549046918",
-      "derivative_gzip_sha256": "ea07c32be0c3d7522ad382ebc74e8e42995a3858a27945e5f88caa705f70a616",
+      "derivative_gzip_sha256": "a9f076e8e5a504242372e65a7e92d81c20ae851cc9f7c6c52e91ed1b1a2956fb",
       "change": {
         "factor": "reference"
       },
@@ -295,7 +295,7 @@
     },
     "sweep_fwd": {
       "geometry_sha256": "910ca7a6c9b03af51e8e4d70dc4637006c9e9d13b0baa21110617f975a8fc31e",
-      "derivative_gzip_sha256": "f628f9b9b068fad3ae869bfdf46161a7bb3fbe6776c5cd6cedf73e596cf176bc",
+      "derivative_gzip_sha256": "5655ae02f4942383ecda2d6f82df348ede7066bd357516515f6996ca2e72ce01",
       "change": {
         "factor": "sweep",
         "tip_quarter_chord_x_delta_m": -0.025
@@ -588,7 +588,7 @@
     },
     "sweep_aft": {
       "geometry_sha256": "b633ec5a8c3be479a68696369a03a4d95843535dd020dbd845ecf21aeeb4db43",
-      "derivative_gzip_sha256": "0941a5dac11693ec7e1387f79b14652016c52f7bd437a55426de0053dc3a9531",
+      "derivative_gzip_sha256": "12cffb460016c135f97a413b8d6d7e28bde9450145f085ffdbd9b6f8642b9782",
       "change": {
         "factor": "sweep",
         "tip_quarter_chord_x_delta_m": 0.025
@@ -881,7 +881,7 @@
     },
     "twist_less": {
       "geometry_sha256": "e40d91ece79c510fc7b6bde56cf151f7a85494e1f0bcf54ef8fbb5b9abf07157",
-      "derivative_gzip_sha256": "b6129308f8b787deb150b104b1478de5c904a007869974d71ee2175dda06514b",
+      "derivative_gzip_sha256": "231337d69dc14e4d7965cb231d447e89a77bdacfe3bd47fdf3a8df43dd09a3d3",
       "change": {
         "factor": "twist",
         "tip_twist_delta_deg": 2.0,
@@ -1175,7 +1175,7 @@
     },
     "twist_more": {
       "geometry_sha256": "ec03a5f803996271b762328764e05167fdf649b78c03d04ca736bb471d207611",
-      "derivative_gzip_sha256": "d2483f89db437eef28880d14ceebd32f46c926ebb0a90cc1e7a6f4698a620159",
+      "derivative_gzip_sha256": "ef5d5b82e3fb44ef34a29162c2dd0769cf3a6a342ad98f3883525976bbe977a5",
       "change": {
         "factor": "twist",
         "tip_twist_delta_deg": -2.0,
@@ -1469,7 +1469,7 @@
     },
     "taper_less": {
       "geometry_sha256": "4e4afba1121e3a02f493f66b5b6d856cbf7a904ca618970677143731725d5149",
-      "derivative_gzip_sha256": "8027a4acd5787ad00ec171c19cb3519495f87ee558d15e2ad5c5b003c9c31cb8",
+      "derivative_gzip_sha256": "b03618c7a7787623a5a52c04a16985a0a60913af8c6ce515b2fc39288505d894",
       "change": {
         "factor": "taper",
         "multiplier_m": 0.015,
@@ -1763,7 +1763,7 @@
     },
     "taper_more": {
       "geometry_sha256": "c215592da93dab3815d27d4b6febbf60021a3370e9704344b5176ebdaf68a5f1",
-      "derivative_gzip_sha256": "bdcd83d042ea1259f067e10b0ccf41d0790d2509972461d3298c94c20e88a1fe",
+      "derivative_gzip_sha256": "33659d6e541d0f0afd3d0e70a4e117a474debec272e2a582d39942e4c1e3546c",
       "change": {
         "factor": "taper",
         "multiplier_m": -0.015,
@@ -2057,7 +2057,7 @@
     },
     "foil_mh45": {
       "geometry_sha256": "d790e51ce8f932fe6a5dfefcdcbeb4a2d697ceb3cc452aa7273fdbb49a2eb0e0",
-      "derivative_gzip_sha256": "0148df210675a640c6c1b9cef4a64449ad101ceef66174df4a76c99dc1259e31",
+      "derivative_gzip_sha256": "a1f7184a0c18cefb27abbbe7480a14b3873f43d2a61646a1f73ad3ece95c2011",
       "change": {
         "factor": "airfoil",
         "source": "docs/studies/fw3-issue-28/sections/sources/mh45-as-built.dat",
@@ -2356,7 +2356,7 @@
     },
     "foil_s8036": {
       "geometry_sha256": "f9459a2a5ae7a6a7b5c45a515cfdcee16bc5d990730706e014b6eb30aca2f4e5",
-      "derivative_gzip_sha256": "fc4c36675441181ea61b7c7ef6bb8c5c74917f049c2f4973e753a2074fc86d30",
+      "derivative_gzip_sha256": "9228e5e5fb91d7cc0f466a2e89c9072513214d197002848a6278d37b604f201f",
       "change": {
         "factor": "airfoil",
         "source": "docs/studies/fw-study-1/taper/geometry.json",
@@ -2689,9 +2689,9 @@
     "dynamic_viscosity_pa_s": 1.8134058821488238e-05
   },
   "moment_reference_xyz_m": [
-    0.0,
-    0.0,
-    0.0
+    0.3064936194080153,
+    1.97713686571081e-20,
+    0.007493010164351341
   ],
   "warm_forward_cg_xyz_m": [
     0.3064936194080153,
