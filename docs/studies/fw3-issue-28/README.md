@@ -1,5 +1,9 @@
 # FW-3 · Solver comparison and validation plan for issue 28
 
+> **Study results · December 2026**
+> [Interactive report](REPORT.html) · [Decisions and findings](RESULTS.md) · [Evidence index and replay](EVIDENCE.md) · [Probe outcomes](probe-queue.csv)
+> The original probe plan follows.
+
 **Handoff to the probe coordinator · Draft · 13 December 2026**
 
 Decide independently which method to use for **span loading and W7**, **cruise drag and power**, and **pitch and trim verification**. Preserve the existing production choices through this study. A different winner for each task is acceptable. A well-supported conclusion that no method is ready is also useful.
