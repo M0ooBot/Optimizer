@@ -20,4 +20,18 @@ Figure 6 shows surface patterns at 5°, 10° and 14°. Table 1 gives bubble endp
 
 The [flying-wing MAV study, section on control derivatives](https://www.mdpi.com/2072-666X/11/6/553) includes tunnel tests, but the derivatives for changing elevon deflection were computed with XFLR5. Exclude those curves from measured control scores.
 
+Two further experiments measured elevon effects. The [delta-wing UAV static test, Figure 11](https://link.springer.com/article/10.1007/s13272-024-00727-9) presents longitudinal response on a normalized command scale. The [four-elevon flat-plate experiment](https://ir.uitm.edu.my/id/eprint/39162/) tested 31 combinations at a fixed incidence and 25 m/s. Reserve these for assessing response trends on their own geometries. Neither establishes roll reserve with a known pair of B19 elevon angles along a decreasing-speed trim path.
+
 To judge gentle progression, track spanwise separation and reattachment, integrated forces and pitch through both directions of an incidence sweep on the same wing. To judge reserve, also measure left and right travel, roll and pitch moments about a known CG, thrust and control response under combined commands at each speed. Characterize uncertainty, including repeatability, and specify required recovery moments before drawing a controllability boundary.
+
+## Additional search for measured shape under the revised brief
+
+Priority goes to data linking the particular test article to its geometry and operating state. These sources remain reserved. The available measurements answer different questions.
+
+| Candidate and evidence | Use and remaining gap |
+|---|---|
+| TU Delft rigid V3. [Figure 3, Table 1 and Appendix F](https://wes.copernicus.org/articles/11/911/2026/index.html) compare a laser-tracked outline to CAD, with chord, height and width within 1 mm. [Mesh](https://doi.org/10.5281/zenodo.15316036) and [loads](https://doi.org/10.5281/zenodo.14288467) are available. | Strong candidate for independently checking geometry transfer. The paper identifies a 1.02° original CAD incidence offset and a canopy thickness change from 1 mm to 3–4 mm. Use corrected geometry and separate tape conditions. A curved inflatable-section wing tested around Re 500k cannot supply low-Re B19 airfoil tolerances. |
+| [Technion S10](https://zenodo.org/records/19114860) provides a 10° swept wing with structural models, about 32 displacement measurements, strains, dynamic pressure and angle histories including steady holds. | Useful for twist and bending reconstruction under load. Marker displacement alone cannot recover local nose radius or a fixed-geometry force polar. |
+| [Dagilis et al.](https://zenodo.org/records/20310800) provide low-Re acceleration and laser displacement records. [Taylor's University NACA 0012 study](https://www.scielo.br/j/jatm/a/JdnMCtH6R3PhTBZ69YNqNfd/?format=html&ilang=en) checks a model against a printed drawing. | The first measures motion, the second documents an outline check. Neither source establishes a set of measured spanwise profiles for a matched, swept, elevon-equipped wing. |
+
+The [S8036 tunnel section in UIUC Volume 3](https://m-selig.web.engr.illinois.edu/uiuc_lsat/Low-Speed-Airfoil-Data-V3.pdf#page=48) is a separate model from Traub's painted, rapid-prototyped wings. Do not assign its shape errors to those wings. The C. Fox MH45 specimen remains the direct section comparison. For the finite wings, request surface coordinates at known stations with a common datum, unloaded and loaded twist, tip and mount details, hinge geometry and same-run forces before attributing residuals to build error.
