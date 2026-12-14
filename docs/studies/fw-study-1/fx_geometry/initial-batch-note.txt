@@ -1,0 +1,3 @@
+Initial FX G05 batch retained in the temporary run directory fw-study-1-fx-variant-attempt-1.
+VSM variant files began writing successfully. Native LL run_ll returned a successful result with no status key (the frozen native caller itself supplies that status), which caused KeyError: 'status' before the wrapper could record the row.
+The corrected wrapper now records the archived caller's explicit success status after a returned LL result and retains expected solver failures. The repeat uses the same locked geometry and numerical inputs.

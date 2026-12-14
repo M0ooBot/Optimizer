@@ -47,3 +47,25 @@ Run with the same pinned VSM 2.3.0, AeroSandbox 4.2.10 and NeuralFoil 0.3.3 envi
 ```
 
 The geometry script never starts an AVL process, invokes NeuralFoil inference, or advances a VSM or LL aerodynamic state. [Locked geometry sensitivity protocol](G05-G06-PROTOCOL.md)
+## G05–G06 · Matched sensitivities
+
+Every tolerance-sized section variant keeps full-size reference dimensions and the original speed and continuation. No position moves more than 0.127 mm. The 6/7 case uses its own reference dimensions and is excluded from physical scores. The rounded-tip-style hypothesis applied a linear chord contraction around the fixed quarter-chord line over the final 3% of each semispan. The modeled projected area falls from 0.03161284 to 0.03156542 m², while coefficient normalization stays nominal. The 0.020 in TE hypothesis moves each endpoint vertically by just 0.01344 mm while retaining the source difference in x between endpoints. [Locked protocol and perturbations](G05-G06-PROTOCOL.md) · [Run cost](sensitivity/timing.json)
+
+| Attached quantity, tolerance-sized cases | VSM variation at Re 80k | VSM variation at Re 100k |
+|---|---:|---:|
+| CL at fixed incidence | −0.0198 to +0.0171 | −0.0092 to +0.0075 |
+| Cm at fixed incidence | −0.00331 to +0.00364 | −0.00350 to +0.00379 |
+| Total CD at matched lift | −0.00162 to +0.00188 | −0.00105 to +0.00121 |
+
+At 80k, the geometry range reduces but does not span the attached VSM discrepancy at any of the ten common measured points. The branch MAE remains 0.0977–0.1235, above the proposed 0.05 comparison target. At 100k the VSM range spans three of ten measured attached points and reduces a portion of the discrepancy at the other seven. The MAE is 0.0131–0.0194. LL remains behind for attached CL in both conditions over its rerun variants. Its largest attached geometry shifts are −0.0265/+0.0201 CL at 80k and −0.0095/+0.0078 CL at 100k. New AVL shape variants were unavailable. The comparison with the unchanged archived AVL establishes no complete cross-variant ranking across all solvers. Neither near agreement nor a residual range including zero identifies a physical shape error. [Pointwise signed changes and residuals](sensitivity/geom-point-residuals.csv) · [Residual ranges and coverage](sensitivity/geom-residual-ranges.csv) · [Paired scores](sensitivity/geom-paired-errors.csv)
+
+The two exploratory variants change VSM attached CL by +0.0016 to +0.0021 for the TE hypothesis and less than 0.00026 in magnitude for the reduced tip chord. No VSM variant produces a bounded sampled peak. The tested variants leave neither a physical maximum nor an explanation of the 80k attached discrepancy established. The separate 6/7 matched-Re replay differs in CL by at most 6.5 × 10⁻¹⁵ for VSM and 0.000445 for LL when normalized by the corresponding dimensions and datum. It adds no independent measurements. [Peak comparison](sensitivity/geom-peaks.csv) · [VSM scale replay](sensitivity/historical-size-vsm-comparison.csv) · [LL scale replay](sensitivity/historical-size-ll-comparison.csv)
+
+![FX CL residual bands for VSM and native LL across tolerance-sized shapes](sensitivity/geom-residuals.png)
+
+Run the variant batches after the primary FX replay. The four local worker processes each have one math thread. The first G05 attempt preserved its failure details. The regression exercises the missing LL status key without invoking its solver. Final variant wall time with preparation was 42.79 s and full reduction finished in 55.81 s. The maximum individual worker high-water working set was 337.7 MiB. Each variant directory has geometry, model timings and any per-solver gap. [Initial batch note](initial-batch-note.txt)
+
+```powershell
+& $py -m tools.fw_study_1.fx_geometry.sensitivity --baseline $env:TEMP/fx-benchmark/vsm-cold.csv --output $env:TEMP/fx-variants --workers 4
+& $py -m unittest tools.fw_study_1.fx_geometry.test_sensitivity
+```

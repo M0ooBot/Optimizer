@@ -1,0 +1,10 @@
+{
+  "workers": 4,
+  "threads_per_worker": 1,
+  "wall_with_workers_and_preparation_s": 42.789731899996696,
+  "total_wall_s": 55.81306069999846,
+  "process_peak_mib": 277.8671875,
+  "max_single_worker_peak_mib": 337.7265625,
+  "separate_historical_scale": "historical-six-sevenths",
+  "baseline_sha256": "408c944549f6eb80e9e76e00f22ad08c2da88b9dd41ab52d33a6bcd787e7095d"
+}

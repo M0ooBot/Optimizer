@@ -1,0 +1,89 @@
+reynolds,reference_branch,model_branch,solver,configuration,attempted,supported,tunnel_peak_alpha_deg,tunnel_peak_CL,tunnel_peak_status,tunnel_flank_step_deg,model_peak_alpha_deg,model_peak_CL,model_peak_status,model_flank_step_deg,angle_error_deg,relative_CL_error,within_both_sampled_targets
+80000,up,independent,LL,baseline,11,11,20.0,0.90961,endpoint maximum,,10.0,1.0985381695352896,bounded,2.0,,,
+80000,up,up,VSM,baseline,11,11,20.0,0.90961,endpoint maximum,,20.0,1.536362516855674,endpoint maximum,,,,
+80000,up,independent,LL,thickness-minus,11,11,20.0,0.90961,endpoint maximum,,10.0,1.1029639371060986,bounded,2.0,,,
+80000,up,up,VSM,thickness-minus,11,11,20.0,0.90961,endpoint maximum,,20.0,1.5452882418192704,endpoint maximum,,,,
+80000,up,independent,LL,thickness-plus,11,11,20.0,0.90961,endpoint maximum,,10.0,1.093317430578928,bounded,2.0,,,
+80000,up,up,VSM,thickness-plus,11,11,20.0,0.90961,endpoint maximum,,20.0,1.5259157058521173,endpoint maximum,,,,
+80000,up,independent,LL,camber-minus,11,11,20.0,0.90961,endpoint maximum,,10.0,1.0971757383530234,bounded,2.0,,,
+80000,up,up,VSM,camber-minus,11,10,20.0,0.90961,endpoint maximum,,18.0,1.4851636729641566,unsupported adjacent flank,,,,
+80000,up,independent,LL,camber-plus,11,11,20.0,0.90961,endpoint maximum,,10.0,1.0992836945255056,bounded,2.0,,,
+80000,up,up,VSM,camber-plus,11,11,20.0,0.90961,endpoint maximum,,20.0,1.5331684596114479,endpoint maximum,,,,
+80000,up,independent,LL,combined-mm,11,11,20.0,0.90961,endpoint maximum,,10.0,1.1001160336006803,bounded,2.0,,,
+80000,up,up,VSM,combined-mm,11,11,20.0,0.90961,endpoint maximum,,20.0,1.5417460751528285,endpoint maximum,,,,
+80000,up,independent,LL,combined-mp,11,11,20.0,0.90961,endpoint maximum,,10.0,1.1014224236734638,bounded,2.0,,,
+80000,up,up,VSM,combined-mp,11,11,20.0,0.90961,endpoint maximum,,20.0,1.53993185883278,endpoint maximum,,,,
+80000,up,independent,LL,combined-pm,11,11,20.0,0.90961,endpoint maximum,,10.0,1.0955608909557237,bounded,2.0,,,
+80000,up,up,VSM,combined-pm,11,11,20.0,0.90961,endpoint maximum,,20.0,1.532699999666052,endpoint maximum,,,,
+80000,up,independent,LL,combined-pp,11,11,20.0,0.90961,endpoint maximum,,10.0,1.0963474300760185,bounded,2.0,,,
+80000,up,up,VSM,combined-pp,11,11,20.0,0.90961,endpoint maximum,,20.0,1.5295890393603608,endpoint maximum,,,,
+80000,up,independent,LL,TE-text-opening,11,11,20.0,0.90961,endpoint maximum,,10.0,1.0997493525825457,bounded,2.0,,,
+80000,up,up,VSM,TE-text-opening,11,11,20.0,0.90961,endpoint maximum,,20.0,1.5378929417614946,endpoint maximum,,,,
+80000,up,up,VSM,tip-corner-relief,11,11,20.0,0.90961,endpoint maximum,,20.0,1.5384211589485064,endpoint maximum,,,,
+80000,up,independent,AVL,baseline,11,11,20.0,0.90961,endpoint maximum,,20.0,1.902422052616776,endpoint maximum,,,,
+80000,down,independent,LL,baseline,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0985381695352896,bounded,2.0,,,
+80000,down,down,VSM,baseline,11,6,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0428057187704358,unsupported adjacent flank,,,,
+80000,down,independent,LL,thickness-minus,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.1029639371060986,bounded,2.0,,,
+80000,down,down,VSM,thickness-minus,11,5,20.0,0.9129388571428572,endpoint maximum,,8.0,0.9263831366640944,unsupported adjacent flank,,,,
+80000,down,independent,LL,thickness-plus,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.093317430578928,bounded,2.0,,,
+80000,down,down,VSM,thickness-plus,11,6,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0207457109641536,unsupported adjacent flank,,,,
+80000,down,independent,LL,camber-minus,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0971757383530234,bounded,2.0,,,
+80000,down,down,VSM,camber-minus,11,5,20.0,0.9129388571428572,endpoint maximum,,8.0,0.9122169518637718,unsupported adjacent flank,,,,
+80000,down,independent,LL,camber-plus,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0992836945255056,bounded,2.0,,,
+80000,down,down,VSM,camber-plus,11,6,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0345427968048435,unsupported adjacent flank,,,,
+80000,down,independent,LL,combined-mm,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.1001160336006803,bounded,2.0,,,
+80000,down,down,VSM,combined-mm,11,5,20.0,0.9129388571428572,endpoint maximum,,8.0,0.9194024720452636,unsupported adjacent flank,,,,
+80000,down,independent,LL,combined-mp,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.1014224236734638,bounded,2.0,,,
+80000,down,down,VSM,combined-mp,11,5,20.0,0.9129388571428572,endpoint maximum,,8.0,0.916478264886615,unsupported adjacent flank,,,,
+80000,down,independent,LL,combined-pm,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0955608909557237,bounded,2.0,,,
+80000,down,down,VSM,combined-pm,11,6,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0359334829972127,unsupported adjacent flank,,,,
+80000,down,independent,LL,combined-pp,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0963474300760185,bounded,2.0,,,
+80000,down,down,VSM,combined-pp,11,6,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0277839288234896,unsupported adjacent flank,,,,
+80000,down,independent,LL,TE-text-opening,11,11,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0997493525825457,bounded,2.0,,,
+80000,down,down,VSM,TE-text-opening,11,6,20.0,0.9129388571428572,endpoint maximum,,10.0,1.0448388165229745,unsupported adjacent flank,,,,
+80000,down,down,VSM,tip-corner-relief,11,5,20.0,0.9129388571428572,endpoint maximum,,8.0,0.9095321390985179,unsupported adjacent flank,,,,
+80000,down,independent,AVL,baseline,11,11,20.0,0.9129388571428572,endpoint maximum,,20.0,1.902422052616776,endpoint maximum,,,,
+100000,up,independent,LL,baseline,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1052425827155399,bounded,2.0,-8.0,-0.2988243260424343,False
+100000,up,up,VSM,baseline,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.5391014985900762,endpoint maximum,,,,
+100000,up,independent,LL,thickness-minus,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1075726277201234,bounded,2.0,-8.0,-0.29734612487466333,False
+100000,up,up,VSM,thickness-minus,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.546448045969646,endpoint maximum,,,,
+100000,up,independent,LL,thickness-plus,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1028345781279303,bounded,2.0,-8.0,-0.3003519854594843,False
+100000,up,up,VSM,thickness-plus,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.5311656766993864,endpoint maximum,,,,
+100000,up,independent,LL,camber-minus,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1022563038161473,bounded,2.0,-8.0,-0.30071884779960567,False
+100000,up,up,VSM,camber-minus,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.5395803507204024,endpoint maximum,,,,
+100000,up,independent,LL,camber-plus,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1081487791238007,bounded,2.0,-8.0,-0.2969806093262283,False
+100000,up,up,VSM,camber-plus,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.538121961536227,endpoint maximum,,,,
+100000,up,independent,LL,combined-mm,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1049644170675628,bounded,2.0,-8.0,-0.2990007967907953,False
+100000,up,up,VSM,combined-mm,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.543057512549202,endpoint maximum,,,,
+100000,up,independent,LL,combined-mp,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1078465047483608,bounded,2.0,-8.0,-0.2971723748646122,False
+100000,up,up,VSM,combined-mp,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.542505605690062,endpoint maximum,,,,
+100000,up,independent,LL,combined-pm,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1025382455008643,bounded,2.0,-8.0,-0.30053998150012556,False
+100000,up,up,VSM,combined-pm,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.535609417645135,endpoint maximum,,,,
+100000,up,independent,LL,combined-pp,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1055421858867565,bounded,2.0,-8.0,-0.2986342551396453,False
+100000,up,up,VSM,combined-pp,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.534684635678174,endpoint maximum,,,,
+100000,up,independent,LL,TE-text-opening,11,11,18.0,1.576270574929312,bounded,2.0,10.0,1.1062229190439885,bounded,2.0,-8.0,-0.2982023920013877,False
+100000,up,up,VSM,TE-text-opening,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.5405011323911775,endpoint maximum,,,,
+100000,up,up,VSM,tip-corner-relief,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.5412707850110852,endpoint maximum,,,,
+100000,up,independent,AVL,baseline,11,11,18.0,1.576270574929312,bounded,2.0,20.0,1.902422052616776,endpoint maximum,,,,
+100000,down,independent,LL,baseline,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1052425827155399,bounded,2.0,-4.0,-0.24485279362997575,False
+100000,down,down,VSM,baseline,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9747999002440255,unsupported adjacent flank,,,,
+100000,down,independent,LL,thickness-minus,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1075726277201234,bounded,2.0,-4.0,-0.2432608110159829,False
+100000,down,down,VSM,thickness-minus,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9822791863213872,unsupported adjacent flank,,,,
+100000,down,independent,LL,thickness-plus,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1028345781279303,bounded,2.0,-4.0,-0.246498041438644,False
+100000,down,down,VSM,thickness-plus,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9655920902929398,unsupported adjacent flank,,,,
+100000,down,independent,LL,camber-minus,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1022563038161473,bounded,2.0,-4.0,-0.24689314224084583,False
+100000,down,down,VSM,camber-minus,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9707073404287814,unsupported adjacent flank,,,,
+100000,down,independent,LL,camber-plus,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1081487791238007,bounded,2.0,-4.0,-0.24286716067194342,False
+100000,down,down,VSM,camber-plus,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9775679692858986,unsupported adjacent flank,,,,
+100000,down,independent,LL,combined-mm,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1049644170675628,bounded,2.0,-4.0,-0.24504284784546024,False
+100000,down,down,VSM,combined-mm,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9765374031608726,unsupported adjacent flank,,,,
+100000,down,independent,LL,combined-mp,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1078465047483608,bounded,2.0,-4.0,-0.2430736869619547,False
+100000,down,down,VSM,combined-mp,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9806228239515129,unsupported adjacent flank,,,,
+100000,down,independent,LL,combined-pm,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1025382455008643,bounded,2.0,-4.0,-0.2467005080817002,False
+100000,down,down,VSM,combined-pm,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9688869727963396,unsupported adjacent flank,,,,
+100000,down,independent,LL,combined-pp,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1055421858867565,bounded,2.0,-4.0,-0.24464809241659333,False
+100000,down,down,VSM,combined-pp,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9716282593844132,unsupported adjacent flank,,,,
+100000,down,independent,LL,TE-text-opening,11,11,14.0,1.4636120923076923,bounded,2.0,10.0,1.1062229190439885,bounded,2.0,-4.0,-0.24418298751563647,False
+100000,down,down,VSM,TE-text-opening,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9764333762436601,unsupported adjacent flank,,,,
+100000,down,down,VSM,tip-corner-relief,11,5,14.0,1.4636120923076923,bounded,2.0,8.0,0.9750516701464897,unsupported adjacent flank,,,,
+100000,down,independent,AVL,baseline,11,11,14.0,1.4636120923076923,bounded,2.0,20.0,1.902422052616776,endpoint maximum,,,,
