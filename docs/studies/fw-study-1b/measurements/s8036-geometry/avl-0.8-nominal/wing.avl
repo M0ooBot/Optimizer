@@ -1,0 +1,97 @@
+S8036 taper 0.8
+#Mach
+0        ! AeroSandbox note: This is overwritten later to match the current OperatingPoint Mach during the AVL run.
+#IYsym   IZsym   Zsym
+0       0   0
+#Sref    Cref    Bref
+0.031349999999999996 0.07530864197530865 0.418
+#Xref    Yref    Zref
+0.0 0.0 0.0
+# CDp
+0
+#===============================================================================
+SURFACE
+S8036 taper 0.8 right
+#Nchordwise  Cspace  [Nspanwise   Sspace]
+12   1
+
+COMPONENT
+1
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+-0.020833333 0 0 0.083333333 0   96   0
+
+AFIL
+wing.avl.af0
+
+CLAF
+1.123172637267449  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+-0.016666667 0.209 0 0.066666667 0   12   1
+
+AFIL
+wing.avl.af1
+
+CLAF
+1.123172637267449  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#===============================================================================
+SURFACE
+S8036 taper 0.8 left
+#Nchordwise  Cspace  [Nspanwise   Sspace]
+12   1
+
+COMPONENT
+1
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+-0.016666667 -0.209 0 0.066666667 0   96   0
+
+AFIL
+wing.avl.af2
+
+CLAF
+1.123172637267449  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+-0.020833333 -0 0 0.083333333 0   12   1
+
+AFIL
+wing.avl.af3
+
+CLAF
+1.123172637267449  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+

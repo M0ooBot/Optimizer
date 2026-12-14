@@ -1,0 +1,306 @@
+{
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "avl_build": "stock 3.52",
+  "workers": 5,
+  "math_threads": 1,
+  "memory_scope": "Windows worker RSS excludes AVL process in WSL",
+  "wall_s": 54.67707860000519,
+  "versions": {
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "numpy": "2.2.6",
+    "scipy": "1.18.1"
+  },
+  "cases": [
+    {
+      "solver": "AVL",
+      "taper": 0.2,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0006800999981351197,
+      "wall_s": 20.542630899995856,
+      "worker_peak_mib": 253.70703125,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 0.4,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0008658000006107613,
+      "wall_s": 20.23929660000431,
+      "worker_peak_mib": 253.31640625,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 0.6,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0009157999957096763,
+      "wall_s": 19.743202099998598,
+      "worker_peak_mib": 253.77734375,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 0.8,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0006913999968674034,
+      "wall_s": 19.612942699997802,
+      "worker_peak_mib": 253.48828125,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 1.0,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0009218999985023402,
+      "wall_s": 19.593407799999113,
+      "worker_peak_mib": 253.6484375,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "LL",
+      "taper": 0.2,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0009483000030741096,
+      "wall_s": 5.0177828000014415,
+      "worker_peak_mib": 259.484375,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 0.4,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0007058000046527013,
+      "wall_s": 4.977654900001653,
+      "worker_peak_mib": 259.203125,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 0.6,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.000741700001526624,
+      "wall_s": 5.018561500000942,
+      "worker_peak_mib": 259.16015625,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 0.8,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0007165999995777383,
+      "wall_s": 4.995083900001191,
+      "worker_peak_mib": 259.12109375,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 1.0,
+      "geometry_variant": "nominal",
+      "preparation_s": 0.0008813000022200868,
+      "wall_s": 5.02536020000116,
+      "worker_peak_mib": 259.26171875,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "AVL",
+      "taper": 0.2,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0014756000018678606,
+      "wall_s": 20.27314800000022,
+      "worker_peak_mib": 259.203125,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 0.4,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0013932000001659617,
+      "wall_s": 19.994635900002322,
+      "worker_peak_mib": 259.484375,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 0.6,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0016527999978279695,
+      "wall_s": 20.50892390000081,
+      "worker_peak_mib": 259.16015625,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 0.8,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0009466999981668778,
+      "wall_s": 20.440884999996342,
+      "worker_peak_mib": 259.12109375,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "AVL",
+      "taper": 1.0,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.000970599998254329,
+      "wall_s": 20.21349200000259,
+      "worker_peak_mib": 259.26171875,
+      "attempted": 13,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      },
+      "failure": null
+    },
+    {
+      "solver": "LL",
+      "taper": 0.2,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.001006899998174049,
+      "wall_s": 5.243642999994336,
+      "worker_peak_mib": 259.484375,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 0.4,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0007420999972964637,
+      "wall_s": 5.192002299998421,
+      "worker_peak_mib": 259.26171875,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 0.6,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0009014999959617853,
+      "wall_s": 5.235227099998156,
+      "worker_peak_mib": 259.23828125,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 0.8,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0008256000000983477,
+      "wall_s": 5.188976099998399,
+      "worker_peak_mib": 259.12109375,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    },
+    {
+      "solver": "LL",
+      "taper": 1.0,
+      "geometry_variant": "printed_AR",
+      "preparation_s": 0.0009455999970668927,
+      "wall_s": 5.2403073999958,
+      "worker_peak_mib": 259.16015625,
+      "attempted": 26,
+      "geometry": {
+        "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+        "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+        "pymupdf": "2.1"
+      }
+    }
+  ]
+}

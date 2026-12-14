@@ -1,0 +1,7 @@
+solver,scope,opportunities,paired_apparent_calls,apparent_same_direction,apparent_opposite_direction,abstentions,conditional_agreement,distinct_variant_pairs,independent_experimental_families,physical_reliability
+LL,individual,40,2,1,1,38,0.5,4,1,unresolved_total_measurement_uncertainty
+LL,common_signed_opportunities,0,0,0,0,0,,4,1,unresolved_total_measurement_uncertainty
+AVL,individual,40,2,1,1,38,0.5,4,1,unresolved_total_measurement_uncertainty
+AVL,common_signed_opportunities,0,0,0,0,0,,4,1,unresolved_total_measurement_uncertainty
+VSM,individual,40,5,2,3,35,0.4,4,1,unresolved_total_measurement_uncertainty
+VSM,common_signed_opportunities,0,0,0,0,0,,4,1,unresolved_total_measurement_uncertainty
