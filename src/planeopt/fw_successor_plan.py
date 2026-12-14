@@ -3,6 +3,8 @@
 from dataclasses import asdict, dataclass, fields
 from math import isfinite
 
+from .fw_successor_vsm_work import ACTIVE_VSM_WORK
+
 
 @dataclass(frozen=True)
 class Work:
@@ -70,10 +72,12 @@ REQUIRED_LIMITS = {
 }
 
 
-def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_estimate=None):
+def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_estimate=None,
+               vsm_work=ACTIVE_VSM_WORK):
     """Produce an auditable case DAG and finite costs without importing a solver.
 
     Historical stall estimates are accepted as inert comparison metadata.
+    Pass vsm_work=None to replay an archived M0 ledger.
     """
     if type(workers) is not int or not 1 <= workers <= 8:
         raise ValueError("workers must be an integer in [1, 8]")
@@ -97,6 +101,9 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
         raise ValueError("VSM requires at least three finite angles in [-90, 90]")
     if list(sorted(set(angles))) != angles:
         raise ValueError("VSM angles must be strictly increasing")
+    if vsm_work is not None and (tuple(angles) != vsm_work.angles_deg
+                                 or limits["vsm_refinements"] != vsm_work.refinements):
+        raise ValueError("planner and native VSM protocols disagree")
     resources = protocol["memory_mib_per_task"]
     if set(resources) != set(OPERATIONS) - {"unresolved"} or any(type(x) is not int or x < 1 for x in resources.values()):
         raise ValueError("every executable operation requires a positive memory reservation")
@@ -197,6 +204,11 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
             nominal = Work(1, len(angles), len(angles), vsm_samples=len(angles))
             cap = len(angles) + limits["vsm_refinements"]
             maximum = Work(1, cap, cap, vsm_samples=cap)
+            if vsm_work is not None:
+                maximum = Work(1, vsm_work.native_limit, vsm_work.angle_limit,
+                               retries=vsm_work.angle_limit * vsm_work.retries_per_angle,
+                               vsm_samples=vsm_work.angle_limit)
+                details["vsm_dispatch_limits"] = vsm_work.limits()
         elif op == "flow5":
             count = limits["flow5_bracket_samples"] + 1
             nominal = maximum = Work(1, 2, count, flow5_points_selected=1)
@@ -447,8 +459,9 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
     cannot_fit = [row["id"] for row in rows.values() if row["memory_mib"] > memory_mib]
     if cannot_fit:
         raise ValueError(f"required reservation cannot fit alone: {', '.join(cannot_fit)}")
-    return {
-        "schema": "fw-dry-run-v1", "mission_id": mission["id"], "revision": mission["revision"],
+    result = {
+        "schema": "fw-dry-run-v2" if vsm_work is not None else "fw-dry-run-v1",
+        "mission_id": mission["id"], "revision": mission["revision"],
         "protocol_id": protocol["id"], "limits": limits, "rows": list(rows.values()),
         "tolerances": protocol["tolerances"],
         "shared_cases": shares,
@@ -460,3 +473,6 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
                       "maximum_concurrent_memory_mib": min(sum(jobs[:workers]), memory_mib),
                       "math_threads_per_task": 1},
     }
+    if vsm_work is not None:
+        result["request_vsm_limits"] = rows.get("low-speed.vsm", {}).get("vsm_dispatch_limits")
+    return result

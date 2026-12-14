@@ -9,6 +9,7 @@ from time import perf_counter_ns, process_time_ns
 import tracemalloc
 
 from planeopt.fw_successor_plan import build_plan
+from planeopt.fw_successor_vsm_work import ACTIVE_VSM_WORK
 
 
 DEFAULTS = Path(__file__).resolve().parents[1] / "docs/studies/fw-integration/m0"
@@ -39,7 +40,8 @@ def _request(raw_mission, raw_protocol, args, *, capture=False):
     protocol = json.loads(raw_protocol)
     if capture:
         parsed = perf_counter_ns()
-    plan = build_plan(mission, protocol, workers=args.workers, memory_mib=args.memory_mib)
+    vsm_work = None if args.legacy_vsm else ACTIVE_VSM_WORK
+    plan = build_plan(mission, protocol, workers=args.workers, memory_mib=args.memory_mib, vsm_work=vsm_work)
     if capture:
         planned = perf_counter_ns()
     payload = json.dumps(plan, sort_keys=True, allow_nan=False).encode()
@@ -65,6 +67,7 @@ def main():
                         default="nominal")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--memory-mib", type=int, default=8192)
+    parser.add_argument("--legacy-vsm", action="store_true", help="Replay the archived M0 angle-only VSM ledger")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--server", choices=["baseline", "instrumented"], help=argparse.SUPPRESS)
     args = parser.parse_args()

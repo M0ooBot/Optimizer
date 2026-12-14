@@ -12,12 +12,13 @@ import numpy as np
 from .fw_successor_native import NativeCutoff
 from .fw_successor_vsm_events import CONFIDENCE, qualify_events, section_peak
 from .fw_successor_vsm_polar import ANGLE_DEG, ANGLE_RAD, HALF_PANELS, REYNOLDS, BareWing, PolarTable
+from .fw_successor_vsm_work import ACTIVE_VSM_WORK, VSMDispatch, VSMWork
 
-ANGLES_DEG = (0., 2., 4., 6., 8., 10., 12., 14., 16.)
-REFINEMENT_LIMIT = 4
+ANGLES_DEG = ACTIVE_VSM_WORK.angles_deg
+REFINEMENT_LIMIT = ACTIVE_VSM_WORK.refinements
 VSM_COMMIT = "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f"
 VSM_SOURCE = "4f5203a6d8474d185fffd950db5a25fcb2e95caf696318142b2b8e937e6b441a"
-REFRESH_LIMIT = 8
+REFRESH_LIMIT = ACTIVE_VSM_WORK.native_per_angle
 RE_TOLERANCE = .002
 CLOSURE_TOLERANCE = .001
 
@@ -72,7 +73,11 @@ class _NativeSweep:
     def _lookup(self, re):
         return self.table(self.station[:, None], np.clip(re, *REYNOLDS[[0, -1]])[:, None], ANGLE_RAD)
 
-    def evaluate(self, row, seed):
+    def evaluate(self, row, seed, *, dispatch=None):
+        if dispatch is None:
+            dispatch = VSMDispatch(VSMWork((row["alpha_deg"],), 0, REFRESH_LIMIT,
+                                           ACTIVE_VSM_WORK.retries_per_angle))
+            dispatch.begin_angle(row["alpha_deg"])
         start = perf_counter()
         angle = np.deg2rad(row["alpha_deg"])
         drag_dir = np.array([np.cos(angle), 0., np.sin(angle)])
@@ -82,7 +87,8 @@ class _NativeSweep:
         re = np.linalg.norm(np.cross(self.body.va, self.tangent), axis=1) * self.chord * wing.rho / wing.mu
         clamped = np.zeros(len(self.y), dtype=bool)
         angle_outside = np.zeros(len(self.y), dtype=bool)
-        audit = dict(native_calls=0, matrix_builds=0, picard_loops=0, picard_updates=0, trial_angle_queries=0,
+        audit = dict(native_calls=0, retries=0, reynolds_updates=0,
+                     matrix_builds=0, picard_loops=0, picard_updates=0, trial_angle_queries=0,
                      trial_angle_clips=0, re_refresh_row_clips=0, min_trial_alpha_deg=None, max_trial_alpha_deg=None)
         row["native_work"] = audit
         compute = self.solver.compute_aerodynamic_quantities
@@ -107,8 +113,17 @@ class _NativeSweep:
             with patch.object(self.solver, "compute_aerodynamic_quantities", observe):
                 return loop(*args, **kwargs)
 
+        def solve(gamma, *, retry=False):
+            _check_cutoff(self.cutoff)
+            dispatch.invoke(retry=retry)
+            audit["native_calls"] += 1
+            audit["retries"] += int(retry)
+            audit["matrix_builds"] += 1
+            with patch.object(self.solver, "gamma_loop", observe_loop):
+                return self.solver.solve(self.body, gamma_distribution=gamma)
+
         gamma = seed
-        for _ in range(REFRESH_LIMIT):
+        while dispatch.available():
             _check_cutoff(self.cutoff)
             if not np.isfinite(re).all() or np.any(re <= 0):
                 raise ArithmeticError("VSM returned invalid Reynolds number")
@@ -119,10 +134,14 @@ class _NativeSweep:
             tables = self._lookup(table_re)
             for panel, values in zip(self.body.panels, tables, strict=True):
                 panel._panel_polar_data = np.column_stack((ANGLE_RAD, values[:, :3]))
-            audit["native_calls"] += 1
-            audit["matrix_builds"] += 1
-            with patch.object(self.solver, "gamma_loop", observe_loop):
-                result = self.solver.solve(self.body, gamma_distribution=gamma)
+            if audit["native_calls"]:
+                audit["reynolds_updates"] += 1
+            try:
+                result = solve(gamma)
+            except (ArithmeticError, np.linalg.LinAlgError):
+                if not dispatch.available(retry=True):
+                    raise
+                result = solve(None, retry=True)
             gamma = np.asarray(result["gamma_distribution"])
             effective, speed, cl = compute(gamma)
             next_re = speed * self.chord * wing.rho / wing.mu
@@ -203,18 +222,21 @@ class _NativeSweep:
                    lift_minus_weight_n=lift - wing.weight, strips=strips)
 
 
-def _track(native, angles, *, history, seed=None):
+def _track(native, angles, *, history, seed=None, dispatch=None, refinement=False):
     """Run one distinct circulation history, preserving numerical refusals."""
     samples = []
     for i, angle in enumerate(angles):
         cutoff = native.cutoff
         _check_cutoff(cutoff)
+        if dispatch is not None:
+            dispatch.begin_angle(angle, refinement=refinement)
         parent = samples[-1]["id"] if samples and seed is not None else None
         row = dict(id=f"{history}:{i}", history=history, continuation_parent=parent, alpha_deg=angle,
                    initialization="previous_gamma" if seed is not None else "zero_gamma", speed_ms=native.wing.speed)
         start = perf_counter()
         try:
-            seed = native.evaluate(row, seed)
+            seed = (native.evaluate(row, seed) if dispatch is None
+                    else native.evaluate(row, seed, dispatch=dispatch))
         except (ArithmeticError, np.linalg.LinAlgError) as error:
             row.update(numerical_status="solver_numerical_error", failure_reason="solver_numerical_error",
                        detail=str(error), operating_supported=False, strips=[], wall_seconds=perf_counter() - start)
@@ -235,19 +257,21 @@ def run_vsm(prepared, speed_ms, *, cutoff=None):
     table = PolarTable(wing, lambda: _check_cutoff(cutoff))
     solve_start = perf_counter()
     native = _NativeSweep(wing, table, cutoff)
-    samples = _track(native, ANGLES_DEG, history="primary_ascending")
+    dispatch = VSMDispatch(ACTIVE_VSM_WORK)
+    samples = _track(native, dispatch.work.angles_deg, history="primary_ascending", dispatch=dispatch)
     events = qualify_events(samples)
     finished = perf_counter()
     status = ("complete" if all(s["operating_supported"] for s in samples)
               else "operating_support_gap" if any(s["operating_supported"] for s in samples)
               else "unresolved")
-    counts = dict(requested_states=len(ANGLES_DEG), attempted_states=len(samples), refinements=0,
-                  refinement_allowance=REFINEMENT_LIMIT, supported_states=sum(s["operating_supported"] for s in samples),
+    counts = dict(requested_states=len(dispatch.work.angles_deg), attempted_states=len(samples),
+                  refinements=dispatch.refinements, refinement_allowance=dispatch.work.refinements,
+                  supported_states=sum(s["operating_supported"] for s in samples),
                   polar_calls=table.calls, polar_operating_points=table.samples, xfoil_calls=0, lifting_line_calls=0)
-    for counter in ("native_calls", "matrix_builds", "picard_loops", "picard_updates", "trial_angle_queries",
+    for counter in ("native_calls", "retries", "reynolds_updates", "matrix_builds", "picard_loops", "picard_updates", "trial_angle_queries",
                     "trial_angle_clips", "re_refresh_row_clips"):
         counts[counter] = sum(s.get("native_work", {}).get(counter, 0) for s in samples)
-    return dict(schema="fw-successor-vsm-v1", status=status, solver=identity, condition=wing.condition,
-                polar=table.metadata, counts=counts, events=events, samples=samples,
+    return dict(schema="fw-successor-vsm-v2", status=status, solver=identity, condition=wing.condition,
+                polar=table.metadata, counts=counts, dispatch=dispatch.record(), events=events, samples=samples,
                 timing_s=dict(preparation=solve_start - start, polar_preparation=solve_start - polar_start,
                               sweep=finished - solve_start, total=finished - start))

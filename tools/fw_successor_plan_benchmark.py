@@ -69,7 +69,7 @@ def main():
         for arm in freeze["cold_order"]:
             start = perf_counter_ns()
             process = subprocess.Popen(
-                [sys.executable, "-m", "tools.fw_successor_plan", "--server", arm,
+                [sys.executable, "-m", "tools.fw_successor_plan", "--legacy-vsm", "--server", arm,
                  "--workers", str(freeze["workers"]), "--memory-mib", str(freeze["memory_budget_mib"])],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env,
             )

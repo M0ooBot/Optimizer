@@ -6,6 +6,7 @@ import pytest
 
 from planeopt.fw_successor_native import NativeCutoff
 from planeopt.fw_successor_vsm import ANGLE_RAD, ANGLES_DEG, REFRESH_LIMIT, _NativeSweep, _track
+from planeopt.fw_successor_vsm_work import ACTIVE_VSM_WORK, VSMBudgetExhausted, VSMDispatch
 from planeopt.fw_successor_vsm_events import qualify_events, section_peak
 
 
@@ -96,7 +97,7 @@ def test_expired_cutoff_makes_no_invocation():
         _track(solver, ANGLES_DEG, history="controlled")
 
 
-def test_exhausted_reynolds_refresh_reports_the_table_actually_solved():
+def _controlled_refresh_sweep(fail_calls=()):
     sweep = object.__new__(_NativeSweep)
     sweep.cutoff = None
     sweep.wing = SimpleNamespace(speed=8., rho=1., mu=1e-5)
@@ -105,12 +106,16 @@ def test_exhausted_reynolds_refresh_reports_the_table_actually_solved():
     sweep.chord = np.array([.3])
     sweep.tangent = np.array([[0., 1., 0.]])
     table_re = []
+    calls = []
 
     def lookup(re):
         table_re.append(float(re[0]))
         return np.zeros((1, len(ANGLE_RAD), 3))
 
     def solve(body, gamma_distribution):
+        calls.append(gamma_distribution)
+        if len(calls) in fail_calls:
+            raise np.linalg.LinAlgError("transient native numerical failure")
         return dict(gamma_distribution=np.array([1.]), gamma_converged=True)
 
     def compute(gamma):
@@ -121,8 +126,44 @@ def test_exhausted_reynolds_refresh_reports_the_table_actually_solved():
 
     sweep.solver = SimpleNamespace(compute_aerodynamic_quantities=compute, gamma_loop=lambda: None, solve=solve)
     sweep._lookup, sweep._evidence = lookup, evidence
+    return sweep, table_re, calls
+
+
+def test_exhausted_reynolds_refresh_reports_the_table_actually_solved():
+    sweep, table_re, calls = _controlled_refresh_sweep()
     row = dict(alpha_deg=0.)
     assert sweep.evaluate(row, None) is None
-    assert len(table_re) == REFRESH_LIMIT
+    assert len(calls) == len(table_re) == REFRESH_LIMIT
     assert row["table_re"] == table_re[-1]
     assert row["next_re"] > row["table_re"]
+
+
+@pytest.mark.parametrize("failure_at, expected_retries", [(1, 1), (8, 0)])
+def test_retry_and_reynolds_refresh_share_per_angle_native_cap(failure_at, expected_retries):
+    sweep, tables, calls = _controlled_refresh_sweep((failure_at,))
+    dispatch = VSMDispatch(ACTIVE_VSM_WORK)
+    row, = _track(sweep, ANGLES_DEG[:1], history="guarded", dispatch=dispatch)
+    assert len(calls) == row["native_work"]["native_calls"] == REFRESH_LIMIT
+    assert len(tables) == REFRESH_LIMIT - expected_retries
+    assert row["native_work"]["retries"] == dispatch.retries == expected_retries
+    assert row["native_work"]["reynolds_updates"] == len(tables) - 1
+    assert row["numerical_status"] == ("reynolds_not_converged" if expected_retries
+                                       else "solver_numerical_error")
+    with pytest.raises(VSMBudgetExhausted):
+        dispatch.invoke()
+    assert len(calls) == REFRESH_LIMIT
+
+
+def test_request_exhaustion_refuses_thirteenth_angles_extra_work():
+    sweep, _, calls = _controlled_refresh_sweep()
+    dispatch = VSMDispatch(ACTIVE_VSM_WORK)
+    base = _track(sweep, ANGLES_DEG, history="base", dispatch=dispatch)
+    refined = _track(sweep, (1., 3., 5., 7.), history="refined", dispatch=dispatch, refinement=True)
+    assert len(base + refined) == ACTIVE_VSM_WORK.angle_limit == 13
+    assert len(calls) == dispatch.native == ACTIVE_VSM_WORK.native_limit == 104
+    for angles, refinement in (((9.,), True), ((18.,), False)):
+        with pytest.raises(VSMBudgetExhausted):
+            _track(sweep, angles, history="excess", dispatch=dispatch, refinement=refinement)
+    with pytest.raises(VSMBudgetExhausted):
+        dispatch.invoke(retry=True)
+    assert len(calls) == 104

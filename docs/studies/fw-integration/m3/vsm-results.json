@@ -1,0 +1,254 @@
+{
+  "schema": "fw-m3-vsm-reconciliation-v1",
+  "m0": {
+    "case_nominal": {
+      "task_dispatches": 1,
+      "native_invocations": 9,
+      "native_operating_points": 9,
+      "retries": 0,
+      "profile_passes": 0,
+      "propulsion_calculations": 0,
+      "local_trim_iterations": 0,
+      "direct_cg_checks": 0,
+      "roll_commands": 0,
+      "roll_corrections": 0,
+      "powered_corrections": 0,
+      "vsm_samples": 9,
+      "flow5_points_selected": 0
+    },
+    "case_maximum": {
+      "task_dispatches": 1,
+      "native_invocations": 13,
+      "native_operating_points": 13,
+      "retries": 0,
+      "profile_passes": 0,
+      "propulsion_calculations": 0,
+      "local_trim_iterations": 0,
+      "direct_cg_checks": 0,
+      "roll_commands": 0,
+      "roll_corrections": 0,
+      "powered_corrections": 0,
+      "vsm_samples": 13,
+      "flow5_points_selected": 0
+    },
+    "request_nominal": {
+      "task_dispatches": 182,
+      "native_invocations": 40,
+      "native_operating_points": 48,
+      "retries": 0,
+      "profile_passes": 139,
+      "propulsion_calculations": 140,
+      "local_trim_iterations": 9,
+      "direct_cg_checks": 2,
+      "roll_commands": 12,
+      "roll_corrections": 0,
+      "powered_corrections": 0,
+      "vsm_samples": 9,
+      "flow5_points_selected": 2
+    },
+    "request_maximum": {
+      "task_dispatches": 201,
+      "native_invocations": 163,
+      "native_operating_points": 171,
+      "retries": 8,
+      "profile_passes": 157,
+      "propulsion_calculations": 158,
+      "local_trim_iterations": 486,
+      "direct_cg_checks": 9,
+      "roll_commands": 24,
+      "roll_corrections": 48,
+      "powered_corrections": 18,
+      "vsm_samples": 13,
+      "flow5_points_selected": 2
+    },
+    "vsm_limits": null
+  },
+  "m3": {
+    "case_nominal": {
+      "task_dispatches": 1,
+      "native_invocations": 9,
+      "native_operating_points": 9,
+      "retries": 0,
+      "profile_passes": 0,
+      "propulsion_calculations": 0,
+      "local_trim_iterations": 0,
+      "direct_cg_checks": 0,
+      "roll_commands": 0,
+      "roll_corrections": 0,
+      "powered_corrections": 0,
+      "vsm_samples": 9,
+      "flow5_points_selected": 0
+    },
+    "case_maximum": {
+      "task_dispatches": 1,
+      "native_invocations": 104,
+      "native_operating_points": 13,
+      "retries": 13,
+      "profile_passes": 0,
+      "propulsion_calculations": 0,
+      "local_trim_iterations": 0,
+      "direct_cg_checks": 0,
+      "roll_commands": 0,
+      "roll_corrections": 0,
+      "powered_corrections": 0,
+      "vsm_samples": 13,
+      "flow5_points_selected": 0
+    },
+    "request_nominal": {
+      "task_dispatches": 182,
+      "native_invocations": 40,
+      "native_operating_points": 48,
+      "retries": 0,
+      "profile_passes": 139,
+      "propulsion_calculations": 140,
+      "local_trim_iterations": 9,
+      "direct_cg_checks": 2,
+      "roll_commands": 12,
+      "roll_corrections": 0,
+      "powered_corrections": 0,
+      "vsm_samples": 9,
+      "flow5_points_selected": 2
+    },
+    "request_maximum": {
+      "task_dispatches": 201,
+      "native_invocations": 254,
+      "native_operating_points": 171,
+      "retries": 21,
+      "profile_passes": 157,
+      "propulsion_calculations": 158,
+      "local_trim_iterations": 486,
+      "direct_cg_checks": 9,
+      "roll_commands": 24,
+      "roll_corrections": 48,
+      "powered_corrections": 18,
+      "vsm_samples": 13,
+      "flow5_points_selected": 2
+    },
+    "vsm_limits": {
+      "requested_angles": 9,
+      "refinements": 4,
+      "angles": 13,
+      "native_per_angle": 8,
+      "native_invocations": 104,
+      "retries_per_angle": 1
+    }
+  },
+  "same_non_vsm_plan": true,
+  "support": [
+    {
+      "alpha_deg": 0.0,
+      "supported": true,
+      "native": 2,
+      "reason": null
+    },
+    {
+      "alpha_deg": 2.0,
+      "supported": true,
+      "native": 1,
+      "reason": null
+    },
+    {
+      "alpha_deg": 4.0,
+      "supported": true,
+      "native": 2,
+      "reason": null
+    },
+    {
+      "alpha_deg": 6.0,
+      "supported": true,
+      "native": 2,
+      "reason": null
+    },
+    {
+      "alpha_deg": 8.0,
+      "supported": false,
+      "native": 2,
+      "reason": "section_polar_support_gap"
+    },
+    {
+      "alpha_deg": 10.0,
+      "supported": false,
+      "native": 2,
+      "reason": "section_polar_support_gap"
+    },
+    {
+      "alpha_deg": 12.0,
+      "supported": false,
+      "native": 2,
+      "reason": "section_polar_support_gap"
+    },
+    {
+      "alpha_deg": 14.0,
+      "supported": false,
+      "native": 2,
+      "reason": "section_polar_support_gap"
+    },
+    {
+      "alpha_deg": 16.0,
+      "supported": false,
+      "native": 2,
+      "reason": "section_polar_support_gap"
+    }
+  ],
+  "events": {
+    "local": {
+      "status": "unresolved",
+      "reason": "unsupported_state",
+      "earlier_rival_gap": true
+    },
+    "wing": {
+      "status": "unresolved",
+      "reason": "sweep_endpoint",
+      "candidate": "primary_ascending:8"
+    },
+    "link_gap_reasons": [
+      null,
+      null,
+      null,
+      "unsupported_state",
+      "unsupported_state",
+      "unsupported_state",
+      "unsupported_state",
+      "unsupported_state"
+    ]
+  },
+  "replayed_native_runs": 4,
+  "counts": {
+    "requested_states": 9,
+    "attempted_states": 9,
+    "refinements": 0,
+    "refinement_allowance": 4,
+    "supported_states": 4,
+    "polar_calls": 13,
+    "polar_operating_points": 182689,
+    "xfoil_calls": 0,
+    "lifting_line_calls": 0,
+    "native_calls": 17,
+    "retries": 0,
+    "reynolds_updates": 8,
+    "matrix_builds": 17,
+    "picard_loops": 17,
+    "picard_updates": 6982,
+    "trial_angle_queries": 446848,
+    "trial_angle_clips": 20836,
+    "re_refresh_row_clips": 0
+  },
+  "total_seconds": [
+    7.113270187997841,
+    4.3629201329895295,
+    4.237739235992194,
+    4.187954530003481
+  ],
+  "warm_median_seconds": 4.237739235992194,
+  "warm_range_seconds": [
+    4.187954530003481,
+    4.3629201329895295
+  ],
+  "old_total_seconds": [
+    7.517736028996296,
+    4.569392207995406,
+    4.399273782997625,
+    4.339292447999469
+  ],
+  "archive_sha256": "5ae9ba33063c37bb2737a5b016905d42507daf6f13928fe6150cc2c9eba1affe"
+}

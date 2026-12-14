@@ -552,6 +552,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         if mission:
             vsm = references["vsm"]
             cases.append(dict(case_id=VSM_CASE, status=vsm["status"], loads=None, omission=vsm.get("reason")))
+            if vsm_dispatch := vsm.get("dispatch"):
+                cases[-1]["solver_dispatch"] = vsm_dispatch
             reason = reason or stop_reason
             if reason is None:
                 if any(row["status"] not in {"complete", "disabled"} for row in references.values()):
@@ -573,6 +575,21 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                           remaining_checks=[{"method": method, "status": row["status"]}
                                             for method, row in references.items() if row["status"] != "complete"],
                           references=references)
+            if vsm_dispatch:
+                request_counts = dict(counts)
+                request_counts["requested_cases"] += 1
+                request_counts["scheduled_tasks"] += 1
+                request_counts["native_invocations"] += vsm_dispatch["native_invocations"]
+                request_counts["operating_points"] += (vsm_dispatch["requested_angle_dispatches"]
+                                                       + vsm_dispatch["refinement_dispatches"])
+                request_counts["retries"] += vsm_dispatch["retries"]
+                record["solver_counts"] = request_counts
+                record["solver_call_count"] = request_counts["native_invocations"]
+                record["solver_dispatch"] = dict(
+                    vsm=vsm_dispatch,
+                    native_invocations=request_counts["native_invocations"],
+                    retries=request_counts["retries"],
+                )
             record["runtime"] = worker.report(
                 numerical_workers=2 if (bindings["m2"]["methods"]["vsm"]["status"] == "available"
                                         and len(os.sched_getaffinity(0)) >= 2) else 1

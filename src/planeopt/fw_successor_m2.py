@@ -293,11 +293,13 @@ def _validate_avl(evidence, loads, native_ids, require):
 
 
 def _validate_sweep(evidence, mission, identity, require):
-    from .fw_successor_vsm import ANGLES_DEG, REFINEMENT_LIMIT
     from .fw_successor_vsm_events import CONFIDENCE, qualify_events
     from .fw_successor_vsm_polar import HALF_PANELS
+    from .fw_successor_vsm_work import ACTIVE_VSM_WORK
 
-    require(evidence["schema"] == "fw-successor-vsm-v1" and evidence["solver"] == identity["solver"])
+    work = ACTIVE_VSM_WORK
+    require(evidence["schema"] in ("fw-successor-vsm-v1", "fw-successor-vsm-v2")
+            and evidence["solver"] == identity["solver"])
     condition, counts, samples = (evidence[key] for key in ("condition", "counts", "samples"))
     require(condition["speed_ms"] == mission["low_speed"]["speed_ms"] and condition["fins"] is False
             and condition["elevon_deg"] == condition["thrust_n"] == 0
@@ -308,12 +310,25 @@ def _validate_sweep(evidence, mission, identity, require):
             and all(isclose(condition[key], value, rel_tol=1e-8) if key != "day" else condition[key] == value
                     for key, value in mission["atmosphere"].items()))
     require(_counts_valid(counts) and counts["lifting_line_calls"] == counts["xfoil_calls"] == 0)
-    require(counts["requested_states"] == len(ANGLES_DEG) and counts["attempted_states"] == len(samples)
-            and counts["refinement_allowance"] == REFINEMENT_LIMIT
-            and 0 <= counts["refinements"] <= REFINEMENT_LIMIT
-            and len(samples) == len(ANGLES_DEG) + counts["refinements"])
-    require([row["alpha_deg"] for row in samples[:len(ANGLES_DEG)]] == list(ANGLES_DEG)
+    require(counts["requested_states"] == len(work.angles_deg) and counts["attempted_states"] == len(samples)
+            and counts["refinement_allowance"] == work.refinements
+            and 0 <= counts["refinements"] <= work.refinements
+            and len(samples) == len(work.angles_deg) + counts["refinements"])
+    require([row["alpha_deg"] for row in samples[:len(work.angles_deg)]] == list(work.angles_deg)
             and len({row["id"] for row in samples}) == len(samples))
+    if evidence["schema"] == "fw-successor-vsm-v2":
+        require(evidence["dispatch"] == dict(limits=work.limits(),
+                requested_angle_dispatches=counts["requested_states"], refinement_dispatches=counts["refinements"],
+                native_invocations=counts["native_calls"], retries=counts["retries"]))
+        require(counts["native_calls"] <= work.native_limit)
+        for row in samples:
+            audit = row.get("native_work", {})
+            native, retries, updates = (audit.get(key, 0) for key in ("native_calls", "retries", "reynolds_updates"))
+            require(all(type(value) is int and value >= 0 for value in (native, retries, updates)))
+            require(native <= work.native_per_angle and retries <= work.retries_per_angle
+                    and int(native > 0) + retries + updates == native)
+        for name in ("native_calls", "retries", "reynolds_updates"):
+            require(counts[name] == sum(row.get("native_work", {}).get(name, 0) for row in samples))
     panel_ids = list(range(2 * HALF_PANELS))
     total_fields = (
         "lift_n", "drag_n", "trefftz_induced_drag_n", "pitch_nm", "cl", "cd", "cm",

@@ -1,11 +1,13 @@
 """Frozen M0 planner policy and work-accounting regressions."""
 
 from copy import deepcopy
+from dataclasses import replace
 import json
 
 import pytest
 
-from planeopt.fw_successor_plan import build_plan
+from planeopt.fw_successor_plan import build_plan as build_native_plan
+from planeopt.fw_successor_vsm_work import ACTIVE_VSM_WORK
 from tools.fw_successor_plan import DEFAULTS, _variant
 
 
@@ -17,6 +19,10 @@ def inputs():
 
 def _rows(plan):
     return {row["id"]: row for row in plan["rows"]}
+
+
+def build_plan(*args, **kwargs):
+    return build_native_plan(*args, vsm_work=None, **kwargs)
 
 
 def test_b19_roster_and_compatible_forward_reuse(inputs):
@@ -189,3 +195,29 @@ def test_mandatory_named_cruise_trim_satisfies_coincident_grid_refinement(inputs
     common = rows["controls.common-travel"]
     assert "cruise.pack_aft.off" in common["dependencies"]
     assert len(common["skippable_dependencies"]) == 6
+
+
+@pytest.mark.parametrize("native_per_angle", [7, 8])
+def test_native_vsm_ledger_counts_attempts_separately_from_angles(inputs, native_per_angle):
+    work = replace(ACTIVE_VSM_WORK, native_per_angle=native_per_angle)
+    m0 = build_plan(*inputs)
+    m3 = build_native_plan(*inputs, vsm_work=work)
+    old, new = _rows(m0), _rows(m3)
+    case = new.pop("low-speed.vsm")
+    old.pop("low-speed.vsm")
+    assert new == old
+    expected = 13 * native_per_angle
+    assert case["vsm_dispatch_limits"] == m3["request_vsm_limits"] == work.limits()
+    assert case["nominal"]["vsm_samples"] == 9
+    assert case["maximum_without_recoveries"]["vsm_samples"] == 13
+    assert case["maximum_without_recoveries"]["native_invocations"] == expected
+    assert m3["request_maximum"]["native_invocations"] - m0["request_maximum"]["native_invocations"] == expected - 13
+
+
+def test_native_vsm_planner_rejects_mismatched_protocol(inputs):
+    with pytest.raises(ValueError, match="planner and native VSM protocols disagree"):
+        build_native_plan(*inputs, vsm_work=replace(ACTIVE_VSM_WORK, refinements=1))
+
+
+def test_active_planner_defaults_to_native_vsm_protocol(inputs):
+    assert build_native_plan(*inputs)["request_vsm_limits"]["native_invocations"] == 104
