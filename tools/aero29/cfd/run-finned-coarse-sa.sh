@@ -44,5 +44,5 @@ checkMesh > log.check 2>&1
 grep -q 'Mesh OK' log.check
 sha256sum system/{blockMeshDict,snappyHexMeshDict} constant/polyMesh/{points,faces,owner,neighbour,boundary} > grid.sha256
 printf '%s coarser finned grid ready, starting the neutral 12 m/s matrix\n' "$(date -Is)"
-B19_SPEED_M_S=12 AERO29_RELEASE_RANKS=1 bash "$tools/run-b19-sa.sh" "$PWD" "$out/cases" 3.39444 5.89444 8.39444
+B19_SPEED_M_S=12 AERO29_RELEASE_RANKS=1 bash "$tools/run-b19-sa.sh" "$PWD" "$out/cases" 5.89444 3.39444 8.39444
 touch "$out/done"

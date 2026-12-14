@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 FIELDS = ("CL", "CD", "CM")
+TEST_CHORD_M = 0.0889
 ILLUSTRATIVE_RE90K_A5_RELATIVE_UNCERTAINTY = {"CL": .0333, "CD": .0272, "CM": .0462}
 
 
@@ -34,7 +35,12 @@ def main():
         re_cfd = conditions["speed_m_s"] * chord / conditions["kinematic_viscosity_m2_s"]
         if abs(re_cfd - 100000) > 0.01 or conditions["alpha_deg"] != 4.:
             raise ValueError("Expected the frozen Re 100,000, alpha 4 degree CFD condition")
-        run = {"case": case["case"], "chord_m": chord, "span_m": 4 * chord, "reynolds": re_cfd, "branches": {}}
+        run = {
+            "case": case["case"], "chord_m": chord, "span_m": 4 * chord,
+            "scale_relative_to_test": chord / TEST_CHORD_M, "reynolds": re_cfd,
+            "base_cell_m": conditions["mesh"]["base_cell_m"], "cells": case["mesh_quality"]["cells"],
+            "branches": {},
+        }
         for branch in ("up", "down"):
             observations = sorted(
                 [{k: float(row[k]) for k in ("alpha_deg", *FIELDS)} for row in rows if row["branch"] == branch],
@@ -55,6 +61,7 @@ def main():
         checks.append(run)
     output = {
         "run": rows[0]["run"], "re_experiment": float(rows[0]["reynolds"]),
+        "test_chord_m": TEST_CHORD_M, "test_span_m": 4 * TEST_CHORD_M,
         "illustrative_uncertainty_reference": "Thesis §3.9.2 worked example, Re 90,000 at 5 deg.",
         "illustrative_relative_uncertainty": ILLUSTRATIVE_RE90K_A5_RELATIVE_UNCERTAINTY,
         "cfd_comparisons": checks,

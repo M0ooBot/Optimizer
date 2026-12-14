@@ -159,6 +159,29 @@ C4 inner 60% band; C5's shorter bare semispan uses its own 60% band in the table
 
 ![The historical angle comparison and isolated CFD sweep effect](history-sa-span.png)
 
+### Reused-grid 6° check and matched lift
+
+| Fine 6° case | Lift, N | CL | Lift inside 60% semispan | Nose-up pitch, N·m |
+| --- | ---: | ---: | ---: | ---: |
+| [C4](c4-alpha-6.json) | 8.46057 | .597063 | 75.6485% | +.03761 |
+| [C4 sweep-only](c4-sweep-only-alpha-6.json) | 8.47711 | .598231 | 76.0151% | +.16160 |
+
+At this angle LL refuses these cases for the historical linear-load fit
+because a section exceeds its incidence guard. The CFD inner-60 share change remains
++0.3666 percentage points at 6°, with +0.03460 N inside ±150 mm and
++0.12399 N·m nose-up at the common CG. The last-80 maximum initial residuals
+are 1.73e−4 and 1.68e−4, with lift drift +0.00998 and +0.00970 N.
+The wall-function snapshots have reversed projected traction on
+0.143% and 0.201% of the upper area. A physical separation assessment
+requires flow evidence that resolves the boundary layer.
+
+At common CL 0.569661, bracketed by the 5° and 6° CFD results and by
+4° and 5° AVL, the CFD inner share changes from 76.1382% to 76.5264%.
+AVL changes from 77.7413% to 78.1286%. These are nearly identical
+sweep responses of +0.3882 and +0.3873 percentage points despite an
+absolute share offset of about 1.6 points. The recorded LL attached
+range ends below this CL. [Matched load and span fractions](comparison.json)
+
 The held-out measured control uses the rectangular AR 4 wing from Ananda,
 Sukumar and Selig at Re = 100,000 and α = 4°. Thesis Table 5.1 identifies
 the clean check standard as 3.5 in chord and 14 in span, more specific than

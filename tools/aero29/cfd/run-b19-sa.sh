@@ -47,6 +47,9 @@ for alpha in "$@"; do
     trap 'err=$?; trap - ERR; printf "%s alpha=%s exit=%s\n" "$(date -Is)" "$alpha" "$err" > FAILED; exit "$err"' ERR
     printf '%s alpha=%s preparing\n' "$(date -Is)" "$alpha"
     cp -a "$src/0" "$src/system" "$src/constant" "$src/setup.json" .
+    if [[ "${AERO29_RELEASE_RANKS:-0}" == 1 ]]; then
+        foamDictionary system/controlDict -entry purgeWrite -set 1 > log.retention
+    fi
     python3 - "$alpha" "$speed_arg" <<'PY'
 import json
 import math

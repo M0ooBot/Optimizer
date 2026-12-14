@@ -1,6 +1,8 @@
 {
   "run": "0434aj",
   "re_experiment": 100001.3,
+  "test_chord_m": 0.0889,
+  "test_span_m": 0.3556,
   "illustrative_uncertainty_reference": "Thesis \u00a73.9.2 worked example, Re 90,000 at 5 deg.",
   "illustrative_relative_uncertainty": {
     "CL": 0.0333,
@@ -12,7 +14,10 @@
       "case": "fx63137-alpha-4",
       "chord_m": 0.0762,
       "span_m": 0.3048,
+      "scale_relative_to_test": 0.8571428571428571,
       "reynolds": 100000.00521822575,
+      "base_cell_m": 0.03377924,
+      "cells": 666724,
       "branches": {
         "up": {
           "CL": {
