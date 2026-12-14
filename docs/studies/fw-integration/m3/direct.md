@@ -29,11 +29,13 @@ The separate six-chord 8 m/s smoke arm held the spanwise mesh and physical input
 
 The initial multi-CG parity experiment exposed a stock AVL 3.52 inline OPER RE Y-coordinate defect. The upstream inline branch assigns ZREF before saving the uninitialized YREF. It produced an invalid reference in the captured result. The separate Y-value prompt writes YREF correctly. The implementation uses that prompt for each of the three coordinates and checks the recorded reference against the case.
 
-After fixing the Y input, a repeated unchanged control command differed from a fresh state by 0.00019 N m in pitch moment. The protocol allows 0.0001 N m. The smoke data above predate that finding. They retain their original raw artifacts and use the same printed state controls, but the elapsed figures include control continuation. The current adapter initializes every operating point and reuses the factorized lattice. Zero-rate reference transfer and signed rotating states have separate parity checks in the capture tool.
+After fixing the Y input, a repeated unchanged control command differed from a fresh state by 0.00019 N m in pitch moment. That difference persisted after resetting every operating variable with OPER I. The protocol allows 0.0001 N m. The difference is present in the native strip data. Integrating FSB forces and quarter-chord moments using STRP areas and chords, and transferring each to the same displaced reference, gives 0.34748877 N m in both independent fresh cases and 0.34729409 N m in both reused cases. A pitch-rate lift derivative also changed from 4.875686 to 4.874886. The [raw parity extracts](direct-cpoml-parity.tar.gz) have SHA-256 `5770dc34dcc43b92f38bcbac73886c5c18121fe31483568ae133b6eda29ef2cc`. They retain the original commands, strip data, total forces and stability for those cases.
+
+In stock AVL 3.52, CPOML calls CPTHK in `src/aoml.f`. CPTHK factors each sectional thickness system into its own matrix with the shared `IAPIV` array from `src/AVL.INC`. Subsequent operating points call GUCALC using the cached aerodynamic factorization and the overwritten pivots. The reference now starts a fresh stock process for each operating point and writes the actual XYZ CG to its input lattice. Each state captures its own CPOML. The smoke figures above retain the original reuse configuration and its measured time. They do not time the fresh reference. The unsafe mode remains an explicit parity diagnostic. The capture tool compares zero-rate transfer using integrated strip moments to avoid summing quantified errors from separately rounded total coefficients.
 
 The [smoke evidence archive](direct-smoke-evidence.tar.gz) has SHA-256 `52b9ede12773c6b4c397ab0fc848fdd0deede88a8010ed5a7339e4a436b38c07`. Its `files.json` maps original relative filenames to corresponding `blobs/<SHA-256>` members. Each source snapshot and machine-readable result is included. The two stopped parity attempts are separate indexed directories with a description in `parity-failures.json`. The first attempt saved the matched initial state but failed before copying the second state's invalid native output. The second attempt includes both disputed raw captures. The archive substitutes a portable label for the private executable path in manifest and result JSON. The SHA-256 of each original and portable payload is recorded in `redactions.json`. The executable hash and raw native output are unchanged. The original smoke source snapshots were made from the M3 checkout based on the protocol freeze `16df4237` with local code captured in each arm.
 
-The direct capture tool writes every native input and output, its SHA-256, solver and model identity, CPU affinity, math-thread settings, copied source and numerical record. Run it from the project root with a new output path, the verified B19 M0 input directory and the activated Linux solver environment.
+The direct capture tool writes every native input and output, its SHA-256, solver and model identity, CPU affinity, math-thread settings, copied source and numerical record. It checks the extracted M2 stock `trim-repeat`, `roll-positive` and `roll-negative` inputs before starting a solver. Run it from the project root with a new output path, the verified B19 M0 input directory and the activated Linux solver environment. The M2 archive and extraction instructions are in the [direct reference report](../m2/avl.md#reproduce-the-evidence).
 
 ```sh
 export PYTHONPATH=src:.:/tmp/fw-m2-vsm-deps
@@ -42,5 +44,16 @@ taskset -c 8 python docs/studies/fw-integration/m3/direct_capture.py \
   /tmp/fw-m0-b19/inputs /tmp/m3-direct-parity parity \
   --m2-stock /tmp/fw-m2-avl-stock
 ```
+
+The final fresh-process capture passed the independent fixed-control, signed-roll, CG-reference and M2 trim parity checks. Its seven same-reference pairs had identical printed moments. The [fresh parity archive](direct-fresh-parity.tar.gz) has SHA-256 `e0e5515f8a130aef23ffedbb62394af3fe85a8fdb73a40cad243982e6b8e7b53`.
+
+For solver-free release replay, extract the fresh parity capture and the full M2 reference archive. The M2 stock files include hard links to shared members elsewhere in the archive. Use Python with assertions enabled. Point `--m2-stock` to the extracted M2 `stock` subdirectory and use the extracted parity folder as the output argument. The first positional input path is unused in replay. Replay checks every recorded source and native artifact hash and compares the published CG moment from all seven same-reference pairs at the frozen 0.0001 N m per-component tolerance. The changed-reference transfer test uses the integrated strip moments in the native capture.
+
+```sh
+PYTHONPATH=src:. python docs/studies/fw-integration/m3/direct_capture.py \
+  . "$parity_capture" parity --m2-stock "$m2_reference/stock" --replay-only
+```
+
+Add `--pack-replay /path/to/direct-fresh-parity.tar.gz` after the fresh parity run completes to create a compact archive only after replay succeeds. The archive uses relative paths and deduplicates identical evidence by hard linking. It records original and distributed JSON hashes for the executable path substitution. Retain the printed archive checksum and re-run the same solver-free command on the extracted release.
 
 The unit and parser tests passed 21 cases, with two native fixture-gated tests skipped. The native smoke work used explicit independent sessions instead of enabling those two fixture tests. The held-out mesh cases, complete roll matrix, full mission and warm pairs are separate runs.
