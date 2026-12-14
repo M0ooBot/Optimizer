@@ -1,7 +1,9 @@
 """Hand-launch flying-wing study using check-based evaluator dispatch."""
 
 from bisect import bisect_right
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
+from contextvars import ContextVar
+from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import cache
 from math import isfinite, radians, sin
@@ -14,7 +16,7 @@ from .mvp_fw_avl import FlyingWingAVL, avl_process_memory, avl_session_scope, de
 from .mvp_runtime import (
     BACKGROUND, active_runtime, map_process_cases, reserved_case_worker, stage, submit_cases,
 )
-from .mvp_fw_cg import CG_MUSTS, cg_interval
+from .mvp_fw_cg import CG_MUSTS, cg_interval, station_grid
 from .mvp_fw_checks import (
     finish_wing_stall, full_roll_travel, mixing_travel_check, open_row, pitch_trim_check, prepare_wing_stall,
     roll_authority_check,
@@ -37,6 +39,7 @@ _CRUISE_CL_MAX_FRACTION = .70
 _CLIMB_THRUST_TOL = 1e-3  # Unbalanced thrust left in a throttled climb, as a share of weight.
 _WING_TIP_RE_MIN = 90_000
 _FIN_MEAN_RE_MIN = 60_000
+_CG_STATION_CAPTURE = ContextVar("cg_station_capture", default=None)
 # How `evaluate_candidate` can set the lifting-line pitch cross-check.
 PITCH_CROSS_CHECK_SETTINGS = ("auto", "on", "off")
 _NOT_CHECKED = [
@@ -78,6 +81,54 @@ class HandLaunchResult:
     recommended_cg: dict = field(default_factory=dict)
     tracked: dict = field(default_factory=dict)
     section_lift: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class InstalledCG:
+    root_le: float
+    root_te: float
+    pack_low: float
+    pack_high: float
+    cases: tuple
+    tracks: dict
+    domain: dict
+
+    def grid(self):
+        low, high = max(self.pack_low, self.root_le), min(self.pack_high, self.root_te)
+        return station_grid(low, high) if low < high else ()
+
+
+def installed_cg_at(cg_x, track):
+    split = bisect_right([mass.cg_xyz_m[0] for mass in track], cg_x)
+    index = max(1, min(split, len(track) - 1))
+    forward, aft = track[index - 1:index + 1]
+    cg_forward, cg_aft = forward.cg_xyz_m, aft.cg_xyz_m
+    fraction = (cg_x - cg_forward[0]) / (cg_aft[0] - cg_forward[0])
+    cg = (cg_x, *(a + fraction * (b - a) for a, b in zip(cg_forward[1:], cg_aft[1:], strict=True)))
+    return forward.mass_kg, cg
+
+
+@dataclass
+class _StationCapture:
+    records: list = field(default_factory=list)
+    indices: dict = field(default_factory=dict)
+    complete_grid: bool = False
+
+
+@contextmanager
+def capture_cg_station_states(*, complete_grid=False):
+    """Collect production station returns before aggregation in an opt-in diagnostic."""
+    capture = _StationCapture(complete_grid=complete_grid)
+    token = _CG_STATION_CAPTURE.set(capture)
+    try:
+        yield capture.records
+    finally:
+        _CG_STATION_CAPTURE.reset(token)
+
+
+def _capture_batch(assemble, samples):
+    if capture_returns := getattr(assemble, "capture_returns", None):
+        capture_returns(samples, finished=True)
 
 
 def has_avl_pitch_authority(candidate):
@@ -503,6 +554,15 @@ class _Study:
     def thresholds(self, check):
         return self.setup.quantities.get(check, {})
 
+    def atmospheres(self):
+        ordered = sorted((self.setup.design_atmosphere, self.setup.warm_atmosphere),
+                         key=lambda atmosphere: -atmosphere.temperature_k)
+        return dict(zip(("warm", "cold"), ordered, strict=True))
+
+    def trim_model(self, atmosphere):
+        return AVLTrimModel(self.avl, self.avl.airplane, atmosphere, self.installation,
+                            drag_airplane=self.setup.candidate.bare_airplane)
+
     def _stall_tasks(self, day, atmosphere, masses):
         bare = self.setup.candidate.bare_airplane
         geometry = self.setup.candidate.fw_geometry
@@ -521,6 +581,9 @@ class _Study:
             values = [self.setup.mass(name, 0, level, None).mass_kg for name in self.setup.mass_cases]
             masses[level] = max(values) if values and all(value is not None for value in values) else None
         return masses
+
+    def expected_stall_task(self, day, atmosphere):
+        return self._stall_tasks(day, atmosphere, self._stall_masses())[1]
 
     def _precompute_stall(self, days):
         masses = self._stall_masses()
@@ -798,15 +861,9 @@ class _Study:
         cruise = {}
         requests = {}
         ordered_rows = []
-        stations = {}
-        for level, track in mass_tracks.items():
-            split = bisect_right([mass.cg_xyz_m[0] for mass in track], cg_x)
-            index = max(1, min(split, len(track) - 1))
-            forward, aft = track[index - 1:index + 1]
-            cg_forward, cg_aft = forward.cg_xyz_m, aft.cg_xyz_m
-            fraction = (cg_x - cg_forward[0]) / (cg_aft[0] - cg_forward[0])
-            cg = (cg_x, *(a + fraction * (b - a) for a, b in zip(cg_forward[1:], cg_aft[1:], strict=True)))
-            stations[level] = forward.mass_kg, cg
+        capture = _CG_STATION_CAPTURE.get()
+        aliases = {} if capture is not None else None
+        stations = {level: installed_cg_at(cg_x, track) for level, track in mass_tracks.items()}
         for (day, phase, case, mode), (model, _, speed, _, _, _) in self.trim_contexts.items():
             applicable = tuple(key for key in checks if key != "helix_angle" or phase == "launch")
             for level, (mass, cg) in stations.items():
@@ -815,9 +872,37 @@ class _Study:
                 tag = f"{day} {case} {phase} power {mode} [{level} mass]"
                 requests.setdefault(key, (model, case, level))
                 ordered_rows.append((key, applicable, level, tag))
+                if aliases is not None:
+                    aliases.setdefault(key, []).append((case, level))
         pairs = {}
         for key, request in requests.items():
             pairs.setdefault(key[:-1], {})[key[-1]] = request
+
+        capture_returns = None
+        if capture is not None:
+            observed = {}
+
+            def record_returns(samples, *, finished=False):
+                for key, aliases_for_key in aliases.items():
+                    if key in observed or (key not in samples and not finished):
+                        continue
+                    value = samples.get(key)
+                    error, sample, rows = None, None, None
+                    if isinstance(value, Exception):
+                        error = str(value)
+                    elif value is not None:
+                        sample, rows = deepcopy(value)
+                    observed[key] = dict(
+                        key=key, aliases=aliases_for_key, sample=sample, rows=rows, error=error,
+                        omission="station_pair_prerequisite_unavailable" if key not in samples else None,
+                    )
+                if capture_returns.record is None:
+                    capture_returns.record = dict(grid_index=capture.indices.get(cg_x), cg_x_m=cg_x, states=[])
+                    capture.records.append(capture_returns.record)
+                capture_returns.record["states"] = [observed[key] for key in requests if key in observed]
+
+            capture_returns = record_returns
+            capture_returns.record = None
 
         def assemble(samples):
             for key, applicable, level, tag in ordered_rows:
@@ -826,11 +911,15 @@ class _Study:
                     if key not in samples:
                         seed = samples[(*key[:-1], "off")][0] if mode == "on" else None
                         samples[key] = self._station_case(key, *requests[key], seed)
+                        if capture_returns:
+                            capture_returns({key: samples[key]})
                     value = samples[key]
                     if isinstance(value, Exception):
                         raise value
                     sample, rows = value
                 except _ERRORS as error:
+                    if capture_returns:
+                        capture_returns({key: error})
                     raise ValueError(f"{tag}: {error}") from error
                 for check in applicable:
                     row = _label(rows.get(check, open_row("Case evidence is missing")), tag)
@@ -844,12 +933,18 @@ class _Study:
                         cruise["design_day_power_on_expected"] = sample["deflection_deg"]
             return {key: _aggregate(rows, "Required case evidence is missing") for key, rows in checks.items()}, cruise
 
+        if capture_returns:
+            assemble.capture_returns = capture_returns
         return tuple(pairs.items()), assemble
 
     def _station_case(self, key, model, case, level, seed):
-        day, phase, speed, mass, cg, mode = key
+        day, phase, speed, _, _, _ = key
         if phase != "launch" and speed <= self.stall_levels[day][level]["v_stall_ms"]:
             raise ValueError(f"{phase.capitalize()} speed is below estimated first-section stall")
+        return self._trim_station_state(key, model, case, level, seed)
+
+    def _trim_station_state(self, key, model, case, level, seed=None):
+        day, phase, speed, mass, cg, mode = key
         with stage("trim_case", day=day, phase=phase, case=case, power=mode,
                    variation=level, speed_ms=speed):
             return self.trim_at(model, phase, speed, mass, cg, mode, seed=seed, station=True)
@@ -919,6 +1014,7 @@ class _Study:
         if runtime and runtime.cpu_limit > 1 and not reserved_case_worker():
             for pair in self._solve_station_pairs([(None, *pair) for pair in pairs], self._trim_memory()):
                 samples.update(pair)
+            _capture_batch(assemble, samples)
         with avl_session_scope():
             return assemble(samples)
 
@@ -942,6 +1038,8 @@ class _Study:
         samples = {index: {} for index in plans}
         for index, pair in zip(owners, self._solve_station_pairs(jobs, memory), strict=True):
             samples[index].update(pair)
+        for index, (_, assemble) in plans.items():
+            _capture_batch(assemble, samples[index])
         for index in range(len(stations)):
             if index in planning_errors:
                 raise planning_errors[index]
@@ -966,33 +1064,74 @@ class _Study:
                 if not row.get("evidence_resolved"):
                     return {**unavailable, "reason": f"{must} {row['reason']}"}
 
+        try:
+            installed = self.installed_cg()
+        except ValueError as error:
+            return {**unavailable, "reason": str(error)}
+        memory = self._trim_memory()
+        # Coarse and reported stations share pair batches, which run in the evaluation's
+        # case workers with every other batch, within one CPU budget.
+        capture = _CG_STATION_CAPTURE.get()
+        if capture is not None:
+            capture.indices = {x: index for index, x in enumerate(installed.grid())}
+        result = cg_interval(lambda x: self.station_checks(x, installed.tracks),
+                             installed.pack_low, installed.pack_high, installed.root_le, installed.root_te,
+                             domain=installed.domain, must_ids=self.cg_musts,
+                             coarse_checks=lambda stations: self._coarse_station_checks(
+                                 stations, installed.tracks, installed.root_le, memory))
+        if capture is not None and capture.complete_grid:
+            self._capture_remaining_grid(capture, installed, memory)
+        return result
+
+    def _capture_remaining_grid(self, capture, installed, memory):
+        """Directly read unobserved planned pairs without running station assembly."""
+        observed = {}
+        for record in capture.records:
+            observed.setdefault(record["cg_x_m"], set()).update(state["key"] for state in record["states"])
+        plans = {}
+        owners, jobs = [], []
+        for station in capture.indices:
+            pairs, assemble = self._station_plan(station, installed.tracks)
+            seen = observed.get(station, set())
+            for physics, requests in pairs:
+                if any((*physics, mode) not in seen for mode in requests):
+                    jobs.append((1000 * (station - installed.root_le), physics, requests))
+                    owners.append(station)
+                    plans.setdefault(station, (assemble, {}))
+        if jobs:
+            for station, pair in zip(owners, self._solve_station_pairs(jobs, memory), strict=True):
+                plans[station][1].update(pair)
+            for assemble, samples in plans.values():
+                assemble.capture_returns(samples, finished=True)
+
+    def installed_cg(self):
         wing = self.setup.candidate.bare_airplane.wings[0]
         root_le = float(wing.xsecs[0].xyz_le[0])
         root_te = float(wing._compute_xyz_te_of_WingXSec(0)[0])
+        if not (isfinite(root_le) and isfinite(root_te) and root_te > root_le):
+            raise ValueError("The installed pack travel or root chord is unresolved")
         mass_tracks = {}
         domain = {}
         cases = self.pitch_cases["cruise"]
+        if len(cases) < 2:
+            raise ValueError("At least two workbook battery placements are required for installed CG travel")
         for level in _LEVELS:
             track = tuple(self.setup.mass(case, 0, level, None) for case in cases)
-            if any(mass.cg_xyz_m is None or not mass.mass_kg or mass.mass_kg != track[0].mass_kg
+            if any(mass is None or mass.cg_xyz_m is None or len(mass.cg_xyz_m) != 3
+                   or not all(map(isfinite, mass.cg_xyz_m)) or mass.mass_kg is None
+                   or not isfinite(mass.mass_kg) or mass.mass_kg <= 0 or mass.mass_kg != track[0].mass_kg
                    for mass in track):
-                return {**unavailable, "reason": f"Installed CG travel is unresolved for {level} mass"}
+                raise ValueError(f"Installed CG travel is unresolved for {level} mass")
             xs = [mass.cg_xyz_m[0] for mass in track]
             if any(a >= b for a, b in zip(xs, xs[1:])):
-                return {**unavailable, "reason": f"Installed CG travel is unordered for {level} mass"}
+                raise ValueError(f"Installed CG travel is unordered for {level} mass")
             mass_tracks[level] = track
             stations = {name: 1000 * (x - root_le) for name, x in zip(cases, xs, strict=True)}
             domain[level] = dict(forward_mm=stations[cases[0]], aft_mm=stations[cases[-1]],
                                  pack_case_cg_mm=stations)
         low = max(track[0].cg_xyz_m[0] for track in mass_tracks.values())
         high = min(track[-1].cg_xyz_m[0] for track in mass_tracks.values())
-        memory = self._trim_memory()
-        # Coarse and reported stations share pair batches, which run in the evaluation's
-        # case workers with every other batch, within one CPU budget.
-        return cg_interval(lambda x: self.station_checks(x, mass_tracks), low, high, root_le, root_te,
-                           domain=domain, must_ids=self.cg_musts,
-                           coarse_checks=lambda stations: self._coarse_station_checks(
-                               stations, mass_tracks, root_le, memory))
+        return InstalledCG(root_le, root_te, low, high, cases, mass_tracks, domain)
 
     def power_point(self, speed, atmosphere, *, power=None, avionics=None):
         unit = self.power if power is None else power
@@ -1238,8 +1377,7 @@ class _Study:
     def _day_start(self, day, atmosphere):
         """Record a day's stall evidence and speeds. Return its trim model, nominal masses, speeds and stall speed."""
         setup = self.setup
-        model = AVLTrimModel(self.avl, self.avl.airplane, atmosphere, self.installation,
-                             drag_airplane=setup.candidate.bare_airplane)
+        model = self.trim_model(atmosphere)
         nominal = {name: setup.mass(name, 0, "expected", None) for name in setup.mass_cases}
         try:
             self.stall(day, atmosphere, {} if day in self.precomputed_stalls else self._stall_masses())
@@ -1339,9 +1477,7 @@ class _Study:
     def run(self):
         # The shared setup exposes two atmosphere slots. Label and select the
         # warmer by physical temperature even when the design day is cold.
-        ordered = sorted((self.setup.design_atmosphere, self.setup.warm_atmosphere),
-                         key=lambda atmosphere: -atmosphere.temperature_k)
-        days = list(zip(("warm", "cold"), ordered, strict=True))
+        days = list(self.atmospheres().items())
         self.warm_day = "warm"
         if active_runtime():
             self.defer_ll = self.avl_pitch_authority

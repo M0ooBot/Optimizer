@@ -10,7 +10,7 @@ import math
 import os
 import subprocess
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import aerosandbox as asb
@@ -588,7 +588,23 @@ def evaluate(design: Path, revision: str, cases, predicted_payload_lb, catalog_d
         return _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision, pitch_cross_check)
 
 
-def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision, cross_check_setting):
+@dataclass(frozen=True)
+class _BoundInputs:
+    intent: dict
+    declared: dict
+    quantities: dict
+    table_policy: str
+    hand_launch: bool
+    inputs: object
+    selected: list
+    geometry: Path
+    candidate: object
+    cross_check: dict | None
+    catalog: dict
+    hashes: dict
+
+
+def _read_bound_inputs(design, revision, cases, predicted_payload_lb, catalog_dir, cross_check_setting):
     if predicted_payload_lb is not None and (
         not math.isfinite(predicted_payload_lb) or predicted_payload_lb < 0
     ):
@@ -634,38 +650,24 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
                 for key, name in (("workbook_sha256", "workbook.xlsx"), ("catalog_sha256", "catalog")):
                     if candidate.manifest[key] != hashes[name]:
                         raise ValueError(f"Light candidate {name} binding is stale. Export the candidate again")
-    finalist = None
-    if hand_launch and candidate and candidate.export_mode == "full":
-        from .mvp_fw_finalist import NO_LIGHT_REVISION, finalist_match
+    return _BoundInputs(intent, declared, quantities, table_policy, hand_launch, inputs, selected,
+                        geometry, candidate, cross_check, catalog, hashes)
 
-        if light_revision not in (None, NO_LIGHT_REVISION):
-            child(geometry, light_revision)
-        with stage("finalist_match"):
-            finalist = finalist_match(geometry, candidate, light_revision, workbook_sha256=hashes["workbook.xlsx"],
-                                      catalog_sha256=hashes["catalog"])
-    elif light_revision is not None:
-        raise ValueError("light_revision applies only to a full flying-wing export")
-    if hand_launch:
-        from .mvp_fw_avl import avl_execution, default_avl_command
 
-        avl_command = default_avl_command() or ""
-        avl_sha256 = None
-        if avl_command:
-            try:
-                avl_sha256 = content_hash(Path(avl_command).read_bytes())
-            except OSError:
-                avl_command = ""
-        versions = fingerprint.solver_versions(avl_command)
-    else:
-        versions = fingerprint.solver_versions()
-    model_hash = fingerprint._package_digest().hex()
-    legal = quantities.get("takeoff_mass")
-    payload_cap = quantities.get("payload_capacity")
-    target = min(
-        legal["takeoff_mass_max"] if legal else math.inf,
-        legal["competition_mass_max"] * LB_KG if legal else math.inf,
-        payload_cap["takeoff_mass_cap"] * LB_KG if payload_cap else math.inf,
-    )
+def _bound_avl():
+    from .mvp_fw_avl import default_avl_command
+
+    command = default_avl_command() or ""
+    digest = None
+    if command:
+        try:
+            digest = content_hash(Path(command).read_bytes())
+        except OSError:
+            command = ""
+    return command, digest
+
+
+def _mass_setup(candidate, inputs, catalog, hashes, *, hand_launch):
     geo_inputs = {}
     if candidate:
         props = candidate.manifest.get("mass_geometry", {})
@@ -700,6 +702,109 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
                              mass_level=level, varied_component=part,
                              catalog_masses_kg=cat_masses, catalog_mass_centres_m=mass_centres, **geo_inputs)
 
+    return mass, mass_differences
+
+
+def _hand_launch_setup(candidate, inputs, catalog, mass, selected, declared, quantities, study, policy,
+                       *, cross_check, table_policy, reserve):
+    from .mvp_fw_study import HandLaunchSetup
+
+    design, warm, launch_ratio, climb_angle, watts = policy
+    power, parameters, gap, motors = _power_installation(inputs, catalog, reserve, table_policy)
+    return HandLaunchSetup(
+        candidate=candidate, inputs=inputs, mass=mass, mass_cases=tuple(selected), power=power,
+        power_ranges=parameters, power_gap=gap, motors=motors, quantities=quantities,
+        design_atmosphere=design, warm_atmosphere=warm,
+        study={**study, "climb_angle_max_deg": climb_angle}, launch_to_stall=launch_ratio,
+        avionics_power_w=watts,
+        requirement_ids={check: identifier for identifier, checks in declared.items() for check in checks},
+        pitch_cross_check=cross_check,
+    )
+
+
+@dataclass(frozen=True)
+class FlyingWingScreenInputs:
+    setup: object
+    avl_command: str
+    input_hashes: dict
+    provenance: dict
+    catalog: dict
+    intent: dict
+
+
+def prepare_flying_wing_screen(design: Path, revision: str, catalog_dir: Path):
+    """Authenticate the same inputs as evaluation and prepare the supported light study."""
+    return _prepare_flying_wing_screen(design, revision, catalog_dir)
+
+
+def _prepare_flying_wing_screen(design, revision, catalog_dir, *, allow_full_fixture=False):
+    """Share setup with numerical fixtures while keeping full exports out of the public screen."""
+    from .mvp_fw_avl import avl_execution
+    from .mvp_fw_study import has_avl_pitch_authority
+
+    bound = _read_bound_inputs(design, revision, None, None, catalog_dir, "auto")
+    candidate = bound.candidate
+    if (not bound.hand_launch or candidate is None or (candidate.export_mode != "light" and not allow_full_fixture)
+            or not has_avl_pitch_authority(candidate)):
+        raise ValueError("Flying-wing screens require a complete finned hand-launch light export with "
+                         "full-geometry AVL pitch authority. Use evaluate_candidate for this configuration")
+    policy = hand_launch_policy(bound.intent["flight_cases"])
+    reserve = bound.quantities.get("cruise_endurance", {}).get("usable_energy_multiplier", 1.)
+    if not 0 < reserve <= 1:
+        raise ValueError("Usable energy multiplier must be in (0, 1]")
+    study = candidate.manifest.get("study", {})
+    speed = study.get("cruise_speed_ms")
+    if type(speed) not in (int, float) or not math.isfinite(speed) or speed <= 0:
+        raise ValueError("Flying-wing screens require a finite positive declared cruise speed. Use evaluate_candidate")
+    command, digest = _bound_avl()
+    if not command:
+        raise ValueError("Flying-wing screens require a readable AVL executable. Use evaluate_candidate to review available evidence")
+    mass, _ = _mass_setup(candidate, bound.inputs, bound.catalog, bound.hashes, hand_launch=True)
+    setup = _hand_launch_setup(
+        candidate, bound.inputs, bound.catalog, mass, bound.selected, bound.declared, bound.quantities,
+        study, policy, cross_check=bound.cross_check, table_policy=bound.table_policy, reserve=reserve,
+    )
+    provenance = dict(
+        model_sha256=fingerprint._package_digest().hex(), source_git=_source_git(Path(__file__).resolve().parent),
+        solver_versions=fingerprint.solver_versions(command), reference_dimensions=_reference_dimensions(candidate),
+        model_settings=_model_settings(), avl_executable_sha256=digest, avl_execution=avl_execution(),
+    )
+    return FlyingWingScreenInputs(setup, command, bound.hashes, provenance, bound.catalog, bound.intent)
+
+
+def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_revision, cross_check_setting):
+    bound = _read_bound_inputs(design, revision, cases, predicted_payload_lb, catalog_dir, cross_check_setting)
+    intent, declared, quantities = bound.intent, bound.declared, bound.quantities
+    candidate, inputs, selected, catalog, hashes = (bound.candidate, bound.inputs, bound.selected,
+                                                    bound.catalog, bound.hashes)
+    hand_launch = bound.hand_launch
+    finalist = None
+    if hand_launch and candidate and candidate.export_mode == "full":
+        from .mvp_fw_finalist import NO_LIGHT_REVISION, finalist_match
+
+        if light_revision not in (None, NO_LIGHT_REVISION):
+            child(bound.geometry, light_revision)
+        with stage("finalist_match"):
+            finalist = finalist_match(bound.geometry, candidate, light_revision,
+                                      workbook_sha256=hashes["workbook.xlsx"], catalog_sha256=hashes["catalog"])
+    elif light_revision is not None:
+        raise ValueError("light_revision applies only to a full flying-wing export")
+    if hand_launch:
+        from .mvp_fw_avl import avl_execution
+
+        avl_command, avl_sha256 = _bound_avl()
+        versions = fingerprint.solver_versions(avl_command)
+    else:
+        versions = fingerprint.solver_versions()
+    model_hash = fingerprint._package_digest().hex()
+    legal = quantities.get("takeoff_mass")
+    payload_cap = quantities.get("payload_capacity")
+    target = min(
+        legal["takeoff_mass_max"] if legal else math.inf,
+        legal["competition_mass_max"] * LB_KG if legal else math.inf,
+        payload_cap["takeoff_mass_cap"] * LB_KG if payload_cap else math.inf,
+    )
+    mass, mass_differences = _mass_setup(candidate, inputs, catalog, hashes, hand_launch=hand_launch)
     unknown = "Awaiting WingBuilder candidate geometry" if candidate is None else "Flight case unavailable"
     requirements = {check: row("cannot assess", unknown) for check in quantities}
     if "takeoff_mass" in quantities:
@@ -759,11 +864,11 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
             record["finalist_match"] = finalist
         return _evaluate_hand_launch(
             record, intent, declared, quantities, candidate, inputs, catalog, mass, selected, study_opts, policy,
-            avl_command=avl_command, cross_check=cross_check, table_policy=table_policy,
+            avl_command=avl_command, cross_check=bound.cross_check, table_policy=bound.table_policy,
         )
     if candidate:
         _run_candidate(record, candidate, inputs, catalog, quantities, flight_cases, target, mass,
-                       selected, study_opts, policy, table_policy=table_policy)
+                       selected, study_opts, policy, table_policy=bound.table_policy)
     record["requirements"] = requirement_report(declared, record["requirements"])
     check_ids = {check: identifier for identifier, checks in declared.items() for check in checks}
     labels = {key: check_ids.get(check, check) for key, check in SAE_CHECKS.items()}
@@ -814,21 +919,15 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
     if finalist and finalist["status"] == "not verified":
         record["not_checked"].append(finalist["reason"])
     record["not_checked"].extend(record["requirements"].get("envelope_fit", {}).get("not_checked", []))
-    from .mvp_fw_study import HandLaunchSetup, pitch_cross_check_outcome, run_hand_launch
+    from .mvp_fw_study import pitch_cross_check_outcome, run_hand_launch
 
     record["pitch_cross_check"] = cross_check
     if candidate and not any(check not in {"print_fit", "spar", "envelope_fit"} for check in quantities):
         record["pitch_cross_check"] = {**cross_check, "effective": "off", "reason": "The intent has no flight checks"}
     elif candidate:
-        power, parameters, gap, motors = _power_installation(inputs, catalog, reserve, table_policy)
-        setup = HandLaunchSetup(
-            candidate=candidate, inputs=inputs, mass=mass, mass_cases=tuple(selected), power=power,
-            power_ranges=parameters, power_gap=gap, motors=motors, quantities=quantities,
-            design_atmosphere=design, warm_atmosphere=warm,
-            study={**study, "climb_angle_max_deg": climb_angle}, launch_to_stall=launch_ratio,
-            avionics_power_w=watts,
-            requirement_ids={check: identifier for identifier, checks in declared.items() for check in checks},
-            pitch_cross_check=cross_check,
+        setup = _hand_launch_setup(
+            candidate, inputs, catalog, mass, selected, declared, quantities, study, policy,
+            cross_check=cross_check, table_policy=table_policy, reserve=reserve,
         )
         with stage("hand_launch_study"):
             result = run_hand_launch(setup, avl_command=avl_command)
@@ -847,7 +946,7 @@ def _evaluate_hand_launch(record, intent, declared, quantities, candidate, input
             record["requirements"]["hand_launch_screen"]["status"] = "open"
         record["flight_evidence"] = result.flights
         record["not_checked"].extend(result.not_checked)
-        record["not_checked"].extend([gap] if gap else _motor_ratings(inputs, catalog))
+        record["not_checked"].extend([setup.power_gap] if setup.power_gap else _motor_ratings(inputs, catalog))
         measure.update(result.stall_measure)
         if measure["expected"] is not None and "reason" not in result.stall_measure:
             measure["reason"] = "Warm-day bare main-wing first-section stall estimate"

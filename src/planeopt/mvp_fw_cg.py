@@ -11,6 +11,14 @@ _BOUNDARY_TOLERANCE_M = .00005
 _REPORT_PRECISION_MM = .1
 
 
+def station_grid(low, high):
+    """Return the production grid on a finite positive-width interval, in metres."""
+    if not (isfinite(low) and isfinite(high) and low < high):
+        raise ValueError("The CG grid requires a finite positive-width interval")
+    count = 2 * ceil((high - low) / (2 * _STATION_SPACING_M))
+    return tuple(low + (high - low) * i / count for i in range(count)) + (high,)
+
+
 def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain, must_ids=CG_MUSTS,
                 coarse_checks=None):
     """Find a connected set of passing samples within the pack and root-chord limits.
@@ -134,8 +142,8 @@ def cg_interval(station_checks, pack_low, pack_high, root_le, root_te, *, domain
                     reason=f"{limit} limits the search domain")
 
     try:
-        count = 2 * ceil((high - low) / (2 * _STATION_SPACING_M))
-        stations = [low + (high - low) * i / count for i in range(count)] + [high]
+        stations = station_grid(low, high)
+        count = len(stations) - 1
         sampled = evaluate_coarse_stations((0, count, count // 2))
         spans = [(0, count // 2), (count // 2, count)]
         # Halve the unsampled gaps first. A coarse discontinuity or evidence gap

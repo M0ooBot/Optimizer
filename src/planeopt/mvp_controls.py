@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import asdict
 import math
@@ -16,7 +17,10 @@ import aerosandbox as asb
 import numpy as np
 
 from .mvp_inputs import ControlTravel
-from .mvp_runtime import MEMORY_ADVICE, infrastructure_failure
+from .mvp_runtime import (
+    MEMORY_ADVICE, WorkDeadlineExceeded, active_runtime, check_work_deadline, infrastructure_failure,
+    record_solver_call, solver_timeout,
+)
 
 # A state takes about half a second, but 8.9 s with 16 busy processes per core and over 20 s with 48. Past this limit
 # the AVL counts as hung and fails the evaluation.
@@ -184,12 +188,17 @@ def run_avl(executable, directory, keystrokes, timeout):
     iterations and solves a state in about half a second, so a timeout is not a
     slow convergence either.
     """
+    effective_timeout, deadline_limited = solver_timeout(timeout)
+    record_solver_call("avl_fresh")
     try:
         process = subprocess.run(
-            [executable, "airplane.avl"], cwd=directory, input="\n".join(keystrokes), text=True, timeout=timeout,
+            [executable, "airplane.avl"], cwd=directory, input="\n".join(keystrokes),
+            text=True, timeout=effective_timeout,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
     except subprocess.TimeoutExpired as error:
+        if deadline_limited:
+            raise WorkDeadlineExceeded from error
         raise infrastructure_failure(f"AVL did not finish a state within {timeout:g} s. The machine may be "
                                      f"overloaded. {MEMORY_ADVICE}") from error
     except OSError as error:
@@ -205,7 +214,24 @@ def run_avl(executable, directory, keystrokes, timeout):
         detail = process.stderr.strip()[-500:]
         raise infrastructure_failure(f"An AVL process ended abnormally with exit code {code}. "
                                      + (f"It reported: {detail}" if detail else MEMORY_ADVICE))
+    check_work_deadline()
     return process.stderr
+
+
+@contextmanager
+def avl_work_directory(*, ignore_cleanup_errors=False):
+    runtime = active_runtime()
+    strict = runtime is not None and runtime.screening
+    directory = tempfile.TemporaryDirectory(ignore_cleanup_errors=ignore_cleanup_errors and not strict)
+    try:
+        yield Path(directory.name)
+    finally:
+        try:
+            directory.cleanup()
+        except OSError as error:
+            if strict:
+                raise infrastructure_failure(f"Could not clean up the AVL working directory: {error}") from error
+            raise
 
 
 class _CardAVL(asb.AVL):
@@ -216,8 +242,8 @@ class _CardAVL(asb.AVL):
 
         AeroSandbox reports both as the same missing output file.
         """
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
-            directory = Path(directory)
+        check_work_deadline()
+        with avl_work_directory(ignore_cleanup_errors=True) as directory:
             self.write_avl(directory / "airplane.avl")
             commands = [*self._default_keystroke_file_contents(), *([] if run_command is None else [run_command])]
             run_avl(self.avl_command, directory, [*commands, "x", "st", "output.txt", "o", "", "", "quit"],

@@ -1,0 +1,224 @@
+"""The screen service shares the evaluation queue and publishes immutable attributed evidence."""
+
+import asyncio
+import json
+from pathlib import Path
+from threading import Event
+from types import SimpleNamespace
+
+import pytest
+
+from planeopt import mvp_evaluate, mvp_screen_service as screening
+from planeopt.mvp_fw_avl import avl_execution
+from planeopt.mvp_fw_screen import finish_cg_screen, make_stall_guard
+from planeopt.mvp_runtime import EvaluationRuntime, InfrastructureFailure, TaskResult, active_runtime
+from planeopt.mvp_server import compare, server
+from test_mvp_fw_screen import _outcomes, _plan, _trim
+from test_mvp_service import CATALOG, _candidate, design
+
+
+CATALOG_ROWS = [dict(id="stall", cases=[{"id": "warm/expected"}], missing_dependencies=[], time_estimate_s=None,
+                     time_estimate_basis="unknown")]
+
+
+def _row(category, criterion, case, condition, value, margin):
+    return dict(category=category, criterion=criterion, case_id=case, state="direct", coverage="screened",
+                outcome="pass" if margin >= 0 else "fail", method="direct", evidence_resolved=True, units="m/s",
+                condition=condition, margin=margin, task_ids=[case], declaration="declared",
+                thresholds={"max": 12.}, row=dict(reason="Test evidence", value=value, margin=margin))
+
+
+def _development(speed, *, selected):
+    stall = _row("stall", "stall_speed", "warm/expected", {"day": "warm"}, speed, 12. - speed)
+    cg = _row("cg", "cg_grid", "all", {"day": "warm", "phase": "cruise", "speed_ms": 12.}, 1., 1.)
+    cg["row"]["grid_status"] = "candidate"
+    categories = [dict(id=identifier, evidence=rows, coverage="screened", outcome="pass", criteria=[],
+                       missing_prerequisites=[], coverage_counts={})
+                  for identifier, rows in (("stall", [stall]), ("cg", [] if selected else [cg]))]
+    selected_outcomes = [dict(id="stall", cases=[dict(case_id="warm/expected", state="completed",
+                                                       evidence=[dict(category="stall", criterion="stall_speed",
+                                                                      case_id="warm/expected")], task_ids=["stall"])])]
+    return dict(status="completed", categories=categories, investigations=CATALOG_ROWS, tasks=[{"id": "stall"}],
+                selections=selected or [], selected_outcomes=selected_outcomes if selected else [],
+                remaining_selections=[], remaining_checks=[], coverage_complete=True, cg_screen=None,
+                stall_day_outcomes={"warm": {"state": "scoped", "full_day": False}}, unsupported_criteria=[])
+
+
+@pytest.fixture
+def service(design, monkeypatch):
+    pytest.importorskip("mcp")
+    _candidate(design)
+    provenance = dict(model_sha256="model", avl_executable_sha256="avl", solver_versions={"avl": "3.52"},
+                      avl_execution=avl_execution(), model_settings={"stall": {"mesh": (10, 20)}})
+    prepared = SimpleNamespace(avl_command="avl", input_hashes={"manifest": "digest"}, provenance=provenance)
+    monkeypatch.setattr(screening, "prepare_flying_wing_screen", lambda *args: prepared)
+    monkeypatch.setattr(screening, "investigation_catalog", lambda _: CATALOG_ROWS)
+    monkeypatch.setattr(screening, "_bound_avl", lambda: ("avl", "avl"))
+    monkeypatch.setattr(screening.fingerprint, "require_unchanged_package", lambda: None)
+    return server(design.parent, CATALOG)
+
+
+async def _call(service, design, tool, **kwargs):
+    _, structured = await service.call_tool(tool, {"design_folder": design.name, **kwargs})
+    return structured
+
+
+def test_parent_child_uses_new_evidence_and_keeps_the_parent_immutable(design, service, monkeypatch):
+    runs = []
+
+    def develop(prepared, *, requests):
+        runs.append(requests)
+        return _development(13. if requests else 10., selected=requests)
+
+    monkeypatch.setattr(screening, "run_development", develop)
+
+    async def exercise():
+        parent = await _call(service, design, "screen_design", candidate_revision="sampled")
+        parent_path = Path(parent["result"])
+        parent_before = parent_path.read_bytes()
+        listed = await _call(service, design, "list_investigations", run_id=parent["run_id"])
+        assert listed["investigations"][0]["id"] == "stall"
+        with pytest.raises(Exception, match="unknown investigation.*out-of-scope"):
+            await _call(service, design, "investigate", run_id=parent["run_id"], requests=[
+                dict(id="typo", cases=["a"]), dict(id="stall", cases=["cold/expected"]),
+            ])
+        selection = {"id": "stall", "cases": ["warm/expected"]}
+        child = await _call(service, design, "investigate", run_id=parent["run_id"], requests=[selection, selection])
+        record = await _call(service, design, "get_evaluation", run_id=child["run_id"])
+        assert child["parent_id"] == parent["run_id"]
+        assert record["requested"] == [selection, selection] and runs == [None, [selection]]
+        assert record["cumulative"]["lineage"] == [parent["run_id"], child["run_id"]]
+        stall, cg = record["cumulative"]["evidence"]
+        assert stall["source_run_id"] == child["run_id"] and stall["outcome"] == "fail"
+        assert stall["previous"][0]["source_run_id"] == parent["run_id"]
+        assert cg["state"] == "superseded" and cg["value"] is None
+        assert cg["superseded_by"] == child["run_id"] and cg["source_run_id"] == parent["run_id"]
+        assert parent_path.read_bytes() == parent_before
+        with pytest.raises(ValueError, match="Expected an evaluation"):
+            compare(design, [parent["run_id"], child["run_id"]])
+
+        comparison = await _call(service, design, "screen_design", candidate_revision="sampled",
+                                 compare_to=child["run_id"])
+        rows = json.loads(Path(comparison["result"]).read_bytes())["comparison"]["rows"]
+        matched = next(row for row in rows if row["criterion"] == "stall_speed")
+        assert matched["signed_margin_change"] == 3. and matched["comparable"]
+
+        with (design / "intent.yaml").open("a", encoding="utf-8") as intent:
+            intent.write("\n# Edit the captured input after publishing a parent\n")
+        with pytest.raises(Exception, match="stale.*Run screen_design again"):
+            await _call(service, design, "investigate", run_id=parent["run_id"], requests=[selection])
+        assert runs == [None, [selection], None]
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("failure", ["input", "cleanup"])
+def test_checks_fail_before_atomic_publication(design, service, monkeypatch, failure):
+    def develop(prepared, *, requests):
+        if failure == "input":
+            (design / "intent.yaml").write_text("concurrent input change", encoding="utf-8")
+        return _development(10., selected=requests)
+
+    monkeypatch.setattr(screening, "run_development", develop)
+    if failure == "cleanup":
+        def broken_shutdown(self):
+            raise InfrastructureFailure("Test worker cleanup failed")
+
+        monkeypatch.setattr(EvaluationRuntime, "_shutdown", broken_shutdown)
+    with pytest.raises(Exception, match="changed after snapshot|worker cleanup failed"):
+        asyncio.run(_call(service, design, "screen_design", candidate_revision="sampled"))
+    assert not list((design / "runs").glob("*"))
+
+
+def test_queued_deadline_is_removed_and_reports_zero_calls(design, service, monkeypatch):
+    entered, release = Event(), Event()
+    real_solver = []
+
+    def evaluate(*args):
+        entered.set()
+        assert release.wait(10.)
+        return {"kind": "evaluation"}
+
+    def screen(prepared, *, check_stall):
+        real_solver.append(check_stall)
+        assert active_runtime().screening
+        plan = _plan()
+        return finish_cg_screen(plan, make_stall_guard(plan, prepared, None, requested=False),
+                                _outcomes(plan, _trim(), _trim(), _trim()))
+
+    monkeypatch.setattr(mvp_evaluate, "evaluate", evaluate)
+    monkeypatch.setattr(screening, "run_cg_screen", screen)
+    # Register after patching evaluate(), since server() closes over that entry point.
+    service = server(design.parent, CATALOG)
+
+    async def exercise():
+        first = asyncio.create_task(_call(service, design, "evaluate_candidate", candidate_revision="sampled",
+                                          include_detail=True))
+        try:
+            assert await asyncio.to_thread(entered.wait, 10.)
+            for invalid in (True, "2", float("inf"), 0, -2):
+                with pytest.raises(Exception, match="time_limit_s"):
+                    await _call(service, design, "screen_candidate_cg", candidate_revision="sampled", time_limit_s=invalid)
+            for invalid in (True, "2", 0):
+                with pytest.raises(Exception, match="cpu_limit|CPU limit"):
+                    await _call(service, design, "screen_candidate_cg", candidate_revision="sampled",
+                                compute={"mode": "custom", "cpu_limit": invalid})
+            expired = await _call(service, design, "screen_candidate_cg", candidate_revision="sampled", time_limit_s=.1)
+            assert expired["reason_code"] == "deadline_before_snapshot"
+            assert expired["phase"] == "queue" and expired["solver_call_count"] == 0
+            assert expired["run_id"] is expired["result"] is None
+            assert not real_solver and not (design / "runs").exists()
+        finally:
+            release.set()
+            await first
+        await _call(service, design, "screen_candidate_cg", candidate_revision="sampled")
+        assert real_solver == [False]
+
+    asyncio.run(exercise())
+
+
+def test_cutoff_before_validated_snapshot_discards_inputs(design, service, monkeypatch):
+    captured = []
+    prepare = screening.prepare_flying_wing_screen
+
+    def slow_input_bindings(local, revision, parts):
+        captured.append(local)
+        return prepare(local, revision, parts)
+
+    monkeypatch.setattr(screening, "prepare_flying_wing_screen", slow_input_bindings)
+    monkeypatch.setattr(screening.WorkDeadline, "expired", lambda self: bool(captured))
+    monkeypatch.setattr(screening.WorkDeadline, "remaining_work", lambda self: 1.)
+    monkeypatch.setattr(screening, "run_cg_screen", lambda *args, **kwargs: pytest.fail("A solver ran after the cutoff"))
+    result = asyncio.run(_call(service, design, "screen_candidate_cg", candidate_revision="sampled", time_limit_s=1.))
+    assert result["phase"] == "snapshot" and result["solver_call_count"] == 0
+    assert result["run_id"] is result["result"] is None
+    assert not captured[0].exists() and not (design / "runs").exists()
+
+
+def test_partial_cg_is_published_after_cleanup_in_original_order(design, service, monkeypatch):
+    scope_closed = []
+    shutdown = EvaluationRuntime._shutdown
+    save = screening.save_run
+
+    def stop(runtime):
+        shutdown(runtime)
+        scope_closed.append(True)
+
+    def save_after_cleanup(*args, **kwargs):
+        assert scope_closed == [True] and active_runtime() is None
+        return save(*args, **kwargs)
+
+    def partial(prepared, *, check_stall):
+        plan = _plan()
+        guard = make_stall_guard(plan, prepared, None, requested=False)
+        return finish_cg_screen(plan, guard, _outcomes(plan, TaskResult("interrupted", reason="deadline"), _trim(), _trim()))
+
+    monkeypatch.setattr(EvaluationRuntime, "_shutdown", stop)
+    monkeypatch.setattr(screening, "save_run", save_after_cleanup)
+    monkeypatch.setattr(screening, "run_cg_screen", partial)
+    result = asyncio.run(_call(service, design, "screen_candidate_cg", candidate_revision="sampled", time_limit_s=5.))
+    assert result["status"] == "inconclusive" and result["timing"]["soft_goal_met"] is False
+    assert result["remaining_checks"] == [{"task_id": "cg.station.0", "work": "interrupted", "omission": "deadline"}]
+    record = json.loads(Path(result["result"]).read_bytes())
+    assert [row["work"] for row in record["grid"]] == ["interrupted", "completed", "completed"]
+    assert record["proposed_station_mm"] is result["proposed_station_mm"] is None

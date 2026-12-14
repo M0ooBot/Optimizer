@@ -326,7 +326,7 @@ def span_loading(airplane, atmosphere, sample):
         configured, sample["speed_ms"], sample["alpha_deg"], atmosphere=atmosphere,
         spanwise_resolution=MESH_CHECK_STRIPS, xyz_ref=cg,
     )
-    lattice.run()
+    aero._run_ll_model(lattice)
     y = (lattice.front_left_vertices[:, 1] + lattice.front_right_vertices[:, 1]) / 2
     gamma = np.ravel(lattice.vortex_strengths)
     return dict(**fit_loading_exponent((y - y0) / (y1 - y0), gamma),
