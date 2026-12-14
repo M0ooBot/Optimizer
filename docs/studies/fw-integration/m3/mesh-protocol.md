@@ -22,25 +22,23 @@ The fixed requests keep per-case progress and native blobs as they complete. A f
 
 ## Running
 
-Run from the frozen expanded source in WSL. Overlay the two mesh tools and this protocol if the freeze predates them. Pass the original frozen Git root with `--git-root`. Replace the capture output arguments with new directories.
+Run from the frozen expanded source in WSL. Overlay the two mesh tools and this protocol if the freeze predates them. Set `BENCH_PYTHON` to the benchmark virtual environment's Python, `GIT_ROOT` to the original frozen Git checkout, `INPUTS` to the frozen M0 fixture and `VSM_DEPS` to the benchmark VSM dependencies. Set `REFERENCE` and `SENSITIVITY` to fresh expanded capture directories. Publish both expanded requests before the fixed comparison and set `PORTABLE_REFERENCE` and `PORTABLE_SENSITIVITY` to the resulting request directories. Set `COMPARE_OUTPUT` and `TIMING_OUTPUT` to fresh directories.
 
 ```sh
-PYTHON=/home/m0obot/fw-m3-live-U92602/.venv/bin/python
-GIT_ROOT=/mnt/c/Users/M0obo/.codex/worktrees/fw-m3-run/Optimizer
-export PYTHONPATH=src:.:/tmp/fw-m2-vsm-deps
+export PYTHONPATH="src:.:$VSM_DEPS"
 
-"$PYTHON" -m tools.fw_m3_mesh roster
-"$PYTHON" -m tools.fw_m3_benchmark run --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
-  --chords 12 --cpus 0,1,2,3,4,5,6,7 --workers 5 --label expanded-cold --output "$HOME/fw-m3-expanded12"
-"$PYTHON" -m tools.fw_m3_benchmark run --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
-  --chords 6 --cpus 8,9,10,11,12,13,14,15 --workers 2 --label mesh-six --output "$HOME/fw-m3-mesh6"
-"$PYTHON" -m tools.fw_m3_mesh compare --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
-  --reference "$HOME/fw-m3-expanded12" --sensitivity "$HOME/fw-m3-mesh6" --output "$HOME/fw-m3-mesh-compare"
-"$PYTHON" -m tools.fw_m3_mesh timing --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
-  --output "$HOME/fw-m3-mesh-timing"
-"$PYTHON" -m tools.fw_m3_mesh replay "$HOME/fw-m3-mesh-compare" \
-  --reference "$HOME/fw-m3-expanded12" --sensitivity "$HOME/fw-m3-mesh6"
-"$PYTHON" -m tools.fw_m3_mesh replay "$HOME/fw-m3-mesh-timing"
+"$BENCH_PYTHON" -m tools.fw_m3_mesh roster
+"$BENCH_PYTHON" -m tools.fw_m3_benchmark run --git-root "$GIT_ROOT" --inputs "$INPUTS" --avl "$(command -v avl)" \
+  --chords 12 --cpus 0,1,2,3,4,5,6,7 --workers 5 --label expanded-cold --output "$REFERENCE"
+"$BENCH_PYTHON" -m tools.fw_m3_benchmark run --git-root "$GIT_ROOT" --inputs "$INPUTS" --avl "$(command -v avl)" \
+  --chords 6 --cpus 8,9,10,11,12,13,14,15 --workers 2 --label mesh-six --output "$SENSITIVITY"
+"$BENCH_PYTHON" -m tools.fw_m3_mesh compare --git-root "$GIT_ROOT" --inputs "$INPUTS" --avl "$(command -v avl)" \
+  --reference "$PORTABLE_REFERENCE" --sensitivity "$PORTABLE_SENSITIVITY" --output "$COMPARE_OUTPUT"
+"$BENCH_PYTHON" -m tools.fw_m3_mesh timing --git-root "$GIT_ROOT" --inputs "$INPUTS" --avl "$(command -v avl)" \
+  --output "$TIMING_OUTPUT"
+"$BENCH_PYTHON" -m tools.fw_m3_mesh replay "$COMPARE_OUTPUT" \
+  --reference "$PORTABLE_REFERENCE" --sensitivity "$PORTABLE_SENSITIVITY"
+"$BENCH_PYTHON" -m tools.fw_m3_mesh replay "$TIMING_OUTPUT"
 ```
 
 Replay uses archived outputs and performs zero native solves. It verifies both expanded arms with the expanded benchmark replay and validates fixed commands, physical conditions, native attempt identities, artifact hashes and frozen solver source hashes. The comparison reports changes to governing cases separately from changes to mission classifications. Keep the expanded and fixed evidence directories, their provenance, and the comparison together. Artifact hashes and solver bindings identify the evidence after relocation.

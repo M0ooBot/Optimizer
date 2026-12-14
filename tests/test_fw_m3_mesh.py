@@ -1,10 +1,11 @@
+from argparse import Namespace
 from copy import deepcopy
 import json
 
 import pytest
 
 from tools.fw_m3_benchmark import DEFAULT_MISSION, SOURCE_AVL_SHA256
-from tools.fw_m3_mesh import ORDER, timing_cases, verify_state
+from tools.fw_m3_mesh import ORDER, local_paths, portable, portable_stamp, timing_cases, verify_state
 from tools.fw_m3_mesh_compare import fixed_command, mesh_roster, points, retrims, verdict
 
 
@@ -89,7 +90,7 @@ def test_fixed_replay_binds_native_rates_conditions_and_process():
     coefficients = captured["loads"]["totals"]["coefficients"]
     coefficients.update(Alpha=command["alpha_deg"], pitch=command["elevator_deg"],
                         roll=command["aileron_deg"], Beta=0., **{"pb/2V": -.09, "qc/2V": 0., "rb/2V": 0.})
-    captured["avl"].update(solver=dict(executable_sha256=SOURCE_AVL_SHA256),
+    captured["avl"].update(solver=dict(executable_sha256=SOURCE_AVL_SHA256, executable="<stock-avl-3.52>"),
                            mesh=dict(surfaces=[dict(chordwise_panels=12)]))
     native = {"stdout.txt": b"Athena Vortex Lattice\n Program Version  3.52\n"}
     verify_state(key, request, captured, native, 12)
@@ -98,3 +99,17 @@ def test_fixed_replay_binds_native_rates_conditions_and_process():
     coefficients["pb/2V"] = .09
     with pytest.raises(ValueError, match="native commands"):
         verify_state(key, request, captured, native, 12)
+
+
+def test_portable_mesh_references_and_state_bindings(tmp_path):
+    args = Namespace(action="compare", avl=tmp_path / "avl", inputs=tmp_path / "fixture",
+                     output=tmp_path / "output", reference=tmp_path / "full-12", sensitivity=tmp_path / "full-6")
+    names = local_paths(args)
+    stamp = portable_stamp(args, {"command": [str(args.reference), str(args.sensitivity)]}, names)
+    assert stamp["command"][-4:] == ["--reference", "<portable-expanded-12>",
+                                     "--sensitivity", "<portable-expanded-6>"]
+    assert portable({"solver": {"executable": str(args.avl), "executable_sha256": SOURCE_AVL_SHA256},
+                     "failure": f"{args.output}/failure.json"}, names) == {
+        "solver": {"executable": "<stock-avl-3.52>", "executable_sha256": SOURCE_AVL_SHA256},
+        "failure": "<request-output>/failure.json",
+    }

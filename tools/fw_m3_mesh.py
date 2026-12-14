@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack, contextmanager, suppress
 import gzip
 from hashlib import sha256
+from io import BytesIO
 import json
 from math import isclose
 import multiprocessing as mp
@@ -17,6 +18,7 @@ import signal
 from statistics import median
 import subprocess
 import sys
+from tarfile import TarInfo, open as tar_open
 from time import perf_counter
 
 from tools.fw_m3_benchmark import DEFAULT_MISSION, ROOT, SOURCE_AVL_SHA256, THREAD_LIMITS, emit, provenance, read_json
@@ -30,6 +32,80 @@ from tools.fw_successor_benchmark import SampleTree, system_load, utc
 ORDER = (("cold", (12, 6)), ("warm-1", (12, 6)), ("warm-2", (6, 12)), ("warm-3", (12, 6)))
 HOST_TIMEOUT_S = 120
 INACTIVITY_TIMEOUT_S = 600
+PATH_ARGUMENTS = {
+    "avl": "<stock-avl-3.52>",
+    "inputs": "<m0-inputs>",
+    "mission": "<mission-json>",
+    "git_root": "<git-checkout>",
+    "output": "<request-output>",
+    "reference": "<portable-expanded-12>",
+    "sensitivity": "<portable-expanded-6>",
+}
+
+
+def local_paths(args, **overrides):
+    options = vars(args) | overrides
+    names = {str(Path(options[name]).resolve()): token for name, token in PATH_ARGUMENTS.items()
+             if options.get(name) is not None}
+    for path, token in ((ROOT, "<frozen-source>"), (Path(sys.executable), "<benchmark-python>"),
+                        (Path.home(), "<operator-home>")):
+        names.setdefault(str(path), token)
+    for path, token in list(names.items()):
+        if match := re.match(r"^/mnt/([a-z])/([^/]+/[^/]+)(?:/|$)", path):
+            drive, account = match.groups()
+            if account.lower().startswith("users/"):
+                names.setdefault(f"/mnt/{drive}/{account}", "<operator-windows-home>")
+            windows = f"{drive.upper()}:{path[6:]}"
+            names.setdefault(windows, token)
+            names.setdefault(windows.replace("/", "\\"), token)
+    return dict(sorted(names.items(), key=lambda item: -len(item[0])))
+
+
+def portable(value, names):
+    if isinstance(value, str):
+        for path, token in names.items():
+            value = re.sub(re.escape(path) + r"(?![\w.-])", lambda _: token, value)
+    elif isinstance(value, dict):
+        stock_solver = value.get("executable_sha256") == SOURCE_AVL_SHA256
+        value = {key: PATH_ARGUMENTS["avl"] if key == "executable" and stock_solver
+                 else portable(item, names) for key, item in value.items()}
+    elif isinstance(value, (list, tuple)):
+        value = [portable(item, names) for item in value]
+    return value
+
+
+def portable_archive(output, stamp, names):
+    """Preserve solver bytes and replace local invocation examples in archived prose."""
+    clean_tar = BytesIO()
+    source = output / "source.tar.gz"
+    original = {}
+    with tar_open(source, "r:gz") as reader, tar_open(fileobj=clean_tar, mode="w") as writer:
+        for entry in reader:
+            data = reader.extractfile(entry).read()
+            clean = portable(data.decode("utf8"), names).encode("utf8")
+            if clean != data:
+                if not entry.name.endswith(".md"):
+                    raise ValueError(f"Local path in frozen code: {entry.name}")
+                original[entry.name] = stamp["source_sha256"][entry.name]
+                stamp["source_sha256"][entry.name] = sha256(clean).hexdigest()
+            item = TarInfo(entry.name)
+            item.size = len(clean)
+            writer.addfile(item, BytesIO(clean))
+    if original:
+        atomic(source, gzip.compress(clean_tar.getvalue(), compresslevel=1, mtime=0))
+        stamp["original_prose_sha256"] = original
+    patch = gzip.decompress((output / "tracked.patch.gz").read_bytes())
+    if any(path.encode() in patch for path in names):
+        raise ValueError("Local invocation path in frozen tracked patch")
+
+
+def portable_stamp(args, stamp, names):
+    stamp = portable(stamp, names)
+    stamp["command"] = ["python", "-m", "tools.fw_m3_mesh", args.action]
+    for key, token in PATH_ARGUMENTS.items():
+        if getattr(args, key, None) is not None:
+            stamp["command"].extend((f"--{key.replace('_', '-')}", token))
+    return stamp
 
 
 def timing_cases(mission):
@@ -60,9 +136,19 @@ def capture_group(args, mission, output, group):
     worker = output / "sessions" / group[0][0]
     worker.mkdir()
     blobs = BlobWriter(output / "blobs")
+    names = local_paths(args, output=output)
     captured = {}
+
     def save(number, artifacts):
-        captured[number] = {name: blobs.put(data) for name, data in artifacts.items()}
+        record = {}
+        for name, data in artifacts.items():
+            if name == "stdout.txt":
+                data = portable(data.decode("utf8", errors="surrogateescape"), names).encode(
+                    "utf8", errors="surrogateescape")
+            if any(path.encode() in data for path in names):
+                raise ValueError(f"Local invocation path in native artifact: {name}")
+            record[name] = blobs.put(data)
+        captured[number] = record
 
     results = {}
     started = perf_counter()
@@ -89,11 +175,11 @@ def capture_group(args, mission, output, group):
             number = state["state_id"]
             if state["counts"]["operating_points"] != 1 or number not in captured:
                 raise ValueError(f"Incomplete native point for {key}")
-            results[key] = dict(state=blobs.put(encoded(state)), native=captured.pop(number),
+            results[key] = dict(state=blobs.put(encoded(portable(state, names))), native=captured.pop(number),
                                 elapsed_s=perf_counter()-begin)
             atomic(output / "progress" / f"{key}.json", encoded(results[key]))
         counts = evaluator.counts
-        bindings = evaluator.mission_bindings
+        bindings = portable(evaluator.mission_bindings, names)
     return dict(cases=results, counts=counts, solver=bindings, elapsed_s=perf_counter()-started,
                 affinity=sorted(os.sched_getaffinity(0)), pid=os.getpid())
 
@@ -197,7 +283,8 @@ def request(child, commands, output, startup_s=None):
             if response["event"] != "result":
                 raise RuntimeError("Unexpected fixed-command server reply")
     except BaseException as error:
-        atomic(output / "failure.json", encoded(dict(error=repr(error), observed_utc=utc())))
+        names = local_paths(argparse.Namespace(), output=output)
+        atomic(output / "failure.json", encoded(dict(error=portable(repr(error), names), observed_utc=utc())))
         raise
     receipt = received-submitted
     resources = sampler.report()
@@ -219,6 +306,7 @@ def verify_state(key, requested, state, native, chords):
     if (state["counts"]["process_starts"] != 1 or state["counts"]["operating_points"] != 1
             or not re.search(rb"Athena Vortex Lattice\s+Program\s+Version\s+3\.52\b", native["stdout.txt"])
             or avl["solver"]["executable_sha256"] != SOURCE_AVL_SHA256
+            or avl["solver"]["executable"] != PATH_ARGUMENTS["avl"]
             or not avl["mesh"]["surfaces"]
             or any(surface["chordwise_panels"] != chords for surface in avl["mesh"]["surfaces"])):
         raise ValueError(f"Fixed observation lacks the requested fresh stock lattice: {key}")
@@ -260,7 +348,8 @@ def replay_fixed(output, commands, chords, *, expected_invariants=None):
     seen = set()
     points = {}
     for group in result["groups"]:
-        if group["affinity"] != list(range(8)) or group["solver"]["chordwise_panels"] != chords:
+        if (group["affinity"] != list(range(8)) or group["solver"]["chordwise_panels"] != chords
+                or group["solver"]["solver"]["executable"] != PATH_ARGUMENTS["avl"]):
             raise ValueError("Fixed-command worker bindings differ")
         invariants = mesh_invariants(group["solver"])
         if expected_invariants is None:
@@ -345,6 +434,9 @@ def timing_report(output, commands):
 
 def comparison(args, mission, *, offline=False):
     roots = (args.reference, args.sensitivity)
+    for root in roots:
+        if read_json(root / "release.json")["schema"] != "fw-m3-portable-request-v1":
+            raise ValueError("Mesh comparison requires published expanded requests")
     reference, sensitivity = validate_expanded(roots)
     if reference["mission"] != mission:
         raise ValueError("Fixed-command workload differs from the expanded evidence mission")
@@ -461,7 +553,9 @@ def main():
             raise ValueError("The mesh experiment requires the frozen stock AVL 3.52 executable")
         args.output.mkdir(parents=True)
         args.workers = 4
-        stamp = provenance(args)
+        names = local_paths(args)
+        stamp = portable_stamp(args, provenance(args), names)
+        portable_archive(args.output, stamp, names)
         for name in ("fw_m3_mesh.py", "fw_m3_mesh_compare.py"):
             source = (ROOT / "tools" / name).read_bytes()
             atomic(args.output / name, source)
@@ -476,7 +570,7 @@ def main():
                 publish_report(args.output, result)
                 print(result["eligibility"], flush=True)
         except BaseException as error:
-            atomic(args.output / "failure.json", encoded(dict(error=repr(error), observed_utc=utc())))
+            atomic(args.output / "failure.json", encoded(dict(error=portable(repr(error), names), observed_utc=utc())))
             raise
 
 
