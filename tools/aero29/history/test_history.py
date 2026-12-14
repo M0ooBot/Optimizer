@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from tools.aero29.history.loading import matched_lift, overlap, state_totals
+from tools.aero29.history.loading import first_guarded_curve, matched_lift, overlap, state_totals
 from tools.aero29.history.sweep_sections import sweep_sections
 
 
@@ -59,6 +59,11 @@ class HistoricalAuditTests(unittest.TestCase):
         self.assertIsNone(matched_lift([start, end], .35))
         with self.assertRaisesRegex(ValueError, "strictly"):
             matched_lift([end, start], .2)
+
+    def test_guarded_interval_cannot_bridge_a_refused_sample(self):
+        refused = {"section_incidence_guard": {"status": "outside_model_range"}}
+        self.assertEqual(first_guarded_curve([0, 4, 6, 8], [{}, {}, refused, {}]), [0, 4])
+        self.assertEqual(first_guarded_curve([0, 4], [refused, {}]), [4])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,408 @@
+[
+  {
+    "case": "c4",
+    "model": "finned",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.1272784258223419,
+        "lift_n": 1.8035751104001385,
+        "closure_n": -2.220446049250313e-16,
+        "within_50_mm_n": 0.15495873511554642,
+        "within_150_mm_n": 0.6568135377725176,
+        "inner_60pct_semispan_n": 1.6297680450292382,
+        "outer_40pct_main_n": 0.40462380107843043,
+        "outside_main_semispan_n": -0.23081673570753014,
+        "within_150_mm_share": 0.36417309929875774,
+        "inner_60pct_semispan_share": 0.9036319228577402,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3227370976629857,
+        "lift_n": 4.573285635699337,
+        "closure_n": -1.0658141036401503e-14,
+        "within_50_mm_n": 0.19860886606809652,
+        "within_150_mm_n": 0.8677186901014684,
+        "inner_60pct_semispan_n": 2.4756371906001187,
+        "outer_40pct_main_n": 1.4930157458960398,
+        "outside_main_semispan_n": 0.6046326992031785,
+        "within_150_mm_share": 0.18973638631447054,
+        "inner_60pct_semispan_share": 0.5413257311712938,
+        "mirror_right_minus_left_lift_n": -8.881784197001252e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null
+    },
+    "first_limit_fit": {
+      "status": "unresolved",
+      "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples",
+      "mass_kg": 0.9012492547163965
+    }
+  },
+  {
+    "case": "c4",
+    "model": "finned",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.2771592273860243,
+        "lift_n": 3.927432955754074,
+        "closure_n": -4.220926359987942e-06,
+        "within_50_mm_n": 0.7719738725502093,
+        "within_150_mm_n": 2.1327814228090887,
+        "inner_60pct_semispan_n": 3.5833471078625263,
+        "outer_40pct_main_n": 0.5778349732520485,
+        "outside_main_semispan_n": -0.23374912536050063,
+        "within_150_mm_share": 0.5430471880326703,
+        "inner_60pct_semispan_share": 0.9123891224196639,
+        "mirror_right_minus_left_lift_n": 2.220446049250313e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6359473424223101,
+        "lift_n": 9.011572785469328,
+        "closure_n": -1.2285126160804793e-05,
+        "within_50_mm_n": 1.17330044274759,
+        "within_150_mm_n": 3.358556219035783,
+        "inner_60pct_semispan_n": 6.14496172545018,
+        "outer_40pct_main_n": 2.099426903029995,
+        "outside_main_semispan_n": 0.7671841569891527,
+        "within_150_mm_share": 0.3726936794486388,
+        "inner_60pct_semispan_share": 0.6818966979169937,
+        "mirror_right_minus_left_lift_n": 2.6645352591003757e-15
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "unresolved",
+        "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples",
+        "mass_kg": 0.9012492547163965
+      },
+      "native_cl_norm": {
+        "status": "unresolved",
+        "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples",
+        "mass_kg": 0.9012492547163965
+      }
+    }
+  },
+  {
+    "case": "c4-sweep-only",
+    "model": "finned",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.12563062983071874,
+        "lift_n": 1.780225325718979,
+        "closure_n": 1.5543122344752192e-15,
+        "within_50_mm_n": 0.15575715742023655,
+        "within_150_mm_n": 0.6747662576309792,
+        "inner_60pct_semispan_n": 1.6838534910808192,
+        "outer_40pct_main_n": 0.35151100143329606,
+        "outside_main_semispan_n": -0.25513916679513615,
+        "within_150_mm_share": 0.37903418622497215,
+        "inner_60pct_semispan_share": 0.9458653726324008,
+        "mirror_right_minus_left_lift_n": -2.886579864025407e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.33291151118136836,
+        "lift_n": 4.71746025811561,
+        "closure_n": 3.552713678800501e-15,
+        "within_50_mm_n": 0.20081443831307866,
+        "within_150_mm_n": 0.9009489360704225,
+        "inner_60pct_semispan_n": 2.628321008312021,
+        "outer_40pct_main_n": 1.525444659868687,
+        "outside_main_semispan_n": 0.5636945899349017,
+        "within_150_mm_share": 0.1909817755264581,
+        "inner_60pct_semispan_share": 0.5571474616644474,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null
+    },
+    "first_limit_fit": {
+      "status": "unresolved",
+      "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples",
+      "mass_kg": 0.9012492547163965
+    }
+  },
+  {
+    "case": "c4-sweep-only",
+    "model": "finned",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.2764975619629215,
+        "lift_n": 3.918056949719978,
+        "closure_n": 4.384778859556349e-06,
+        "within_50_mm_n": 0.7776703777045695,
+        "within_150_mm_n": 2.1508777535496204,
+        "inner_60pct_semispan_n": 3.6077698455609575,
+        "outer_40pct_main_n": 0.5589384333518463,
+        "outside_main_semispan_n": -0.24865132919282562,
+        "within_150_mm_share": 0.548965413507668,
+        "inner_60pct_semispan_share": 0.9208058718541096,
+        "mirror_right_minus_left_lift_n": 2.220446049250313e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6422883107769044,
+        "lift_n": 9.101426290698441,
+        "closure_n": 1.0676973190015815e-06,
+        "within_50_mm_n": 1.1918360489598312,
+        "within_150_mm_n": 3.4175361450840978,
+        "inner_60pct_semispan_n": 6.247874473632866,
+        "outer_40pct_main_n": 2.1015596985225145,
+        "outside_main_semispan_n": 0.7519921185430611,
+        "within_150_mm_share": 0.3754945693046795,
+        "inner_60pct_semispan_share": 0.6864720181295239,
+        "mirror_right_minus_left_lift_n": 0.0
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "unresolved",
+        "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples",
+        "mass_kg": 0.9012492547163965
+      },
+      "native_cl_norm": {
+        "status": "unresolved",
+        "reason": "Panel 660 at -6.78\u00b0 is outside the attached-flow range for the linear loading samples",
+        "mass_kg": 0.9012492547163965
+      }
+    }
+  },
+  {
+    "case": "c5",
+    "model": "finned",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.5116,
+    "area_m2": 0.3319567379176614,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9147507083932752,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.15423681928545674,
+        "lift_n": 2.1621253401156144,
+        "closure_n": 1.3322676295501878e-15,
+        "within_50_mm_n": 0.11279686487410373,
+        "within_150_mm_n": 0.5297736915170552,
+        "inner_60pct_semispan_n": 1.4686217376728536,
+        "outer_40pct_main_n": 0.7300170181711123,
+        "outside_main_semispan_n": -0.03651341572835154,
+        "within_150_mm_share": 0.24502450514211488,
+        "inner_60pct_semispan_share": 0.6792491214197243,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 647 at -7.24\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.36247137053289874,
+        "lift_n": 5.081202652689258,
+        "closure_n": 1.7763568394002505e-15,
+        "within_50_mm_n": 0.15486217350494025,
+        "within_150_mm_n": 0.7491161699011576,
+        "inner_60pct_semispan_n": 2.3629815143381805,
+        "outer_40pct_main_n": 1.815973866299224,
+        "outside_main_semispan_n": 0.902247272051854,
+        "within_150_mm_share": 0.14742891026097593,
+        "inner_60pct_semispan_share": 0.46504374571393203,
+        "mirror_right_minus_left_lift_n": -8.881784197001252e-16,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 698 at -7.34\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null
+    },
+    "first_limit_fit": {
+      "status": "unresolved",
+      "reason": "Panel 647 at -7.24\u00b0 is outside the attached-flow range for the linear loading samples",
+      "mass_kg": 0.9012492547163965
+    }
+  },
+  {
+    "case": "c5",
+    "model": "finned",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.5116,
+    "area_m2": 0.3319567379176614,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9147507083932752,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3012353336899954,
+        "lift_n": 4.222782545222876,
+        "closure_n": 4.0084537564766265e-06,
+        "within_50_mm_n": 0.7445962882551809,
+        "within_150_mm_n": 2.0924337590532875,
+        "inner_60pct_semispan_n": 3.6268090190560307,
+        "outer_40pct_main_n": 0.9551606758233793,
+        "outside_main_semispan_n": -0.35918714965653376,
+        "within_150_mm_share": 0.49551065835023955,
+        "inner_60pct_semispan_share": 0.8588671048569492,
+        "mirror_right_minus_left_lift_n": 4.440892098500626e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6814534673850503,
+        "lift_n": 9.552763190843335,
+        "closure_n": -5.231402743888225e-06,
+        "within_50_mm_n": 1.1642506419543848,
+        "within_150_mm_n": 3.3768626515150864,
+        "inner_60pct_semispan_n": 6.228585182020225,
+        "outer_40pct_main_n": 2.500155172193285,
+        "outside_main_semispan_n": 0.8240228366298243,
+        "within_150_mm_share": 0.3534959031280007,
+        "inner_60pct_semispan_share": 0.6520192176427598,
+        "mirror_right_minus_left_lift_n": -8.881784197001252e-16
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "unresolved",
+        "reason": "Panel 647 at -7.24\u00b0 is outside the attached-flow range for the linear loading samples",
+        "mass_kg": 0.9012492547163965
+      },
+      "native_cl_norm": {
+        "status": "unresolved",
+        "reason": "Panel 647 at -7.24\u00b0 is outside the attached-flow range for the linear loading samples",
+        "mass_kg": 0.9012492547163965
+      }
+    }
+  }
+]

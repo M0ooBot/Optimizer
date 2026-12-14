@@ -2,10 +2,16 @@
 
 ## What was replayed
 
-The original C4 and C5 run snapshots survive in Ubuntu under
-~/repos/Optimizer-fw3-loop/designs/flying-wing-1/runs. Each has its own frozen source
-bundle, workbook, catalog and result. The main-wing sections and the result SHA-256s
-are in the [C4 replay](c4-w7-replay.json) and [C5 replay](c5-w7-replay.json).
+The [C4 frozen archive](c4-frozen.tar.gz) and [C5 frozen archive](c5-frozen.tar.gz)
+contain their exact bound geometry, workbook, intent and catalog. Each includes
+a replay record with the original warm W7 arrays, nominal launch states,
+machine-independent provenance, and a file hash manifest. The predictor
+provenance preserves selected coarse LL, coarse AVL and trim outputs with
+the original predictor record and script hashes. The packages are 2.18 MB
+and 2.38 MB and omit host runtime data and executables. The full original run
+snapshots also survive under the historical WSL repository. See the
+[C4 replay](c4-w7-replay.json) and [C5 replay](c5-w7-replay.json) for their
+original result and section hashes.
 The saved AVL binary matches SHA-256
 fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a.
 The warm nominal W7 replay used the archived sections and workbook-derived mass,
@@ -100,13 +106,12 @@ Sidecars record geometry reference data and both hinge endpoints.
 Use the main-wing rows through the fin joint for the bare comparison, with both
 halves mirrored. No propeller flow, motor, control-gap or cutout is included.
 
-Start the paired CFD comparison at neutral elevons, 4° and 8.45 m/s, at 293.15 K,
-99535.9563 Pa, ρ = 1.182845 kg/m³ and ν = 1.533088 × 10⁻⁵ m²/s. Use fixed
-angle as the first comparison and preserve integrated strips. At 6°, direct LL4
-for C4 still returns CL = 0.3249, but the section-polar incidence guard refuses
-its use in the linear load fit. A 6° pair would stress-test the guard as well as
-the span loads. The original B19 CFD point cannot establish the physical
-C4→C5 direction.
+The paired CFD runs use neutral elevons, 8.45 m/s, 293.15 K, 99535.9563 Pa,
+ρ = 1.182845 kg/m³ and ν = 1.533088 × 10⁻⁵ m²/s. The primary two-grid
+comparison uses 5°. A reused-grid 6° pair tests the LL incidence-guard
+refusal. At 6°, LL still computes a lift result, but the guard refuses
+its use in the linear load fit. The 6° CFD calculations do not calibrate
+the guard against an observed physical stall.
 
 ## Controlled bare-wing comparison
 
@@ -127,11 +132,27 @@ runs/aero29-history/bare-matrix.
 | B19 | 1.584 | 1.851 | 68.38% | 87.00% |
 | B19 sweep-only | 1.546 | 1.848 | 72.35% | 87.25% |
 
-At matched CL 0.25, C4's shear increases LL inner share by 1.92 percentage
-points. The historical 0°–8° grid leaves a gap between AVL's lowest CL and LL's
-highest guard-passing CL. A negative AVL angle would supply a cross-model match
-within that load interval. B19 has a common bracket at CL 0.25. Its shear
-changes LL inner share from 57.20% to 59.79% and AVL from 78.67% to 78.96%.
+A [negative-angle AVL extension](negative-angle-avl.json) supplies the
+common historical lift bracket. This compares load fractions at matched CL
+using local brackets on each sampled solver curve. The C5 reference area is
+1.07% smaller, so at CL 0.25 it carries 3.505 N versus 3.543 N for both C4
+cases. The sweep-only comparison exactly matches force because it retains
+C4's reference area.
+
+| Bare geometry | LL angle at CL 0.25 | AVL angle at CL 0.25 | LL inner 60% share | AVL inner 60% share |
+| --- | ---: | ---: | ---: | ---: |
+| C4 | +3.302° | −0.918° | 65.30% | 88.74% |
+| C4 sweep-only | +3.023° | −0.935° | 67.22% | 89.17% |
+| C5 | +2.988° | −1.328° | 60.14% | 83.30% |
+| B19 | +7.849° | +5.957° | 57.20% | 78.67% |
+| B19 sweep-only | +7.735° | +5.946° | 59.79% | 78.96% |
+
+At matched CL 0.25, C4's shear increases inner share by 1.92 percentage
+points in LL and 0.43 in AVL. The 5.16- and 5.43-point C4→C5 outward
+redistributions are larger. The methods agree on the directions of these
+small-to-moderate changes and differ by more than 20 percentage points in
+the absolute distribution. The B19 sweep response is +2.59 points in LL
+and +0.29 in AVL and also leaves a large difference in loading.
 
 | Bare geometry | LL limit, m/s | LL region | LL inboard − outboard peak | LL elevon use | AVL limit range, m/s | AVL region |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -170,10 +191,54 @@ or doubled input twist does not explain the lift discrepancy.
 
 The [5° check](five-degree-guard.json) stays inside the LL4 section
 incidence guard on both C4 shapes, with 4.234 N on original C4 and
-4.431 N after the shear. Both fail the guard at 6°. Finned controlled
-comparisons, alternate-speed retrim and climb, and the negative-angle
-historical AVL sweep remain open. The retained archived finned trims use
-the actual historical masses.
+4.431 N after the shear. Both fail the guard at 6°.
+
+The [finned matrix](finned-matrix.json) repeats the 0° and 4° calculations
+on the continuous finned surface at the same speed. At 4°, the LL/AVL
+whole-aircraft lift is 4.57/9.01 N on C4, 4.72/9.10 N with the C4 shear,
+and 5.08/9.55 N on C5. Inner 60% share increases 1.58 points in LL and
+0.46 in AVL with the C4 shear. Adding the fins does not remove the loading
+disagreement. All three finned first-limit fits and both shared-polar AVL
+conventions are unresolved because a strip on the fin fails the shared
+0° incidence guard. C5 also fails the guard at 4°. The first-limit report
+uses only main-wing panels to find the critical location, but validating
+the whole-aircraft load fit still requires a valid fin incidence.
+These are solver coverage failures. The bare first limits remain finite.
+The retained archived finned trims use the actual historical masses.
+
+## Paired CFD and decision
+
+At 5° and 8.45 m/s, the fine bare CFD pair is closer to AVL on original
+C4's absolute inner-60% share (76.68% CFD, 77.33% AVL, 61.99% LL).
+The isolated sweep increases the centre ±150 mm force by 0.0286–0.0292 N
+across both grids and both fine-grid convergence windows. The share rise
+inside 60% is +0.39 to +0.73 percentage points. Global lift change
+varies from −0.047 N on the coarse grid to +0.0025 N on the continued fine
+grid, so the sign of a total-lift benefit is unresolved. The follow-up
+5° fine continuation meets the residual and force-settling targets.
+Full C5 moves 2.83 percentage points of lift out of the inner 60% at 5°
+relative to C4. Its changed twist, centre and panel placement and fins
+cannot be attributed to sweep alone. [CFD meshes, convergence and plans](../cfd/README.md#historical-and-measured-checks)
+
+At 6°, C4 and its shear carry 8.461 and 8.477 N. The centre ±150 mm
+gain is +0.0346 N and the inner 60% share increases by +0.367 percentage
+points. At CL 0.569661 the interpolated 5°–6° CFD pair gains 0.388 points
+inside that region. The matched-lift stock AVL interpolation gains
+0.387 points. LL has no guard-valid bracket at this lift. The 6° pair
+meets the lift settling criterion but misses the last-80 residual
+criterion and has no second grid. Its 0.0165 N net difference is on
+the scale of combined force drift. The small area with reversed
+projected wall traction cannot locate physical first separation.
+[Historical 6° continuation and matched-lift evidence](../cfd/README.md#historical-and-measured-checks)
+
+The dimensional lift redistribution is small, and the SA runs use a
+fully turbulent model without boundary-layer mesh layers. The C4 pair
+does not bracket physical first separation or quantify elevon reserve.
+The evidence warrants reopening the use of LL as sole first-station
+authority. It leaves the stall rationale for C5 unresolved and gives no
+basis to reverse the design. Keep the independent designer span limit.
+The [decision log](../decision-log.csv) retains the separate trim and
+estimator-bias decisions.
 
 ## Repeat
 
@@ -185,14 +250,16 @@ NeuralFoil 0.3.3, NumPy 2.4.6, SciPy 1.18.0, and system AVL 3.52 under
 ~~~sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1
-historical_runs=~/repos/Optimizer-fw3-loop/designs/flying-wing-1/runs
-c4="$historical_runs/evaluation-d1e95959b4c04e938044dffe99e0a22b"
-c5="$historical_runs/evaluation-a98640351aea43c1a0bcac408357a177"
-b19=~/fw1-b/iteration19/flying-wing-1/runs/development_screen-a2f7ff2f38ca418da9bb273e6b6df495
 py=~/.venvs/pr27-fixes/bin/python
 results=docs/studies/fw3-issue-28/history
 scratch="$(mktemp -d)"
-mkdir "$scratch/c4" "$scratch/c5"
+mkdir "$scratch/c4" "$scratch/c5" "$scratch/b19"
+tar -xf "$results/c4-frozen.tar.gz" -C "$scratch"
+tar -xf "$results/c5-frozen.tar.gz" -C "$scratch"
+tar -xf docs/studies/fw3-issue-28/baseline/b19-frozen.tar.gz -C "$scratch/b19"
+c4="$scratch/evaluation-d1e95959b4c04e938044dffe99e0a22b"
+c5="$scratch/evaluation-a98640351aea43c1a0bcac408357a177"
+b19="$scratch/b19"
 git archive 1b5e6500 src | tar -xf - -C "$scratch/c4"
 git archive 5c58dea2 src | tar -xf - -C "$scratch/c5"
 
@@ -208,6 +275,14 @@ export PYTHONPATH="$PWD/src:$PWD"
     "$b19/inputs/designs/flying-wing-1/geometry/b19" runs/aero29-history/b19-sweep-only
 "$py" -m tools.aero29.history.loading --c4 "$c4" --c5 "$c5" --b19 "$b19" \
     --avl ~/.local/bin/avl --output "$scratch/bare" --summary "$results/bare-matrix.json" --models bare
+"$py" -m tools.aero29.history.loading --c4 "$c4" --c5 "$c5" --b19 "$b19" \
+    --avl ~/.local/bin/avl --only-avl --alphas -3 0 --match-cl .20 .25 \
+    --models bare --cases c4 c4-sweep-only c5 \
+    --output "$scratch/negative" --summary "$results/negative-angle-avl.json"
+"$py" -m tools.aero29.history.loading --c4 "$c4" --c5 "$c5" --b19 "$b19" \
+    --avl ~/.local/bin/avl --alphas 0 4 --match-cl .20 .25 \
+    --models finned --cases c4 c4-sweep-only c5 \
+    --output "$scratch/finned" --summary "$results/finned-matrix.json"
 "$py" -m unittest tools.aero29.history.test_history
 ~~~
 

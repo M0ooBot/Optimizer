@@ -149,6 +149,19 @@ def matched_lift(states, target):
     return {**first, **blend, "cl": target, "bracket_alpha_deg": [first["alpha_deg"], second["alpha_deg"]]}
 
 
+def first_guarded_curve(states, details):
+    """Keep one contiguous interval that passes the incidence guard."""
+    accepted = []
+    for state, detail in zip(states, details, strict=True):
+        failed = detail.get("section_incidence_guard", {}).get("status") == "outside_model_range"
+        if failed:
+            if accepted:
+                break
+            continue
+        accepted.append(state)
+    return accepted
+
+
 def summary(state, semispan, *, guard=None):
     return {
         **{key: state[key] for key in ("alpha_deg", "pitch_deg", "cl", "lift_n", "closure_n")},
@@ -328,10 +341,9 @@ def main():
                 state, sample = ll_state(plane, speed, case.atmosphere, alpha, 0., args.ll_strips)
                 states.append(state)
                 samples.append(sample)
-                guard = get_guard(sample, case.atmosphere, speed) if alpha else None
+                guard = get_guard(sample, case.atmosphere, speed) if alpha or label == "finned" else None
                 row["fixed_angles"].append(summary(state, tip, guard=guard))
-            accepted = [state for state, value in zip(states, row["fixed_angles"], strict=True)
-                        if value.get("section_incidence_guard", {}).get("status") != "outside_model_range"]
+            accepted = first_guarded_curve(states, row["fixed_angles"])
             for target in args.match_cl:
                 state = matched_lift(accepted, target) if len(accepted) >= 2 else None
                 row["matched_lift"][f"{target:.3f}"] = summary(state, tip) if state else None
