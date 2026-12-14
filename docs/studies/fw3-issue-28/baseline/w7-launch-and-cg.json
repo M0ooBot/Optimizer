@@ -1,0 +1,1046 @@
+[
+  {
+    "case": "production-ll",
+    "first_limit_m_s": 9.054025123122674,
+    "launch_speed_m_s": 10.864830147747208,
+    "launch_speed_max_m_s": 10,
+    "launch_cg_xyz_m": [
+      0.3064936194080153,
+      1.97713686571081e-20,
+      0.007493010164351341
+    ],
+    "launch_mass_kg": 0.9191957731673265,
+    "climb_check": {
+      "launch_speed": {
+        "value": 10.864830147747208,
+        "status": "fail",
+        "margin": -0.8648301477472078,
+        "units": "m/s",
+        "reason": "Launch speed 10.9 m/s; maximum 10 m/s",
+        "speed_ms": 10.864830147747208,
+        "limit": 10
+      },
+      "thrust_to_weight": {
+        "value": 0.9657808726526902,
+        "status": "pass",
+        "margin": 0.4657808726526902,
+        "units": "ratio",
+        "reason": "Static thrust-to-weight 0.966 ratio; minimum 0.5 ratio",
+        "static_power": {
+          "thrust_n": 8.705772102570462,
+          "motor_thrusts_n": [
+            8.705772102570462
+          ],
+          "rpm": 7432.633644478281,
+          "j": 0.0,
+          "re_75": 77472.57141857341,
+          "electrical_power_w": 128.9365547105249,
+          "pack_voltage_v": 14.499014957673182,
+          "pack_current_a": 8.892780308657379,
+          "motor_current_a": 8.754839903337531,
+          "duty_fraction": 1.0,
+          "margins": {
+            "motor_current_a": 7.2451600966624685,
+            "motor_input_w": 33.0634452894751,
+            "esc_current_a": 11.245160096662469,
+            "pack_cell_rating_a": 121.10721969134262,
+            "propeller_rpm": 8567.366355521719,
+            "duty_fraction": 0.0
+          },
+          "violations": [],
+          "open_circuit_v": 14.8,
+          "open_circuit_range_v": [
+            14.8,
+            16.8
+          ],
+          "pack_loss_w": 2.6765938576043315,
+          "chemical_power_w": 131.61314856812922,
+          "auxiliary_power_w": 2,
+          "speed_ms": 0.0,
+          "current_limits": {
+            "motor_current_a": 16,
+            "esc_current_a": 20
+          },
+          "limiting_constraints": [],
+          "segment_duration_s": null,
+          "esc_rating": "continuous",
+          "esc_peak_duration_s": null,
+          "esc_peak_current_a": 40,
+          "proposal_ids": [],
+          "propeller_calibration": "uncalibrated",
+          "propeller_table": {
+            "status": "measured",
+            "table_key": "uiuc_ancf_10x6",
+            "rpm": 7432.633644478281,
+            "j": 0.0,
+            "re_75": 77472.57141857341,
+            "data": "static runs",
+            "data_rpm_max": 7453,
+            "data_re_max": 81537.2456099
+          },
+          "motor_rating": {
+            "duration_s": 180,
+            "reason": "The tmotor-mn2806-evo-650 current and power limits are the maker's 180 s ratings, not continuous ratings"
+          }
+        },
+        "limit": 0.5
+      },
+      "climb_rate": {
+        "status": "pass",
+        "margin": 1.3120249640410115,
+        "units": "m/s",
+        "reason": "Full-throttle climb rate at least 2.81 m/s, limited by the model's 15\u00b0 climb angle; minimum 1.5 m/s",
+        "value": 2.8120249640410115,
+        "climb_rate_lower_bound_ms": 2.8120249640410115,
+        "climb_angle_limit_deg": 15,
+        "climb": {
+          "speed_ms": 10.864830147747208,
+          "mass_kg": 0.9191957731673265,
+          "cg_xyz_m": [
+            0.3064936194080153,
+            1.97713686571081e-20,
+            0.007493010164351341
+          ],
+          "alpha_deg": 6.875873259858083,
+          "deflection_deg": 2.301761278905814,
+          "lift_n": 7.9617546058836615,
+          "aircraft_cl": 0.44588,
+          "static_margin": 0.05149067247031436,
+          "neutral_point_x_m": 0.322459,
+          "thrust_forward_n": 6.179911821206074,
+          "thrust_up_n": 0.7452112232801723,
+          "thrust_pitch_nm": -0.05295329549168373,
+          "motor_forces_xyz_n": [
+            [
+              -6.224680705480829,
+              0.0,
+              0.0
+            ]
+          ],
+          "motor_moments_xyz_nm": [
+            [
+              -0.0,
+              -0.05295329549168373,
+              -1.230704570008492e-19
+            ]
+          ],
+          "normal_force_residual_n": -0.00011291900241626406,
+          "pitch_residual_nm": 1.4139442188873231e-05,
+          "drag_n": 0.4348256103733942,
+          "climb_angle_deg": 14.999999999999998,
+          "climb_rate_ms": 2.8120249640410115,
+          "avl": {
+            "Surfaces": 2.0,
+            "Strips": 380.0,
+            "Vortices": 4560.0,
+            "Sref": 0.25577,
+            "Cref": 0.2911,
+            "Bref": 1.294,
+            "Xref": 0.30649,
+            "Yref": 1.9771e-20,
+            "Zref": 0.007493,
+            "pb/2V": -0.0,
+            "p'b/2V": -0.0,
+            "qc/2V": 0.0,
+            "rb/2V": -0.0,
+            "r'b/2V": -0.0,
+            "CDvis": 0.0,
+            "CDind": 0.0109202,
+            "CLff": 0.44527,
+            "CDff": 0.0099249,
+            "CYff": -0.0,
+            "e": 0.9713,
+            "pitch": 2.30176,
+            "roll": 0.0,
+            "CLa": 5.315516,
+            "CLb": -0.0,
+            "CYa": -0.0,
+            "CYb": -0.166549,
+            "CDa": 0.223782,
+            "CDb": 0.0,
+            "Cla": -0.0,
+            "Clb": -0.164867,
+            "Cma": -0.29152,
+            "Cmb": 0.0,
+            "Cna": 0.0,
+            "Cnb": 0.023397,
+            "CLp": -0.0,
+            "CLq": 5.593921,
+            "CLr": -0.0,
+            "CYp": -0.119222,
+            "CYq": -0.0,
+            "CYr": 0.096972,
+            "CDp": 0.0,
+            "CDq": 0.227066,
+            "CDr": -0.0,
+            "Clp": -0.518537,
+            "Clq": 0.0,
+            "Clr": 0.126764,
+            "Cmp": -0.0,
+            "Cmq": -1.290226,
+            "Cmr": 0.0,
+            "Cnp": -0.005077,
+            "Cnq": 0.0,
+            "Cnr": -0.016107,
+            "CLd01": 0.023012,
+            "CLd02": -0.0,
+            "CYd01": -0.0,
+            "CYd02": -0.000535,
+            "CDd01": 0.000851,
+            "CDd02": 0.0,
+            "Cld01": -0.0,
+            "Cld02": -0.004952,
+            "Cmd01": -0.005899,
+            "Cmd02": -0.0,
+            "Cnd01": 0.0,
+            "Cnd02": 0.000289,
+            "CDffd01": 0.000794,
+            "CDffd02": 0.0,
+            "ed01": 0.022185,
+            "ed02": -0.0,
+            "Xnp": 0.322459,
+            "alpha": 6.87587,
+            "beta": 0.0,
+            "mach": 0.0,
+            "CX": 0.04254,
+            "Cl": -0.0,
+            "Cl'": -0.0,
+            "CY": -0.0,
+            "Cm": 0.01019,
+            "CZ": -0.44398,
+            "Cn": 0.0,
+            "Cn'": 0.0,
+            "CL": 0.44588,
+            "CD": 0.01092,
+            "p": -0.0,
+            "q": 0.0,
+            "r": -0.0,
+            "L": 7.9617546058836615,
+            "Y": -0.0,
+            "D": 0.19499049137940605,
+            "l_b": -0.0,
+            "m_b": 0.052967434933872605,
+            "n_b": 0.0,
+            "Clb Cnr / Clr Cnb": 0.8953488584507661,
+            "Cl_roll": -0.004952,
+            "Cn_roll": 0.000289,
+            "apparent_mass_per_density": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.00209975137674978,
+                -8.3734926337659e-20
+              ],
+              [
+                0.0,
+                -8.3734926337659e-20,
+                0.05805326300104267
+              ]
+            ],
+            "apparent_inertia_per_density": [
+              [
+                0.004860571286397206,
+                1.0281027833421581e-19,
+                -0.0002717079565237754
+              ],
+              [
+                1.1636528703212227e-19,
+                0.0005353474681366368,
+                1.0437814190769747e-20
+              ],
+              [
+                -0.0002717079565237754,
+                9.793854891690782e-21,
+                0.00011883688203694358
+              ]
+            ]
+          },
+          "excess_thrust_n": 3.4120314918273427
+        },
+        "steady_climb": {
+          "speed_ms": 10.864830147747208,
+          "mass_kg": 0.9191957731673265,
+          "cg_xyz_m": [
+            0.3064936194080153,
+            1.97713686571081e-20,
+            0.007493010164351341
+          ],
+          "alpha_deg": 6.890890824018339,
+          "deflection_deg": 3.2333388149704376,
+          "lift_n": 8.369413298025771,
+          "aircraft_cl": 0.46871,
+          "static_margin": 0.05348847159938276,
+          "neutral_point_x_m": 0.322522,
+          "thrust_forward_n": 2.793800756521092,
+          "thrust_up_n": 0.33763637142691383,
+          "thrust_pitch_nm": -0.023939765223952213,
+          "motor_forces_xyz_n": [
+            [
+              -2.814128814828518,
+              0.0,
+              0.0
+            ]
+          ],
+          "motor_moments_xyz_nm": [
+            [
+              -0.0,
+              -0.023939765223952213,
+              -5.563917824656533e-20
+            ]
+          ],
+          "normal_force_residual_n": -2.9078713564653002e-05,
+          "pitch_residual_nm": 2.2931051332648443e-05,
+          "drag_n": 0.4605070919686768,
+          "climb_angle_deg": 14.999999999999998,
+          "climb_rate_ms": 2.8120249640410115,
+          "avl": {
+            "Surfaces": 2.0,
+            "Strips": 380.0,
+            "Vortices": 4560.0,
+            "Sref": 0.25577,
+            "Cref": 0.2911,
+            "Bref": 1.294,
+            "Xref": 0.30649,
+            "Yref": 1.9771e-20,
+            "Zref": 0.007493,
+            "pb/2V": -0.0,
+            "p'b/2V": -0.0,
+            "qc/2V": 0.0,
+            "rb/2V": -0.0,
+            "r'b/2V": -0.0,
+            "CDvis": 0.0,
+            "CDind": 0.0118245,
+            "CLff": 0.46798,
+            "CDff": 0.0107693,
+            "CYff": -0.0,
+            "e": 0.9888,
+            "pitch": 3.23334,
+            "roll": 0.0,
+            "CLa": 5.315915,
+            "CLb": -0.0,
+            "CYa": -0.0,
+            "CYb": -0.166634,
+            "CDa": 0.23475,
+            "CDb": 0.0,
+            "Cla": -0.0,
+            "Clb": -0.168948,
+            "Cma": -0.292709,
+            "Cmb": 0.0,
+            "Cna": 0.0,
+            "Cnb": 0.023175,
+            "CLp": -0.0,
+            "CLq": 5.602537,
+            "CLr": -0.0,
+            "CYp": -0.115113,
+            "CYq": -0.0,
+            "CYr": 0.098143,
+            "CDp": 0.0,
+            "CDq": 0.228542,
+            "CDr": -0.0,
+            "Clp": -0.518993,
+            "Clq": 0.0,
+            "Clr": 0.133787,
+            "Cmp": -0.0,
+            "Cmq": -1.294228,
+            "Cmr": 0.0,
+            "Cnp": -0.007181,
+            "Cnq": 0.0,
+            "Cnr": -0.016425,
+            "CLd01": 0.023012,
+            "CLd02": -0.0,
+            "CYd01": -0.0,
+            "CYd02": -0.000557,
+            "CDd01": 0.000961,
+            "CDd02": 0.0,
+            "Cld01": -0.0,
+            "Cld02": -0.004952,
+            "Cmd01": -0.005909,
+            "Cmd02": -0.0,
+            "Cnd01": 0.0,
+            "Cnd02": 0.000321,
+            "CDffd01": 0.000902,
+            "CDffd02": 0.0,
+            "ed01": 0.013924,
+            "ed02": -0.0,
+            "Xnp": 0.322522,
+            "alpha": 6.89089,
+            "beta": 0.0,
+            "mach": 0.0,
+            "CX": 0.0445,
+            "Cl": -0.0,
+            "Cl'": -0.0,
+            "CY": -0.0,
+            "Cm": 0.00461,
+            "CZ": -0.46675,
+            "Cn": 0.0,
+            "Cn'": 0.0,
+            "CL": 0.46871,
+            "CD": 0.01182,
+            "p": -0.0,
+            "q": 0.0,
+            "r": -0.0,
+            "L": 8.369413298025771,
+            "Y": -0.0,
+            "D": 0.2110611362733132,
+            "l_b": -0.0,
+            "m_b": 0.02396269627528486,
+            "n_b": 0.0,
+            "Clb Cnr / Clr Cnb": 0.8950035852526342,
+            "Cl_roll": -0.004952,
+            "Cn_roll": 0.000321,
+            "apparent_mass_per_density": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.00209975137674978,
+                -8.3734926337659e-20
+              ],
+              [
+                0.0,
+                -8.3734926337659e-20,
+                0.05805326300104267
+              ]
+            ],
+            "apparent_inertia_per_density": [
+              [
+                0.004860571286397206,
+                1.0281027833421581e-19,
+                -0.0002717079565237754
+              ],
+              [
+                1.1636528703212227e-19,
+                0.0005353474681366368,
+                1.0437814190769747e-20
+              ],
+              [
+                -0.0002717079565237754,
+                9.793854891690782e-21,
+                0.00011883688203694358
+              ]
+            ]
+          },
+          "excess_thrust_n": 0.00023894554707792892,
+          "thrust_share": 0.4520920747550439
+        },
+        "full_power": {
+          "thrust_n": 6.224680705480829,
+          "motor_thrusts_n": [
+            6.224680705480829
+          ],
+          "rpm": 7322.665060010002,
+          "j": 0.350486508594722,
+          "re_75": 77166.14781011506,
+          "electrical_power_w": 135.1896827751033,
+          "pack_voltage_v": 14.48409274337892,
+          "pack_current_a": 9.33366591683157,
+          "motor_current_a": 9.195583398621084,
+          "duty_fraction": 1.0000000000000002,
+          "margins": {
+            "motor_current_a": 6.804416601378916,
+            "motor_input_w": 26.810317224896693,
+            "esc_current_a": 10.804416601378916,
+            "pack_cell_rating_a": 120.66633408316844,
+            "propeller_rpm": 8677.334939989998,
+            "duty_fraction": -2.220446049250313e-16
+          },
+          "violations": [],
+          "open_circuit_v": 14.8,
+          "open_circuit_range_v": [
+            14.8,
+            16.8
+          ],
+          "pack_loss_w": 2.9485727940039514,
+          "chemical_power_w": 138.13825556910726,
+          "auxiliary_power_w": 2,
+          "speed_ms": 10.864830147747208,
+          "current_limits": {
+            "motor_current_a": 16,
+            "esc_current_a": 20
+          },
+          "limiting_constraints": [],
+          "segment_duration_s": null,
+          "esc_rating": "continuous",
+          "esc_peak_duration_s": null,
+          "esc_peak_current_a": 40,
+          "proposal_ids": [],
+          "propeller_calibration": "uncalibrated",
+          "propeller_table": {
+            "status": "extrapolated",
+            "basis": "Inside the table's overall range but outside the Reynolds numbers of its wind-tunnel runs, so Ct and Cp follow the fit past those measurements",
+            "table_key": "uiuc_ancf_10x6",
+            "rpm": 7322.665060010002,
+            "j": 0.350486508594722,
+            "re_75": 77166.14781011506,
+            "data": "wind-tunnel runs",
+            "data_rpm_max": 6031,
+            "data_re_max": 68930.7767876,
+            "rpm_beyond_data": 1291.665060010002,
+            "re_beyond_data": 8235.371022515057,
+            "j_beyond_data": 0.0
+          },
+          "motor_rating": {
+            "duration_s": 180,
+            "reason": "The tmotor-mn2806-evo-650 current and power limits are the maker's 180 s ratings, not continuous ratings"
+          }
+        },
+        "limit": 1.5
+      }
+    },
+    "cruise_stall_prerequisite": "above_stall",
+    "grid_saved_counts": {
+      "planned": 9,
+      "completed": 9,
+      "interrupted": 0,
+      "unstarted": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "survivor": 0,
+      "unresolved": 9
+    },
+    "proposed_grid_station": null,
+    "reason": "The W7 prerequisite remains open to evaluation at the same cruise speed. Reuse the nine archived grid classifications under the unchanged trim model."
+  },
+  {
+    "case": "bare-neutral-cl",
+    "first_limit_m_s": 7.72686855465469,
+    "launch_speed_m_s": 9.272242265585627,
+    "launch_speed_max_m_s": 10,
+    "launch_cg_xyz_m": [
+      0.3064936194080153,
+      1.97713686571081e-20,
+      0.007493010164351341
+    ],
+    "launch_mass_kg": 0.9191957731673265,
+    "climb_check": {
+      "launch_speed": {
+        "value": 9.272242265585627,
+        "status": "pass",
+        "margin": 0.7277577344143733,
+        "units": "m/s",
+        "reason": "Launch speed 9.27 m/s; maximum 10 m/s",
+        "speed_ms": 9.272242265585627,
+        "limit": 10
+      },
+      "thrust_to_weight": {
+        "value": 0.9657808726526902,
+        "status": "pass",
+        "margin": 0.4657808726526902,
+        "units": "ratio",
+        "reason": "Static thrust-to-weight 0.966 ratio; minimum 0.5 ratio",
+        "static_power": {
+          "thrust_n": 8.705772102570462,
+          "motor_thrusts_n": [
+            8.705772102570462
+          ],
+          "rpm": 7432.633644478281,
+          "j": 0.0,
+          "re_75": 77472.57141857341,
+          "electrical_power_w": 128.9365547105249,
+          "pack_voltage_v": 14.499014957673182,
+          "pack_current_a": 8.892780308657379,
+          "motor_current_a": 8.754839903337531,
+          "duty_fraction": 1.0,
+          "margins": {
+            "motor_current_a": 7.2451600966624685,
+            "motor_input_w": 33.0634452894751,
+            "esc_current_a": 11.245160096662469,
+            "pack_cell_rating_a": 121.10721969134262,
+            "propeller_rpm": 8567.366355521719,
+            "duty_fraction": 0.0
+          },
+          "violations": [],
+          "open_circuit_v": 14.8,
+          "open_circuit_range_v": [
+            14.8,
+            16.8
+          ],
+          "pack_loss_w": 2.6765938576043315,
+          "chemical_power_w": 131.61314856812922,
+          "auxiliary_power_w": 2,
+          "speed_ms": 0.0,
+          "current_limits": {
+            "motor_current_a": 16,
+            "esc_current_a": 20
+          },
+          "limiting_constraints": [],
+          "segment_duration_s": null,
+          "esc_rating": "continuous",
+          "esc_peak_duration_s": null,
+          "esc_peak_current_a": 40,
+          "proposal_ids": [],
+          "propeller_calibration": "uncalibrated",
+          "propeller_table": {
+            "status": "measured",
+            "table_key": "uiuc_ancf_10x6",
+            "rpm": 7432.633644478281,
+            "j": 0.0,
+            "re_75": 77472.57141857341,
+            "data": "static runs",
+            "data_rpm_max": 7453,
+            "data_re_max": 81537.2456099
+          },
+          "motor_rating": {
+            "duration_s": 180,
+            "reason": "The tmotor-mn2806-evo-650 current and power limits are the maker's 180 s ratings, not continuous ratings"
+          }
+        },
+        "limit": 0.5
+      },
+      "climb_rate": {
+        "status": "pass",
+        "margin": 0.8998328891381053,
+        "units": "m/s",
+        "reason": "Full-throttle climb rate at least 2.4 m/s, limited by the model's 15\u00b0 climb angle; minimum 1.5 m/s",
+        "value": 2.3998328891381053,
+        "climb_rate_lower_bound_ms": 2.3998328891381053,
+        "climb_angle_limit_deg": 15,
+        "climb": {
+          "speed_ms": 9.272242265585627,
+          "mass_kg": 0.9191957731673265,
+          "cg_xyz_m": [
+            0.3064936194080153,
+            1.97713686571081e-20,
+            0.007493010164351341
+          ],
+          "alpha_deg": 9.100133932825155,
+          "deflection_deg": -0.5015029417645047,
+          "lift_n": 7.640509577376081,
+          "aircraft_cl": 0.5875,
+          "static_margin": 0.05252093413787956,
+          "neutral_point_x_m": 0.323259,
+          "thrust_forward_n": 6.658670958295768,
+          "thrust_up_n": 1.0665622513652098,
+          "thrust_pitch_nm": -0.057367303336274725,
+          "motor_forces_xyz_n": [
+            [
+              -6.7435490631335,
+              0.0,
+              0.0
+            ]
+          ],
+          "motor_moments_xyz_nm": [
+            [
+              -0.0,
+              -0.057367303336274725,
+              -1.3332919458450838e-19
+            ]
+          ],
+          "normal_force_residual_n": -6.919424960075242e-06,
+          "pitch_residual_nm": -1.2334416180112927e-05,
+          "drag_n": 0.3920985982451655,
+          "climb_angle_deg": 14.999999999999998,
+          "climb_rate_ms": 2.3998328891381053,
+          "avl": {
+            "Surfaces": 2.0,
+            "Strips": 380.0,
+            "Vortices": 4560.0,
+            "Sref": 0.25577,
+            "Cref": 0.2911,
+            "Bref": 1.294,
+            "Xref": 0.30649,
+            "Yref": 1.9771e-20,
+            "Zref": 0.007493,
+            "pb/2V": -0.0,
+            "p'b/2V": -0.0,
+            "qc/2V": 0.0,
+            "rb/2V": -0.0,
+            "r'b/2V": -0.0,
+            "CDvis": 0.0,
+            "CDind": 0.0184969,
+            "CLff": 0.58624,
+            "CDff": 0.0167151,
+            "CYff": -0.0,
+            "e": 0.9997,
+            "pitch": -0.5015,
+            "roll": 0.0,
+            "CLa": 5.302573,
+            "CLb": -0.0,
+            "CYa": -0.0,
+            "CYb": -0.15509,
+            "CDa": 0.297397,
+            "CDb": 0.0,
+            "Cla": -0.0,
+            "Clb": -0.183076,
+            "Cma": -0.305387,
+            "Cmb": 0.0,
+            "Cna": 0.0,
+            "Cnb": 0.022951,
+            "CLp": -0.0,
+            "CLq": 5.599961,
+            "CLr": -0.0,
+            "CYp": -0.045834,
+            "CYq": -0.0,
+            "CYr": 0.1012,
+            "CDp": 0.0,
+            "CDq": 0.312642,
+            "CDr": -0.0,
+            "Clp": -0.519924,
+            "Clq": 0.0,
+            "Clr": 0.159254,
+            "Cmp": -0.0,
+            "Cmq": -1.297552,
+            "Cmr": 0.0,
+            "Cnp": -0.021982,
+            "Cnq": 0.0,
+            "Cnr": -0.018177,
+            "CLd01": 0.023014,
+            "CLd02": -0.0,
+            "CYd01": -0.0,
+            "CYd02": -0.000294,
+            "CDd01": 0.000961,
+            "CDd02": 0.0,
+            "Cld01": -0.0,
+            "Cld02": -0.004965,
+            "Cmd01": -0.005904,
+            "Cmd02": -0.0,
+            "Cnd01": 0.0,
+            "Cnd02": 0.000289,
+            "CDffd01": 0.000873,
+            "CDffd02": 0.0,
+            "ed01": 0.025662,
+            "ed02": -0.0,
+            "Xnp": 0.323259,
+            "alpha": 9.10013,
+            "beta": 0.0,
+            "mach": 0.0,
+            "CX": 0.07465,
+            "Cl": -0.0,
+            "Cl'": -0.0,
+            "CY": -0.0,
+            "Cm": 0.01515,
+            "CZ": -0.58303,
+            "Cn": 0.0,
+            "Cn'": 0.0,
+            "CL": 0.5875,
+            "CD": 0.0185,
+            "p": -0.0,
+            "q": 0.0,
+            "r": -0.0,
+            "L": 7.640509577376081,
+            "Y": -0.0,
+            "D": 0.24059476967056592,
+            "l_b": -0.0,
+            "m_b": 0.05735496892009461,
+            "n_b": 0.0,
+            "Clb Cnr / Clr Cnb": 0.9104616552835408,
+            "Cl_roll": -0.004965,
+            "Cn_roll": 0.000289,
+            "apparent_mass_per_density": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.00209975137674978,
+                -8.3734926337659e-20
+              ],
+              [
+                0.0,
+                -8.3734926337659e-20,
+                0.05805326300104267
+              ]
+            ],
+            "apparent_inertia_per_density": [
+              [
+                0.004860571286397206,
+                1.0281027833421581e-19,
+                -0.0002717079565237754
+              ],
+              [
+                1.1636528703212227e-19,
+                0.0005353474681366368,
+                1.0437814190769747e-20
+              ],
+              [
+                -0.0002717079565237754,
+                9.793854891690782e-21,
+                0.00011883688203694358
+              ]
+            ]
+          },
+          "excess_thrust_n": 3.9335176410452655
+        },
+        "steady_climb": {
+          "speed_ms": 9.272242265585627,
+          "mass_kg": 0.9191957731673265,
+          "cg_xyz_m": [
+            0.3064936194080153,
+            1.97713686571081e-20,
+            0.007493010164351341
+          ],
+          "alpha_deg": 9.278926828707707,
+          "deflection_deg": 0.8357068286095559,
+          "lift_n": 8.255781931598484,
+          "aircraft_cl": 0.63481,
+          "static_margin": 0.055801476384943635,
+          "neutral_point_x_m": 0.323389,
+          "thrust_forward_n": 2.762909817260453,
+          "thrust_up_n": 0.4514004586822605,
+          "thrust_pitch_nm": -0.023815671726433462,
+          "motor_forces_xyz_n": [
+            [
+              -2.7995415754035062,
+              0.0,
+              0.0
+            ]
+          ],
+          "motor_moments_xyz_nm": [
+            [
+              -0.0,
+              -0.023815671726433462,
+              -5.535076855820392e-20
+            ]
+          ],
+          "normal_force_residual_n": 0.00010364211449378786,
+          "pitch_residual_nm": -2.9486566384086645e-06,
+          "drag_n": 0.4294245512536731,
+          "climb_angle_deg": 14.999999999999998,
+          "climb_rate_ms": 2.3998328891381053,
+          "avl": {
+            "Surfaces": 2.0,
+            "Strips": 380.0,
+            "Vortices": 4560.0,
+            "Sref": 0.25577,
+            "Cref": 0.2911,
+            "Bref": 1.294,
+            "Xref": 0.30649,
+            "Yref": 1.9771e-20,
+            "Zref": 0.007493,
+            "pb/2V": -0.0,
+            "p'b/2V": -0.0,
+            "qc/2V": 0.0,
+            "rb/2V": -0.0,
+            "r'b/2V": -0.0,
+            "CDvis": 0.0,
+            "CDind": 0.0208705,
+            "CLff": 0.63323,
+            "CDff": 0.0188714,
+            "CYff": -0.0,
+            "e": 1.0331,
+            "pitch": 0.83571,
+            "roll": 0.0,
+            "CLa": 5.299306,
+            "CLb": -0.0,
+            "CYa": -0.0,
+            "CYb": -0.154317,
+            "CDa": 0.3206,
+            "CDb": 0.0,
+            "Cla": -0.0,
+            "Clb": -0.19106,
+            "Cma": -0.307564,
+            "Cmb": 0.0,
+            "Cna": 0.0,
+            "Cnb": 0.0228,
+            "CLp": -0.0,
+            "CLq": 5.614156,
+            "CLr": -0.0,
+            "CYp": -0.033949,
+            "CYq": -0.0,
+            "CYr": 0.102623,
+            "CDp": 0.0,
+            "CDq": 0.321339,
+            "CDr": -0.0,
+            "Clp": -0.520411,
+            "Clq": 0.0,
+            "Clr": 0.173077,
+            "Cmp": -0.0,
+            "Cmq": -1.304527,
+            "Cmr": 0.0,
+            "Cnp": -0.02657,
+            "Cnq": 0.0,
+            "Cnr": -0.018913,
+            "CLd01": 0.023003,
+            "CLd02": -0.0,
+            "CYd01": -0.0,
+            "CYd02": -0.000313,
+            "CDd01": 0.001147,
+            "CDd02": 0.0,
+            "Cld01": -0.0,
+            "Cld02": -0.004963,
+            "Cmd01": -0.005921,
+            "Cmd02": -0.0,
+            "Cnd01": 0.0,
+            "Cnd02": 0.000342,
+            "CDffd01": 0.001055,
+            "CDffd02": 0.0,
+            "ed01": 0.016716,
+            "ed02": -0.0,
+            "Xnp": 0.323389,
+            "alpha": 9.27893,
+            "beta": 0.0,
+            "mach": 0.0,
+            "CX": 0.08176,
+            "Cl": -0.0,
+            "Cl'": -0.0,
+            "CY": -0.0,
+            "Cm": 0.00629,
+            "CZ": -0.62987,
+            "Cn": 0.0,
+            "Cn'": 0.0,
+            "CL": 0.63481,
+            "CD": 0.02087,
+            "p": -0.0,
+            "q": 0.0,
+            "r": -0.0,
+            "L": 8.255781931598484,
+            "Y": -0.0,
+            "D": 0.27141691043376814,
+            "l_b": -0.0,
+            "m_b": 0.023812723069795056,
+            "n_b": 0.0,
+            "Clb Cnr / Clr Cnb": 0.9157058530586072,
+            "Cl_roll": -0.004963,
+            "Cn_roll": 0.000342,
+            "apparent_mass_per_density": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.00209975137674978,
+                -8.3734926337659e-20
+              ],
+              [
+                0.0,
+                -8.3734926337659e-20,
+                0.05805326300104267
+              ]
+            ],
+            "apparent_inertia_per_density": [
+              [
+                0.004860571286397206,
+                1.0281027833421581e-19,
+                -0.0002717079565237754
+              ],
+              [
+                1.1636528703212227e-19,
+                0.0005353474681366368,
+                1.0437814190769747e-20
+              ],
+              [
+                -0.0002717079565237754,
+                9.793854891690782e-21,
+                0.00011883688203694358
+              ]
+            ]
+          },
+          "excess_thrust_n": 0.0004305470014429602,
+          "thrust_share": 0.41514365050124713
+        },
+        "full_power": {
+          "thrust_n": 6.7435490631335,
+          "motor_thrusts_n": [
+            6.7435490631335
+          ],
+          "rpm": 7311.296597152449,
+          "j": 0.29957660990207857,
+          "re_75": 76821.34459942157,
+          "electrical_power_w": 135.83537584446591,
+          "pack_voltage_v": 14.482550096481367,
+          "pack_current_a": 9.379244327797494,
+          "motor_current_a": 9.241147101364568,
+          "duty_fraction": 0.9999999999999999,
+          "margins": {
+            "motor_current_a": 6.758852898635432,
+            "motor_input_w": 26.164624155534085,
+            "esc_current_a": 10.758852898635432,
+            "pack_cell_rating_a": 120.6207556722025,
+            "propeller_rpm": 8688.70340284755,
+            "duty_fraction": 1.1102230246251565e-16
+          },
+          "violations": [],
+          "open_circuit_v": 14.8,
+          "open_circuit_range_v": [
+            14.8,
+            16.8
+          ],
+          "pack_loss_w": 2.97744020693701,
+          "chemical_power_w": 138.8128160514029,
+          "auxiliary_power_w": 2,
+          "speed_ms": 9.272242265585627,
+          "current_limits": {
+            "motor_current_a": 16,
+            "esc_current_a": 20
+          },
+          "limiting_constraints": [],
+          "segment_duration_s": null,
+          "esc_rating": "continuous",
+          "esc_peak_duration_s": null,
+          "esc_peak_current_a": 40,
+          "proposal_ids": [],
+          "propeller_calibration": "uncalibrated",
+          "propeller_table": {
+            "status": "extrapolated",
+            "basis": "Inside the table's overall range but outside the Reynolds numbers of its wind-tunnel runs, so Ct and Cp follow the fit past those measurements",
+            "table_key": "uiuc_ancf_10x6",
+            "rpm": 7311.296597152449,
+            "j": 0.29957660990207857,
+            "re_75": 76821.34459942157,
+            "data": "wind-tunnel runs",
+            "data_rpm_max": 6031,
+            "data_re_max": 68930.7767876,
+            "rpm_beyond_data": 1280.296597152449,
+            "re_beyond_data": 7890.567811821573,
+            "j_beyond_data": 0.0
+          },
+          "motor_rating": {
+            "duration_s": 180,
+            "reason": "The tmotor-mn2806-evo-650 current and power limits are the maker's 180 s ratings, not continuous ratings"
+          }
+        },
+        "limit": 1.5
+      }
+    },
+    "cruise_stall_prerequisite": "above_stall",
+    "grid_saved_counts": {
+      "planned": 9,
+      "completed": 9,
+      "interrupted": 0,
+      "unstarted": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "survivor": 0,
+      "unresolved": 9
+    },
+    "proposed_grid_station": null,
+    "reason": "The W7 prerequisite remains open to evaluation at the same cruise speed. Reuse the nine archived grid classifications under the unchanged trim model."
+  },
+  {
+    "case": "bare-neutral-cl_norm",
+    "first_limit_m_s": 15.460518824762714,
+    "launch_speed_m_s": 18.552622589715256,
+    "launch_speed_max_m_s": 10,
+    "launch_cg_xyz_m": [
+      0.3064936194080153,
+      1.97713686571081e-20,
+      0.007493010164351341
+    ],
+    "launch_mass_kg": 0.9191957731673265,
+    "climb_check": null,
+    "cruise_stall_prerequisite": "blocked",
+    "grid_saved_counts": {
+      "planned": 9,
+      "completed": 9,
+      "interrupted": 0,
+      "unstarted": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "survivor": 0,
+      "unresolved": 9
+    },
+    "proposed_grid_station": null,
+    "reason": "The adjusted W7 estimate puts the declared cruise speed at or below stall. The same-request prerequisite invalidates the cruise CG grid."
+  }
+]
