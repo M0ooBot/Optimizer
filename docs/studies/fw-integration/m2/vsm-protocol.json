@@ -1,0 +1,18 @@
+{
+  "schema": "fw-m2-vsm-protocol-v1",
+  "primary": {"fixture": "frozen M0 B19", "atmosphere": "warm", "mass": "forward expected installed", "speed_ms": 8, "fins": false, "thrust_n": 0, "elevon_deg": 0},
+  "direction": "ascending",
+  "initial_circulation": "zero",
+  "angles_deg": [0, 2, 4, 6, 8, 10, 12, 14, 16],
+  "refinement_ceiling": 4,
+  "refinements_used": 0,
+  "panels_per_half": 32,
+  "representative_polar_intervals_per_half": 12,
+  "polar": {"source": "AeroSandbox NeuralFoil large", "alpha_deg": [-22, 32], "step_deg": 0.05, "coarse_peak_step_deg": 0.25, "reynolds": [35000, 550000, 13], "reynolds_grid": "geometric", "confidence_floor": 0.50, "mach": 0, "n_crit": 9, "transition_x_over_c": 1},
+  "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+  "native": {"leg_direction": "rib", "gamma_method": "base", "gamma_iterations_per_loop": 2000, "gamma_tolerance": 1e-7, "artificial_viscosity": false, "reynolds_refreshes_per_angle": 8, "reynolds_relative_tolerance": 0.002, "force_closure_n": 0.001, "moment_closure_nm": 0.001},
+  "events": {"minimum_wing_flank_delta_cl": 0.0001, "section_peak_tie_cl": 1e-7, "continuity_cl": "max(0.025,0.25 * interval_deg)", "continuity_panel_angle_deg": "max(1.5,10 * interval_deg)"},
+  "scope": ["B19 ascending", "B19 independent histories at shared angles", "held-out symmetric rectangular airfoils NACA0012 and NACA4412 at 8 m/s, span 2.4 m and chord 0.27 m", "native supported peak path truncated at center and with missing right flank", "injected numerical gap"],
+  "acceptance": {"preserve_all_requested_angles": true, "reject_unsupported_bracket": true, "demonstrate_native_supported_interior_peak": true, "preserve_history_disagreement": true, "keep_w7_and_fixed_speed_roster_independent": true},
+  "timing": {"isolated_passes": ["first in fresh process", "warm", "warm", "warm"], "logical_cpus": "16-23", "math_threads": 1, "planning_allowance_s": [15, 30]}
+}
