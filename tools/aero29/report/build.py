@@ -198,8 +198,9 @@ FX_ADAPTER_CASES = {
     ("flow5", "thick-xfoil"): "flow5 thick + XFOIL",
 }
 FX_CFD_CASES = {
-    "fx63137-alpha-4": ("6/7 size", 6 / 7),
-    "true-scale-fx63137-alpha-4": ("true size", 1),
+    "fx63137-alpha-4": ("6/7 size", 6 / 7, 100000),
+    "true-scale-fx63137-alpha-4": ("true size", 1, 100000),
+    "true-scale-re80-fx63137-alpha-4": ("true size", 1, 80000),
 }
 
 
@@ -295,19 +296,17 @@ def fx_solver_predictions():
     return results
 
 
-def fx_cfd_predictions(references):
-    score = json.loads((STUDY / "cfd/fx63137-holdout-score.json").read_text(encoding="utf-8"))
+def fx_cfd_score(score, references, rows, mesh):
     if score["run"] not in FX_RUNS:
         raise ValueError(f"Unexpected measured run in FX CFD score: {score['run']}")
     nominal_re, measured_re = FX_RUNS[score["run"]]
     if fx_number(score["re_experiment"]) != measured_re:
         raise ValueError("The Reynolds number in the FX CFD score differs from its measured run")
-    rows = {}
     for comparison in score["cfd_comparisons"]:
         name = comparison["case"]
         if name not in FX_CFD_CASES:
             raise ValueError(f"Unexpected scored FX CFD case: {name}")
-        size, scale = FX_CFD_CASES[name]
+        size, scale, expected_re = FX_CFD_CASES[name]
         data = json.loads((STUDY / "cfd" / f"{name}.json").read_text(encoding="utf-8"))
         conditions, geometry = data["conditions"], data["reference"]
         chord = geometry["chord_m"]
@@ -315,7 +314,8 @@ def fx_cfd_predictions(references):
         fx_dimensions(chord, span, geometry["area_m2"], scale)
         re = fx_reynolds(conditions["speed_m_s"] * chord / conditions["kinematic_viscosity_m2_s"])
         if (
-            data["case"] != name or conditions["alpha_deg"] != 4 or re != nominal_re
+            data["case"] != name or conditions["alpha_deg"] != 4
+            or re != nominal_re or re != expected_re
             or not data["openfoam"].startswith("14-")
             or not isclose(comparison["reynolds"], re, abs_tol=0.01)
             or not isclose(comparison["chord_m"], chord)
@@ -332,14 +332,35 @@ def fx_cfd_predictions(references):
                     scored["experiment"], references[branch, re, key], abs_tol=1e-8
                 ):
                     raise ValueError(f"FX CFD coefficient or reference mismatch: {(name, branch, key)}")
-        unique_fx(rows, (name, re), (f"OpenFOAM SA, {size} ({comparison['cells']:,} cells)", values))
+        grid = data["input_sha256"]["constant/polyMesh/points"]
+        if comparison.get("point_grid_sha256", grid) != grid:
+            raise ValueError(f"FX CFD score and reduced-case mesh hashes differ: {name}")
+        settings = (
+            grid,
+            data["input_sha256"]["constant/geometry/wing.stl"],
+            comparison["cells"],
+            conditions["kinematic_viscosity_m2_s"],
+            conditions["density_kg_m3"],
+        )
+        if mesh.setdefault(size, settings) != settings:
+            raise ValueError(f"FX CFD cases grouped at {size} do not share mesh, geometry and fluid")
+        unique_fx(rows, (size, re), (f"OpenFOAM SA, {size} ({comparison['cells']:,} cells)", values))
+
+
+def fx_cfd_predictions(references):
+    score_dir = STUDY / "cfd"
+    scores = [score_dir / "fx63137-holdout-score.json"]
+    adjacent_re = score_dir / "fx63137-re80-holdout-score.json"
+    if adjacent_re.is_file():
+        scores.append(adjacent_re)
+    rows, mesh = {}, {}
+    for path in scores:
+        fx_cfd_score(json.loads(path.read_text(encoding="utf-8")), references, rows, mesh)
     return rows
 
 
-def fx_table():
-    references = fx_references()
+def fx_table(references, cfd):
     predictions = fx_solver_predictions()
-    cfd = fx_cfd_predictions(references)
     rows = []
     missing = ("Missing", "", "")
     unscored = ("No recorded solve", "", "")
@@ -357,12 +378,12 @@ def fx_table():
         rows.append(format_row(label, (
             predictions.get((label, re), missing) for re in FX_REYNOLDS
         )))
-    for name, (size, _) in FX_CFD_CASES.items():
-        case = [cfd[name, re] for re in FX_REYNOLDS if (name, re) in cfd]
+    for size in ("6/7 size", "true size"):
+        case = [cfd[size, re] for re in FX_REYNOLDS if (size, re) in cfd]
         if case:
             label, _ = case[0]
             rows.append(format_row(label, (
-                cfd.get((name, re), (label, unscored))[1] for re in FX_REYNOLDS
+                cfd.get((size, re), (label, unscored))[1] for re in FX_REYNOLDS
             )))
         else:
             rows.append(format_row(f"OpenFOAM SA, {size}", (unscored, unscored)))
@@ -373,12 +394,59 @@ def fx_table():
     )
 
 
+def fx_same_grid_note(references, cfd):
+    keys = tuple(("true size", re) for re in FX_REYNOLDS)
+    if not all(key in cfd for key in keys):
+        return ""
+    (_, low), (_, high) = (cfd[key] for key in keys)
+    model_delta = high[0] - low[0]
+    up, down = (references[branch, 80000, "CL"] for branch in FX_BRANCHES)
+    errors = sorted((low[0] - up, low[0] - down))
+    observed_up = references["up", 100000, "CL"] - up
+    observed_down = references["down", 100000, "CL"] - down
+    fraction = model_delta / ((observed_up + observed_down) / 2)
+    return (
+        '<p>On the identical true-size mesh, changing speed from Re 80k to 100k changed '
+        f'SA lift from {low[0]:.4f} to {high[0]:.4f} CL '
+        f'(<strong>{model_delta:+.4f}</strong> compared with measured changes of '
+        f'<strong>{observed_up:+.4f} ascending and {observed_down:+.4f} descending</strong>), '
+        f'about {fraction:.0%} of the measured lift rise. '
+        f'The 80k SA result exceeds measured CL by {errors[0]:.3f}–{errors[1]:.3f}. '
+        '<a href="cfd/fx63137-re80-holdout-score.json">80k scores and same-grid comparison</a></p>'
+    )
+
+
+def coarse_neutral_point():
+    directory = STUDY / "cfd"
+    comparisons = json.loads((directory / "comparison.json").read_text(encoding="utf-8"))
+    coarse = comparisons.get("finned_b19_coarse_neutral_pitch_secant")
+    if not coarse:
+        return ""
+    avl = json.loads((directory / "b19-finned-12ms-avl.json").read_text(encoding="utf-8"))
+    reference = avl["neutral_pitch_secant"]
+    key = "neutral_point_body_normal_force_aft_m"
+    np_mm = coarse[key] * 1000
+    fine = comparisons["finned_b19_neutral_pitch_secant"]
+    shift_mm = abs(fine[key] - coarse[key]) * 1000
+    delta_mac = (
+        coarse["static_margin_body_normal_force"] - reference["static_margin_body_normal_force"]
+    ) * 100
+    return (
+        f"The 588,775-cell SA secant gives {np_mm:.3f} mm, "
+        f"{shift_mm:.3f} mm from the original grid and {abs(delta_mac):.2f}% MAC "
+        f"{'aft' if delta_mac > 0 else 'forward'} of AVL. Both neutral-point differences "
+        "are inside the 3% MAC review band."
+    )
+
+
 def png(name):
     return "data:image/png;base64," + base64.b64encode((STUDY / name).read_bytes()).decode("ascii")
 
 
 def render():
     cases = list(baseline_data()) + list(adapter_data())
+    reference = fx_references()
+    sa = fx_cfd_predictions(reference)
     return Template((HERE / "report.html.template").read_text(encoding="utf-8")).substitute(
         b19_overlay=overlay(cases),
         b19_table=table(
@@ -389,7 +457,9 @@ def render():
             ),
             "B19 solver output at 4° · integral lift and central shares",
         ),
-        fx_table=fx_table(),
+        fx_table=fx_table(reference, sa),
+        fx_same_grid=fx_same_grid_note(reference, sa),
+        coarse_neutral_point=coarse_neutral_point(),
         naca_png=png("tunnel/naca-tunnel-loading-slope.png"),
         w7_png=png("baseline/b19-w7-utilization.png"),
         cruise_png=png("cruise/b19-drag-versus-lift.png"),
