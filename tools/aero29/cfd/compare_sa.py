@@ -1,0 +1,140 @@
+"""Summarize comparable SA cases and compute the finned neutral pitch secant."""
+
+import argparse
+from csv import DictReader
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def read_case(folder, name):
+    path = folder / f"{name}.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def rows_by_edge(folder, name, column):
+    path = folder / f"{name}-strips.csv"
+    with path.open(newline="") as stream:
+        return {(round(float(row["left_mm"]), 6), round(float(row["right_mm"]), 6)): float(row[column])
+                for row in DictReader(stream)}
+
+
+def inner(case, semispan_fraction):
+    halfwidth = 1000 * semispan_fraction * case["reference"]["semispan_m"]
+    return case["reintegration"]["band_lift_by_half_width_mm"][f"{halfwidth:.6f}"]
+
+
+def fixed_c4_sweep_delta(original, swept):
+    a = original["terminal"]
+    b = swept["terminal"]
+    inner_a = inner(original, .6)["lift_fraction"]
+    inner_b = inner(swept, .6)["lift_fraction"]
+    return {
+        "original": original["case"], "swept": swept["case"],
+        "delta_lift_n": b["lift_n"] - a["lift_n"],
+        "delta_cd": b["cd"] - a["cd"], "delta_cm": b["cm"] - a["cm"],
+        "delta_inner_60pct_share_points": 100 * (inner_b - inner_a),
+    }
+
+
+def matched_cl(folder, pairs):
+    """Use a midpoint in the common monotonic interval. Forbid extrapolation."""
+    brackets = [pair for pair in pairs if all(pair)]
+    if len(brackets) < 2:
+        return None
+    if any(high["terminal"]["cl"] <= low["terminal"]["cl"] for low, high in brackets):
+        return {"status": "At least one pair does not have increasing lift"}
+    low = max(case["terminal"]["cl"] for case, _ in brackets)
+    high = min(case["terminal"]["cl"] for _, case in brackets)
+    if high < low:
+        return {"status": "The CFD aircraft CL intervals do not overlap", "bounds": [low, high]}
+    target = (low + high) / 2
+    curves = {}
+    for a, b in brackets:
+        z = a["terminal"]["cl"]
+        t = (target - z) / (b["terminal"]["cl"] - z)
+        lo = rows_by_edge(folder, a["case"], "strip_cl_contribution")
+        hi = rows_by_edge(folder, b["case"], "strip_cl_contribution")
+        edges = sorted(lo.keys() | hi.keys())
+        shares = [[*edge, (lo.get(edge, 0) * (1 - t) + hi.get(edge, 0) * t) / target] for edge in edges]
+        total_lo, total_hi = a["terminal"]["lift_n"], b["terminal"]["lift_n"]
+        region_lo, region_hi = inner(a, .6)["lift_n"], inner(b, .6)["lift_n"]
+        curves[a["case"]] = {
+            "between": [a["case"], b["case"]], "linear_fraction": t,
+            "alpha_deg": a["conditions"]["alpha_deg"] * (1 - t) + b["conditions"]["alpha_deg"] * t,
+            "inner_60pct_share": (region_lo * (1 - t) + region_hi * t) / (total_lo * (1 - t) + total_hi * t),
+            "strips_mm_and_lift_fraction_of_total": shares,
+        }
+    return {"cl": target, "common_interval": [low, high], "curves": curves}
+
+
+def pitch_secant(low, high):
+    """Secant neutral point expressed as positive aft from the common datum."""
+    p0, p1 = low["terminal"], high["terminal"]
+    low_ref = p0["moment_reference_m"]
+    if p1["moment_reference_m"] != low_ref or high["reference"]["chord_m"] != low["reference"]["chord_m"]:
+        raise ValueError("Expected identical reference point and chord for a pitch secant")
+    a0, a1 = low["conditions"]["alpha_deg"], high["conditions"]["alpha_deg"]
+    dx_body = (p1["nose_up_pitch_nm"] - p0["nose_up_pitch_nm"]) / (p1["force_xyz_n"][1] - p0["force_xyz_n"][1])
+    dcm_dcl = (p1["cm"] - p0["cm"]) / (p1["cl"] - p0["cl"])
+    chord = low["reference"]["chord_m"]
+    cg_aft = -low_ref[2]
+    return {
+        "cases": [low["case"], high["case"]],
+        "alpha_deg": [a0, a1],
+        "cg_aft_m": cg_aft,
+        "cg_up_m": low_ref[1],
+        "cm_per_degree": (p1["cm"] - p0["cm"]) / (a1 - a0),
+        "cl_per_degree": (p1["cl"] - p0["cl"]) / (a1 - a0),
+        "dcm_dcl": dcm_dcl,
+        "neutral_point_body_normal_force_aft_m": cg_aft - dx_body,
+        "neutral_point_cl_projection_aft_m": cg_aft - chord * dcm_dcl,
+        "static_margin_body_normal_force": -dx_body / chord,
+    }
+
+
+def b19_surface_matrix(folder):
+    names = ("b19-coarse-4", "b19-fine-4", "b19-finned-4")
+    columns = ("CFD_coarse_N", "CFD_finer_N", "CFD_with_fins_N")
+    observed = folder.parent / "b19-4deg-strips.csv"
+    with observed.open(newline="") as stream:
+        source = list(DictReader(stream))
+    results = {}
+    for case, column in zip(names, columns):
+        pressures = rows_by_edge(folder, case, "lift_n")
+        pairs = [(pressures[(float(row["left_mm"]), float(row["right_mm"]))], float(row[column])) for row in source]
+        measured, published = np.asarray(pairs).T
+        total = read_case(folder, case)["terminal"]["lift_n"]
+        results[case] = {
+            "max_abs_strip_difference_n": float(np.max(np.abs(measured - published))),
+            "published_span_strips_sum_n": float(measured.sum()),
+            "remaining_lift_outside_published_bands_n": float(total - measured.sum()),
+        }
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    args = parser.parse_args()
+    folder = args.folder
+    result = {"replay_original_issue_strip_comparison": b19_surface_matrix(folder)}
+    pair_names = [
+        ["c4-alpha-5", "c4-sweep-only-alpha-5"],
+        ["c4-alpha-6", "c4-sweep-only-alpha-6"],
+        ["coarse-c4-alpha-5", "coarse-c4-sweep-only-alpha-5"],
+    ]
+    result["matched_angle_c4_sweep"] = [fixed_c4_sweep_delta(a, b) for a, b in
+                                       [[read_case(folder, label) for label in pair] for pair in pair_names] if a and b]
+    angle_names = [[f"{label}-alpha-{a}" for a in (5, 6)] for label in ("c4", "c4-sweep-only", "c5")]
+    angle_brackets = [[read_case(folder, label) for label in pair] for pair in angle_names]
+    result["matched_cl_c4_sweep_pair"] = matched_cl(folder, angle_brackets[:2])
+    result["matched_cl_all_historical"] = matched_cl(folder, angle_brackets) if all(angle_brackets[2]) else None
+    finned = [read_case(folder, f"b19-finned-12ms-a{alpha}") for alpha in ("3.39444", "8.39444")]
+    result["finned_b19_neutral_pitch_secant"] = pitch_secant(*finned) if all(finned) else None
+    (folder / "comparison.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

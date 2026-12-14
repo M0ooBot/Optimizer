@@ -1,0 +1,23 @@
+{
+  "replay_original_issue_strip_comparison": {
+    "b19-coarse-4": {
+      "max_abs_strip_difference_n": 4.64290537682821e-08,
+      "published_span_strips_sum_n": 2.1351467473794545,
+      "remaining_lift_outside_published_bands_n": -1.8278711877428577e-12
+    },
+    "b19-fine-4": {
+      "max_abs_strip_difference_n": 4.8746124789444956e-08,
+      "published_span_strips_sum_n": 2.335456483821809,
+      "remaining_lift_outside_published_bands_n": -1.6942003355779889e-12
+    },
+    "b19-finned-4": {
+      "max_abs_strip_difference_n": 4.912636463252906e-08,
+      "published_span_strips_sum_n": 2.3066689631442125,
+      "remaining_lift_outside_published_bands_n": 0.06043823698080786
+    }
+  },
+  "matched_angle_c4_sweep": [],
+  "matched_cl_c4_sweep_pair": null,
+  "matched_cl_all_historical": null,
+  "finned_b19_neutral_pitch_secant": null
+}

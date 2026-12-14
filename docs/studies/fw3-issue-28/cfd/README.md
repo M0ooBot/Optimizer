@@ -1,0 +1,202 @@
+# OpenFOAM span loading and numerical checks · P07
+
+The three retained issue 28 fields reproduce every published 25 mm strip within
+0.00000005 N. For bare B19 at 4°, the finer grid raises total lift by 9.38% while
+the share within ±150 mm changes from 49.542% to 49.702%. The two grids support
+the centre-load discrepancy at this condition. The difference in total lift,
+the lower-resolution wall treatment and the untested transition response limit
+what these fields establish about other quantities.
+
+## B19 at the issue conditions
+
+Frozen neutral sections, no motor, cutout or propeller flow, 9.6494354162 m/s,
+293.15 K, 99535.9563 Pa, ρ = 1.1828451563 kg/m³ and
+ν = 1.5330881413253555 × 10⁻⁵ m²/s. The exact B19 sections hash and full
+reference definition are in the [frozen input manifest](../baseline/manifest.json).
+The solver uses 0.2557684742 m² and 0.2911011777 m for coefficients in all B19
+cases. Reported pitch is nose-up about the frozen forward cruise CG
+(306.494 mm aft, 7.493 mm up), even at the fixed issue-test angles. This moment
+reference makes comparisons possible without interpreting the neutral cases as
+trimmed. The case JSONs retain the native body-axis forces and
+moments about the aircraft datum and the full translation to the CG.
+
+| Case | Cells | Lift, N | Drag, N | Pitch, N·m | ±50 mm lift, N | ±150 mm lift, N | ±150 mm share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Bare 0°, fine](b19-fine-0.json) | 719,232 | −0.9620 | 0.3208 | +0.0329 | −0.0240 | −0.0773 | 8.03% signed |
+| [Bare 4°, coarse](b19-coarse-4.json) | 438,042 | 2.1351 | 0.3477 | +0.0913 | 0.3503 | 1.0578 | 49.54% |
+| [Bare 4°, fine](b19-fine-4.json) | 719,232 | 2.3355 | 0.3391 | +0.0755 | 0.3941 | 1.1608 | 49.70% |
+| [Finned 4°, original](b19-finned-4.json) | 729,729 | 2.3671 | 0.4407 | +0.0710 | 0.3987 | 1.1521 | 48.67% |
+| [Bare 8°, fine](b19-fine-8.json) | 719,232 | 5.6341 | 0.5322 | +0.1129 | 0.8078 | 2.3828 | 42.29% |
+
+The fine-grid lift slope is 0.8244 N/° from 0° to 4° and 0.8247 N/° from
+4° to 8°. The centre and outer bands therefore gain lift at almost the same
+rates across these two intervals, despite the change in the centre's fraction
+of total lift. The 0° shares divide signed local loads by negative total lift.
+The [published finned strips](../b19-4deg-strips.csv) cover ±475 mm and
+integrate to 2.306669 N. The remaining 0.060438 N closes to the 2.367107 N
+full-wing force. Comparing the two bare grids, drag changes by −2.49% and
+pitch about the CG changes by −17.26%. Comparing bare to finned changes both
+geometry and grid. Three correlated grids would be needed to characterize
+numerical convergence independently of those changes.
+
+![B19 span loads and incremental lift per degree](b19-sa-span.png)
+
+## Settling and surface integration
+
+OpenFOAM Foundation 14 build `14-a4867fc914c1` ran in Ubuntu under WSL with
+the incompressible steady solver, fully turbulent Spalart–Allmaras,
+`nutUSpaldingWallFunction`, inlet `nuTilda = 3ν`, bounded linear-upwind
+momentum advection, upwind `nuTilda` and no prism layers. One solve at a time
+used eight Scotch-decomposed MPI ranks. The original field limits were 400
+iterations for the bare coarse issue case and 500 for the other issue cases.
+The 0° and 8° replays started from uniform velocity on the exact saved fine
+bare grid, with the same viscosity, relaxation and numerics.
+
+| Case | Last-80 max initial residual | Last-80 lift range, N | Last-half minus first-half lift, N | Face median y+ | Max y+ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bare coarse 4° | 2.26e−5 | 0.00033 | +0.00015 | 49.59 | 183.17 |
+| Bare fine 0° | 4.74e−6 | 0.000016 | +0.000008 | 27.10 | 102.65 |
+| Bare fine 4° | 1.47e−5 | 0.00101 | +0.00049 | 27.69 | 99.82 |
+| Bare fine 8° | 1.93e−5 | 0.00285 | +0.00140 | 28.67 | 108.27 |
+| Finned 4° | 4.73e−6 | 0.000070 | +0.000033 | 48.26 | 179.03 |
+| C4 fine 5° | 1.59e−4 | 0.01710 | +0.00862 | 26.16 | 99.39 |
+
+The force histories pair the same numerical iteration's forces, moments,
+outer/outlet mass fluxes and worst initial residual per equation. The
+issue recipe's reference limits for the last 80 iterations are
+0.05 N force range, 0.025 N half-window drift, 10⁻⁴ initial residual and
+10⁻⁴ relative mass imbalance. Report drag and pitch settling separately
+using the same window in each JSON. Pressure uses the owner-cell value at
+the zero-gradient wall. Shear is minus the OpenFOAM wall-shear-stress
+vector times density and face area. A facet area fraction distributes each
+integrated wall force into bins, with fractional end bins. The area-weighted
+face centre supplies the moment arm. At fine B19 4°, force closes to
+2 × 10⁻¹² N per component and nose-up moment to 4 × 10⁻⁸ N·m. Small residuals
+and exact force closure check the numerics and reduction. Model accuracy requires comparison with
+independent measurements.
+
+The shear diagnostic measures surface area where traction on the wing points
+against the freestream when projected onto its drag axis. Upper and lower
+faces are classified by the direction of their area vectors. The reported
+B19 0°, 4° and 8° fine-grid snapshots have zero reverse projected traction.
+This is an observation of the steady model at its resolved wall scale.
+A physical separation verdict requires near-wall flow measurements or
+a validated wall-resolved model. Both the wall treatment and absent prism
+layers limit resolution of laminar separation bubbles.
+
+## Historical and measured checks
+
+The C4, C4 sweep-only and complete C5 runs use bare, neutral wings at
+8.45 m/s and the same warm atmosphere. The 5° angle is the highest requested
+test below the 6° LL incidence-guard refusal in both C4 cases. Original
+sections match the archived evaluation and shear hashes in the
+[decision audit](../history/README.md). All three meshes use one bounding
+box and wake envelope encompassing the three shapes, the issue fine recipe
+(0.105 m background, surface / feature levels 5 / 6, wake level 2,
+2.55-span margin, no layers), and a common C4 CG for pitch. The reference
+areas and mean aerodynamic chords are those of each archived main wing.
+[C4 fine 5°](c4-alpha-5.json) returned 7.6810 N, 76.682% of its lift inside
+60% semispan and 0.02495 N·m nose-up. The 500-step case meets the force
+settling limits and misses the last-80 residual criterion. Its solved rank
+fields were reconstructed after retrying the postprocessor and are intact.
+Results for the paired geometry, complete redesign and grid sensitivity
+are being added as cases finish.
+
+The held-out measured control uses the rectangular AR 4 wing from Ananda,
+Sukumar and Selig at Re = 100,000 and α = 4°. The associated thesis gives
+a 3 in chord and provides the modified profile in Appendix A, including
+the finite trailing edge. The study loft uses those
+[coordinates](fx63137-ananda-coordinates.csv), a 0.3048 m span, nominal
+quarter chord for moments and 0.02322576 m² reference area. The speed is
+20.119268 m/s at the issue viscosity. The same SA numerics and refinement
+levels are used with a 0.033779 m base cell, scaling the B19 grid by span.
+The snapped trailing-edge resolution and absent prism layers remain
+limitations. The CFD domain excludes the tunnel walls and sting. The
+paper corrects force data for tunnel effects and reports tunnel turbulence
+below 0.1%, while this SA setup assumes fully turbulent flow.
+Reynolds number, planform, profile and angle were fixed before comparing
+against the held-out forces. Appendix B has drag polars and Appendix C lift
+and moment tables. [Conference paper](https://m-selig.ae.illinois.edu/pubs/AnandaSukumarSelig-2012-AIAA-2012-3026.pdf),
+[thesis record](https://hdl.handle.net/2142/42319),
+[Appendix A](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=135),
+[Appendix C](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=166)
+
+## Full neutral pitch and next model
+
+The finned neutral B19 grid is queued at 12 m/s and 3.39444° / 8.39444°.
+These angles bracket the saved power-off cruise angle at the forward CG by
+2.5°. Its force and moment secant gives a neutral-point estimate for this
+interval using body-normal force, with wind-axis CL also reported. The
+saved cruise command is +4.86756° symmetric elevon. The planned neutral
+secant addresses the neutral surface. The cruise operating point and
+control authority require the deflected geometry. [Frozen cruise state](../baseline/manifest.json)
+
+For a deflected run, generate closed surfaces from the frozen B19 geometry
+using the saved left and right hinge endpoints and the tested command sign.
+Retain the physical design's control gap and bracket when dimensions are
+available, and state any sealed-gap assumption. Check the neutral and
+deflected surface overlays, deflection angle, fin symmetry, mesh closure,
+tessellation and gaps before carrying over the CG or comparing moments.
+The present issue STL is a loft of the neutral light export through the
+blend and fins and can be compared with a neutral CAD export on the same
+grid settings before interpreting a geometry or trim difference.
+
+For transition and drag, use a separate wall-resolved case with verified
+layer coverage and y+ around or below one on the main wing, especially
+at the leading edge, centre break, elevon and fin joints. The wall centre
+distance estimate is ν/uτ, which is about 15–31 μm for uτ of 0.5–1.0 m/s
+in warm air. Verify actual y+ on each candidate mesh. OpenFOAM 14 includes
+a T3A flat-plate validation tutorial with `kOmegaSSTLM`, `gammaInt` and
+`ReThetat`. Use it to verify local model and field setup, then run the
+measured wing with a documented inlet turbulence intensity, length scale
+and surface condition. Test sensitivity to those inputs near the measured
+transition regime. Compare fully turbulent SST and SST-LM on the same
+layered grid first. A third related grid and independent domain check are
+needed to assess spatial convergence. Inspect near-wall reversal and
+spanwise loading at adjacent angles. For non-settling forces, use a
+time-resolved run with a defined averaging interval before interpreting
+separation. [OpenFOAM 14 SST-LM](https://cpp.openfoam.org/v14/classFoam_1_1RASModels_1_1kOmegaSSTLM.html),
+[OpenFOAM 14 layer controls](https://doc.cfd.direct/openfoam/user-guide/snappyhexmesh)
+
+## Replay
+
+Run from the study worktree under Ubuntu with OpenFOAM 14 installed under
+`/opt/openfoam14` and a Python 3 environment with NumPy, SciPy and matplotlib.
+Case generation was tested with the CFD project generator
+`cfd/foam_case.py` from commit `ac096957368c1ebcfb6f4d2325e74c6019cc1897`.
+Its checked-out file SHA-256 was
+`9e0b440e59ea8d397dbbd72b68fe7d8bd0935671e10b4ad5576d25585c4ff754`
+with CRLF and
+`8d9259a7bad4e3ac17e940e6ac9db3f601b921864bd77a75506befb55f041e0e`
+with LF. Pass that project's parent of the `cfd` package to the launchers.
+
+~~~sh
+export PYTHON=~/.venvs/pr27-fixes/bin/python
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$PWD"
+a=~/fw1-b/iteration19/audit
+s=~/aero29-cfd
+d=docs/studies/fw3-issue-28/cfd
+h=~/repos/Optimizer-fw3-loop/designs/flying-wing-1/runs
+shear=runs/aero29-history/c4-sweep-only/sections.json
+cfd="/mnt/c/Users/M0obo/OneDrive/Documents/ChatGPT/CFD"
+mkdir -p "$s"
+
+bash tools/aero29/cfd/run-b19-sa.sh "$a/mesh5" "$s/b19-issue28-sa-0-8"
+bash tools/aero29/cfd/reduce-b19-sa.sh "$a" "$s/b19-issue28-sa-0-8" "$s/yplus-retained" "$d"
+bash tools/aero29/cfd/run-history-sa.sh "$h" "$shear" "$cfd" "$s/history-sa-5" 5
+bash tools/aero29/cfd/run-followup-sa.sh "$h" "$shear" "$cfd" "$a" "$s" "$d/fx63137-ananda-coordinates.csv"
+"$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/history-sa-5/*-alpha-5 --output "$d"
+"$PYTHON" tools/aero29/cfd/compare_sa.py "$d"
+"$PYTHON" tools/aero29/cfd/plot_b19_sa.py "$d"
+"$PYTHON" -m unittest tools.aero29.cfd.test_sa_reduce
+~~~
+
+The launchers create new case directories. The study keeps mesh, solver
+dictionary, reconstructed terminal pressure, wall shear, velocity, y+ and
+turbulence fields and force-history logs in the WSL scratch directory.
+The follow-up queue clears redundant decomposed copies from each completed
+case after checking its reconstructed fields. It leaves the original
+issue archive untouched. Individual CSVs retain raw lift, pressure and
+shear contribution, normalized shares, wall area and sign diagnostics.
+The comparison script uses conservative strip splits and forbids
+matched-CL extrapolation.
