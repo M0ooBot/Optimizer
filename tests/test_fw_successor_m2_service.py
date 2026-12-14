@@ -92,7 +92,16 @@ def install_doubles():
                                  chord_m=1., target_cl=1., mach=.04, reynolds=8e4)],
                     timing_s={"total": .01})
 
-    def vsm(prepared, speed_ms, *, cutoff):
+    def vsm(prepared, speed_ms, *, cutoff, on_progress):
+        from planeopt.fw_successor_vsm_work import ACTIVE_VSM_WORK, VSMDispatch
+
+        if mode == "stop_vsm":
+            ledger = VSMDispatch(ACTIVE_VSM_WORK, on_progress)
+            ledger.begin_angle(ACTIVE_VSM_WORK.angles_deg[0])
+            ledger.invoke()
+            ledger.invoke(retry=True)
+            pid_file.touch()
+            sleep(120)
         if mode == "blocked_crash":
             while not pid_file.is_file():
                 sleep(.005)
@@ -254,6 +263,46 @@ def test_m2_stop_and_cancel_reap_blocked_avl(case, injected, monkeypatch, action
     else:
         assert records == []
         assert_nothing_published(case)
+
+
+def test_stop_and_save_retains_partial_vsm_dispatch(case, injected, monkeypatch):
+    started, options = injected
+    monkeypatch.setenv("FW_M2_TEST_MODE", "stop_vsm")
+    stop = Event()
+    cruise_loaded = Event()
+    records = []
+
+    def observe(event):
+        if event["event"] == "loads":
+            cruise_loaded.set()
+
+    async def exercise():
+        async with anyio.create_task_group() as tasks:
+            async def request():
+                result = await service.run_successor_request(
+                    case[0], "b19", case[1], anyio.Lock(), stop_and_save=stop, event=observe, **options,
+                )
+                records.append(result)
+
+            tasks.start_soon(request)
+            with anyio.fail_after(30):
+                while not started.exists() or not cruise_loaded.is_set():
+                    await anyio.sleep(.01)
+            stop.set()
+
+    anyio.run(exercise)
+    record, = records
+    saved = read_successor_run(case[0], record["run_id"])
+    vsm = saved["references"]["vsm"]
+    assert saved["reason_code"] == "stop_and_save"
+    assert vsm["status"] == "interrupted" and "samples" not in vsm
+    assert vsm["dispatch"]["requested_angle_dispatches"] == 1
+    assert vsm["dispatch"]["native_invocations"] == 2
+    assert vsm["dispatch"]["retries"] == 1
+    assert saved["cases"][-1]["solver_dispatch"] == vsm["dispatch"]
+    assert saved["solver_call_count"] == 3
+    assert saved["solver_counts"]["retries"] == 1
+
 
 def test_m2_defers_cruise_references_until_loads_are_observed(case, injected, monkeypatch):
     _, options = injected

@@ -18,7 +18,7 @@ from uuid import uuid4
 import psutil
 
 from . import fingerprint
-from .fw_successor_m2 import M2_ENGINE, M2_POLICY, MISSION_FILE, REFERENCES, VSM_CASE
+from .fw_successor_m2 import M2_ENGINE, M2_POLICY, MISSION_FILE, REFERENCES, VSM_CASE, valid_vsm_dispatch
 from .fw_successor_native import ENGINE, POLICY, TIMEOUT_S
 from .fw_successor_worker import read_message, write_message
 from .mvp_candidate import has_candidate
@@ -514,6 +514,10 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                     raise RuntimeError(f"Successor worker omitted reference evidence for {', '.join(missing)}")
             for method in missing:
                 references[method] = dict(status="interrupted" if dispatched else "unstarted", reason=stop_reason)
+            if "vsm" in missing and (progress := worker.read("vsm-dispatch")) is not None:
+                if not valid_vsm_dispatch(progress):
+                    raise ValueError("Inconsistent M2 interrupted VSM dispatch")
+                references["vsm"]["dispatch"] = progress
             if not vsm_enabled:
                 references["vsm"] = dict(status="disabled", reason="timing_control")
         if outcome is None and stop_reason is None:

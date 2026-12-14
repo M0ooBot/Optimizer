@@ -145,6 +145,23 @@ def _vector(value, size=3):
     return isinstance(value, list) and len(value) == size and all(map(_number, value))
 
 
+def valid_vsm_dispatch(dispatch):
+    from .fw_successor_vsm_work import ACTIVE_VSM_WORK
+
+    work = ACTIVE_VSM_WORK
+    fields = ("requested_angle_dispatches", "refinement_dispatches", "native_invocations", "retries")
+    if not isinstance(dispatch, dict) or set(dispatch) != {*fields, "limits"} or dispatch["limits"] != work.limits():
+        return False
+    if not all(type(dispatch[key]) is int and dispatch[key] >= 0 for key in fields):
+        return False
+    requested, refinements, native, retries = (dispatch[key] for key in fields)
+    angles = requested + refinements
+    return (requested <= len(work.angles_deg) and refinements <= work.refinements
+            and (not refinements or requested == len(work.angles_deg))
+            and native <= angles * work.native_per_angle
+            and retries <= min(native // 2, angles * work.retries_per_angle))
+
+
 def validate_reference(method, evidence, mission, identities, loads, *, source_hashes=None, bare_tip_y_m=None):
     """Reject broken branch outputs before publishing an observation or saving a run."""
     def require(condition):
@@ -159,6 +176,8 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
         if method != "avl" and status == "unresolved" and evidence.get("reason") == "numerical_failure":
             require(_number(evidence["timing_s"]["total"]) and evidence["timing_s"]["total"] >= 0
                     and isinstance(evidence["detail"], str) and "strips" not in evidence and "samples" not in evidence)
+            if method == "vsm":
+                require(evidence["schema"] == "fw-successor-vsm-v2" and valid_vsm_dispatch(evidence["dispatch"]))
             return
         require(_number(evidence["timing_s"]["total"]) and evidence["timing_s"]["total"] >= 0)
         if method == "vsm":
@@ -298,8 +317,7 @@ def _validate_sweep(evidence, mission, identity, require):
     from .fw_successor_vsm_work import ACTIVE_VSM_WORK
 
     work = ACTIVE_VSM_WORK
-    require(evidence["schema"] in ("fw-successor-vsm-v1", "fw-successor-vsm-v2")
-            and evidence["solver"] == identity["solver"])
+    require(evidence["schema"] == "fw-successor-vsm-v2" and evidence["solver"] == identity["solver"])
     condition, counts, samples = (evidence[key] for key in ("condition", "counts", "samples"))
     require(condition["speed_ms"] == mission["low_speed"]["speed_ms"] and condition["fins"] is False
             and condition["elevon_deg"] == condition["thrust_n"] == 0
@@ -316,19 +334,18 @@ def _validate_sweep(evidence, mission, identity, require):
             and len(samples) == len(work.angles_deg) + counts["refinements"])
     require([row["alpha_deg"] for row in samples[:len(work.angles_deg)]] == list(work.angles_deg)
             and len({row["id"] for row in samples}) == len(samples))
-    if evidence["schema"] == "fw-successor-vsm-v2":
-        require(evidence["dispatch"] == dict(limits=work.limits(),
-                requested_angle_dispatches=counts["requested_states"], refinement_dispatches=counts["refinements"],
-                native_invocations=counts["native_calls"], retries=counts["retries"]))
-        require(counts["native_calls"] <= work.native_limit)
-        for row in samples:
-            audit = row.get("native_work", {})
-            native, retries, updates = (audit.get(key, 0) for key in ("native_calls", "retries", "reynolds_updates"))
-            require(all(type(value) is int and value >= 0 for value in (native, retries, updates)))
-            require(native <= work.native_per_angle and retries <= work.retries_per_angle
-                    and int(native > 0) + retries + updates == native)
-        for name in ("native_calls", "retries", "reynolds_updates"):
-            require(counts[name] == sum(row.get("native_work", {}).get(name, 0) for row in samples))
+    require(valid_vsm_dispatch(evidence["dispatch"]) and evidence["dispatch"] == dict(limits=work.limits(),
+            requested_angle_dispatches=counts["requested_states"], refinement_dispatches=counts["refinements"],
+            native_invocations=counts["native_calls"], retries=counts["retries"]))
+    for row in samples:
+        audit = row.get("native_work", {})
+        native, retries, updates = (audit.get(key, 0) for key in ("native_calls", "retries", "reynolds_updates"))
+        require(all(type(value) is int and value >= 0 for value in (native, retries, updates)))
+        require(native <= work.native_per_angle and retries <= work.retries_per_angle
+                and int(native > 0) + retries + updates == native
+                and (not row["strips"] or native > 0))
+    for name in ("native_calls", "retries", "reynolds_updates"):
+        require(counts[name] == sum(row.get("native_work", {}).get(name, 0) for row in samples))
     panel_ids = list(range(2 * HALF_PANELS))
     total_fields = (
         "lift_n", "drag_n", "trefftz_induced_drag_n", "pitch_nm", "cl", "cd", "cm",
@@ -393,13 +410,23 @@ def _validate_panel(strip, require, confidence_floor):
                 and _number(strip["angle_margin_deg"]))
 
 
-def run_references(prepared, mission, vsm_enabled, cutoff, solve_cruise, publish, *, vsm_identity=None, fail=None):
+def run_references(prepared, mission, vsm_enabled, cutoff, solve_cruise, publish, *, vsm_identity=None, fail=None,
+                   on_vsm_progress=None):
     """Publish each independently completed adapter and propagate unexpected failures."""
     from numpy.linalg import LinAlgError
 
     from .fw_successor_avl import enrich_avl
     from .fw_successor_native import NativeCutoff, _budget
     from .fw_successor_profile import run_profile
+    from .fw_successor_vsm_work import ACTIVE_VSM_WORK, VSMDispatch
+
+    latest_vsm = VSMDispatch(ACTIVE_VSM_WORK).record()
+
+    def progress(dispatch):
+        nonlocal latest_vsm
+        latest_vsm = dispatch
+        if on_vsm_progress is not None:
+            on_vsm_progress(dispatch)
 
     def reference(method, operation):
         started = perf_counter()
@@ -408,6 +435,8 @@ def run_references(prepared, mission, vsm_enabled, cutoff, solve_cruise, publish
         except (ArithmeticError, LinAlgError) as error:
             evidence = dict(status="unresolved", reason="numerical_failure", detail=str(error),
                             timing_s={"total": perf_counter() - started})
+            if method == "vsm":
+                evidence.update(schema="fw-successor-vsm-v2", dispatch=latest_vsm)
         publish(method, evidence)
 
     def cruise():
@@ -437,7 +466,8 @@ def run_references(prepared, mission, vsm_enabled, cutoff, solve_cruise, publish
         try:
             from .fw_successor_vsm import run_vsm
 
-            reference("vsm", lambda: run_vsm(prepared, mission["low_speed"]["speed_ms"], cutoff=cutoff))
+            reference("vsm", lambda: run_vsm(prepared, mission["low_speed"]["speed_ms"],
+                                             cutoff=cutoff, on_progress=progress))
         except NativeCutoff:
             raise
         except Exception as error:

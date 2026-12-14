@@ -88,8 +88,11 @@ def _solve(directory):
             write_message(directory, "branch-error.json",
                           dict(method=method, type=type(error).__name__, message=str(error), at=perf_counter()))
 
+        def vsm_progress(dispatch):
+            write_message(directory, "vsm-dispatch.json", dispatch)
+
         run_references(prepared, m2["mission"], m2["vsm_enabled"], request["cutoff"], cruise, publish,
-                       vsm_identity=identities["vsm"], fail=fail)
+                       vsm_identity=identities["vsm"], fail=fail, on_vsm_progress=vsm_progress)
     else:
         cruise()
 

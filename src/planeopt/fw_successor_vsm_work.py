@@ -32,10 +32,12 @@ class VSMBudgetExhausted(ArithmeticError):
 
 
 class VSMDispatch:
-    def __init__(self, work):
+    def __init__(self, work, on_progress=None):
         self.work = work
+        self.on_progress = on_progress
         self.requested = self.refinements = self.native = self.retries = 0
         self.angle_native = self.angle_retries = 0
+        self._progress()
 
     def begin_angle(self, angle, *, refinement=False):
         if refinement:
@@ -51,6 +53,7 @@ class VSMDispatch:
                 raise ValueError("VSM dispatch angle differs from the active protocol")
             self.requested += 1
         self.angle_native = self.angle_retries = 0
+        self._progress()
 
     def available(self, *, retry=False):
         return (self.requested + self.refinements > 0
@@ -66,6 +69,11 @@ class VSMDispatch:
         if retry:
             self.angle_retries += 1
             self.retries += 1
+        self._progress()
+
+    def _progress(self):
+        if self.on_progress is not None:
+            self.on_progress(self.record())
 
     def record(self):
         return dict(limits=self.work.limits(), requested_angle_dispatches=self.requested,

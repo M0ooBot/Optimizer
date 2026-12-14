@@ -245,11 +245,12 @@ def _track(native, angles, *, history, seed=None, dispatch=None, refinement=Fals
     return samples
 
 
-def run_vsm(prepared, speed_ms, *, cutoff=None):
+def run_vsm(prepared, speed_ms, *, cutoff=None, on_progress=None):
     """Run the frozen rising-angle bare neutral diagnostic, independent of fixed-speed cases."""
     if not isfinite(speed_ms) or speed_ms <= 0:
         raise ValueError("VSM requires a positive finite diagnostic speed")
     start = perf_counter()
+    dispatch = VSMDispatch(ACTIVE_VSM_WORK, on_progress)
     _check_cutoff(cutoff)
     identity = _solver_identity()
     wing = BareWing(prepared, float(speed_ms))
@@ -257,7 +258,6 @@ def run_vsm(prepared, speed_ms, *, cutoff=None):
     table = PolarTable(wing, lambda: _check_cutoff(cutoff))
     solve_start = perf_counter()
     native = _NativeSweep(wing, table, cutoff)
-    dispatch = VSMDispatch(ACTIVE_VSM_WORK)
     samples = _track(native, dispatch.work.angles_deg, history="primary_ascending", dispatch=dispatch)
     events = qualify_events(samples)
     finished = perf_counter()
