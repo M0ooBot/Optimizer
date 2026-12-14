@@ -18,6 +18,8 @@ M2_POLICY = "warm-forward-off-cruise-and-bare-neutral-v1"
 VSM_CASE = "bare-neutral-low-speed"
 REFERENCES = ("avl", "profile", "vsm")
 MISSION_FILE = "fw-mission.json"
+AVL_REFERENCE_SOURCES = ("commands.txt", "totals.txt", "stability.txt", "body.txt", "strips.txt", "cpoml.dat")
+PROFILE_REFERENCE_SOURCES = ("strips.txt", "totals.txt", "airplane.avl")
 
 
 def read_mission(data, revision):
@@ -135,14 +137,19 @@ def _counts_valid(counts):
     )
 
 
-def validate_reference(method, evidence, mission, identities, loads):
+def _number(value):
+    return type(value) in (int, float) and isfinite(value)
+
+
+def _vector(value, size=3):
+    return isinstance(value, list) and len(value) == size and all(map(_number, value))
+
+
+def validate_reference(method, evidence, mission, identities, loads, *, source_hashes=None):
     """Reject broken branch outputs before publishing an observation or saving a run."""
     def require(condition):
         if not condition:
             raise ValueError(f"Inconsistent M2 {method} reference evidence")
-
-    def number(value):
-        return type(value) in (int, float) and isfinite(value)
 
     try:
         status = evidence["status"]
@@ -150,23 +157,35 @@ def validate_reference(method, evidence, mission, identities, loads):
             require(evidence == identities["vsm"])
             return
         if method != "avl" and status == "unresolved" and evidence.get("reason") == "numerical_failure":
-            require(number(evidence["timing_s"]["total"]) and evidence["timing_s"]["total"] >= 0
+            require(_number(evidence["timing_s"]["total"]) and evidence["timing_s"]["total"] >= 0
                     and isinstance(evidence["detail"], str) and "strips" not in evidence and "samples" not in evidence)
             return
-        require(number(evidence["timing_s"]["total"]) and evidence["timing_s"]["total"] >= 0)
+        require(_number(evidence["timing_s"]["total"]) and evidence["timing_s"]["total"] >= 0)
         if method == "vsm":
             _validate_sweep(evidence, mission, identities["vsm"], require)
             return
         require(loads is not None)
         require(all(evidence["condition"][key] == value for key, value in loads["condition"].items()))
-        native_ids = [row["strip_id"] for row in loads["strips"]]
+        native = loads["strips"]
+        native_ids = [row["strip_id"] for row in native]
+        require(all(type(identifier) is int for identifier in native_ids) and len(set(native_ids)) == len(native))
+        sources = AVL_REFERENCE_SOURCES if method == "avl" else PROFILE_REFERENCE_SOURCES
+        observed_hashes = evidence["source_sha256"]
+        require(set(observed_hashes) == set(sources)
+                and all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in observed_hashes.values()))
+        if source_hashes is not None:
+            require(observed_hashes == {name: source_hashes[name] for name in sources})
         if method == "avl":
             require(status == "complete" and evidence["schema"] == "fw-successor-avl-reference-v1")
             require(evidence["state"] == loads["state"] and evidence["solver"] == loads["solver"])
             require(all(isinstance(evidence[key], dict) and evidence[key] for key in
                         ("force", "reference", "mesh", "stability", "induced_drag", "source_sha256")))
             require(evidence["support"] == loads["support"])
-            require([row["strip_id"] for row in evidence["moment"]["strips"]] == native_ids)
+            moments = evidence["moment"]["strips"]
+            require([row["strip_id"] for row in moments] == native_ids)
+            require(all(type(row["strip_id"]) is int and all(_vector(row[key]) for key in (
+                "quarter_chord_xyz_m", "moment_body_about_quarter_chord_nm", "moment_body_about_reference_nm",
+            )) for row in moments))
             return
         require(status in {"complete", "unsupported"} and evidence["schema"] == "fw-successor-profile-v1")
         require(evidence["policy"] == identities["profile"]["policy"])
@@ -174,6 +193,17 @@ def validate_reference(method, evidence, mission, identities, loads):
                 and evidence["counts"]["xfoil_attempts"] == 0)
         rows = evidence["strips"]
         require([row["strip_id"] for row in rows] == native_ids)
+        for row, bound in zip(rows, native, strict=True):
+            require(type(row["strip_id"]) is int and isinstance(row["surface"], str) and bool(row["surface"])
+                    and _vector(row["leading_edge_xyz_m"]))
+            require(all(_number(row[key]) and row[key] > 0 for key in ("area_m2", "chord_m", "mach", "reynolds"))
+                    and _number(row["target_cl"]))
+            require(all(row[key] == bound[key] for key in ("surface", "leading_edge_xyz_m", "area_m2", "chord_m"))
+                    and row["target_cl"] == bound["cl_local"] and row["mach"] == evidence["condition"]["mach"])
+            if row["section_cd"] is None:
+                require(row["profile_drag_n"] is None and bool(row.get("reason")))
+            else:
+                require(all(_number(row[key]) and row[key] >= 0 for key in ("section_cd", "profile_drag_n")))
         missing = [row["strip_id"] for row in rows if row["section_cd"] is None]
         coverage, budget = evidence["coverage"], evidence["drag_budget"]
         complete = not missing
@@ -181,11 +211,9 @@ def validate_reference(method, evidence, mission, identities, loads):
                 and coverage["missing_strip_ids"] == missing and coverage["complete"] is complete
                 and budget["supports_dependent_power"] is (status == "complete")
                 and bool(budget["omissions"]) and bool(evidence["source_sha256"]))
-        require(all(number(row["profile_drag_n"]) if row["section_cd"] is not None else row["profile_drag_n"] is None
-                    for row in rows))
-        require(number(budget["profile_drag_n"]) if complete else budget["profile_drag_n"] is None)
+        require(_number(budget["profile_drag_n"]) if complete else budget["profile_drag_n"] is None)
         if status == "complete":
-            require(complete and number(budget["total_drag_n"]))
+            require(complete and _number(budget["total_drag_n"]))
         else:
             require(budget["total_drag_n"] is None and bool(budget["reasons"]))
     except (KeyError, AttributeError, TypeError) as error:
@@ -194,6 +222,8 @@ def validate_reference(method, evidence, mission, identities, loads):
 
 def _validate_sweep(evidence, mission, identity, require):
     from .fw_successor_vsm import ANGLES_DEG, REFINEMENT_LIMIT
+    from .fw_successor_vsm_events import CONFIDENCE, qualify_events
+    from .fw_successor_vsm_polar import HALF_PANELS
 
     require(evidence["schema"] == "fw-successor-vsm-v1" and evidence["solver"] == identity["solver"])
     condition, counts, samples = (evidence[key] for key in ("condition", "counts", "samples"))
@@ -212,18 +242,68 @@ def _validate_sweep(evidence, mission, identity, require):
             and len(samples) == len(ANGLES_DEG) + counts["refinements"])
     require([row["alpha_deg"] for row in samples[:len(ANGLES_DEG)]] == list(ANGLES_DEG)
             and len({row["id"] for row in samples}) == len(samples))
+    panel_ids = list(range(2 * HALF_PANELS))
+    total_fields = (
+        "lift_n", "drag_n", "trefftz_induced_drag_n", "pitch_nm", "cl", "cd", "cm",
+        "lift_to_weight", "lift_minus_weight_n", "native_area_m2",
+    )
     for row in samples:
         strips = row["strips"]
-        require(row["speed_ms"] == condition["speed_ms"] and type(row["operating_supported"]) is bool)
-        if strips:
-            require(row["coverage"]["panels"] == len(strips)
-                    and row["coverage"]["supported_panels"] == sum(strip["operating_supported"] for strip in strips))
-        else:
-            require(not row["operating_supported"] and bool(row["failure_reason"]))
+        require(row["speed_ms"] == condition["speed_ms"] and type(row["operating_supported"]) is bool
+                and _number(row["alpha_deg"]) and _number(row["wall_seconds"]) and row["wall_seconds"] >= 0)
+        if not strips:
+            require(strips == [] and not row["operating_supported"] and
+                    row["numerical_status"] == row["failure_reason"] == "solver_numerical_error"
+                    and isinstance(row["detail"], str) and not set(total_fields).intersection(row))
+            continue
+        require([strip["strip_id"] for strip in strips] == panel_ids)
+        require(all(_number(row[key]) for key in total_fields) and row["native_area_m2"] > 0
+                and all(_vector(row[key]) for key in ("force_geometry_n", "moment_about_cg_geometry_nm",
+                                                     "moment_residual_nm"))
+                and _vector(row["force_residual_n"], 5))
+        for strip in strips:
+            _validate_panel(strip, require, CONFIDENCE)
+        coverage = row["coverage"]
+        supported_panels = sum(strip["operating_supported"] for strip in strips)
+        require(coverage["panels"] == len(panel_ids) and coverage["supported_panels"] == supported_panels
+                and _number(coverage["supported_area_fraction"]) and 0 <= coverage["supported_area_fraction"] <= 1
+                and coverage["interior_peak_panels"] == sum(strip["peak"] is not None for strip in strips))
+        numerical = row["numerical_status"]
+        require(numerical in {"converged", "gamma_not_converged", "reynolds_not_converged", "strip_closure_failed"})
+        accepted = numerical == "converged" and supported_panels == len(panel_ids)
+        require(row["operating_supported"] is accepted)
+        expected_reason = None if accepted else "section_polar_support_gap" if numerical == "converged" else numerical
+        require(row["failure_reason"] == expected_reason)
     supported = sum(row["operating_supported"] for row in samples)
     expected = "complete" if supported == len(samples) else "operating_support_gap" if supported else "unresolved"
     require(counts["supported_states"] == supported and evidence["status"] == expected
-            and all(key in evidence["events"] for key in ("local", "wing", "link_gap_reasons")) and bool(evidence["polar"]))
+            and evidence["events"] == qualify_events(samples) and bool(evidence["polar"]))
+
+
+def _validate_panel(strip, require, confidence_floor):
+    require(type(strip["strip_id"]) is int)
+    require(all(_number(strip[key]) for key in ("y_m", "alpha_section_deg", "alpha_quarter_chord_deg",
+                                                 "cl_section", "gamma_m2_s", "lift_n", "drag_n")))
+    require(all(_number(strip[key]) and strip[key] > 0 for key in ("area_m2", "effective_chord_m", "re", "table_re")))
+    require(all(_vector(strip[key]) for key in ("quarter_chord_xyz_m", "force_geometry_n",
+                                                "moment_about_cg_geometry_nm")))
+    edges = strip["edge_xyz_m"]
+    require(isinstance(edges, list) and len(edges) == 2 and all(map(_vector, edges)))
+    lookup, support, angle_clip, re_clip = (strip[key] for key in
+        ("final_lookup_supported", "operating_supported", "trial_alpha_clipped", "refresh_re_clipped"))
+    require(all(type(flag) is bool for flag in (lookup, support, angle_clip, re_clip)))
+    confidence = strip["confidence"]
+    require(_number(confidence) if lookup else confidence is None)
+    require(support is (lookup and confidence >= confidence_floor and not angle_clip and not re_clip))
+    peak = strip["peak"]
+    require(isinstance(strip["peak_status"], str) and bool(strip["peak_status"]))
+    if peak is None:
+        require(strip["angle_margin_deg"] is None and strip["peak_status"] != "supported")
+    else:
+        require(support and strip["peak_status"] == "supported"
+                and all(_number(peak[key]) for key in ("alpha_deg", "cl", "confidence"))
+                and _vector(peak["flank_alpha_deg"], 2) and _vector(peak["flank_cl"], 2)
+                and _number(strip["angle_margin_deg"]))
 
 
 def run_references(prepared, mission, vsm_enabled, cutoff, solve_cruise, publish, *, vsm_identity=None, fail=None):

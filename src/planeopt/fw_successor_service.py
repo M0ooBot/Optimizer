@@ -414,7 +414,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                     if not isinstance(evidence, dict) or not evidence.get("status"):
                         raise RuntimeError(f"Successor worker omitted completed {method} evidence")
                     validate_reference(method, evidence, mission, bindings["m2"]["methods"],
-                                       outcome["loads"] if outcome else None)
+                                       outcome["loads"] if outcome else None,
+                                       source_hashes=outcome["source_sha256"] if outcome else None)
                     if method == "avl" and evidence["counts"] != outcome["counts"]:
                         raise ValueError("M2 AVL reference counts differ from the bound attempt")
                     references[method] = evidence

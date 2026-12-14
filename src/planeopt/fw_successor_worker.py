@@ -2,6 +2,7 @@
 
 from contextlib import suppress
 import ctypes
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -41,7 +42,7 @@ def _solve(directory):
                               avl_command=request["avl_command"], fins=request["fins"], **options)
     bindings = prepared.bindings
     if m2:
-        from .fw_successor_m2 import reference_identities
+        from .fw_successor_m2 import AVL_REFERENCE_SOURCES, PROFILE_REFERENCE_SOURCES, reference_identities
 
         identities = reference_identities(m2["mission"], m2["vsm_enabled"])
         bindings = dict(bindings, m2_methods=identities)
@@ -67,7 +68,11 @@ def _solve(directory):
                 if name != Path(name).name:
                     raise ValueError(f"Invalid native artifact name {name!r}")
                 (artifacts / name).write_bytes(data)
-        publish_loads(directory, dict(loads=result.loads, counts=result.counts))
+        payload = dict(loads=result.loads, counts=result.counts)
+        if m2:
+            payload["source_sha256"] = {name: sha256(result.artifacts[name]).hexdigest()
+                                        for name in set(AVL_REFERENCE_SOURCES) | set(PROFILE_REFERENCE_SOURCES)}
+        publish_loads(directory, payload)
         return result
 
     if m2:
