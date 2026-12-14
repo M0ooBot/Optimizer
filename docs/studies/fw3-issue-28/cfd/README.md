@@ -61,6 +61,7 @@ bare grid, with the same viscosity, relaxation and numerics.
 | Finned 4° | 4.73e−6 | 0.000070 | +0.000033 | 48.26 | 179.03 |
 | C4 fine 5° | 1.59e−4 | 0.01710 | +0.00862 | 26.16 | 99.39 |
 | C4 sweep-only fine 5° | 1.44e−4 | 0.01634 | +0.00823 | 26.24 | 100.18 |
+| C5 fine 5° | 1.11e−4 | 0.01371 | +0.00690 | 27.49 | 98.81 |
 
 The force histories pair the same numerical iteration's forces, moments,
 outer/outlet mass fluxes and worst initial residual per equation. The
@@ -100,6 +101,7 @@ areas and mean aerodynamic chords are those of each archived main wing.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [C4](c4-alpha-5.json) | 904,986 | 7.6810 | 42.058% | 76.682% | +0.02495 |
 | [C4 sweep-only](c4-sweep-only-alpha-5.json) | 901,864 | 7.6840 | 42.419% | 77.067% | +0.13330 |
+| [C5](c5-alpha-5.json) | 895,700 | 7.8146 | 40.347% | 73.854% | −0.17866 |
 
 The isolated sweep change is +0.3856 percentage points inside 60%
 semispan. Total lift changes by only 0.00294 N, smaller than the drift of
@@ -108,11 +110,23 @@ points and +0.08254 N. LL4 gives +1.0620 percentage points and +0.19619 N.
 Absolute C4 CFD load at 5° is closer to stock AVL (8.4593 N and 77.328%
 inside 60% semispan) than LL4 (4.2343 N and 61.985%). The C4 CFD and AVL shares
 within ±150 mm differ by 0.097 percentage point. This is a fixed-angle
-numerical loading comparison. Both CFD cases meet the force-settling limits
+numerical loading comparison. All three CFD cases meet the force-settling limits
 and miss the maximum initial residual criterion over the last 80 iterations.
 The first C4 solution was reconstructed after retrying the postprocessor.
 Continue both cases on their original grids to verify the weak lift change
 and repeat the pair on a coarser common recipe. [Fixed-angle LL and AVL records](historical-ll-avl-5-6.json)
+
+The complete C5 redesign increases lift by 0.1336 N and shifts 2.828
+percentage points of lift out of the inner 60% relative to C4. LL4 and
+stock AVL also show an outward shift for the redesign, of 4.712 and 2.147
+percentage points, respectively. This is opposite the sweep-only change.
+The isolated effect and the full redesign therefore answer different
+questions about the historical decision. The shapes also differ in pitch
+at the common CG. Inferring first-section limit or trim requires the
+local section limits and the actual CG and elevon. The plot shades the
+C4 inner 60% band; C5's shorter bare semispan uses its own 60% band in the table.
+
+![The historical angle comparison and isolated CFD sweep effect](history-sa-span.png)
 
 The held-out measured control uses the rectangular AR 4 wing from Ananda,
 Sukumar and Selig at Re = 100,000 and α = 4°. The associated thesis gives
