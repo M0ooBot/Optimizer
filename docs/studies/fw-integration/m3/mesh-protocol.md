@@ -4,7 +4,7 @@ Use the frozen uncut M0 B19 inputs, primary −7° to +8° profile lookup, strai
 
 ## Complete retrim and fixed-command coverage
 
-Run and replay both complete expanded rosters using the same frozen solver source. Keep both raw evidence sets and their provenance. The initial 12-panel and six-panel cold requests may run concurrently with disjoint affinities. Use CPUs 0–7 for the 12-panel reference and CPUs 8–15 with two or three workers for the six-panel numerical arm when sharing the machine. Keep those receipts and resource data as separate cold workload observations. The paired four-command request below supplies the controlled timing samples.
+Run and replay both complete expanded rosters using the same frozen solver source. Keep both raw evidence sets and their provenance. The initial 12-panel and six-panel cold requests run concurrently with disjoint affinities. Use CPUs 0–7 with five workers for the 12-panel reference and CPUs 8–15 with two workers for the six-panel numerical arm. Keep those receipts and resource data as separate cold workload observations. The paired four-command request below supplies the controlled timing samples.
 
 The mesh decision covers 21 cases in both fixed-command and retrim comparisons. Use the warm expected forward 12 m/s cruise OFF and powered level points, held-path full-thrust and steady trims at 8 and 10 m/s, and all twelve signed roll settings attached to the two warm expected level parents. The roll settings cover both signs at nominal pitch and the two declared pitch-band edges. Withhold the two warm expected aft 16 m/s fast points and the center `grid-4` power-off trim, using the frozen rules on all three. Retain the complete expanded roster because the roll common-travel basis and mission classification use observations outside those 21 cases.
 
@@ -16,20 +16,31 @@ The numerical bounds are 0.10 N lift, 0.02 N m per moment component, 0.25° per 
 
 Use CPUs 0–7, one math thread per library, and up to four concurrent native jobs. The four-case request measures warm expected forward 12 m/s cruise at alpha 5° and elevator −2° with power OFF, 10 m/s launch at alpha 8° and elevator 2° with full available thrust at the declared path cap, and both 8 m/s roll states at alpha 10°, elevator 3°, signed aileron ±4° and signed rate ±1.2 rad/s with power OFF. The cruise and full launch commands use zero roll and zero body rotation. The roll timing conditions use level path. Capture full strip loads, profile and derivatives for all four points.
 
-Start separate persistent hosts for the two cold requests. Measure cold 12 then six, followed by warm pairs 12/six, six/12 and 12/six. Keep each arm's worker pool warm between requests. Each request builds fresh evaluator and native state, and retains zero matrices between points. Admit one arm's request at a time. Measure client submission through durable result publication and actual receipt. Record all cold and warm receipts, warm medians and ranges, startup time, source and solver identity, process counts, affinity, system load, memory pressure and sampled process-tree memory. Repeat under comparable load if noisy. Keep the raw requests, results, native archives and comparison. Report the measured timing scope as four fixed commands. The complete expanded retrim arm timings remain separate.
+Start separate persistent hosts for the two cold requests. Measure cold 12 then six. Replay both cold requests and compare their numerical evidence before the warm pairs 12/six, six/12 and 12/six. A chordwise sensitivity miss remains an observation. Keep each arm's worker pool warm between requests. Each request builds fresh evaluator and native state, and retains zero matrices between points. Admit one arm's request at a time. Measure client submission through durable result publication and actual receipt. Record all cold and warm receipts, warm medians and ranges, startup time, source and solver identity, process counts, affinity, system load and memory pressure. Process-tree sampling covers the active host and its descendants. Sampled memory and child CPU can miss short-lived children or activity between the last sample and receipt. The host CPU and reaped-child counter omits CPU from still-live workers. Repeat timing under comparable load if noisy. Keep the raw requests, results, native archives and comparison. Report the measured timing scope as four fixed commands. The complete expanded retrim arm timings remain separate. Timing can precede completion of the two expanded arms when competing load permits.
+
+The fixed requests keep per-case progress and native blobs as they complete. A failed capture retains that partial evidence and records the client failure. The host waits up to 120 seconds for startup or shutdown and 600 seconds of silence during a request. Each completed case resets the request allowance. The stock native evaluator retains its own per-point timeout.
 
 ## Running
 
-Use the frozen expanded source and overlay the two mesh tools and this protocol if the freeze predates them. Use the matching WSL Python and `PYTHONPATH=src:.:/tmp/fw-m2-vsm-deps`. Replace the output arguments with new directories. A copied source tree can use `--git-root` to bind the original checkout.
+Run from the frozen expanded source in WSL. Overlay the two mesh tools and this protocol if the freeze predates them. Pass the original frozen Git root with `--git-root`. Replace the capture output arguments with new directories.
 
 ```sh
-python -m tools.fw_m3_mesh roster
-python -m tools.fw_m3_benchmark run --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
-  --chords 6 --cpus 8,9,10,11,12,13,14,15 --workers 3 --label mesh6-complete --output "$HOME/fw-m3-mesh6"
-python -m tools.fw_m3_mesh compare --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
+PYTHON=/home/m0obot/fw-m3-live-U92602/.venv/bin/python
+GIT_ROOT=/mnt/c/Users/M0obo/.codex/worktrees/fw-m3-run/Optimizer
+export PYTHONPATH=src:.:/tmp/fw-m2-vsm-deps
+
+"$PYTHON" -m tools.fw_m3_mesh roster
+"$PYTHON" -m tools.fw_m3_benchmark run --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
+  --chords 12 --cpus 0,1,2,3,4,5,6,7 --workers 5 --label expanded-cold --output "$HOME/fw-m3-expanded12"
+"$PYTHON" -m tools.fw_m3_benchmark run --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
+  --chords 6 --cpus 8,9,10,11,12,13,14,15 --workers 2 --label mesh-six --output "$HOME/fw-m3-mesh6"
+"$PYTHON" -m tools.fw_m3_mesh compare --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
   --reference "$HOME/fw-m3-expanded12" --sensitivity "$HOME/fw-m3-mesh6" --output "$HOME/fw-m3-mesh-compare"
-python -m tools.fw_m3_mesh timing --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
+"$PYTHON" -m tools.fw_m3_mesh timing --git-root "$GIT_ROOT" --inputs /tmp/fw-m0-b19/inputs --avl "$(command -v avl)" \
   --output "$HOME/fw-m3-mesh-timing"
+"$PYTHON" -m tools.fw_m3_mesh replay "$HOME/fw-m3-mesh-compare" \
+  --reference "$HOME/fw-m3-expanded12" --sensitivity "$HOME/fw-m3-mesh6"
+"$PYTHON" -m tools.fw_m3_mesh replay "$HOME/fw-m3-mesh-timing"
 ```
 
-The comparison checks both expanded evidence archives through the expanded benchmark replay. It verifies the fixed-command artifact hashes and native attempt counts and writes `comparison.json.gz` with command-level and mission-level findings. Keep the expanded and fixed evidence directories, their exact provenance, and the comparison together. Paths identify the source directories as invoked. Artifact hashes and solver bindings identify the evidence after relocation.
+Replay uses archived outputs and performs zero native solves. It verifies both expanded arms with the expanded benchmark replay and validates fixed commands, physical conditions, native attempt identities, artifact hashes and frozen solver source hashes. The comparison reports changes to governing cases separately from changes to mission classifications. Keep the expanded and fixed evidence directories, their provenance, and the comparison together. Artifact hashes and solver bindings identify the evidence after relocation.
