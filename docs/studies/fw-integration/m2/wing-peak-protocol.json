@@ -1,0 +1,17 @@
+{
+  "upstream_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+  "polar_path": "tests/verification_cases/curved_wing/polars/curved_wing_polars_maneia.csv",
+  "polar_sha256": "581b651d2b8e9907c4a74e499a1d5f818f068e5526520fedd7461dd8d885ec77",
+  "geometry": "untwisted planar rectangle, uniform full-span mesh, section polar uniform across the span",
+  "aspect_ratios": [12, 24, 36],
+  "chord_m": 0.3,
+  "speed_ms": 8.0,
+  "density_kg_m3": 1.225,
+  "dynamic_viscosity_pa_s": 0.00001789,
+  "reference_xyz_m": [0.075, 0.0, 0.0],
+  "reference_weight_n": 10.0,
+  "angles_deg": [10.0, 12.0, 14.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0],
+  "direction": "ascending from zero circulation with native previous-gamma continuation",
+  "refinement_allowance": 0,
+  "qualification": "production numerical convergence and closure plus production wing-event rule, with every native trial and final effective angle inside the source polar bounds"
+}
