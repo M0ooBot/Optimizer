@@ -2,7 +2,7 @@
 
 Draft for the successor development solver · 14 December 2026
 
-**Start with a reproducible baseline and a testable work plan.** Build the successor in small increments. Measure each increment on the designer's machine before tuning the next one. Aim for the first useful aerodynamic observation within 60 seconds and a complete routine assessment in 180–300 seconds. Let valid work finish beyond five minutes.
+**M0 and M1 are complete for their defined scope.** Start M2 from the [implementation handoff](#4-m2-implementation-handoff). Measure each increment on the designer's machine before tuning the next one. Aim for the first useful aerodynamic observation within 60 seconds and a complete routine assessment in 180–300 seconds. Let valid work finish beyond five minutes.
 
 The [architecture](FW_SOLVER_ARCHITECTURE.md) defines the engineering decisions. The [execution walkthrough](FW_ROUTINE_EXECUTION.md) defines the routine experiments. The [results contract](FW_RESULTS_AND_DIAGNOSTICS.md) defines what must survive every calculation. This document orders implementation and defines the evidence required to advance. Milestone numbers describe delivery order. At runtime independent calculations overlap.
 
@@ -75,13 +75,15 @@ Test out-of-order completion, duplicate requests, stale revisions, bad bindings,
 
 ### M2 · Establish direct aerodynamic references
 
+Refresh the single-case M1 benchmark alongside the direct reference work. Follow the [M2 handoff](#4-m2-implementation-handoff) for the starting revision, timing protocol and AVL investigation.
+
 Build the reference path before introducing selective checks. Resolve test speeds from the aircraft mission. Preserve geometry, control deflections, CG, atmosphere and force and moment conventions through every adapter. Test reference-point transfer, signs, symmetry where applicable, strip integration and mesh changes. Compare to archived native evidence at compatible states. Include independent fixtures withheld from calibration.
 
 - **AVL** supplies attached loads, trim, derivatives and Trefftz induced drag. Test separate fresh sessions before trusting reuse. Keep sparse response tables outside the first-result dependency chain.
 - **NeuralFoil** supplies profile drag at actual strip demand. Validate the matched local lift, geometry, Reynolds number, confidence and area coverage. Use the [190-strip B19 replay](studies/fw-drag-b/README.md), a missing deflected strip and measured MH45 error cases. A partial sum cannot support total drag or dependent power. Count fin and installation contributions once and disclose omissions. No automatic XFOIL fallback.
 - **VSM** supplies the [bare neutral low-speed diagnostic](FW_SOLVER_ARCHITECTURE.md#decision-1b--routine-low-speed-diagnostic-sweep). Freeze sweep direction, starting state, samples and refinement allowance. Exercise a real interior peak, an endpoint, a missing flank and incompatible continuation histories. Keep unsupported brackets open. Report the provisional 15–30 s planning allowance against measured preparation plus solve time. No stall-based change to fixed-speed cases.
 
-**Exit evidence.** Direct force, moment, drag and coverage tables, lift curves and native call counts, isolated timing for each method and accumulated timing through M2. Replay an unsupported profile and failed low-speed sweep while unrelated fixed-speed work finishes.
+**Exit evidence.** Direct force, moment, drag and coverage tables, lift curves and native call counts, isolated timing for each method and accumulated timing through M2. Report the refreshed M1 comparison, the measured AVL share and the cost of the additional M2 work separately. Replay an unsupported profile and failed low-speed sweep while unrelated fixed-speed work finishes.
 
 ### M3 · Close the direct mission calculations
 
@@ -128,10 +130,10 @@ Exercise selected child investigations, invalid and stale requests, deduplicatio
 
 **Exit evidence.** Publish a release recommendation with changed decisions and coverage, timing distributions, current limitations, provenance, exact replay instructions and rollback rehearsal. List which methods are eligible for adoption and which remain diagnostic. A missed target requires an explicit performance finding and follow-up decision, never a timed abort. Keep the path experimental until correctness, complete workload, performance and compatibility have been reviewed and the switch is explicitly accepted.
 
-## 4. First implementation handoff
+## 4. M2 implementation handoff
 
-Start with M0 and the smallest M1 slice. Deliver the manifest, executable dry-run planner, fixture checks and one real power-off cruise trace before undertaking solver-wide changes. The first review should be able to answer three questions.
+**Branch from the completed implementation.** Create the M2 branch from `codex/fw-solver-m0-m1` at [`c39fdf29`](https://github.com/M0ooBot/Optimizer/commit/c39fdf29f8279d7d9eeeb65528e42c3b8e242c1c). Carry this updated specification into the new branch. The planning checkout lacks the implementation. Preserve the [M0 planner, fixtures and M1 evidence](https://github.com/M0ooBot/Optimizer/tree/c39fdf29f8279d7d9eeeb65528e42c3b8e242c1c/docs/studies/fw-integration) and record new results under `docs/studies/fw-integration/m2/`.
 
-1. Which calculations does a routine request promise, what can extend it, and what is the maximum work?
-2. Can the designer and an agent see the same directly solved value and recover its strip loads from the saved run?
-3. How long did the first value and final publication take, what occupied the critical path, and what remains unmeasured?
+**Refresh the M1 baseline.** The [original benchmark](https://github.com/M0ooBot/Optimizer/blob/c39fdf29f8279d7d9eeeb65528e42c3b8e242c1c/docs/studies/fw-integration/m1/benchmark.md) used `b32fdfc6`, before the final lifecycle fixes. Repeat the [frozen protocol](https://github.com/M0ooBot/Optimizer/blob/c39fdf29f8279d7d9eeeb65528e42c3b8e242c1c/docs/studies/fw-integration/m1/benchmark-protocol.md) on unchanged `c39fdf29` for the finned B19 power-off cruise at 12 m/s. Run one cold request per capture setting and three alternating warm pairs. Verify trim, force closure and offline recovery of all 380 strips with capture enabled. Compare geometry, first loads and committed reply against the original capture-on warm medians of 1.013 s, 41.306 s and 41.604 s respectively. Use this comparison only for the same single case. The expanded M2 workload needs its own baseline, and full-routine performance remains unmeasured.
+
+**Investigate AVL first.** Native AVL occupied 96.1–96.4% of the original warm capture-on request time. Measure its share again and separate native execution from preparation, evidence capture, cleanup and publication. Establish direct results in fresh AVL sessions before testing any speed change. If AVL still dominates, identify the most expensive operation and compare one bounded change at a time against the preserved reference under §2. Keep any shortcut disabled until the comparison establishes equivalent results and evidence.
