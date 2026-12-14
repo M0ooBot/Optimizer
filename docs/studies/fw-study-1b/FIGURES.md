@@ -1,6 +1,6 @@
 # Study 1B figures | Can the models pick the better wing?
 
-14 December 2026. The tunnel comparison asks whether the predicted change agrees with measurement. The B19 figures ask whether changing one part of a model gives a repeatable numerical result. Those tests answer different questions.
+14 December 2026. Nine figures with captions and data sources. For a short article, start with 06 on the old extrapolation, 03 on geometry uncertainty and 09 on washout. The tunnel comparison asks whether the predicted change agrees with measurement. The B19 figures ask whether changing one part of a model gives a repeatable numerical result.
 
 [Study report](https://github.com/M0ooBot/Optimizer/tree/codex/fw-study-1b/docs/studies/fw-study-1b) · [Reproduction tools](https://github.com/M0ooBot/Optimizer/tree/codex/fw-study-1b/tools/fw_study_1b) · [Measurement sources](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/VALIDATION.md)
 
@@ -51,3 +51,27 @@ The horizontal dotted line is weight. The highest sampled lifting-line point is 
 The old calculation used just two samples, 0° and 4° at 9.649 m/s. Its fitted speed of 9.054 m/s would require the horizontal line's lift coefficient. When we ran the same resolution directly at that speed, the largest sample carried only 4.79 N of the required 9.01 N. The dashed extension shows the scale of the extrapolation. The experiment gives no measured stall angle for this aircraft.
 
 [Data behind the plot](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/compare/historical-w7/ll16-w7-direct.csv) · [Full historical probe](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/attached/historical/A/retrospective.json)
+
+## 07 · Can any method establish the weight match?
+
+![All three direct lift curves at 8 metres per second against the required lift coefficient](compare/results/b19-direct-lift.png)
+
+Each column asks the same question of a different solver. Only AVL reaches the weight line. Its open circles mean that the calculation cannot establish whether the wing still has attached flow. The VSM series stops when further calculations lose support. The blank region is unknown.
+
+[Direct states and exclusions](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/compare/results/b19-cases.csv)
+
+## 08 · What can we still learn below the required lift?
+
+![Folded wind-axis lift and supported section reserve at lower loads with missing values left blank](compare/results/b19-span-margin.png)
+
+From left to right the models are lifting line, AVL and VSM. The top panels show where the wing carries the load. The lower panels need another piece of information, a trustworthy maximum for the local section. Blank regions indicate missing support. A value above one can occur when the local section carries negative lift. The panels use different vertical scales.
+
+[Folded lift data](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/compare/results/b19-common-span-loads.csv) · [Section support](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/compare/results/b19-native-span-margin.csv)
+
+## 09 · What consistently moves lift inboard?
+
+![Change in the outer and elevon share of lift under eight design variations, showing a consistent washout response at low lift](compare/results/b19-share-direction.png)
+
+At the lower lift coefficient, adding washout moved lift inboard across all three models and both meshes. Removing it moved lift outboard. Each point compares a modified wing with its baseline at the same load. The grey band is two percentage points of total lift. The crosses mark missing pairs on the original paths. The plots describe how the load moved. The measured stall response of these wings remains unknown.
+
+[Numerical signs by method](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/compare/results/b19-cross-method-stability.csv) · [Separate VSM control checks](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/vsm/alternative-cl010-paired.csv)

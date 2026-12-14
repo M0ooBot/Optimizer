@@ -1,0 +1,238 @@
+{
+  "trials": [
+    {
+      "trial": 1,
+      "core_wall_s": 119.25166754300153,
+      "wall_including_written_records_s": 120.12262010000268,
+      "geometry_preparation_s": 0.02300732100411551,
+      "polar_table_s": 1.2441294419986662,
+      "polar_query_s": 1.1455446149921045,
+      "calls": 3,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 116.8483634140066,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "status": "ok",
+          "directory": "native-avl-0000",
+          "wall_s": 69.58149871700152
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.61442699
+          ],
+          "status": "ok",
+          "directory": "native-avl-0001",
+          "wall_s": 22.884855918004178
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.43859408
+          ],
+          "status": "ok",
+          "directory": "native-avl-0002",
+          "wall_s": 24.3820087790009
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "core_wall_s": 120.23885051200341,
+      "wall_including_written_records_s": 121.22645177999948,
+      "geometry_preparation_s": 0.0,
+      "polar_table_s": 0.0002518650144338608,
+      "polar_query_s": 0.9897092089959187,
+      "calls": 3,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 119.2363362939941,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "status": "ok",
+          "directory": "native-avl-0000",
+          "wall_s": 70.25733711000066
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.61442699
+          ],
+          "status": "ok",
+          "directory": "native-avl-0001",
+          "wall_s": 23.732109511998715
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.43859408
+          ],
+          "status": "ok",
+          "directory": "native-avl-0002",
+          "wall_s": 25.246889671994722
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "core_wall_s": 124.46986847100197,
+      "wall_including_written_records_s": 125.24295171500125,
+      "geometry_preparation_s": 0.0,
+      "polar_table_s": 0.00018936899141408503,
+      "polar_query_s": 0.8887801079981728,
+      "calls": 3,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 123.56866107600217,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "status": "ok",
+          "directory": "native-avl-0000",
+          "wall_s": 75.30525907900301
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.61442699
+          ],
+          "status": "ok",
+          "directory": "native-avl-0001",
+          "wall_s": 23.722930668998742
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.43859408
+          ],
+          "status": "ok",
+          "directory": "native-avl-0002",
+          "wall_s": 24.54047132800042
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "core_wall_s": 131.4451389159949,
+      "wall_including_written_records_s": 132.2016372240032,
+      "geometry_preparation_s": 0.0,
+      "polar_table_s": 0.0002142289959010668,
+      "polar_query_s": 1.0201893580087926,
+      "calls": 3,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 130.4106212429906,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "status": "ok",
+          "directory": "native-avl-0000",
+          "wall_s": 83.6331497919964
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.61442699
+          ],
+          "status": "ok",
+          "directory": "native-avl-0001",
+          "wall_s": 23.829951111998525
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.43859408
+          ],
+          "status": "ok",
+          "directory": "native-avl-0002",
+          "wall_s": 22.947520338995673
+        }
+      ]
+    }
+  ],
+  "cold_process_start_and_import_s": 1.4333788100047968,
+  "warm_median_s": 124.46986847100197,
+  "warm_range_s": [
+    120.23885051200341,
+    131.4451389159949
+  ],
+  "sampled_peak_rss_bytes": 1478631424,
+  "worker_count": 1,
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "versions": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "method": "B",
+  "cache_scope": "First trial creates geometry and common polar table. Warm trials reuse these within one worker. Native solvers rerun for every trial.",
+  "timing_scope": "Candidate workflow only, with concurrent research processes on the same host."
+}

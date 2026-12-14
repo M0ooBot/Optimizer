@@ -1,0 +1,394 @@
+{
+  "trials": [
+    {
+      "trial": 1,
+      "core_wall_s": 348.63496156100155,
+      "wall_including_written_records_s": 350.33282601599785,
+      "geometry_preparation_s": 0.030726377000974026,
+      "polar_table_s": 65.7489446230029,
+      "polar_query_s": 11.977116085996386,
+      "calls": 9,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 270.737123832987,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0
+          ],
+          "status": "ok",
+          "wall_s": 32.82086937499844
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            1.0
+          ],
+          "status": "ok",
+          "wall_s": 31.1255804609973
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.0
+          ],
+          "status": "ok",
+          "wall_s": 27.340050316000998
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.0
+          ],
+          "status": "ok",
+          "wall_s": 29.37501714300015
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            4.0
+          ],
+          "status": "ok",
+          "wall_s": 27.566482597001595
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            5.0
+          ],
+          "status": "ok",
+          "wall_s": 30.218849227996543
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            6.0
+          ],
+          "status": "ok",
+          "wall_s": 31.608756395995442
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.17003283
+          ],
+          "status": "ok",
+          "wall_s": 29.718261264999455
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.57153511
+          ],
+          "status": "ok",
+          "wall_s": 30.96325705199706
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "core_wall_s": 264.6567018299975,
+      "wall_including_written_records_s": 266.12967039100477,
+      "geometry_preparation_s": 0.0,
+      "polar_table_s": 0.0004050550196552649,
+      "polar_query_s": 11.026278020988684,
+      "calls": 9,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 253.22842140999273,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0
+          ],
+          "status": "ok",
+          "wall_s": 27.883998459001305
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            1.0
+          ],
+          "status": "ok",
+          "wall_s": 34.86137962799694
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.0
+          ],
+          "status": "ok",
+          "wall_s": 33.121252981
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.0
+          ],
+          "status": "ok",
+          "wall_s": 34.42342808000103
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            4.0
+          ],
+          "status": "ok",
+          "wall_s": 25.00074737700197
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            5.0
+          ],
+          "status": "ok",
+          "wall_s": 25.162676865998947
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            6.0
+          ],
+          "status": "ok",
+          "wall_s": 22.88820260400098
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.17003283
+          ],
+          "status": "ok",
+          "wall_s": 23.887046969997755
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.57153511
+          ],
+          "status": "ok",
+          "wall_s": 25.999688444993808
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "core_wall_s": 216.5273991819995,
+      "wall_including_written_records_s": 218.04987547400378,
+      "geometry_preparation_s": 0.0,
+      "polar_table_s": 0.0003155379890813492,
+      "polar_query_s": 9.36545181600377,
+      "calls": 9,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 206.79606954698102,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0
+          ],
+          "status": "ok",
+          "wall_s": 23.03860903399618
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            1.0
+          ],
+          "status": "ok",
+          "wall_s": 22.838481889994
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.0
+          ],
+          "status": "ok",
+          "wall_s": 21.264715405995958
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.0
+          ],
+          "status": "ok",
+          "wall_s": 22.811728120002954
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            4.0
+          ],
+          "status": "ok",
+          "wall_s": 22.518311157000426
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            5.0
+          ],
+          "status": "ok",
+          "wall_s": 23.270004006000818
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            6.0
+          ],
+          "status": "ok",
+          "wall_s": 23.731668661996082
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.17003283
+          ],
+          "status": "ok",
+          "wall_s": 23.074090584996156
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.57153511
+          ],
+          "status": "ok",
+          "wall_s": 24.248460686998442
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "core_wall_s": 214.54636592200404,
+      "wall_including_written_records_s": 215.9865216620019,
+      "geometry_preparation_s": 0.0,
+      "polar_table_s": 0.0002648070076247677,
+      "polar_query_s": 9.15598571699229,
+      "calls": 9,
+      "attempted": 9,
+      "direct_numerical_states": 9,
+      "retries": 0,
+      "fixed_incidence_attempts": 7,
+      "direct_load_refinements": 2,
+      "event_refinements": 0,
+      "native_solver_wall_s": 205.18925912900886,
+      "retained_calls": [
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            0.0
+          ],
+          "status": "ok",
+          "wall_s": 21.30227379900316
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            1.0
+          ],
+          "status": "ok",
+          "wall_s": 20.176815777005686
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.0
+          ],
+          "status": "ok",
+          "wall_s": 21.142248195996217
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.0
+          ],
+          "status": "ok",
+          "wall_s": 22.866240907998872
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            4.0
+          ],
+          "status": "ok",
+          "wall_s": 22.68901166300202
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            5.0
+          ],
+          "status": "ok",
+          "wall_s": 22.336517615003686
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            6.0
+          ],
+          "status": "ok",
+          "wall_s": 21.420928996994917
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            2.17003283
+          ],
+          "status": "ok",
+          "wall_s": 22.155834445002256
+        },
+        {
+          "speed_ms": 8.0,
+          "angles": [
+            3.57153511
+          ],
+          "status": "ok",
+          "wall_s": 31.099387729002046
+        }
+      ]
+    }
+  ],
+  "cold_process_start_and_import_s": 1.7165295640006661,
+  "warm_median_s": 216.5273991819995,
+  "warm_range_s": [
+    214.54636592200404,
+    264.6567018299975
+  ],
+  "sampled_peak_rss_bytes": 5342146560,
+  "worker_count": 1,
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "versions": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "method": "A",
+  "cache_scope": "First trial creates geometry and common polar table. Warm trials reuse these within one worker. Native solvers rerun for every trial.",
+  "timing_scope": "Candidate workflow only, with concurrent research processes on the same host."
+}

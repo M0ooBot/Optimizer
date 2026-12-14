@@ -1,0 +1,14 @@
+method,scope,groups,state_attempts,numerical_states,refused_states,native_process_or_ll_calls,native_incidence_requests,call_failures,retries,verified_speed_reuse,max_unique_angles,load_refinements,event_refinements
+A,common_matrix,23,167,167,0,167,167,0,0,0,15,44,0
+A,historical_root_probes,1,10,10,0,10,10,0,0,0,10,0,0
+A,rpi_retrospective,10,120,120,0,120,120,0,0,0,12,0,0
+A,candidate_timing,4,36,36,0,36,36,0,0,0,9,8,0
+B,common_matrix,23,184,184,0,76,132,1,13,65,16,45,0
+B,historical_root_probes,2,23,23,0,5,23,0,0,0,12,3,0
+B,rpi_retrospective,10,120,120,0,10,120,0,0,0,12,0,0
+B,candidate_timing,4,36,36,0,12,36,0,0,0,9,8,0
+A,native_w7_fit,1,2,2,0,2,2,,,,,,
+B,native_avl_fit,1,5,5,0,1,5,0,,,,,
+B,initial_alternate_avl_fit,1,5,5,0,1,5,0,,,,,
+B,independent_avl_speed_parity,2,6,6,0,2,6,0,,,,,
+B,original_secondary_192_refusal,1,13,0,13,14,26,14,13,0,13,0,0

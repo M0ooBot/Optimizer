@@ -1,0 +1,93 @@
+{
+  "pinned_base": "e5315509e90fca25a7b00b40b761a79d5dc65e8e",
+  "b19": {
+    "states": [
+      "docs/studies/fw-study-1b/attached/states/A/base/primary/v-10.5/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/base/primary/v-11.5/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/base/primary/v-7/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/base/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/base/primary/v-9/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/base/primary/v-9.64943542/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/base/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/foil_mh45/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/foil_mh45/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/foil_s8036/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/foil_s8036/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/sweep_aft/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/sweep_aft/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/sweep_fwd/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/sweep_fwd/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/taper_less/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/taper_less/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/taper_more/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/taper_more/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/twist_less/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/twist_less/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/twist_more/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/A/twist_more/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/base/primary/v-10.5/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/base/primary/v-11.5/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/base/primary/v-7/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/base/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/base/primary/v-9/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/base/primary/v-9.64943542/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/base/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/foil_mh45/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/foil_mh45/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/foil_s8036/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/foil_s8036/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/sweep_aft/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/sweep_aft/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/sweep_fwd/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/sweep_fwd/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/taper_less/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/taper_less/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/taper_more/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/taper_more/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/twist_less/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/twist_less/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/twist_more/primary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/attached/states/B/twist_more/secondary/v-8/states.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-base.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-foil_mh45.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-foil_s8036.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-sweep_aft.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-sweep_fwd.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-taper_less.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-taper_more.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-twist_less.jsonl.gz",
+      "docs/studies/fw-study-1b/vsm/controlled-twist_more.jsonl.gz"
+    ],
+    "events": [
+      "docs/studies/fw-study-1b/attached/A-events.csv",
+      "docs/studies/fw-study-1b/attached/B-events.csv",
+      "docs/studies/fw-study-1b/vsm/controlled-events.json"
+    ],
+    "refusals": [
+      "docs/studies/fw-study-1b/attached/b-secondary-target192-refusal.json"
+    ],
+    "tables": "docs/studies/fw-study-1b/compare/results"
+  },
+  "historical_w7": {
+    "fit": "docs/studies/fw-study-1b/attached/native-a-w7-full.json",
+    "probes": "docs/studies/fw-study-1b/attached/historical/A/v-9.05402512/states.jsonl.gz",
+    "tables": "docs/studies/fw-study-1b/compare/historical-w7"
+  },
+  "measurements": {
+    "native_s8036": "docs/studies/fw-study-1b/measurements/s8036-native/native-s8036.csv",
+    "tables": "docs/studies/fw-study-1b/measurements/summary"
+  },
+  "drawing": {
+    "native": "docs/studies/fw-study-1b/measurements/drawing-native/drawing-native.csv",
+    "vsm": "docs/studies/fw-study-1b/vsm/s8036-drawing/drawing-C-scores.csv",
+    "tables": "docs/studies/fw-study-1b/measurements/drawing-summary"
+  },
+  "rpi": {
+    "observations": "docs/studies/fw-study-1b/RPI.csv",
+    "model_events": [
+      "docs/studies/fw-study-1b/attached/rpi/events.csv",
+      "docs/studies/fw-study-1b/rpi/rpi-C-events.json"
+    ],
+    "table": "docs/studies/fw-study-1b/measurements/rpi-intervals.csv"
+  }
+}

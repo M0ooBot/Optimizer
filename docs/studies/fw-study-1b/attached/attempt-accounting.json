@@ -1,0 +1,31 @@
+{
+  "scope": "Attached A/B work only. Study 1B S8036 measurement replays, drawing sensitivity and VSM are reported separately.",
+  "total_candidate_states": {
+    "A": 335,
+    "B": 392
+  },
+  "candidate_accounting_note": "Unique states per workload group; demand annotations are aliases of direct states.",
+  "native_incidence_requests_note": "Counts incidences sent to a solver, including those in interrupted batches. An interrupted batch may not have reached every requested state.",
+  "orchestration_stops": [
+    "LL16 baseline runner stopped after the complete 8 m/s batch so a separate worker could use the amended speed schedule.",
+    "LL16 variant runner stopped after the complete taper_more batch to avoid duplicating the dedicated airfoil worker."
+  ],
+  "stock_w7_scope": "Two actual LL fit states, followed by the original section-polar root search.",
+  "section_source_sensitivity": {
+    "xfoil_angle_requests": 10430,
+    "xfoil_angles_with_cl": 10158,
+    "section_conditions": 24
+  },
+  "repeated_section_source_batches": 2,
+  "new_physical_specimen_runs": 0,
+  "limits": {
+    "unique_angles_per_group": 24,
+    "refinements_per_target": 4,
+    "event_refinements_per_group": 8,
+    "retries_per_state": 1,
+    "controlled_Ll16_workers_max": 3,
+    "targeted_xfoil_workers": 4,
+    "math_threads_per_worker": 1,
+    "maximum_standalone_artifact_bytes": 45000000
+  }
+}
