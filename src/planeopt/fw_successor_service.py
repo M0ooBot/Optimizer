@@ -24,7 +24,7 @@ from .mvp_candidate import has_candidate
 from .mvp_power import catalog_parts
 from .mvp_runtime import EvaluationCancelled, WorkDeadline
 from .mvp_screen_service import _snapshot_hashes
-from .mvp_server import child, input_snapshot, run_in_thread, snapshot_inputs
+from .mvp_server import child, input_snapshot, snapshot_inputs
 
 
 KIND = "fw_successor"
@@ -35,6 +35,7 @@ POLL_S = .01
 STOP_GRACE_S = 1.
 WORKER_HANG_S = TIMEOUT_S + 10.
 PEAK_SAMPLE_S = .1
+OWNER_ENV = "PLANEOPT_SUCCESSOR_REQUEST_OWNER"
 THREAD_OPTIONS = ("OMP_NUM_THREADS", "OMP_THREAD_LIMIT", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                   "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")
 
@@ -45,6 +46,12 @@ def _timing(started, deadline, phases):
                 work_cutoff_s=deadline.cutoff - started if deadline else None,
                 cleanup_publication_allowance_s=deadline.cleanup_allowance_s if deadline else None,
                 deadline_overrun_s=max(0., now - deadline.deadline) if deadline else None)
+
+
+def _precommit_timing(started, deadline, phases):
+    timing = _timing(started, deadline, phases)
+    return dict(timing, basis="before_evidence_staging", precommit_elapsed_s=timing["elapsed_s"],
+                elapsed_s=None, deadline_overrun_s=None)
 
 
 def _not_started(revision, started, deadline, phases, phase):
@@ -92,10 +99,11 @@ class _Worker:
         self.peak_rss = 0
         self.cpu_by_process = defaultdict(float)
         self.sampled_at = 0.
-        environment = dict(os.environ, **dict.fromkeys(THREAD_OPTIONS, "1"))
+        self.owner = uuid4().hex
+        environment = dict(os.environ, **dict.fromkeys(THREAD_OPTIONS, "1"), **{OWNER_ENV: self.owner})
         with (directory / "worker.log").open("wb") as log:
             self.process = subprocess.Popen(
-                [sys.executable, "-m", "planeopt.fw_successor_worker", "supervise", str(directory), str(os.getpid())],
+                [sys.executable, "-m", "planeopt.fw_successor_worker", "guardian", str(directory), str(os.getpid())],
                 start_new_session=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=environment,
             )
 
@@ -120,6 +128,16 @@ class _Worker:
                     self.cpu_by_process[process.pid] = cpu.user + cpu.system
             self.peak_rss = max(self.peak_rss, rss)
 
+    def _emergency_stop(self):
+        # The guardian normally reaps the whole tree. If it crashes, the request's
+        # environment tag also finds live descendants that created their own session.
+        with suppress(ProcessLookupError):
+            os.killpg(self.process.pid, signal.SIGKILL)
+        for process in psutil.process_iter():
+            with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
+                if process.environ().get(OWNER_ENV) == self.owner:
+                    process.kill()
+
     def finish(self, interrupt):
         if interrupt and self.process.poll() is None:
             # The marker also handles a stop during interpreter startup before a handler exists.
@@ -127,25 +145,23 @@ class _Worker:
         try:
             status = self.process.wait(timeout=STOP_GRACE_S)
         except subprocess.TimeoutExpired as error:
-            with suppress(ProcessLookupError):
-                os.killpg(self.process.pid, signal.SIGKILL)
+            self._emergency_stop()
             self.process.wait(timeout=STOP_GRACE_S)
             raise RuntimeError("Successor worker cleanup failed") from error
         if status:
-            with suppress(ProcessLookupError):
-                os.killpg(self.process.pid, signal.SIGKILL)
+            self._emergency_stop()
             return status
         try:
             os.killpg(self.process.pid, 0)
         except ProcessLookupError:
             return status
-        with suppress(ProcessLookupError):
-            os.killpg(self.process.pid, signal.SIGKILL)
+        self._emergency_stop()
         raise RuntimeError("Successor worker cleanup left a surviving process")
 
     def report(self):
         return dict(peak_sampled_process_tree_rss_bytes=self.peak_rss, sampled_cpu_s=sum(self.cpu_by_process.values()),
-                    resource_sample_interval_s=PEAK_SAMPLE_S, numerical_workers=1, math_threads_per_worker=1)
+                    resource_sample_interval_s=PEAK_SAMPLE_S, numerical_workers=1, math_threads_per_worker=1,
+                    allowed_cpus=sorted(os.sched_getaffinity(0)))
 
 
 def _validate_bindings(frozen, revision, snapshot_hashes, design_name, catalog):
@@ -181,6 +197,62 @@ def _capture_snapshot(design, revision, catalog_dir, snapshot):
     return local, catalog, _snapshot_hashes(snapshot), checks[0]
 
 
+class _CommitHandoff:
+    """Keep cancellation and publication ordered at the final commit handoff."""
+
+    def __init__(self):
+        self.cancelled = Event()
+        self.committed = False
+
+    def cancel(self):
+        self.cancelled.set()
+
+    def commit(self, rename):
+        # Only the lifecycle thread can call commit. This check hands ownership
+        # of the final atomic rename and reply to that thread.
+        if self.cancelled.is_set():
+            raise EvaluationCancelled
+        rename()
+        self.committed = True
+
+
+async def _run_to_commit(work, handoff):
+    """Wait for cleanup on cancellation, returning a successful commit through cancellation."""
+    import anyio
+
+    await anyio.lowlevel.checkpoint_if_cancelled()
+    done = anyio.Event()
+    value = None
+    error = None
+
+    async def perform():
+        nonlocal value, error
+        with anyio.CancelScope(shield=True):
+            try:
+                value = await anyio.to_thread.run_sync(work)
+            except BaseException as failure:
+                error = failure
+            finally:
+                done.set()
+
+    with anyio.CancelScope() as delivery:
+        async with anyio.create_task_group() as tasks:
+            tasks.start_soon(perform)
+            try:
+                await done.wait()
+            except anyio.get_cancelled_exc_class():
+                delivery.shield = True
+                handoff.cancel()
+                await done.wait()
+                if not handoff.committed:
+                    raise
+            finally:
+                delivery.shield = True
+    if error is not None:
+        raise error
+    return value
+
+
 async def run_successor_request(design, revision, catalog_dir, evaluating, *, time_limit_s=None,
                                 started=None, fins=True, avl_command=None, parent=None, event=None,
                                 stop_and_save=None, capture=True):
@@ -213,23 +285,25 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
     phases["queue_s"] = perf_counter() - queued
     if waiting.cancelled_caught:
         return _not_started(revision, started, deadline, phases, "queue")
-    cancelled = Event()
+    handoff = _CommitHandoff()
     stopping = stop_and_save or Event()
     try:
         if deadline and deadline.expired():
             return _not_started(revision, started, deadline, phases, "queue")
-        return await run_in_thread(
-            lambda: _request(design, revision, catalog_dir, started, deadline, phases, cancelled,
+        return await _run_to_commit(
+            lambda: _request(design, revision, catalog_dir, started, deadline, phases, handoff,
                              stopping, fins, avl_command, parent, event, capture),
-            mark_cancelled=cancelled.set,
+            handoff,
         )
     finally:
         evaluating.release()
 
 
-def _request(design, revision, catalog_dir, started, deadline, phases, cancelled, stopping, fins,
+def _request(design, revision, catalog_dir, started, deadline, phases, handoff, stopping, fins,
              avl_command, parent, event, capture):
     from .fw_successor_store import save_successor_run
+
+    cancelled = handoff.cancelled
 
     run_id = f"{KIND}-{uuid4().hex}"
     bindings = None
@@ -307,6 +381,9 @@ def _request(design, revision, catalog_dir, started, deadline, phases, cancelled
                     break
                 if geometry is not None and not dispatched:
                     check_cancelled()
+                    if deadline and deadline.expired():
+                        stop_reason = "deadline"
+                        break
                     worker.dispatch()
                     dispatched = True
                     dispatch_started = perf_counter()
@@ -323,11 +400,7 @@ def _request(design, revision, catalog_dir, started, deadline, phases, cancelled
 
         invocation = worker.read("invocation")
         if error := worker.read("error"):
-            # Only the caller work limit may turn a numerical timeout into a clean partial result.
-            timeout_at_cutoff = (error["timeout"] and deadline and error["at"] >= deadline.cutoff
-                                 and dispatched and (invocation is None
-                                 or deadline.cutoff - invocation["at"] < TIMEOUT_S))
-            if timeout_at_cutoff:
+            if error["type"] == "NativeCutoff" and deadline and status == 0:
                 stop_reason = "deadline"
             else:
                 raise RuntimeError(f"Successor worker {error['type']}. {error['message']}")
@@ -373,8 +446,9 @@ def _request(design, revision, catalog_dir, started, deadline, phases, cancelled
                       remaining_checks=[] if outcome else cases, solver_counts=counts,
                       solver_call_count=counts["native_invocations"], evidence_capture=capture,
                       scope="one experimental power-off cruise case", verification="open",
-                      timing=_timing(started, deadline, phases), runtime=worker.report())
+                      timing=_precommit_timing(started, deadline, phases), runtime=worker.report())
         saved = save_successor_run(design, record, inputs=snapshot, artifacts=artifacts,
-                                   check=check_bindings, run_id=run_id)
+                                   check=check_bindings, run_id=run_id, commit=handoff.commit)
     phases["publication_s"] = perf_counter() - publication_started
-    return dict(saved, result=saved["result_path"], timing=dict(saved["timing"], **_timing(started, deadline, phases)))
+    return dict(saved, result=saved["result_path"],
+                timing=dict(saved["timing"], **_timing(started, deadline, phases), basis="committed_reply"))

@@ -1,5 +1,6 @@
 """Successor request integration and process fault coverage."""
 
+import asyncio
 from copy import deepcopy
 import errno
 import os
@@ -7,7 +8,7 @@ from pathlib import Path
 import shutil
 import sys
 from threading import Event
-from time import perf_counter
+from time import perf_counter, sleep
 
 import anyio
 import pytest
@@ -102,8 +103,15 @@ def assert_reaped(pid_file):
 
 def test_single_worker_deadline_interrupts_real_descendants(case):
     avl, pid_file = hanging_solver(case)
+    affinity = os.sched_getaffinity(0)
+    cpu = min(affinity)
     start = perf_counter()
-    record = run(case, avl_command=avl, time_limit_s=12)
+    try:
+        os.sched_setaffinity(0, {cpu})
+        record = run(case, avl_command=avl, time_limit_s=12)
+    finally:
+        os.sched_setaffinity(0, affinity)
+    assert record["runtime"]["allowed_cpus"] == [cpu]
     assert perf_counter() - start < 14
     assert record["status"] == "inconclusive" and record["reason_code"] == "deadline"
     assert record["cases"][0]["status"] == "interrupted"
@@ -253,3 +261,111 @@ def test_duplicate_requests_each_get_an_independent_record(case):
     assert records[0]["bindings"] == records[1]["bindings"]
     assert all(record["reason_code"] == "stop_and_save" for record in records)
     assert sum(record["solver_call_count"] for record in records) == 0
+
+
+@pytest.mark.parametrize("commit_first", [False, True])
+@pytest.mark.parametrize("direct_task_cancel", [False, True])
+def test_cancel_on_either_side_of_commit(case, monkeypatch, commit_first, direct_task_cancel):
+    from planeopt import fw_successor_store
+
+    original = fw_successor_store.save_successor_run
+    waiting, cancelled = Event(), Event()
+    stop = Event()
+    stop.set()
+    records = []
+    request_cancel = service._CommitHandoff.cancel
+
+    def cancel(handoff):
+        request_cancel(handoff)
+        cancelled.set()
+
+    def save(*args, commit, **kwargs):
+        if commit_first:
+            record = original(*args, commit=commit, **kwargs)
+            waiting.set()
+            assert cancelled.wait(5)
+            return record
+
+        def before_commit(rename):
+            waiting.set()
+            assert cancelled.wait(5)
+            commit(rename)
+
+        return original(*args, commit=before_commit, **kwargs)
+
+    monkeypatch.setattr(service._CommitHandoff, "cancel", cancel)
+    monkeypatch.setattr(fw_successor_store, "save_successor_run", save)
+
+    async def request():
+        records.append(await service.run_successor_request(
+            case[0], "b19", case[1], anyio.Lock(), stop_and_save=stop
+        ))
+
+    async def await_gate():
+        with anyio.fail_after(10):
+            while not waiting.is_set():
+                await anyio.sleep(.005)
+
+    async def execute():
+        if direct_task_cancel:
+            task = asyncio.create_task(request())
+            await await_gate()
+            task.cancel()
+            if commit_first:
+                await task
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            return
+        async with anyio.create_task_group() as tasks:
+            tasks.start_soon(request)
+            await await_gate()
+            tasks.cancel_scope.cancel()
+
+    anyio.run(execute)
+    if commit_first:
+        record, = records
+        assert Path(record["result_path"]).is_file()
+        assert record["timing"]["basis"] == "committed_reply"
+    else:
+        assert not records
+        assert_nothing_published(case)
+
+
+def test_saved_precommit_timing_does_not_claim_on_time(case, monkeypatch):
+    from planeopt import fw_successor_store
+
+    original = fw_successor_store.save_successor_run
+    stop = Event()
+    stop.set()
+
+    def delayed(*args, commit, **kwargs):
+        def commit_after_limit(rename):
+            sleep(4)
+            commit(rename)
+        return original(*args, commit=commit_after_limit, **kwargs)
+
+    monkeypatch.setattr(fw_successor_store, "save_successor_run", delayed)
+    reply = run(case, stop_and_save=stop, time_limit_s=4)
+    saved = fw_successor_store.read_successor_run(case[0], reply["run_id"])
+    assert saved["timing"]["basis"] == "before_evidence_staging"
+    assert saved["timing"]["precommit_elapsed_s"] > 0
+    assert saved["timing"]["elapsed_s"] is saved["timing"]["deadline_overrun_s"] is None
+    assert reply["timing"]["deadline_overrun_s"] > 0
+
+
+def test_crashed_supervisor_guardian_reaps_detached_solver_descendant(case):
+    pid_file = case[0].parent / "detached-pids"
+    script = executable(case, f"""
+        setsid sleep 120 &
+        detached=$!
+        supervisor=$(ps -o ppid= -p "$PPID")
+        printf '%s\n' "$$" "$detached" "$supervisor" > '{pid_file}'
+        while [ "$(ps -o sid= -p "$detached" | tr -d ' ')" != "$detached" ]; do sleep .005; done
+        kill -KILL $supervisor
+        wait
+    """)
+    with pytest.raises(RuntimeError, match="worker or cleanup exited unsuccessfully"):
+        run(case, avl_command=script)
+    assert_reaped(pid_file)
+    assert_nothing_published(case)

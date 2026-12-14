@@ -82,7 +82,7 @@ def _put_curve(stage, case, loads, strips):
     )
 
 
-def save_successor_run(design, record, *, inputs, artifacts, check, run_id):
+def save_successor_run(design, record, *, inputs, artifacts, check, run_id, commit=None):
     """Stage records and inputs privately, then publish after the caller's final check."""
     started = perf_counter()
     design, runs, target = _run_dir(design, run_id)
@@ -140,7 +140,10 @@ def save_successor_run(design, record, *, inputs, artifacts, check, run_id):
         if target.exists():
             raise FileExistsError(f"Successor run already exists: {run_id}")
         check()
-        stage.rename(target)
+        if commit is None:
+            stage.rename(target)
+        else:
+            commit(lambda: stage.rename(target))
     return {**result, "result_path": str(target / "result.json")}
 
 
@@ -256,4 +259,3 @@ def read_successor_raw(design, run_id, case_id, artifact_id, *, offset=0, length
         raise EvidenceError("Raw artifact integrity check failed")
     return {**descriptor, "offset": offset, "next_offset": offset + length if offset + length < size else None,
             "data": bytes(excerpt)}
-

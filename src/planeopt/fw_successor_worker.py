@@ -84,6 +84,28 @@ def _drain(process):
     raise RuntimeError("Successor supervisor failed to reap all worker and solver processes")
 
 
+def _become_subreaper():
+    # PR_SET_CHILD_SUBREAPER redirects orphan adoption to the nearest surviving supervisor.
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.prctl(36, 1, 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "Cannot establish successor worker process supervision")
+
+
+def _guardian(directory, parent_pid):
+    """Retain and reap detached descendants even if the request supervisor crashes."""
+    _become_subreaper()
+    if os.getppid() != parent_pid:
+        return 1
+    process = subprocess.Popen([sys.executable, "-m", __spec__.name, "supervise", str(directory), str(os.getpid())])
+    while process.poll() is None and os.getppid() == parent_pid:
+        sleep(.005)
+    status = process.poll()
+    descendants = _drain(process)
+    if status != 0 or descendants:
+        return 1
+    return 0
+
+
 def _supervise(directory, parent_pid):
     stopped = False
 
@@ -92,10 +114,7 @@ def _supervise(directory, parent_pid):
         stopped = True
 
     signal.signal(signal.SIGTERM, stop)
-    # PR_SET_CHILD_SUBREAPER keeps orphaned solver children attached to this request until reaped.
-    libc = ctypes.CDLL(None, use_errno=True)
-    if libc.prctl(36, 1, 0, 0, 0) != 0:
-        raise OSError(ctypes.get_errno(), "Cannot establish successor worker process supervision")
+    _become_subreaper()
     if os.getppid() != parent_pid or (directory / "stop").is_file():
         return 0
     process = subprocess.Popen([sys.executable, "-m", __spec__.name, "compute", str(directory)])
@@ -105,6 +124,11 @@ def _supervise(directory, parent_pid):
             break
         sleep(.005)
     status = process.poll()
+    if status is None and (directory / "stop").is_file():
+        # Give the worker a brief chance to report a successful spawn, declared
+        # cutoff, or already-returning failure before forcing interruption.
+        with suppress(subprocess.TimeoutExpired):
+            status = process.wait(timeout=.03)
     descendants = _drain(process)
     if status not in (None, 0):
         return 1
@@ -122,10 +146,13 @@ if __name__ == "__main__":
         except (Exception, KeyboardInterrupt) as error:
             write_message(directory, "error.json", dict(
                 type=type(error).__name__, message=str(error),
-                timeout=isinstance(error, (TimeoutError, subprocess.TimeoutExpired)),
                 at=perf_counter(),
             ))
+            if type(error).__name__ == "NativeCutoff":
+                sys.exit(0)
             traceback.print_exc()
             sys.exit(1)
-    else:
+    elif mode == "supervise":
         sys.exit(_supervise(directory, int(args[0])))
+    else:
+        sys.exit(_guardian(directory, int(args[0])))
