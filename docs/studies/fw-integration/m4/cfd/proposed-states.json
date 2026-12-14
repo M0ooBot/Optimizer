@@ -1,0 +1,297 @@
+{
+  "status": "proposal_only",
+  "source_result_sha256": "ccd86166cf73b3f2db4f7e6ad73121416a4df3f15e831eb22c29165d8d8310a7",
+  "neutral_stl_sha256": "d77c8a58e9ae1686a2eb9ed9973d4d03a51c2edf69253183f5c9d388c4f31e2a",
+  "cases": {
+    "directional-first": {
+      "optimizer_case": "warm-high.cruise.pack_aft.off",
+      "geometry": "B19 full-span uncut finned",
+      "geometry_status": "actual deflected watertight surface required",
+      "alpha_deg": 6.97432,
+      "speed_m_s": 12,
+      "symmetric_deg": 4.96207,
+      "differential_deg": 0.0,
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "span_m": 1.294000000134966
+      },
+      "reference_point_cad_m": [
+        -1.771836615326748e-20,
+        0.007231455789844145,
+        -0.30994499710195594
+      ],
+      "mass_kg": 1.1466571026983725,
+      "density_kg_m3": 1.1828451563007547,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
+      "cfd_propulsion": "none",
+      "optimizer_thrust_n": 0.0,
+      "optimizer_thrust_moment_body_nm": [
+        -0.0,
+        0.0,
+        -0.0
+      ],
+      "points": [
+        {
+          "beta_deg": 0,
+          "flow_cad_m_s": [
+            0.0,
+            1.4570936573555222,
+            -11.911208086239377
+          ]
+        },
+        {
+          "beta_deg": -2,
+          "flow_cad_m_s": [
+            -0.4187939604300116,
+            1.4562060352688142,
+            -11.90395210010331
+          ]
+        },
+        {
+          "beta_deg": 2,
+          "flow_cad_m_s": [
+            0.4187939604300116,
+            1.4562060352688142,
+            -11.90395210010331
+          ]
+        }
+      ]
+    },
+    "directional-repeat": {
+      "optimizer_case": "warm-high.cruise.pack_aft.off",
+      "geometry": "B19 full-span uncut finned",
+      "geometry_status": "actual deflected watertight surface required",
+      "alpha_deg": 6.97432,
+      "speed_m_s": 12,
+      "symmetric_deg": 4.96207,
+      "differential_deg": 0.0,
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "span_m": 1.294000000134966
+      },
+      "reference_point_cad_m": [
+        -1.771836615326748e-20,
+        0.007231455789844145,
+        -0.30994499710195594
+      ],
+      "mass_kg": 1.1466571026983725,
+      "density_kg_m3": 1.1828451563007547,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
+      "cfd_propulsion": "none",
+      "optimizer_thrust_n": 0.0,
+      "optimizer_thrust_moment_body_nm": [
+        -0.0,
+        0.0,
+        -0.0
+      ],
+      "points": [
+        {
+          "beta_deg": -1,
+          "flow_cad_m_s": [
+            -0.20942887724740214,
+            1.4568717349339155,
+            -11.90939395155461
+          ]
+        },
+        {
+          "beta_deg": 1,
+          "flow_cad_m_s": [
+            0.20942887724740214,
+            1.4568717349339155,
+            -11.90939395155461
+          ]
+        }
+      ]
+    },
+    "directional-second-grid": {
+      "optimizer_case": "warm-high.cruise.pack_aft.off",
+      "geometry": "B19 full-span uncut finned",
+      "geometry_status": "actual deflected watertight surface required",
+      "alpha_deg": 6.97432,
+      "speed_m_s": 12,
+      "symmetric_deg": 4.96207,
+      "differential_deg": 0.0,
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "span_m": 1.294000000134966
+      },
+      "reference_point_cad_m": [
+        -1.771836615326748e-20,
+        0.007231455789844145,
+        -0.30994499710195594
+      ],
+      "mass_kg": 1.1466571026983725,
+      "density_kg_m3": 1.1828451563007547,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
+      "cfd_propulsion": "none",
+      "optimizer_thrust_n": 0.0,
+      "optimizer_thrust_moment_body_nm": [
+        -0.0,
+        0.0,
+        -0.0
+      ],
+      "points": [
+        {
+          "beta_deg": 0,
+          "flow_cad_m_s": [
+            0.0,
+            1.4570936573555222,
+            -11.911208086239377
+          ]
+        },
+        {
+          "beta_deg": -2,
+          "flow_cad_m_s": [
+            -0.4187939604300116,
+            1.4562060352688142,
+            -11.90395210010331
+          ]
+        },
+        {
+          "beta_deg": 2,
+          "flow_cad_m_s": [
+            0.4187939604300116,
+            1.4562060352688142,
+            -11.90395210010331
+          ]
+        }
+      ]
+    },
+    "directional-near-limit": {
+      "optimizer_case": "cold-low.cruise.pack_forward.level",
+      "geometry": "B19 full-span uncut finned",
+      "geometry_status": "actual deflected watertight surface required",
+      "alpha_deg": 4.48297,
+      "speed_m_s": 12,
+      "symmetric_deg": 5.93525,
+      "differential_deg": 0.0,
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "span_m": 1.294000000134966
+      },
+      "reference_point_cad_m": [
+        -2.2230428842386134e-20,
+        0.007798500793240501,
+        -0.3063928453582563
+      ],
+      "mass_kg": 0.7365367452282869,
+      "density_kg_m3": 1.2694528924384634,
+      "kinematic_viscosity_m2_s": 1.3518258743332722e-05,
+      "cfd_propulsion": "none",
+      "optimizer_thrust_n": 0.4884587991189993,
+      "optimizer_thrust_moment_body_nm": [
+        -0.0,
+        -0.0040060944535093845,
+        1.0858648576252879e-20
+      ],
+      "points": [
+        {
+          "beta_deg": 0,
+          "flow_cad_m_s": [
+            0.0,
+            0.9379533474529973,
+            -11.963287320715896
+          ]
+        },
+        {
+          "beta_deg": -2,
+          "flow_cad_m_s": [
+            -0.4187939604300116,
+            0.9373819716163801,
+            -11.95599960931732
+          ]
+        },
+        {
+          "beta_deg": 2,
+          "flow_cad_m_s": [
+            0.4187939604300116,
+            0.9373819716163801,
+            -11.95599960931732
+          ]
+        }
+      ]
+    },
+    "pitch-power-off": {
+      "optimizer_case": "warm-expected.cruise.pack_forward.off",
+      "geometry": "B19 full-span uncut finned",
+      "geometry_status": "actual deflected watertight surface required",
+      "alpha_deg": 5.89444,
+      "speed_m_s": 12,
+      "symmetric_deg": 4.86756,
+      "differential_deg": 0.0,
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "span_m": 1.294000000134966
+      },
+      "reference_point_cad_m": [
+        -1.97713686571081e-20,
+        0.007493010164351341,
+        -0.3064936194080153
+      ],
+      "mass_kg": 0.9191957731673265,
+      "density_kg_m3": 1.1828451563007547,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
+      "cfd_propulsion": "none",
+      "optimizer_thrust_n": 0.0,
+      "optimizer_thrust_moment_body_nm": [
+        -0.0,
+        0.0,
+        -0.0
+      ],
+      "points": [
+        {
+          "beta_deg": 0,
+          "flow_cad_m_s": [
+            0.0,
+            1.2323521204469763,
+            -11.93655344943547
+          ]
+        }
+      ]
+    },
+    "pitch-level-power": {
+      "optimizer_case": "warm-expected.cruise.pack_forward.level",
+      "geometry": "B19 full-span uncut finned",
+      "geometry_status": "actual deflected watertight surface required",
+      "alpha_deg": 5.89828,
+      "speed_m_s": 12,
+      "symmetric_deg": 4.74482,
+      "differential_deg": 0.0,
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "span_m": 1.294000000134966
+      },
+      "reference_point_cad_m": [
+        -1.97713686571081e-20,
+        0.007493010164351341,
+        -0.3064936194080153
+      ],
+      "mass_kg": 0.9191957731673265,
+      "density_kg_m3": 1.1828451563007547,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
+      "cfd_propulsion": "none",
+      "optimizer_thrust_n": 0.5235014505758804,
+      "optimizer_thrust_moment_body_nm": [
+        -0.0,
+        -0.004453421518996341,
+        1.035034017186658e-20
+      ],
+      "points": [
+        {
+          "beta_deg": 0,
+          "flow_cad_m_s": [
+            0.0,
+            1.2331521131693446,
+            -11.93647082959557
+          ]
+        }
+      ]
+    }
+  }
+}
