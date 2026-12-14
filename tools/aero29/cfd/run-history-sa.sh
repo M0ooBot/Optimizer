@@ -27,13 +27,21 @@ chords=(0.33434072357321437 0.33434072357321437 0.3447757733649475)
 failed=0
 for alpha in "$@"; do
     for i in "${!shapes[@]}"; do
+        if [[ "${PAIR_ONLY:-0}" == 1 && "${shapes[i]}" == c5 ]]; then
+            continue
+        fi
         case_dir="$out/${shapes[i]}-alpha-$alpha"
+        solver_args=("$case_dir")
+        if [[ -n "${REUSE_GRID_DIR:-}" ]]; then
+            solver_args+=("$REUSE_GRID_DIR/${shapes[i]}-alpha-5")
+        fi
         printf '%s %s preparing\n' "$(date -Is)" "$case_dir"
         if "${PYTHON:-python3}" "$tools/prepare-sa.py" --sections "${sections[i]}" \
             --sections-sha256 "${checksums[i]}" --enclose "${sections[@]}" \
             --cfd-source "$cfd_source" --output "$case_dir" --speed 8.45 --alpha "$alpha" \
-            --reference-area "${areas[i]}" --reference-chord "${chords[i]}" --base-cell "${BASE_CELL_M:-0.105}" &&
-            bash "$tools/solve-sa.sh" "$case_dir"; then
+            --reference-area "${areas[i]}" --reference-chord "${chords[i]}" --base-cell "${BASE_CELL_M:-0.105}" \
+            --surface-level "${SURFACE_LEVEL:-5}" &&
+            bash "$tools/solve-sa.sh" "${solver_args[@]}"; then
             printf '%s %s complete\n' "$(date -Is)" "$case_dir"
         else
             printf '%s %s failed\n' "$(date -Is)" "$case_dir"

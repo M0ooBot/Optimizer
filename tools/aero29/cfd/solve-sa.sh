@@ -2,7 +2,11 @@
 # Mesh, solve and reconstruct one prepared OpenFOAM 14 SA case.
 set -eo pipefail
 
-cd "${1:?usage: solve-sa.sh PREPARED_CASE}"
+grid_source=
+if (($# > 1)); then
+    grid_source=$(realpath "$2")
+fi
+cd "${1:?usage: solve-sa.sh PREPARED_CASE [SAVED_GRID_CASE]}"
 test -f setup.json
 test ! -f done
 test ! -d processor0
@@ -16,8 +20,17 @@ sha256sum 0/{U,p,nuTilda,nut} system/{blockMeshDict,snappyHexMeshDict,controlDic
 surfaceCheck constant/geometry/wing.stl > log.surface 2>&1
 grep -q 'Surface is closed' log.surface
 grep -q 'Number of unconnected parts : 1' log.surface
-blockMesh > log.block 2>&1
-snappyHexMesh -overwrite > log.snap 2>&1
+if [[ -n "$grid_source" ]]; then
+    for input in constant/geometry/wing.stl system/blockMeshDict system/snappyHexMeshDict; do
+        cmp "$input" "$grid_source/$input"
+    done
+    grep -q 'Mesh OK' "$grid_source/log.check"
+    cp -a "$grid_source/constant/polyMesh" constant/
+    sha256sum constant/polyMesh/{points,faces,owner,neighbour,boundary} > reused-grid.sha256
+else
+    blockMesh > log.block 2>&1
+    snappyHexMesh -overwrite > log.snap 2>&1
+fi
 checkMesh > log.check 2>&1
 grep -q 'Mesh OK' log.check
 decomposePar > log.decomp 2>&1
