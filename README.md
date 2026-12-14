@@ -102,6 +102,9 @@ are Python modules in a packaged build too — a form-driven input path is M5.
 
 ## Status
 
+The [flying-wing successor integration study](docs/studies/fw-integration/README.md)
+tracks the experimental request lifecycle, frozen workload and offline evidence replay.
+
 **M4.8 complete** — the champion battery co-optimizes wing, fuselage, tail, and
 motor mount; see `docs/FINDINGS.md` §10 for the current champion and
 `docs/HANDOFF.md` for state and next work. Milestones M0-M3 established:
