@@ -1,0 +1,128 @@
+{
+  "geometry_id": "issue-28 b19-frozen uncut",
+  "archive_sha256": "170576000436dcd8c06dc44837729d69726936da0dc85816e167ea2d6520e4e8",
+  "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+  "AVL": {
+    "chordwise": 12,
+    "nominal_half_spanwise": 40,
+    "strips": 380,
+    "sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+  },
+  "axes": "AeroSandbox geometry axes x aft, y right, z up",
+  "strip_representation": "starboard half, mirror for port",
+  "fin_tag": "tip blend and fin outboard of frozen bare-wing tip",
+  "case": {
+    "name": "cruise-level",
+    "day": "warm",
+    "speed": 12,
+    "kg": 0.9191957731673265,
+    "cg": [
+      0.3064936194080153,
+      1.97713686571081e-20,
+      0.007493010164351341
+    ],
+    "mode": "level",
+    "thrust_limit_n": null
+  },
+  "equilibrium": {
+    "status": "equilibrium",
+    "refinements": [
+      {
+        "trigger": "direct residual beyond tolerance",
+        "source": "000-cruise-level",
+        "residuals": [
+          -1.2338533359591448,
+          0.011081007186221136,
+          0.12022151757314348
+        ]
+      }
+    ],
+    "stop_reason": "independent residual within tolerance",
+    "alpha_deg": 5.894550943615074,
+    "pitch_deg": 4.772326243794186,
+    "thrust_n": 0.5187659435054736,
+    "gamma_deg": 0.0,
+    "lift_n": 8.966745164949867,
+    "drag_n": 0.5180712374097478,
+    "aero_pitch_nm": 0.0035621529369574186,
+    "thrust_pitch_nm": -0.00441313660848175,
+    "thrust_forward_n": 0.5160230145405984,
+    "thrust_normal_n": 0.053276191732869634,
+    "drag_shift_cd": 0.0,
+    "residuals": [
+      0.005790127751374996,
+      -0.0008509836715243314,
+      -0.0020482228691494075
+    ],
+    "cg_xyz_m": [
+      0.3064936194080153,
+      1.97713686571081e-20,
+      0.007493010164351341
+    ],
+    "dynamic_area": 21.782484057997383,
+    "native_action": "001-cruise-level",
+    "derivatives": {
+      "CLa": 5.319000115892292,
+      "CLb": -5.312417172831374e-14,
+      "CYb": -0.171886136992716,
+      "Clb": -0.161982339023143,
+      "Cma": -0.2873419211843788,
+      "Cnb": 0.02380238344897823,
+      "CLd01": 0.02299951643376139,
+      "CLd02": -4.163336342344337e-17,
+      "Cld01": -2.351103412829715e-16,
+      "Cld02": -0.004944443862054973,
+      "Cmd01": -0.005904219911849808,
+      "Cmd02": -1.001802807376606e-16,
+      "Cnd01": 4.254081592938606e-16,
+      "Cnd02": 0.0003313844025202725,
+      "Xnp": 0.3222194268585943
+    },
+    "static_margin": 0.05378225667381748,
+    "power": {
+      "thrust_n": 0.5187659435054743,
+      "motor_thrusts_n": [
+        0.5187659435054743
+      ],
+      "electrical_power_w": 17.36616193156904,
+      "chemical_power_w": 17.41301433068453,
+      "pack_voltage_v": 14.760178318713761,
+      "pack_current_a": 1.1765550223435493,
+      "propeller_table": {
+        "status": "measured",
+        "table_key": "uiuc_ancf_10x6",
+        "rpm": 4460.106898494045,
+        "j": 0.6355555446997148,
+        "re_75": 48150.58064092852,
+        "data": "wind-tunnel runs",
+        "data_rpm_max": 6031,
+        "data_re_max": 68930.7767876
+      },
+      "rpm": 4460.106898494045,
+      "violations": [],
+      "auxiliary_power_w": 2
+    },
+    "endurance_min": 49.323660090632714,
+    "elapsed_s": 43.268936709006084,
+    "avl_calls": 2,
+    "profile_evaluations": 2,
+    "attempts": 2,
+    "sparse_residual_evaluations": 6
+  },
+  "thrust_axes": [
+    [
+      -1.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "thrust_points_xyz_m": [
+    [
+      0.427,
+      0.0,
+      0.016
+    ]
+  ],
+  "motor_stations": null,
+  "w9": "Open. Original uncut configuration and installed model."
+}
