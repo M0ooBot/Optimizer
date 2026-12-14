@@ -1,0 +1,80 @@
+{
+  "artifacts": {
+    "avl_3_52_source": {
+      "name": "avl3.52.tgz",
+      "size_bytes": 1769840,
+      "sha256": "0b588ecea9222f5b625d0af0c87ae31daf3cdba1532cf0bbb36f93d6e854849b"
+    },
+    "stock_avl": {
+      "name": "avl",
+      "size_bytes": 893032,
+      "sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+    },
+    "study_avl": {
+      "name": "avl-study2",
+      "size_bytes": 1040520,
+      "sha256": "16ebf25fb056ce41fd4bbea516771628ff03c8768edf4e2483c2b3c78af46e6d"
+    },
+    "openblas_0_3_32": {
+      "name": "libopenblas.so.0",
+      "size_bytes": 38556136,
+      "sha256": "be2e7d119279836105e0361be92c78dbcd8a6e7357e74339bdbb32a5195ee35e"
+    },
+    "xfoil_ubuntu": {
+      "name": "xfoil",
+      "size_bytes": 1007584,
+      "sha256": "36627bb10154fb3f96151890dd33ac688dec9631386c0e00c9b8463e580c4cb5"
+    },
+    "xfoil_source_build": {
+      "name": "xfoil",
+      "size_bytes": 833768,
+      "sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd"
+    },
+    "xfoil_6_99_source": {
+      "name": "xfoil6.99.tgz",
+      "size_bytes": 4515991,
+      "sha256": "5c0250643f52ce0e75d7338ae2504ce7907f2d49a30f921826717b8ac12ebe40"
+    },
+    "cublas_12_8_4_1": {
+      "name": "libcublas.so.12",
+      "size_bytes": 116388640,
+      "sha256": "031ce6c2cbfbb9468f040527cab5c599069ce5609e73e28f87503881063eac21"
+    },
+    "cublasLt_12_8_4_1": {
+      "name": "libcublasLt.so.12",
+      "size_bytes": 751771728,
+      "sha256": "10b5e6631cf8115c661eb895ed1533826308b58f7956466f53d236a40c9b622c"
+    },
+    "wsl_cuda_driver": {
+      "name": "libcuda.so.1",
+      "size_bytes": 187984,
+      "sha256": "322e5273baf684862b3d7cea9be97769a8aeadd9ff1f103bc18bdbe023aa06f7"
+    }
+  },
+  "study_build_source": {
+    "runtime/build_avl.py": {
+      "name": "build_avl.py",
+      "size_bytes": 4152,
+      "sha256": "300e0d1ad7c4233c67e9f88dec2674157b106f08ac04d10487176616c6b7bf50"
+    },
+    "runtime/velocity.c": {
+      "name": "velocity.c",
+      "size_bytes": 8349,
+      "sha256": "0d284763a3d4137ac663144343dddf3284504dd46a9ed3a78d2539e037fabb73"
+    }
+  },
+  "compiler": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gfortran-16": "GNU Fortran (Ubuntu 16-20260322-1ubuntu1.1) 16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]"
+  },
+  "host_process_environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "wsl_logical_cpus": 24,
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "gpu_full_mib": 12227,
+    "driver": "610.60",
+    "windows_power_scheme": "Balanced"
+  },
+  "public_planeopt_model_sha256": "6aab033acac56e42e5ba4f33b37ce118728d34f6ac874f17f752222b403b137d"
+}

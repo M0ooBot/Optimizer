@@ -7,6 +7,7 @@ import json
 from math import isfinite
 from pathlib import Path, PurePosixPath
 import re
+import tarfile
 from tempfile import NamedTemporaryFile
 
 
@@ -142,6 +143,52 @@ def verify_installation():
             "Installed strip manifest changed the B19 binding or W9 status")
 
 
+def verify_runtime_controls():
+    runtime = DOCS / "runtime"
+
+    def read(name):
+        return json.loads((runtime / f"{name}.json").read_text(encoding="utf-8"))
+
+    screen = read("development-public")
+    require(screen["suite"]["avl_sha256"] == STOCK_AVL and len(screen["trials"]) == 4,
+            "Public runtime suite lost its stock binding or repeat count")
+    with tarfile.open(runtime / "development-public-and-pilot-raw.tar.gz") as raw:
+        for trial in screen["trials"]:
+            require(trial["grid"]["completed"] == trial["grid"]["planned"] == 9 and not trial["parity_changes"],
+                    f"Public B19 evidence is incomplete in trial {trial['trial']}")
+            member = f"fw-study-2-runtime-public/evidence/trial-{trial['trial']}.json"
+            with raw.extractfile(member) as stream:
+                require(file_digest(stream, "sha256").hexdigest() == trial["raw_sha256"],
+                        f"Public B19 audit binding changed for {member}")
+
+    replays = read("hardware-recovery")
+    require(replays["real_geometry_change"] is True, "AVL recovery case lost the same-size geometry change")
+    require(all(row["process_status"] == 0 and not row["changes"] for row in replays["replays"].values()),
+            "AVL recovery readouts contain an unhandled difference")
+    require(replays["replays"]["gpu-aba"]["matrix_generations"] == [2, 4, 6],
+            "GPU same-size geometry replay is missing a matrix refresh")
+    with tarfile.open(runtime / "hardware-raw.tar.gz") as raw:
+        for name, folder, outputs in (
+            ("hardware-failed-polar", "fw-study-2-runtime-hardware-2", 0),
+            ("hardware-nine-polars", "fw-study-2-runtime-hardware-recovered", 54),
+            ("hardware-fifteen-polars", "fw-study-2-runtime-hardware-extended", 90),
+        ):
+            suite = read(name)
+            require(len(suite["trials"]) == 8, f"{name} lost its alternating request roster")
+            for trial in suite["trials"]:
+                require(trial["polar_convergence"].get("ok", 0) == outputs and
+                        trial["avl_attempts"] == 6 and trial["velocity_products"] == 26 and
+                        not trial["parity_changes"] and bool(trial["issues"]) == (outputs == 0),
+                        f"{name} has an unexpected workload or parity result in {trial['name']}")
+                if trial["backend"] == "gpu":
+                    require(trial["device_matrix_upload_bytes"] > 0 and trial["device_result_download_bytes"] > 0,
+                            f"{name} is missing GPU transfer evidence")
+            for local, digest_key in (("trials.jsonl", "trials_sha256"), ("memory.jsonl", "memory_sha256")):
+                with raw.extractfile(f"{folder}/{local}") as stream:
+                    require(file_digest(stream, "sha256").hexdigest() == suite[digest_key],
+                            f"{name} audit binding changed for {local}")
+
+
 def package():
     inventory = {}
     for base in (DOCS, TOOLS):
@@ -168,6 +215,7 @@ def main():
         verify_parent_pins()
         verify_b06()
         verify_installation()
+        verify_runtime_controls()
         actual = package()
         if args.write:
             require(not INVENTORY.is_symlink(), "Refusing to write through an inventory symlink")

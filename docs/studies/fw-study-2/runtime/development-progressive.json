@@ -1,0 +1,693 @@
+{
+  "suite": {
+    "event": "suite",
+    "utc": "2026-12-14T09:50:33.500651+00:00",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "request": {
+      "design_folder": "flying-wing-1",
+      "candidate_revision": "b19",
+      "compute": {
+        "mode": "custom",
+        "cpu_limit": 8,
+        "use_accelerators": false
+      }
+    },
+    "avl": "/home/m0obot/fw0-avl-build/AVL3.52rel09032025/bin/avl",
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "module": "tools.fw_study_2.runtime.progressive_server",
+    "versions": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "mcp": "1.30.0",
+      "cadquery": "2.8.0",
+      "psutil": "7.2.2",
+      "threadpoolctl": "3.8.0"
+    },
+    "python": "3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]"
+  },
+  "startup_s": 4.710209160999511,
+  "trials": [
+    {
+      "trial": 1,
+      "process_state": "cold",
+      "round_trip_s": 206.40410000400152,
+      "server_timing": {
+        "validation_s": 0.0003485080014797859,
+        "time_limit_s": null,
+        "queue_s": 8.558999979868531e-05,
+        "snapshot_s": 3.649383164003666,
+        "work_s": 198.95927676099382,
+        "cleanup_s": 0.4341676100011682,
+        "record_assembly_s": 0.012426899003912695,
+        "elapsed_s": 206.38803994999762,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 3.3309148709959118,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 21,
+      "first_aerodynamic_progress": {
+        "client_elapsed_s": 41.59565548300452,
+        "payload": {
+          "task_id": "cg.station.1",
+          "status": "provisional",
+          "method": "stock direct full-geometry AVL CG sample",
+          "request_id": "27c8bdc12bd248d68b892d183fb7a878",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 41878.131615536,
+          "server_utc": "2026-12-14T09:51:19.820060+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "phase": "cruise",
+            "power": "off"
+          },
+          "value": {
+            "speed_ms": 12,
+            "mass_kg": 0.9191957731673265,
+            "cg_xyz_m": [
+              0.30692504161975787,
+              1.97713686571081e-20,
+              0.007493010164351341
+            ],
+            "aircraft_cl": 0.41383,
+            "alpha_deg": 5.86195,
+            "deflection_deg": 4.99872,
+            "static_margin": 0.052561347452865066
+          },
+          "reason": null
+        }
+      },
+      "first_public_useful_s": 41.59565548300452,
+      "first_guarded_trim_progress": {
+        "client_elapsed_s": 132.2600986239995,
+        "payload": {
+          "task_id": "cg.station.1",
+          "status": "guarded",
+          "method": "same-request warm expected W7 guard",
+          "request_id": "27c8bdc12bd248d68b892d183fb7a878",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 41968.79924678,
+          "server_utc": "2026-12-14T09:52:50.487690+00:00",
+          "reason": null
+        }
+      },
+      "first_observed_w7": {
+        "client_elapsed_s": 132.25967886700528,
+        "payload": {
+          "task_id": "cg.stall.warm.expected",
+          "status": "observed",
+          "method": "stock neutral bare-wing first-section stall",
+          "request_id": "27c8bdc12bd248d68b892d183fb7a878",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 41968.797867244,
+          "server_utc": "2026-12-14T09:52:50.486311+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "power": "off"
+          },
+          "value": 9.054025123122674,
+          "units": "m/s"
+        }
+      },
+      "parity_changes": [],
+      "raw_sha256": "cd8dee28c28c68047e1ffb1164caa332cca9b75dc99ccf4ba428c5b22c80148c",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 27,
+      "unique_progressive_trim_tasks": 2,
+      "task_state_counts": {
+        "completed": 27
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 4,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1,
+        "development_identical_cg_trim": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 198.95855985200615,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 128.47118741400482,
+          "evidence_elapsed_s": 128.59819169000548
+        },
+        {
+          "id": "trim/warm/launch/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 38.11408810300054,
+          "evidence_elapsed_s": 166.71611081500305
+        },
+        {
+          "id": "roll-probe/warm/launch/pack_forward/off/1",
+          "state": "completed",
+          "elapsed_s": 32.23821943600342,
+          "evidence_elapsed_s": 198.95747787900473
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 12888844698,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 12486400000
+      },
+      "native_threads": 1,
+      "sample_count": 193,
+      "peak_summed_rss_mib": 9782.0,
+      "lowest_available_ram_mib": 6815.796875,
+      "peak_system_gpu_used_mib": 3337,
+      "peak_system_gpu_utilization_percent": 18
+    },
+    {
+      "trial": 2,
+      "process_state": "warm",
+      "round_trip_s": 209.22138040600112,
+      "server_timing": {
+        "validation_s": 0.00020357000175863504,
+        "time_limit_s": null,
+        "queue_s": 5.509000038728118e-05,
+        "snapshot_s": 3.404108210997947,
+        "work_s": 202.22742093400302,
+        "cleanup_s": 0.44357875799323665,
+        "record_assembly_s": 0.0004264490053174086,
+        "elapsed_s": 209.21260664099827,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 3.1317265030011185,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 21,
+      "first_aerodynamic_progress": {
+        "client_elapsed_s": 39.25386433499807,
+        "payload": {
+          "task_id": "cg.station.4",
+          "status": "provisional",
+          "method": "stock direct full-geometry AVL CG sample",
+          "request_id": "f127090975a84fefaac88b50843d8995",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42082.202582312,
+          "server_utc": "2026-12-14T09:54:43.891027+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "phase": "cruise",
+            "power": "off"
+          },
+          "value": {
+            "speed_ms": 12,
+            "mass_kg": 0.9191957731673265,
+            "cg_xyz_m": [
+              0.3082193082549856,
+              1.97713686571081e-20,
+              0.007493010164351341
+            ],
+            "aircraft_cl": 0.41383,
+            "alpha_deg": 5.7645,
+            "deflection_deg": 5.3921,
+            "static_margin": 0.04811047208356086
+          },
+          "reason": null
+        }
+      },
+      "first_public_useful_s": 39.25386433499807,
+      "first_guarded_trim_progress": {
+        "client_elapsed_s": 135.15977984399797,
+        "payload": {
+          "task_id": "cg.station.1",
+          "status": "guarded",
+          "method": "same-request warm expected W7 guard",
+          "request_id": "f127090975a84fefaac88b50843d8995",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42178.111463041,
+          "server_utc": "2026-12-14T09:56:19.799906+00:00",
+          "reason": null
+        }
+      },
+      "first_observed_w7": {
+        "client_elapsed_s": 135.1587471390012,
+        "payload": {
+          "task_id": "cg.stall.warm.expected",
+          "status": "observed",
+          "method": "stock neutral bare-wing first-section stall",
+          "request_id": "f127090975a84fefaac88b50843d8995",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42178.109865718,
+          "server_utc": "2026-12-14T09:56:19.798309+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "power": "off"
+          },
+          "value": 9.054025123122674,
+          "units": "m/s"
+        }
+      },
+      "parity_changes": [],
+      "raw_sha256": "a3e965e4f5c73f6f89c15d14e3a404855cc0c872f36e2a17c581133ba18bb5b3",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 27,
+      "unique_progressive_trim_tasks": 2,
+      "task_state_counts": {
+        "completed": 27
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 5,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1,
+        "development_identical_cg_trim": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 202.22669818800205,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 131.58560969799873,
+          "evidence_elapsed_s": 131.7394010229982
+        },
+        {
+          "id": "trim/warm/launch/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 38.67337404900172,
+          "evidence_elapsed_s": 170.41722468700027
+        },
+        {
+          "id": "roll-probe/warm/launch/pack_forward/off/-1",
+          "state": "completed",
+          "elapsed_s": 31.805940252001164,
+          "evidence_elapsed_s": 202.22572138399846
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 12774881690,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 12486400000
+      },
+      "native_threads": 1,
+      "sample_count": 195,
+      "peak_summed_rss_mib": 11312.4140625,
+      "lowest_available_ram_mib": 5180.33984375,
+      "peak_system_gpu_used_mib": 3192,
+      "peak_system_gpu_utilization_percent": 15
+    },
+    {
+      "trial": 3,
+      "process_state": "warm",
+      "round_trip_s": 204.3547281140054,
+      "server_timing": {
+        "validation_s": 0.0002174280016333796,
+        "time_limit_s": null,
+        "queue_s": 8.037000225158408e-05,
+        "snapshot_s": 3.3893409299998893,
+        "work_s": 197.60385356299957,
+        "cleanup_s": 0.42479507800453575,
+        "record_assembly_s": 0.00039996499981498346,
+        "elapsed_s": 204.34707984499983,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 2.9264291139988927,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 21,
+      "first_aerodynamic_progress": {
+        "client_elapsed_s": 41.18270820800535,
+        "payload": {
+          "task_id": "cg.station.4",
+          "status": "provisional",
+          "method": "stock direct full-geometry AVL CG sample",
+          "request_id": "97c02938c9fc43989ec5fea750f3a89a",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42293.361455667,
+          "server_utc": "2026-12-14T09:58:15.049900+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "phase": "cruise",
+            "power": "off"
+          },
+          "value": {
+            "speed_ms": 12,
+            "mass_kg": 0.9191957731673265,
+            "cg_xyz_m": [
+              0.3082193082549856,
+              1.97713686571081e-20,
+              0.007493010164351341
+            ],
+            "aircraft_cl": 0.41383,
+            "alpha_deg": 5.7645,
+            "deflection_deg": 5.3921,
+            "static_margin": 0.04811047208356086
+          },
+          "reason": null
+        }
+      },
+      "first_public_useful_s": 41.18270820800535,
+      "first_guarded_trim_progress": {
+        "client_elapsed_s": 127.61270520100516,
+        "payload": {
+          "task_id": "cg.station.1",
+          "status": "guarded",
+          "method": "same-request warm expected W7 guard",
+          "request_id": "97c02938c9fc43989ec5fea750f3a89a",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42379.794881022,
+          "server_utc": "2026-12-14T09:59:41.483323+00:00",
+          "reason": null
+        }
+      },
+      "first_observed_w7": {
+        "client_elapsed_s": 127.61236057100177,
+        "payload": {
+          "task_id": "cg.stall.warm.expected",
+          "status": "observed",
+          "method": "stock neutral bare-wing first-section stall",
+          "request_id": "97c02938c9fc43989ec5fea750f3a89a",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42379.794320676,
+          "server_utc": "2026-12-14T09:59:41.482764+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "power": "off"
+          },
+          "value": 9.054025123122674,
+          "units": "m/s"
+        }
+      },
+      "parity_changes": [],
+      "raw_sha256": "d697644765f6c25dbee02f79a029898dc95e3ab74554aa8c239f8aa84ce8981d",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 27,
+      "unique_progressive_trim_tasks": 2,
+      "task_state_counts": {
+        "completed": 27
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 4,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1,
+        "development_identical_cg_trim": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 197.60315433199867,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 124.1735437669995,
+          "evidence_elapsed_s": 124.21224695099954
+        },
+        {
+          "id": "trim/warm/launch/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 39.269947205997596,
+          "evidence_elapsed_s": 163.48600060199533
+        },
+        {
+          "id": "roll-probe/warm/launch/pack_forward/off/1",
+          "state": "completed",
+          "elapsed_s": 34.11339229699661,
+          "evidence_elapsed_s": 197.60201357899496
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 13089102234,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 13023270912
+      },
+      "native_threads": 1,
+      "sample_count": 191,
+      "peak_summed_rss_mib": 10883.0234375,
+      "lowest_available_ram_mib": 5649.1796875,
+      "peak_system_gpu_used_mib": 2899,
+      "peak_system_gpu_utilization_percent": 5
+    },
+    {
+      "trial": 4,
+      "process_state": "warm",
+      "round_trip_s": 209.00763243999972,
+      "server_timing": {
+        "validation_s": 0.00026457299827598035,
+        "time_limit_s": null,
+        "queue_s": 5.896299990126863e-05,
+        "snapshot_s": 3.125798877001216,
+        "work_s": 202.62879031899502,
+        "cleanup_s": 0.4051525960021536,
+        "record_assembly_s": 0.000356203003320843,
+        "elapsed_s": 209.000147095001,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 2.838526280000224,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 22,
+      "first_aerodynamic_progress": {
+        "client_elapsed_s": 40.53360717600299,
+        "payload": {
+          "task_id": "fixed_speed/trim/warm/cruise/pack_forward/off",
+          "status": "provisional",
+          "method": "direct stock full-geometry AVL and production power model",
+          "request_id": "1ea4257126e64ee7a125beb9ec248019",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42497.079554047,
+          "server_utc": "2026-12-14T10:01:38.767997+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "workbook_case": "pack_forward"
+          },
+          "value": {
+            "speed_ms": 12,
+            "mass_kg": 0.9191957731673265,
+            "cg_xyz_m": [
+              0.3064936194080153,
+              1.97713686571081e-20,
+              0.007493010164351341
+            ],
+            "aircraft_cl": 0.41383,
+            "alpha_deg": 5.89444,
+            "deflection_deg": 4.86756,
+            "static_margin": 0.05404507569611909
+          },
+          "reason": null
+        }
+      },
+      "first_public_useful_s": 40.53360717600299,
+      "first_guarded_trim_progress": {
+        "client_elapsed_s": 127.56378578400472,
+        "payload": {
+          "task_id": "cg.station.1",
+          "status": "guarded",
+          "method": "same-request warm expected W7 guard",
+          "request_id": "1ea4257126e64ee7a125beb9ec248019",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42584.109698473,
+          "server_utc": "2026-12-14T10:03:05.798141+00:00",
+          "reason": null
+        }
+      },
+      "first_observed_w7": {
+        "client_elapsed_s": 127.56274920100259,
+        "payload": {
+          "task_id": "cg.stall.warm.expected",
+          "status": "observed",
+          "method": "stock neutral bare-wing first-section stall",
+          "request_id": "1ea4257126e64ee7a125beb9ec248019",
+          "input_sha256": "5b676dd93065e17d889bf4ef0e3cacafe48bea8e5c81e61bc3ad9a22f6453d10",
+          "server_monotonic_s": 42584.108979284,
+          "server_utc": "2026-12-14T10:03:05.797422+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "power": "off"
+          },
+          "value": 9.054025123122674,
+          "units": "m/s"
+        }
+      },
+      "parity_changes": [],
+      "raw_sha256": "16b61d5ffafb9e2199b8b6ea85c2249076cf108afce33af03732006ae1dc9f23",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 27,
+      "unique_progressive_trim_tasks": 2,
+      "task_state_counts": {
+        "completed": 27
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 4,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1,
+        "development_identical_cg_trim": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 202.6281285139994,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 124.38413327799935,
+          "evidence_elapsed_s": 124.4242028209992
+        },
+        {
+          "id": "trim/warm/launch/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 43.34817467299581,
+          "evidence_elapsed_s": 167.77882689599937
+        },
+        {
+          "id": "roll-probe/warm/launch/pack_forward/off/-1",
+          "state": "completed",
+          "elapsed_s": 34.84574173800502,
+          "evidence_elapsed_s": 202.62719337000453
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 14557190554,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 14254821376
+      },
+      "native_threads": 1,
+      "sample_count": 195,
+      "peak_summed_rss_mib": 12368.47265625,
+      "lowest_available_ram_mib": 5842.62890625,
+      "peak_system_gpu_used_mib": 2915,
+      "peak_system_gpu_utilization_percent": 5
+    }
+  ],
+  "warm_matched_wall": {
+    "count": 3,
+    "median_s": 209.00763243999972,
+    "min_s": 204.3547281140054,
+    "max_s": 209.22138040600112
+  },
+  "events_sha256": "ba88b886c1fc82c73e347a7fcb61d9db8d4d7865fa8b50ff3e9797056aa30b40",
+  "memory_sha256": "1bcd9d780e9f89f81af38c142a6cc5fd169e3915b47f4d658ce9b6fca9c2b038"
+}
