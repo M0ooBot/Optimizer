@@ -1,0 +1,402 @@
+{
+  "attempts": [
+    {
+      "case": "TN2284-00",
+      "variant": "corrected-baseline",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0005156273931419264,
+      "failure": null,
+      "wall_s": 8.966092189002666
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "corrected-baseline",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 2.2737367544323206e-13,
+      "failure": null,
+      "wall_s": 4.144933634001063
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "blind-datum-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0005156273931419264,
+      "failure": null,
+      "wall_s": 9.315726493005059
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "blind-datum-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 2.2737367544323206e-13,
+      "failure": null,
+      "wall_s": 3.77823692200036
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "tip-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0005527247855638961,
+      "failure": null,
+      "wall_s": 9.267749099002685
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "tip-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 2.8421709430404007e-13,
+      "failure": null,
+      "wall_s": 3.921515668000211
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "oblique-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0005156273931419264,
+      "failure": null,
+      "wall_s": 7.813767851999728
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "oblique-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 3.979039320256561e-13,
+      "failure": null,
+      "wall_s": 4.6469314989954
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "tip-and-oblique",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0005527247855638961,
+      "failure": null,
+      "wall_s": 7.807094893003523
+    },
+    {
+      "case": "TN2284-00",
+      "variant": "tip-and-oblique",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 2.2737367544323206e-13,
+      "failure": null,
+      "wall_s": 4.334529886000382
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "corrected-baseline",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0004999803866780894,
+      "failure": null,
+      "wall_s": 7.909819292995962
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "corrected-baseline",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.1368683772161603e-13,
+      "failure": null,
+      "wall_s": 4.158576819005248
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "blind-datum-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0004999803866780894,
+      "failure": null,
+      "wall_s": 7.9065928970012465
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "blind-datum-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.1368683772161603e-13,
+      "failure": null,
+      "wall_s": 4.4383301499983645
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "tip-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0004336890499416768,
+      "failure": null,
+      "wall_s": 7.506504164004582
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "tip-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 2.2737367544323206e-13,
+      "failure": null,
+      "wall_s": 4.151096438996319
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "oblique-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0006958111095229924,
+      "failure": null,
+      "wall_s": 7.414189959999931
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "oblique-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.7053025658242404e-13,
+      "failure": null,
+      "wall_s": 4.634484562004218
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "tip-and-oblique",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.00022687672236543222,
+      "failure": null,
+      "wall_s": 8.316703896001854
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "tip-and-oblique",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.7053025658242404e-13,
+      "failure": null,
+      "wall_s": 3.7317707280017203
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "filler-grid-control",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0003753524287333221,
+      "failure": null,
+      "wall_s": 9.411000594001962
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "filler-grid-control",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 3.410605131648481e-13,
+      "failure": null,
+      "wall_s": 3.621672061002755
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "filler-omitted",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.00047365251208475456,
+      "failure": null,
+      "wall_s": 9.662834816997929
+    },
+    {
+      "case": "TN2284-35",
+      "variant": "filler-omitted",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 5.684341886080802e-14,
+      "failure": null,
+      "wall_s": 3.758750401000725
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "corrected-baseline",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0008793917800176132,
+      "failure": null,
+      "wall_s": 10.214711185995839
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "corrected-baseline",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.1368683772161603e-13,
+      "failure": null,
+      "wall_s": 3.723045232000004
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "blind-datum-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0008793917800176132,
+      "failure": null,
+      "wall_s": 9.862289796001278
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "blind-datum-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.1368683772161603e-13,
+      "failure": null,
+      "wall_s": 3.8121376240014797
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "tip-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.00018142275246191275,
+      "failure": null,
+      "wall_s": 10.31693547800387
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "tip-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.1368683772161603e-13,
+      "failure": null,
+      "wall_s": 3.769542822999938
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "oblique-only",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0004760634451486112,
+      "failure": null,
+      "wall_s": 10.421699127000466
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "oblique-only",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 1.1368683772161603e-13,
+      "failure": null,
+      "wall_s": 3.790523840994865
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "tip-and-oblique",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0004988013938600488,
+      "failure": null,
+      "wall_s": 10.116122113002348
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "tip-and-oblique",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 3.126388037344441e-13,
+      "failure": null,
+      "wall_s": 3.9630785530025605
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "filler-grid-control",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0005026062002002618,
+      "failure": null,
+      "wall_s": 10.36658416499995
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "filler-grid-control",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 5.684341886080802e-14,
+      "failure": null,
+      "wall_s": 3.885390955998446
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "filler-omitted",
+      "solver": "AVL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 0.0005658631001779213,
+      "failure": null,
+      "wall_s": 9.867052555993723
+    },
+    {
+      "case": "TN2284-45",
+      "variant": "filler-omitted",
+      "solver": "LL",
+      "attempted": 5,
+      "supported": 5,
+      "worst_strip_closure_n": 5.684341886080802e-14,
+      "failure": null,
+      "wall_s": 3.858843442001671
+    }
+  ],
+  "workers": 1,
+  "angles_deg": [
+    -2,
+    0,
+    2,
+    4,
+    6
+  ],
+  "wall_s": 251.46093329900032,
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "dependencies": {
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "numpy": "2.4.6"
+  },
+  "process_rss_at_end_bytes": 349794304,
+  "fixed_reynolds_basis": "published MAC at fixed standard atmosphere",
+  "archived_geometry_preserved": true
+}

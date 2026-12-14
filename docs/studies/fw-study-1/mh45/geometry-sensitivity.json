@@ -1,0 +1,520 @@
+{
+  "cases": {
+    "102100": {
+      "coverage_qualified": true,
+      "shared": 4,
+      "attempted": 5,
+      "variants": {
+        "cadd-arclength-160": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.20400000000000001,
+            "mae": 0.20400000000000001,
+            "max_abs_error": 0.23629999999999998
+          },
+          "delta": {
+            "n": 4,
+            "bias": -0.014474999999999974,
+            "mae": 0.014474999999999974,
+            "max_abs_error": 0.016599999999999948
+          },
+          "residual_range": [
+            0.1633,
+            0.23629999999999998
+          ]
+        },
+        "kulfan-160": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.04099999999999999,
+            "mae": 0.04099999999999999,
+            "max_abs_error": 0.04959999999999998
+          },
+          "delta": {
+            "n": 4,
+            "bias": -0.177475,
+            "mae": 0.177475,
+            "max_abs_error": 0.22039999999999998
+          },
+          "residual_range": [
+            0.0315,
+            0.04959999999999998
+          ]
+        },
+        "kulfan-240": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.04124999999999999,
+            "mae": 0.04124999999999999,
+            "max_abs_error": 0.049799999999999955
+          },
+          "delta": {
+            "n": 4,
+            "bias": -0.177225,
+            "mae": 0.177225,
+            "max_abs_error": 0.21949999999999997
+          },
+          "residual_range": [
+            0.03240000000000001,
+            0.049799999999999955
+          ]
+        },
+        "neuralfoil-original-api": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.04406627309430892,
+            "mae": 0.04406627309430892,
+            "max_abs_error": 0.05166642362529114
+          },
+          "delta": {
+            "n": 4,
+            "bias": -0.17440872690569106,
+            "mae": 0.17440872690569106,
+            "max_abs_error": 0.20023357637470884
+          },
+          "residual_range": [
+            0.04016923046142473,
+            0.05166642362529114
+          ]
+        },
+        "nose-and-trailing-edge": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.04100000000000002,
+            "mae": 0.04100000000000002,
+            "max_abs_error": 0.049000000000000044
+          },
+          "delta": {
+            "n": 4,
+            "bias": -0.17747499999999997,
+            "mae": 0.17747499999999997,
+            "max_abs_error": 0.2206
+          },
+          "residual_range": [
+            0.031299999999999994,
+            0.049000000000000044
+          ]
+        },
+        "nose-only": {
+          "attempted": 5,
+          "supported": 4,
+          "common": {
+            "n": 4,
+            "bias": 0.19410000000000002,
+            "mae": 0.19410000000000002,
+            "max_abs_error": 0.226
+          },
+          "delta": {
+            "n": 4,
+            "bias": -0.024374999999999966,
+            "mae": 0.024374999999999966,
+            "max_abs_error": 0.028099999999999903
+          },
+          "residual_range": [
+            0.15490000000000004,
+            0.226
+          ]
+        },
+        "raw-160": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.21847499999999997,
+            "mae": 0.21847499999999997,
+            "max_abs_error": 0.2519
+          },
+          "delta": {
+            "n": 4,
+            "bias": 0.0,
+            "mae": 0.0,
+            "max_abs_error": 0.0
+          },
+          "residual_range": [
+            0.1735,
+            0.2519
+          ]
+        },
+        "raw-240": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.31505,
+            "mae": 0.31505,
+            "max_abs_error": 0.3549
+          },
+          "delta": {
+            "n": 4,
+            "bias": 0.096575,
+            "mae": 0.096575,
+            "max_abs_error": 0.10980000000000001
+          },
+          "residual_range": [
+            0.2501,
+            0.3549
+          ]
+        },
+        "trailing-edge-only": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 4,
+            "bias": 0.04107499999999997,
+            "mae": 0.04107499999999997,
+            "max_abs_error": 0.048899999999999944
+          },
+          "delta": {
+            "n": 4,
+            "bias": -0.1774,
+            "mae": 0.1774,
+            "max_abs_error": 0.21979999999999997
+          },
+          "residual_range": [
+            0.03210000000000002,
+            0.048899999999999944
+          ]
+        }
+      },
+      "original_replay_minus_archive_by_method": {
+        "raw-160": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "raw-240": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "cadd-arclength-160": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "kulfan-160": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "kulfan-240": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "neuralfoil-original-api": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        }
+      }
+    },
+    "203700": {
+      "coverage_qualified": true,
+      "shared": 5,
+      "attempted": 5,
+      "variants": {
+        "cadd-arclength-160": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.18579999999999997,
+            "mae": 0.18579999999999997,
+            "max_abs_error": 0.24089999999999995
+          },
+          "delta": {
+            "n": 5,
+            "bias": -0.009700000000000004,
+            "mae": 0.009700000000000004,
+            "max_abs_error": 0.012499999999999956
+          },
+          "residual_range": [
+            0.12610000000000002,
+            0.24089999999999995
+          ]
+        },
+        "kulfan-160": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.009959999999999986,
+            "mae": 0.020319999999999987,
+            "max_abs_error": 0.025900000000000003
+          },
+          "delta": {
+            "n": 5,
+            "bias": -0.18553999999999998,
+            "mae": 0.18553999999999998,
+            "max_abs_error": 0.23110000000000003
+          },
+          "residual_range": [
+            -0.025900000000000003,
+            0.021199999999999997
+          ]
+        },
+        "kulfan-240": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.010079999999999987,
+            "mae": 0.020599999999999986,
+            "max_abs_error": 0.0263
+          },
+          "delta": {
+            "n": 5,
+            "bias": -0.18541999999999997,
+            "mae": 0.18541999999999997,
+            "max_abs_error": 0.23070000000000002
+          },
+          "residual_range": [
+            -0.0263,
+            0.021600000000000008
+          ]
+        },
+        "neuralfoil-original-api": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.010589638904879004,
+            "mae": 0.01964218183292498,
+            "max_abs_error": 0.026941586372978055
+          },
+          "delta": {
+            "n": 5,
+            "bias": -0.184910361095121,
+            "mae": 0.184910361095121,
+            "max_abs_error": 0.22535841362702197
+          },
+          "residual_range": [
+            -0.022631357320114943,
+            0.026941586372978055
+          ]
+        },
+        "nose-and-trailing-edge": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.010080000000000002,
+            "mae": 0.020200000000000003,
+            "max_abs_error": 0.0253
+          },
+          "delta": {
+            "n": 5,
+            "bias": -0.18541999999999997,
+            "mae": 0.18541999999999997,
+            "max_abs_error": 0.2303
+          },
+          "residual_range": [
+            -0.0253,
+            0.02200000000000002
+          ]
+        },
+        "nose-only": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.18036000000000002,
+            "mae": 0.18036000000000002,
+            "max_abs_error": 0.23400000000000004
+          },
+          "delta": {
+            "n": 5,
+            "bias": -0.015139999999999968,
+            "mae": 0.015139999999999968,
+            "max_abs_error": 0.02069999999999994
+          },
+          "residual_range": [
+            0.12229999999999999,
+            0.23400000000000004
+          ]
+        },
+        "raw-160": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.19549999999999998,
+            "mae": 0.19549999999999998,
+            "max_abs_error": 0.2523
+          },
+          "delta": {
+            "n": 5,
+            "bias": 0.0,
+            "mae": 0.0,
+            "max_abs_error": 0.0
+          },
+          "residual_range": [
+            0.136,
+            0.2523
+          ]
+        },
+        "raw-240": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.23777999999999996,
+            "mae": 0.23777999999999996,
+            "max_abs_error": 0.31939999999999996
+          },
+          "delta": {
+            "n": 5,
+            "bias": 0.042280000000000026,
+            "mae": 0.042280000000000026,
+            "max_abs_error": 0.06709999999999994
+          },
+          "residual_range": [
+            0.17579999999999998,
+            0.31939999999999996
+          ]
+        },
+        "trailing-edge-only": {
+          "attempted": 5,
+          "supported": 5,
+          "common": {
+            "n": 5,
+            "bias": 0.010259999999999986,
+            "mae": 0.020059999999999984,
+            "max_abs_error": 0.024499999999999997
+          },
+          "delta": {
+            "n": 5,
+            "bias": -0.18524000000000002,
+            "mae": 0.18524000000000002,
+            "max_abs_error": 0.2303
+          },
+          "residual_range": [
+            -0.024499999999999997,
+            0.02200000000000002
+          ]
+        }
+      },
+      "original_replay_minus_archive_by_method": {
+        "raw-160": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "raw-240": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "cadd-arclength-160": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "kulfan-160": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "kulfan-240": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        },
+        "neuralfoil-original-api": {
+          "n": 5,
+          "bias": 0.0,
+          "mae": 0.0,
+          "max_abs_error": 0.0
+        }
+      }
+    }
+  },
+  "local_runs": [
+    {
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "reynolds": 102100,
+      "variant": "nose-only",
+      "wall_s": 1.2115679069975158,
+      "requested": 43,
+      "supported": 37
+    },
+    {
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "reynolds": 102100,
+      "variant": "trailing-edge-only",
+      "wall_s": 0.39132067500031553,
+      "requested": 43,
+      "supported": 42
+    },
+    {
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "reynolds": 102100,
+      "variant": "nose-and-trailing-edge",
+      "wall_s": 0.2599681579958997,
+      "requested": 43,
+      "supported": 43
+    },
+    {
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "reynolds": 203700,
+      "variant": "nose-only",
+      "wall_s": 0.4393829620021279,
+      "requested": 41,
+      "supported": 41
+    },
+    {
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "reynolds": 203700,
+      "variant": "trailing-edge-only",
+      "wall_s": 0.37576845399598824,
+      "requested": 41,
+      "supported": 40
+    },
+    {
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "reynolds": 203700,
+      "variant": "nose-and-trailing-edge",
+      "wall_s": 0.22600949100160506,
+      "requested": 41,
+      "supported": 41
+    }
+  ],
+  "workers": 1,
+  "original_replay_s": 5.183427702002518,
+  "wall_s": 8.164755470003001,
+  "xfoil_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd"
+}

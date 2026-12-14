@@ -1,0 +1,13 @@
+{
+  "refused": {},
+  "speed_ms": 8.0,
+  "half_panels": 32,
+  "prep_including_imports_s": 3.0177918420013157,
+  "arm_wall_s": {
+    "NeuralFoil": 3.951769057995989,
+    "XFOIL": 4.35290050200274
+  },
+  "total_s": 11.370229792002647,
+  "wing_workers": 1,
+  "sampled_peak_rss_bytes": 366919680
+}

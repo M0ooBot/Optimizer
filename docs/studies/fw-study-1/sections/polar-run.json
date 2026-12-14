@@ -1,0 +1,1294 @@
+{
+  "workers": 8,
+  "math_threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "process_start_includes_imports_s": 2.58928000999731,
+  "preparation_s": 0.3507578470016597,
+  "xfoil_s": 98.74468197600072,
+  "neuralfoil_s": 0.7338674999991781,
+  "output_and_archive_s": 8.086294305001502,
+  "total_s": 110.50488178899832,
+  "sampled_process_tree_peak_rss_bytes": 499220480,
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu_logical": 24,
+  "python": "3.12.14",
+  "dependencies": {
+    "AeroSandbox": "4.2.10",
+    "NeuralFoil": "0.3.3",
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "numba": "0.66.0",
+    "matplotlib": "3.11.1",
+    "psutil": "7.2.2"
+  },
+  "xfoil_binary_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd",
+  "xfoil_compiler_comment": "String dump of section '.comment':\n  [     0]  GCC: (Ubuntu 16-20260322-1ubuntu1.1) 16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]\n  [    62]  GCC: (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "xfoil_source_sha256": "5c0250643f52ce0e75d7338ae2504ce7907f2d49a30f921826717b8ac12ebe40",
+  "vsm_git_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+  "vsm_expected_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+  "mh45_source_sha256": {
+    "MH45.LFT": "5aae274f7ac10a3bb174270ebc2f76ec3a862e3c46a5d30cd613438558c367b3",
+    "MH45.DRG": "37dda91233cfd15acca342bcf9ecf2957b4a7c3d59dff263ca177100fc2a744f",
+    "mh45-as-built.dat": "288b6bfe500406ec4ed81fae4b438e0f40abc30fc4861cee38ca2ab8b1e7a738",
+    "mh45-nominal.dat": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612"
+  },
+  "frozen_bundle": "bundle/inputs/designs/flying-wing-1/geometry/b19",
+  "half_panels": 32,
+  "speed_ms": 8.0,
+  "alpha_grid_deg": [
+    -22.0,
+    -21.5,
+    -21.0,
+    -20.5,
+    -20.0,
+    -19.5,
+    -19.0,
+    -18.5,
+    -18.0,
+    -17.5,
+    -17.0,
+    -16.5,
+    -16.0,
+    -15.5,
+    -15.0,
+    -14.5,
+    -14.0,
+    -13.5,
+    -13.0,
+    -12.5,
+    -12.0,
+    -11.5,
+    -11.0,
+    -10.5,
+    -10.0,
+    -9.5,
+    -9.0,
+    -8.5,
+    -8.0,
+    -7.5,
+    -7.0,
+    -6.5,
+    -6.0,
+    -5.5,
+    -5.0,
+    -4.5,
+    -4.0,
+    -3.5,
+    -3.0,
+    -2.5,
+    -2.0,
+    -1.5,
+    -1.0,
+    -0.5,
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0,
+    7.5,
+    8.0,
+    8.5,
+    9.0,
+    9.5,
+    10.0,
+    10.5,
+    11.0,
+    11.5,
+    12.0,
+    12.5,
+    13.0,
+    13.5,
+    14.0,
+    14.5,
+    15.0,
+    15.5,
+    16.0,
+    16.5,
+    17.0,
+    17.5,
+    18.0,
+    18.5,
+    19.0,
+    19.5,
+    20.0,
+    20.5,
+    21.0,
+    21.5,
+    22.0,
+    22.5,
+    23.0,
+    23.5,
+    24.0,
+    24.5,
+    25.0,
+    25.5,
+    26.0,
+    26.5,
+    27.0,
+    27.5,
+    28.0,
+    28.5,
+    29.0,
+    29.5,
+    30.0,
+    30.5,
+    31.0,
+    31.5,
+    32.0
+  ],
+  "positive_peak_windows_deg": {
+    "diagnostic": [
+      -2.0,
+      24.0
+    ],
+    "wide": [
+      -22.0,
+      32.0
+    ]
+  },
+  "reynolds_factors": [
+    0.65,
+    0.82,
+    1.0,
+    1.22,
+    1.5
+  ],
+  "xfoil_iteration_cap": 160,
+  "xfoil_timeout_s_per_pass": 30,
+  "xfoil_nodes": 160,
+  "mach": 0.0,
+  "ncrit": 9,
+  "transition_trip_xc": [
+    1.0,
+    1.0
+  ],
+  "cases": [
+    {
+      "foil": "panel-00",
+      "station_m": 0.007500000017412441,
+      "chord_eff_m": 0.4544310382540233,
+      "chord_geom_m": 0.4766452029189734,
+      "cos_sweep": 0.9533947763372737,
+      "reynolds": [
+        146952,
+        185386,
+        226081,
+        275819,
+        339121
+      ],
+      "normalization": {
+        "rotation_deg": -0.0,
+        "scale": 1.0000000039861952,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014900594146787297,
+          "max_abs_vertical_offset_fraction_chord": 0.0005260658952828557,
+          "x_at_max_abs_offset": 0.0015415119635582
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015456083212567868,
+          "max_abs_vertical_offset_fraction_chord": 0.0005732129416324136,
+          "x_at_max_abs_offset": 0.003465594583890652
+        }
+      }
+    },
+    {
+      "foil": "panel-01",
+      "station_m": 0.022500000125332167,
+      "chord_eff_m": 0.34229899943745434,
+      "chord_geom_m": 0.4636233256264684,
+      "cos_sweep": 0.7383131444367625,
+      "reynolds": [
+        85720,
+        108139,
+        131877,
+        160890,
+        197816
+      ],
+      "normalization": {
+        "rotation_deg": -0.0,
+        "scale": 0.999999896524802,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001492824952226692,
+          "max_abs_vertical_offset_fraction_chord": 0.0005269955861568155,
+          "x_at_max_abs_offset": 0.0015414342805535326
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015483645683171484,
+          "max_abs_vertical_offset_fraction_chord": 0.0005742376156753163,
+          "x_at_max_abs_offset": 0.0034657146148290947
+        }
+      }
+    },
+    {
+      "foil": "panel-02",
+      "station_m": 0.037500000419487554,
+      "chord_eff_m": 0.2543070221206082,
+      "chord_geom_m": 0.4391155185486303,
+      "cos_sweep": 0.5791366364385194,
+      "reynolds": [
+        49955,
+        63020,
+        76853,
+        93761,
+        115280
+      ],
+      "normalization": {
+        "rotation_deg": -0.0,
+        "scale": 0.9999996892042198,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001498432584022749,
+          "max_abs_vertical_offset_fraction_chord": 0.0005288853691897506,
+          "x_at_max_abs_offset": 0.001541286274316138
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015539538786141224,
+          "max_abs_vertical_offset_fraction_chord": 0.0005763143920457497,
+          "x_at_max_abs_offset": 0.0034659433357558667
+        }
+      }
+    },
+    {
+      "foil": "panel-03",
+      "station_m": 0.05250000092044717,
+      "chord_eff_m": 0.20218117397940588,
+      "chord_geom_m": 0.40603232757756624,
+      "cos_sweep": 0.4979485045259733,
+      "reynolds": [
+        34148,
+        43079,
+        52535,
+        64093,
+        78802
+      ],
+      "normalization": {
+        "rotation_deg": -0.0,
+        "scale": 0.9999994065387625,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001506965038701951,
+          "max_abs_vertical_offset_fraction_chord": 0.0005317751935583516,
+          "x_at_max_abs_offset": 0.0015410889447731587
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015624602889889328,
+          "max_abs_vertical_offset_fraction_chord": 0.0005794718718098229,
+          "x_at_max_abs_offset": 0.00346624837764599
+        }
+      }
+    },
+    {
+      "foil": "panel-04",
+      "station_m": 0.06750000152925059,
+      "chord_eff_m": 0.1732039758605781,
+      "chord_geom_m": 0.3683392443645972,
+      "cos_sweep": 0.4702385364753141,
+      "reynolds": [
+        27626,
+        34851,
+        42501,
+        51851,
+        63751
+      ],
+      "normalization": {
+        "rotation_deg": -1.2424041724466862e-17,
+        "scale": 0.9999991091840796,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.000151830846811701,
+          "max_abs_vertical_offset_fraction_chord": 0.0005356511893538042,
+          "x_at_max_abs_offset": 0.0015408891351793724
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.0001573773861733557,
+          "max_abs_vertical_offset_fraction_chord": 0.0005836646356136227,
+          "x_at_max_abs_offset": 0.0034665575161213894
+        }
+      }
+    },
+    {
+      "foil": "panel-05",
+      "station_m": 0.08250000203497378,
+      "chord_eff_m": 0.16060118501118462,
+      "chord_geom_m": 0.3305774597579015,
+      "cos_sweep": 0.4858336067872418,
+      "reynolds": [
+        26465,
+        33387,
+        40715,
+        49673,
+        61073
+      ],
+      "normalization": {
+        "rotation_deg": -9.318031293350145e-18,
+        "scale": 0.9999989095245837,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015317603278922382,
+          "max_abs_vertical_offset_fraction_chord": 0.0005403135373227633,
+          "x_at_max_abs_offset": 0.0015407667236151995
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015872001506520483,
+          "max_abs_vertical_offset_fraction_chord": 0.0005886289044174852,
+          "x_at_max_abs_offset": 0.0034667475567527585
+        }
+      }
+    },
+    {
+      "foil": "panel-06",
+      "station_m": 0.09750000218829644,
+      "chord_eff_m": 0.1628098720197056,
+      "chord_geom_m": 0.2972222518925589,
+      "cos_sweep": 0.5477901618079868,
+      "reynolds": [
+        30250,
+        38162,
+        46539,
+        56778,
+        69809
+      ],
+      "normalization": {
+        "rotation_deg": 2.484808344893373e-17,
+        "scale": 0.9999989555847916,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015455851459702784,
+          "max_abs_vertical_offset_fraction_chord": 0.000545211635176809,
+          "x_at_max_abs_offset": 0.0015408181414808002
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.000160101507940554,
+          "max_abs_vertical_offset_fraction_chord": 0.0005937206736190805,
+          "x_at_max_abs_offset": 0.0034666697121521553
+        }
+      }
+    },
+    {
+      "foil": "panel-07",
+      "station_m": 0.11250000181165362,
+      "chord_eff_m": 0.18124390919286315,
+      "chord_geom_m": 0.2718887658704723,
+      "cos_sweep": 0.6666379863350956,
+      "reynolds": [
+        40982,
+        51700,
+        63049,
+        76919,
+        94573
+      ],
+      "normalization": {
+        "rotation_deg": -0.0,
+        "scale": 0.9999993069185295,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015567192614382823,
+          "max_abs_vertical_offset_fraction_chord": 0.0005492841596443521,
+          "x_at_max_abs_offset": 0.0015410690551125902
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.0001612160133030905,
+          "max_abs_vertical_offset_fraction_chord": 0.0005978116165974434,
+          "x_at_max_abs_offset": 0.0034662841746840394
+        }
+      }
+    },
+    {
+      "foil": "panel-08",
+      "station_m": 0.12750000095844077,
+      "chord_eff_m": 0.21250423928100676,
+      "chord_geom_m": 0.25639042586854643,
+      "cos_sweep": 0.8288682327563396,
+      "reynolds": [
+        59743,
+        75368,
+        91913,
+        112134,
+        137869
+      ],
+      "normalization": {
+        "rotation_deg": -4.969616689786745e-17,
+        "scale": 0.9999997751751021,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015618245254459117,
+          "max_abs_vertical_offset_fraction_chord": 0.0005512651313622236,
+          "x_at_max_abs_offset": 0.0015413804991069031
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00016172839354589805,
+          "max_abs_vertical_offset_fraction_chord": 0.0005996805639153615,
+          "x_at_max_abs_offset": 0.003465804875187001
+        }
+      }
+    },
+    {
+      "foil": "panel-09",
+      "station_m": 0.14250000011566968,
+      "chord_eff_m": 0.23504184047675622,
+      "chord_geom_m": 0.24959066131054125,
+      "cos_sweep": 0.9417451010095198,
+      "reynolds": [
+        75078,
+        94714,
+        115505,
+        140916,
+        173258
+      ],
+      "normalization": {
+        "rotation_deg": -1.3666445896913547e-16,
+        "scale": 1.0000000220229215,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015599964566243496,
+          "max_abs_vertical_offset_fraction_chord": 0.0005506941806521087,
+          "x_at_max_abs_offset": 0.0015415365033901545
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00016154592492578917,
+          "max_abs_vertical_offset_fraction_chord": 0.0005990046936059455,
+          "x_at_max_abs_offset": 0.0034655646270845405
+        }
+      }
+    },
+    {
+      "foil": "panel-10",
+      "station_m": 0.15745499977065724,
+      "chord_eff_m": 0.2373823690752357,
+      "chord_geom_m": 0.24717446125683618,
+      "cos_sweep": 0.9604225658069754,
+      "reynolds": [
+        77330,
+        97555,
+        118969,
+        145142,
+        178453
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017415781129809808,
+        "scale": 0.9999999995380333,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015547743817761122,
+          "max_abs_vertical_offset_fraction_chord": 0.0005488532762487402,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00016101349163857794,
+          "max_abs_vertical_offset_fraction_chord": 0.0005970453122200441,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-11",
+      "station_m": 0.17236499973078356,
+      "chord_eff_m": 0.2357977038510266,
+      "chord_geom_m": 0.24552418992694303,
+      "cos_sweep": 0.9604295965746636,
+      "reynolds": [
+        76814,
+        96904,
+        118176,
+        144174,
+        177263
+      ],
+      "normalization": {
+        "rotation_deg": -0.001741680076831618,
+        "scale": 0.9999999995379794,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015493458984472145,
+          "max_abs_vertical_offset_fraction_chord": 0.0005469068375004915,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00016046949286141544,
+          "max_abs_vertical_offset_fraction_chord": 0.0005950506925649487,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-12",
+      "station_m": 0.18727499969081277,
+      "chord_eff_m": 0.23421450066662974,
+      "chord_geom_m": 0.2438742030903318,
+      "cos_sweep": 0.9604439019187777,
+      "reynolds": [
+        76300,
+        96255,
+        117384,
+        143208,
+        176076
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017417843194551322,
+        "scale": 0.9999999995379241,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015439186214868185,
+          "max_abs_vertical_offset_fraction_chord": 0.000544960393958285,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015992560207792647,
+          "max_abs_vertical_offset_fraction_chord": 0.000593056073118178,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-13",
+      "station_m": 0.20218499964885803,
+      "chord_eff_m": 0.23263167346548436,
+      "chord_geom_m": 0.24222389844258987,
+      "cos_sweep": 0.9604642638179287,
+      "reynolds": [
+        75786,
+        95606,
+        116593,
+        142244,
+        174890
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017418894837107478,
+        "scale": 0.9999999995378681,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015384925640072507,
+          "max_abs_vertical_offset_fraction_chord": 0.0005430139507185197,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015938182071528338,
+          "max_abs_vertical_offset_fraction_chord": 0.0005910614534542216,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-14",
+      "station_m": 0.21709499960399534,
+      "chord_eff_m": 0.23104758905898826,
+      "chord_geom_m": 0.24057410977828084,
+      "cos_sweep": 0.9604747891116793,
+      "reynolds": [
+        75270,
+        94956,
+        115800,
+        141277,
+        173701
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017419970372667024,
+        "scale": 0.999999999537811,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001533067738516826,
+          "max_abs_vertical_offset_fraction_chord": 0.0005410675022617358,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015883814955377107,
+          "max_abs_vertical_offset_fraction_chord": 0.0005890668340332948,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-15",
+      "station_m": 0.2320049995549514,
+      "chord_eff_m": 0.22946674646500662,
+      "chord_geom_m": 0.2389245110271672,
+      "cos_sweep": 0.9605080542318006,
+      "reynolds": [
+        74758,
+        94310,
+        115012,
+        140315,
+        172518
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017421057346248391,
+        "scale": 0.9999999995377533,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001527644158466613,
+          "max_abs_vertical_offset_fraction_chord": 0.0005391210532666793,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015829459002550001,
+          "max_abs_vertical_offset_fraction_chord": 0.0005870722144650639,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-16",
+      "station_m": 0.24658366616679983,
+      "chord_eff_m": 0.227920842125882,
+      "chord_geom_m": 0.23731058453046477,
+      "cos_sweep": 0.9605486317585211,
+      "reynolds": [
+        74257,
+        93679,
+        114242,
+        139375,
+        171363
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017422138986791084,
+        "scale": 0.999999999537696,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001522342319173935,
+          "max_abs_vertical_offset_fraction_chord": 0.0005372178552518446,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015776321846360514,
+          "max_abs_vertical_offset_fraction_chord": 0.000585121919877361,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-17",
+      "station_m": 0.26083099944070065,
+      "chord_eff_m": 0.2264085867760358,
+      "chord_geom_m": 0.23573305918904092,
+      "cos_sweep": 0.9605822977774913,
+      "reynolds": [
+        73767,
+        93060,
+        113488,
+        138455,
+        170232
+      ],
+      "normalization": {
+        "rotation_deg": -0.001742321967793982,
+        "scale": 0.9999999995376387,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001517162150593583,
+          "max_abs_vertical_offset_fraction_chord": 0.0005353579063188518,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015724402845187572,
+          "max_abs_vertical_offset_fraction_chord": 0.000583215950440601,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-18",
+      "station_m": 0.27507833270989646,
+      "chord_eff_m": 0.22489810176505692,
+      "chord_geom_m": 0.23415572353582517,
+      "cos_sweep": 0.9606252529571616,
+      "reynolds": [
+        73278,
+        92444,
+        112736,
+        137538,
+        169104
+      ],
+      "normalization": {
+        "rotation_deg": -0.001742430597207246,
+        "scale": 0.999999999537581,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00015119831554177686,
+          "max_abs_vertical_offset_fraction_chord": 0.0005334979587070113,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015672494362035317,
+          "max_abs_vertical_offset_fraction_chord": 0.0005813099807173904,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-19",
+      "station_m": 0.28932566597414616,
+      "chord_eff_m": 0.2233869714468177,
+      "chord_geom_m": 0.2325791759273894,
+      "cos_sweep": 0.9606618746369266,
+      "reynolds": [
+        72789,
+        91826,
+        111983,
+        136619,
+        167974
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017425421295975446,
+        "scale": 0.9999999995375217,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001506805344992367,
+          "max_abs_vertical_offset_fraction_chord": 0.0005316380035986961,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.0001562059644625659,
+          "max_abs_vertical_offset_fraction_chord": 0.0005794040114423709,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-20",
+      "station_m": 0.30357299923490655,
+      "chord_eff_m": 0.22188094059184604,
+      "chord_geom_m": 0.23100210434063523,
+      "cos_sweep": 0.9607174074995473,
+      "reynolds": [
+        72302,
+        91212,
+        111234,
+        135706,
+        166851
+      ],
+      "normalization": {
+        "rotation_deg": -0.001742654580014369,
+        "scale": 0.9999999995374622,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001501628732166742,
+          "max_abs_vertical_offset_fraction_chord": 0.0005297780484598228,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015568709251089326,
+          "max_abs_vertical_offset_fraction_chord": 0.0005774980419928537,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-21",
+      "station_m": 0.31782033249424213,
+      "chord_eff_m": 0.22036874645545385,
+      "chord_geom_m": 0.2294258115794331,
+      "cos_sweep": 0.9607337869670943,
+      "reynolds": [
+        71811,
+        90592,
+        110478,
+        134783,
+        165717
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017427692494158304,
+        "scale": 0.9999999995374012,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014964533289245832,
+          "max_abs_vertical_offset_fraction_chord": 0.0005279180883901837,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015516832853219146,
+          "max_abs_vertical_offset_fraction_chord": 0.0005755920727764374,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-22",
+      "station_m": 0.3320676657556903,
+      "chord_eff_m": 0.21886642620092372,
+      "chord_geom_m": 0.22784929659966185,
+      "cos_sweep": 0.9607731962010633,
+      "reynolds": [
+        71324,
+        89978,
+        109729,
+        133870,
+        164594
+      ],
+      "normalization": {
+        "rotation_deg": -0.001742885691880247,
+        "scale": 0.9999999995373394,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014912791479713386,
+          "max_abs_vertical_offset_fraction_chord": 0.0005260581250641546,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015464967372221032,
+          "max_abs_vertical_offset_fraction_chord": 0.000573686103652697,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-23",
+      "station_m": 0.34631499902138513,
+      "chord_eff_m": 0.21735495564035998,
+      "chord_geom_m": 0.22627217981563064,
+      "cos_sweep": 0.960772261439997,
+      "reynolds": [
+        70831,
+        89357,
+        108971,
+        132945,
+        163457
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017430036151693715,
+        "scale": 0.9999999995372768,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014861062021429635,
+          "max_abs_vertical_offset_fraction_chord": 0.000524198159578949,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.0001541311292552399,
+          "max_abs_vertical_offset_fraction_chord": 0.0005717801345297051,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-24",
+      "station_m": 0.36056233229355805,
+      "chord_eff_m": 0.2158504386490845,
+      "chord_geom_m": 0.22469610613721222,
+      "cos_sweep": 0.9607702294896363,
+      "reynolds": [
+        70341,
+        88738,
+        108217,
+        132025,
+        162325
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017431242297909922,
+        "scale": 0.9999999995372129,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014809345039381647,
+          "max_abs_vertical_offset_fraction_chord": 0.0005223381873708383,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015361269596058858,
+          "max_abs_vertical_offset_fraction_chord": 0.0005698741657867252,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-25",
+      "station_m": 0.37480966557561884,
+      "chord_eff_m": 0.21434257535338563,
+      "chord_geom_m": 0.22311959026014133,
+      "cos_sweep": 0.9607378762591026,
+      "reynolds": [
+        69847,
+        88115,
+        107457,
+        131098,
+        161186
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017432457024003365,
+        "scale": 0.9999999995371482,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001475764067074204,
+          "max_abs_vertical_offset_fraction_chord": 0.0005204782153425212,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015309437541119903,
+          "max_abs_vertical_offset_fraction_chord": 0.0005679681968482333,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-26",
+      "station_m": 0.3890569988673895,
+      "chord_eff_m": 0.21283566377939916,
+      "chord_geom_m": 0.2215435982943843,
+      "cos_sweep": 0.9607116332291306,
+      "reynolds": [
+        69354,
+        87493,
+        106699,
+        130173,
+        160048
+      ],
+      "normalization": {
+        "rotation_deg": -0.001743370505794472,
+        "scale": 0.9999999995370821,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014705949039547556,
+          "max_abs_vertical_offset_fraction_chord": 0.0005186182341721385,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015257616816254812,
+          "max_abs_vertical_offset_fraction_chord": 0.0005660622284895432,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-27",
+      "station_m": 0.4033043321711721,
+      "chord_eff_m": 0.21132916636088364,
+      "chord_geom_m": 0.21996740176213453,
+      "cos_sweep": 0.960631656259052,
+      "reynolds": [
+        68858,
+        86867,
+        105935,
+        129241,
+        158902
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017434964066706203,
+        "scale": 0.9999999995370152,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014654270288182479,
+          "max_abs_vertical_offset_fraction_chord": 0.0005167582522721086,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015205807591542206,
+          "max_abs_vertical_offset_fraction_chord": 0.0005641562600099933,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-28",
+      "station_m": 0.4175516654847599,
+      "chord_eff_m": 0.20981957840893994,
+      "chord_geom_m": 0.2183910578106584,
+      "cos_sweep": 0.960607190280257,
+      "reynolds": [
+        68364,
+        86244,
+        105176,
+        128314,
+        157763
+      ],
+      "normalization": {
+        "rotation_deg": -0.001743624847809173,
+        "scale": 0.9999999995369468,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014602604547868617,
+          "max_abs_vertical_offset_fraction_chord": 0.0005148982642006568,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015154009950260947,
+          "max_abs_vertical_offset_fraction_chord": 0.0005622502918622768,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-29",
+      "station_m": 0.4317989988054104,
+      "chord_eff_m": 0.20831159009765793,
+      "chord_geom_m": 0.2168147232918822,
+      "cos_sweep": 0.9605225598574676,
+      "reynolds": [
+        67867,
+        85617,
+        104410,
+        127381,
+        156616
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017437553816616446,
+        "scale": 0.9999999995368776,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001455095195848518,
+          "max_abs_vertical_offset_fraction_chord": 0.0005130382716412437,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015102224022765993,
+          "max_abs_vertical_offset_fraction_chord": 0.0005603443239062603,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-30",
+      "station_m": 0.4460463321341979,
+      "chord_eff_m": 0.20679993403061375,
+      "chord_geom_m": 0.2152380882838331,
+      "cos_sweep": 0.9605094986262009,
+      "reynolds": [
+        67373,
+        84994,
+        103651,
+        126455,
+        155477
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017438876005669058,
+        "scale": 0.9999999995368074,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.0001449931266178937,
+          "max_abs_vertical_offset_fraction_chord": 0.0005111782761274665,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00015050449940135093,
+          "max_abs_vertical_offset_fraction_chord": 0.0005584383560138708,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "panel-31",
+      "station_m": 0.4634389063765471,
+      "chord_eff_m": 0.20495546679843946,
+      "chord_geom_m": 0.21331351496356202,
+      "cos_sweep": 0.960452807300715,
+      "reynolds": [
+        66769,
+        84231,
+        102721,
+        125319,
+        154081
+      ],
+      "normalization": {
+        "rotation_deg": -0.0017440527868463696,
+        "scale": 0.9999999995367197,
+        "translation_chord": [
+          -0.0,
+          -0.0
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00014436291695102668,
+          "max_abs_vertical_offset_fraction_chord": 0.0005089076584079335,
+          "x_at_max_abs_offset": 0.001541333133436018
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00014987262410932206,
+          "max_abs_vertical_offset_fraction_chord": 0.0005561116272582477,
+          "x_at_max_abs_offset": 0.0034657715225368535
+        }
+      }
+    },
+    {
+      "foil": "mh45-as-built",
+      "normalization": {
+        "rotation_deg": 0.03724374118778157,
+        "scale": 1.000039790324779,
+        "translation_chord": [
+          -4e-05,
+          -0.00053
+        ]
+      },
+      "fit_offsets": {
+        "upper": {
+          "rms_offset_fraction_chord": 0.00038344249500494204,
+          "max_abs_vertical_offset_fraction_chord": 0.0015979207778698207,
+          "x_at_max_abs_offset": 0.00086
+        },
+        "lower": {
+          "rms_offset_fraction_chord": 0.00035134341358315855,
+          "max_abs_vertical_offset_fraction_chord": 0.0011132695083828292,
+          "x_at_max_abs_offset": 1.0
+        }
+      }
+    }
+  ]
+}

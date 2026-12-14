@@ -1,0 +1,1410 @@
+{
+  "blocks": [
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-61400",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 61400,
+      "attempted": 17,
+      "available": 17,
+      "paired": 16,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": -0.03105865777028009,
+        "mae": 0.047172531142288046,
+        "max_abs_error": 0.11172862658833368
+      },
+      "common_full": {
+        "n": 16,
+        "bias": -0.018101816280514237,
+        "mae": 0.058828042269906476,
+        "max_abs_error": 0.12664260113067158
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09749492133176992,
+        "predicted_cl": 0.12094383267602235
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.178626179712923,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.75,
+          11.25
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.178626179712923,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.75,
+          11.25
+        ]
+      },
+      "peak_cl_fraction_error": 0.053285236562040164,
+      "peak_alpha_deg_error": -1.1199999999999992,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-61400",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 61400,
+      "attempted": 17,
+      "available": 16,
+      "paired": 16,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": -0.022080000000000016,
+        "mae": 0.031159999999999993,
+        "max_abs_error": 0.1121
+      },
+      "common_full": {
+        "n": 16,
+        "bias": -0.007231250000000022,
+        "mae": 0.051418749999999985,
+        "max_abs_error": 0.1287
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09749492133176992,
+        "predicted_cl": 0.11600216780737868
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 11.5,
+        "sampled_cl": 1.1702,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.25,
+          11.75
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 11.5,
+        "sampled_cl": 1.1702,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.25,
+          11.75
+        ]
+      },
+      "peak_cl_fraction_error": 0.04575513851653254,
+      "peak_alpha_deg_error": -0.6199999999999992,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-61400",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 61400,
+      "attempted": 16,
+      "available": 16,
+      "paired": 15,
+      "paired_before_confidence": 15,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": -0.010941953866368556,
+        "mae": 0.04474426669464897,
+        "max_abs_error": 0.08820880704307517
+      },
+      "common_full": {
+        "n": 15,
+        "bias": 0.02723723151232599,
+        "mae": 0.09926218379273143,
+        "max_abs_error": 0.32715844860497756
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09468666587255913,
+        "predicted_cl": 0.11666444516260638
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.178626179712923,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          11.25
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.178626179712923,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          11.25
+        ]
+      },
+      "peak_cl_fraction_error": 0.18693472277232925,
+      "peak_alpha_deg_error": 1.6799999999999997,
+      "peak_cl_target_pass": false,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-61400",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 61400,
+      "attempted": 16,
+      "available": 15,
+      "paired": 15,
+      "paired_before_confidence": 15,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": -0.003320000000000006,
+        "mae": 0.03167999999999999,
+        "max_abs_error": 0.08449999999999999
+      },
+      "common_full": {
+        "n": 15,
+        "bias": -0.03273333333333333,
+        "mae": 0.07426666666666666,
+        "max_abs_error": 0.2319
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09468666587255913,
+        "predicted_cl": 0.11172353482972266
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.1409,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.75,
+          10.25
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.1409,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.75,
+          10.25
+        ]
+      },
+      "peak_cl_fraction_error": 0.1489425981873112,
+      "peak_alpha_deg_error": 0.6799999999999997,
+      "peak_cl_target_pass": false,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-102100",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 102100,
+      "attempted": 17,
+      "available": 17,
+      "paired": 14,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.034046004491852425,
+        "mae": 0.03646003245904185,
+        "max_abs_error": 0.05166642362529114
+      },
+      "common_full": {
+        "n": 14,
+        "bias": 0.028640595956325683,
+        "mae": 0.049333065941511565,
+        "max_abs_error": 0.1015613368076469
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09093483240363921,
+        "predicted_cl": 0.09666763088285905
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.2059030772809196,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.37
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.2059030772809196,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.37
+        ]
+      },
+      "peak_cl_fraction_error": 0.0923035120298184,
+      "peak_alpha_deg_error": -0.11999999999999922,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-102100",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 102100,
+      "attempted": 17,
+      "available": 16,
+      "paired": 14,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.03933999999999999,
+        "mae": 0.03933999999999999,
+        "max_abs_error": 0.04959999999999998
+      },
+      "common_full": {
+        "n": 14,
+        "bias": 0.031714285714285716,
+        "mae": 0.05367142857142857,
+        "max_abs_error": 0.08970000000000011
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09093483240363921,
+        "predicted_cl": 0.09407019609407101
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1842,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.37
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1842,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.37
+        ]
+      },
+      "peak_cl_fraction_error": 0.07264492753623172,
+      "peak_alpha_deg_error": -0.11999999999999922,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-102100",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 102100,
+      "attempted": 16,
+      "available": 16,
+      "paired": 14,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.03191614071210904,
+        "mae": 0.04105963173587603,
+        "max_abs_error": 0.05269176376321316
+      },
+      "common_full": {
+        "n": 14,
+        "bias": 0.06926599148953516,
+        "mae": 0.09439894064367778,
+        "max_abs_error": 0.36386987703317153
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09049634770091909,
+        "predicted_cl": 0.09893552770429129
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.2059030772809196,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          12.5
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.2059030772809196,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          12.5
+        ]
+      },
+      "peak_cl_fraction_error": 0.10531904425382185,
+      "peak_alpha_deg_error": 1.5700000000000003,
+      "peak_cl_target_pass": false,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-102100",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 102100,
+      "attempted": 16,
+      "available": 16,
+      "paired": 14,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.04111999999999999,
+        "mae": 0.04111999999999999,
+        "max_abs_error": 0.05259999999999998
+      },
+      "common_full": {
+        "n": 14,
+        "bias": 0.050692857142857144,
+        "mae": 0.07549285714285715,
+        "max_abs_error": 0.2542000000000001
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.09049634770091909,
+        "predicted_cl": 0.09355413981236237
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 10.5,
+        "sampled_cl": 1.1515,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.25,
+          10.68
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 10.5,
+        "sampled_cl": 1.1515,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.25,
+          10.68
+        ]
+      },
+      "peak_cl_fraction_error": 0.05545371219065078,
+      "peak_alpha_deg_error": -0.17999999999999972,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-203700",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 203700,
+      "attempted": 17,
+      "available": 17,
+      "paired": 15,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.010589638904879004,
+        "mae": 0.01964218183292498,
+        "max_abs_error": 0.026941586372978055
+      },
+      "common_full": {
+        "n": 15,
+        "bias": 0.01995838242647851,
+        "mae": 0.03955982109335579,
+        "max_abs_error": 0.10755851405305394
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.10720521831972772,
+        "predicted_cl": 0.11251836407709219
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2070516739777266,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2070516739777266,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "peak_cl_fraction_error": 0.053273712022449134,
+      "peak_alpha_deg_error": 2.58,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": false
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-203700",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 203700,
+      "attempted": 17,
+      "available": 16,
+      "paired": 15,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.009959999999999986,
+        "mae": 0.020319999999999987,
+        "max_abs_error": 0.025900000000000003
+      },
+      "common_full": {
+        "n": 15,
+        "bias": 0.018273333333333343,
+        "mae": 0.03824666666666667,
+        "max_abs_error": 0.09660000000000002
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.10720521831972772,
+        "predicted_cl": 0.11271531685833128
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.2052,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.2052,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "peak_cl_fraction_error": 0.051657940663176395,
+      "peak_alpha_deg_error": 2.08,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": false
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-203700",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 203700,
+      "attempted": 16,
+      "available": 16,
+      "paired": 0,
+      "paired_before_confidence": 0,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "common_full": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "slopes_per_deg": {},
+      "attached_mae_target_pass": null,
+      "measured_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2070516739777266,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.26
+        ],
+        "common_stencil": false
+      },
+      "finite_model_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2070516739777266,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.26
+        ]
+      },
+      "peak_cl_fraction_error": null,
+      "peak_alpha_deg_error": null,
+      "peak_cl_target_pass": null,
+      "peak_angle_target_pass": null
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-203700",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 203700,
+      "attempted": 16,
+      "available": 0,
+      "paired": 0,
+      "paired_before_confidence": 0,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "common_full": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "slopes_per_deg": {},
+      "attached_mae_target_pass": null,
+      "measured_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "model_peak": {
+        "bracketed": false
+      },
+      "finite_model_peak": {
+        "bracketed": false
+      },
+      "peak_cl_fraction_error": null,
+      "peak_alpha_deg_error": null,
+      "peak_cl_target_pass": null,
+      "peak_angle_target_pass": null
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-304900",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 304900,
+      "attempted": 17,
+      "available": 17,
+      "paired": 15,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.0071991788051274565,
+        "mae": 0.014692387114981812,
+        "max_abs_error": 0.02457222226818312
+      },
+      "common_full": {
+        "n": 15,
+        "bias": 0.023777930546081804,
+        "mae": 0.03126362834070877,
+        "max_abs_error": 0.09909736071055342
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.11200065134422074,
+        "predicted_cl": 0.11686322625584113
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.224006114026928,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.31,
+          12.75
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.224006114026928,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.31,
+          12.75
+        ]
+      },
+      "peak_cl_fraction_error": 0.0399372251715616,
+      "peak_alpha_deg_error": 1.7300000000000004,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-304900",
+      "kind": "lift",
+      "branch": "ascending",
+      "reynolds": 304900,
+      "attempted": 17,
+      "available": 16,
+      "paired": 15,
+      "paired_before_confidence": 16,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 5,
+        "bias": 0.006680000000000004,
+        "mae": 0.012279999999999996,
+        "max_abs_error": 0.02729999999999999
+      },
+      "common_full": {
+        "n": 15,
+        "bias": -0.014606666666666664,
+        "mae": 0.021873333333333345,
+        "max_abs_error": 0.1169
+      },
+      "slopes_per_deg": {
+        "observed_cl": 0.11200065134422074,
+        "predicted_cl": 0.11196960271661763
+      },
+      "attached_mae_target_pass": true,
+      "measured_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.1536,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.77,
+          11.25
+        ],
+        "common_stencil": true
+      },
+      "finite_model_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.1536,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.77,
+          11.25
+        ]
+      },
+      "peak_cl_fraction_error": -0.019881053525913413,
+      "peak_alpha_deg_error": 0.23000000000000043,
+      "peak_cl_target_pass": true,
+      "peak_angle_target_pass": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "lift-304900",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 304900,
+      "attempted": 16,
+      "available": 16,
+      "paired": 0,
+      "paired_before_confidence": 0,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "common_full": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "slopes_per_deg": {},
+      "attached_mae_target_pass": null,
+      "measured_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "model_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.224006114026928,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ],
+        "common_stencil": false
+      },
+      "finite_model_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.224006114026928,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "peak_cl_fraction_error": null,
+      "peak_alpha_deg_error": null,
+      "peak_cl_target_pass": null,
+      "peak_angle_target_pass": null
+    },
+    {
+      "solver": "XFOIL",
+      "block": "lift-304900",
+      "kind": "lift",
+      "branch": "descending",
+      "reynolds": 304900,
+      "attempted": 16,
+      "available": 0,
+      "paired": 0,
+      "paired_before_confidence": 0,
+      "attached_attempted": 5,
+      "common_attached": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "common_full": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "slopes_per_deg": {},
+      "attached_mae_target_pass": null,
+      "measured_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "model_peak": {
+        "bracketed": false
+      },
+      "finite_model_peak": {
+        "bracketed": false
+      },
+      "peak_cl_fraction_error": null,
+      "peak_alpha_deg_error": null,
+      "peak_cl_target_pass": null,
+      "peak_angle_target_pass": null
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-60900",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 60900,
+      "attempted": 10,
+      "eligible": 8,
+      "available": 8,
+      "common_matched_cd": {
+        "n": 7,
+        "bias": -0.0019508358648667303,
+        "mae": 0.003330704750426948,
+        "max_abs_error": 0.006668100173016365
+      },
+      "paired_before_confidence": 7,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-60900",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 60900,
+      "attempted": 10,
+      "eligible": 8,
+      "available": 7,
+      "common_matched_cd": {
+        "n": 7,
+        "bias": -0.0014840008933760618,
+        "mae": 0.0025579687231410647,
+        "max_abs_error": 0.005522017543859649
+      },
+      "paired_before_confidence": 7,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-61600",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 61600,
+      "attempted": 2,
+      "eligible": 2,
+      "available": 2,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "paired_before_confidence": 0,
+      "quantitative_coverage": false
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-61600",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 61600,
+      "attempted": 2,
+      "eligible": 2,
+      "available": 0,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "paired_before_confidence": 0,
+      "quantitative_coverage": false
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-101100",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 101100,
+      "attempted": 11,
+      "eligible": 8,
+      "available": 8,
+      "common_matched_cd": {
+        "n": 7,
+        "bias": -0.0015540231841637624,
+        "mae": 0.001721427196095971,
+        "max_abs_error": 0.004078671293748649
+      },
+      "paired_before_confidence": 7,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-101100",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 101100,
+      "attempted": 11,
+      "eligible": 8,
+      "available": 7,
+      "common_matched_cd": {
+        "n": 7,
+        "bias": -0.001592123825134395,
+        "mae": 0.0016466344071449767,
+        "max_abs_error": 0.003184891774891776
+      },
+      "paired_before_confidence": 7,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-102500",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 102500,
+      "attempted": 2,
+      "eligible": 2,
+      "available": 2,
+      "common_matched_cd": {
+        "n": 2,
+        "bias": 0.002062744900123493,
+        "mae": 0.002062744900123493,
+        "max_abs_error": 0.0021958862088459624
+      },
+      "paired_before_confidence": 2,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-102500",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 102500,
+      "attempted": 2,
+      "eligible": 2,
+      "available": 2,
+      "common_matched_cd": {
+        "n": 2,
+        "bias": 0.0007070797426398899,
+        "mae": 0.0007070797426398899,
+        "max_abs_error": 0.0008788116591928255
+      },
+      "paired_before_confidence": 2,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-201900",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 201900,
+      "attempted": 11,
+      "eligible": 8,
+      "available": 8,
+      "common_matched_cd": {
+        "n": 7,
+        "bias": -0.0011751494120453832,
+        "mae": 0.0011751494120453832,
+        "max_abs_error": 0.0017802765548577716
+      },
+      "paired_before_confidence": 7,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-201900",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 201900,
+      "attempted": 11,
+      "eligible": 8,
+      "available": 7,
+      "common_matched_cd": {
+        "n": 7,
+        "bias": -0.001369532991791841,
+        "mae": 0.001369532991791841,
+        "max_abs_error": 0.002240617283950617
+      },
+      "paired_before_confidence": 7,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-204700",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 204700,
+      "attempted": 1,
+      "eligible": 1,
+      "available": 1,
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0007700618168440289,
+        "mae": 0.0007700618168440289,
+        "max_abs_error": 0.0007700618168440289
+      },
+      "paired_before_confidence": 1,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-204700",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 204700,
+      "attempted": 1,
+      "eligible": 1,
+      "available": 1,
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0015160223048327134,
+        "mae": 0.0015160223048327134,
+        "max_abs_error": 0.0015160223048327134
+      },
+      "paired_before_confidence": 1,
+      "quantitative_coverage": true
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-204200",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 204200,
+      "attempted": 1,
+      "eligible": 1,
+      "available": 1,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "paired_before_confidence": 0,
+      "quantitative_coverage": false
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-204200",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 204200,
+      "attempted": 1,
+      "eligible": 1,
+      "available": 0,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "paired_before_confidence": 0,
+      "quantitative_coverage": false
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-302600",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 302600,
+      "attempted": 10,
+      "eligible": 8,
+      "available": 8,
+      "common_matched_cd": {
+        "n": 4,
+        "bias": -0.0005830751534584172,
+        "mae": 0.0006082446553269962,
+        "max_abs_error": 0.0011623463932758545
+      },
+      "paired_before_confidence": 4,
+      "quantitative_coverage": false
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-302600",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 302600,
+      "attempted": 10,
+      "eligible": 8,
+      "available": 4,
+      "common_matched_cd": {
+        "n": 4,
+        "bias": -0.0008586092697713929,
+        "mae": 0.0008586092697713929,
+        "max_abs_error": 0.0014383495145631076
+      },
+      "paired_before_confidence": 4,
+      "quantitative_coverage": false
+    },
+    {
+      "solver": "NeuralFoil",
+      "block": "drag-306500",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 306500,
+      "attempted": 2,
+      "eligible": 2,
+      "available": 2,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "paired_before_confidence": 0,
+      "quantitative_coverage": false
+    },
+    {
+      "solver": "XFOIL",
+      "block": "drag-306500",
+      "kind": "drag",
+      "branch": "ascending",
+      "reynolds": 306500,
+      "attempted": 2,
+      "eligible": 2,
+      "available": 0,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      },
+      "paired_before_confidence": 0,
+      "quantitative_coverage": false
+    }
+  ],
+  "measurement_scatter": {
+    "lift-61400": {
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.015001448567855985,
+        "mae": 0.015001448567855985,
+        "max_abs_error": 0.018565789473684202
+      }
+    },
+    "lift-102100": {
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.0016503512984713975,
+        "mae": 0.0017635588456412221,
+        "max_abs_error": 0.003434210526315873
+      }
+    },
+    "lift-203700": {
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.007256765307212698,
+        "mae": 0.007256765307212698,
+        "max_abs_error": 0.008834437086092772
+      }
+    },
+    "lift-304900": {
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.0047368283332209745,
+        "mae": 0.0047368283332209745,
+        "max_abs_error": 0.00777300613496934
+      }
+    },
+    "drag-60900": {
+      "wake_spread_cd_median": 0.0083,
+      "wake_spread_cd_max": 0.015399999999999997
+    },
+    "drag-61600": {
+      "wake_spread_cd_median": 0.012500000000000002,
+      "wake_spread_cd_max": 0.018300000000000004
+    },
+    "drag-101100": {
+      "wake_spread_cd_median": 0.0039000000000000007,
+      "wake_spread_cd_max": 0.0121
+    },
+    "drag-102500": {
+      "wake_spread_cd_median": 0.0031000000000000003,
+      "wake_spread_cd_max": 0.003599999999999999
+    },
+    "drag-201900": {
+      "wake_spread_cd_median": 0.001599999999999999,
+      "wake_spread_cd_max": 0.0522
+    },
+    "drag-204700": {
+      "wake_spread_cd_median": 0.006799999999999999,
+      "wake_spread_cd_max": 0.006799999999999999
+    },
+    "drag-204200": {
+      "wake_spread_cd_median": 0.003599999999999999,
+      "wake_spread_cd_max": 0.003599999999999999
+    },
+    "drag-302600": {
+      "wake_spread_cd_median": 0.0014000000000000002,
+      "wake_spread_cd_max": 0.0037
+    },
+    "drag-306500": {
+      "wake_spread_cd_median": 0.004450000000000001,
+      "wake_spread_cd_max": 0.005000000000000001
+    }
+  },
+  "same_alpha_model_comparison": {
+    "drag-60900": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 59,
+        "bias": -0.00029531891548315145,
+        "mae": 0.001282965936788043,
+        "max_abs_error": 0.010095011466868607
+      }
+    },
+    "drag-61600": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 60,
+        "bias": -0.00035804078752788905,
+        "mae": 0.0013252016230000214,
+        "max_abs_error": 0.009768205468060384
+      }
+    },
+    "drag-101100": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 58,
+        "bias": -0.00011063417579745626,
+        "mae": 0.0005179276850960822,
+        "max_abs_error": 0.0017204392589428331
+      }
+    },
+    "drag-102500": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 59,
+        "bias": -0.00012774129626660279,
+        "mae": 0.0005188901326231335,
+        "max_abs_error": 0.0017554352512460947
+      }
+    },
+    "drag-201900": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 56,
+        "bias": 4.7098528804625836e-05,
+        "mae": 0.0004149494619129834,
+        "max_abs_error": 0.0033438109517226824
+      }
+    },
+    "drag-204700": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 54,
+        "bias": 8.900323506172435e-05,
+        "mae": 0.0004474280531856468,
+        "max_abs_error": 0.0051952625050724205
+      }
+    },
+    "drag-204200": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 56,
+        "bias": 7.61878921744075e-05,
+        "mae": 0.0004399699423383879,
+        "max_abs_error": 0.005110211151687815
+      }
+    },
+    "drag-302600": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 56,
+        "bias": 0.00012069952531329937,
+        "mae": 0.0004428760685863524,
+        "max_abs_error": 0.0019377669939419917
+      }
+    },
+    "drag-306500": {
+      "same_alpha_cd_xfoil_minus_neuralfoil": {
+        "n": 56,
+        "bias": 0.00011211056471881785,
+        "mae": 0.00044027212964028783,
+        "max_abs_error": 0.0017524828473212822
+      }
+    }
+  }
+}
