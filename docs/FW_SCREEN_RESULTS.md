@@ -17,6 +17,17 @@ The offline audit independently confirmed the six publications, their input and 
 
 The historical B06 full evaluation reported all 17 stations blocked. The current replay tested the standalone screen and left fresh per-station full-verification outcomes unverified for B06. The positive controls below provide the fresh false-discard counts. The original full-verification timing goal remains open. [Historical B06 full evaluation](https://github.com/M0ooBot/Optimizer/blob/4ca52f0828f96556e402e0db3fb40ca20e7377d9/docs/FW_B06_CG.md).
 
+### Uncontended timing confirmation
+
+A separate six-request replay used a fresh local Git clone at solver commit `92e236fa` and benchmark driver `5bca7583`. No tests or other benchmark jobs ran concurrently. The values include the full client stdio round trip and publication.
+
+| Mode | Trial 1 | Trial 2 | Trial 3 | 60-second goal |
+| --- | ---: | ---: | ---: | --- |
+| Cold | 17.04 s | 17.28 s | 15.96 s | 3 of 3 |
+| Guarded | 74.00 s | 73.35 s | 71.13 s | 0 of 3 |
+
+All six calls completed all 17 stations with the same direct W2/W3 failures and 17 AVL attempts per call. The strict offline audit passed. Warm expected W7 took 69.39–72.26 seconds and remained the dominant cost in guarded mode. The raw trials and audit are retained locally in the ignored `runs/pr26-screen-validation/` directory.
+
 ## Positive controls and verification parity
 
 | Fixture | Guarded matches / original grid | Full-pass stations | Screen unresolved | Reference unresolved | False discards | Extra candidates | Top choice passed full CG | Screen / fresh verification |

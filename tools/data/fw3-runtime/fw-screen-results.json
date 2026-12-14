@@ -787,5 +787,78 @@
       }
     ],
     "raw_trials_sha256": "8c9cda87def719dc5cc1190a0e52e241f0fd47f6ae90a54563020dda243e598f"
+  },
+  "b06_uncontended_confirmation": {
+    "solver_commit": "92e236fa7b6b6ad43c41190f9ed3b5b25f94397c",
+    "driver_commit": "5bca7583bc8255f20a4a865fac99ec5f5095115d",
+    "model_sha256": "cffc7f0c14aa31e4c037a166661e343b940fc098bc099737f01f4797123a097a",
+    "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "effective_cpu_limit": 18,
+    "concurrent_test_or_benchmark_jobs": false,
+    "raw_trials_sha256": "27bbdabb4a1affc2eeec70433da330b06190930e91faf296399bc580b55babaa",
+    "audit_sha256": "7231f54a5a1c41febe64a7c2e9c8dd97f1ee0bcedcb7a7c59a86fdb6626112a1",
+    "offline_audit_passed": true,
+    "trials": [
+      {
+        "trial": 1,
+        "mode": "cold",
+        "run_id": "cg_screen-7841e3626b184cb3abcf363d9d179f75",
+        "created_at": "2026-12-14T00:16:50.863965+00:00",
+        "round_trip_s": 17.036823942999945,
+        "warm_expected_w7_s": null,
+        "goal_met": true,
+        "avl_attempts": 17
+      },
+      {
+        "trial": 2,
+        "mode": "cold",
+        "run_id": "cg_screen-3b5ff640af7b40c186b988ff659670b7",
+        "created_at": "2026-12-14T00:17:08.927231+00:00",
+        "round_trip_s": 17.284685386999627,
+        "warm_expected_w7_s": null,
+        "goal_met": true,
+        "avl_attempts": 17
+      },
+      {
+        "trial": 3,
+        "mode": "cold",
+        "run_id": "cg_screen-d0d1a44b59cb4fc2ab25693c4bef8472",
+        "created_at": "2026-12-14T00:17:24.890791+00:00",
+        "round_trip_s": 15.956176143999983,
+        "warm_expected_w7_s": null,
+        "goal_met": true,
+        "avl_attempts": 17
+      },
+      {
+        "trial": 1,
+        "mode": "guarded",
+        "run_id": "cg_screen-7928a58fa4514aebaf27e456a3f9eb00",
+        "created_at": "2026-12-14T00:18:38.881574+00:00",
+        "round_trip_s": 73.9970414139998,
+        "warm_expected_w7_s": 72.26197539399982,
+        "goal_met": false,
+        "avl_attempts": 17
+      },
+      {
+        "trial": 2,
+        "mode": "guarded",
+        "run_id": "cg_screen-b71d83b8d41549058b3ecbb20d30fc49",
+        "created_at": "2026-12-14T00:19:52.223743+00:00",
+        "round_trip_s": 73.35238789800042,
+        "warm_expected_w7_s": 71.58236959000078,
+        "goal_met": false,
+        "avl_attempts": 17
+      },
+      {
+        "trial": 3,
+        "mode": "guarded",
+        "run_id": "cg_screen-136cf8d548c7440dae622e0291752901",
+        "created_at": "2026-12-14T00:21:03.365001+00:00",
+        "round_trip_s": 71.12724185499974,
+        "warm_expected_w7_s": 69.39145761600048,
+        "goal_met": false,
+        "avl_attempts": 17
+      }
+    ]
   }
 }
