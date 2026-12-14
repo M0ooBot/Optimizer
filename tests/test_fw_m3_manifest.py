@@ -34,6 +34,21 @@ def test_stable_across_text_checkout_styles(evidence):
     assert manifest.verify(evidence, first) == len(first["artifacts"])
 
 
+def test_artifacts_are_sorted_by_serialized_posix_path(evidence):
+    study = evidence / manifest.STUDY
+    (study / "prefix.md").write_bytes(b"report\n")
+    (study / "prefix").mkdir()
+    (study / "prefix/nested.md").write_bytes(b"nested report\n")
+
+    record = manifest.build(evidence, manifest.SOURCE_REVISIONS)
+    paths = [entry["path"] for entry in record["artifacts"]]
+    assert paths == sorted(paths)
+
+    record["artifacts"].reverse()
+    with pytest.raises(ValueError, match="Artifact inventory differs: manifest structure"):
+        manifest.verify(evidence, record)
+
+
 def test_rejects_binary_change_and_new_unlisted_file(evidence):
     record = manifest.build(evidence, manifest.SOURCE_REVISIONS)
     study = evidence / manifest.STUDY

@@ -13,7 +13,7 @@ The protocol ID binds the frozen direct, mission, expanded, VSM and mesh protoco
 After intentionally freezing new or revised evidence, regenerate and run the check again.
 
 ```sh
-python -S tools/fw_m3_manifest.py --write
+python -S tools/fw_m3_manifest.py --write --source mesh-tools-overlay=511b082be5b69101410d96c90f1f77bbca599a55
 python -S tools/fw_m3_manifest.py
 ```
 

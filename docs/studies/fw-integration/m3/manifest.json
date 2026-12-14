@@ -1,0 +1,1644 @@
+{
+  "artifacts": [
+    {
+      "bytes": 256,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/.gitattributes",
+      "sha256": "b06223366b5d67ffd26665bf4e7cd8d60b8e60a2662601d1b47fd5496ef6473b"
+    },
+    {
+      "bytes": 11468,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/README.md",
+      "sha256": "cfcaf11019d5c0c4df74b4cab312a5ccbc04465afd1a0b513b3385adf9347af2"
+    },
+    {
+      "bytes": 237750,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/balance-results.json",
+      "sha256": "fe716b9d081d7a8359b1e7a6afe04c9038769729dafb53a270073ef0f9df8bab"
+    },
+    {
+      "bytes": 8031,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/balance.md",
+      "sha256": "0b11baebd11a8368d39fc2c29858e41e3da7f5319e863bc4f2a9959422e9d634"
+    },
+    {
+      "bytes": 5473,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/confidence.md",
+      "sha256": "35d7adcb8b9329bb8fd8d31eaec7798a6334716aff7475e7b48329edff3fa6fb"
+    },
+    {
+      "bytes": 314527,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/direct-cpoml-parity.tar.gz",
+      "sha256": "5770dc34dcc43b92f38bcbac73886c5c18121fe31483568ae133b6eda29ef2cc"
+    },
+    {
+      "bytes": 5291028,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/direct-fresh-parity.tar.gz",
+      "sha256": "e0e5515f8a130aef23ffedbb62394af3fe85a8fdb73a40cad243982e6b8e7b53"
+    },
+    {
+      "bytes": 5087,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/direct-protocol.md",
+      "sha256": "ed2749871764e2643f59d321bd1dcb1649fb0ce8ceb9f29d02a1f1c992d9d961"
+    },
+    {
+      "bytes": 26164103,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/direct-smoke-evidence.tar.gz",
+      "sha256": "52b9ede12773c6b4c397ab0fc848fdd0deede88a8010ed5a7339e4a436b38c07"
+    },
+    {
+      "bytes": 8502,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/direct.md",
+      "sha256": "36e1d2718c24c0ea029c01b9b0ed8013443eefeee6854ef2d7413b654efb7102"
+    },
+    {
+      "bytes": 16884,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/direct_capture.py",
+      "sha256": "72dd3039d2c9b1de763e4dfda36b57b360a7e0eaaee808a5a67f04beb96b7e62"
+    },
+    {
+      "bytes": 2806,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded-protocol.md",
+      "sha256": "79ccf81db8bccfbd30167bae3b45b796fe505ea504388954a41f994ed0ff2335"
+    },
+    {
+      "bytes": 162639,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/expanded-cold-cases.csv",
+      "sha256": "a9daf5399b4884961657bed1df8e53692c7ba4c9dd01f7f37f55521c95395cf0"
+    },
+    {
+      "bytes": 58488,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/expanded-cold-mission.json",
+      "sha256": "29e7dc19e200d55d8d5e913847c8210050bb72383908342022f619e9203b5076"
+    },
+    {
+      "bytes": 6129,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/expanded-cold-timing.json",
+      "sha256": "338c7f2243e3a4bec05c7ba58f7dddb567f1f16cb5740c4d8545608523d3091e"
+    },
+    {
+      "bytes": 16656,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/expanded-results.md",
+      "sha256": "fc572151f67b913adcf16668fccd7c69187f31effb81ab6e9f45e07ddcddefac"
+    },
+    {
+      "bytes": 3526,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/historical-launch-comparison.csv",
+      "sha256": "7fdf842052b5506c6719da9bda8b33fabc9b18f0c4310e56445dc35a9ce3b010"
+    },
+    {
+      "bytes": 11015,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/historical-roll-comparison.csv",
+      "sha256": "cd0328598af670059d85fc9c6ce3529cd674c11e177ee7487ebf9d3835330ce0"
+    },
+    {
+      "bytes": 163015,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/mesh-six-cases.csv",
+      "sha256": "8250d08b80fc3b4291c04c1d8b21990e0ef3c0c1b80bcff5e53adc9256fd86d5"
+    },
+    {
+      "bytes": 57642,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/mesh-six-mission.json",
+      "sha256": "304a92ea78c7867baff40c2964ddb76ea64b4181da9b902bcd76ba0130d6719c"
+    },
+    {
+      "bytes": 5543,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/mesh-six-timing.json",
+      "sha256": "d392d0d97f098a889689455b4b7ae6c8daf8b1d0d88381d830cc8d9f8518e756"
+    },
+    {
+      "bytes": 3502,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/plus9-comparison.csv",
+      "sha256": "c94e68494fec386f9f5f7efa2cd3ad6dc9357776b8e2f24a5d6166ea5f50c8b9"
+    },
+    {
+      "bytes": 88787,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/client-events.jsonl",
+      "sha256": "66df3bdc834131d807695f99a442ffe1c4039a07c379ffb611cab21f714135fe"
+    },
+    {
+      "bytes": 985,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/client.json",
+      "sha256": "bd505d6269be49cce8e669536fd10601e2823710c6785d585e9d31c466b5e0a0"
+    },
+    {
+      "bytes": 77903387,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-000.zip",
+      "sha256": "8bf929c1b3f15e647dfa1b54f4ab83556afc7879b85a48a670cc2421f74b26c5"
+    },
+    {
+      "bytes": 77823401,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-001.zip",
+      "sha256": "896d87fd2d5f704c2808249e465d58b6e170f6b7d5345d3467a9d0788cee43e1"
+    },
+    {
+      "bytes": 77946729,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-002.zip",
+      "sha256": "587426f7c6c8bcffce9bc57dd0b04e1df7330993495a2ec59301ecbc6c96d61c"
+    },
+    {
+      "bytes": 46600350,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-003.zip",
+      "sha256": "71fd67c957e6ef3389a69cddee7ea913bfde486c6a8679b37b070993d873c1b6"
+    },
+    {
+      "bytes": 26195,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/provenance.json",
+      "sha256": "73ecf468dba2a874be50d66385120e37be086b37b37998a1aee435484fa9911c"
+    },
+    {
+      "bytes": 70283,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/release.json",
+      "sha256": "6c4237e7efa24b1dcc1ad46b9599b3315a731a4e15223fcdba273124991fc3ae"
+    },
+    {
+      "bytes": 4102364,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/result.json.gz",
+      "sha256": "ccd86166cf73b3f2db4f7e6ad73121416a4df3f15e831eb22c29165d8d8310a7"
+    },
+    {
+      "bytes": 821139,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/source.tar.gz",
+      "sha256": "83e4d814c8fbccc25b6a58ab48b827bbe2263125f9c84b563e6802b51775e082"
+    },
+    {
+      "bytes": 20,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/tracked.patch.gz",
+      "sha256": "d1111b245f685176180e6f1631e6dc49badf6672368e9ce260c71355165effdf"
+    },
+    {
+      "bytes": 88353,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/client-events.jsonl",
+      "sha256": "8260723bb3284f0743a3c893539b6d451ce3c5d79219d3cdccec0016daff80a1"
+    },
+    {
+      "bytes": 990,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/client.json",
+      "sha256": "d7f6c73b2d3dfc97e97fb2b16a177f1d35949f665377115a6a12c9f7972726af"
+    },
+    {
+      "bytes": 77763617,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/evidence-000.zip",
+      "sha256": "d0e57d9243b193f553ced3c45cfb4fdd9f86f2a380350b3c728e76e68abdeca4"
+    },
+    {
+      "bytes": 77737034,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/evidence-001.zip",
+      "sha256": "077d26949e987c88461b030e0431a1a5b0922eaa603e77b1b2d43a01a8315342"
+    },
+    {
+      "bytes": 34258443,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/evidence-002.zip",
+      "sha256": "2a8bf5a60250fea101b115ada70300b4be421d067bdf9dd9c483c0d034e8d53a"
+    },
+    {
+      "bytes": 26236,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/provenance.json",
+      "sha256": "4a13063e75ecf130ebdeda79af41351b6c7d8f3c15b43e15eda9ab74009fbcc6"
+    },
+    {
+      "bytes": 69978,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/release.json",
+      "sha256": "50f618f3c57215c7145997ebb09bc6627ee695081bd46a92308a101d36e2166f"
+    },
+    {
+      "bytes": 4107912,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/result.json.gz",
+      "sha256": "06196af7df7ac3a031a8e3acdc41db011824d5816aca112f00e5c9f8bc0fb11f"
+    },
+    {
+      "bytes": 821139,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/source.tar.gz",
+      "sha256": "83e4d814c8fbccc25b6a58ab48b827bbe2263125f9c84b563e6802b51775e082"
+    },
+    {
+      "bytes": 20,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/mesh-six/tracked.patch.gz",
+      "sha256": "d1111b245f685176180e6f1631e6dc49badf6672368e9ce260c71355165effdf"
+    },
+    {
+      "bytes": 6876,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/client-events.jsonl",
+      "sha256": "0ade0739063fb37df68962bbc056b58a132803681d5ec30af6f24087128bd2e6"
+    },
+    {
+      "bytes": 996,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/client.json",
+      "sha256": "f290f11ffe54d130663aadd468a89714f4f85b32d1f5c1bd6ed22141d4b22aed"
+    },
+    {
+      "bytes": 16923245,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/evidence-000.zip",
+      "sha256": "f930bd59e91575f7f9e64fc0d98f17b6b0e2f53bad021d5e46f39ca930916493"
+    },
+    {
+      "bytes": 26246,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/provenance.json",
+      "sha256": "219f53b4b66614343d4e38ebdd0b46a5bff3566f72cb9f1df3ad0df819c63c3f"
+    },
+    {
+      "bytes": 5706,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/release.json",
+      "sha256": "1747815a5f8b6da80bdcb31a0291314a3f47ee4d2306e49bfee0ba425a501a74"
+    },
+    {
+      "bytes": 284353,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/result.json.gz",
+      "sha256": "9e39d114e74fae8a5d3a8a968a1ec8be6504152a4c73f940352a02c46fe077b4"
+    },
+    {
+      "bytes": 821139,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/source.tar.gz",
+      "sha256": "83e4d814c8fbccc25b6a58ab48b827bbe2263125f9c84b563e6802b51775e082"
+    },
+    {
+      "bytes": 20,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9/tracked.patch.gz",
+      "sha256": "d1111b245f685176180e6f1631e6dc49badf6672368e9ce260c71355165effdf"
+    },
+    {
+      "bytes": 8209,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/sensitivity-plus9-cases.csv",
+      "sha256": "43b8f646bf716b56bf2ec08d681a5a6caa9c5d447dfeca8d4e9ec39cff369dba"
+    },
+    {
+      "bytes": 26809,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/sensitivity-plus9-mission.json",
+      "sha256": "8325965491ca4cd54f0a39aa7078cf59885846b27da92c6ec41ecb5206663562"
+    },
+    {
+      "bytes": 3740,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/expanded/sensitivity-plus9-timing.json",
+      "sha256": "af980ea276bc62bca3bdffee522b319c8c3b1a712e61109112cd7b96896ee8ab"
+    },
+    {
+      "bytes": 800793,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/history-replay.json",
+      "sha256": "d77bafb86e5f3d57f486a8fa0eeaf2caf241a72f1c0b86d7f7f00a8fe0003058"
+    },
+    {
+      "bytes": 3380,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/history.md",
+      "sha256": "6974a224e3e12b92841454b5539656a4883eaa7450db983b5123877baaa2b58d"
+    },
+    {
+      "bytes": 1893,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/manifest.md",
+      "sha256": "1215dda0f70b67aa60ec6d46659a3912095f38a929b9b34c74f6355800e3d4a8"
+    },
+    {
+      "bytes": 2250651,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/comparison.json.gz",
+      "sha256": "e1f8e436f35de274540e4fd04059fc4e4e6dc6dac912827652629bf7bf1f91ff"
+    },
+    {
+      "bytes": 1358,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/client.json",
+      "sha256": "52ec593db10e7d39c87016a298a1ff9528ee25f5999111bd52525c64fdefcf2e"
+    },
+    {
+      "bytes": 11740044,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/evidence-000.zip",
+      "sha256": "90ae30cdc025444ad1ecd0ba9c4a916f450237a2c66bbada0365c9130e78e814"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.established.level.roll.minus.high.json",
+      "sha256": "df28d530c6b9d32de4e72f689920243e4025ec0140eedb2b8728f68e5956a698"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.established.level.roll.minus.low.json",
+      "sha256": "65af7fac75508f6d118aa3033a27d70ab7114c54c6ff4b1fb6acb3d6dc5cd3ca"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.established.level.roll.minus.nominal.json",
+      "sha256": "f3295ecaf63df36f3c980ae0863ef2533c01e480bac58c0da6a3b9302e1ea871"
+    },
+    {
+      "bytes": 34266,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.established.level.roll.plus.high.json",
+      "sha256": "43994c949e4c8dc9aa87b6fd0b72718c5633c9f5b333c7bfccd1fe6380d58fef"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.established.level.roll.plus.low.json",
+      "sha256": "eb510f140c69a84e834f6379455b8e8048660418de62e328fd632dfd76e195b4"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.established.level.roll.plus.nominal.json",
+      "sha256": "7c00b69d335cb537b1dec8c005d7152eb9427a0c7da527b79123a681bcfeb5ae"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.initial.level.roll.minus.high.json",
+      "sha256": "6ef77794e89e3757ff6a162e3bf00f86bab666fa0b2333b990b3eb8ac30b2335"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.initial.level.roll.minus.low.json",
+      "sha256": "9fa7bb097cec883a7c84eb0eea193eb9e502fc8cbe2f77eaa5fca2c094c4dbea"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "e78aad5dcdc3c28f262440bcce85d2e21f0fd7dc4d632159903cd0d79285c78d"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.initial.level.roll.plus.high.json",
+      "sha256": "cc8225cfad0b72be1185f52eb64c890c73ce94f24f62532ea1040c653e286944"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.initial.level.roll.plus.low.json",
+      "sha256": "1970ce4eb9d055e632ecfc0dc1ca8dbf5ba46d78d86a0aff65d2bc85d36bbc24"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "5c057efe6a2f49af85ac108e6852936b804c90453bb8b1e8dc848e3bf3fcf233"
+    },
+    {
+      "bytes": 9523,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/request.json",
+      "sha256": "e67d202d9b5ed74d19ba81cc84daf36f56bf8ee984705b5e096c80ccb94dae04"
+    },
+    {
+      "bytes": 116499,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-12/result.json.gz",
+      "sha256": "3052c441d9aa0a78799c05fbe410eb6d09b3d46ce923ab7cc2a1e6aafa47c883"
+    },
+    {
+      "bytes": 1364,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/client.json",
+      "sha256": "bef0c69d8d85a115617ca49981f776e53a99b060c0eb0a56bd7910d526ea6259"
+    },
+    {
+      "bytes": 13339522,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/evidence-000.zip",
+      "sha256": "90108a39ba4d6825010755e10d326f5930840b477c3144e4d2e5b7a2fc983ac8"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.cruise.pack_forward.level.json",
+      "sha256": "85f150b29f7a525d3e540238a09b40cb910c477ea6be86d9e439df982108b5cd"
+    },
+    {
+      "bytes": 34266,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "d0bea931a1158b320dd1d411ab1773d7615c233b32998c7c95b694dd459d037a"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.fast.level.json",
+      "sha256": "9c6286815e196d7dcd1026e0da566f07391d5ddba36b54cd219d506a9dececa8"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.fast.off.json",
+      "sha256": "a022004aa2807607df3d7fdd2f39271a1e06d58618e2d999e8c016906e88fa6b"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.grid.grid-4.off.json",
+      "sha256": "cb3325adfe688a15e3a28e122c0451dc34142202e9b0ee852b6cf5ff02da9745"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "e4673cc13f1cbba3f71430f45ea9a951b7d2fad35e2f2b69d0327e3ffc6584d0"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.level.roll.minus.high.json",
+      "sha256": "de22318e60b09056243a2694cfe335e2bc9667f3a6c876ab8c33fd566c90249a"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.level.roll.minus.low.json",
+      "sha256": "9192c7ff453481f88281063170721f565528ba548ddff31d0095b2d21570637d"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.level.roll.minus.nominal.json",
+      "sha256": "18755272afe62499d176d9d33c23f92ef7bfc35b710bc9f3490d440d7bd9454c"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.level.roll.plus.high.json",
+      "sha256": "5505e521cf8eec18c2d71034bbd549cd753a51775a826a58a2700a385bf1b5a4"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.level.roll.plus.low.json",
+      "sha256": "bd722c6ed9fc819280e0e28835ae0d2687b3cd1ae68d10765f8350cf8774a50c"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.level.roll.plus.nominal.json",
+      "sha256": "d274b8fb84934187749cfb06b5c7a134231718589ad7cc503d26868b9f9ba670"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.established.steady.json",
+      "sha256": "b90c4d8292e40d6d74eee179d675ab017e26596be266d0b0e7539ce56e5d2fa2"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.full.json",
+      "sha256": "bd937ce29720cc19a932addeeeaccff2226addb3a7897370a3ea88a0bec65d9b"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.level.roll.minus.high.json",
+      "sha256": "a729e43e0a6f98ebd73935330b32329f4f8318e4871f8d255f13a20a93336482"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.level.roll.minus.low.json",
+      "sha256": "a642e531d6c8b5af03caac2c11a4d9c8bf11c4c2c3362b6e6738ba54d2b3423f"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "0d0c375d5492531e00c0bd98c22c1e95f719c7afee19bfcda28deddeea788ffb"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.level.roll.plus.high.json",
+      "sha256": "9ffe5ba4ed3d821b11c8f3c8e87e377daea968d150b0de4bee4577888cc54fce"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.level.roll.plus.low.json",
+      "sha256": "573514b0f1df5e314bab24573134c622ca926125a20031f6ebbd3dfdd97c1b1a"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "d358f413139ffac8d148736936c18fadcaf41fb032635b31a3fda727befd5435"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/progress/warm-expected.launch.initial.steady.json",
+      "sha256": "bd8a0928301b96ca142ce40b54af75e2a46b92f2c18aac5c8d21e3db63944513"
+    },
+    {
+      "bytes": 16321,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/request.json",
+      "sha256": "c2c4cf1e51f5aa1e902afa91156b733e6966173df6c9b4d5e6318b9d1b118999"
+    },
+    {
+      "bytes": 168983,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fixed-6/result.json.gz",
+      "sha256": "4a92db685a99f1c39f4fcbdb1c880b956187112917c8d184cb6221ef9af9706b"
+    },
+    {
+      "bytes": 29531,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fw_m3_mesh.py",
+      "sha256": "3c99f616bb44d5f93ccf17f757440e64e3023c2b40ed766251ad7f49831c05a6"
+    },
+    {
+      "bytes": 14244,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/fw_m3_mesh_compare.py",
+      "sha256": "560c822071b844eba8b44dd3222a9a1b84e1eabf9de982e10f462285b876fe25"
+    },
+    {
+      "bytes": 26721,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/provenance.json",
+      "sha256": "7db5e02c94b3c87799d1f35be78e74a2d864198b5c264636f4988ce79bb39a69"
+    },
+    {
+      "bytes": 823873,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/source.tar.gz",
+      "sha256": "fc5f2cb6f46b6a1353c8097631196c1f618da75482a5a641eb365266f4486a1e"
+    },
+    {
+      "bytes": 20,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-compare/tracked.patch.gz",
+      "sha256": "d1111b245f685176180e6f1631e6dc49badf6672368e9ce260c71355165effdf"
+    },
+    {
+      "bytes": 7718,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-protocol.md",
+      "sha256": "590cd2a531c46ee756f8cc6aabf05fbfe23848f1a852a9d0e77463d932092c92"
+    },
+    {
+      "bytes": 1336,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/client.json",
+      "sha256": "afd8618961ebe6a0370804b71225c0de79d7f5509b9e451f32ce79c2403c934b"
+    },
+    {
+      "bytes": 4043437,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/evidence-000.zip",
+      "sha256": "54f6853f6f1aef3b34c5c69f585b21ef697a1aef41a67ca753fbd0a615042ee2"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "65031d7a49adccda1043585c3844ef41cffac97e7f0a494caf2ab10096b90c86"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "bbd6be8a4a86f01eaa5030ec1b2c10d8baa46ed1d688946a543375194216629c"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "b082260271ab38fb41504b750163e2648e9f4375f98dae974028799d32eec0b9"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "1ee359179806ab5636de234dfe7eb6c7cf77d1cc79e8734ac145f243de6472f9"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/request.json",
+      "sha256": "dc686194aaee63fafdde84a252d3b29f76d0e739a9d6927f5b64e5f5f64bf358"
+    },
+    {
+      "bytes": 66276,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-12/result.json.gz",
+      "sha256": "f4fb7889d2c3a32a0b2b05f7e3ca016be0eab7866210a3316049914f88776c88"
+    },
+    {
+      "bytes": 1359,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/client.json",
+      "sha256": "c98bd8c590640a657e713adbf6d493fffb4c33729ba1ebc3a35f0d4de6942423"
+    },
+    {
+      "bytes": 2704738,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/evidence-000.zip",
+      "sha256": "07680b5ebf4757fb9bac0d0438f4c9c0daca7d46fd4e43b267fcaa1d8adbe36b"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "330e7ff3891bc3a743d38f2bcf499edb13d91cc4cdaed9e66cb50eac77fa536c"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "4a3ae059df9cb92492d6182deee70c2e58dfbe6b3f50e31288efea17d3dde7ab"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "fe62841ac70db5c21729a058ad3504693738ca453ae3b092774be51c51db5a0f"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "6dc90f23249ad2ea92b04d662290f1ea4286a10532b62a7364f3177bc6ee68ff"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/request.json",
+      "sha256": "3ab1cec92675fa3f63c74688a458636f74e87d007566bbec7698f30d3bbc90e1"
+    },
+    {
+      "bytes": 66549,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-6/result.json.gz",
+      "sha256": "f3c3be26283e0435887cd74c35cc6b004b95a3ff3c2f2df491aa705c3ce5534b"
+    },
+    {
+      "bytes": 209394,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/cold-correctness.json.gz",
+      "sha256": "e14cbf4e8986661be9e6cf3ced13f5fc442f0aa8b360574de089af94f9205e84"
+    },
+    {
+      "bytes": 838427,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/comparison.json.gz",
+      "sha256": "3cd0ed69ef24aea553078743199398d04c344bf92b3ffc760e21c6044f60c75b"
+    },
+    {
+      "bytes": 29531,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/fw_m3_mesh.py",
+      "sha256": "3c99f616bb44d5f93ccf17f757440e64e3023c2b40ed766251ad7f49831c05a6"
+    },
+    {
+      "bytes": 14244,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/fw_m3_mesh_compare.py",
+      "sha256": "560c822071b844eba8b44dd3222a9a1b84e1eabf9de982e10f462285b876fe25"
+    },
+    {
+      "bytes": 26637,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/provenance.json",
+      "sha256": "a43a4a0630f33412ce2f0331606918c9ca2783e85c972d54241600b54be7b1ae"
+    },
+    {
+      "bytes": 823873,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/source.tar.gz",
+      "sha256": "fc5f2cb6f46b6a1353c8097631196c1f618da75482a5a641eb365266f4486a1e"
+    },
+    {
+      "bytes": 20,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/tracked.patch.gz",
+      "sha256": "d1111b245f685176180e6f1631e6dc49badf6672368e9ce260c71355165effdf"
+    },
+    {
+      "bytes": 1352,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/client.json",
+      "sha256": "55408a6ff06f849b9d38928d6444d54d8ebadc89027f98c2663d55ce1ef292f5"
+    },
+    {
+      "bytes": 4043453,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/evidence-000.zip",
+      "sha256": "c491cd890d0e942b2248c6bb5de01b5d58252aca84be0940a0ad046a987dec5e"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "1d40bc8c8cb2b0f28ceb9128beb6179dcce0f0698b3891b0cf61b3e1e280c259"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "168d7563427ab43bff8b4745f4fd19b9142806af65ca61528fe8a00dac694834"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "183f7b59e2d6240c568586b654529bbe976d819f18550644bd64db257fc4d86a"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "0aa7835b21c152b49afa05758096a477d92fe7c79fc17ac88d6ed0443f3bb290"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/request.json",
+      "sha256": "aec5c8e602c41a1355db3627559fa4f8a156329fe7f9a0f396daaae74cd53ead"
+    },
+    {
+      "bytes": 66491,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-12/result.json.gz",
+      "sha256": "528d4126ca15b1b1ef86cb58232fe70c302c59c7fac2a5de3cc106dac8cab774"
+    },
+    {
+      "bytes": 1347,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/client.json",
+      "sha256": "0cf42d05067d87ad3faffd736cdd0c9d444adedfc1e347a43624c24dd9ad1a91"
+    },
+    {
+      "bytes": 2704723,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/evidence-000.zip",
+      "sha256": "158d17d5174ca3b5f482e5750cca84681ae33b33febe7325f0dd72209b22d5fa"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "c6407c06501ebffaf0f8181e0c8ce75048c33c1986859e754db5f9a2c182a96c"
+    },
+    {
+      "bytes": 34266,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "44d381ff5e2d53b55e78bb13abb77282fd4dda82436a876df45092d644279a35"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "2e8fbc3760d9c142534a78e26523f45d2dca3515815c59eb8d0243bb2cd18055"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "1787e9f5828eb95f312ea02801e9f3a7645a7db59045c792b8839413fbbf7e14"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/request.json",
+      "sha256": "7f65f7134c1e0b440d90b3dc10ae0c3ebb27de3ef7edd18beb8039f6f9c11be4"
+    },
+    {
+      "bytes": 66556,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-1-6/result.json.gz",
+      "sha256": "bb0fff78f991746a994f04ff0ca89bea6004fb3755115e823fa33698a23164a7"
+    },
+    {
+      "bytes": 1346,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/client.json",
+      "sha256": "318777ac420b509687b7d37ce68352c99f6892ab5267c34a5b56ee150102f5d5"
+    },
+    {
+      "bytes": 4043438,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/evidence-000.zip",
+      "sha256": "c426ac749e1048c324a467264015e2c418cb9d6475e50024ab5f79b15fc54d72"
+    },
+    {
+      "bytes": 34266,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "32e7cfbc963b0f95271bb10d7aa04bdf4707262cefa3c7670fe6ee7026330692"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "50ef8eda6a3452aa68c2d9d9640b6d76c2ef4a991c8ae9c6036a53608d6c3793"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "ad9500875e47c3539c90a36827251ed9f65b2602e5f02571879d1e06e3e9ca4e"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "95017c5fb2b8ded1fd71318a65dcdd59476501da2b4b0f1436bec2b506a4a346"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/request.json",
+      "sha256": "f10f2a3ce75ac3855c76f8d24d902c737e5e4e6fe3034c86253faffc9f6c3e1b"
+    },
+    {
+      "bytes": 66140,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-12/result.json.gz",
+      "sha256": "4adeddce9a6c8f753cf04d0b77c1c1578c37c81f3379ca6055b480d38374a517"
+    },
+    {
+      "bytes": 1359,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/client.json",
+      "sha256": "243c75876bcdfc3c49b4203c8dceb03524fe6e6f5841bf8c338a54cd796e43ad"
+    },
+    {
+      "bytes": 2704746,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/evidence-000.zip",
+      "sha256": "5ef67245c0b8608e7ce42601a78cfb00b4c1b0d26f4f8fa59a70c31bd209d48d"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "673d4cbd6fc53aa9a12c1b38bae8d057dfc54f2b866ee55620351895a4f8706a"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "84812318e5dbd68023c2f8356c9116fa8e45f3fd213a64f79feaadf92c6bf881"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "b3573c775f8e9a0f98b9e85f41c8e261092d51c3fac767618b2fbc04cbcca86d"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "85d3f5e58a3fb8a65b6df9e984479b331d0bc50437ab317c2d80a880bc2313a0"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/request.json",
+      "sha256": "9dbaab86670b590fe627cadb6e62c4fc8856103ea9de2481ed58a305f597d359"
+    },
+    {
+      "bytes": 66598,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-2-6/result.json.gz",
+      "sha256": "23e26eaf7393630c92c286ee6ed264a1c7866a41cef6be594ce1bef6a2bc814a"
+    },
+    {
+      "bytes": 1351,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/client.json",
+      "sha256": "d510d5b09bb7ab736c396e815c02443f4eba1a489c58a38f9558bc9ebf877875"
+    },
+    {
+      "bytes": 4043437,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/evidence-000.zip",
+      "sha256": "1a129e049d14ef0f384a82d9c13d6da0974102bfc9d7a8f79a4596f7a83a2548"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "61375600c2f8088f0d2b0ac083d2bb144d7d621dd0b041769358936be42c3700"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "8f44b7fb9d0fed19623259f0f19666c2e24bda90d92e55957e29eb6125bd546f"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "62747f29503bf293ab9e090c6035a01b9b40326722500bc2bee3224bb4a11b01"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "f2728180875c3002f34064920eae46469dc9eead6e46fbfa9bf98ba017f942a1"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/request.json",
+      "sha256": "7cd5e22ae2511f79dff8ad034062acd3761175658e9d997530deb35790ceada9"
+    },
+    {
+      "bytes": 66013,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-12/result.json.gz",
+      "sha256": "9793e2b790c8d3313f1daa39464f388b257e8569185676ff30d9b8fec8167417"
+    },
+    {
+      "bytes": 1357,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/client.json",
+      "sha256": "6266822693861b806965dfa3c26f69c2a12be78902def8b77e84f9595722abdb"
+    },
+    {
+      "bytes": 2704725,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/evidence-000.zip",
+      "sha256": "f24e988bca14c64a777ce76ad91aa6a637c8385f660be1d428a81ad70cf48e0b"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "42fbecfd92dcd09bef6fb2b7a1afde046f17953934650687ab56f41f41bcbffe"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "f079334f26b82797876275f7e4edcd0412c6818b34dbb7a84896d7d6fde55eca"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "9d5c853a648b620cce8479215b27055d76e02e0b9900eb3faef32cf5ef728e1b"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "625bc858e3cb080a4a7cd2d6c950c9fa9ee1aa1d8f665ed254bad1f27fd70da5"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/request.json",
+      "sha256": "f5de91c29955fa14c3f036fbdcf42597227df8429ed9d8e4557073e5471cf903"
+    },
+    {
+      "bytes": 66451,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-repeat/warm-3-6/result.json.gz",
+      "sha256": "30051e026ff2b2978ca11816ec8626e28d457ee2414f8e6bff47fdb813eb58a8"
+    },
+    {
+      "bytes": 1362,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/client.json",
+      "sha256": "7cfbc34e0ee6f4caa6ebde2cf622b769fdf343aa673adb8379dd634df21335ba"
+    },
+    {
+      "bytes": 4043446,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/evidence-000.zip",
+      "sha256": "e2480f0e5a9afb2882d247e58293700c4a3c26abb7d32f44bfe4a481ec55ec32"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "1fe423f3037052209fd196e1a0699ce5c344b95b48005652a419349e256301f9"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "c503b589ca9e28b984fd99082fca6d223c88cfe8b86bc6b776334911599f284d"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "d8d087552e5ae7ebedfaa73f72cda7fa25a33425db2557302fc31e996532fdba"
+    },
+    {
+      "bytes": 34266,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "413daeeb3bac6e1f032f43c2802ce900f4bc0d24301934ea5ad8de293cf178c8"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/request.json",
+      "sha256": "12598b694698acd947a4719a4f22e79b390e173a7b1bdbe824c69f33c13ec7ad"
+    },
+    {
+      "bytes": 66115,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-12/result.json.gz",
+      "sha256": "d4715ffdbfd7ed3a192640051a447a2227473e362620cc5b774668e549713114"
+    },
+    {
+      "bytes": 1364,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/client.json",
+      "sha256": "9bc040a1be861a52dd36fb6d25af85d6d788434ae8619f409b2c414b9b6516de"
+    },
+    {
+      "bytes": 2704743,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/evidence-000.zip",
+      "sha256": "c0940907726ac0cb07e7a54f4e1b5a5c3f2144683de5deae0b6996006a3bbaa4"
+    },
+    {
+      "bytes": 34266,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "3399618bb9207dd7257e2a261b1398b7c956236231a44be9bf9d04c433d8466a"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "6eb0f0c24cac75295cc3eae63d2a35630943efb064c53601e7f6df2e5497bb7b"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "152ae1ce45029fe298e492e0952555bf7f3a5e50f8e80f423fd093e326fa2e8d"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "7c3be15d173ca8f45839b40bfa99d7766f83124e051714c0955139b00a8c291e"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/request.json",
+      "sha256": "c66756eabb7b701a8252a94ec849586a66f465d06a8552f7a468043730435c84"
+    },
+    {
+      "bytes": 66536,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-6/result.json.gz",
+      "sha256": "62b7f3267c11407aaf9c641b5e7116d2d10261fc8abbb927bf52d448bddd80de"
+    },
+    {
+      "bytes": 209394,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/cold-correctness.json.gz",
+      "sha256": "e14cbf4e8986661be9e6cf3ced13f5fc442f0aa8b360574de089af94f9205e84"
+    },
+    {
+      "bytes": 838492,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/comparison.json.gz",
+      "sha256": "e2f4c094f43fe7bbf907bb8523c410e756f90882bd91f14e1aac7b108a5a177b"
+    },
+    {
+      "bytes": 29531,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/fw_m3_mesh.py",
+      "sha256": "3c99f616bb44d5f93ccf17f757440e64e3023c2b40ed766251ad7f49831c05a6"
+    },
+    {
+      "bytes": 14244,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/fw_m3_mesh_compare.py",
+      "sha256": "560c822071b844eba8b44dd3222a9a1b84e1eabf9de982e10f462285b876fe25"
+    },
+    {
+      "bytes": 26636,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/provenance.json",
+      "sha256": "a39272fd900f078efb8657e725798a555d8f8097a264a6cf16116652bdd37325"
+    },
+    {
+      "bytes": 823873,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/source.tar.gz",
+      "sha256": "fc5f2cb6f46b6a1353c8097631196c1f618da75482a5a641eb365266f4486a1e"
+    },
+    {
+      "bytes": 20,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/tracked.patch.gz",
+      "sha256": "d1111b245f685176180e6f1631e6dc49badf6672368e9ce260c71355165effdf"
+    },
+    {
+      "bytes": 1346,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/client.json",
+      "sha256": "fb581516bd6ea7624431d49d54f16d5a2bd44204c15fe213d8b8c4d18ea0e5a9"
+    },
+    {
+      "bytes": 4043425,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/evidence-000.zip",
+      "sha256": "5da07b3282675b24b5aec0808b778e5c9d0cea53dba69aaf74034dfc68680fd1"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "3cdf7daaac9a6cd517f691b9f157107d888666cdad4c47f216e94ea8a8f61edb"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "4f3d9d4567353beb3fd17ef10a5da9d0656b7af9921b17c01de1ab014b7db216"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "2a575eac10b15558e295dee75d331638a1a771e24f01cdfbad33804f12c7abc7"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "41d436dcaead9883cc25f4429b70d0827bd67019140401c766d3cebfbb1046c0"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/request.json",
+      "sha256": "5d39939d657ced13ff8ead1cf1aba14880c550118d4a5929c0e5188237a4bb6d"
+    },
+    {
+      "bytes": 66017,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-12/result.json.gz",
+      "sha256": "603c09f7e299648ded7deabf03369694e576ecf7cb53faf01d6c05e9fbfbdfc0"
+    },
+    {
+      "bytes": 1318,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/client.json",
+      "sha256": "935de69ca1c6bf3e35c826c4e1d7a0300251495af69e13d49eba1dc26e6c952f"
+    },
+    {
+      "bytes": 2704758,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/evidence-000.zip",
+      "sha256": "b2ad34f62192365331224d09f619817206ec10a1eef58dbb81dc1be0d65fc052"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "e4fa68ac40c9192d84272dcf15773447282ea30338e1b7c11b20bb61c9c387d6"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "34662744f1ef5201678836063860ff80645b97f38dfd3237b647d576cd3c3059"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "d20faebdeb969ef2789bc26c895fc2566c577d4ba4b7a912d1c6fe6cb2408d03"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "2123ffb3b95a807d33f46e887e9663d17708afc2eb5c0565e71daf46692504cf"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/request.json",
+      "sha256": "a9f7b5250cabb7da9a272fde28063f028bab4d7cfc4941fb7d2e1b412de3c53e"
+    },
+    {
+      "bytes": 66488,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-1-6/result.json.gz",
+      "sha256": "9d0468ef86047ac51c8debbed24da307bea16e5e5f662424c0d22169cfec550f"
+    },
+    {
+      "bytes": 1339,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/client.json",
+      "sha256": "42046af615b17faa3347feaf0253d92c65117e48ca9fdd5395cc84c43ea22fcb"
+    },
+    {
+      "bytes": 4043437,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/evidence-000.zip",
+      "sha256": "58cda39f74052a8e7c54e20abe5133e9fe63fca26b18cadad07888885a07050c"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "fd1f8b35ca6cbf1e6113b8c88ef33d4c689b6164c6f30f4611c90ff1a7042d74"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "db2f86b890b26a2b837fd620c63f0252664caa1bb885e9734c5d10cc90e52417"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "696d96bf03ea80c6705e00707d8f63924c82dcd8c2f38233c049c20e7ca114ea"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "ae620b6ec9a156eb6bd400e1a9f07ddee6db94086749fb29ce9a5498ae85c8c6"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/request.json",
+      "sha256": "dafd20866a1dd512258b4eb90be88df531f7617a2ea513e5a3c01b177e4d0d3e"
+    },
+    {
+      "bytes": 66078,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-12/result.json.gz",
+      "sha256": "1b04d07b4c6ff8c1cf8e81a63f255934ff3a8f75c87d4430849ccb8f7fe4e5b8"
+    },
+    {
+      "bytes": 1337,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/client.json",
+      "sha256": "572599fa78755e1c2c562b11c98de1728e20411ac2de65ce0348db24d752c5b7"
+    },
+    {
+      "bytes": 2704739,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/evidence-000.zip",
+      "sha256": "955070b6038e91d93616ca56169fc05f83c472f3be5c111f479e84d1db3773d3"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "7aff9d3e987f58c3a42f78d55c6715c2b9787c9d33123d2106ca8088590286e8"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "f7e1cfc09340919015c461385b1b5768ac598a3ad94abae2f6abf2692be092dc"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "b23bc3432d4921e5fb430d2e8f6d1c62d392a747a0767ed898e66ad161329295"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "6fd8b09990fa14151b4d54e5e4cae9a392e6c60e4e9e658c688ffe342d0b9d8e"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/request.json",
+      "sha256": "09e518cd1300fd470356a072ac85b381261bcb555bc864b758e6602243910b04"
+    },
+    {
+      "bytes": 66517,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-2-6/result.json.gz",
+      "sha256": "13258700b5a2c0ed9e9980e9f96255f9af188008464add06f5280181ff3db51a"
+    },
+    {
+      "bytes": 1345,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/client.json",
+      "sha256": "32b50ab701bbfcd432c4c9e6f429b31044d14bf21479688b4ad4acf18c7f794f"
+    },
+    {
+      "bytes": 4043424,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/evidence-000.zip",
+      "sha256": "d815319bbf8f1e6181da7f4cb7a9f27260216fb654315e0e089a187f10550399"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "2d88f7dafc33b9aa1c2594413104314578f8636bebb5b52196e3b789125f1f1c"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/progress/warm-expected.launch.established.full.json",
+      "sha256": "35187e103ef97373ad9e9131a3d321978a857b7c1b560f68cecf07b4649d8e2e"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "f8916fba5fb8aa7a4670b101a14e4627082df9dcf8acdd728913323c5448f4e1"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "fc9a92d83dfb781169bc9ff73e0a6a59090bf6f9819ea0d0f7a0e21d421d90c4"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/request.json",
+      "sha256": "850b79e6c3f53df2604393fd7012d6fce4e0b67e71242f3a40fa4a36aa442956"
+    },
+    {
+      "bytes": 66249,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-12/result.json.gz",
+      "sha256": "dde5075743e1aaa3cbe8d6307d07abe55b05da12ef2ecf8a6c40239c35e8302a"
+    },
+    {
+      "bytes": 1346,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/client.json",
+      "sha256": "fe442c34509bda6484dfb3939ef920820e73f1698f1acd8446b841cdd2e72c8d"
+    },
+    {
+      "bytes": 2704733,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/evidence-000.zip",
+      "sha256": "f4322c626cf60a53947d5c7bd928a93f065aff110ed592073ff087aee6f6b109"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/progress/warm-expected.cruise.pack_forward.off.json",
+      "sha256": "7b2427fa92b10af207d2ba71fa3dbd4f033500cf74ae6cc5d040ebe0755925e7"
+    },
+    {
+      "bytes": 34268,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/progress/warm-expected.launch.established.full.json",
+      "sha256": "8c2383f51739fc16ed4c32af36ccd092a03caf8c2efc415721f79e4d4c256231"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/progress/warm-expected.launch.initial.level.roll.minus.nominal.json",
+      "sha256": "749b7f0d4a1b214d7772ea54f87bead098fbb39bb807a9319c8baf96ce8c91e7"
+    },
+    {
+      "bytes": 34267,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/progress/warm-expected.launch.initial.level.roll.plus.nominal.json",
+      "sha256": "c508b078c0f48fb90ad6e8fed81aa96d229cd7903ad77f32e5eef199ae30ce45"
+    },
+    {
+      "bytes": 3013,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/request.json",
+      "sha256": "3205d4c898ef4b5b178d205b7ed089d31d8bf7868f2337b2f1081fa386decd81"
+    },
+    {
+      "bytes": 66529,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/mesh-timing/warm-3-6/result.json.gz",
+      "sha256": "1c3bdf9bb59f987da2555e2980b2d6f9a92956384587d460447da6e6e0c44136"
+    },
+    {
+      "bytes": 9040,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mesh.md",
+      "sha256": "baac9cb27b64e07d7e715e476751ea01694833f5b2aa1e4d1f18c963b8648ff6"
+    },
+    {
+      "bytes": 5191,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/mission-protocol.md",
+      "sha256": "46b95a625002cb1687135083846022d1c73d03d93600c51cd2a225ede5077b24"
+    },
+    {
+      "bytes": 4895208,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/refresh-evidence.tar.gz",
+      "sha256": "e14434f4e72c8569a98c23f5424fcdb2767282670deea43dd09accb64a20a0ab"
+    },
+    {
+      "bytes": 4896332,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/refresh-nocache-1.tar.gz",
+      "sha256": "cb7b6484c83041ef35897b0205698a675c58fce799e3c4a4f5e80607794fce34"
+    },
+    {
+      "bytes": 4896244,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/refresh-nocache-2.tar.gz",
+      "sha256": "2b0c5a1585a7fc207d49a2ad03ee67d977b13547d9eb04680c13040ad93cda41"
+    },
+    {
+      "bytes": 103009,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/refresh-replay.json",
+      "sha256": "832b5b283727c6178dc5e160d274c67fbedb8d50a7b498fc1136583b12c93f0e"
+    },
+    {
+      "bytes": 891955,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/refresh-source.tar.gz",
+      "sha256": "a5e25496961b4c2fa572150bae6efbbb75df5d8d6c5c9f07819f520f462b740e"
+    },
+    {
+      "bytes": 0,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/refresh-standard.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1463,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/refresh-standard.stdout",
+      "sha256": "6d0c09fd07fc546af31ba39b695b2e32f90b7f1e2d09e985f6774fbc7e2e0f9e"
+    },
+    {
+      "bytes": 4703,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/refresh.md",
+      "sha256": "4f127b59d2a78205c852f77faa7f622a0e76a9a06978b6d49f84fe72d6c3bbe8"
+    },
+    {
+      "bytes": 621923,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m3/vsm-native.json.gz",
+      "sha256": "5ae9ba33063c37bb2737a5b016905d42507daf6f13928fe6150cc2c9eba1affe"
+    },
+    {
+      "bytes": 1476,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/vsm-protocol.json",
+      "sha256": "be412f71575fddaa71c870db578967572cab983ffb74b56bbab871805b3531d7"
+    },
+    {
+      "bytes": 1260,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/vsm-protocol.md",
+      "sha256": "72e072d2ee1d5ee3482ac66e1821fe9655d106de601d26b550ddc0aae6ee8a55"
+    },
+    {
+      "bytes": 6215,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/vsm-results.json",
+      "sha256": "263f7b7a6895a2477bab59f5cc0d8638027e195ee3b7c391005d3f61d91671f5"
+    },
+    {
+      "bytes": 2757,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m3/vsm.md",
+      "sha256": "0ca4c558f9358e7c27b9725b0665154bcd73efd2c63e4ea4419b5fb093374cb3"
+    }
+  ],
+  "fixture": {
+    "bindings": [
+      {
+        "bytes": 34566,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m0/fixture-manifest.json",
+        "sha256": "4f5ab29072844086cd47cf9ba883dc87a7649a6adc918fc442e6d453239d7985"
+      },
+      {
+        "bytes": 22190,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m0/plan-b19.json",
+        "sha256": "6b30eb251df49c324a8d347178616dcf743378c135107160d801a93b55e68eea"
+      }
+    ],
+    "sha256": "619365f8bf32104ae0e01c7ae13f1afbb636d39b2861083c63727ce5853d49ee"
+  },
+  "protocol": {
+    "bindings": [
+      {
+        "bytes": 5087,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/direct-protocol.md",
+        "sha256": "ed2749871764e2643f59d321bd1dcb1649fb0ce8ceb9f29d02a1f1c992d9d961"
+      },
+      {
+        "bytes": 2806,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/expanded-protocol.md",
+        "sha256": "79ccf81db8bccfbd30167bae3b45b796fe505ea504388954a41f994ed0ff2335"
+      },
+      {
+        "bytes": 7718,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/mesh-protocol.md",
+        "sha256": "590cd2a531c46ee756f8cc6aabf05fbfe23848f1a852a9d0e77463d932092c92"
+      },
+      {
+        "bytes": 5191,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/mission-protocol.md",
+        "sha256": "46b95a625002cb1687135083846022d1c73d03d93600c51cd2a225ede5077b24"
+      },
+      {
+        "bytes": 1260,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/vsm-protocol.md",
+        "sha256": "72e072d2ee1d5ee3482ac66e1821fe9655d106de601d26b550ddc0aae6ee8a55"
+      },
+      {
+        "bytes": 1476,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/vsm-protocol.json",
+        "sha256": "be412f71575fddaa71c870db578967572cab983ffb74b56bbab871805b3531d7"
+      }
+    ],
+    "sha256": "d234a926197b1384e122beed0ecbcebe15afcba772ef76e3ce0741c37545ffda"
+  },
+  "schema": "fw-m3-evidence-v1",
+  "source": {
+    "bindings": {
+      "expanded": "3ef7cfbf004df81188144fd9f5a56914a2a5bb09",
+      "mesh-tools-overlay": "511b082be5b69101410d96c90f1f77bbca599a55",
+      "refresh": "f70728d37383ebdd43f738e96f16a53393c40ead",
+      "study2": "a78b47fbd62a3b83396267892227eb41eb526409"
+    },
+    "sha256": "750ec0742da7b1b6a26d5a3342e0702eceae0ee66e3614740cdd1754caa1d184"
+  }
+}

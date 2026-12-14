@@ -91,7 +91,7 @@ def build(root, revisions):
             if Path(name).name != name or not (request / name).is_file():
                 raise ValueError(f"Missing {label} release file {name}")
     artifacts = {}
-    for file in sorted(study.rglob("*")):
+    for file in sorted(study.rglob("*"), key=lambda file: file.relative_to(root).as_posix()):
         if file.is_symlink():
             raise ValueError(f"Unexpected symlink in evidence inventory: {file}")
         path = file.relative_to(root)
