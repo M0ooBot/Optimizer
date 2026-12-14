@@ -37,14 +37,16 @@ def load_samples(trace):
     return records, samples
 
 
-def export(source, measurements, target):
+def export(source, measurements, target, *, files=FILES, extra_members=None):
     records, samples = load_samples(measurements / "measurements.jsonl")
     seen = {}
     with target.open("xb") as output, gzip.GzipFile(filename="", mode="wb", fileobj=output, mtime=0) as compressed:
         with tarfile.open(mode="w", fileobj=compressed) as archive:
             add(archive, seen, "measurements.jsonl", b"".join(map(encoded, records)))
-            for name in FILES:
+            for name in files:
                 add(archive, seen, name, (source / name).read_bytes())
+            for name, path in (extra_members or {}).items():
+                add(archive, seen, name, path.read_bytes())
             for sample in samples:
                 prefix = Path("flying-wing-1/runs") / sample["result"]["run_id"]
                 run = measurements / sample["arm"] / prefix
@@ -102,15 +104,15 @@ def check_vsm(reference, curves):
             for sample in lift]
 
 
-def verify(root, baseline):
+def verify(root, baseline, *, source=SOURCE, files=FILES):
     from planeopt.fw_successor_store import read_successor_run, read_successor_raw
 
     records, samples = load_samples(root / "measurements.jsonl")
     manifest = records[0]
-    require(manifest["schema_version"] == 1 and manifest["source_revision"] == SOURCE
+    require(manifest["schema_version"] == 1 and manifest["source_revision"] == source
             and manifest["avl_sha256"] == SOURCE_AVL_SHA256 and manifest["affinity"] == list(range(8))
             and set(manifest["math_threads"].values()) == {"1"}, "Benchmark identity changed")
-    for name, field in FILES.items():
+    for name, field in files.items():
         require(sha256((root / name).read_bytes()).hexdigest() == manifest[field], f"Hash mismatch in {name}")
     design = root / "flying-wing-1"
     checked = []
@@ -200,7 +202,7 @@ def verify(root, baseline):
         checked.append(dict(label=sample["label"], arm=sample["arm"], run_id=run_id,
                             evidence_bytes=sum(path.stat().st_size for path in directory.rglob("*") if path.is_file()),
                             raw_artifacts=len(index["raw_artifacts"])))
-    return dict(schema_version=1, source_revision=SOURCE, solver_calls=0, attempts=checked,
+    return dict(schema_version=1, source_revision=source, solver_calls=0, attempts=checked,
                 cruise_profile=cruise_reference[2], vsm_curve=lift_reference)
 
 
