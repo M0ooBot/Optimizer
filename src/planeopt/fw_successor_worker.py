@@ -39,7 +39,13 @@ def _solve(directory):
     options = {"speed_ms": m2["mission"]["cruise"]["speed_ms"]} if m2 else {}
     prepared = prepare_native(request["design"], request["revision"], catalog_dir=request["catalog"],
                               avl_command=request["avl_command"], fins=request["fins"], **options)
-    write_message(directory, "geometry.json", dict(geometry=prepared.geometry, bindings=prepared.bindings,
+    bindings = prepared.bindings
+    if m2:
+        from .fw_successor_m2 import reference_identities
+
+        identities = reference_identities(m2["mission"], m2["vsm_enabled"])
+        bindings = dict(bindings, m2_methods=identities)
+    write_message(directory, "geometry.json", dict(geometry=prepared.geometry, bindings=bindings,
                                                   finished_at=perf_counter()))
     dispatch = None
     while dispatch is None:
@@ -71,7 +77,12 @@ def _solve(directory):
             write_message(directory, f"reference-{method}.json", evidence)
             write_message(directory, f"reference-{method}-completion.json", {"available_at": perf_counter()})
 
-        run_references(prepared, m2["mission"], m2["vsm_enabled"], request["cutoff"], cruise, publish)
+        def fail(method, error):
+            write_message(directory, "branch-error.json",
+                          dict(method=method, type=type(error).__name__, message=str(error), at=perf_counter()))
+
+        run_references(prepared, m2["mission"], m2["vsm_enabled"], request["cutoff"], cruise, publish,
+                       vsm_identity=identities["vsm"], fail=fail)
     else:
         cruise()
 

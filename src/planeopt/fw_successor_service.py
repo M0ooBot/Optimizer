@@ -334,7 +334,7 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
 
 def _request(design, revision, catalog_dir, started, deadline, phases, handoff, stopping, fins,
              avl_command, parent, event, capture, mission_path=None, vsm_enabled=True):
-    from .fw_successor_m2 import check_mission_bindings, read_mission
+    from .fw_successor_m2 import check_mission_bindings, read_mission, reference_identities, validate_reference
     from .fw_successor_store import save_successor_run
 
     engine = M2_ENGINE if mission_path else ENGINE
@@ -365,6 +365,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         if _snapshot_hashes(snapshot) != hashes:
             raise ValueError("Frozen input bytes changed before successor publication")
         _check_solver(bindings)
+        if mission and reference_identities(mission, vsm_enabled) != bindings["m2"]["methods"]:
+            raise ValueError("M2 reference solver or model identity changed")
         check_cancelled()
 
     capture_started = perf_counter()
@@ -396,6 +398,12 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         references = {}
         methods = REFERENCES if vsm_enabled else REFERENCES[:-1]
 
+        def check_branch_error():
+            if failure := worker.read("branch-error"):
+                raise RuntimeError(
+                    f"Successor {failure['method']} branch {failure['type']}. {failure['message']}"
+                )
+
         def observe_references(cutoff):
             for method in methods:
                 if method in references:
@@ -405,6 +413,10 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                     evidence = worker.read(f"reference-{method}")
                     if not isinstance(evidence, dict) or not evidence.get("status"):
                         raise RuntimeError(f"Successor worker omitted completed {method} evidence")
+                    validate_reference(method, evidence, mission, bindings["m2"]["methods"],
+                                       outcome["loads"] if outcome else None)
+                    if method == "avl" and evidence["counts"] != outcome["counts"]:
+                        raise ValueError("M2 AVL reference counts differ from the bound attempt")
                     references[method] = evidence
                     emit(method, case_id=VSM_CASE if method == "vsm" else CASE_ID,
                          status=evidence["status"], counts=evidence.get("counts"),
@@ -416,6 +428,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
             while True:
                 check_cancelled()
                 worker.sample()
+                if mission:
+                    check_branch_error()
                 if bindings is None and (prepared := worker.read("geometry")) is not None:
                     if prepared["finished_at"] < completion_cutoff:
                         bindings = _validate_bindings(prepared["bindings"], revision, hashes, design.name, catalog)
@@ -423,9 +437,10 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                             raise ValueError("The successor worker changed the requested fin configuration")
                         if mission:
                             check_mission_bindings(mission, bindings, prepared["geometry"])
-                            bindings["m2"] = dict(mission=mission, vsm_enabled=vsm_enabled)
+                            bindings["m2"] = dict(mission=mission, vsm_enabled=vsm_enabled,
+                                                  methods=bindings.pop("m2_methods"))
                             if parent is not None and parent.get("bindings", {}).get("m2") != bindings["m2"]:
-                                raise ValueError("The successor parent has a different mission or VSM setting")
+                                raise ValueError("The successor parent has different M2 mission or method bindings")
                         _parent_matches(parent, bindings)
                         check_bindings()
                         if perf_counter() < completion_cutoff:
@@ -468,6 +483,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         phases.update(work_s=cleanup_started - worker_started, cleanup_s=perf_counter() - cleanup_started)
         check_cancelled()
 
+        if mission:
+            check_branch_error()
         invocation = worker.read("invocation")
         if error := worker.read("error"):
             if error["type"] == "NativeCutoff" and deadline and status == 0:
@@ -521,6 +538,12 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
             required = {"totals.txt", "body.txt", "stability.txt", "strips.txt", "cpoml.dat"}
             if not required <= artifacts.keys():
                 raise ValueError(f"Missing required native artifacts {sorted(required - artifacts.keys())}")
+            if mission:
+                for method in ("avl", "profile"):
+                    digests = references[method].get("source_sha256", {})
+                    if any(name not in artifacts or sha256(artifacts[name]).hexdigest() != digest
+                           for name, digest in digests.items()):
+                        raise ValueError(f"M2 {method} source differs from captured native artifact")
         reason = None if full_capture else stop_reason if outcome is None else "capture_disabled"
         cases = _assemble_cases((CASE_ID,), [(CASE_ID, outcome["loads"])] if outcome else [],
                                 {CASE_ID: dict(status="interrupted" if dispatched else "unstarted", omission=reason)})
@@ -549,7 +572,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                                             for method, row in references.items() if row["status"] != "complete"],
                           references=references)
             record["runtime"] = worker.report(
-                numerical_workers=2 if vsm_enabled and mission["low_speed"] and len(os.sched_getaffinity(0)) >= 2 else 1
+                numerical_workers=2 if (bindings["m2"]["methods"]["vsm"]["status"] == "available"
+                                        and len(os.sched_getaffinity(0)) >= 2) else 1
             )
         saved = save_successor_run(design, record, inputs=snapshot, artifacts=artifacts,
                                    check=check_bindings, run_id=run_id, commit=handoff.commit)

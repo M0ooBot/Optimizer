@@ -67,11 +67,11 @@ def test_independent_references_preserve_cruise_on_scoped_failure(monkeypatch, f
         if fault == "unexpected":
             raise RuntimeError("VSM adapter crashed")
         if fault == "missing VSM":
-            raise ModuleNotFoundError("No VSM installation", name="VSM")
+            pytest.fail("Unavailable VSM must be excluded before dispatch")
         return {"status": "complete"}
 
     def cruise():
-        if mission["low_speed"] is not None:
+        if mission["low_speed"] is not None and fault != "missing VSM":
             assert started.wait(5), "VSM should start independently from native cruise"
         completed["loads"] = native
         return native
@@ -85,7 +85,8 @@ def test_independent_references_preserve_cruise_on_scoped_failure(monkeypatch, f
         with pytest.raises(RuntimeError, match="adapter crashed"):
             m2.run_references(prepared, mission, True, None, cruise, completed.__setitem__)
         return
-    m2.run_references(prepared, mission, True, None, cruise, completed.__setitem__)
+    identity = {"status": "unavailable", "reason": "vsm_dependency_missing"} if fault == "missing VSM" else None
+    m2.run_references(prepared, mission, True, None, cruise, completed.__setitem__, vsm_identity=identity)
     assert completed["loads"] is native
     assert completed["avl"]["loads_preserved"] and completed["avl"]["status"] == "complete"
     assert completed["profile"]["status"] == ("unsupported" if fault == "profile" else "complete")
