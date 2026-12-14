@@ -21,6 +21,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,up,attached,fixed alpha,CL,VSM,TE-text-opening,5,5,0.11293533545709995,0.11293533545709995,0.21154733655357905
 80000,up,attached,fixed alpha,CL,VSM,tip-corner-relief,5,5,0.1108978856835309,0.1108978856835309,0.20968620462348986
 80000,up,attached,fixed alpha,CL,AVL,baseline,5,5,0.4683547979870858,0.4683547979870858,0.5582452727861827
+80000,up,attached,fixed alpha,CL,AVL,thickness-minus,5,5,0.4666323290777627,0.4666323290777627,0.5563989796789367
+80000,up,attached,fixed alpha,CL,AVL,thickness-plus,5,5,0.47042457783839253,0.47042457783839253,0.5604469962562096
+80000,up,attached,fixed alpha,CL,AVL,camber-minus,5,5,0.46349122102671814,0.46349122102671814,0.5534877493322278
+80000,up,attached,fixed alpha,CL,AVL,camber-plus,5,5,0.47339401349822285,0.47339401349822285,0.5631742858466428
+80000,up,attached,fixed alpha,CL,AVL,combined-mm,5,5,0.464907954605193,0.464907954605193,0.5547903999448617
+80000,up,attached,fixed alpha,CL,AVL,combined-mp,5,5,0.47002478268392267,0.47002478268392267,0.5597955265668958
+80000,up,attached,fixed alpha,CL,AVL,combined-pm,5,5,0.4669824982342433,0.4669824982342433,0.5569902376887997
+80000,up,attached,fixed alpha,CL,AVL,combined-pp,5,5,0.4717690076673854,0.4717690076673854,0.5616721904797076
+80000,up,attached,fixed alpha,CL,AVL,TE-text-opening,5,5,0.46843188883096804,0.46843188883096804,0.5583206715572947
+80000,up,attached,fixed alpha,CL,AVL,tip-corner-relief,5,5,0.467899389236557,0.467899389236557,0.5577736111897317
 80000,up,attached,fixed alpha,Cm,LL,baseline,5,5,-0.04083355552077374,0.04083355552077374,0.04504478911077281
 80000,up,attached,fixed alpha,Cm,VSM,baseline,5,5,-0.04157940144195393,0.04157940144195393,0.04704716766825073
 80000,up,attached,fixed alpha,Cm,LL,thickness-minus,5,5,-0.042720432373471444,0.042720432373471444,0.047683839610093315
@@ -42,7 +52,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,up,attached,fixed alpha,Cm,LL,TE-text-opening,5,5,-0.04129737725609028,0.04129737725609028,0.045522610095739574
 80000,up,attached,fixed alpha,Cm,VSM,TE-text-opening,5,5,-0.042163881315188126,0.042163881315188126,0.04766373224810008
 80000,up,attached,fixed alpha,Cm,VSM,tip-corner-relief,5,5,-0.041075579620313926,0.041075579620313926,0.046529208299167235
-80000,up,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.06923863485955004,0.06923863485955004,0.07688782217503923
+80000,up,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.06923863485955015,0.06923863485955015,0.07688782217503934
+80000,up,attached,fixed alpha,Cm,AVL,thickness-minus,5,5,-0.06944776418111494,0.06944776418111494,0.07709768503946993
+80000,up,attached,fixed alpha,Cm,AVL,thickness-plus,5,5,-0.0690598297472637,0.0690598297472637,0.07670833444994982
+80000,up,attached,fixed alpha,Cm,AVL,camber-minus,5,5,-0.06791638123499302,0.06791638123499302,0.07556235870577202
+80000,up,attached,fixed alpha,Cm,AVL,camber-plus,5,5,-0.07061314169537833,0.07061314169537833,0.07826566570314042
+80000,up,attached,fixed alpha,Cm,AVL,combined-mm,5,5,-0.06864868566365365,0.06864868566365365,0.07629655738385743
+80000,up,attached,fixed alpha,Cm,AVL,combined-mp,5,5,-0.07004454641513994,0.07004454641513994,0.07769580666361453
+80000,up,attached,fixed alpha,Cm,AVL,combined-pm,5,5,-0.06850088118544395,0.06850088118544395,0.07614815513874354
+80000,up,attached,fixed alpha,Cm,AVL,combined-pp,5,5,-0.0698012976943031,0.0698012976943031,0.07745172847856663
+80000,up,attached,fixed alpha,Cm,AVL,TE-text-opening,5,5,-0.06925493979215944,0.06925493979215944,0.07690416668877503
+80000,up,attached,fixed alpha,Cm,AVL,tip-corner-relief,5,5,-0.06885456863290858,0.06885456863290858,0.07650284387107423
 80000,up,attached,matched CL,CD,LL,baseline,5,5,-0.030514769723051734,0.030514769723051734,0.05787482437573643
 80000,up,attached,matched CL,CD,VSM,baseline,5,5,-0.031668429108745386,0.031668429108745386,0.058643589867311954
 80000,up,attached,matched CL,CD,LL,thickness-minus,5,5,-0.03100239413954693,0.03100239413954693,0.059086376065490664
@@ -65,6 +85,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,up,attached,matched CL,CD,VSM,TE-text-opening,5,5,-0.031687832032537694,0.031687832032537694,0.0586790367044422
 80000,up,attached,matched CL,CD,VSM,tip-corner-relief,5,5,-0.03171904135708735,0.03171904135708735,0.05868645196995295
 80000,up,attached,matched CL,CD,AVL,baseline,5,0,,,
+80000,up,attached,matched CL,CD,AVL,thickness-minus,5,0,,,
+80000,up,attached,matched CL,CD,AVL,thickness-plus,5,0,,,
+80000,up,attached,matched CL,CD,AVL,camber-minus,5,0,,,
+80000,up,attached,matched CL,CD,AVL,camber-plus,5,0,,,
+80000,up,attached,matched CL,CD,AVL,combined-mm,5,0,,,
+80000,up,attached,matched CL,CD,AVL,combined-mp,5,0,,,
+80000,up,attached,matched CL,CD,AVL,combined-pm,5,0,,,
+80000,up,attached,matched CL,CD,AVL,combined-pp,5,0,,,
+80000,up,attached,matched CL,CD,AVL,TE-text-opening,5,0,,,
+80000,up,attached,matched CL,CD,AVL,tip-corner-relief,5,0,,,
 80000,up,high angle,fixed alpha,CL,LL,baseline,6,6,0.06215420795880391,0.2296757477579557,0.32632882929023777
 80000,up,high angle,fixed alpha,CL,VSM,baseline,6,6,0.4566242989720772,0.4566242989720772,0.626752516855674
 80000,up,high angle,fixed alpha,CL,LL,thickness-minus,6,6,0.06361744349377611,0.2321219621156072,0.3307545968610468
@@ -86,7 +116,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,up,high angle,fixed alpha,CL,LL,TE-text-opening,6,6,0.0629225291882467,0.23011912282032368,0.32754001233749386
 80000,up,high angle,fixed alpha,CL,VSM,TE-text-opening,6,6,0.4584129862966297,0.4584129862966297,0.6282829417614946
 80000,up,high angle,fixed alpha,CL,VSM,tip-corner-relief,6,6,0.45781075056483767,0.45781075056483767,0.6288111589485064
-80000,up,high angle,fixed alpha,CL,AVL,baseline,6,6,0.7778545792712528,0.7778545792712528,0.9928120526167761
+80000,up,high angle,fixed alpha,CL,AVL,baseline,6,6,0.7778545792712532,0.7778545792712532,0.992812052616777
+80000,up,high angle,fixed alpha,CL,AVL,thickness-minus,6,6,0.7758715876847956,0.7758715876847956,0.990764352428519
+80000,up,high angle,fixed alpha,CL,AVL,thickness-plus,6,6,0.7801938967357295,0.7801938967357295,0.99521165889824
+80000,up,high angle,fixed alpha,CL,AVL,camber-minus,6,6,0.7734303077566481,0.7734303077566481,0.988675299623982
+80000,up,high angle,fixed alpha,CL,AVL,camber-plus,6,6,0.7824377910321593,0.7824377910321593,0.997097027930697
+80000,up,high angle,fixed alpha,CL,AVL,combined-mm,6,6,0.7745045839060077,0.7745045839060077,0.9895799817002731
+80000,up,high angle,fixed alpha,CL,AVL,combined-mp,6,6,0.7791589132917475,0.7791589132917475,0.9939317001015389
+80000,up,high angle,fixed alpha,CL,AVL,combined-pm,6,6,0.7768314086472322,0.7768314086472322,0.991960112993411
+80000,up,high angle,fixed alpha,CL,AVL,combined-pp,6,6,0.781185083912353,0.781185083912353,0.996030622455081
+80000,up,high angle,fixed alpha,CL,AVL,TE-text-opening,6,6,0.7779246731364203,0.7779246731364203,0.992877572432495
+80000,up,high angle,fixed alpha,CL,AVL,tip-corner-relief,6,6,0.7773842984459479,0.7773842984459479,0.9923570732410429
 80000,up,high angle,fixed alpha,Cm,LL,baseline,6,6,-0.015632598969306213,0.02347130173188081,0.04150304895244791
 80000,up,high angle,fixed alpha,Cm,VSM,baseline,6,6,-0.030856098954435234,0.030856098954435234,0.043573424433622665
 80000,up,high angle,fixed alpha,Cm,LL,thickness-minus,6,6,-0.01715317329956328,0.024737045968366497,0.044418046154413776
@@ -108,7 +148,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,up,high angle,fixed alpha,Cm,LL,TE-text-opening,6,6,-0.01606369628720206,0.023650508481580887,0.042003685702542176
 80000,up,high angle,fixed alpha,Cm,VSM,TE-text-opening,6,6,-0.03138114492260222,0.03138114492260222,0.04413733395526934
 80000,up,high angle,fixed alpha,Cm,VSM,tip-corner-relief,6,6,-0.030363541182601424,0.030363541182601424,0.04312280557801912
-80000,up,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.015949689754111155,0.021232338071494824,0.04561808988475194
+80000,up,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.01594968975411132,0.021232338071494886,0.04561808988475213
+80000,up,high angle,fixed alpha,Cm,AVL,thickness-minus,6,6,-0.016388375481704357,0.021328971287586887,0.045959254809281536
+80000,up,high angle,fixed alpha,Cm,AVL,thickness-plus,6,6,-0.01551502831918689,0.021143273974350087,0.04529280626426002
+80000,up,high angle,fixed alpha,Cm,AVL,camber-minus,6,6,-0.014711058534494554,0.020787338331662523,0.044326307752526634
+80000,up,high angle,fixed alpha,Cm,AVL,camber-plus,6,6,-0.017237269534021438,0.021694923439264806,0.04696092102650132
+80000,up,high angle,fixed alpha,Cm,AVL,combined-mm,6,6,-0.015522315893995303,0.02104733745500671,0.04511234765434924
+80000,up,high angle,fixed alpha,Cm,AVL,combined-mp,6,6,-0.01682989715336922,0.021517109194462956,0.04647603950071552
+80000,up,high angle,fixed alpha,Cm,AVL,combined-pm,6,6,-0.015127002746789278,0.02096982111347014,0.044823160933874034
+80000,up,high angle,fixed alpha,Cm,AVL,combined-pp,6,6,-0.016345174736766357,0.021407471309960055,0.04609360741702312
+80000,up,high angle,fixed alpha,Cm,AVL,TE-text-opening,6,6,-0.01596496351351274,0.021237825437179003,0.04563401906192252
+80000,up,high angle,fixed alpha,Cm,AVL,tip-corner-relief,6,6,-0.015611695101996836,0.021105437226851802,0.04525515309008213
 80000,up,high angle,fixed alpha,CD,LL,baseline,6,6,-0.10560607020552232,0.10560607020552232,0.1830615014046174
 80000,up,high angle,fixed alpha,CD,VSM,baseline,6,6,-0.06398715211405105,0.06398715211405105,0.09065542859825168
 80000,up,high angle,fixed alpha,CD,LL,thickness-minus,6,6,-0.10490921740825065,0.10490921740825065,0.18270011718098572
@@ -131,6 +181,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,up,high angle,fixed alpha,CD,VSM,TE-text-opening,6,6,-0.06362285413176313,0.06362285413176313,0.09023253438702955
 80000,up,high angle,fixed alpha,CD,VSM,tip-corner-relief,6,6,-0.06375443840350807,0.06375443840350807,0.09017601829101674
 80000,up,high angle,fixed alpha,CD,AVL,baseline,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,thickness-minus,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,thickness-plus,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,camber-minus,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,camber-plus,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,combined-mm,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,combined-mp,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,combined-pm,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,combined-pp,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,TE-text-opening,6,0,,,
+80000,up,high angle,fixed alpha,CD,AVL,tip-corner-relief,6,0,,,
 80000,down,attached,fixed alpha,CL,LL,baseline,5,5,0.22430577792811396,0.22430577792811396,0.33572446572644843
 80000,down,attached,fixed alpha,CL,VSM,baseline,5,5,0.11212669741828574,0.11212669741828574,0.2093109378397897
 80000,down,attached,fixed alpha,CL,LL,thickness-minus,5,5,0.2395996503198134,0.2395996503198134,0.3434724941495775
@@ -152,7 +212,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,down,attached,fixed alpha,CL,LL,TE-text-opening,5,5,0.22623608267854864,0.22623608267854864,0.33734892745717837
 80000,down,attached,fixed alpha,CL,VSM,TE-text-opening,5,5,0.11415554488153079,0.11415554488153079,0.2113896561982731
 80000,down,attached,fixed alpha,CL,VSM,tip-corner-relief,5,5,0.11211810227296275,0.11211810227296275,0.20952852327930882
-80000,down,attached,fixed alpha,CL,AVL,baseline,5,5,0.4695762077430257,0.4695762077430257,0.5580875501907929
+80000,down,attached,fixed alpha,CL,AVL,baseline,5,5,0.4695762077430258,0.4695762077430258,0.5580875501907929
+80000,down,attached,fixed alpha,CL,AVL,thickness-minus,5,5,0.4678537388337027,0.4678537388337027,0.5562412570835469
+80000,down,attached,fixed alpha,CL,AVL,thickness-plus,5,5,0.4716459875943325,0.4716459875943325,0.5602892736608198
+80000,down,attached,fixed alpha,CL,AVL,camber-minus,5,5,0.464712630782658,0.464712630782658,0.553330026736838
+80000,down,attached,fixed alpha,CL,AVL,camber-plus,5,5,0.47461542325416284,0.47461542325416284,0.5630165632512529
+80000,down,attached,fixed alpha,CL,AVL,combined-mm,5,5,0.46612936436113295,0.46612936436113295,0.5546326773494719
+80000,down,attached,fixed alpha,CL,AVL,combined-mp,5,5,0.47124619243986265,0.47124619243986265,0.559637803971506
+80000,down,attached,fixed alpha,CL,AVL,combined-pm,5,5,0.46820390799018324,0.46820390799018324,0.5568325150934099
+80000,down,attached,fixed alpha,CL,AVL,combined-pp,5,5,0.4729904174233253,0.4729904174233253,0.5615144678843178
+80000,down,attached,fixed alpha,CL,AVL,TE-text-opening,5,5,0.469653298586908,0.469653298586908,0.5581629489619049
+80000,down,attached,fixed alpha,CL,AVL,tip-corner-relief,5,5,0.4691207989924969,0.4691207989924969,0.5576158885943419
 80000,down,attached,fixed alpha,Cm,LL,baseline,5,5,-0.040559689816897344,0.040559689816897344,0.045315353213336934
 80000,down,attached,fixed alpha,Cm,VSM,baseline,5,5,-0.04130556229358508,0.04130556229358508,0.0473177896144244
 80000,down,attached,fixed alpha,Cm,LL,thickness-minus,5,5,-0.04244656666959505,0.04244656666959505,0.04795440371265744
@@ -174,7 +244,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,down,attached,fixed alpha,Cm,LL,TE-text-opening,5,5,-0.041023511552213884,0.041023511552213884,0.0457931741983037
 80000,down,attached,fixed alpha,Cm,VSM,TE-text-opening,5,5,-0.04189004240343254,0.04189004240343254,0.04793435363454357
 80000,down,attached,fixed alpha,Cm,VSM,tip-corner-relief,5,5,-0.04080174042105595,0.04080174042105595,0.04679982823857651
-80000,down,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.06896476915567365,0.06896476915567365,0.07715838627760335
+80000,down,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.06896476915567376,0.06896476915567376,0.07715838627760346
+80000,down,attached,fixed alpha,Cm,AVL,thickness-minus,5,5,-0.06917389847723854,0.06917389847723854,0.07736824914203405
+80000,down,attached,fixed alpha,Cm,AVL,thickness-plus,5,5,-0.0687859640433873,0.0687859640433873,0.07697889855251394
+80000,down,attached,fixed alpha,Cm,AVL,camber-minus,5,5,-0.06764251553111662,0.06764251553111662,0.07583292280833615
+80000,down,attached,fixed alpha,Cm,AVL,camber-plus,5,5,-0.07033927599150194,0.07033927599150194,0.07853622980570454
+80000,down,attached,fixed alpha,Cm,AVL,combined-mm,5,5,-0.06837481995977726,0.06837481995977726,0.07656712148642156
+80000,down,attached,fixed alpha,Cm,AVL,combined-mp,5,5,-0.06977068071126354,0.06977068071126354,0.07796637076617866
+80000,down,attached,fixed alpha,Cm,AVL,combined-pm,5,5,-0.06822701548156755,0.06822701548156755,0.07641871924130766
+80000,down,attached,fixed alpha,Cm,AVL,combined-pp,5,5,-0.0695274319904267,0.0695274319904267,0.07772229258113075
+80000,down,attached,fixed alpha,Cm,AVL,TE-text-opening,5,5,-0.06898107408828305,0.06898107408828305,0.07717473079133916
+80000,down,attached,fixed alpha,Cm,AVL,tip-corner-relief,5,5,-0.06858070292903218,0.06858070292903218,0.07677340797363835
 80000,down,attached,matched CL,CD,LL,baseline,5,5,-0.02917913869579707,0.02917913869579707,0.05556201432910661
 80000,down,attached,matched CL,CD,VSM,baseline,5,5,-0.03037414775959423,0.03037414775959423,0.056330592380684996
 80000,down,attached,matched CL,CD,LL,thickness-minus,5,5,-0.02968004238067439,0.02968004238067439,0.056773374975376795
@@ -197,6 +277,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,down,attached,matched CL,CD,VSM,TE-text-opening,5,5,-0.03039380260962511,0.03039380260962511,0.05636598436655994
 80000,down,attached,matched CL,CD,VSM,tip-corner-relief,5,5,-0.03042481344129529,0.03042481344129529,0.056373456830931895
 80000,down,attached,matched CL,CD,AVL,baseline,5,0,,,
+80000,down,attached,matched CL,CD,AVL,thickness-minus,5,0,,,
+80000,down,attached,matched CL,CD,AVL,thickness-plus,5,0,,,
+80000,down,attached,matched CL,CD,AVL,camber-minus,5,0,,,
+80000,down,attached,matched CL,CD,AVL,camber-plus,5,0,,,
+80000,down,attached,matched CL,CD,AVL,combined-mm,5,0,,,
+80000,down,attached,matched CL,CD,AVL,combined-mp,5,0,,,
+80000,down,attached,matched CL,CD,AVL,combined-pm,5,0,,,
+80000,down,attached,matched CL,CD,AVL,combined-pp,5,0,,,
+80000,down,attached,matched CL,CD,AVL,TE-text-opening,5,0,,,
+80000,down,attached,matched CL,CD,AVL,tip-corner-relief,5,0,,,
 80000,down,high angle,fixed alpha,CL,LL,baseline,6,6,0.05960172546236051,0.2263874377901733,0.317239525467493
 80000,down,high angle,fixed alpha,CL,VSM,baseline,6,1,0.26150707470263923,0.26150707470263923,0.26150707470263923
 80000,down,high angle,fixed alpha,CL,LL,thickness-minus,6,6,0.06106496099733272,0.22883365214782483,0.32166529303830205
@@ -218,7 +308,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,down,high angle,fixed alpha,CL,LL,TE-text-opening,6,6,0.06037004669180331,0.22683081285254134,0.3184507085147491
 80000,down,high angle,fixed alpha,CL,VSM,TE-text-opening,6,1,0.2635401724551779,0.2635401724551779,0.2635401724551779
 80000,down,high angle,fixed alpha,CL,VSM,tip-corner-relief,6,0,,,
-80000,down,high angle,fixed alpha,CL,AVL,baseline,6,6,0.7753020967748094,0.7753020967748094,0.9894831954739189
+80000,down,high angle,fixed alpha,CL,AVL,baseline,6,6,0.7753020967748099,0.7753020967748099,0.9894831954739198
+80000,down,high angle,fixed alpha,CL,AVL,thickness-minus,6,6,0.7733191051883522,0.7733191051883522,0.9874354952856619
+80000,down,high angle,fixed alpha,CL,AVL,thickness-plus,6,6,0.7776414142392861,0.7776414142392861,0.9918828017553829
+80000,down,high angle,fixed alpha,CL,AVL,camber-minus,6,6,0.770877825260205,0.770877825260205,0.9853464424811249
+80000,down,high angle,fixed alpha,CL,AVL,camber-plus,6,6,0.7798853085357159,0.7798853085357159,0.9937681707878399
+80000,down,high angle,fixed alpha,CL,AVL,combined-mm,6,6,0.7719521014095642,0.7719521014095642,0.9862511245574159
+80000,down,high angle,fixed alpha,CL,AVL,combined-mp,6,6,0.7766064307953041,0.7766064307953041,0.9906028429586817
+80000,down,high angle,fixed alpha,CL,AVL,combined-pm,6,6,0.7742789261507889,0.7742789261507889,0.9886312558505539
+80000,down,high angle,fixed alpha,CL,AVL,combined-pp,6,6,0.7786326014159096,0.7786326014159096,0.9927017653122239
+80000,down,high angle,fixed alpha,CL,AVL,TE-text-opening,6,6,0.775372190639977,0.775372190639977,0.9895487152896378
+80000,down,high angle,fixed alpha,CL,AVL,tip-corner-relief,6,6,0.7748318159495046,0.7748318159495046,0.9890282160981858
 80000,down,high angle,fixed alpha,Cm,LL,baseline,6,6,-0.015071776561931519,0.023020473988018087,0.040014574376176726
 80000,down,high angle,fixed alpha,Cm,VSM,baseline,6,1,-0.042084949857544546,0.042084949857544546,0.042084949857544546
 80000,down,high angle,fixed alpha,Cm,LL,thickness-minus,6,6,-0.01659235089218859,0.024286218224503775,0.04292957157814259
@@ -240,7 +340,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,down,high angle,fixed alpha,Cm,LL,TE-text-opening,6,6,-0.01550287387982737,0.023199680737718165,0.04051521112627099
 80000,down,high angle,fixed alpha,Cm,VSM,TE-text-opening,6,1,-0.042648859379086995,0.042648859379086995,0.042648859379086995
 80000,down,high angle,fixed alpha,Cm,VSM,tip-corner-relief,6,0,,,
-80000,down,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.015388867346736465,0.020588810787254996,0.04412961530848075
+80000,down,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.015388867346736631,0.020588810787255062,0.044129615308480946
+80000,down,high angle,fixed alpha,Cm,AVL,thickness-minus,6,6,-0.015827553074329665,0.02068544400334706,0.04447078023301035
+80000,down,high angle,fixed alpha,Cm,AVL,thickness-plus,6,6,-0.014954205911812199,0.02049974669011026,0.043804331687988834
+80000,down,high angle,fixed alpha,Cm,AVL,camber-minus,6,6,-0.014150236127119862,0.0201438110474227,0.042837833176255447
+80000,down,high angle,fixed alpha,Cm,AVL,camber-plus,6,6,-0.016676447126646746,0.02105139615502498,0.04547244645023013
+80000,down,high angle,fixed alpha,Cm,AVL,combined-mm,6,6,-0.014961493486620611,0.02040381017076688,0.04362387307807805
+80000,down,high angle,fixed alpha,Cm,AVL,combined-mp,6,6,-0.016269074745994528,0.02087358191022313,0.044987564924444334
+80000,down,high angle,fixed alpha,Cm,AVL,combined-pm,6,6,-0.014566180339414586,0.020326293829230315,0.04333468635760285
+80000,down,high angle,fixed alpha,Cm,AVL,combined-pp,6,6,-0.015784352329391665,0.020763944025720227,0.04460513284075193
+80000,down,high angle,fixed alpha,Cm,AVL,TE-text-opening,6,6,-0.015404141106138048,0.020594298152939176,0.044145544485651333
+80000,down,high angle,fixed alpha,Cm,AVL,tip-corner-relief,6,6,-0.015050872694622144,0.020461909942611975,0.04376667851381094
 80000,down,high angle,fixed alpha,CD,LL,baseline,6,6,-0.10428402583346158,0.10428402583346158,0.18047627243997166
 80000,down,high angle,fixed alpha,CD,VSM,baseline,6,1,-0.03860140546555117,0.03860140546555117,0.03860140546555117
 80000,down,high angle,fixed alpha,CD,LL,thickness-minus,6,6,-0.10358717303618992,0.10358717303618992,0.18011488821633997
@@ -263,6 +373,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 80000,down,high angle,fixed alpha,CD,VSM,TE-text-opening,6,1,-0.03831722249765786,0.03831722249765786,0.03831722249765786
 80000,down,high angle,fixed alpha,CD,VSM,tip-corner-relief,6,0,,,
 80000,down,high angle,fixed alpha,CD,AVL,baseline,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,thickness-minus,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,thickness-plus,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,camber-minus,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,camber-plus,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,combined-mm,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,combined-mp,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,combined-pm,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,combined-pp,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,TE-text-opening,6,0,,,
+80000,down,high angle,fixed alpha,CD,AVL,tip-corner-relief,6,0,,,
 100000,up,attached,fixed alpha,CL,LL,baseline,5,5,0.08607766821420623,0.08607766821420623,0.11080672632355149
 100000,up,attached,fixed alpha,CL,VSM,baseline,5,5,-0.012667528742543177,0.01815333541048314,0.05048136852402885
 100000,up,attached,fixed alpha,CL,LL,thickness-minus,5,5,0.09194608238800554,0.09194608238800554,0.1174736456312162
@@ -284,7 +404,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,up,attached,fixed alpha,CL,LL,TE-text-opening,5,5,0.08760403149045778,0.08760403149045778,0.11231032929782914
 100000,up,attached,fixed alpha,CL,VSM,TE-text-opening,5,5,-0.010873396841658856,0.017850047051499496,0.04884783609199961
 100000,up,attached,fixed alpha,CL,VSM,tip-corner-relief,5,5,-0.012654295013759698,0.01808384398307015,0.050229595205674604
-100000,up,attached,fixed alpha,CL,AVL,baseline,5,5,0.2791287760059896,0.2791287760059896,0.3008195136223255
+100000,up,attached,fixed alpha,CL,AVL,baseline,5,5,0.2791287760059897,0.2791287760059897,0.3008195136223255
+100000,up,attached,fixed alpha,CL,AVL,thickness-minus,5,5,0.2774063070966666,0.2774063070966666,0.29909139201070056
+100000,up,attached,fixed alpha,CL,AVL,thickness-plus,5,5,0.2811985558572964,0.2811985558572964,0.3028959742912276
+100000,up,attached,fixed alpha,CL,AVL,camber-minus,5,5,0.2742651990456219,0.2742651990456219,0.29594315691089945
+100000,up,attached,fixed alpha,CL,AVL,camber-plus,5,5,0.28416799151712674,0.28416799151712674,0.3058719703322186
+100000,up,attached,fixed alpha,CL,AVL,combined-mm,5,5,0.2756819326240968,0.2756819326240968,0.2973630319938625
+100000,up,attached,fixed alpha,CL,AVL,combined-mp,5,5,0.2807987607028265,0.2807987607028265,0.30249330441733946
+100000,up,attached,fixed alpha,CL,AVL,combined-pm,5,5,0.2777564762531472,0.2777564762531472,0.2994442190890305
+100000,up,attached,fixed alpha,CL,AVL,combined-pp,5,5,0.2825429856862892,0.2825429856862892,0.3042433065658565
+100000,up,attached,fixed alpha,CL,AVL,TE-text-opening,5,5,0.2792058668498719,0.2792058668498719,0.30089680742992364
+100000,up,attached,fixed alpha,CL,AVL,tip-corner-relief,5,5,0.2786733672554608,0.2786733672554608,0.3003624203283446
 100000,up,attached,fixed alpha,Cm,LL,baseline,5,5,-0.048444584239730165,0.048444584239730165,0.05597230315543372
 100000,up,attached,fixed alpha,Cm,VSM,baseline,5,5,-0.050997229794952026,0.050997229794952026,0.06095841581443889
 100000,up,attached,fixed alpha,Cm,LL,thickness-minus,5,5,-0.04926370699007791,0.04926370699007791,0.05753305148378915
@@ -306,7 +436,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,up,attached,fixed alpha,Cm,LL,TE-text-opening,5,5,-0.04889465716030589,0.04889465716030589,0.05640896493786063
 100000,up,attached,fixed alpha,Cm,VSM,TE-text-opening,5,5,-0.0515786021150878,0.0515786021150878,0.06153996603817283
 100000,up,attached,fixed alpha,Cm,VSM,tip-corner-relief,5,5,-0.0504772951326663,0.0504772951326663,0.0604499243100034
-100000,up,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.0640956012625231,0.0640956012625231,0.06854765159127926
+100000,up,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.06409560126252323,0.06409560126252323,0.06854765159127937
+100000,up,attached,fixed alpha,Cm,AVL,thickness-minus,5,5,-0.064304730584088,0.064304730584088,0.06879790563679888
+100000,up,attached,fixed alpha,Cm,AVL,thickness-plus,5,5,-0.06391679615023678,0.06391679615023678,0.06836816386618985
+100000,up,attached,fixed alpha,Cm,AVL,camber-minus,5,5,-0.06277334763796609,0.06277334763796609,0.06722586000545597
+100000,up,attached,fixed alpha,Cm,AVL,camber-plus,5,5,-0.06547010809835141,0.06547010809835141,0.06992549511938045
+100000,up,attached,fixed alpha,Cm,AVL,combined-mm,5,5,-0.06350565206662673,0.06350565206662673,0.06797935731785418
+100000,up,attached,fixed alpha,Cm,AVL,combined-mp,5,5,-0.064901512818113,0.064901512818113,0.06937008515808668
+100000,up,attached,fixed alpha,Cm,AVL,combined-pm,5,5,-0.06335784758841703,0.06335784758841703,0.06780798455498357
+100000,up,attached,fixed alpha,Cm,AVL,combined-pp,5,5,-0.06465826409727618,0.06465826409727618,0.06911155789480666
+100000,up,attached,fixed alpha,Cm,AVL,TE-text-opening,5,5,-0.06411190619513252,0.06411190619513252,0.06856399610501507
+100000,up,attached,fixed alpha,Cm,AVL,tip-corner-relief,5,5,-0.06371153503588164,0.06371153503588164,0.06816475115963677
 100000,up,attached,matched CL,CD,LL,baseline,5,5,-0.00805007576497793,0.00805007576497793,0.011370803598919371
 100000,up,attached,matched CL,CD,VSM,baseline,5,4,-0.01097735982692317,0.01097735982692317,0.012525387916310374
 100000,up,attached,matched CL,CD,LL,thickness-minus,5,5,-0.008537082560514362,0.008537082560514362,0.012060029459176946
@@ -329,6 +469,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,up,attached,matched CL,CD,VSM,TE-text-opening,5,4,-0.010988446609302396,0.010988446609302396,0.012522710030852008
 100000,up,attached,matched CL,CD,VSM,tip-corner-relief,5,4,-0.01101735657698453,0.01101735657698453,0.01256059771380956
 100000,up,attached,matched CL,CD,AVL,baseline,5,0,,,
+100000,up,attached,matched CL,CD,AVL,thickness-minus,5,0,,,
+100000,up,attached,matched CL,CD,AVL,thickness-plus,5,0,,,
+100000,up,attached,matched CL,CD,AVL,camber-minus,5,0,,,
+100000,up,attached,matched CL,CD,AVL,camber-plus,5,0,,,
+100000,up,attached,matched CL,CD,AVL,combined-mm,5,0,,,
+100000,up,attached,matched CL,CD,AVL,combined-mp,5,0,,,
+100000,up,attached,matched CL,CD,AVL,combined-pm,5,0,,,
+100000,up,attached,matched CL,CD,AVL,combined-pp,5,0,,,
+100000,up,attached,matched CL,CD,AVL,TE-text-opening,5,0,,,
+100000,up,attached,matched CL,CD,AVL,tip-corner-relief,5,0,,,
 100000,up,high angle,fixed alpha,CL,LL,baseline,6,6,-0.39014477548704635,0.39014477548704635,0.7244240795245268
 100000,up,high angle,fixed alpha,CL,VSM,baseline,6,6,0.012198277105466393,0.17006285665879328,0.546783401292779
 100000,up,high angle,fixed alpha,CL,LL,thickness-minus,6,6,-0.38853548270230104,0.38853548270230104,0.7326052751421145
@@ -350,7 +500,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,up,high angle,fixed alpha,CL,LL,TE-text-opening,6,6,-0.38945144718919034,0.38945144718919034,0.7241867532436945
 100000,up,high angle,fixed alpha,CL,VSM,TE-text-opening,6,6,0.013676436168692444,0.16905124219593434,0.5481830350938803
 100000,up,high angle,fixed alpha,CL,VSM,tip-corner-relief,6,6,0.0134594908027282,0.16952473843520113,0.548952687713788
-100000,up,high angle,fixed alpha,CL,AVL,baseline,6,6,0.2990832210881905,0.2990832210881905,0.910103955319479
+100000,up,high angle,fixed alpha,CL,AVL,baseline,6,6,0.29908322108819096,0.29908322108819096,0.9101039553194799
+100000,up,high angle,fixed alpha,CL,AVL,thickness-minus,6,6,0.2971002295017333,0.2971002295017333,0.9080562551312219
+100000,up,high angle,fixed alpha,CL,AVL,thickness-plus,6,6,0.30142253855266715,0.30142253855266715,0.9125035616009429
+100000,up,high angle,fixed alpha,CL,AVL,camber-minus,6,6,0.2946589495735859,0.2946589495735859,0.9059672023266849
+100000,up,high angle,fixed alpha,CL,AVL,camber-plus,6,6,0.303666432849097,0.303666432849097,0.9143889306333999
+100000,up,high angle,fixed alpha,CL,AVL,combined-mm,6,6,0.2957332257229453,0.2957332257229453,0.906871884402976
+100000,up,high angle,fixed alpha,CL,AVL,combined-mp,6,6,0.30038755510868526,0.30038755510868526,0.9112236028042418
+100000,up,high angle,fixed alpha,CL,AVL,combined-pm,6,6,0.29806005046417,0.29806005046417,0.9092520156961139
+100000,up,high angle,fixed alpha,CL,AVL,combined-pp,6,6,0.30241372572929076,0.30241372572929076,0.9133225251577839
+100000,up,high angle,fixed alpha,CL,AVL,TE-text-opening,6,6,0.299153314953358,0.299153314953358,0.9101694751351979
+100000,up,high angle,fixed alpha,CL,AVL,tip-corner-relief,6,6,0.29861294026288565,0.29861294026288565,0.9096489759437458
 100000,up,high angle,fixed alpha,Cm,LL,baseline,6,6,-0.026352973021491,0.026352973021491,0.055162496482891205
 100000,up,high angle,fixed alpha,Cm,VSM,baseline,6,6,-0.048571488354206105,0.048571488354206105,0.059879609578192855
 100000,up,high angle,fixed alpha,Cm,LL,thickness-minus,6,6,-0.026941092974283747,0.026941092974283747,0.056464070250122456
@@ -372,7 +532,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,up,high angle,fixed alpha,Cm,LL,TE-text-opening,6,6,-0.026741236759902382,0.026741236759902382,0.05560081297728303
 100000,up,high angle,fixed alpha,Cm,VSM,TE-text-opening,6,6,-0.04907062450483337,0.04907062450483337,0.06041240406262513
 100000,up,high angle,fixed alpha,Cm,VSM,tip-corner-relief,6,6,-0.048117268868686065,0.048117268868686065,0.05942294244581539
-100000,up,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.026567633524518627,0.0312776926161118,0.05098324966171183
+100000,up,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.026567633524518793,0.03127769261611189,0.05098324966171203
+100000,up,high angle,fixed alpha,Cm,AVL,thickness-minus,6,6,-0.02700631925211183,0.0315397067316585,0.05132441458624143
+100000,up,high angle,fixed alpha,Cm,AVL,thickness-plus,6,6,-0.02613297208959436,0.03102222730773063,0.050657966041219915
+100000,up,high angle,fixed alpha,Cm,AVL,camber-minus,6,6,-0.025329002304902024,0.03043110740533643,0.04969146752948653
+100000,up,high angle,fixed alpha,Cm,AVL,camber-plus,6,6,-0.027855213304428906,0.03215773341359828,0.05232608080346121
+100000,up,high angle,fixed alpha,Cm,AVL,combined-mm,6,6,-0.02614025966440277,0.030966075267214548,0.05047750743130913
+100000,up,high angle,fixed alpha,Cm,AVL,combined-mp,6,6,-0.02744784092377669,0.03185978707149003,0.051841199277675415
+100000,up,high angle,fixed alpha,Cm,AVL,combined-pm,6,6,-0.02574494651719675,0.030735898083819286,0.05018832071083393
+100000,up,high angle,fixed alpha,Cm,AVL,combined-pp,6,6,-0.026963118507173825,0.031568500218523664,0.05145876719398301
+100000,up,high angle,fixed alpha,Cm,AVL,TE-text-opening,6,6,-0.02658290728392021,0.03128813199530905,0.050999178838882414
+100000,up,high angle,fixed alpha,Cm,AVL,tip-corner-relief,6,6,-0.026229638872404305,0.031043285253114016,0.05062031286704202
 100000,up,high angle,fixed alpha,CD,LL,baseline,6,6,-0.09287215432898875,0.09287215432898875,0.18295355434972826
 100000,up,high angle,fixed alpha,CD,VSM,baseline,6,6,-0.03935468975852175,0.03935468975852175,0.09250714166403698
 100000,up,high angle,fixed alpha,CD,LL,thickness-minus,6,6,-0.09247080087695066,0.09247080087695066,0.18103461595099987
@@ -395,6 +565,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,up,high angle,fixed alpha,CD,VSM,TE-text-opening,6,6,-0.03900692691060135,0.03900692691060135,0.09209950660021318
 100000,up,high angle,fixed alpha,CD,VSM,tip-corner-relief,6,6,-0.03911117575954357,0.03911117575954357,0.09197336249417418
 100000,up,high angle,fixed alpha,CD,AVL,baseline,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,thickness-minus,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,thickness-plus,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,camber-minus,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,camber-plus,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,combined-mm,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,combined-mp,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,combined-pm,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,combined-pp,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,TE-text-opening,6,0,,,
+100000,up,high angle,fixed alpha,CD,AVL,tip-corner-relief,6,0,,,
 100000,down,attached,fixed alpha,CL,LL,baseline,5,5,0.08797465891447266,0.08797465891447266,0.1051939799582634
 100000,down,attached,fixed alpha,CL,VSM,baseline,5,5,-0.010771226611959816,0.01396579863660068,0.04394180188363417
 100000,down,attached,fixed alpha,CL,LL,thickness-minus,5,5,0.09384307308827197,0.09384307308827197,0.11186089926592813
@@ -416,7 +596,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,down,attached,fixed alpha,CL,LL,TE-text-opening,5,5,0.08950102219072421,0.08950102219072421,0.10669758293254106
 100000,down,attached,fixed alpha,CL,VSM,TE-text-opening,5,5,-0.008977130835122837,0.01366252874526035,0.042308325883999576
 100000,down,attached,fixed alpha,CL,VSM,tip-corner-relief,5,5,-0.01075800503234029,0.01389631920119846,0.04369003198116994
-100000,down,attached,fixed alpha,CL,AVL,baseline,5,5,0.281025766706256,0.281025766706256,0.2989412169956377
+100000,down,attached,fixed alpha,CL,AVL,baseline,5,5,0.28102576670625606,0.28102576670625606,0.2989412169956378
+100000,down,attached,fixed alpha,CL,AVL,thickness-minus,5,5,0.27930329779693297,0.27930329779693297,0.29728082136097156
+100000,down,attached,fixed alpha,CL,AVL,thickness-plus,5,5,0.28309554655756286,0.28309554655756286,0.3009448546845537
+100000,down,attached,fixed alpha,CL,AVL,camber-minus,5,5,0.27616218974588835,0.27616218974588835,0.29402443610505347
+100000,down,attached,fixed alpha,CL,AVL,camber-plus,5,5,0.2860649822173932,0.2860649822173932,0.3040357179926957
+100000,down,attached,fixed alpha,CL,AVL,combined-mm,5,5,0.27757892332436324,0.27757892332436324,0.2954983781957412
+100000,down,attached,fixed alpha,CL,AVL,combined-mp,5,5,0.28269575140309294,0.28269575140309294,0.3006712436756751
+100000,down,attached,fixed alpha,CL,AVL,combined-pm,5,5,0.27965346695341364,0.27965346695341364,0.2975101136730185
+100000,down,attached,fixed alpha,CL,AVL,combined-pp,5,5,0.28443997638655566,0.28443997638655566,0.30234907619350326
+100000,down,attached,fixed alpha,CL,AVL,TE-text-opening,5,5,0.2811028575501383,0.2811028575501383,0.29901915670839174
+100000,down,attached,fixed alpha,CL,AVL,tip-corner-relief,5,5,0.28057035795572727,0.28057035795572727,0.2984940796233928
 100000,down,attached,fixed alpha,Cm,LL,baseline,5,5,-0.040880078862940775,0.040880078862940775,0.04554715283831032
 100000,down,attached,fixed alpha,Cm,VSM,baseline,5,5,-0.04343273769837476,0.04343273769837476,0.05056340130433393
 100000,down,attached,fixed alpha,Cm,LL,thickness-minus,5,5,-0.04169920161328852,0.04169920161328852,0.047007442579024145
@@ -438,7 +628,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,down,attached,fixed alpha,Cm,LL,TE-text-opening,5,5,-0.0413301517835165,0.0413301517835165,0.046001016964415
 100000,down,attached,fixed alpha,Cm,VSM,TE-text-opening,5,5,-0.04401411040756158,0.04401411040756158,0.05114495203205022
 100000,down,attached,fixed alpha,Cm,VSM,tip-corner-relief,5,5,-0.04291280324268506,0.04291280324268506,0.05005491041112872
-100000,down,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.05653109588573372,0.05653109588573372,0.060608353683079236
+100000,down,attached,fixed alpha,Cm,AVL,baseline,5,5,-0.05653109588573384,0.05653109588573384,0.06060835368307935
+100000,down,attached,fixed alpha,Cm,AVL,thickness-minus,5,5,-0.056740225207298614,0.056740225207298614,0.060818216547509935
+100000,down,attached,fixed alpha,Cm,AVL,thickness-plus,5,5,-0.05635229077344739,0.05635229077344739,0.060428865957989825
+100000,down,attached,fixed alpha,Cm,AVL,camber-minus,5,5,-0.055208842261176706,0.055208842261176706,0.05928289021381203
+100000,down,attached,fixed alpha,Cm,AVL,camber-plus,5,5,-0.05790560272156201,0.05790560272156201,0.06198619721118043
+100000,down,attached,fixed alpha,Cm,AVL,combined-mm,5,5,-0.05594114668983734,0.05594114668983734,0.06001708889189744
+100000,down,attached,fixed alpha,Cm,AVL,combined-mp,5,5,-0.05733700744132362,0.05733700744132362,0.06141633817165454
+100000,down,attached,fixed alpha,Cm,AVL,combined-pm,5,5,-0.05579334221162764,0.05579334221162764,0.05986868664678355
+100000,down,attached,fixed alpha,Cm,AVL,combined-pp,5,5,-0.057093758720486776,0.057093758720486776,0.061172259986606636
+100000,down,attached,fixed alpha,Cm,AVL,TE-text-opening,5,5,-0.05654740081834313,0.05654740081834313,0.06062469819681504
+100000,down,attached,fixed alpha,Cm,AVL,tip-corner-relief,5,5,-0.056147029659092254,0.056147029659092254,0.060223375379114236
 100000,down,attached,matched CL,CD,LL,baseline,5,5,-0.006404440708775902,0.006404440708775902,0.009560997504078378
 100000,down,attached,matched CL,CD,VSM,baseline,5,4,-0.009271858980430796,0.009271858980430796,0.010817480732246615
 100000,down,attached,matched CL,CD,LL,thickness-minus,5,5,-0.006893307280923908,0.006893307280923908,0.010253303633442165
@@ -461,6 +661,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,down,attached,matched CL,CD,VSM,TE-text-opening,5,4,-0.009283122974445949,0.009283122974445949,0.01081302639334461
 100000,down,attached,matched CL,CD,VSM,tip-corner-relief,5,4,-0.00931183232591028,0.00931183232591028,0.010852447680676489
 100000,down,attached,matched CL,CD,AVL,baseline,5,0,,,
+100000,down,attached,matched CL,CD,AVL,thickness-minus,5,0,,,
+100000,down,attached,matched CL,CD,AVL,thickness-plus,5,0,,,
+100000,down,attached,matched CL,CD,AVL,camber-minus,5,0,,,
+100000,down,attached,matched CL,CD,AVL,camber-plus,5,0,,,
+100000,down,attached,matched CL,CD,AVL,combined-mm,5,0,,,
+100000,down,attached,matched CL,CD,AVL,combined-mp,5,0,,,
+100000,down,attached,matched CL,CD,AVL,combined-pm,5,0,,,
+100000,down,attached,matched CL,CD,AVL,combined-pp,5,0,,,
+100000,down,attached,matched CL,CD,AVL,TE-text-opening,5,0,,,
+100000,down,attached,matched CL,CD,AVL,tip-corner-relief,5,0,,,
 100000,down,high angle,fixed alpha,CL,LL,baseline,6,6,-0.18902058029426239,0.18903467859746578,0.39730393323763447
 100000,down,high angle,fixed alpha,CL,VSM,baseline,6,0,,,
 100000,down,high angle,fixed alpha,CL,LL,thickness-minus,6,6,-0.18741128750951708,0.18844604208424873,0.39147205187676803
@@ -482,7 +692,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,down,high angle,fixed alpha,CL,LL,TE-text-opening,6,6,-0.18832725199640632,0.18858359310291384,0.396434991297377
 100000,down,high angle,fixed alpha,CL,VSM,TE-text-opening,6,0,,,
 100000,down,high angle,fixed alpha,CL,VSM,tip-corner-relief,6,0,,,
-100000,down,high angle,fixed alpha,CL,AVL,baseline,6,6,0.5002074162809745,0.5002074162809745,0.9666588667760682
+100000,down,high angle,fixed alpha,CL,AVL,baseline,6,6,0.500207416280975,0.500207416280975,0.966658866776069
+100000,down,high angle,fixed alpha,CL,AVL,thickness-minus,6,6,0.49822442469451733,0.49822442469451733,0.9646111665878111
+100000,down,high angle,fixed alpha,CL,AVL,thickness-plus,6,6,0.5025467337454511,0.5025467337454511,0.9690584730575321
+100000,down,high angle,fixed alpha,CL,AVL,camber-minus,6,6,0.49578314476636987,0.49578314476636987,0.9625221137832741
+100000,down,high angle,fixed alpha,CL,AVL,camber-plus,6,6,0.5047906280418809,0.5047906280418809,0.9709438420899891
+100000,down,high angle,fixed alpha,CL,AVL,combined-mm,6,6,0.49685742091572926,0.49685742091572926,0.9634267958595651
+100000,down,high angle,fixed alpha,CL,AVL,combined-mp,6,6,0.5015117503014692,0.5015117503014692,0.967778514260831
+100000,down,high angle,fixed alpha,CL,AVL,combined-pm,6,6,0.499184245656954,0.499184245656954,0.9658069271527031
+100000,down,high angle,fixed alpha,CL,AVL,combined-pp,6,6,0.5035379209220747,0.5035379209220747,0.9698774366143731
+100000,down,high angle,fixed alpha,CL,AVL,TE-text-opening,6,6,0.500277510146142,0.500277510146142,0.966724386591787
+100000,down,high angle,fixed alpha,CL,AVL,tip-corner-relief,6,6,0.49973713545566967,0.49973713545566967,0.966203887400335
 100000,down,high angle,fixed alpha,Cm,LL,baseline,6,6,-0.014088628527979935,0.025627107398504715,0.046181390141527695
 100000,down,high angle,fixed alpha,Cm,VSM,baseline,6,0,,,
 100000,down,high angle,fixed alpha,Cm,LL,thickness-minus,6,6,-0.01467674848077268,0.025795512797449526,0.047482963908758946
@@ -504,7 +724,17 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,down,high angle,fixed alpha,Cm,LL,TE-text-opening,6,6,-0.014476892266391317,0.025660302281107245,0.04661970663591952
 100000,down,high angle,fixed alpha,Cm,VSM,TE-text-opening,6,0,,,
 100000,down,high angle,fixed alpha,Cm,VSM,tip-corner-relief,6,0,,,
-100000,down,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.01430328903100756,0.02229515881018314,0.04200214332034832
+100000,down,high angle,fixed alpha,Cm,AVL,baseline,6,6,-0.014303289031007726,0.022295158810183204,0.04200214332034852
+100000,down,high angle,fixed alpha,Cm,AVL,thickness-minus,6,6,-0.014741974758600762,0.0223917920262752,0.04234330824487792
+100000,down,high angle,fixed alpha,Cm,AVL,thickness-plus,6,6,-0.013868627596083294,0.022206094713038402,0.041676859699856406
+100000,down,high angle,fixed alpha,Cm,AVL,camber-minus,6,6,-0.013064657811390957,0.02185015907035084,0.04071036118812302
+100000,down,high angle,fixed alpha,Cm,AVL,camber-plus,6,6,-0.01559086881091784,0.02275774417795312,0.0433449744620977
+100000,down,high angle,fixed alpha,Cm,AVL,combined-mm,6,6,-0.013875915170891706,0.022110158193695023,0.04149640108994562
+100000,down,high angle,fixed alpha,Cm,AVL,combined-mp,6,6,-0.015183496430265625,0.022579929933151274,0.042860092936311905
+100000,down,high angle,fixed alpha,Cm,AVL,combined-pm,6,6,-0.013480602023685681,0.022032641852158457,0.04120721436947042
+100000,down,high angle,fixed alpha,Cm,AVL,combined-pp,6,6,-0.014698774013662758,0.02247029204864837,0.0424776608526195
+100000,down,high angle,fixed alpha,Cm,AVL,TE-text-opening,6,6,-0.014318562790409143,0.022300646175867318,0.042018072497518905
+100000,down,high angle,fixed alpha,Cm,AVL,tip-corner-relief,6,6,-0.01396529437889324,0.022168257965540117,0.04163920652567851
 100000,down,high angle,fixed alpha,CD,LL,baseline,6,6,-0.10581265864691713,0.10581265864691713,0.18569989535637182
 100000,down,high angle,fixed alpha,CD,VSM,baseline,6,0,,,
 100000,down,high angle,fixed alpha,CD,LL,thickness-minus,6,6,-0.10541130519487905,0.10541130519487905,0.18378095695764343
@@ -527,6 +757,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000,down,high angle,fixed alpha,CD,VSM,TE-text-opening,6,0,,,
 100000,down,high angle,fixed alpha,CD,VSM,tip-corner-relief,6,0,,,
 100000,down,high angle,fixed alpha,CD,AVL,baseline,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,thickness-minus,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,thickness-plus,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,camber-minus,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,camber-plus,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,combined-mm,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,combined-mp,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,combined-pm,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,combined-pp,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,TE-text-opening,6,0,,,
+100000,down,high angle,fixed alpha,CD,AVL,tip-corner-relief,6,0,,,
 100000−80000,up,attached,Re100k minus Re80k,CL,LL,baseline,5,5,-0.13700669995796777,0.13700669995796777,0.296497544212179
 100000−80000,up,attached,Re100k minus Re80k,CL,VSM,baseline,5,5,-0.12357402455400393,0.12357402455400393,0.2599500429256357
 100000−80000,up,attached,Re100k minus Re80k,CL,LL,thickness-minus,5,5,-0.1464321581758679,0.1464321581758679,0.30146186677275166
@@ -549,6 +789,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000−80000,up,attached,Re100k minus Re80k,CL,VSM,TE-text-opening,5,5,-0.1238087322987588,0.1238087322987588,0.26039517264557865
 100000−80000,up,attached,Re100k minus Re80k,CL,VSM,tip-corner-relief,5,5,-0.12355218069729057,0.12355218069729057,0.25991579982916446
 100000−80000,up,attached,Re100k minus Re80k,CL,AVL,baseline,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,thickness-minus,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,thickness-plus,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,camber-minus,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,camber-plus,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,combined-mm,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,combined-mp,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,combined-pm,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,combined-pp,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,TE-text-opening,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
+100000−80000,up,attached,Re100k minus Re80k,CL,AVL,tip-corner-relief,5,5,-0.18922602198109614,0.18922602198109614,0.3254353529767885
 100000−80000,up,high angle,Re100k minus Re80k,CL,LL,baseline,6,6,-0.45229898344585023,0.45229898344585023,0.6227282288089176
 100000−80000,up,high angle,Re100k minus Re80k,CL,VSM,baseline,6,6,-0.4444260218666108,0.4444260218666108,0.6559555012930404
 100000−80000,up,high angle,Re100k minus Re80k,CL,LL,thickness-minus,6,6,-0.4521529261960771,0.4521529261960771,0.6159860199850451
@@ -571,6 +821,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000−80000,up,high angle,Re100k minus Re80k,CL,VSM,TE-text-opening,6,6,-0.4447365501279372,0.4447365501279372,0.6560867848348003
 100000−80000,up,high angle,Re100k minus Re80k,CL,VSM,tip-corner-relief,6,6,-0.4443512597621095,0.4443512597621095,0.6558504763933971
 100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,baseline,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,thickness-minus,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,thickness-plus,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,camber-minus,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,camber-plus,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,combined-mm,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,combined-mp,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,combined-pm,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,combined-pp,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,TE-text-opening,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
+100000−80000,up,high angle,Re100k minus Re80k,CL,AVL,tip-corner-relief,6,6,-0.4787713581830623,0.4787713581830623,0.6683445108991802
 100000−80000,down,attached,Re100k minus Re80k,CL,LL,baseline,5,5,-0.13633111901364128,0.13633111901364128,0.2898002775438411
 100000−80000,down,attached,Re100k minus Re80k,CL,VSM,baseline,5,5,-0.12289792403024555,0.12289792403024555,0.2532527397234239
 100000−80000,down,attached,Re100k minus Re80k,CL,LL,thickness-minus,5,5,-0.14575657723154142,0.14575657723154142,0.29476460010441374
@@ -593,6 +853,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000−80000,down,attached,Re100k minus Re80k,CL,VSM,TE-text-opening,5,5,-0.12313267571665362,0.12313267571665362,0.2536979820822727
 100000−80000,down,attached,Re100k minus Re80k,CL,VSM,tip-corner-relief,5,5,-0.12287610730530305,0.12287610730530305,0.25321855526047876
 100000−80000,down,attached,Re100k minus Re80k,CL,AVL,baseline,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,thickness-minus,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,thickness-plus,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,camber-minus,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,camber-plus,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,combined-mm,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,combined-mp,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,combined-pm,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,combined-pp,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,TE-text-opening,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
+100000−80000,down,attached,Re100k minus Re80k,CL,AVL,tip-corner-relief,5,5,-0.18855044103676968,0.18855044103676968,0.3187380863084506
 100000−80000,down,high angle,Re100k minus Re80k,CL,LL,baseline,6,6,-0.24862230575662292,0.2818005416042385,0.5917453975448148
 100000−80000,down,high angle,Re100k minus Re80k,CL,VSM,baseline,6,0,,,
 100000−80000,down,high angle,Re100k minus Re80k,CL,LL,thickness-minus,6,6,-0.24847624850684977,0.28004584011919226,0.5912236403740634
@@ -615,6 +885,16 @@ reynolds,reference_branch,phase,comparison,quantity,solver,configuration,attempt
 100000−80000,down,high angle,Re100k minus Re80k,CL,VSM,TE-text-opening,6,0,,,
 100000−80000,down,high angle,Re100k minus Re80k,CL,VSM,tip-corner-relief,6,0,,,
 100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,baseline,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,thickness-minus,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,thickness-plus,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,camber-minus,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,camber-plus,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,combined-mm,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,combined-mp,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,combined-pm,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,combined-pp,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,TE-text-opening,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
+100000−80000,down,high angle,Re100k minus Re80k,CL,AVL,tip-corner-relief,6,6,-0.27509468049383495,0.27509468049383495,0.5770181375054324
 80000,up−down,attached,ascending minus descending,CL,VSM,baseline,5,5,-0.001220201606825,0.0024787368948672285,0.006057198493710447
 80000,up−down,attached,ascending minus descending,CL,VSM,thickness-minus,5,5,-0.0012201095180613742,0.0024786310777529684,0.006056961988120224
 80000,up−down,attached,ascending minus descending,CL,VSM,thickness-plus,5,5,-0.0012203193835551352,0.0024788290214164954,0.006057453801945223

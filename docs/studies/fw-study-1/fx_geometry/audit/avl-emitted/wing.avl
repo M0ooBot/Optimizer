@@ -28,7 +28,7 @@ SECTION
 0 0 0 0.0889 0   96   0
 
 AFIL
-C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af0
+wing.avl.af0
 
 CLAF
 1.1054236869365806  # Computed using rule from avl_doc.txt
@@ -43,7 +43,7 @@ SECTION
 0 0.1778 0 0.0889 0   12   1
 
 AFIL
-C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af1
+wing.avl.af1
 
 CLAF
 1.1054236869365806  # Computed using rule from avl_doc.txt
@@ -71,7 +71,7 @@ SECTION
 0 -0.1778 0 0.0889 0   96   0
 
 AFIL
-C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af2
+wing.avl.af2
 
 CLAF
 1.1054236869365806  # Computed using rule from avl_doc.txt
@@ -86,7 +86,7 @@ SECTION
 0 -0 0 0.0889 0   12   1
 
 AFIL
-C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af3
+wing.avl.af3
 
 CLAF
 1.1054236869365806  # Computed using rule from avl_doc.txt

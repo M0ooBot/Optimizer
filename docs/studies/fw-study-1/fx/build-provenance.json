@@ -1,0 +1,32 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14",
+  "versions": {
+    "VSM": "2.3.0",
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "numba": "0.68.1",
+    "numpy": "2.2.6",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "psutil": "7.2.2",
+    "openpyxl": "3.1.5",
+    "pyyaml": "6.0.3",
+    "et-xmlfile": "2.0.0"
+  },
+  "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+  "vsm_checkout_clean": true,
+  "installed_source_matches_pinned_checkout": true,
+  "source_normalized_sha256": {
+    "VSM/core/Solver.py": "851390067030e7e655c927d856a4346f9cad8a6b5668db4af061dfe06f669486",
+    "VSM/core/BodyAerodynamics.py": "2be8595810711ce8e8258c6aec32c9889402de600b08466859fbcdd2d7d157e7",
+    "VSM/core/WingGeometry.py": "d228fe98b12256dc69ddf8fbe3b67b7d15c558a658e44c3c99493bccfd775dba",
+    "VSM/core/Panel.py": "9dd0cb57adbd47d934a65670e6aacd501990927314d15608cca5b7ae13e74c1b",
+    "VSM/core/panel_kernels.py": "0dcbb1ffa8fd03cbc62195304fd45da2a1e408e4b286e6efe76623e1d9c25b0e"
+  },
+  "original_AVL_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "original_AVL_evidence": "docs/studies/fw3-issue-28/companion/native-fx-provenance.json",
+  "installed_AVL_run": false,
+  "baseline_study_commit": "7ee65fea58c91c74c5b9592afe211769bf32a6ea"
+}

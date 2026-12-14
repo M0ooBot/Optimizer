@@ -791,402 +791,402 @@ VSM,100000,down,20.0,high angle,fixed alpha,Cm,exploratory,,,,0,1,unresolved,0.0
 VSM,100000,down,20.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
 VSM,100000,down,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
 VSM,100000,down,20.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
-AVL,80000,up,0.0,attached,fixed alpha,CL,process,0.3801254360641282,0.3801254360641282,0.3801254360641282,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,0.0,attached,fixed alpha,CL,hypothesis,0.3801254360641282,0.3801254360641282,0.3801254360641282,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,0.0,attached,fixed alpha,CL,exploratory,0.3801254360641282,0.3801254360641282,0.3801254360641282,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,0.0,attached,fixed alpha,Cm,process,-0.0721716849979748,-0.0721716849979748,-0.0721716849979748,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,0.0,attached,fixed alpha,Cm,hypothesis,-0.0721716849979748,-0.0721716849979748,-0.0721716849979748,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,0.0,attached,fixed alpha,Cm,exploratory,-0.0721716849979748,-0.0721716849979748,-0.0721716849979748,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,0.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,0.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,0.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,2.0,attached,fixed alpha,CL,process,0.4048764407682475,0.4048764407682475,0.4048764407682475,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,2.0,attached,fixed alpha,CL,hypothesis,0.4048764407682475,0.4048764407682475,0.4048764407682475,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,2.0,attached,fixed alpha,CL,exploratory,0.4048764407682475,0.4048764407682475,0.4048764407682475,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,2.0,attached,fixed alpha,Cm,process,-0.07414087871401856,-0.07414087871401856,-0.07414087871401856,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,2.0,attached,fixed alpha,Cm,hypothesis,-0.07414087871401856,-0.07414087871401856,-0.07414087871401856,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,2.0,attached,fixed alpha,Cm,exploratory,-0.07414087871401856,-0.07414087871401856,-0.07414087871401856,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,2.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,2.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,2.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,4.0,attached,fixed alpha,CL,process,0.4754249050232261,0.4754249050232261,0.4754249050232261,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,4.0,attached,fixed alpha,CL,hypothesis,0.4754249050232261,0.4754249050232261,0.4754249050232261,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,4.0,attached,fixed alpha,CL,exploratory,0.4754249050232261,0.4754249050232261,0.4754249050232261,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,4.0,attached,fixed alpha,Cm,process,-0.07688782217503923,-0.07688782217503923,-0.07688782217503923,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,4.0,attached,fixed alpha,Cm,hypothesis,-0.07688782217503923,-0.07688782217503923,-0.07688782217503923,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,4.0,attached,fixed alpha,Cm,exploratory,-0.07688782217503923,-0.07688782217503923,-0.07688782217503923,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,4.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,4.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,4.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,6.0,attached,fixed alpha,CL,process,0.5231019352936443,0.5231019352936443,0.5231019352936443,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,6.0,attached,fixed alpha,CL,hypothesis,0.5231019352936443,0.5231019352936443,0.5231019352936443,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,6.0,attached,fixed alpha,CL,exploratory,0.5231019352936443,0.5231019352936443,0.5231019352936443,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,6.0,attached,fixed alpha,Cm,process,-0.06726316578609429,-0.06726316578609429,-0.06726316578609429,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,6.0,attached,fixed alpha,Cm,hypothesis,-0.06726316578609429,-0.06726316578609429,-0.06726316578609429,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,6.0,attached,fixed alpha,Cm,exploratory,-0.06726316578609429,-0.06726316578609429,-0.06726316578609429,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,6.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,6.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,6.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,8.0,attached,fixed alpha,CL,process,0.5582452727861827,0.5582452727861827,0.5582452727861827,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,8.0,attached,fixed alpha,CL,hypothesis,0.5582452727861827,0.5582452727861827,0.5582452727861827,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,8.0,attached,fixed alpha,CL,exploratory,0.5582452727861827,0.5582452727861827,0.5582452727861827,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,8.0,attached,fixed alpha,Cm,process,-0.055729622624623304,-0.055729622624623304,-0.055729622624623304,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,8.0,attached,fixed alpha,Cm,hypothesis,-0.055729622624623304,-0.055729622624623304,-0.055729622624623304,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,8.0,attached,fixed alpha,Cm,exploratory,-0.055729622624623304,-0.055729622624623304,-0.055729622624623304,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,8.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,8.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,8.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,CL,process,0.6042378853659311,0.6042378853659311,0.6042378853659311,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,CL,hypothesis,0.6042378853659311,0.6042378853659311,0.6042378853659311,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,CL,exploratory,0.6042378853659311,0.6042378853659311,0.6042378853659311,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,Cm,process,-0.04561808988475194,-0.04561808988475194,-0.04561808988475194,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,Cm,hypothesis,-0.04561808988475194,-0.04561808988475194,-0.04561808988475194,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,Cm,exploratory,-0.04561808988475194,-0.04561808988475194,-0.04561808988475194,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,10.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,CL,process,0.6519014930761824,0.6519014930761824,0.6519014930761824,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,CL,hypothesis,0.6519014930761824,0.6519014930761824,0.6519014930761824,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,CL,exploratory,0.6519014930761824,0.6519014930761824,0.6519014930761824,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,Cm,process,-0.03446894174733253,-0.03446894174733253,-0.03446894174733253,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,Cm,hypothesis,-0.03446894174733253,-0.03446894174733253,-0.03446894174733253,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,Cm,exploratory,-0.03446894174733253,-0.03446894174733253,-0.03446894174733253,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,12.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,CL,process,0.715383187789626,0.715383187789626,0.715383187789626,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,CL,hypothesis,0.715383187789626,0.715383187789626,0.715383187789626,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,CL,exploratory,0.715383187789626,0.715383187789626,0.715383187789626,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,Cm,process,-0.022050393707503668,-0.022050393707503668,-0.022050393707503668,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,Cm,hypothesis,-0.022050393707503668,-0.022050393707503668,-0.022050393707503668,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,Cm,exploratory,-0.022050393707503668,-0.022050393707503668,-0.022050393707503668,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,14.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,CL,process,0.8038403188239821,0.8038403188239821,0.8038403188239821,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,CL,hypothesis,0.8038403188239821,0.8038403188239821,0.8038403188239821,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,CL,exploratory,0.8038403188239821,0.8038403188239821,0.8038403188239821,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,Cm,process,-0.009408658137229797,-0.009408658137229797,-0.009408658137229797,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,Cm,hypothesis,-0.009408658137229797,-0.009408658137229797,-0.009408658137229797,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,Cm,exploratory,-0.009408658137229797,-0.009408658137229797,-0.009408658137229797,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,16.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,CL,process,0.8989525379550193,0.8989525379550193,0.8989525379550193,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,CL,hypothesis,0.8989525379550193,0.8989525379550193,0.8989525379550193,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,CL,exploratory,0.8989525379550193,0.8989525379550193,0.8989525379550193,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,Cm,process,0.0030322071578294807,0.0030322071578294807,0.0030322071578294807,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,Cm,hypothesis,0.0030322071578294807,0.0030322071578294807,0.0030322071578294807,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,Cm,exploratory,0.0030322071578294807,0.0030322071578294807,0.0030322071578294807,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,18.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,CL,process,0.9928120526167761,0.9928120526167761,0.9928120526167761,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,CL,hypothesis,0.9928120526167761,0.9928120526167761,0.9928120526167761,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,CL,exploratory,0.9928120526167761,0.9928120526167761,0.9928120526167761,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,Cm,process,0.012815737794321519,0.012815737794321519,0.012815737794321519,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,Cm,hypothesis,0.012815737794321519,0.012815737794321519,0.012815737794321519,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,Cm,exploratory,0.012815737794321519,0.012815737794321519,0.012815737794321519,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,up,20.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,0.0,attached,fixed alpha,CL,process,0.3805483013812672,0.3805483013812672,0.3805483013812672,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,0.0,attached,fixed alpha,CL,hypothesis,0.3805483013812672,0.3805483013812672,0.3805483013812672,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,0.0,attached,fixed alpha,CL,exploratory,0.3805483013812672,0.3805483013812672,0.3805483013812672,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,0.0,attached,fixed alpha,Cm,process,-0.07182613277125413,-0.07182613277125413,-0.07182613277125413,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,0.0,attached,fixed alpha,Cm,hypothesis,-0.07182613277125413,-0.07182613277125413,-0.07182613277125413,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,0.0,attached,fixed alpha,Cm,exploratory,-0.07182613277125413,-0.07182613277125413,-0.07182613277125413,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,0.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,0.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,0.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,2.0,attached,fixed alpha,CL,process,0.4076463074349142,0.4076463074349142,0.4076463074349142,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,2.0,attached,fixed alpha,CL,hypothesis,0.4076463074349142,0.4076463074349142,0.4076463074349142,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,2.0,attached,fixed alpha,CL,exploratory,0.4076463074349142,0.4076463074349142,0.4076463074349142,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,2.0,attached,fixed alpha,Cm,process,-0.07476756637277726,-0.07476756637277726,-0.07476756637277726,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,2.0,attached,fixed alpha,Cm,hypothesis,-0.07476756637277726,-0.07476756637277726,-0.07476756637277726,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,2.0,attached,fixed alpha,Cm,exploratory,-0.07476756637277726,-0.07476756637277726,-0.07476756637277726,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,2.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,2.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,2.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,4.0,attached,fixed alpha,CL,process,0.4814855204078414,0.4814855204078414,0.4814855204078414,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,4.0,attached,fixed alpha,CL,hypothesis,0.4814855204078414,0.4814855204078414,0.4814855204078414,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,4.0,attached,fixed alpha,CL,exploratory,0.4814855204078414,0.4814855204078414,0.4814855204078414,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,4.0,attached,fixed alpha,Cm,process,-0.07715838627760335,-0.07715838627760335,-0.07715838627760335,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,4.0,attached,fixed alpha,Cm,hypothesis,-0.07715838627760335,-0.07715838627760335,-0.07715838627760335,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,4.0,attached,fixed alpha,Cm,exploratory,-0.07715838627760335,-0.07715838627760335,-0.07715838627760335,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,4.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,4.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,4.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,6.0,attached,fixed alpha,CL,process,0.5201133593003128,0.5201133593003128,0.5201133593003128,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,6.0,attached,fixed alpha,CL,hypothesis,0.5201133593003128,0.5201133593003128,0.5201133593003128,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,6.0,attached,fixed alpha,CL,exploratory,0.5201133593003128,0.5201133593003128,0.5201133593003128,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,6.0,attached,fixed alpha,Cm,process,-0.0661431986180668,-0.0661431986180668,-0.0661431986180668,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,6.0,attached,fixed alpha,Cm,hypothesis,-0.0661431986180668,-0.0661431986180668,-0.0661431986180668,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,6.0,attached,fixed alpha,Cm,exploratory,-0.0661431986180668,-0.0661431986180668,-0.0661431986180668,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,6.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,6.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,6.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,8.0,attached,fixed alpha,CL,process,0.5580875501907929,0.5580875501907929,0.5580875501907929,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,8.0,attached,fixed alpha,CL,hypothesis,0.5580875501907929,0.5580875501907929,0.5580875501907929,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,8.0,attached,fixed alpha,CL,exploratory,0.5580875501907929,0.5580875501907929,0.5580875501907929,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,8.0,attached,fixed alpha,Cm,process,-0.05492856173866664,-0.05492856173866664,-0.05492856173866664,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,8.0,attached,fixed alpha,Cm,hypothesis,-0.05492856173866664,-0.05492856173866664,-0.05492856173866664,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,8.0,attached,fixed alpha,Cm,exploratory,-0.05492856173866664,-0.05492856173866664,-0.05492856173866664,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,8.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,8.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,8.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,CL,process,0.5951485815431864,0.5951485815431864,0.5951485815431864,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,CL,hypothesis,0.5951485815431864,0.5951485815431864,0.5951485815431864,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,CL,exploratory,0.5951485815431864,0.5951485815431864,0.5951485815431864,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,Cm,process,-0.04412961530848075,-0.04412961530848075,-0.04412961530848075,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,Cm,hypothesis,-0.04412961530848075,-0.04412961530848075,-0.04412961530848075,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,Cm,exploratory,-0.04412961530848075,-0.04412961530848075,-0.04412961530848075,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,10.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,CL,process,0.6484392229802417,0.6484392229802417,0.6484392229802417,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,CL,hypothesis,0.6484392229802417,0.6484392229802417,0.6484392229802417,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,CL,exploratory,0.6484392229802417,0.6484392229802417,0.6484392229802417,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,Cm,process,-0.03347411660300231,-0.03347411660300231,-0.03347411660300231,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,Cm,hypothesis,-0.03347411660300231,-0.03347411660300231,-0.03347411660300231,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,Cm,exploratory,-0.03347411660300231,-0.03347411660300231,-0.03347411660300231,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,12.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,CL,process,0.7142457560642892,0.7142457560642892,0.7142457560642892,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,CL,hypothesis,0.7142457560642892,0.7142457560642892,0.7142457560642892,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,CL,exploratory,0.7142457560642892,0.7142457560642892,0.7142457560642892,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,Cm,process,-0.02168196215247503,-0.02168196215247503,-0.02168196215247503,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,Cm,hypothesis,-0.02168196215247503,-0.02168196215247503,-0.02168196215247503,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,Cm,exploratory,-0.02168196215247503,-0.02168196215247503,-0.02168196215247503,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,14.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,CL,process,0.800006947075327,0.800006947075327,0.800006947075327,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,CL,hypothesis,0.800006947075327,0.800006947075327,0.800006947075327,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,CL,exploratory,0.800006947075327,0.800006947075327,0.800006947075327,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,Cm,process,-0.008647340338016285,-0.008647340338016285,-0.008647340338016285,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,Cm,hypothesis,-0.008647340338016285,-0.008647340338016285,-0.008647340338016285,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,Cm,exploratory,-0.008647340338016285,-0.008647340338016285,-0.008647340338016285,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,16.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,CL,process,0.9044888775118933,0.9044888775118933,0.9044888775118933,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,CL,hypothesis,0.9044888775118933,0.9044888775118933,0.9044888775118933,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,CL,exploratory,0.9044888775118933,0.9044888775118933,0.9044888775118933,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,Cm,process,0.0026008733491518776,0.0026008733491518776,0.0026008733491518776,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,Cm,hypothesis,0.0026008733491518776,0.0026008733491518776,0.0026008733491518776,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,Cm,exploratory,0.0026008733491518776,0.0026008733491518776,0.0026008733491518776,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,18.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,CL,process,0.9894831954739189,0.9894831954739189,0.9894831954739189,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,CL,hypothesis,0.9894831954739189,0.9894831954739189,0.9894831954739189,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,CL,exploratory,0.9894831954739189,0.9894831954739189,0.9894831954739189,0,0,unresolved,0.002,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,Cm,process,0.012998956972403719,0.012998956972403719,0.012998956972403719,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,Cm,hypothesis,0.012998956972403719,0.012998956972403719,0.012998956972403719,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,Cm,exploratory,0.012998956972403719,0.012998956972403719,0.012998956972403719,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,80000,down,20.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,0.0,attached,fixed alpha,CL,process,0.2847843473882651,0.2847843473882651,0.2847843473882651,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,0.0,attached,fixed alpha,CL,hypothesis,0.2847843473882651,0.2847843473882651,0.2847843473882651,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,0.0,attached,fixed alpha,CL,exploratory,0.2847843473882651,0.2847843473882651,0.2847843473882651,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,0.0,attached,fixed alpha,Cm,process,-0.05853272750809624,-0.05853272750809624,-0.05853272750809624,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,0.0,attached,fixed alpha,Cm,hypothesis,-0.05853272750809624,-0.05853272750809624,-0.05853272750809624,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,0.0,attached,fixed alpha,Cm,exploratory,-0.05853272750809624,-0.05853272750809624,-0.05853272750809624,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,0.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,0.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,0.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,2.0,attached,fixed alpha,CL,process,0.2990530361170848,0.2990530361170848,0.2990530361170848,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,2.0,attached,fixed alpha,CL,hypothesis,0.2990530361170848,0.2990530361170848,0.2990530361170848,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,2.0,attached,fixed alpha,CL,exploratory,0.2990530361170848,0.2990530361170848,0.2990530361170848,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,2.0,attached,fixed alpha,Cm,process,-0.06401439332344014,-0.06401439332344014,-0.06401439332344014,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,2.0,attached,fixed alpha,Cm,hypothesis,-0.06401439332344014,-0.06401439332344014,-0.06401439332344014,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,2.0,attached,fixed alpha,Cm,exploratory,-0.06401439332344014,-0.06401439332344014,-0.06401439332344014,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,2.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,2.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,2.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,4.0,attached,fixed alpha,CL,process,0.3008195136223255,0.3008195136223255,0.3008195136223255,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,4.0,attached,fixed alpha,CL,hypothesis,0.3008195136223255,0.3008195136223255,0.3008195136223255,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,4.0,attached,fixed alpha,CL,exploratory,0.3008195136223255,0.3008195136223255,0.3008195136223255,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,4.0,attached,fixed alpha,Cm,process,-0.06854765159127926,-0.06854765159127926,-0.06854765159127926,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,4.0,attached,fixed alpha,Cm,hypothesis,-0.06854765159127926,-0.06854765159127926,-0.06854765159127926,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,4.0,attached,fixed alpha,Cm,exploratory,-0.06854765159127926,-0.06854765159127926,-0.06854765159127926,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,4.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,4.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,4.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,6.0,attached,fixed alpha,CL,process,0.2781770630928785,0.2781770630928785,0.2781770630928785,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,6.0,attached,fixed alpha,CL,hypothesis,0.2781770630928785,0.2781770630928785,0.2781770630928785,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,6.0,attached,fixed alpha,CL,exploratory,0.2781770630928785,0.2781770630928785,0.2781770630928785,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,6.0,attached,fixed alpha,Cm,process,-0.06854325175100659,-0.06854325175100659,-0.06854325175100659,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,6.0,attached,fixed alpha,Cm,hypothesis,-0.06854325175100659,-0.06854325175100659,-0.06854325175100659,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,6.0,attached,fixed alpha,Cm,exploratory,-0.06854325175100659,-0.06854325175100659,-0.06854325175100659,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,6.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,6.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,6.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,8.0,attached,fixed alpha,CL,process,0.23280991980939425,0.23280991980939425,0.23280991980939425,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,8.0,attached,fixed alpha,CL,hypothesis,0.23280991980939425,0.23280991980939425,0.23280991980939425,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,8.0,attached,fixed alpha,CL,exploratory,0.23280991980939425,0.23280991980939425,0.23280991980939425,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,8.0,attached,fixed alpha,Cm,process,-0.060839982138793325,-0.060839982138793325,-0.060839982138793325,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,8.0,attached,fixed alpha,Cm,hypothesis,-0.060839982138793325,-0.060839982138793325,-0.060839982138793325,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,8.0,attached,fixed alpha,Cm,exploratory,-0.060839982138793325,-0.060839982138793325,-0.060839982138793325,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,8.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,8.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,8.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,CL,process,0.19070199283630895,0.19070199283630895,0.19070199283630895,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,CL,hypothesis,0.19070199283630895,0.19070199283630895,0.19070199283630895,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,CL,exploratory,0.19070199283630895,0.19070199283630895,0.19070199283630895,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,Cm,process,-0.05098324966171183,-0.05098324966171183,-0.05098324966171183,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,Cm,hypothesis,-0.05098324966171183,-0.05098324966171183,-0.05098324966171183,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,Cm,exploratory,-0.05098324966171183,-0.05098324966171183,-0.05098324966171183,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,10.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,CL,process,0.16213219118255284,0.16213219118255284,0.16213219118255284,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,CL,hypothesis,0.16213219118255284,0.16213219118255284,0.16213219118255284,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,CL,exploratory,0.16213219118255284,0.16213219118255284,0.16213219118255284,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,Cm,process,-0.041075297640602304,-0.041075297640602304,-0.041075297640602304,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,Cm,hypothesis,-0.041075297640602304,-0.041075297640602304,-0.041075297640602304,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,Cm,exploratory,-0.041075297640602304,-0.041075297640602304,-0.041075297640602304,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,12.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,CL,process,0.14161962473390477,0.14161962473390477,0.14161962473390477,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,CL,hypothesis,0.14161962473390477,0.14161962473390477,0.14161962473390477,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,CL,exploratory,0.14161962473390477,0.14161962473390477,0.14161962473390477,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,Cm,process,-0.031156938133410972,-0.031156938133410972,-0.031156938133410972,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,Cm,hypothesis,-0.031156938133410972,-0.031156938133410972,-0.031156938133410972,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,Cm,exploratory,-0.031156938133410972,-0.031156938133410972,-0.031156938133410972,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,14.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,CL,process,0.15933353540105855,0.15933353540105855,0.15933353540105855,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,CL,hypothesis,0.15933353540105855,0.15933353540105855,0.15933353540105855,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,CL,exploratory,0.15933353540105855,0.15933353540105855,0.15933353540105855,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,Cm,process,-0.026530680079107305,-0.026530680079107305,-0.026530680079107305,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,Cm,hypothesis,-0.026530680079107305,-0.026530680079107305,-0.026530680079107305,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,Cm,exploratory,-0.026530680079107305,-0.026530680079107305,-0.026530680079107305,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,16.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,CL,process,0.23060802705583905,0.23060802705583905,0.23060802705583905,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,CL,hypothesis,0.23060802705583905,0.23060802705583905,0.23060802705583905,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,CL,exploratory,0.23060802705583905,0.23060802705583905,0.23060802705583905,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,Cm,process,-0.023789812907058866,-0.023789812907058866,-0.023789812907058866,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,Cm,hypothesis,-0.023789812907058866,-0.023789812907058866,-0.023789812907058866,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,Cm,exploratory,-0.023789812907058866,-0.023789812907058866,-0.023789812907058866,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,18.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,CL,process,0.910103955319479,0.910103955319479,0.910103955319479,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,CL,hypothesis,0.910103955319479,0.910103955319479,0.910103955319479,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,CL,exploratory,0.910103955319479,0.910103955319479,0.910103955319479,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,Cm,process,0.014130177274779526,0.014130177274779526,0.014130177274779526,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,Cm,hypothesis,0.014130177274779526,0.014130177274779526,0.014130177274779526,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,Cm,exploratory,0.014130177274779526,0.014130177274779526,0.014130177274779526,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,up,20.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,0.0,attached,fixed alpha,CL,process,0.2898184608634424,0.2898184608634424,0.2898184608634424,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,0.0,attached,fixed alpha,CL,hypothesis,0.2898184608634424,0.2898184608634424,0.2898184608634424,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,0.0,attached,fixed alpha,CL,exploratory,0.2898184608634424,0.2898184608634424,0.2898184608634424,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,0.0,attached,fixed alpha,Cm,process,-0.05562951900607194,-0.05562951900607194,-0.05562951900607194,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,0.0,attached,fixed alpha,Cm,hypothesis,-0.05562951900607194,-0.05562951900607194,-0.05562951900607194,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,0.0,attached,fixed alpha,Cm,exploratory,-0.05562951900607194,-0.05562951900607194,-0.05562951900607194,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,0.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,0.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,0.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,2.0,attached,fixed alpha,CL,process,0.2989412169956377,0.2989412169956377,0.2989412169956377,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,2.0,attached,fixed alpha,CL,hypothesis,0.2989412169956377,0.2989412169956377,0.2989412169956377,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,2.0,attached,fixed alpha,CL,exploratory,0.2989412169956377,0.2989412169956377,0.2989412169956377,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,2.0,attached,fixed alpha,Cm,process,-0.058304059041162676,-0.058304059041162676,-0.058304059041162676,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,2.0,attached,fixed alpha,Cm,hypothesis,-0.058304059041162676,-0.058304059041162676,-0.058304059041162676,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,2.0,attached,fixed alpha,Cm,exploratory,-0.058304059041162676,-0.058304059041162676,-0.058304059041162676,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,2.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,2.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,2.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,4.0,attached,fixed alpha,CL,process,0.29520676725703743,0.29520676725703743,0.29520676725703743,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,4.0,attached,fixed alpha,CL,hypothesis,0.29520676725703743,0.29520676725703743,0.29520676725703743,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,4.0,attached,fixed alpha,CL,exploratory,0.29520676725703743,0.29520676725703743,0.29520676725703743,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,4.0,attached,fixed alpha,Cm,process,-0.060608353683079236,-0.060608353683079236,-0.060608353683079236,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,4.0,attached,fixed alpha,Cm,hypothesis,-0.060608353683079236,-0.060608353683079236,-0.060608353683079236,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,4.0,attached,fixed alpha,Cm,exploratory,-0.060608353683079236,-0.060608353683079236,-0.060608353683079236,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,4.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,4.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,4.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,6.0,attached,fixed alpha,CL,process,0.28181292453282036,0.28181292453282036,0.28181292453282036,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,6.0,attached,fixed alpha,CL,hypothesis,0.28181292453282036,0.28181292453282036,0.28181292453282036,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,6.0,attached,fixed alpha,CL,exploratory,0.28181292453282036,0.28181292453282036,0.28181292453282036,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,6.0,attached,fixed alpha,Cm,process,-0.058148236319932045,-0.058148236319932045,-0.058148236319932045,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,6.0,attached,fixed alpha,Cm,hypothesis,-0.058148236319932045,-0.058148236319932045,-0.058148236319932045,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,6.0,attached,fixed alpha,Cm,exploratory,-0.058148236319932045,-0.058148236319932045,-0.058148236319932045,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,6.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,6.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,6.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,8.0,attached,fixed alpha,CL,process,0.23934946388234235,0.23934946388234235,0.23934946388234235,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,8.0,attached,fixed alpha,CL,hypothesis,0.23934946388234235,0.23934946388234235,0.23934946388234235,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,8.0,attached,fixed alpha,CL,exploratory,0.23934946388234235,0.23934946388234235,0.23934946388234235,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,8.0,attached,fixed alpha,Cm,process,-0.049965311378422694,-0.049965311378422694,-0.049965311378422694,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,8.0,attached,fixed alpha,Cm,hypothesis,-0.049965311378422694,-0.049965311378422694,-0.049965311378422694,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,8.0,attached,fixed alpha,Cm,exploratory,-0.049965311378422694,-0.049965311378422694,-0.049965311378422694,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,8.0,attached,matched CL,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,8.0,attached,matched CL,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,8.0,attached,matched CL,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,CL,process,0.1970818624824915,0.1970818624824915,0.1970818624824915,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,CL,hypothesis,0.1970818624824915,0.1970818624824915,0.1970818624824915,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,CL,exploratory,0.1970818624824915,0.1970818624824915,0.1970818624824915,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,Cm,process,-0.04200214332034832,-0.04200214332034832,-0.04200214332034832,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,Cm,hypothesis,-0.04200214332034832,-0.04200214332034832,-0.04200214332034832,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,Cm,exploratory,-0.04200214332034832,-0.04200214332034832,-0.04200214332034832,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,10.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,CL,process,0.161073734863586,0.161073734863586,0.161073734863586,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,CL,hypothesis,0.161073734863586,0.161073734863586,0.161073734863586,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,CL,exploratory,0.161073734863586,0.161073734863586,0.161073734863586,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,Cm,process,-0.034624301011533826,-0.034624301011533826,-0.034624301011533826,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,Cm,hypothesis,-0.034624301011533826,-0.034624301011533826,-0.034624301011533826,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,Cm,exploratory,-0.034624301011533826,-0.034624301011533826,-0.034624301011533826,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,12.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,CL,process,0.1372276185588568,0.1372276185588568,0.1372276185588568,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,CL,hypothesis,0.1372276185588568,0.1372276185588568,0.1372276185588568,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,CL,exploratory,0.1372276185588568,0.1372276185588568,0.1372276185588568,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,Cm,process,-0.027396593654306522,-0.027396593654306522,-0.027396593654306522,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,Cm,hypothesis,-0.027396593654306522,-0.027396593654306522,-0.027396593654306522,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,Cm,exploratory,-0.027396593654306522,-0.027396593654306522,-0.027396593654306522,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,14.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,CL,process,0.6854337299459656,0.6854337299459656,0.6854337299459656,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,CL,hypothesis,0.6854337299459656,0.6854337299459656,0.6854337299459656,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,CL,exploratory,0.6854337299459656,0.6854337299459656,0.6854337299459656,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,Cm,process,-0.005772305537383421,-0.005772305537383421,-0.005772305537383421,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,Cm,hypothesis,-0.005772305537383421,-0.005772305537383421,-0.005772305537383421,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,Cm,exploratory,-0.005772305537383421,-0.005772305537383421,-0.005772305537383421,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,16.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,CL,process,0.8537686850588789,0.8537686850588789,0.8537686850588789,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,CL,hypothesis,0.8537686850588789,0.8537686850588789,0.8537686850588789,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,CL,exploratory,0.8537686850588789,0.8537686850588789,0.8537686850588789,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,Cm,process,0.007220108061325559,0.007220108061325559,0.007220108061325559,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,Cm,hypothesis,0.007220108061325559,0.007220108061325559,0.007220108061325559,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,Cm,exploratory,0.007220108061325559,0.007220108061325559,0.007220108061325559,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,18.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,CL,process,0.9666588667760682,0.9666588667760682,0.9666588667760682,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,CL,hypothesis,0.9666588667760682,0.9666588667760682,0.9666588667760682,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,CL,exploratory,0.9666588667760682,0.9666588667760682,0.9666588667760682,0,0,unresolved,0.002,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,Cm,process,0.01675550127620118,0.01675550127620118,0.01675550127620118,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,Cm,hypothesis,0.01675550127620118,0.01675550127620118,0.01675550127620118,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,Cm,exploratory,0.01675550127620118,0.01675550127620118,0.01675550127620118,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,CD,process,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,0,unresolved,0.001,unresolved for these points
-AVL,100000,down,20.0,high angle,fixed alpha,CD,exploratory,,,,0,0,unresolved,0.001,unresolved for these points
+AVL,80000,up,0.0,attached,fixed alpha,CL,process,0.3801254360641283,0.37518134695609506,0.38524839042684766,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,0.0,attached,fixed alpha,CL,hypothesis,0.3801254360641283,0.3801254360641283,0.38020381334189945,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,0.0,attached,fixed alpha,CL,exploratory,0.3801254360641283,0.3796896463579771,0.3801254360641283,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,0.0,attached,fixed alpha,Cm,process,-0.07217168499797488,-0.07355626550193478,-0.07083974067871449,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,0.0,attached,fixed alpha,Cm,hypothesis,-0.07217168499797488,-0.07218810943244419,-0.07217168499797488,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,0.0,attached,fixed alpha,Cm,exploratory,-0.07217168499797488,-0.07217168499797488,-0.0717765172804016,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,0.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,0.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,0.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,2.0,attached,fixed alpha,CL,process,0.40487644076824764,0.3999596598776633,0.4099709417653055,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,2.0,attached,fixed alpha,CL,hypothesis,0.40487644076824764,0.40487644076824764,0.4049543804810016,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,2.0,attached,fixed alpha,CL,exploratory,0.40487644076824764,0.40442930339600264,0.40487644076824764,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,2.0,attached,fixed alpha,Cm,process,-0.07414087871401864,-0.07552377300678276,-0.07281055649640364,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,2.0,attached,fixed alpha,Cm,hypothesis,-0.07414087871401864,-0.07415728314393955,-0.07414087871401864,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,2.0,attached,fixed alpha,Cm,exploratory,-0.07414087871401864,-0.07414087871401864,-0.07375033566435854,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,2.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,2.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,2.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,4.0,attached,fixed alpha,CL,process,0.4754249050232261,0.47054854831180004,0.48047736173311917,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,4.0,attached,fixed alpha,CL,hypothesis,0.4754249050232261,0.4754249050232261,0.47550219883082423,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,4.0,attached,fixed alpha,CL,exploratory,0.4754249050232261,0.4749678117292452,0.4754249050232261,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,4.0,attached,fixed alpha,Cm,process,-0.07688782217503934,-0.07826566570314042,-0.07556235870577202,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,4.0,attached,fixed alpha,Cm,hypothesis,-0.07688782217503934,-0.07690416668877503,-0.07688782217503934,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,4.0,attached,fixed alpha,Cm,exploratory,-0.07688782217503934,-0.07688782217503934,-0.07650284387107423,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,4.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,4.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,4.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,6.0,attached,fixed alpha,CL,process,0.5231019352936443,0.5182788006558043,0.5280990877191993,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,6.0,attached,fixed alpha,CL,hypothesis,0.5231019352936443,0.5231019352936443,0.5231783799438203,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,6.0,attached,fixed alpha,CL,exploratory,0.5231019352936443,0.5226365735098284,0.5231019352936443,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,6.0,attached,fixed alpha,Cm,process,-0.06726316578609448,-0.06863261860288258,-0.06594577404054366,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,6.0,attached,fixed alpha,Cm,hypothesis,-0.06726316578609448,-0.06727941076391386,-0.06726316578609448,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,6.0,attached,fixed alpha,Cm,exploratory,-0.06726316578609448,-0.06726316578609448,-0.06688466519472447,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,6.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,6.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,6.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,8.0,attached,fixed alpha,CL,process,0.5582452727861827,0.5534877493322278,0.5631742858466428,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,8.0,attached,fixed alpha,CL,hypothesis,0.5582452727861827,0.5582452727861827,0.5583206715572947,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,8.0,attached,fixed alpha,CL,exploratory,0.5582452727861827,0.5577736111897317,0.5582452727861827,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,8.0,attached,fixed alpha,Cm,process,-0.055729622624623415,-0.0570873856621511,-0.054423476253531305,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,8.0,attached,fixed alpha,Cm,hypothesis,-0.055729622624623415,-0.05574572893172461,-0.055729622624623415,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,8.0,attached,fixed alpha,Cm,exploratory,-0.055729622624623415,-0.055729622624623415,-0.05535848115398401,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,8.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,8.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,8.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,CL,process,0.6042378853659311,0.5995578669715063,0.6090864384540953,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,CL,hypothesis,0.6042378853659311,0.6042378853659311,0.6043120494415442,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,CL,exploratory,0.6042378853659311,0.6037621561234332,0.6042378853659311,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,Cm,process,-0.04561808988475213,-0.04696092102650132,-0.044326307752526634,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,Cm,hypothesis,-0.04561808988475213,-0.04563401906192252,-0.04561808988475213,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,Cm,exploratory,-0.04561808988475213,-0.04561808988475213,-0.04525515309008213,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,10.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,CL,process,0.6519014930761824,0.6473102970852145,0.6566578642616214,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,CL,hypothesis,0.6519014930761824,0.6519014930761824,0.6519742428373663,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,CL,exploratory,0.6519014930761824,0.6514241709639343,0.6519014930761824,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,Cm,process,-0.03446894174733264,-0.035793671623480544,-0.033194572737254346,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,Cm,hypothesis,-0.03446894174733264,-0.03448465619831925,-0.03446894174733264,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,Cm,exploratory,-0.03446894174733264,-0.03446894174733264,-0.03411501521151453,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,12.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,CL,process,0.7153831877896268,0.7108914797017039,0.7200363318072858,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,CL,hypothesis,0.7153831877896268,0.7153831877896268,0.7154543540117599,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,CL,exploratory,0.7153831877896268,0.71490696641458,0.7153831877896268,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,Cm,process,-0.022050393707503863,-0.023353941135773965,-0.020796401867872072,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,Cm,hypothesis,-0.022050393707503863,-0.02206585688217777,-0.022050393707503863,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,Cm,exploratory,-0.022050393707503863,-0.022050393707503863,-0.021706239116344672,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,14.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,CL,process,0.8038403188239821,0.7994580437320072,0.8083799380551772,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,CL,hypothesis,0.8038403188239821,0.8038403188239821,0.8039097437658972,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,CL,exploratory,0.8038403188239821,0.8033680842017931,0.8038403188239821,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,Cm,process,-0.009408658137229992,-0.010688045134102903,-0.008177908240818182,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,Cm,hypothesis,-0.009408658137229992,-0.009423834709655687,-0.009408658137229992,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,Cm,exploratory,-0.009408658137229992,-0.009408658137229992,-0.009074989568604586,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,16.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,CL,process,0.8989525379550202,0.8946888594254753,0.9033691456840792,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,CL,hypothesis,0.8989525379550202,0.8989525379550202,0.8990200763294592,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,CL,exploratory,0.8989525379550202,0.8984873397309042,0.8989525379550202,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,Cm,process,0.0030322071578293974,0.0017798408686799938,0.004236963570658697,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,Cm,hypothesis,0.0030322071578293974,0.00301735111729029,0.0030322071578293974,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,Cm,exploratory,0.0030322071578293974,0.0030322071578293974,0.003354726712893774,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,18.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,CL,process,0.992812052616777,0.988675299623982,0.997097027930697,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,CL,hypothesis,0.992812052616777,0.992812052616777,0.992877572432495,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,CL,exploratory,0.992812052616777,0.9923570732410429,0.992812052616777,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,Cm,process,0.012815737794321297,0.011593120847050109,0.013991875820845212,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,Cm,hypothesis,0.012815737794321297,0.012801234653708499,0.012815737794321297,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,Cm,exploratory,0.012815737794321297,0.012815737794321297,0.01312649966167112,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,up,20.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,0.0,attached,fixed alpha,CL,process,0.38054830138126733,0.3756042122732341,0.3856712557439867,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,0.0,attached,fixed alpha,CL,hypothesis,0.38054830138126733,0.38054830138126733,0.3806266786590385,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,0.0,attached,fixed alpha,CL,exploratory,0.38054830138126733,0.3801125116751161,0.38054830138126733,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,0.0,attached,fixed alpha,Cm,process,-0.07182613277125421,-0.07321071327521411,-0.07049418845199382,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,0.0,attached,fixed alpha,Cm,hypothesis,-0.07182613277125421,-0.07184255720572352,-0.07182613277125421,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,0.0,attached,fixed alpha,Cm,exploratory,-0.07182613277125421,-0.07182613277125421,-0.07143096505368093,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,0.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,0.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,0.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,2.0,attached,fixed alpha,CL,process,0.4076463074349143,0.40272952654433,0.4127408084319722,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,2.0,attached,fixed alpha,CL,hypothesis,0.4076463074349143,0.4076463074349143,0.40772424714766825,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,2.0,attached,fixed alpha,CL,exploratory,0.4076463074349143,0.4071991700626693,0.4076463074349143,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,2.0,attached,fixed alpha,Cm,process,-0.07476756637277734,-0.07615046066554146,-0.07343724415516234,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,2.0,attached,fixed alpha,Cm,hypothesis,-0.07476756637277734,-0.07478397080269825,-0.07476756637277734,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,2.0,attached,fixed alpha,Cm,exploratory,-0.07476756637277734,-0.07476756637277734,-0.07437702332311724,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,2.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,2.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,2.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,4.0,attached,fixed alpha,CL,process,0.4814855204078414,0.47660916369641537,0.4865379771177345,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,4.0,attached,fixed alpha,CL,hypothesis,0.4814855204078414,0.4814855204078414,0.48156281421543956,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,4.0,attached,fixed alpha,CL,exploratory,0.4814855204078414,0.4810284271138605,0.4814855204078414,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,4.0,attached,fixed alpha,Cm,process,-0.07715838627760346,-0.07853622980570454,-0.07583292280833615,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,4.0,attached,fixed alpha,Cm,hypothesis,-0.07715838627760346,-0.07717473079133916,-0.07715838627760346,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,4.0,attached,fixed alpha,Cm,exploratory,-0.07715838627760346,-0.07715838627760346,-0.07677340797363835,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,4.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,4.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,4.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,6.0,attached,fixed alpha,CL,process,0.5201133593003128,0.5152902246624728,0.5251105117258678,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,6.0,attached,fixed alpha,CL,hypothesis,0.5201133593003128,0.5201133593003128,0.5201898039504887,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,6.0,attached,fixed alpha,CL,exploratory,0.5201133593003128,0.5196479975164968,0.5201133593003128,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,6.0,attached,fixed alpha,Cm,process,-0.066143198618067,-0.0675126514348551,-0.06482580687251618,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,6.0,attached,fixed alpha,Cm,hypothesis,-0.066143198618067,-0.06615944359588638,-0.066143198618067,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,6.0,attached,fixed alpha,Cm,exploratory,-0.066143198618067,-0.066143198618067,-0.06576469802669699,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,6.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,6.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,6.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,8.0,attached,fixed alpha,CL,process,0.5580875501907929,0.553330026736838,0.5630165632512529,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,8.0,attached,fixed alpha,CL,hypothesis,0.5580875501907929,0.5580875501907929,0.5581629489619049,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,8.0,attached,fixed alpha,CL,exploratory,0.5580875501907929,0.5576158885943419,0.5580875501907929,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,8.0,attached,fixed alpha,Cm,process,-0.054928561738666754,-0.05628632477619444,-0.053622415367574644,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,8.0,attached,fixed alpha,Cm,hypothesis,-0.054928561738666754,-0.05494466804576795,-0.054928561738666754,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,8.0,attached,fixed alpha,Cm,exploratory,-0.054928561738666754,-0.054928561738666754,-0.054557420268027346,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,8.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,8.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,8.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,CL,process,0.5951485815431864,0.5904685631487615,0.5999971346313505,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,CL,hypothesis,0.5951485815431864,0.5951485815431864,0.5952227456187994,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,CL,exploratory,0.5951485815431864,0.5946728523006884,0.5951485815431864,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,Cm,process,-0.044129615308480946,-0.04547244645023013,-0.042837833176255447,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,Cm,hypothesis,-0.044129615308480946,-0.044145544485651333,-0.044129615308480946,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,Cm,exploratory,-0.044129615308480946,-0.044129615308480946,-0.04376667851381094,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,10.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,CL,process,0.6484392229802417,0.6438480269892738,0.6531955941656807,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,CL,hypothesis,0.6484392229802417,0.6484392229802417,0.6485119727414256,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,CL,exploratory,0.6484392229802417,0.6479619008679937,0.6484392229802417,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,Cm,process,-0.033474116603002424,-0.034798846479150325,-0.03219974759292413,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,Cm,hypothesis,-0.033474116603002424,-0.03348983105398903,-0.033474116603002424,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,Cm,exploratory,-0.033474116603002424,-0.033474116603002424,-0.03312019006718431,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,12.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,CL,process,0.7142457560642901,0.7097540479763671,0.718898900081949,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,CL,hypothesis,0.7142457560642901,0.7142457560642901,0.7143169222864232,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,CL,exploratory,0.7142457560642901,0.7137695346892432,0.7142457560642901,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,Cm,process,-0.021681962152475226,-0.022985509580745328,-0.020427970312843435,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,Cm,hypothesis,-0.021681962152475226,-0.021697425327149134,-0.021681962152475226,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,Cm,exploratory,-0.021681962152475226,-0.021681962152475226,-0.021337807561316036,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,14.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,CL,process,0.800006947075327,0.7956246719833522,0.8045465663065221,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,CL,hypothesis,0.800006947075327,0.800006947075327,0.8000763720172421,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,CL,exploratory,0.800006947075327,0.799534712453138,0.800006947075327,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,Cm,process,-0.00864734033801648,-0.00992672733488939,-0.00741659044160467,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,Cm,hypothesis,-0.00864734033801648,-0.008662516910442175,-0.00864734033801648,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,Cm,exploratory,-0.00864734033801648,-0.00864734033801648,-0.008313671769391073,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,16.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,CL,process,0.9044888775118942,0.9002251989823493,0.9089054852409533,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,CL,hypothesis,0.9044888775118942,0.9044888775118942,0.9045564158863333,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,CL,exploratory,0.9044888775118942,0.9040236792877783,0.9044888775118942,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,Cm,process,0.0026008733491517944,0.0013485070600023907,0.003805629761981094,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,Cm,hypothesis,0.0026008733491517944,0.002586017308612687,0.0026008733491517944,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,Cm,exploratory,0.0026008733491517944,0.0026008733491517944,0.002923392904216171,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,18.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,CL,process,0.9894831954739198,0.9853464424811249,0.9937681707878399,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,CL,hypothesis,0.9894831954739198,0.9894831954739198,0.9895487152896378,1,1,no tested reduction,0.002,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,CL,exploratory,0.9894831954739198,0.9890282160981858,0.9894831954739198,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,Cm,process,0.012998956972403497,0.01177634002513231,0.014175094998927412,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,Cm,hypothesis,0.012998956972403497,0.012984453831790699,0.012998956972403497,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,Cm,exploratory,0.012998956972403497,0.012998956972403497,0.01330971883975332,1,1,no tested reduction,0.001,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,80000,down,20.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,0.0,attached,fixed alpha,CL,process,0.2847843473882652,0.27984025828023196,0.28990730175098456,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,0.0,attached,fixed alpha,CL,hypothesis,0.2847843473882652,0.2847843473882652,0.28486272466603635,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,0.0,attached,fixed alpha,CL,exploratory,0.2847843473882652,0.284348557682114,0.2847843473882652,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,0.0,attached,fixed alpha,Cm,process,-0.05853272750809632,-0.05991730801205622,-0.057200783188835924,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,0.0,attached,fixed alpha,Cm,hypothesis,-0.05853272750809632,-0.05854915194256563,-0.05853272750809632,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,0.0,attached,fixed alpha,Cm,exploratory,-0.05853272750809632,-0.05853272750809632,-0.05813755979052304,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,0.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,0.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,0.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,2.0,attached,fixed alpha,CL,process,0.2990530361170849,0.29413625522650055,0.3041475371141428,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,2.0,attached,fixed alpha,CL,hypothesis,0.2990530361170849,0.2990530361170849,0.29913097582983883,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,2.0,attached,fixed alpha,CL,exploratory,0.2990530361170849,0.2986058987448399,0.2990530361170849,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,2.0,attached,fixed alpha,Cm,process,-0.06401439332344022,-0.06539728761620434,-0.06268407110582522,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,2.0,attached,fixed alpha,Cm,hypothesis,-0.06401439332344022,-0.06403079775336112,-0.06401439332344022,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,2.0,attached,fixed alpha,Cm,exploratory,-0.06401439332344022,-0.06401439332344022,-0.06362385027378012,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,2.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,2.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,2.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,4.0,attached,fixed alpha,CL,process,0.3008195136223255,0.29594315691089945,0.3058719703322186,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,4.0,attached,fixed alpha,CL,hypothesis,0.3008195136223255,0.3008195136223255,0.30089680742992364,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,4.0,attached,fixed alpha,CL,exploratory,0.3008195136223255,0.3003624203283446,0.3008195136223255,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,4.0,attached,fixed alpha,Cm,process,-0.06854765159127937,-0.06992549511938045,-0.06722218812201206,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,4.0,attached,fixed alpha,Cm,hypothesis,-0.06854765159127937,-0.06856399610501507,-0.06854765159127937,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,4.0,attached,fixed alpha,Cm,exploratory,-0.06854765159127937,-0.06854765159127937,-0.06816267328731426,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,4.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,4.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,4.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,6.0,attached,fixed alpha,CL,process,0.2781770630928785,0.2733539284550385,0.28317421551843347,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,6.0,attached,fixed alpha,CL,hypothesis,0.2781770630928785,0.2781770630928785,0.27825350774305446,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,6.0,attached,fixed alpha,CL,exploratory,0.2781770630928785,0.27771170130906253,0.2781770630928785,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,6.0,attached,fixed alpha,Cm,process,-0.06854325175100678,-0.06991270456779489,-0.06722586000545597,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,6.0,attached,fixed alpha,Cm,hypothesis,-0.06854325175100678,-0.06855949672882616,-0.06854325175100678,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,6.0,attached,fixed alpha,Cm,exploratory,-0.06854325175100678,-0.06854325175100678,-0.06816475115963677,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,6.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,6.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,6.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,8.0,attached,fixed alpha,CL,process,0.23280991980939425,0.22805239635543928,0.23773893286985426,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,8.0,attached,fixed alpha,CL,hypothesis,0.23280991980939425,0.23280991980939425,0.2328853185805062,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,8.0,attached,fixed alpha,CL,exploratory,0.23280991980939425,0.23233825821294318,0.23280991980939425,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,8.0,attached,fixed alpha,Cm,process,-0.060839982138793436,-0.06219774517632112,-0.059533835767701326,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,8.0,attached,fixed alpha,Cm,hypothesis,-0.060839982138793436,-0.06085608844589463,-0.060839982138793436,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,8.0,attached,fixed alpha,Cm,exploratory,-0.060839982138793436,-0.060839982138793436,-0.06046884066815403,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,8.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,8.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,8.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,CL,process,0.19070199283630895,0.18602197444188406,0.19555054592447307,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,CL,hypothesis,0.19070199283630895,0.19070199283630895,0.19077615691192196,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,CL,exploratory,0.19070199283630895,0.190226263593811,0.19070199283630895,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,Cm,process,-0.05098324966171203,-0.05232608080346121,-0.04969146752948653,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,Cm,hypothesis,-0.05098324966171203,-0.050999178838882414,-0.05098324966171203,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,Cm,exploratory,-0.05098324966171203,-0.05098324966171203,-0.05062031286704202,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,10.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,CL,process,0.16213219118255284,0.15754099519158493,0.16688856236799188,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,CL,hypothesis,0.16213219118255284,0.16213219118255284,0.16220494094373672,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,CL,exploratory,0.16213219118255284,0.1616548690703048,0.16213219118255284,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,Cm,process,-0.041075297640602415,-0.042400027516750316,-0.03980092863052412,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,Cm,hypothesis,-0.041075297640602415,-0.041091012091589024,-0.041075297640602415,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,Cm,exploratory,-0.041075297640602415,-0.041075297640602415,-0.0407213711047843,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,12.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,CL,process,0.14161962473390566,0.13712791664598267,0.14627276875156459,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,CL,hypothesis,0.14161962473390566,0.14161962473390566,0.14169079095603876,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,CL,exploratory,0.14161962473390566,0.14114340335885878,0.14161962473390566,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,Cm,process,-0.031156938133411166,-0.03246048556168127,-0.029902946293779376,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,Cm,hypothesis,-0.031156938133411166,-0.031172401308085074,-0.031156938133411166,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,Cm,exploratory,-0.031156938133411166,-0.031156938133411166,-0.030812783542251976,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,14.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,CL,process,0.15933353540105855,0.15495126030908368,0.1638731546322536,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,CL,hypothesis,0.15933353540105855,0.15933353540105855,0.15940296034297363,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,CL,exploratory,0.15933353540105855,0.1588613007788695,0.15933353540105855,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,Cm,process,-0.0265306800791075,-0.02781006707598041,-0.02529993018269569,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,Cm,hypothesis,-0.0265306800791075,-0.026545856651533195,-0.0265306800791075,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,Cm,exploratory,-0.0265306800791075,-0.0265306800791075,-0.026197011510482093,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,16.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,CL,process,0.23060802705583994,0.22634434852629504,0.235024634784899,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,CL,hypothesis,0.23060802705583994,0.23060802705583994,0.230675565430279,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,CL,exploratory,0.23060802705583994,0.230142828831724,0.23060802705583994,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,Cm,process,-0.02378981290705895,-0.025042179196208353,-0.02258505649422965,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,Cm,hypothesis,-0.02378981290705895,-0.023804668947598057,-0.02378981290705895,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,Cm,exploratory,-0.02378981290705895,-0.02378981290705895,-0.023467293351994573,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,18.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,CL,process,0.9101039553194799,0.9059672023266849,0.9143889306333999,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,CL,hypothesis,0.9101039553194799,0.9101039553194799,0.9101694751351979,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,CL,exploratory,0.9101039553194799,0.9096489759437458,0.9101039553194799,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,Cm,process,0.014130177274779304,0.012907560327508116,0.01530631530130322,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,Cm,hypothesis,0.014130177274779304,0.014115674134166506,0.014130177274779304,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,Cm,exploratory,0.014130177274779304,0.014130177274779304,0.014440939142129128,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,up,20.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,0.0,attached,fixed alpha,CL,process,0.2898184608634425,0.28487437175540925,0.29494141522616185,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,0.0,attached,fixed alpha,CL,hypothesis,0.2898184608634425,0.2898184608634425,0.28989683814121364,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,0.0,attached,fixed alpha,CL,exploratory,0.2898184608634425,0.28938267115729127,0.2898184608634425,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,0.0,attached,fixed alpha,Cm,process,-0.05562951900607202,-0.05701409951003192,-0.05429757468681162,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,0.0,attached,fixed alpha,Cm,hypothesis,-0.05562951900607202,-0.05564594344054133,-0.05562951900607202,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,0.0,attached,fixed alpha,Cm,exploratory,-0.05562951900607202,-0.05562951900607202,-0.05523435128849874,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,0.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,0.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,0.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,2.0,attached,fixed alpha,CL,process,0.2989412169956378,0.29402443610505347,0.3040357179926957,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,2.0,attached,fixed alpha,CL,hypothesis,0.2989412169956378,0.2989412169956378,0.29901915670839174,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,2.0,attached,fixed alpha,CL,exploratory,0.2989412169956378,0.2984940796233928,0.2989412169956378,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,2.0,attached,fixed alpha,Cm,process,-0.05830405904116276,-0.05968695333392687,-0.056973736823547755,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,2.0,attached,fixed alpha,Cm,hypothesis,-0.05830405904116276,-0.05832046347108366,-0.05830405904116276,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,2.0,attached,fixed alpha,Cm,exploratory,-0.05830405904116276,-0.05830405904116276,-0.057913515991502656,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,2.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,2.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,2.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,4.0,attached,fixed alpha,CL,process,0.29520676725703743,0.2903304105456114,0.3002592239669305,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,4.0,attached,fixed alpha,CL,hypothesis,0.29520676725703743,0.29520676725703743,0.29528406106463556,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,4.0,attached,fixed alpha,CL,exploratory,0.29520676725703743,0.2947496739630565,0.29520676725703743,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,4.0,attached,fixed alpha,Cm,process,-0.06060835368307935,-0.06198619721118043,-0.05928289021381203,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,4.0,attached,fixed alpha,Cm,hypothesis,-0.06060835368307935,-0.06062469819681504,-0.06060835368307935,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,4.0,attached,fixed alpha,Cm,exploratory,-0.06060835368307935,-0.06060835368307935,-0.060223375379114236,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,4.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,4.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,4.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,6.0,attached,fixed alpha,CL,process,0.28181292453282036,0.27698978989498035,0.28681007695837535,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,6.0,attached,fixed alpha,CL,hypothesis,0.28181292453282036,0.28181292453282036,0.28188936918299634,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,6.0,attached,fixed alpha,CL,exploratory,0.28181292453282036,0.2813475627490044,0.28181292453282036,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,6.0,attached,fixed alpha,Cm,process,-0.05814823631993224,-0.05951768913672034,-0.05683084457438142,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,6.0,attached,fixed alpha,Cm,hypothesis,-0.05814823631993224,-0.05816448129775162,-0.05814823631993224,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,6.0,attached,fixed alpha,Cm,exploratory,-0.05814823631993224,-0.05814823631993224,-0.05776973572856223,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,6.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,6.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,6.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,8.0,attached,fixed alpha,CL,process,0.23934946388234235,0.23459194042838738,0.24427847694280236,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,8.0,attached,fixed alpha,CL,hypothesis,0.23934946388234235,0.23934946388234235,0.2394248626534543,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,8.0,attached,fixed alpha,CL,exploratory,0.23934946388234235,0.23887780228589128,0.23934946388234235,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,8.0,attached,fixed alpha,Cm,process,-0.049965311378422805,-0.05132307441595049,-0.048659165007330696,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,8.0,attached,fixed alpha,Cm,hypothesis,-0.049965311378422805,-0.049981417685524,-0.049965311378422805,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,8.0,attached,fixed alpha,Cm,exploratory,-0.049965311378422805,-0.049965311378422805,-0.0495941699077834,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,8.0,attached,matched CL,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,8.0,attached,matched CL,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,8.0,attached,matched CL,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,CL,process,0.1970818624824915,0.1924018440880666,0.2019304155706556,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,CL,hypothesis,0.1970818624824915,0.1970818624824915,0.1971560265581045,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,CL,exploratory,0.1970818624824915,0.19660613323999354,0.1970818624824915,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,Cm,process,-0.04200214332034852,-0.0433449744620977,-0.04071036118812302,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,Cm,hypothesis,-0.04200214332034852,-0.042018072497518905,-0.04200214332034852,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,Cm,exploratory,-0.04200214332034852,-0.04200214332034852,-0.04163920652567851,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,10.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,CL,process,0.161073734863586,0.1564825388726181,0.16583010604902504,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,CL,hypothesis,0.161073734863586,0.161073734863586,0.16114648462476988,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,CL,exploratory,0.161073734863586,0.16059641275133796,0.161073734863586,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,Cm,process,-0.03462430101153394,-0.03594903088768184,-0.03334993200145564,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,Cm,hypothesis,-0.03462430101153394,-0.034640015462520546,-0.03462430101153394,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,Cm,exploratory,-0.03462430101153394,-0.03462430101153394,-0.03427037447571582,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,12.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,CL,process,0.13722761855885768,0.1327359104709347,0.1418807625765166,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,CL,hypothesis,0.13722761855885768,0.13722761855885768,0.13729878478099078,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,CL,exploratory,0.13722761855885768,0.1367513971838108,0.13722761855885768,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,Cm,process,-0.027396593654306717,-0.02870014108257682,-0.026142601814674926,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,Cm,hypothesis,-0.027396593654306717,-0.027412056828980624,-0.027396593654306717,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,Cm,exploratory,-0.027396593654306717,-0.027396593654306717,-0.027052439063147526,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,14.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,CL,process,0.6854337299459656,0.6810514548539908,0.6899733491771607,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,CL,hypothesis,0.6854337299459656,0.6854337299459656,0.6855031548878807,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,CL,exploratory,0.6854337299459656,0.6849614953237766,0.6854337299459656,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,Cm,process,-0.005772305537383615,-0.007051692534256526,-0.004541555640971806,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,Cm,hypothesis,-0.005772305537383615,-0.005787482109809311,-0.005772305537383615,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,Cm,exploratory,-0.005772305537383615,-0.005772305537383615,-0.005438636968758209,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,16.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,CL,process,0.8537686850588798,0.8495050065293349,0.8581852927879389,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,CL,hypothesis,0.8537686850588798,0.8537686850588798,0.8538362234333189,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,CL,exploratory,0.8537686850588798,0.8533034868347639,0.8537686850588798,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,Cm,process,0.007220108061325475,0.005967741772176072,0.008424864474154775,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,Cm,hypothesis,0.007220108061325475,0.007205252020786368,0.007220108061325475,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,Cm,exploratory,0.007220108061325475,0.007220108061325475,0.007542627616389852,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,18.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,CL,process,0.966658866776069,0.9625221137832741,0.9709438420899891,8,8,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,CL,hypothesis,0.966658866776069,0.966658866776069,0.966724386591787,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,CL,exploratory,0.966658866776069,0.966203887400335,0.966658866776069,1,1,range covers part of discrepancy,0.002,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,Cm,process,0.016755501276200957,0.015532884328929769,0.017931639302724872,8,8,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,Cm,hypothesis,0.016755501276200957,0.01674099813558816,0.016755501276200957,1,1,range covers part of discrepancy,0.001,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,Cm,exploratory,0.016755501276200957,0.016755501276200957,0.01706626314355078,1,1,no tested reduction,0.001,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,CD,process,,,,0,8,unresolved,0.001,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,CD,hypothesis,,,,0,1,unresolved,0.001,unresolved for these points
+AVL,100000,down,20.0,high angle,fixed alpha,CD,exploratory,,,,0,1,unresolved,0.001,unresolved for these points
 LL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,process,-0.020314828122690642,-0.02792472065334245,-0.012383122097417598,8,8,range covers part of discrepancy,0.002,unresolved for these points
 LL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,hypothesis,-0.020314828122690642,-0.020626038114539114,-0.020314828122690642,1,1,no tested reduction,0.002,unresolved for these points
 LL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,exploratory,-0.020314828122690642,-0.020314828122690642,-0.020314828122690642,0,0,unresolved,0.002,unresolved for these points
@@ -1319,69 +1319,69 @@ VSM,100000−80000,down,18.0,high angle,Re100k minus Re80k,CL,exploratory,,,,0,1
 VSM,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,process,,,,0,8,unresolved,0.002,unresolved for these points
 VSM,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,hypothesis,,,,0,1,unresolved,0.002,unresolved for these points
 VSM,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,exploratory,,,,0,1,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,process,-0.0953410886758631,-0.0953410886758631,-0.0953410886758631,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,hypothesis,-0.0953410886758631,-0.0953410886758631,-0.0953410886758631,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,exploratory,-0.0953410886758631,-0.0953410886758631,-0.0953410886758631,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,2.0,attached,Re100k minus Re80k,CL,process,-0.10582340465116274,-0.10582340465116274,-0.10582340465116274,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,2.0,attached,Re100k minus Re80k,CL,hypothesis,-0.10582340465116274,-0.10582340465116274,-0.10582340465116274,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,2.0,attached,Re100k minus Re80k,CL,exploratory,-0.10582340465116274,-0.10582340465116274,-0.10582340465116274,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,4.0,attached,Re100k minus Re80k,CL,process,-0.1746053914009006,-0.1746053914009006,-0.1746053914009006,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,4.0,attached,Re100k minus Re80k,CL,hypothesis,-0.1746053914009006,-0.1746053914009006,-0.1746053914009006,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,4.0,attached,Re100k minus Re80k,CL,exploratory,-0.1746053914009006,-0.1746053914009006,-0.1746053914009006,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,6.0,attached,Re100k minus Re80k,CL,process,-0.24492487220076586,-0.24492487220076586,-0.24492487220076586,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,6.0,attached,Re100k minus Re80k,CL,hypothesis,-0.24492487220076586,-0.24492487220076586,-0.24492487220076586,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,6.0,attached,Re100k minus Re80k,CL,exploratory,-0.24492487220076586,-0.24492487220076586,-0.24492487220076586,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,8.0,attached,Re100k minus Re80k,CL,process,-0.3254353529767885,-0.3254353529767885,-0.3254353529767885,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,8.0,attached,Re100k minus Re80k,CL,hypothesis,-0.3254353529767885,-0.3254353529767885,-0.3254353529767885,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,8.0,attached,Re100k minus Re80k,CL,exploratory,-0.3254353529767885,-0.3254353529767885,-0.3254353529767885,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,10.0,high angle,Re100k minus Re80k,CL,process,-0.4135358925296222,-0.4135358925296222,-0.4135358925296222,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,10.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.4135358925296222,-0.4135358925296222,-0.4135358925296222,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,10.0,high angle,Re100k minus Re80k,CL,exploratory,-0.4135358925296222,-0.4135358925296222,-0.4135358925296222,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,12.0,high angle,Re100k minus Re80k,CL,process,-0.48976930189362955,-0.48976930189362955,-0.48976930189362955,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,12.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.48976930189362955,-0.48976930189362955,-0.48976930189362955,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,12.0,high angle,Re100k minus Re80k,CL,exploratory,-0.48976930189362955,-0.48976930189362955,-0.48976930189362955,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,14.0,high angle,Re100k minus Re80k,CL,process,-0.5737635630557212,-0.5737635630557212,-0.5737635630557212,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,14.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.5737635630557212,-0.5737635630557212,-0.5737635630557212,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,14.0,high angle,Re100k minus Re80k,CL,exploratory,-0.5737635630557212,-0.5737635630557212,-0.5737635630557212,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,16.0,high angle,Re100k minus Re80k,CL,process,-0.6445067834229236,-0.6445067834229236,-0.6445067834229236,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,16.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.6445067834229236,-0.6445067834229236,-0.6445067834229236,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,16.0,high angle,Re100k minus Re80k,CL,exploratory,-0.6445067834229236,-0.6445067834229236,-0.6445067834229236,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,18.0,high angle,Re100k minus Re80k,CL,process,-0.6683445108991802,-0.6683445108991802,-0.6683445108991802,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,18.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.6683445108991802,-0.6683445108991802,-0.6683445108991802,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,18.0,high angle,Re100k minus Re80k,CL,exploratory,-0.6683445108991802,-0.6683445108991802,-0.6683445108991802,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,20.0,high angle,Re100k minus Re80k,CL,process,-0.08270809729729711,-0.08270809729729711,-0.08270809729729711,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,20.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.08270809729729711,-0.08270809729729711,-0.08270809729729711,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,up,20.0,high angle,Re100k minus Re80k,CL,exploratory,-0.08270809729729711,-0.08270809729729711,-0.08270809729729711,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,0.0,attached,Re100k minus Re80k,CL,process,-0.09072984051782484,-0.09072984051782484,-0.09072984051782484,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,0.0,attached,Re100k minus Re80k,CL,hypothesis,-0.09072984051782484,-0.09072984051782484,-0.09072984051782484,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,0.0,attached,Re100k minus Re80k,CL,exploratory,-0.09072984051782484,-0.09072984051782484,-0.09072984051782484,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,2.0,attached,Re100k minus Re80k,CL,process,-0.10870509043927651,-0.10870509043927651,-0.10870509043927651,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,2.0,attached,Re100k minus Re80k,CL,hypothesis,-0.10870509043927651,-0.10870509043927651,-0.10870509043927651,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,2.0,attached,Re100k minus Re80k,CL,exploratory,-0.10870509043927651,-0.10870509043927651,-0.10870509043927651,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,4.0,attached,Re100k minus Re80k,CL,process,-0.186278753150804,-0.186278753150804,-0.186278753150804,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,4.0,attached,Re100k minus Re80k,CL,hypothesis,-0.186278753150804,-0.186278753150804,-0.186278753150804,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,4.0,attached,Re100k minus Re80k,CL,exploratory,-0.186278753150804,-0.186278753150804,-0.186278753150804,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,6.0,attached,Re100k minus Re80k,CL,process,-0.2383004347674924,-0.2383004347674924,-0.2383004347674924,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,6.0,attached,Re100k minus Re80k,CL,hypothesis,-0.2383004347674924,-0.2383004347674924,-0.2383004347674924,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,6.0,attached,Re100k minus Re80k,CL,exploratory,-0.2383004347674924,-0.2383004347674924,-0.2383004347674924,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,8.0,attached,Re100k minus Re80k,CL,process,-0.3187380863084506,-0.3187380863084506,-0.3187380863084506,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,8.0,attached,Re100k minus Re80k,CL,hypothesis,-0.3187380863084506,-0.3187380863084506,-0.3187380863084506,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,8.0,attached,Re100k minus Re80k,CL,exploratory,-0.3187380863084506,-0.3187380863084506,-0.3187380863084506,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,10.0,high angle,Re100k minus Re80k,CL,process,-0.3980667190606949,-0.3980667190606949,-0.3980667190606949,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,10.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.3980667190606949,-0.3980667190606949,-0.3980667190606949,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,10.0,high angle,Re100k minus Re80k,CL,exploratory,-0.3980667190606949,-0.3980667190606949,-0.3980667190606949,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,12.0,high angle,Re100k minus Re80k,CL,process,-0.4873654881166557,-0.4873654881166557,-0.4873654881166557,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,12.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.4873654881166557,-0.4873654881166557,-0.4873654881166557,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,12.0,high angle,Re100k minus Re80k,CL,exploratory,-0.4873654881166557,-0.4873654881166557,-0.4873654881166557,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,14.0,high angle,Re100k minus Re80k,CL,process,-0.5770181375054324,-0.5770181375054324,-0.5770181375054324,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,14.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.5770181375054324,-0.5770181375054324,-0.5770181375054324,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,14.0,high angle,Re100k minus Re80k,CL,exploratory,-0.5770181375054324,-0.5770181375054324,-0.5770181375054324,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,16.0,high angle,Re100k minus Re80k,CL,process,-0.11457321712936142,-0.11457321712936142,-0.11457321712936142,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,16.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.11457321712936142,-0.11457321712936142,-0.11457321712936142,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,16.0,high angle,Re100k minus Re80k,CL,exploratory,-0.11457321712936142,-0.11457321712936142,-0.11457321712936142,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,18.0,high angle,Re100k minus Re80k,CL,process,-0.0507201924530144,-0.0507201924530144,-0.0507201924530144,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,18.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.0507201924530144,-0.0507201924530144,-0.0507201924530144,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,18.0,high angle,Re100k minus Re80k,CL,exploratory,-0.0507201924530144,-0.0507201924530144,-0.0507201924530144,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,process,-0.022824328697850782,-0.022824328697850782,-0.022824328697850782,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.022824328697850782,-0.022824328697850782,-0.022824328697850782,0,0,unresolved,0.002,unresolved for these points
-AVL,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,exploratory,-0.022824328697850782,-0.022824328697850782,-0.022824328697850782,0,0,unresolved,0.002,unresolved for these points
+AVL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,process,-0.0953410886758631,-0.0953410886758631,-0.0953410886758631,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,hypothesis,-0.0953410886758631,-0.0953410886758631,-0.0953410886758631,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,0.0,attached,Re100k minus Re80k,CL,exploratory,-0.0953410886758631,-0.0953410886758631,-0.0953410886758631,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,2.0,attached,Re100k minus Re80k,CL,process,-0.10582340465116274,-0.10582340465116274,-0.10582340465116274,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,2.0,attached,Re100k minus Re80k,CL,hypothesis,-0.10582340465116274,-0.10582340465116274,-0.10582340465116274,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,2.0,attached,Re100k minus Re80k,CL,exploratory,-0.10582340465116274,-0.10582340465116274,-0.10582340465116274,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,4.0,attached,Re100k minus Re80k,CL,process,-0.1746053914009006,-0.1746053914009006,-0.1746053914009006,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,4.0,attached,Re100k minus Re80k,CL,hypothesis,-0.1746053914009006,-0.1746053914009006,-0.1746053914009006,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,4.0,attached,Re100k minus Re80k,CL,exploratory,-0.1746053914009006,-0.1746053914009006,-0.1746053914009006,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,6.0,attached,Re100k minus Re80k,CL,process,-0.24492487220076586,-0.24492487220076586,-0.24492487220076586,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,6.0,attached,Re100k minus Re80k,CL,hypothesis,-0.24492487220076586,-0.24492487220076586,-0.24492487220076586,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,6.0,attached,Re100k minus Re80k,CL,exploratory,-0.24492487220076586,-0.24492487220076586,-0.24492487220076586,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,8.0,attached,Re100k minus Re80k,CL,process,-0.3254353529767885,-0.3254353529767885,-0.3254353529767885,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,8.0,attached,Re100k minus Re80k,CL,hypothesis,-0.3254353529767885,-0.3254353529767885,-0.3254353529767885,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,8.0,attached,Re100k minus Re80k,CL,exploratory,-0.3254353529767885,-0.3254353529767885,-0.3254353529767885,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,10.0,high angle,Re100k minus Re80k,CL,process,-0.4135358925296222,-0.4135358925296222,-0.4135358925296222,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,10.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.4135358925296222,-0.4135358925296222,-0.4135358925296222,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,10.0,high angle,Re100k minus Re80k,CL,exploratory,-0.4135358925296222,-0.4135358925296222,-0.4135358925296222,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,12.0,high angle,Re100k minus Re80k,CL,process,-0.48976930189362955,-0.48976930189362955,-0.48976930189362955,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,12.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.48976930189362955,-0.48976930189362955,-0.48976930189362955,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,12.0,high angle,Re100k minus Re80k,CL,exploratory,-0.48976930189362955,-0.48976930189362955,-0.48976930189362955,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,14.0,high angle,Re100k minus Re80k,CL,process,-0.5737635630557212,-0.5737635630557212,-0.5737635630557212,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,14.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.5737635630557212,-0.5737635630557212,-0.5737635630557212,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,14.0,high angle,Re100k minus Re80k,CL,exploratory,-0.5737635630557212,-0.5737635630557212,-0.5737635630557212,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,16.0,high angle,Re100k minus Re80k,CL,process,-0.6445067834229236,-0.6445067834229236,-0.6445067834229236,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,16.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.6445067834229236,-0.6445067834229236,-0.6445067834229236,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,16.0,high angle,Re100k minus Re80k,CL,exploratory,-0.6445067834229236,-0.6445067834229236,-0.6445067834229236,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,18.0,high angle,Re100k minus Re80k,CL,process,-0.6683445108991802,-0.6683445108991802,-0.6683445108991802,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,18.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.6683445108991802,-0.6683445108991802,-0.6683445108991802,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,18.0,high angle,Re100k minus Re80k,CL,exploratory,-0.6683445108991802,-0.6683445108991802,-0.6683445108991802,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,20.0,high angle,Re100k minus Re80k,CL,process,-0.08270809729729711,-0.08270809729729711,-0.08270809729729711,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,20.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.08270809729729711,-0.08270809729729711,-0.08270809729729711,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,up,20.0,high angle,Re100k minus Re80k,CL,exploratory,-0.08270809729729711,-0.08270809729729711,-0.08270809729729711,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,0.0,attached,Re100k minus Re80k,CL,process,-0.09072984051782484,-0.09072984051782484,-0.09072984051782484,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,0.0,attached,Re100k minus Re80k,CL,hypothesis,-0.09072984051782484,-0.09072984051782484,-0.09072984051782484,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,0.0,attached,Re100k minus Re80k,CL,exploratory,-0.09072984051782484,-0.09072984051782484,-0.09072984051782484,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,2.0,attached,Re100k minus Re80k,CL,process,-0.10870509043927651,-0.10870509043927651,-0.10870509043927651,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,2.0,attached,Re100k minus Re80k,CL,hypothesis,-0.10870509043927651,-0.10870509043927651,-0.10870509043927651,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,2.0,attached,Re100k minus Re80k,CL,exploratory,-0.10870509043927651,-0.10870509043927651,-0.10870509043927651,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,4.0,attached,Re100k minus Re80k,CL,process,-0.186278753150804,-0.186278753150804,-0.186278753150804,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,4.0,attached,Re100k minus Re80k,CL,hypothesis,-0.186278753150804,-0.186278753150804,-0.186278753150804,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,4.0,attached,Re100k minus Re80k,CL,exploratory,-0.186278753150804,-0.186278753150804,-0.186278753150804,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,6.0,attached,Re100k minus Re80k,CL,process,-0.2383004347674924,-0.2383004347674924,-0.2383004347674924,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,6.0,attached,Re100k minus Re80k,CL,hypothesis,-0.2383004347674924,-0.2383004347674924,-0.2383004347674924,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,6.0,attached,Re100k minus Re80k,CL,exploratory,-0.2383004347674924,-0.2383004347674924,-0.2383004347674924,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,8.0,attached,Re100k minus Re80k,CL,process,-0.3187380863084506,-0.3187380863084506,-0.3187380863084506,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,8.0,attached,Re100k minus Re80k,CL,hypothesis,-0.3187380863084506,-0.3187380863084506,-0.3187380863084506,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,8.0,attached,Re100k minus Re80k,CL,exploratory,-0.3187380863084506,-0.3187380863084506,-0.3187380863084506,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,10.0,high angle,Re100k minus Re80k,CL,process,-0.3980667190606949,-0.3980667190606949,-0.3980667190606949,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,10.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.3980667190606949,-0.3980667190606949,-0.3980667190606949,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,10.0,high angle,Re100k minus Re80k,CL,exploratory,-0.3980667190606949,-0.3980667190606949,-0.3980667190606949,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,12.0,high angle,Re100k minus Re80k,CL,process,-0.4873654881166557,-0.4873654881166557,-0.4873654881166557,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,12.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.4873654881166557,-0.4873654881166557,-0.4873654881166557,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,12.0,high angle,Re100k minus Re80k,CL,exploratory,-0.4873654881166557,-0.4873654881166557,-0.4873654881166557,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,14.0,high angle,Re100k minus Re80k,CL,process,-0.5770181375054324,-0.5770181375054324,-0.5770181375054324,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,14.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.5770181375054324,-0.5770181375054324,-0.5770181375054324,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,14.0,high angle,Re100k minus Re80k,CL,exploratory,-0.5770181375054324,-0.5770181375054324,-0.5770181375054324,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,16.0,high angle,Re100k minus Re80k,CL,process,-0.11457321712936142,-0.11457321712936142,-0.11457321712936142,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,16.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.11457321712936142,-0.11457321712936142,-0.11457321712936142,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,16.0,high angle,Re100k minus Re80k,CL,exploratory,-0.11457321712936142,-0.11457321712936142,-0.11457321712936142,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,18.0,high angle,Re100k minus Re80k,CL,process,-0.0507201924530144,-0.0507201924530144,-0.0507201924530144,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,18.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.0507201924530144,-0.0507201924530144,-0.0507201924530144,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,18.0,high angle,Re100k minus Re80k,CL,exploratory,-0.0507201924530144,-0.0507201924530144,-0.0507201924530144,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,process,-0.022824328697850782,-0.022824328697850782,-0.022824328697850782,8,8,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,hypothesis,-0.022824328697850782,-0.022824328697850782,-0.022824328697850782,1,1,no tested reduction,0.002,unresolved for these points
+AVL,100000−80000,down,20.0,high angle,Re100k minus Re80k,CL,exploratory,-0.022824328697850782,-0.022824328697850782,-0.022824328697850782,1,1,no tested reduction,0.002,unresolved for these points

@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from .sensitivity import VARIANTS, geometry_for, ll_states
+from tools.fw_study_1.fx_geometry.avl_wsl import localize_airfoil_paths
+from tools.fw_study_1.fx_geometry.sensitivity import VARIANTS, geometry_for, ll_states
 
 
 class NativeStatusRegression(TestCase):
@@ -31,3 +32,17 @@ class NativeStatusRegression(TestCase):
                 with self.subTest(variant=name):
                     _, provenance=geometry_for(name)
                     self.assertLessEqual(provenance["displaced_ordinate_max_mm"],.127)
+
+
+class AvlWindowsDeckRegression(TestCase):
+    def test_native_avl_deck_airfoil_paths_are_relative_and_verified(self):
+        with TemporaryDirectory() as temp:
+            deck=Path(temp)/"wing.avl"
+            afil=deck.with_suffix(".avl.af0")
+            deck.write_text(f"AFIL\r\n{afil}\r\n",newline="")
+            afil.write_text("FX section\n")
+            localize_airfoil_paths(deck)
+            self.assertEqual(deck.read_text(),"AFIL\nwing.avl.af0\n")
+            afil.unlink()
+            with self.assertRaisesRegex(ValueError,"staged files"):
+                localize_airfoil_paths(deck)

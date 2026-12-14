@@ -228,7 +228,7 @@ def plot(data, predictions, output):
             if quantity != "CD":
                 axis.axvspan(9, 20.25, color="#999999", alpha=0.09)
             axis.set(title=f"Re {re:,}", ylabel=quantity,
-                     xlabel="Lift coefficient" if quantity == "CD" else "Incidence (?)")
+                     xlabel="Lift coefficient" if quantity == "CD" else "Incidence (deg)")
             axis.grid(alpha=0.24)
     axes[0, 0].legend(ncol=2, fontsize=8, frameon=False)
     figure.savefig(output, dpi=160, metadata={"Title": "Frozen FX 63-137 wing replay"})

@@ -19,7 +19,7 @@ The 80k tunnel curve ends near a plateau on the locked grid. At 100k, the measur
 
 ## Scope and replay
 
-Use the [pinned original requirements](../../fw3-issue-28/adapters/README.md#replay) with the repository's psutil and openpyxl dependencies. Preserve the archived native LL and AVL files and the nominal physical references. The cold run starts a new Python process with any existing installed JIT disk cache. The warm repeat rebuilds the polar table in that process. Cold preparation and first write total 10.88 s from module startup. The first complete solve and write pass is 8.4 s after module imports and geometry preparation, versus 5.9 s on the warm pass. Peak working set is 336.9 MiB, with one process and one math thread. The archived native timings use a different run environment and accounting basis. [Input hashes, versions and timing](replay/timing.json)
+Use the [pinned original requirements](../../fw3-issue-28/adapters/README.md#replay) with the repository's psutil and openpyxl dependencies. Preserve the archived native LL and AVL files and the nominal physical references. The cold run starts a new Python process with any existing installed JIT disk cache. The warm repeat rebuilds the polar table in that process. Cold preparation and first write total 10.88 s from module startup. The first complete solve and write pass is 8.4 s after module imports and geometry preparation, versus 5.9 s on the warm pass. Peak working set is 336.9 MiB, with one process and one math thread. The archived native timings use a different run environment and accounting basis. [Input hashes, versions and timing](replay/timing.json) · [Installed solver build verification](build-provenance.json)
 
 ```powershell
 $env:PYTHONPATH = 'src'

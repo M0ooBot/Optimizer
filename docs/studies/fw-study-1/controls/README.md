@@ -49,7 +49,7 @@ Pitch and roll changes in the figure are relative to the symmetric power-off can
 
 ## Replay
 
-Use the original pinned VSM and the same section data dependencies as the FX run, plus PyYAML 6.0.3 to read the frozen design declaration. Use a unique frozen extraction path and output directory. Retain one math thread. Cold and warm are repetitions of the archived coverage workload at 8.31 and 5.91 s including table construction. Frozen verification and section preparation took 0.46 s, signed tables 4.54 and 4.44 s, sign checks 15.20 s and the bounded searches and command sweep 70.83 s. The complete run took 112.64 s from the Python module entry and peaked at 383.1 MiB. The focus regression is a separate run and requires the original full run CSV. [Package and build identifiers](run/evidence.json)
+Use the original pinned VSM and the same section data dependencies as the FX run, plus PyYAML 6.0.3 to read the frozen design declaration. Use a unique frozen extraction path and output directory. Retain one math thread. Cold and warm are repetitions of the archived coverage workload at 8.31 and 5.91 s including table construction. Frozen verification and section preparation took 0.46 s, signed tables 4.54 and 4.44 s, sign checks 15.20 s and the bounded searches and command sweep 70.83 s. The complete run took 112.64 s from the Python module entry and peaked at 383.1 MiB. The focus regression is a separate run and requires the original full run CSV. [Package and build identifiers](run/evidence.json) · [Installed VSM source hashes](../fx/build-provenance.json)
 
 ```powershell
 $env:PYTHONPATH = 'src'

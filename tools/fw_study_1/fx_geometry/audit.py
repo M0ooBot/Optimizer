@@ -230,7 +230,8 @@ def main():
     _avl_geometry(avl, 12, 96)
     deck_path = avl_output / "wing.avl"
     emitted = avl.write_avl(deck_path)
-    deck_path.write_text(emitted.replace(deck_path.as_posix() + ".af", "wing.avl.af"), encoding="utf-8")
+    portable = emitted.replace(deck_path.as_posix() + ".af", "wing.avl.af").replace(str(deck_path) + ".af", "wing.avl.af")
+    deck_path.write_text(portable,encoding="utf-8",newline="\n")
     avl_section = np.loadtxt(avl_output/"wing.avl.af0", skiprows=1)
     for index in range(4):
         np.testing.assert_allclose(np.loadtxt(avl_output/f"wing.avl.af{index}", skiprows=1),

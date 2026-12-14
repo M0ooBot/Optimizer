@@ -146,20 +146,23 @@ def run_variant(job):
     return item
 
 
-def reduce(out, names):
+def reduce(out, names, avl_out=None):
     observed=pd.read_csv(MEASUREMENTS)
     names=[name for name in names if name!="historical-six-sevenths"]
     predictions=score.read_predictions([path for name in names for path in sorted((out/name).glob("*.csv"))]).copy()
-    predictions=pd.concat([predictions,pd.read_csv(NATIVE).query("solver=='AVL'").assign(configuration="baseline")],
-                          ignore_index=True)
+    avl = (pd.concat([pd.read_csv(avl_out/f"{name}-avl.csv") for name in names],ignore_index=True)
+           if avl_out else pd.read_csv(NATIVE).query("solver=='AVL'").assign(configuration="baseline"))
+    predictions=pd.concat([predictions,avl],ignore_index=True)
     points,_=score.points_and_peaks(observed,predictions)
     peaks=peak_comparisons(observed,predictions)
     peaks.to_csv(out/"geom-peaks.csv",index=False)
-    for solver in ("vsm","ll"):
+    for solver in ("vsm","ll","avl") if avl_out else ("vsm","ll"):
         fields=["CL","CD","Cm"]
         keys=["reynolds","model_branch","alpha_deg"]
-        trial=pd.read_csv(out/"historical-six-sevenths"/f"{solver}.csv")
-        baseline=pd.read_csv(out/"baseline"/f"{solver}.csv")
+        trial_path = avl_out/"historical-six-sevenths-avl.csv" if solver=="avl" else out/"historical-six-sevenths"/f"{solver}.csv"
+        baseline_path = avl_out/"baseline-avl.csv" if solver=="avl" else out/"baseline"/f"{solver}.csv"
+        trial=pd.read_csv(trial_path)
+        baseline=pd.read_csv(baseline_path)
         scaled=trial[keys+fields+["status"]].merge(baseline[keys+fields+["status"]],on=keys,
                                                     suffixes=("_scaled","_true_size"),validate="one_to_one")
         for field in fields:
@@ -205,7 +208,7 @@ def reduce(out, names):
     figure,axes=plt.subplots(2,2,figsize=(10.4,7.4),sharex=True,layout="constrained")
     for re,axs in zip(score.REYNOLDS,axes,strict=True):
         for branch,axis in zip(score.BRANCHES,axs,strict=True):
-            for solver,color in (("VSM","#075f8a"),("LL","#a24626")):
+            for solver,color in (("VSM","#075f8a"),("LL","#a24626"),("AVL","#754f97")):
                 series=result[(result.solver==solver) & (result.reynolds==re) & (result.reference_branch==branch) &
                               (result.quantity=="CL") & (result.family=="process")].sort_values("alpha_deg")
                 axis.plot(series.alpha_deg,series.baseline_error,".-",color=color,label=f"{solver} baseline")
@@ -215,7 +218,7 @@ def reduce(out, names):
             axis.axhline(0.,color="#343434",linestyle="--",linewidth=.8)
             axis.set(title=f"Re {re:,}, {branch}",xlabel="Incidence (deg)",ylabel="CL prediction minus tunnel")
             axis.grid(alpha=.2)
-    axes[0,0].legend(frameon=False,fontsize=8)
+    axes[0,0].legend(frameon=False,fontsize=8,ncol=2)
     figure.savefig(out/"geom-residuals.png",dpi=160)
     plt.close(figure)
 
