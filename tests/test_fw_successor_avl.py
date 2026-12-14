@@ -1,5 +1,6 @@
 """AVL result contracts exercised through the archived M1 native output."""
 
+from copy import deepcopy
 import json
 from pathlib import Path
 import tarfile
@@ -9,7 +10,7 @@ import pytest
 
 from planeopt import fw_successor_native
 from planeopt.fw_successor_avl import transfer_body_moment
-from tools.fw_m2_avl_verify import recovered
+from tools.fw_m2_avl_verify import STOCK_SHA256, _check_binding, recovered
 
 
 def test_body_moment_translates_geometry_axes():
@@ -68,3 +69,57 @@ def test_offline_reference_and_correct_native_strip_fields(archived_native):
             SimpleNamespace(geometry=index["geometry"], bindings=index["bindings"]), corrupted,
             state["q_pa"], state["weight_n"], state["target_cl"]
         )
+
+def test_recovered_rejects_committed_coefficient_tamper(archived_native):
+    design, run_id, index, _ = archived_native
+    index["cases"][0]["loads"]["totals"]["coefficients"]["CLtot"] += .001
+    (design / "runs" / run_id / "result.json").write_text(json.dumps(index))
+    with pytest.raises(ValueError, match="inconsistent state totals"):
+        recovered(design, run_id)
+
+
+@pytest.fixture(scope="module")
+def paired_stock(tmp_path_factory):
+    directory = tmp_path_factory.mktemp("paired-avl")
+    archive = Path(__file__).parents[1] / "docs/studies/fw-integration/m2/avl-benchmark-evidence.tar.gz"
+    with tarfile.open(archive) as bundle:
+        bundle.extractall(directory, filter="data")
+    rows = map(json.loads, (directory / "measurements.jsonl").read_text().splitlines())
+    trace = next(row for row in rows if row.get("arm") == "stock" and "result" in row)
+    design = directory / "stock" / "flying-wing-1"
+    run_id = trace["result"]["run_id"]
+    return design, run_id, recovered(design, run_id), trace
+
+
+@pytest.mark.parametrize(("mutation", "reason"), [
+    ("arm", "measured arm"),
+    ("counts", "numerical work"),
+    ("input", "input binding"),
+    ("trace", "client trace"),
+    ("deck", "command deck"),
+    ("force", "differs from raw AVL evidence"),
+])
+def test_pair_binding_rejects_tamper(paired_stock, mutation, reason):
+    design, run_id, baseline, trace_row = paired_stock
+    snapshot = baseline["index"]["bindings"]["snapshot_hashes"]
+    _check_binding(design, run_id, baseline, trace_row, STOCK_SHA256, snapshot)
+
+    saved, trace = deepcopy(baseline), deepcopy(trace_row)
+    expected = STOCK_SHA256
+    if mutation == "arm":
+        expected = "1" * 64
+    elif mutation == "counts":
+        saved["counts"]["native_invocations"] = 2
+    elif mutation == "input":
+        saved["index"]["bindings"]["snapshot_hashes"]["catalog/placeholder"] = "2" * 64
+    elif mutation == "trace":
+        trace["result"]["cases"][0]["loads"]["totals"]["lift_n"] += .01
+    elif mutation == "deck":
+        saved["raw"]["commands.txt"] += b"\n"
+    elif mutation == "force":
+        # A coordinated index/trace edit still disagrees with raw data.
+        saved["loads"]["totals"]["force_body_n"][0] += .01
+        trace["result"]["cases"][0]["loads"]["totals"]["force_body_n"][0] += .01
+        trace["events"][1]["loads"]["totals"]["force_body_n"][0] += .01
+    with pytest.raises(ValueError, match=reason):
+        _check_binding(design, run_id, saved, trace, expected, snapshot)

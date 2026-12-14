@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from hashlib import sha256
 from math import isclose, radians
 import json
 from pathlib import Path
@@ -10,8 +11,9 @@ from types import SimpleNamespace
 import numpy as np
 
 from planeopt.fw_successor_avl import enrich_avl, transfer_body_moment
-from planeopt.fw_successor_native import NativeResult, _native_strips, _totals
+from planeopt.fw_successor_native import NativeResult, _loads, _native_strips
 from planeopt.fw_successor_store import read_successor_curve, read_successor_raw, read_successor_run
+from planeopt.mvp_flight import GRAVITY
 from tools.fw_m2_avl_reference import replay
 
 
@@ -25,7 +27,6 @@ def read_case(directory):
         # The initial stock capture predates the field-index fix. Recover these
         # values from the labeled native file and preserve the original record.
         strip.update(cl_local=row[9], cl_normal=row[8], cd_local=row[10])
-    loads["totals"]["coefficients"] = _totals((directory / "totals.txt").read_text())
     return dict(record, loads=loads, reference=replay(directory), raw_names=sorted(
         path.name for path in directory.iterdir() if path.is_file() and path.suffix != ".json"
     ))
@@ -46,8 +47,20 @@ def equivalent(left, right, location="root"):
 
 
 def compare_direct(left, right):
-    for name in ("condition", "state", "totals", "closure", "support", "strips"):
+    for name in ("condition", "state", "closure", "support", "strips"):
         equivalent(left["loads"][name], right["loads"][name], name)
+    left_totals, right_totals = (dict(record["loads"]["totals"]) for record in (left, right))
+    left_coefficients = left_totals.pop("coefficients")
+    right_coefficients = right_totals.pop("coefficients")
+    equivalent(left_totals, right_totals, "totals")
+    # enrich_avl checks each committed coefficient against its own raw source.
+    # Initial stock captures predate serializing these two available values.
+    shared = left_coefficients.keys() & right_coefficients.keys()
+    legacy = {"CDvis", "CDind"}
+    if (left_coefficients.keys() ^ right_coefficients.keys()) - legacy:
+        raise ValueError("AVL committed coefficient coverage differs")
+    equivalent({key: left_coefficients[key] for key in shared},
+               {key: right_coefficients[key] for key in shared}, "coefficients")
     for name in ("mesh", "stability", "moment", "reference", "induced_drag"):
         equivalent(left["reference"][name], right["reference"][name], name)
     if left["raw_names"] != right["raw_names"]:
@@ -73,7 +86,7 @@ def center_share(rows):
 
 def check_stock(first_path, stock_path, archived):
     first = read_case(first_path)
-    records = {path.name: read_case(path) for path in stock_path.iterdir() if path.is_dir()}
+    records = {path.name: read_case(path) for path in sorted(stock_path.iterdir()) if path.is_dir()}
     compare_direct(first, records["trim-repeat"])
 
     trim = records["fixed-trim"]
@@ -197,26 +210,126 @@ def recovered(design, run_id):
             offset = part["next_offset"]
         raw[name] = bytes(buffer)
     loads = dict(case["loads"], strips=rows)
-    loads["totals"]["coefficients"] = _totals(raw["totals.txt"].decode("ascii"))
     result = NativeResult(loads, raw, index["solver_counts"])
     reference = enrich_avl(SimpleNamespace(geometry=index["geometry"]), result)
-    return dict(loads=loads, raw_names=sorted(raw), counts=result.counts, reference=reference)
+    return dict(loads=loads, raw_names=sorted(raw), counts=result.counts, reference=reference, index=index, raw=raw)
+
+
+STOCK_SHA256 = "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+CANDIDATE_SHA256 = "8db53ade16485d17d084da084bf15ad07f2747cbf1e301df7bfebb4c351c8b17"
+DECK_SHA256 = "f335e9f0356af391ad1ff5e90ec35a67df670184b2e4d89227f87e0af8585ef5"
+INPUT_SET_SHA256 = "b17a1bc350687794e62eacfed1fca0131c0907a967c3a6d84092a5306a85db18"
+CASE_ID = "warm-forward-expected-cruise-off"
+COUNTS = dict(requested_cases=1, scheduled_tasks=1, native_invocations=1, operating_points=1,
+              retries=0, lifting_line_attempts=0, trim_iterations=4)
+
+
+def _portable(value):
+    if isinstance(value, dict):
+        return {key: "avl" if key == "executable" else _portable(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_portable(item) for item in value]
+    return value
+
+
+def _check_reply(index, row):
+    saved, replied = _portable(index), _portable(row["result"])
+    expected_path = f"flying-wing-1/runs/{index['run_id']}/result.json"
+    if replied.get("result") != expected_path or replied.get("result_path") != expected_path:
+        raise ValueError("Client reply path disagrees with the committed run")
+    for payload in (saved, replied):
+        for key in ("result", "result_path"):
+            payload.pop(key, None)
+        for stage in ("elapsed_s", "publication_s", "basis"):
+            payload["timing"].pop(stage, None)
+    if saved != replied:
+        raise ValueError("Committed result disagrees with client trace")
+    geometry, loads = row["events"]
+    if (geometry["event"], loads["event"]) != ("geometry", "loads"):
+        raise ValueError("Unexpected paired observation sequence")
+    if (geometry["case_id"] != CASE_ID or loads["case_id"] != CASE_ID
+            or _portable(geometry["geometry"]) != _portable(index["geometry"])
+            or _portable(loads["loads"]) != _portable(index["cases"][0]["loads"])
+            or loads["strip_count"] != 380 or loads["solver_counts"] != index["solver_counts"]):
+        raise ValueError("Provisional observations disagree with committed evidence")
+
+
+def _check_binding(design, run_id, saved, row, expected_hash, input_hashes):
+    index = saved["index"]
+    case, = index["cases"]
+    if (row["capture"] != "on" or index["run_id"] != run_id or index["revision"] != "b19"
+            or index["status"] != "completed" or case["status"] != "completed" or case["case_id"] != CASE_ID):
+        raise ValueError("Unexpected paired case identity or status")
+    identities = (index["bindings"]["solver"], saved["loads"]["solver"], row["result"]["bindings"]["solver"])
+    if any(solver["executable_sha256"] != expected_hash for solver in identities):
+        raise ValueError("Executable identity disagrees with the measured arm")
+    if any(saved["counts"].get(key) != value for key, value in COUNTS.items()):
+        raise ValueError("Unexpected committed numerical work")
+    snapshot = index["bindings"]["snapshot_hashes"]
+    if snapshot != input_hashes:
+        raise ValueError("Committed input binding differs from the benchmark manifest")
+    inputs = design / "runs" / run_id / "inputs"
+    if any(sha256((inputs / name).read_bytes()).hexdigest() != digest for name, digest in snapshot.items()):
+        raise ValueError("Input snapshot content changed")
+    _check_reply(index, row)
+    if sha256(saved["raw"]["commands.txt"]).hexdigest() != DECK_SHA256:
+        raise ValueError("Unexpected native command deck")
+
+    loads = saved["loads"]
+    geometry = index["geometry"]
+    condition = geometry["condition"]
+    if condition["speed_ms"] != 12. or condition["density_kg_m3"] != 1.1828451563007547:
+        raise ValueError("Committed atmosphere or airspeed differs from the frozen command deck")
+    q = .5 * condition["density_kg_m3"] * condition["speed_ms"] ** 2
+    weight = geometry["mass"]["mass_kg"] * GRAVITY
+    target_cl = weight / (q * geometry["reference_dimensions"]["area_m2"])
+    checked = _loads(SimpleNamespace(geometry=geometry, bindings=index["bindings"]),
+                     saved["raw"], q, weight, target_cl)
+    for key in ("condition", "state", "totals", "closure", "strips"):
+        if checked[key] != loads[key]:
+            raise ValueError(f"Committed {key} differs from raw AVL evidence")
 
 
 def check_pairs(root):
-    records = [row for line in (root / "measurements.jsonl").read_text().splitlines()
-               if "arm" in (row := json.loads(line)) and "result" in row]
+    manifest, *entries = [json.loads(line) for line in (root / "measurements.jsonl").read_text().splitlines()]
+    records = [row for row in entries if "arm" in row and "result" in row]
     from tools.fw_m2_avl_benchmark import ORDER
 
-    if [(row["label"], row["arm"]) for row in records] != list(ORDER):
-        raise ValueError("Incomplete or misordered AVL benchmark")
-    loaded = {(row["label"], row["arm"]): recovered(root / row["arm"] / "flying-wing-1",
-                                                     row["result"]["run_id"]) for row in records}
+    solvers = dict(stock=STOCK_SHA256, candidate=CANDIDATE_SHA256)
+    if (manifest["event"] != "manifest" or manifest["solvers_sha256"] != solvers
+            or [tuple(item) for item in manifest["order"]] != list(ORDER)
+            or [(row["label"], row["arm"]) for row in records] != list(ORDER)):
+        raise ValueError("Invalid AVL benchmark manifest or pairing order")
+    build_bytes = (root / "build-candidate.json").read_bytes()
+    build = json.loads(build_bytes)
+    redactions = json.loads((root / "path-redactions.json").read_text())["files"]
+    build_hash = redactions["build-candidate.json"]
+    if (sha256(build_bytes).hexdigest() != build_hash["distributed_sha256"]
+            or manifest["build_manifest_sha256"] != build_hash["original_sha256"]
+            or build["candidate"]["sha256"] != solvers["candidate"]
+            or build["stock"]["installed_sha256"] != solvers["stock"]):
+        raise ValueError("Archived build identity disagrees with the benchmark manifest")
+    input_arms = manifest["input_hashes"]
+    encoded = json.dumps(input_arms["stock"], sort_keys=True, separators=(",", ":")).encode()
+    if (input_arms["stock"] != input_arms["candidate"]
+            or sha256(encoded).hexdigest() != INPUT_SET_SHA256):
+        raise ValueError("Benchmark inputs disagree with the frozen input set")
+    snapshots = {
+        **{f"designs/flying-wing-1/{name}": digest for name, digest in input_arms["stock"]["design"].items()},
+        **{f"catalog/{name}": digest for name, digest in input_arms["stock"]["catalog"].items()},
+    }
+    loaded = {}
+    for row in records:
+        design = root / row["arm"] / "flying-wing-1"
+        run_id = row["result"]["run_id"]
+        saved = recovered(design, run_id)
+        _check_binding(design, run_id, saved, row, solvers[row["arm"]], snapshots)
+        loaded[row["label"], row["arm"]] = saved
     for label in ("cold", "warm-1", "warm-2", "warm-3"):
         stock, candidate = (loaded[label, arm] for arm in ("stock", "candidate"))
         compare_direct(stock, candidate)
-        if len(stock["loads"]["strips"]) != 380:
-            raise ValueError("Paired raw output or strip coverage differs")
+        if stock["raw"]["commands.txt"] != candidate["raw"]["commands.txt"] or len(stock["loads"]["strips"]) != 380:
+            raise ValueError("Paired command deck or strip coverage differs")
     return dict(pairs=4, strips_per_request=380, native_invocations_while_reading=0,
                 samples=[dict(arm=r["arm"], label=r["label"], receipt_s=r["receipt_s"],
                               native_s=r["result"]["solver_counts"]["native_s"], resources=r["resources"])

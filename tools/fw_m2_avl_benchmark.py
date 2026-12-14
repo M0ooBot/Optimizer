@@ -58,7 +58,8 @@ def run(args):
                   math_threads={var: os.environ[var] for var in THREADS},
                   environment_packages=sorted((d.metadata["Name"], d.version) for d in metadata.distributions()),
                   solvers_sha256=expected, uv_lock_sha256=digest(root / "uv.lock"),
-                  package_source_hashes=tree_hashes(root / "src/planeopt"),
+                  package_source_hashes={name: checksum for name, checksum in
+                                         tree_hashes(root / "src/planeopt").items() if not name.endswith(".pyc")},
                   input_hashes={arm: dict(design=tree_hashes(design), catalog=tree_hashes(catalog))
                                 for arm, (design, catalog) in inputs.items()},
                   order=ORDER, independent_sample_interval_s=SAMPLE_S))
@@ -84,6 +85,8 @@ def run(args):
         finally:
             for server in servers.values():
                 server.stdin.close()
+            for server in servers.values():
+                server.stdout.read()
                 server.wait()
 
 
