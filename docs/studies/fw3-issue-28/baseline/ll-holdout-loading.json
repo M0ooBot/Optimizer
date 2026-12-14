@@ -1,0 +1,26 @@
+[
+  {
+    "angle_deg": 2,
+    "mesh": "LL4",
+    "aircraft_CL": 0.03565632877643547,
+    "section_lift_mae": 0.004887439451000021,
+    "section_lift_bias": -0.0006506330498082357,
+    "section_lift_max_abs_error": 0.009277607360730966
+  },
+  {
+    "angle_deg": 6,
+    "mesh": "LL4",
+    "aircraft_CL": 0.1863962866059473,
+    "section_lift_mae": 0.008263885603808236,
+    "section_lift_bias": -0.0015298597622423007,
+    "section_lift_max_abs_error": 0.01996189019676975
+  },
+  {
+    "angle_deg": 8,
+    "mesh": "LL4",
+    "aircraft_CL": 0.2551857581345999,
+    "section_lift_mae": 0.010264801016267491,
+    "section_lift_bias": -0.006284490295159312,
+    "section_lift_max_abs_error": 0.02861152508122211
+  }
+]

@@ -20,8 +20,13 @@ At the cruise command and matched CL 0.20, the same centre planform change moves
 
 Each figure includes the secant strip-force slope versus aircraft CL across the five angles, along with raw 4° strips and the normalized distributions at CL 0.20. The interpolation uses neighboring monotonic states and divides by the corresponding total. These sweeps use LL4 and 6 AVL chordwise panels with the production span allocation. The [baseline](README.md) gives the separate LL8/16 and AVL12 audit. Full-geometry AVL strip integration uses FSB vectors so the output closes to the total in global wind axes. Reported W7 and mesh refinement cover separate experiments.
 
+At neutral 4°, AVL’s lift changes from 1.85296 to 1.87759 N when increasing chordwise panels from 6 to 12 at 154 strips per half. Its ±150 mm share changes from 52.96% to 52.80%. Increasing span strips from 154 to 179 per half at 12 chordwise panels gives 1.88589 N and 52.81%. The LL8/16 and vortex-core sweeps are in the [baseline](README.md). A +1° symmetric command at 4° raises aircraft CL from 0.11249 to 0.12562 with LL4 and from 0.13156 to 0.14697 with AVL6. The nose-up Cm decreases by 0.00251 and 0.00375 respectively about the same CG. The opposite halves agree to numerical precision. [Mesh and sign summary](mesh-and-sign-summary.json) · [Raw checks](p06-refinement-raw.tar.gz)
+
 Run from the checkout root using the [pinned environment](README.md).
 
 ```bash
 python -m tools.aero29.baseline.geometry_sweep --avl /path/to/avl --out /path/to/new-p06
+python -m tools.aero29.baseline.refine --avl /path/to/avl --p06 /path/to/new-p06 \
+  --bundle /path/to/new-p06/frozen/inputs/designs/flying-wing-1/geometry/b19 \
+  --out /path/to/new-refinements
 ```
