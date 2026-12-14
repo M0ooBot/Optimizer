@@ -1,0 +1,388 @@
+{
+  "schema": "fw-successor-m1-fault-review-replay-v1",
+  "revision": "b19",
+  "python": "3.12.14",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "suites": [
+    {
+      "scope": "Integrated hardened lifecycle, store, client, native and legacy screen tests before the final clean-exit classification fix",
+      "cpus": "16-23",
+      "suite_elapsed_s": 196.944,
+      "test_counts": {
+        "tests": 54,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": {
+        "src/planeopt/fw_successor_service.py": "fee514e596021c14d6bdea61e5252367df703e2d0d4878c8c61642fb98d016c1",
+        "src/planeopt/fw_successor_worker.py": "a8f780f904ec1dd98fff4ce618aa6c73f7902b2eae05b1db66d23317f2174f04",
+        "src/planeopt/fw_successor_native.py": "56876d29ab76b980b6c4180d93a4adaa0d8c5efadd98f3c57369847dc31b3f15",
+        "src/planeopt/fw_successor_store.py": "29383ecc51c3a58da71e06fe5c174ce60b4bcae7401e5898fe129d26e23765df",
+        "src/planeopt/fw_successor_client.py": "1419ce6090dea57d3e8ffe7cc22e05b179900269b8e383d6325bed41d178db00",
+        "tests/test_fw_successor_service.py": "21cca216c565025da13335508483dd7bfec1f0f2118c9e39260adcc966b79c71",
+        "tests/test_fw_successor_native.py": "5257c18c858a4833d129e82473aaf8f96aedf75dc1b165cabacedc4df919f016"
+      },
+      "tests": [
+        {
+          "name": "test_assemble_retains_out_of_order_complete_cases_and_checks_duplicates",
+          "elapsed_s": 0.0,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_expired_lock_waiter_never_wakes_up_later",
+          "elapsed_s": 0.049,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_worker_rejects_native_crash_and_missing_outputs[kill -SEGV $$-AVL exited with code]",
+          "elapsed_s": 1.385,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_worker_rejects_native_crash_and_missing_outputs[exit 0-omitted required outputs]",
+          "elapsed_s": 1.37,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_single_worker_deadline_interrupts_real_descendants",
+          "elapsed_s": 10.185,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancellation_interrupts_real_descendants_and_publishes_nothing",
+          "elapsed_s": 1.278,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_stop_and_save_before_dispatch_retains_bound_geometry",
+          "elapsed_s": 1.109,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_stale_source_after_native_completion_prevents_publication",
+          "elapsed_s": 36.971,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_bad_parent_binding_refused_before_avl_dispatch",
+          "elapsed_s": 2.248,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cleanup_failure_prevents_publication",
+          "elapsed_s": 1.132,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_disk_failure_prevents_publication",
+          "elapsed_s": 1.142,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_real_publication_has_no_lifting_line_attempt[True]",
+          "elapsed_s": 39.588,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_real_publication_has_no_lifting_line_attempt[False]",
+          "elapsed_s": 21.534,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_actual_worker_crash_is_not_saved_as_partial",
+          "elapsed_s": 1.179,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_normal_hang_fails_and_reaps_real_descendants",
+          "elapsed_s": 5.088,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_duplicate_requests_each_get_an_independent_record",
+          "elapsed_s": 2.24,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[False-False]",
+          "elapsed_s": 1.13,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[False-True]",
+          "elapsed_s": 1.132,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[True-False]",
+          "elapsed_s": 1.181,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[True-True]",
+          "elapsed_s": 1.162,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_saved_precommit_timing_does_not_claim_on_time",
+          "elapsed_s": 5.174,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_crashed_supervisor_guardian_reaps_detached_solver_descendant",
+          "elapsed_s": 1.19,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_loads_become_complete_only_after_atomic_payload_publication",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_replay_checks_only_selected_page",
+          "elapsed_s": 0.002,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_failed_final_check_does_not_publish",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_disk_exhaustion_does_not_publish",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_capture_control_has_no_paged_evidence",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_client_delivers_provisional_events_on_calling_loop",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_replay_forwards_page_and_field_selection",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_expired_cutoff_prevents_preparation_or_dispatch",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_native_b19[True-380]",
+          "elapsed_s": 35.673,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_native_b19[False-308]",
+          "elapsed_s": 21.698,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_missing_native_output_has_no_fallback",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_rejects_corrupt_or_empty_required_output[empty stability-empty required outputs]",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_rejects_corrupt_or_empty_required_output[nonempty stability-total force axes]",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_rejects_corrupt_or_empty_required_output[missing version-AVL version banner]",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cutoff_after_pre_spawn_callback_prevents_invocation",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_failed_spawn_is_not_an_invocation",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_exit_and_wait_timeout_classification[42-1.0-RuntimeError]",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_exit_and_wait_timeout_classification[None-1.0-NativeCutoff]",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_exit_and_wait_timeout_classification[None-None-TimeoutExpired]",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_exit_and_wait_timeout_classification[None-5.0-TimeoutExpired]",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_crash_between_timeout_poll_and_kill_stays_a_crash",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_parent_child_uses_new_evidence_and_keeps_the_parent_immutable",
+          "elapsed_s": 0.332,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_checks_fail_before_atomic_publication[input]",
+          "elapsed_s": 0.018,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_checks_fail_before_atomic_publication[cleanup]",
+          "elapsed_s": 0.016,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_queued_deadline_is_removed_and_reports_zero_calls",
+          "elapsed_s": 0.187,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cutoff_before_input_bindings_discards_inputs",
+          "elapsed_s": 0.019,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_late_input_binding_errors_are_propagated",
+          "elapsed_s": 0.019,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cutoff_during_input_bindings_publishes_unstarted_checks[screen_candidate_cg]",
+          "elapsed_s": 0.171,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cutoff_during_input_bindings_publishes_unstarted_checks[screen_design]",
+          "elapsed_s": 0.172,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cutoff_during_parent_validation_publishes_follow_up",
+          "elapsed_s": 0.411,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancelled_late_screen_keeps_queue_locked_until_cleanup",
+          "elapsed_s": 0.207,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_partial_cg_is_published_after_cleanup_in_original_order",
+          "elapsed_s": 0.02,
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "scope": "Final fault and deadline regressions including late or missing completion, post-drain exit classification and distinct descendant accounting",
+      "cpus": "16",
+      "suite_elapsed_s": 27.641,
+      "test_counts": {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": {
+        "src/planeopt/fw_successor_service.py": "bcd30e33654156badba4de9c910425544b51b3d30991f302d6bda15ab225ac20",
+        "src/planeopt/fw_successor_worker.py": "e0d99424d549543d0450bb84218a1dc1b4c16a6bb3cf6d30540bcb5cc88c7cac",
+        "src/planeopt/fw_successor_native.py": "56876d29ab76b980b6c4180d93a4adaa0d8c5efadd98f3c57369847dc31b3f15",
+        "src/planeopt/fw_successor_store.py": "29383ecc51c3a58da71e06fe5c174ce60b4bcae7401e5898fe129d26e23765df",
+        "src/planeopt/fw_successor_client.py": "1419ce6090dea57d3e8ffe7cc22e05b179900269b8e383d6325bed41d178db00",
+        "tests/test_fw_successor_service.py": "a5d1cd81c7b28d95ecd25ff6610e072b7baad37d7dd21e22444a46b04eefaf59",
+        "tests/test_fw_successor_native.py": "5257c18c858a4833d129e82473aaf8f96aedf75dc1b165cabacedc4df919f016"
+      },
+      "tests": [
+        {
+          "name": "test_single_worker_deadline_interrupts_real_descendants",
+          "elapsed_s": 10.181,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_normal_hang_fails_and_reaps_real_descendants",
+          "elapsed_s": 5.162,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[False-False]",
+          "elapsed_s": 1.28,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[False-True]",
+          "elapsed_s": 1.217,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[True-False]",
+          "elapsed_s": 1.165,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_cancel_on_either_side_of_commit[True-True]",
+          "elapsed_s": 1.213,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_saved_precommit_timing_does_not_claim_on_time",
+          "elapsed_s": 5.155,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_crashed_supervisor_guardian_reaps_detached_solver_descendant",
+          "elapsed_s": 1.312,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_loads_become_complete_only_after_atomic_payload_publication",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_clean_worker_exit_with_late_marker_saves_deadline_but_missing_marker_fails[False]",
+          "elapsed_s": 0.31,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_clean_worker_exit_with_late_marker_saves_deadline_but_missing_marker_fails[True]",
+          "elapsed_s": 0.373,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_draining_worker_does_not_classify_worker_itself_as_solver_descendant",
+          "elapsed_s": 0.006,
+          "outcome": "passed"
+        },
+        {
+          "name": "test_crash_between_timeout_poll_and_kill_stays_a_crash",
+          "elapsed_s": 0.001,
+          "outcome": "passed"
+        }
+      ]
+    }
+  ]
+}

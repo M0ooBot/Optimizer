@@ -16,3 +16,5 @@ python -m pytest -q tests/test_fw_successor_service.py --junitxml=/tmp/fw-m1-fau
 - **Real reference.** The finned and bare runs emit provisional geometry and loads with matching run IDs, publish one native case each, and report zero lifting-line attempts.
 
 The machine-readable record gives test outcomes and elapsed time. Test durations include the test harness and are independent of the experimental-client performance benchmark.
+
+The [lifecycle review replay](faults-review.md) covers the follow-up cancellation, cutoff, and supervisor fault tests.
