@@ -57,6 +57,48 @@ def wing_edges(plane_xml):
             value(z_joints, center_arc), value(chords, center_arc), value(twists, center_arc))
 
 
+def xfoil_warning_lines(log):
+    """Index native plane-stage interpolation and range warnings by operating angle."""
+    marker = "-----Starting plane analyses-----"
+    if marker in log:
+        log = log.split(marker, 1)[1]
+    log = log.split("_____Plane analyses completed_____", 1)[0]
+    range_warning = re.compile(
+        r"viscous interpolation (?:failure|error)|(?:fail(?:ed|ure) to|unable to|could not) interpolate"
+        r"|(?:out of|outside|beyond)\s+(?:the\s+)?(?:range|bounds|(?:flight |polar )?envelope)"
+        r"|no (?:valid |applicable )?(?:viscous |airfoil |xfoil )?polar (?:data|found)",
+        re.IGNORECASE,
+    )
+    current = None
+    warnings = {}
+    for line in log.splitlines():
+        angle = re.search(r"^\s*α\s*=\s*([-+.\deE]+)\s*°", line)
+        if angle:
+            current = float(angle.group(1))
+        if range_warning.search(line):
+            warnings.setdefault(current, []).append(line.strip())
+    return warnings
+
+
+def check_drag_coverage(case, viscous, required, warnings):
+    """Publish total CD only when the native XFOIL strip result is complete."""
+    if not viscous:
+        case["CD_prediction_kind"] = "inviscid"
+        return
+    case["profile_strips_required"] = required
+    if warnings:
+        case["xfoil_warnings"] = list(dict.fromkeys(warnings))
+    if case["status"] == "no_operating_point":
+        case.update(CD_prediction_kind="unavailable", drag_coverage_status="no_operating_point")
+        return
+    if (case.get("positive_profile_strips") == required and not warnings
+            and np.isfinite(case.get("cd", np.nan))):
+        case.update(CD_prediction_kind="total", drag_coverage_status="complete_xfoil")
+        return
+    case.update(CD_prediction_kind="partial_xfoil", drag_coverage_status="partial_xfoil",
+                cd_native_unscored=case.pop("cd", None), drag_n_native_unscored=case.pop("drag_n", None))
+
+
 def native_probes(folder):
     xmls = sorted(folder.glob("*.xml"))
     plane = ET.parse(folder / "plane.xml")
@@ -67,6 +109,12 @@ def native_probes(folder):
     if len(logs) != 1:
         raise ValueError(f"Expected one raw flow5 script log in {folder}, found {logs}")
     out = logs[0].parent
+    native_log = logs[0].read_text(encoding="utf-8-sig")
+    log_warnings = xfoil_warning_lines(native_log)
+    process_log = folder/"process.log"
+    if process_log.is_file():
+        for alpha, messages in xfoil_warning_lines(process_log.read_text(encoding="utf-8-sig", errors="replace")).items():
+            log_warnings.setdefault(alpha, []).extend(messages)
     foil_paths = list((out / "Foil_polars").rglob("*.csv"))
     coverage = []
     for foil_path in foil_paths:
@@ -86,6 +134,7 @@ def native_probes(folder):
         if polar is None:
             continue
         variant = polar.findtext("Polar_Name")
+        viscous = polar.findtext("Viscous_Analysis/Is_Viscous_Analysis", default="false").strip().lower() == "true"
         name = polar.findtext("Plane_Name")
         speed = float(polar.findtext("Fixed_Velocity"))
         area = float(polar.findtext("./Reference_Dimensions/Reference_Area"))
@@ -108,32 +157,38 @@ def native_probes(folder):
                         alpha_deg=alpha, speed_ms=speed, area_m2=area, cref_m=mac,
                         half_panels=len(edges)//2, native_xfoil_polars=len(foil_paths),
                         stem=folder.name)
-            if alpha not in native_rows or alpha not in raw:
+            if alpha not in native_rows:
                 case.update(status="no_operating_point")
             else:
-                data = raw[alpha]
-                if data.shape != (len(edges), len(OP_COLUMNS)):
-                    raise ValueError(f"{key}: unexpected strip shape {data.shape}")
-                if np.max(np.abs(arc-data[:, 0])) > 1e-5:
-                    raise ValueError(f"{key}: raw and reconstructed strip centers differ")
                 row = native_rows[alpha]
-                vector = data[:, 15:18]
-                drag_dir, lift_dir = wind_vectors(alpha)
-                lift = vector @ lift_dir
-                case.update(force_metrics(edges, lift, row[19]))
                 case.update(status="ok", cl=row[4], cd=row[5], cm=row[9], drag_n=row[20],
-                            cd_induced=row[7], cd_profile=row[6], panel_pressure_lift_n=row[26],
-                            pitch_nm=row[35], section_re_min=float(np.min(data[:, 1])),
-                            section_re_max=float(np.max(data[:, 1])),
-                            positive_profile_strips=int(np.count_nonzero(data[:, 4] > 0)))
-                for i, values in enumerate(data):
-                    strips.append(dict(id=key, edge_lo=edges[i, 0], edge_hi=edges[i, 1],
-                                       lift_n=lift[i], wind_force_projection_n=float(vector[i] @ drag_dir),
-                                       y=edges[i].mean(), x_qc=x[i], z_qc=z[i], approx_chord_m=chord[i],
-                                       input_twist_deg=twist[i], **dict(zip(OP_COLUMNS, values, strict=True))))
+                            lift_n=row[19], cd_induced=row[7], cd_profile=row[6],
+                            panel_pressure_lift_n=row[26], pitch_nm=row[35])
+                data = raw.get(alpha)
+                if data is None:
+                    case["strip_coverage_status"] = "missing"
+                elif data.shape != (len(edges), len(OP_COLUMNS)):
+                    case["strip_coverage_status"] = "unexpected_count"
+                elif np.max(np.abs(arc-data[:, 0])) > 1e-5:
+                    case["strip_coverage_status"] = "station_mismatch"
+                else:
+                    vector = data[:, 15:18]
+                    drag_dir, lift_dir = wind_vectors(alpha)
+                    lift = vector @ lift_dir
+                    case.update(force_metrics(edges, lift, row[19]))
+                    profile = data[:, 4]
+                    case.update(strip_coverage_status="complete", section_re_min=float(np.min(data[:, 1])),
+                                section_re_max=float(np.max(data[:, 1])),
+                                positive_profile_strips=int(np.count_nonzero(np.isfinite(profile) & (profile > 0))))
+                    for i, values in enumerate(data):
+                        strips.append(dict(id=key, edge_lo=edges[i, 0], edge_hi=edges[i, 1],
+                                           lift_n=lift[i], wind_force_projection_n=float(vector[i] @ drag_dir),
+                                           y=edges[i].mean(), x_qc=x[i], z_qc=z[i], approx_chord_m=chord[i],
+                                           input_twist_deg=twist[i], **dict(zip(OP_COLUMNS, values, strict=True))))
+            check_drag_coverage(case, viscous, len(edges), log_warnings.get(None, []) + log_warnings.get(alpha, []))
             cases.append(case)
     pattern = r"viscous interpolation failures|envelope|out of range|failed|error|warning"
-    warnings = [line.strip() for line in logs[0].read_text(encoding="utf-8-sig").splitlines()
+    warnings = [line.strip() for line in native_log.splitlines()
                 if re.search(pattern, line, re.IGNORECASE) and "no parsing error" not in line.lower()]
     return cases, strips, dict(stem=folder.name, coverage=coverage, warnings=warnings)
 

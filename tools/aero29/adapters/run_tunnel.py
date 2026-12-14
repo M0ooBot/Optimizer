@@ -201,7 +201,8 @@ def native_batch(case, geo, re, speed, ref, alphas, out, executable, existing):
                                        right_m=item["edge_hi"], lift_N=item["lift_n"], local_re=item["re"])
                                   for item in native_strips if item["id"] == native["id"])
             else:
-                row["status"] = "no_operating_point"
+                row.update(status="no_operating_point", CD_prediction_kind="unavailable",
+                           drag_coverage_status="no_operating_point")
             if row["status"] != "ok":
                 row["reason"] = reason or "No matching native polar and strip operating point. See native log."
             row.update(half_panels=28, chord_panels=8, initialization="independent", **meta)

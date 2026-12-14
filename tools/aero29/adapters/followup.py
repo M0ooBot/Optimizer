@@ -132,16 +132,28 @@ def measured(geo, out, executable):
 def score(rows, measured_rows, out):
     combined = []
     for row in rows:
+        drag_kind = row.get("CD_prediction_kind")
+        if not drag_kind:
+            # Legacy saved cases predate the coverage label. Use the recorded strip count.
+            config = row["configuration"]
+            if config.endswith("-inviscid"):
+                drag_kind = "inviscid"
+            elif config.endswith("-xfoil"):
+                strips = row.get("positive_profile_strips")
+                half_panels = row.get("half_panels")
+                drag_kind = ("total" if strips and half_panels and int(strips) == 2*int(half_panels)
+                             else "partial_xfoil")
+            else:
+                drag_kind = "total"
         for branch in BRANCHES:
             measured = measured_rows[(int(row["reynolds"]), branch)]
-            inviscid = row["configuration"].endswith("-inviscid")
             item = dict(row, branch=branch, tunnel_source=measured["source"],
                         tunnel_reynolds=measured["reynolds"],
-                        drag_prediction_kind="inviscid" if inviscid else "total")
+                        drag_prediction_kind=drag_kind)
             for key in ("cl", "cd", "cm"):
                 item[f"tunnel_{key}"] = measured[key]
                 prediction = row.get(key)
-                applicable = prediction not in (None, "") and (key != "cd" or not inviscid)
+                applicable = prediction not in (None, "") and (key != "cd" or drag_kind == "total")
                 item[f"pred_minus_tunnel_{key}"] = float(prediction)-measured[key] if applicable else None
             combined.append(item)
     write_rows(out/"ananda-comparison.csv", combined)

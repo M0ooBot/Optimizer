@@ -16,7 +16,7 @@ Of 120 attempts, 79 passed, 36 are diagnostic only and five have no operating po
 
 ## Status and timing
 
-`status=ok` denotes a usable solve under the adapter's numerical and coverage rules. A `diagnostic_only` row retains a numerical solution whose final polar coverage, confidence or geometry triggered a screen. Failure and missing operating-point rows remain in the requested coverage count. Predicted drag kind is explicit in each row. The `left_m` and `right_m` edges are projected spanwise strip bounds. The `lift_N` field is wind-axis force. `bref_m` is the published nominal span and `projected_span_m` is the modeled bound. Keep the separate magnitudes when interpolating at physical tunnel stations.
+`status=ok` denotes a usable solve under the adapter's numerical and coverage rules. A `diagnostic_only` row retains a numerical solution whose final polar coverage, confidence or geometry triggered a screen. Failure and missing operating-point rows remain in the requested coverage count. Predicted drag kind is explicit in each row. Total flow5 drag requires finite positive XFOIL profile drag on every expected strip and a log free of applicable interpolation or range warnings. Partial rows retain the native lift and moment when available and leave the comparison CD blank. The `left_m` and `right_m` edges are projected spanwise strip bounds. The `lift_N` field is wind-axis force. `bref_m` is the published nominal span and `projected_span_m` is the modeled bound. Keep the separate magnitudes when interpolating at physical tunnel stations.
 
 | Data set | VSM batch sum | MachUpX batch sum | flow5 batch sum |
 |---|---:|---:|---:|

@@ -155,7 +155,10 @@ def test_ananda_reports_only_comparable_total_drag(tmp_path):
     study = Path(__file__).resolve().parents[3]/"docs/studies/fw3-issue-28"
     scores = [
         dict(id="thin", configuration="thin-inviscid", reynolds="80000", cl="0.7", cd="0.04", cm="-0.15"),
-        dict(id="thick", configuration="thick-xfoil", reynolds="80000", cl="0.7", cd="0.09", cm="-0.15"),
+        dict(id="thick", configuration="thick-xfoil", reynolds="80000", cl="0.7", cd="0.09", cm="-0.15",
+             CD_prediction_kind="total"),
+        dict(id="partial", configuration="thick-xfoil", reynolds="80000", cl="0.7", cd="0.09", cm="-0.15",
+             CD_prediction_kind="partial_xfoil"),
     ]
     score(scores, references(study), tmp_path)
     with (tmp_path/"ananda-comparison.csv").open(newline="", encoding="utf-8") as file:
@@ -167,6 +170,7 @@ def test_ananda_reports_only_comparable_total_drag(tmp_path):
     assert float(thin["pred_minus_tunnel_cl"]) == pytest.approx(0.16494845)
     assert thin["tunnel_source"] == "thesis run 0433aj"
     assert float(results[("thick", "up")]["pred_minus_tunnel_cd"]) == pytest.approx(0.004487629)
+    assert results[("partial", "up")]["pred_minus_tunnel_cd"] == ""
 
 
 def test_tunnel_sweep_status_schema_uses_published_naca_datum():
@@ -194,3 +198,54 @@ def test_naca_extended_reynolds_grid_covers_high_reynolds_strip():
 
     coverage, _ = section_coverage([1_500_000], [3.], [.8], NACA_REYNOLDS_GRID)
     assert coverage["final_table_coverage"] == "within"
+
+
+@pytest.mark.parametrize("problem,expected", [
+    ("none", "total"),
+    ("missing_profile", "partial_xfoil"),
+    ("warning_at_point", "partial_xfoil"),
+    ("warning_at_other_point", "total"),
+    ("missing_strip_file", "partial_xfoil"),
+])
+def test_native_flow5_drag_requires_all_strips_and_clean_xfoil(tmp_path, problem, expected):
+    from reduce_flow5 import native_probes
+
+    folder = tmp_path/"control-c4"
+    prepare(control_geometry(), folder, 4, 4, ["thick-xfoil"], True, 9.649,
+            (0.,)*3, [4,4,1])
+    native = folder/"script_test"
+    case = native/"control"
+    strips = case/"thick-xfoil"
+    strips.mkdir(parents=True)
+    message = "-----Starting plane analyses-----\n"
+    message += "  α=4°, β=0°\n"
+    if problem == "warning_at_point":
+        message += "    ...Viscous interpolation failures:\n"
+    if problem == "warning_at_other_point":
+        message += "  α=6°, β=0°\nWarning: XFOIL Reynolds number out of range\n"
+    (native/"script_test.log").write_text("-----Starting plane analyses-----\n", encoding="utf-8")
+    (folder/"process.log").write_text(message, encoding="utf-8")
+    totals = np.zeros(36)
+    totals[[1, 4, 5, 9, 19, 20]] = [4, .6, .09, -.15, 1.2, .1]
+    (case/"thick-xfoil.csv").write_text("Ctrl\n"+" ".join(map(str, totals))+"\n", encoding="utf-8")
+    if problem != "missing_strip_file":
+        strip_rows = np.zeros((8, 19))
+        _, arc, *_ = wing_edges(folder/"plane.xml")
+        strip_rows[:, 0] = arc
+        strip_rows[:, 4] = .01
+        if problem == "missing_profile":
+            strip_rows[-1, 4] = 0.
+        (strips/"alpha4.csv").write_text(
+            "control\nthick-xfoil\nα\n4\ny(m)\n"
+            + "\n".join(" ".join(map(str, r)) for r in strip_rows) + "\n", encoding="utf-8",
+        )
+
+    [row], _, _ = native_probes(folder)
+    assert row["status"] == "ok"
+    assert row["cl"] == .6 and row["cm"] == -.15
+    assert row["CD_prediction_kind"] == expected
+    if expected == "total":
+        assert row["cd"] == .09
+    else:
+        assert row.get("cd") is None
+        assert row["cd_native_unscored"] == .09
