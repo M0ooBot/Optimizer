@@ -44,12 +44,12 @@ def monitor(path, stop, interval=1.0):
     process = psutil.Process()
     with path.open("x", encoding="utf-8") as stream:
         while not stop.is_set():
-            children = [child for child in process.children(recursive=True) if child.name() != "nvidia-smi"]
             rss = []
-            for child in [process, *children]:
+            for child in [process, *process.children(recursive=True)]:
                 try:
-                    rss.append(child.memory_info().rss)
-                except psutil.NoSuchProcess:
+                    if child.name() != "nvidia-smi":
+                        rss.append(child.memory_info().rss)
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
                     pass
             record(stream, utc=utc_now(), monotonic_s=perf_counter(), summed_rss_bytes=sum(rss),
                    process_count=len(rss), gpu_mib_and_percent=device_sample(), load_average=os.getloadavg(),
@@ -67,7 +67,10 @@ async def run(args):
     from mcp.client.stdio import stdio_client
 
     command = "tools.fw_study_2.runtime.progressive_server" if args.progressive else "planeopt.mvp_server"
-    avl = Path(shutil.which("avl")).resolve(strict=True)
+    resolved = shutil.which("avl")
+    if resolved is None:
+        raise ValueError("Stock AVL must be available on the subprocess PATH")
+    avl = Path(resolved).resolve(strict=True)
     request = dict(design_folder="flying-wing-1", candidate_revision="b19",
                    compute=dict(mode="custom", cpu_limit=args.cpu_limit, use_accelerators=False))
     parameters = StdioServerParameters(command=sys.executable, args=[

@@ -3,6 +3,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import re
@@ -119,6 +120,10 @@ def load_forces(file):
             data[field.strip()] = [float(value) for value in raw.split()]
     controls = file.read_text().split("CONTROL\n", 1)[1].split("DESIGN\n", 1)[0].splitlines()
     data["controls"] = {item[1]: float(item[0]) for line in controls[1:] if (item := line.split())}
+    if not {"CLtot", "CDtot", "CXtot, Cltot, Cl'tot", "CYtot, Cmtot", "# vortices"} <= data.keys():
+        raise ValueError(f"Incomplete forces in {file}")
+    if not all(isfinite(value) for key, values in data.items() if key != "controls" for value in values):
+        raise ValueError(f"Nonfinite forces in {file}")
     return data
 
 
@@ -162,8 +167,9 @@ def avl_replay(executable, backend, frozen, results, blocks, *, workers=4):
         for index, alpha in enumerate(angles):
             forces = load_forces(results / f"{name}-{index}.tot")
             derivatives = load_stability(results / f"{name}-{index}.stb")
+            available = forces is not None and derivatives is not None and status == 0
             state = dict(key=f"{name}-{index}", geometry=geometry, alpha_deg=alpha, forces=forces,
-                         derivatives=derivatives, status="ok" if forces is not None else "unavailable")
+                         derivatives=derivatives, status="ok" if available else "unavailable")
             force_rows.append(state)
     iterations = len(re.findall(r"^\s+\d{1,2}\s+[-+]?\d+\.\d+[ED][-+]\d+", native, re.MULTILINE))
     return dict(start_s=start, launched_s=launched, end_s=ended, native_run_case_receipts_s=receipts,
@@ -176,12 +182,17 @@ def avl_replay(executable, backend, frozen, results, blocks, *, workers=4):
 def load_stability(file):
     if not file.is_file():
         return None
-    assignments = {}
-    for line in file.read_text().splitlines():
-        for name, value in re.findall(r"([A-Za-z_'/][A-Za-z_'/0-9]*)\s*=\s*([-+]?\d+(?:\.\d*)?(?:[ED][-+]\d+)?)", line):
-            values = assignments.setdefault(name, [])
-            values.append(float(value.replace("D", "E")))
-    return assignments
+    data = file.read_text().split("Stability-axis derivatives...", 1)[1]
+    derivatives = {}
+    for line in data.splitlines():
+        if "|" in line:
+            raw, label = line.split("|", 1)
+            derivatives[label.strip()] = [float(value) for value in raw.split()]
+    if not any(label.endswith("CLa, CLb") for label in derivatives):
+        raise ValueError(f"Missing stability derivatives in {file}")
+    if not all(isfinite(value) for values in derivatives.values() for value in values):
+        raise ValueError(f"Nonfinite stability derivatives in {file}")
+    return derivatives
 
 
 def section_polars(executable, decks, output):
@@ -236,7 +247,7 @@ def suite(avl, xfoil, decks, output):
                         polar_future = executor.submit(section_polars, xfoil, decks, trial / "polars")
                         avl_result = avl_future.result()
                         polar_result = polar_future.result()
-                        write(trial / "result.json", avl=avl_result, polars=polar_result)
+                        write(trial / "result.json", dict(avl=avl_result, polars=polar_result))
                         published = perf_counter()
                         record(stream, event="trial", name=name, backend=backend, submitted_utc=submitted_at,
                                published_utc=utc_now(), submit_s=submitted, publish_s=published,

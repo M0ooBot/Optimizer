@@ -1,8 +1,10 @@
 """Opt-in study MCP server that runs fixed-speed B19 cruise work early."""
 
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from time import perf_counter
+from uuid import uuid4
 
 import anyio
 
@@ -24,6 +26,9 @@ class ProgressiveDevelopment(dev._Development):
     def __init__(self, prepared, runtime, progress, *, extra_climb=False):
         super().__init__(prepared, runtime, None)
         self.progress = progress
+        self.progress_request_id = uuid4().hex
+        self.progress_input_sha256 = sha256(json.dumps(prepared.input_hashes, sort_keys=True,
+                                                       separators=(",", ":")).encode("utf-8")).hexdigest()
         self.extra_climb = extra_climb
         self.sent = set()
         self.pending_acceptance = set()
@@ -63,6 +68,10 @@ class ProgressiveDevelopment(dev._Development):
             raise ValueError(f"Replay exceeded its {MAX_TASKS}-task declared ceiling")
 
     def _fixed_trim(self, mode, prior):
+        if self.guard in self.graph.results:
+            _, reason = self.speed("warm", "cruise", self.guard)
+            if reason:
+                return skipped(reason)
         if (not dev.checks.positive(self.fixed_speed) or not dev.checks.positive(self.mass.mass_kg)
                 or not dev._finite_xyz(self.mass.cg_xyz_m)):
             return skipped("Fixed cruise speed, installed mass or CG is incomplete")
@@ -87,6 +96,7 @@ class ProgressiveDevelopment(dev._Development):
 
     def _send(self, task, status, method, **details):
         self.progress(dict(task_id=task, status=status, method=method,
+                           request_id=self.progress_request_id, input_sha256=self.progress_input_sha256,
                            server_monotonic_s=perf_counter(),
                            server_utc=datetime.now(timezone.utc).isoformat(), **details))
 
@@ -119,12 +129,14 @@ class ProgressiveDevelopment(dev._Development):
             elif task in self.grid_dispatched:
                 sample = result.value.get("sample")
                 if sample is not None and dev.checks.usable_trim(sample):
-                    status = "guarded" if self.grid_guard and self.grid_guard["state"] == "valid" else "provisional"
+                    guard_complete = self.guard in self.graph.results
+                    reason = self.speed("warm", "cruise", self.guard)[1] if guard_complete else None
+                    status = "superseded" if reason else ("guarded" if guard_complete else "provisional")
                     if status == "provisional":
                         self.pending_acceptance.add(task)
                     self._send(task, status, "stock direct full-geometry AVL CG sample",
                                condition=dict(day="warm", mass_level="expected", phase="cruise", power="off"),
-                               value={key: sample[key] for key in TRIM_FIELDS if key in sample})
+                               value={key: sample[key] for key in TRIM_FIELDS if key in sample}, reason=reason)
         if self.guard in self.graph.results:
             _, reason = self.speed("warm", "cruise", self.guard)
             for task in sorted(self.pending_acceptance):
@@ -132,10 +144,8 @@ class ProgressiveDevelopment(dev._Development):
                            reason=reason)
             self.pending_acceptance.clear()
 
-    def _report_initial(self):
-        super()._report_initial()
-        if self.extra_climb:
-            self._report_launch(self.climb_case, self.climb_tasks)
+    def _report_launch(self, case, keys):
+        return super()._report_launch(case, self.climb_tasks if self.extra_climb else keys)
 
 
 def main():
@@ -158,7 +168,9 @@ def main():
                 count += 1
                 anyio.from_thread.run(context.report_progress, float(count), None, json.dumps(value))
 
-            return ProgressiveDevelopment(prepared, active_runtime(), report, extra_climb=extra_climb).run()
+            development = ProgressiveDevelopment(prepared, active_runtime(), report, extra_climb=extra_climb)
+            return dict(development.run(), study_progress_request_id=development.progress_request_id,
+                        study_progress_input_sha256=development.progress_input_sha256)
 
         mvp_screen_service.run_development = run
         return server
