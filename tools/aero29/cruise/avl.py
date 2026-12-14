@@ -9,7 +9,7 @@ import time
 import aerosandbox as asb
 import numpy as np
 
-from planeopt.mvp_fw_avl import _SESSION_PREFIX, _STRIPS_PER_HALF
+from planeopt.mvp_fw_avl import _SESSION_PREFIX
 
 from ..baseline.solvers import _avl_analysis, _avl_geometry, _avl_strips, _checked_run, _fs_rows, _ft_coefficients
 
@@ -79,9 +79,13 @@ class StripSession:
 
         total_text = total_file.read_text()
         total = _ft_coefficients(total_text)
-        controls = dict((line.split()[1], float(line.split()[0])) for line in
-                        total_text.split("CONTROL\n", 1)[1].split("DESIGN", 1)[0].splitlines()
-                        if len(line.split()) == 2)
+        _, separator, control_rows = total_text.partition("CONTROL\n")
+        if not separator:
+            raise ValueError(f"AVL state {state} has no controls report")
+        controls = {cells[1]: float(cells[0]) for line in control_rows.split("DESIGN", 1)[0].splitlines()
+                    if len(cells := line.split()) == 2}
+        if not {"pitch", "roll"} <= controls.keys():
+            raise ValueError(f"AVL state {state} is missing pitch or roll")
         if (abs(total["Alpha"] - alpha) > 5.1e-6 or abs(total["Beta"]) > 5.1e-6
                 or abs(controls["pitch"] - pitch) > 1e-6 or abs(controls["roll"]) > 1e-6):
             raise ValueError(f"AVL state {state} did not achieve the prescribed conditions")

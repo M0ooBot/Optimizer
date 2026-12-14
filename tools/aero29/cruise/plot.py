@@ -20,6 +20,8 @@ def speed_rows(report, speed, geometry):
 
 def common_bare_lift(bare):
     """Interpolate each branch only over its shared, increasing lift range."""
+    if any("production" not in row for row in bare):
+        return {"status": "unsupported", "reason": "A production LL8 state failed inside the declared sweep"}
     avl_lift = np.array([row["lift_N"] for row in bare])
     avl_drag = np.array([row["profiles"]["streamwise"]["drag_N"] for row in bare], dtype=float)
     ll_lift = np.array([row["production"]["lift_N"] for row in bare])
@@ -61,7 +63,7 @@ def drag_figure(report, output):
                 ax.plot(lift, drag, style, marker="o", markersize=4, color=colors[convention],
                         label=f"AVL + NeuralFoil, {convention}")
             if rows and bare:
-                ll_by_angle = {row["alpha_deg"]: row["production"] for row in bare}
+                ll_by_angle = {row["alpha_deg"]: row["production"] for row in bare if "production" in row}
                 common = [row for row in rows if row["alpha_deg"] in ll_by_angle]
                 ll = [ll_by_angle[row["alpha_deg"]] for row in common]
                 lift = [row["lift_N"] for row in common] if rows is full else [row["lift_N"] for row in ll]
@@ -75,7 +77,7 @@ def drag_figure(report, output):
                                ("perpendicular", "perpendicular")):
             case = next((row for row in report["cases"]
                          if row["case"] == f"v{speed:g}-{suffix}-retrim" and row["status"] == "ok"), None)
-            if case is not None:
+            if case is not None and method in case["comparison"]:
                 sample = case["comparison"][method]
                 ax.scatter(sample["lift_N"], sample["drag_N"], color=colors[method], marker="D",
                            s=64, linewidths=.8, edgecolors="white", label=None, zorder=5)

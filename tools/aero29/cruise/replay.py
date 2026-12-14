@@ -11,15 +11,16 @@ import numpy as np
 from scipy.optimize import brentq
 
 from planeopt.aero import MVP_LL_RELIABLE_CL
+from planeopt.mvp_controls import avl_strip_counts
 from planeopt.mvp_flight import GRAVITY, _forward_up
-from planeopt.mvp_fw_avl import avl_session_scope
+from planeopt.mvp_fw_avl import _STRIPS_PER_HALF, avl_session_scope
 from planeopt.mvp_fw_flight import WING_LL_STRIPS
 from planeopt.mvp_fw_study import _cruise_power, _duration
 
 from ..baseline.freeze import write_json
 from ..baseline.solvers import run_ll, write_strips
-from .avl import StripSession, _STRIPS_PER_HALF
-from .pitch import load_study
+from .avl import StripSession
+from .pitch import load_study, shared_neutral_pitch
 from .profiles import ProfileModel
 
 
@@ -193,7 +194,10 @@ def fixed_state(runs, mass, state, label, delta_cd, *, evaluate_bare=True, whole
         bare, bare_key = runs.sample("bare", speed, alpha, pitch)
         budget["bare_avl"] = runs.budget("bare", bare, bare_key)
     if whole_budget:
-        budget["production"] = production_budget(runs, speed, alpha, pitch)
+        try:
+            budget["production"] = production_budget(runs, speed, alpha, pitch)
+        except ERRORS as error:
+            budget["production_failure"] = str(error)
     aero = budget["full_avl"]
     methods = {name: values["drag_N"] for name, values in aero["profiles"].items()}
     if "production" in budget:
@@ -241,9 +245,24 @@ def polar_sweep(runs, speed, pitch):
         for index, sample in enumerate(batch):
             budget = runs.budget(geometry, sample, f"polar-v{speed:g}-{index}")
             if geometry == "bare":
-                budget["production"] = production_budget(runs, speed, sample.summary["alpha_deg"], pitch)
+                try:
+                    budget["production"] = production_budget(runs, speed, sample.summary["alpha_deg"], pitch)
+                except ERRORS as error:
+                    budget["production_failure"] = str(error)
             output.append(budget)
     return output
+
+
+def refinements(airplane):
+    """Stay below the pinned executable's 5,000-vortex limit."""
+    edges = [section.xyz_le for section in airplane.wings[0].xsecs]
+    chord, max_vortices = 12, 5_000
+    span = int(2 * avl_strip_counts(edges, _STRIPS_PER_HALF).sum())
+    chord_refined = max_vortices // span
+    span_refined = max(nominal for nominal in range(_STRIPS_PER_HALF, max_vortices // (2 * chord) + 1)
+                       if 2 * avl_strip_counts(edges, nominal).sum() * chord <= max_vortices)
+    return ((f"chord{chord_refined}", dict(chordwise=chord_refined)),
+            (f"span{span_refined}", dict(spanwise=span_refined)))
 
 
 def run_study(frozen, output, speeds):
@@ -289,6 +308,12 @@ def run_study(frozen, output, speeds):
             capture(case, speed, lambda: fixed_state(runs, mass, off_reference, case, delta_cd))
 
             off = model.trim(speed, mass, cg, 0.)
+            if speed == archived_off["speed_ms"]:
+                pitch_alpha = archived_off["alpha_deg"]
+                neutral, _ = runs.sample("full", speed, pitch_alpha, 0.)
+                pitch = shared_neutral_pitch(neutral, model.coefficients(speed, cg, pitch_alpha, 0.), manifest)
+                write_json(output / "b19-neutral-pitch.json", pitch)
+                print("v12-neutral-pitch", "ok", flush=True)
             case = f"v{speed:g}-production-retrim"
             production = None
             try:
@@ -321,7 +346,7 @@ def run_study(frozen, output, speeds):
 
         if archived_on["speed_ms"] in speeds:
             speed, alpha, pitch = (archived_on[key] for key in ("speed_ms", "alpha_deg", "deflection_deg"))
-            for mesh, alternate in (("chord18", dict(chordwise=18)), ("span250", dict(spanwise=250))):
+            for mesh, alternate in refinements(model.airplane):
                 case = f"v{speed:g}-refine-{mesh}"
                 capture(case, speed, lambda: {
                     "case": case, "status": "ok",

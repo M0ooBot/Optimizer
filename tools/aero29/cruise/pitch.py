@@ -4,11 +4,13 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
 from planeopt.mvp_evaluate import prepare_flying_wing_screen
 from planeopt.mvp_fw_avl import avl_session_scope
 from planeopt.mvp_fw_study import _Study
 
-from ..baseline.freeze import MANIFEST, write_json
+from ..baseline.freeze import MANIFEST, STUDY, write_json
 from ..baseline.solvers import run_avl
 
 
@@ -17,10 +19,36 @@ def load_study(frozen):
     prepared = prepare_flying_wing_screen(
         frozen / "inputs/designs/flying-wing-1", "b19", frozen / "inputs/catalog",
     )
-    if prepared.provenance["avl_executable_sha256"] != manifest["bindings"]["avl_sha256"]:
+    bindings = manifest["bindings"]
+    for package in ("aerosandbox", "neuralfoil"):
+        if prepared.provenance["solver_versions"][package] != bindings[package]:
+            raise ValueError(f"B19 pitch and cruise require the pinned {package} version")
+    if prepared.provenance["avl_executable_sha256"] != bindings["avl_sha256"]:
         raise ValueError("B19 pitch and cruise require the original AVL executable")
     study = _Study(prepared.setup, avl_command=prepared.avl_command)
     return manifest, study, study.trim_model(study.atmospheres()["warm"])
+
+
+def shared_neutral_pitch(run, native, manifest, endpoint_path=STUDY / "cfd/b19-finned-12ms-avl.json"):
+    """Reuse the shared ±2.5° endpoints and add the cruise-centre derivative."""
+    endpoints = json.loads(endpoint_path.read_text())
+    if (endpoints["avl_sha256"] != manifest["bindings"]["avl_sha256"] or
+            endpoints["source_sections_sha256"] != manifest["geometry"]["sections_sha256"]):
+        raise ValueError("Pitch endpoints do not match the frozen input and executable")
+    centre = dict(run.summary, neutral_point_x_m=native["Xnp"], CL_per_rad=native["CLa"],
+                  Cm_per_rad=native["Cma"], static_margin=-native["Cma"] / native["CLa"])
+    first, last = endpoints["states"]
+    for state, offset in ((first, -2.5), (last, 2.5)):
+        for name, expected in (("alpha_deg", centre["alpha_deg"] + offset), ("pitch_deg", 0.),
+                               ("speed_m_s", centre["speed_m_s"]), ("xyz_ref_m", centre["xyz_ref_m"])):
+            if not np.allclose(state[name], expected, atol=1e-10, rtol=0.):
+                raise ValueError(f"Pitch endpoints disagree with centre state for {name}")
+    return dict(
+        reference="Full finned frozen B19, neutral elevon, zero sideslip and thrust, no cutout",
+        endpoint_evidence="../cfd/b19-finned-12ms-avl.json",
+        states=[first, centre, last], neutral_pitch_secant=endpoints["neutral_pitch_secant"],
+        saved_deflected_cruise_neutral_point_aft_m=endpoints["saved_deflected_cruise_neutral_point_aft_m"],
+    )
 
 
 def pitch_triplet(frozen, output):
