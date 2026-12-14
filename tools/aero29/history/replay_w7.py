@@ -91,7 +91,7 @@ def main():
         "versions": result["provenance"]["solver_versions"],
         "sha256": {
             label: digest(path) for label, path in (
-                ("result.json", result_path), ("candidate.json", folder / "candidate.json"),
+                ("candidate.json", folder / "candidate.json"),
                 ("sections.json", folder / "sections.json"), ("definition.json", folder / "definition.json"),
                 ("workbook.xlsx", folder.parent.parent / "workbook.xlsx"),
             )
@@ -113,6 +113,9 @@ def main():
                                         replay["elevon_mid_y_m"]),
         "saved_launch": {},
     }
+    output["sha256"]["result.json"] = result.get("original_result_sha256", digest(result_path))
+    if "original_result_sha256" in result:
+        output["sha256"]["bundled_replay_record.json"] = digest(result_path)
     for day, conditions in result["flight_evidence"].items():
         launch = conditions["cases"]["pack_forward launch"]
         output["saved_launch"][day] = {
