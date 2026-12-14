@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import platform
+import signal
 import subprocess
 from time import perf_counter
 from datetime import datetime, timezone
@@ -46,6 +47,23 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
+def input_identity(directory: Path) -> str:
+    """Hash numerical inputs after removing request-local directory bindings."""
+    script = ET.parse(directory / "probe.xml")
+    metadata = script.find("Metadata")
+    metadata.remove(metadata.find("Directories"))
+    for path in script.findall("./Plane_analysis/Foil_Polar_Files/Polar_File_Name"):
+        path.text = Path(path.text).name
+    hashes = {
+        path.relative_to(directory).as_posix(): digest(path)
+        for path in (*directory.glob("*.xml"), *directory.glob("*.plr"), *(directory / "foils").glob("*.dat"))
+        if path.name != "probe.xml"
+    }
+    hashes["probe.xml"] = hashlib.sha256(ET.tostring(script.getroot())).hexdigest()
+    encoded = json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def stage(archive: ZipFile, directory: Path, case: str, *, original=False) -> dict:
     stem = (PRIMARY | ALTERNATE)[case]
     directory.mkdir(parents=True)
@@ -53,7 +71,7 @@ def stage(archive: ZipFile, directory: Path, case: str, *, original=False) -> di
         path = PurePosixPath(entry.filename)
         if path.parts[0] != stem or entry.is_dir():
             continue
-        if len(path.parts) == 2 and path.suffix == ".xml" or path.parts[1:2] == ("foils",):
+        if (len(path.parts) == 2 and path.suffix == ".xml") or path.parts[1:2] == ("foils",):
             relative = path.relative_to(stem)
         elif original and path.parts[1].startswith("script_"):
             relative = PurePosixPath("original", *path.parts[2:])
@@ -98,7 +116,8 @@ def stage(archive: ZipFile, directory: Path, case: str, *, original=False) -> di
         for file in sorted(directory.rglob("*"))
         if file.is_file() and "original" not in file.relative_to(directory).parts
     }
-    write_json(directory / "inputs.json", {"case": case, "archive_prefix": stem, "files": hashes})
+    write_json(directory / "inputs.json", {"case": case, "archive_prefix": stem, "files": hashes,
+                                           "identity_sha256": input_identity(directory)})
     return hashes
 
 
@@ -116,16 +135,22 @@ def invoke(binary: Path, backend: str, directories: list[Path], root: Path) -> d
     resource_report = root / "resource.txt"
     if os.name != "nt" and Path("/usr/bin/time").exists():
         command = ["/usr/bin/time", "-f", "%M %U %S", "-o", str(resource_report), *command]
-    startup = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    startup = ({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt"
+               else {"start_new_session": True})
     started = datetime.now(timezone.utc).isoformat()
     begin = perf_counter()
     with (root / "process.log").open("wb") as log:
-        try:
-            process = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT,
-                                     timeout=420, **startup)
-            returncode = process.returncode
-        except subprocess.TimeoutExpired:
-            returncode = None
+        with subprocess.Popen(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT,
+                              **startup) as process:
+            try:
+                returncode = process.wait(timeout=420)
+            except subprocess.TimeoutExpired:
+                if os.name == "nt":
+                    process.kill()
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+                returncode = None
     result = {
         "backend": backend, "returncode": returncode, "started_utc": started,
         "wall_seconds": perf_counter() - begin, "command": command,
@@ -215,4 +240,3 @@ if __name__ == "__main__":
     parser.add_argument("--repeats", type=int, choices=range(1, 5), default=4)
     parser.add_argument("--cpus", help="comma-separated logical CPUs")
     run(parser.parse_args())
-
