@@ -56,7 +56,7 @@ The nine [geometry fixtures](geometry/cases.json) move the quarter chord by up t
 
 ### A useful load change can still be ambiguous for design
 
-**Washout gave the clearest repeatable load change.** At CL 0.05 all three methods matched the requested force on both meshes for all nine shapes. The table compares the outer 40% share of total lift with the base. A tie falls within two percentage points. These are numerical load comparisons. No baseline and variant pair qualified together for an attached-flow claim.
+**Washout gave the clearest repeatable load change.** At CL 0.05 all three methods matched the requested force on both meshes for all nine shapes. The table compares the outer 40% share of total lift with the base. A tie falls within two percentage points. These are numerical load comparisons. Only one match passed the attachment screen, A's primary mesh with added washout. Its baseline failed, leaving no qualified pair.
 
 | Change at CL 0.05 | A | B | C |
 |---|---|---|---|

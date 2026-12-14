@@ -55,7 +55,13 @@ def pin_base():
                              capture_output=True,check=False)
         require(probe.returncode==0,f"Checkout does not descend from pinned Study 1 {BASE}")
     require(original.main()==0,"The original issue 28 verifier failed")
-    require(study1.main()==0,"Study 1 verifier failed")
+    # Invoke the read-only checks directly. Study 1's CLI owns a separate --write.
+    old=study1.verify_frozen()
+    entries=study1.evidence_files()
+    expected=study1.build_inventory(entries)
+    linked=study1.verify_links()
+    require(study1.INVENTORY.read_text(encoding="utf-8")==expected,"Frozen Study 1 inventory differs")
+    print(f"Verified {len(entries)} Study 1 file hashes and {linked} local links. Original study verified {old}.")
     return BASE
 
 
@@ -184,9 +190,10 @@ def main():
         entries=files()
         expected=study1.build_inventory(entries)
         if args.write:
-            temporary=INVENTORY.with_name(".evidence.sha256.tmp")
-            temporary.write_text(expected,encoding="utf-8",newline="\n")
-            temporary.replace(INVENTORY)
+            with TemporaryDirectory(prefix=".inventory-",dir=INVENTORY.parent) as directory:
+                temporary=Path(directory)/INVENTORY.name
+                temporary.write_text(expected,encoding="utf-8",newline="\n")
+                temporary.replace(INVENTORY)
         else:
             actual=INVENTORY.read_text(encoding="utf-8")
             different=set(expected.splitlines()).symmetric_difference(actual.splitlines())
