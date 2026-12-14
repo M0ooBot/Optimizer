@@ -16,6 +16,7 @@ import zlib
 SCHEMA = "fw-successor-evidence-v1"
 KIND = "fw_successor"
 STRIP_CURVE = "native-strips"
+M2_CURVES = ("avl-strip-moments", "profile-strips", "vsm-lift-curve", "vsm-strips")
 PAGE_ROWS = 64
 MAX_PAGE_BYTES = 4 * 1024 * 1024
 MAX_RAW_READ = 64 * 1024
@@ -62,24 +63,64 @@ def _put_blob(stage, data):
     return dict(sha256=digest, stored_bytes=len(data))
 
 
-def _put_curve(stage, case, loads, strips):
+def _put_curve(stage, case, loads, strips, *, curve_id=STRIP_CURVE, columns=None):
+    native = columns is None
+    columns = _STRIP_UNITS if native else columns
     if not isinstance(strips, list) or not strips:
         raise EvidenceError("Expected a nonempty native strip array")
     pages = []
     for first in range(0, len(strips), PAGE_ROWS):
         rows = strips[first:first + PAGE_ROWS]
-        if any(not isinstance(row, dict) or row.keys() != _STRIP_UNITS.keys() for row in rows):
+        if any(not isinstance(row, dict) or not row.keys() <= columns.keys()
+               or (native and row.keys() != columns.keys()) for row in rows):
             raise EvidenceError("Invalid native strip fields")
         data = _json_bytes(rows)
         if len(data) > MAX_PAGE_BYTES:
             raise EvidenceError("Native strip page exceeds the maximum size")
         pages.append(dict(first_row=first, rows=len(rows), **_put_blob(stage, gzip.compress(data, mtime=0))))
     return dict(
-        curve_id=STRIP_CURVE, case_id=case, rows=len(strips), page_rows=PAGE_ROWS,
-        format="json+gzip", columns=_STRIP_UNITS, axes=loads.get("axes"),
+        curve_id=curve_id, case_id=case, rows=len(strips), page_rows=PAGE_ROWS,
+        format="json+gzip", columns=columns, axes=loads.get("axes"),
         method=loads.get("method"), support=loads.get("support"),
-        precision="full parsed native output", pages=pages,
+        precision="full parsed native output" if native else "full adapter output",
+        pages=pages,
     )
+
+
+def _m2_references(stage, record, cases):
+    from .fw_successor_m2 import VSM_CASE
+
+    cruise = next(case for case in cases if case["case_id"] != VSM_CASE)
+    low_speed = _find(cases, "case_id", VSM_CASE)
+    capture = record["evidence_capture"]
+
+    def index(case, method, curve_id, rows, axes=None):
+        if not capture or not rows:
+            return
+        suffix_units = (
+            ("_deg", "deg"), ("_ms", "m/s"), ("_m2_s", "m^2/s"), ("_m2", "m^2"),
+            ("_m", "m"), ("_nm", "N m"), ("_n", "N"), ("_seconds", "s"), ("_pa", "Pa"),
+        )
+        fields = dict.fromkeys(field for row in rows for field in row)
+        columns = {field: next((unit for suffix, unit in suffix_units if field.endswith(suffix)), None)
+                   for field in fields}
+        case.setdefault("curves", []).append(_put_curve(
+            stage, case["case_id"], dict(method=method, axes=axes), rows, curve_id=curve_id, columns=columns,
+        ))
+
+    references = {name: dict(row) for name, row in record["references"].items()}
+    avl, profile, vsm = (references[method] for method in ("avl", "profile", "vsm"))
+    if moment := avl.get("moment"):
+        avl["moment"] = dict(moment)
+        index(cruise, "AVL", "avl-strip-moments", avl["moment"].pop("strips"), avl.get("axes"))
+    index(cruise, "NeuralFoil", "profile-strips", profile.pop("strips", []))
+    if samples := vsm.pop("samples", []):
+        lift = [{key: value for key, value in sample.items() if key != "strips"} for sample in samples]
+        strips = [dict(strip, sample_id=sample["id"]) for sample in samples for strip in sample.get("strips", [])]
+        condition = vsm["condition"]
+        index(low_speed, "VSM", "vsm-lift-curve", lift, condition.get("axes"))
+        index(low_speed, "VSM", "vsm-strips", strips, condition.get("axes"))
+    return references
 
 
 def save_successor_run(design, record, *, inputs, artifacts, check, run_id, commit=None):
@@ -128,6 +169,7 @@ def save_successor_run(design, record, *, inputs, artifacts, check, run_id, comm
 
         result = {
             **record,
+            **({"references": _m2_references(stage, record, cases)} if "references" in record else {}),
             "schema": SCHEMA,
             "design_owner": design.name,
             "created_at": datetime.now(timezone.utc).isoformat(),
@@ -215,12 +257,13 @@ def read_successor_curve(design, run_id, case_id, curve_id=STRIP_CURVE, *, page=
             raise EvidenceError("Decoded curve page exceeds the maximum size")
         rows = _load_json(decoded)
         if (not isinstance(rows, list) or len(rows) != count
-                or any(not isinstance(row, dict) or row.keys() != curve["columns"].keys() for row in rows)):
+                or any(not isinstance(row, dict) or not row.keys() <= curve["columns"].keys()
+                       or (curve_id == STRIP_CURVE and row.keys() != curve["columns"].keys()) for row in rows)):
             raise EvidenceError("Invalid curve page rows or columns")
     except (OSError, EOFError, UnicodeError, json.JSONDecodeError, zlib.error) as error:
         raise EvidenceError(f"Curve page unavailable for {case_id}: {error}") from error
     if fields is not None:
-        rows = [{field: row[field] for field in fields} for row in rows]
+        rows = [{field: row[field] for field in fields if field in row} for row in rows]
     return dict(
         run_id=run_id, case_id=case_id, curve_id=curve_id, total_rows=curve["rows"], first_row=first,
         page=page, next_page=page + 1 if page + 1 < len(pages) else None, rows=rows,

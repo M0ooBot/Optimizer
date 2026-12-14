@@ -18,6 +18,7 @@ from uuid import uuid4
 import psutil
 
 from . import fingerprint
+from .fw_successor_m2 import M2_ENGINE, M2_POLICY, MISSION_FILE, REFERENCES, VSM_CASE
 from .fw_successor_native import ENGINE, POLICY, TIMEOUT_S
 from .fw_successor_worker import read_message, write_message
 from .mvp_candidate import has_candidate
@@ -37,7 +38,7 @@ WORKER_HANG_S = TIMEOUT_S + 10.
 PEAK_SAMPLE_S = .1
 OWNER_ENV = "PLANEOPT_SUCCESSOR_REQUEST_OWNER"
 THREAD_OPTIONS = ("OMP_NUM_THREADS", "OMP_THREAD_LIMIT", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-                  "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")
+                  "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "NUMBA_NUM_THREADS")
 
 
 def _timing(started, deadline, phases):
@@ -54,9 +55,9 @@ def _precommit_timing(started, deadline, phases):
                 elapsed_s=None, deadline_overrun_s=None)
 
 
-def _not_started(revision, started, deadline, phases, phase):
+def _not_started(revision, started, deadline, phases, phase, *, engine=ENGINE):
     reason = "deadline_before_snapshot"
-    return dict(kind=KIND, schema_version=SCHEMA_VERSION, engine=ENGINE, revision=revision,
+    return dict(kind=KIND, schema_version=SCHEMA_VERSION, engine=engine, revision=revision,
                 status="inconclusive", reason_code=reason, phase=phase, run_id=None, result=None, result_path=None,
                 solver_counts=_counts(), solver_call_count=0, timing=_timing(started, deadline, phases))
 
@@ -158,9 +159,9 @@ class _Worker:
         self._emergency_stop()
         raise RuntimeError("Successor worker cleanup left a surviving process")
 
-    def report(self):
+    def report(self, *, numerical_workers=1):
         return dict(peak_sampled_process_tree_rss_bytes=self.peak_rss, sampled_cpu_s=sum(self.cpu_by_process.values()),
-                    resource_sample_interval_s=PEAK_SAMPLE_S, numerical_workers=1, math_threads_per_worker=1,
+                    resource_sample_interval_s=PEAK_SAMPLE_S, numerical_workers=numerical_workers, math_threads_per_worker=1,
                     allowed_cpus=sorted(os.sched_getaffinity(0)))
 
 
@@ -279,8 +280,8 @@ async def _run_to_commit(work, handoff):
 
 async def run_successor_request(design, revision, catalog_dir, evaluating, *, time_limit_s=None,
                                 started=None, fins=True, avl_command=None, parent=None, event=None,
-                                stop_and_save=None, capture=True):
-    """Run one real cruise case through the shared evaluation lock and isolated Linux worker.
+                                stop_and_save=None, capture=True, mission=None, vsm_enabled=True):
+    """Run M1 cruise or opt into M2 direct references with a declared mission file.
 
     The optional event callback runs in the lifecycle thread. Ordinary cancellation
     cancels the async request. A threading.Event requests a distinct stop-and-save.
@@ -290,6 +291,12 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
     started = perf_counter() if started is None else started
     deadline = WorkDeadline.from_time_limit(time_limit_s, started_at=started)
     design, catalog_dir = Path(design), Path(catalog_dir)
+    mission = Path(mission) if mission is not None else None
+    engine = M2_ENGINE if mission else ENGINE
+    if type(vsm_enabled) is not bool or (mission is None and not vsm_enabled):
+        raise ValueError("vsm_enabled is a boolean timing control for M2")
+    if mission is not None and not fins:
+        raise ValueError("M2 uses finned cruise and an independent bare low-speed sweep")
     if sys.platform != "linux":
         raise ValueError("The experimental successor needs Linux process supervision. Use Linux or WSL.")
     if type(fins) is not bool or type(capture) is not bool:
@@ -300,23 +307,25 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
         raise ValueError("The parent record's engine or evidence schema is incompatible with the experimental successor")
     if parent is not None and (parent.get("design_folder"), parent.get("revision")) != (design.name, revision):
         raise ValueError("The parent record belongs to a different design or revision")
+    if parent is not None and parent.get("engine") != engine:
+        raise ValueError("The parent record belongs to a different successor engine")
     queued = perf_counter()
     phases = dict(validation_s=queued - started, time_limit_s=time_limit_s)
     if deadline and deadline.expired():
-        return _not_started(revision, started, deadline, phases, "validation")
+        return _not_started(revision, started, deadline, phases, "validation", engine=engine)
     with anyio.move_on_after(deadline.remaining_work() if deadline else None) as waiting:
         await evaluating.acquire()
     phases["queue_s"] = perf_counter() - queued
     if waiting.cancelled_caught:
-        return _not_started(revision, started, deadline, phases, "queue")
+        return _not_started(revision, started, deadline, phases, "queue", engine=engine)
     handoff = _CommitHandoff()
     stopping = stop_and_save or Event()
     try:
         if deadline and deadline.expired():
-            return _not_started(revision, started, deadline, phases, "queue")
+            return _not_started(revision, started, deadline, phases, "queue", engine=engine)
         return await _run_to_commit(
             lambda: _request(design, revision, catalog_dir, started, deadline, phases, handoff,
-                             stopping, fins, avl_command, parent, event, capture),
+                             stopping, fins, avl_command, parent, event, capture, mission, vsm_enabled),
             handoff,
         )
     finally:
@@ -324,19 +333,23 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
 
 
 def _request(design, revision, catalog_dir, started, deadline, phases, handoff, stopping, fins,
-             avl_command, parent, event, capture):
+             avl_command, parent, event, capture, mission_path=None, vsm_enabled=True):
+    from .fw_successor_m2 import check_mission_bindings, read_mission
     from .fw_successor_store import save_successor_run
+
+    engine = M2_ENGINE if mission_path else ENGINE
+    policy = M2_POLICY if mission_path else POLICY
 
     cancelled = handoff.cancelled
 
     run_id = f"{KIND}-{uuid4().hex}"
     bindings = None
 
-    def emit(event_type, **payload):
+    def emit(event_type, *, case_id=CASE_ID, **payload):
         phases[f"{event_type}_ready_s"] = perf_counter() - started
         if event and capture:
-            event(deepcopy(dict(event=event_type, provisional=True, run_id=run_id, case_id=CASE_ID,
-                                engine=ENGINE, revision=revision, schema_version=SCHEMA_VERSION,
+            event(deepcopy(dict(event=event_type, provisional=True, run_id=run_id, case_id=case_id,
+                                engine=engine, revision=revision, schema_version=SCHEMA_VERSION,
                                 elapsed_s=perf_counter() - started, bindings=bindings, **payload)))
 
     def check_cancelled():
@@ -347,6 +360,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         check_cancelled()
         fingerprint.require_unchanged_package()
         check_source()
+        if mission_path and sha256(mission_path.read_bytes()).hexdigest() != mission["sha256"]:
+            raise ValueError("The declared mission changed after snapshot")
         if _snapshot_hashes(snapshot) != hashes:
             raise ValueError("Frozen input bytes changed before successor publication")
         _check_solver(bindings)
@@ -356,21 +371,44 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
     with input_snapshot() as snapshot, TemporaryDirectory(prefix="planeopt-fw-successor-") as private:
         fingerprint.require_unchanged_package()
         local, catalog, hashes, check_source = _capture_snapshot(design, revision, catalog_dir, snapshot)
+        mission = None
+        if mission_path:
+            mission_bytes = mission_path.read_bytes()
+            mission = read_mission(mission_bytes, revision)
+            (snapshot / MISSION_FILE).write_bytes(mission_bytes)
+            hashes = _snapshot_hashes(snapshot)
         phases["snapshot_s"] = perf_counter() - capture_started
         check_cancelled()
         if deadline and deadline.expired():
-            return _not_started(revision, started, deadline, phases, "snapshot")
+            return _not_started(revision, started, deadline, phases, "snapshot", engine=engine)
         directory = Path(private)
         write_message(directory, "request.json", dict(
             design=str(local), revision=revision, catalog=str(catalog), fins=fins,
             avl_command=str(avl_command) if avl_command is not None else None,
             cutoff=deadline.cutoff if deadline else None, capture=capture,
+            m2=dict(mission=mission, vsm_enabled=vsm_enabled) if mission else None,
         ))
         worker_started = perf_counter()
         worker = _Worker(directory)
         geometry = None
         dispatched = False
         outcome = None
+        references = {}
+        methods = REFERENCES if vsm_enabled else REFERENCES[:-1]
+
+        def observe_references(cutoff):
+            for method in methods:
+                if method in references:
+                    continue
+                completion = worker.read(f"reference-{method}-completion")
+                if completion is not None and completion["available_at"] < cutoff:
+                    evidence = worker.read(f"reference-{method}")
+                    if not isinstance(evidence, dict) or not evidence.get("status"):
+                        raise RuntimeError(f"Successor worker omitted completed {method} evidence")
+                    references[method] = evidence
+                    emit(method, case_id=VSM_CASE if method == "vsm" else CASE_ID,
+                         status=evidence["status"], counts=evidence.get("counts"),
+                         timing_s=evidence.get("timing_s"))
         stop_reason = None
         dispatch_started = None
         completion_cutoff = deadline.cutoff if deadline else float("inf")
@@ -383,16 +421,24 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                         bindings = _validate_bindings(prepared["bindings"], revision, hashes, design.name, catalog)
                         if bindings["fins"] != fins:
                             raise ValueError("The successor worker changed the requested fin configuration")
+                        if mission:
+                            check_mission_bindings(mission, bindings, prepared["geometry"])
+                            bindings["m2"] = dict(mission=mission, vsm_enabled=vsm_enabled)
+                            if parent is not None and parent.get("bindings", {}).get("m2") != bindings["m2"]:
+                                raise ValueError("The successor parent has a different mission or VSM setting")
                         _parent_matches(parent, bindings)
                         check_bindings()
                         if perf_counter() < completion_cutoff:
                             geometry = prepared["geometry"]
                             phases["bindings_s"] = perf_counter() - worker_started
                             emit("geometry", geometry=geometry)
-                if (candidate := _completed_loads(worker, completion_cutoff)) is not None:
+                if outcome is None and (candidate := _completed_loads(worker, completion_cutoff)) is not None:
                     outcome = candidate
                     emit("loads", loads=outcome["loads"], solver_counts=outcome["counts"])
-                    break
+                    if not mission:
+                        break
+                if mission and geometry is not None:
+                    observe_references(completion_cutoff)
                 status = worker.process.poll()
                 if status is not None:
                     break
@@ -425,19 +471,32 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         invocation = worker.read("invocation")
         if error := worker.read("error"):
             if error["type"] == "NativeCutoff" and deadline and status == 0:
-                stop_reason = "deadline"
+                stop_reason = stop_reason or "deadline"
             else:
                 raise RuntimeError(f"Successor worker {error['type']}. {error['message']}")
         elif status:
             raise RuntimeError(f"Successor worker or cleanup exited unsuccessfully ({status})")
         if geometry is None:
             if stop_reason == "deadline":
-                return _not_started(revision, started, deadline, phases, "bindings")
+                return _not_started(revision, started, deadline, phases, "bindings", engine=engine)
             raise RuntimeError("Successor worker omitted geometry or bindings")
         if outcome is None:
             outcome = _completed_loads(worker, completion_cutoff)
             if outcome is not None:
                 emit("loads", loads=outcome["loads"], solver_counts=outcome["counts"])
+        if mission:
+            observe_references(completion_cutoff)
+            missing = [method for method in methods if method not in references]
+            if missing and stop_reason is None:
+                late = [worker.read(f"reference-{method}-completion") for method in missing]
+                if deadline and all(item is not None and item["available_at"] >= deadline.cutoff for item in late):
+                    stop_reason = "deadline"
+                else:
+                    raise RuntimeError(f"Successor worker omitted reference evidence for {', '.join(missing)}")
+            for method in missing:
+                references[method] = dict(status="interrupted" if dispatched else "unstarted", reason=stop_reason)
+            if not vsm_enabled:
+                references["vsm"] = dict(status="disabled", reason="timing_control")
         if outcome is None and stop_reason is None:
             completion = worker.read("completion")
             if deadline and completion is not None and completion["available_at"] >= deadline.cutoff:
@@ -465,16 +524,33 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         reason = None if full_capture else stop_reason if outcome is None else "capture_disabled"
         cases = _assemble_cases((CASE_ID,), [(CASE_ID, outcome["loads"])] if outcome else [],
                                 {CASE_ID: dict(status="interrupted" if dispatched else "unstarted", omission=reason)})
+        if mission:
+            vsm = references["vsm"]
+            cases.append(dict(case_id=VSM_CASE, status=vsm["status"], loads=None, omission=vsm.get("reason")))
+            reason = reason or stop_reason
+            if reason is None:
+                if any(row["status"] not in {"complete", "disabled"} for row in references.values()):
+                    reason = "reference_support_gap"
+                elif not vsm_enabled:
+                    reason = "vsm_timing_control"
         publication_started = perf_counter()
-        record = dict(kind=KIND, schema_version=SCHEMA_VERSION, engine=ENGINE, policy_version=POLICY,
+        record = dict(kind=KIND, schema_version=SCHEMA_VERSION, engine=engine, policy_version=policy,
                       cg_policy_version=CG_POLICY, design_folder=design.name, revision=revision,
                       run_id=run_id, parent_run_id=parent.get("run_id") if parent else None,
-                      status="completed" if full_capture else "inconclusive",
+                      status="completed" if full_capture and reason is None else "inconclusive",
                       reason_code=reason, bindings=bindings, geometry=geometry, cases=cases,
                       remaining_checks=[] if outcome else cases, solver_counts=counts,
                       solver_call_count=counts["native_invocations"], evidence_capture=capture,
                       scope="one experimental power-off cruise case", verification="open",
                       timing=_precommit_timing(started, deadline, phases), runtime=worker.report())
+        if mission:
+            record.update(scope="finned power-off cruise and bare neutral low-speed direct references",
+                          remaining_checks=[{"method": method, "status": row["status"]}
+                                            for method, row in references.items() if row["status"] != "complete"],
+                          references=references)
+            record["runtime"] = worker.report(
+                numerical_workers=2 if vsm_enabled and mission["low_speed"] and len(os.sched_getaffinity(0)) >= 2 else 1
+            )
         saved = save_successor_run(design, record, inputs=snapshot, artifacts=artifacts,
                                    check=check_bindings, run_id=run_id, commit=handoff.commit)
     phases["publication_s"] = perf_counter() - publication_started

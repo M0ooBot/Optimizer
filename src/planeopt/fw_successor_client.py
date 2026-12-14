@@ -9,7 +9,7 @@ import sys
 from threading import Event
 from time import perf_counter
 
-from .fw_successor_store import STRIP_CURVE, read_successor_curve, read_successor_run
+from .fw_successor_store import M2_CURVES, STRIP_CURVE, read_successor_curve, read_successor_run
 
 
 CASE_ID = "warm-forward-expected-cruise-off"
@@ -58,7 +58,7 @@ async def _run_cli(args):
     loop = asyncio.get_running_loop()
     task = asyncio.create_task(submit_successor(
         args.design, args.revision, args.catalog, asyncio.Lock(),
-        capture=not args.no_capture, on_event=_print_event, time_limit_s=args.time_limit,
+        capture=not args.no_capture, mission=args.mission, vsm_enabled=not args.no_vsm, on_event=_print_event, time_limit_s=args.time_limit,
         fins=not args.bare, avl_command=args.avl_command, stop_and_save=stop,
     ))
 
@@ -99,11 +99,13 @@ def _seconds(text):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    run = actions.add_parser("run", help="Submit one experimental power-off cruise case")
+    run = actions.add_parser("run", help="Submit M1 cruise or M2 direct references")
     run.add_argument("design", type=Path)
     run.add_argument("revision")
     run.add_argument("catalog", type=Path)
     run.add_argument("--case", choices=(CASE_ID,), help="Experimental cruise case (the default selection)")
+    run.add_argument("--mission", type=Path, help="Opt into M2 with a matching M0 mission JSON file")
+    run.add_argument("--no-vsm", action="store_true", help="Disable the low-speed sweep for an M2 timing control")
     run.add_argument("--time-limit", type=_seconds)
     controls = run.add_mutually_exclusive_group()
     controls.add_argument("--stop-after", type=_seconds)
@@ -115,7 +117,7 @@ def main(argv=None):
     replay.add_argument("design", type=Path)
     replay.add_argument("run_id")
     replay.add_argument("--case")
-    replay.add_argument("--curve", choices=(STRIP_CURVE,))
+    replay.add_argument("--curve", choices=(STRIP_CURVE, *M2_CURVES))
     replay.add_argument("--page", type=int)
     replay.add_argument("--field", action="append")
     args = parser.parse_args(argv)

@@ -35,8 +35,10 @@ def _solve(directory):
     from .fw_successor_native import prepare_native, run_native
 
     request = read_message(directory, "request.json")
+    m2 = request.get("m2")
+    options = {"speed_ms": m2["mission"]["cruise"]["speed_ms"]} if m2 else {}
     prepared = prepare_native(request["design"], request["revision"], catalog_dir=request["catalog"],
-                              avl_command=request["avl_command"], fins=request["fins"])
+                              avl_command=request["avl_command"], fins=request["fins"], **options)
     write_message(directory, "geometry.json", dict(geometry=prepared.geometry, bindings=prepared.bindings,
                                                   finished_at=perf_counter()))
     dispatch = None
@@ -50,15 +52,28 @@ def _solve(directory):
     def invoked():
         write_message(directory, "invocation.json", dict(at=perf_counter()))
 
-    result = run_native(prepared, directory, cutoff=request["cutoff"], on_invocation=invoked)
-    if request["capture"]:
-        artifacts = directory / "artifacts"
-        artifacts.mkdir()
-        for name, data in result.artifacts.items():
-            if name != Path(name).name:
-                raise ValueError(f"Invalid native artifact name {name!r}")
-            (artifacts / name).write_bytes(data)
-    publish_loads(directory, dict(loads=result.loads, counts=result.counts))
+    def cruise():
+        result = run_native(prepared, directory, cutoff=request["cutoff"], on_invocation=invoked)
+        if request["capture"]:
+            artifacts = directory / "artifacts"
+            artifacts.mkdir()
+            for name, data in result.artifacts.items():
+                if name != Path(name).name:
+                    raise ValueError(f"Invalid native artifact name {name!r}")
+                (artifacts / name).write_bytes(data)
+        publish_loads(directory, dict(loads=result.loads, counts=result.counts))
+        return result
+
+    if m2:
+        from .fw_successor_m2 import run_references
+
+        def publish(method, evidence):
+            write_message(directory, f"reference-{method}.json", evidence)
+            write_message(directory, f"reference-{method}-completion.json", {"available_at": perf_counter()})
+
+        run_references(prepared, m2["mission"], m2["vsm_enabled"], request["cutoff"], cruise, publish)
+    else:
+        cruise()
 
 
 def _drain(process):
