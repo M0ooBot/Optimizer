@@ -111,7 +111,7 @@ def direct_station(study, avl, case, ledger):
 
 def restored_grid(study, sparse, drag, ledger, archived, installed):
     count = dict(compared=0, false_exclusions=0, false_inclusions=0, changed_check_status=0, unresolved=0,
-                 missed_governing=0)
+                 missed_governing=0, changed_with_unresolved_reference=0)
     rows = []
     our_grid = installed.grid()
     archive = archived["cg_screen"]
@@ -131,8 +131,10 @@ def restored_grid(study, sparse, drag, ledger, archived, installed):
         for field, original in old["raw_checks"].items():
             count["compared"] += 1
             current = values["checks"][field]
-            count["false_exclusions"] += int(current["status"] == "fail" and original["status"] != "fail")
-            count["false_inclusions"] += int(current["status"] == "pass" and original["status"] != "pass")
+            count["false_exclusions"] += int(current["status"] == "fail" and original["status"] == "pass")
+            count["false_inclusions"] += int(current["status"] == "pass" and original["status"] == "fail")
+            count["changed_with_unresolved_reference"] += int(
+                original["status"] == "open" and current["status"] != "open")
             count["changed_check_status"] += int(current["status"] != original["status"])
             if current["status"] != original["status"]:
                 row.setdefault("changed", []).append(field)
@@ -169,13 +171,16 @@ def main():
     scan = []
     candidates = {}
 
-    def reduced(x):
+    def reduced(x, kind):
         nonlocal split
         split += 1
         if split > 16 or ledger.attempts >= 480:
             raise NoEvidence("CG subdivision or total attempt allowance exhausted")
         case = track_case(installed.tracks["expected"], "root-probe", x)
-        return row_estimate(study, sparse, drag, ledger, case).get("normalized", {})
+        margin = row_estimate(study, sparse, drag, ledger, case).get("normalized", {}).get(kind)
+        if margin is None or not isfinite(margin):
+            raise NoEvidence("A boundary probe is inside an unresolved CG interval")
+        return margin
 
     ends = [grid[i]["candidate"].get("normalized", {}) for i in (0, -1)]
     first, last = grid[0]["station_mm"] / 1000, grid[-1]["station_mm"] / 1000
@@ -183,7 +188,7 @@ def main():
         left, right = [end.get(kind) for end in ends]
         if left is not None and right is not None and left * right < 0:
             try:
-                x = brentq(lambda station: reduced(station)[kind], first, last, xtol=.00005, maxiter=8)
+                x = brentq(lambda station: reduced(station, kind), first, last, xtol=.00005, maxiter=8)
                 candidates[kind] = x
                 scan.append(dict(kind=kind, predicted_boundary_x_m=x))
             except (NoEvidence, KeyError, RuntimeError, ValueError) as error:

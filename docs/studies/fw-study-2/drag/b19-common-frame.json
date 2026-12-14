@@ -161,5 +161,33 @@
     "measured_input_sha256": null,
     "installed_strip_sha256": "bfdf643a71c8d510c71265872fe9f212f5cb577cd11042d8a0c43c4d258fec9b",
     "installation_sha256": "31847a9e924ef15777f4a7d9b745a5c0a958b4234b6e5b690f624f8609ccf4d8"
+  },
+  "same_strip_frame_comparison": {
+    "shared_strip_count": 157,
+    "total_strip_count": 190,
+    "original_C_minus_A_profile_n": 0.0034945484249115782,
+    "normalized_C_minus_A_profile_n": 0.00349512256735327,
+    "difference_n": 5.741424416918356e-07,
+    "changed_support": {
+      "A": [
+        {
+          "strip": "b19-starboard-136",
+          "original_supported": true,
+          "normalized_supported": false
+        },
+        {
+          "strip": "b19-starboard-151",
+          "original_supported": false,
+          "normalized_supported": true
+        }
+      ],
+      "C": [
+        {
+          "strip": "b19-starboard-136",
+          "original_supported": true,
+          "normalized_supported": false
+        }
+      ]
+    }
   }
 }

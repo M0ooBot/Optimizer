@@ -1,0 +1,950 @@
+{
+  "sparse-native": {
+    "actions": 11,
+    "reported_newton_rows": 18,
+    "normalwash_builds": 1,
+    "normalwash_factorizations": 1,
+    "bound_vortex_builds": 1,
+    "native_CDCL_warnings": 11020,
+    "verified_ready_files": 11,
+    "case_assignment": "ordered native headers and verified reports",
+    "cases": [
+      {
+        "case": "000-sparse-attached",
+        "reported_newton_rows": 1,
+        "normalwash_builds": 1,
+        "normalwash_factorizations": 1,
+        "bound_vortex_builds": 1,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "001-sparse-attached",
+        "reported_newton_rows": 1,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      },
+      {
+        "case": "002-sparse-attached",
+        "reported_newton_rows": 1,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      },
+      {
+        "case": "003-sparse-attached",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "004-sparse-attached",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "005-sparse-attached",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "006-sparse-drag",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "007-sparse-drag",
+        "reported_newton_rows": 1,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      },
+      {
+        "case": "008-sparse-drag",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "009-sparse-drag",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "010-sparse-drag",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      }
+    ]
+  },
+  "withheld-native": {
+    "actions": 5,
+    "reported_newton_rows": 10,
+    "normalwash_builds": 1,
+    "normalwash_factorizations": 1,
+    "bound_vortex_builds": 1,
+    "native_CDCL_warnings": 5700,
+    "verified_ready_files": 5,
+    "case_assignment": "ordered native headers and verified reports",
+    "cases": [
+      {
+        "case": "000-withheld-0",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 1,
+        "normalwash_factorizations": 1,
+        "bound_vortex_builds": 1,
+        "native_CDCL_warnings": 1520
+      },
+      {
+        "case": "001-withheld-1",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "002-withheld-2",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "003-withheld-3",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "004-withheld-4",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      }
+    ]
+  },
+  "trim/candidate-native": {
+    "actions": 21,
+    "reported_newton_rows": 42,
+    "normalwash_builds": 1,
+    "normalwash_factorizations": 1,
+    "bound_vortex_builds": 1,
+    "native_CDCL_warnings": 23940,
+    "verified_ready_files": 21,
+    "case_assignment": "ordered native headers and verified reports",
+    "cases": [
+      {
+        "case": "000-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 1,
+        "normalwash_factorizations": 1,
+        "bound_vortex_builds": 1,
+        "native_CDCL_warnings": 1520
+      },
+      {
+        "case": "001-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "002-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "003-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "004-launch-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "005-launch-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "006-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "007-cruise-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "008-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "009-cold-high-aft-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "010-cold-high-aft-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "011-warm-low-aft-fast-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "012-warm-low-aft-fast-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "013-warm-low-aft-fast-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "014-warm-low-aft-fast-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "015-cold-expected-offset-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "016-cold-expected-offset-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "017-cold-expected-offset-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "018-cold-expected-offset-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "019-capped-thrust",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "020-failed-refinement",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      }
+    ]
+  },
+  "trim/direct-native": {
+    "actions": 39,
+    "reported_newton_rows": 78,
+    "normalwash_builds": 1,
+    "normalwash_factorizations": 1,
+    "bound_vortex_builds": 1,
+    "native_CDCL_warnings": 44460,
+    "verified_ready_files": 39,
+    "case_assignment": "ordered native headers and verified reports",
+    "cases": [
+      {
+        "case": "000-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 1,
+        "normalwash_factorizations": 1,
+        "bound_vortex_builds": 1,
+        "native_CDCL_warnings": 1520
+      },
+      {
+        "case": "001-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "002-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "003-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "004-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "005-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "006-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "007-cruise-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "008-launch-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "009-launch-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "010-launch-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "011-launch-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "012-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "013-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "014-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "015-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "016-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "017-cruise-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "018-cruise-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "019-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "020-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "021-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "022-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "023-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "024-cold-high-aft-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "025-cold-high-aft-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "026-cold-high-aft-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "027-cold-high-aft-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "028-warm-low-aft-fast-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "029-warm-low-aft-fast-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "030-warm-low-aft-fast-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "031-warm-low-aft-fast-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "032-warm-low-aft-fast-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "033-warm-low-aft-fast-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "034-cold-expected-offset-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "035-cold-expected-offset-off",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "036-cold-expected-offset-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "037-cold-expected-offset-level",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "038-perpendicular-challenge",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      }
+    ]
+  },
+  "cg/stock-rebased": {
+    "actions": 24,
+    "reported_newton_rows": 72,
+    "normalwash_builds": 1,
+    "normalwash_factorizations": 1,
+    "bound_vortex_builds": 1,
+    "native_CDCL_warnings": 36480,
+    "verified_ready_files": 24,
+    "case_assignment": "ordered native headers and verified reports",
+    "cases": [
+      {
+        "case": "000-fixed-reference",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 1,
+        "normalwash_factorizations": 1,
+        "bound_vortex_builds": 1,
+        "native_CDCL_warnings": 1520
+      },
+      {
+        "case": "001-fixed-rebased",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "002-low-forward",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "003-low-forward-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "004-low-interior",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "005-low-interior-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "006-low-aft",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "007-low-aft-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "008-low-aft-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "009-expected-forward",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "010-expected-forward-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "011-expected-interior",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "012-expected-interior-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "013-expected-aft",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "014-expected-aft-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "015-high-forward",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "016-high-forward-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "017-high-interior",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "018-high-interior-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "019-high-aft",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "020-high-aft-powered",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "021-nominal-best-grid",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "022-nominal-neighbor",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1900
+      },
+      {
+        "case": "023-nominal-original-interior",
+        "reported_newton_rows": 4,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1520
+      }
+    ]
+  },
+  "climb-seed/native": {
+    "actions": 2,
+    "reported_newton_rows": 4,
+    "normalwash_builds": 1,
+    "normalwash_factorizations": 1,
+    "bound_vortex_builds": 1,
+    "native_CDCL_warnings": 2280,
+    "verified_ready_files": 2,
+    "case_assignment": "ordered native headers and verified reports",
+    "cases": [
+      {
+        "case": "000-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 1,
+        "normalwash_factorizations": 1,
+        "bound_vortex_builds": 1,
+        "native_CDCL_warnings": 1520
+      },
+      {
+        "case": "001-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      }
+    ]
+  },
+  "climb-seed-02/native": {
+    "actions": 6,
+    "reported_newton_rows": 12,
+    "normalwash_builds": 1,
+    "normalwash_factorizations": 1,
+    "bound_vortex_builds": 1,
+    "native_CDCL_warnings": 6840,
+    "verified_ready_files": 6,
+    "case_assignment": "ordered native headers and verified reports",
+    "cases": [
+      {
+        "case": "000-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 1,
+        "normalwash_factorizations": 1,
+        "bound_vortex_builds": 1,
+        "native_CDCL_warnings": 1520
+      },
+      {
+        "case": "001-launch-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "002-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "003-cruise-climb",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "004-full-xyz-original",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 1140
+      },
+      {
+        "case": "005-full-xyz-shifted",
+        "reported_newton_rows": 2,
+        "normalwash_builds": 0,
+        "normalwash_factorizations": 0,
+        "bound_vortex_builds": 0,
+        "native_CDCL_warnings": 760
+      }
+    ]
+  }
+}
