@@ -2,7 +2,7 @@
 
 import argparse
 from dataclasses import asdict
-from math import pi
+from math import isfinite, pi
 from pathlib import Path
 from time import perf_counter
 
@@ -101,8 +101,10 @@ def direct_station(study, avl, case, ledger):
                       trim_cl=case.kg * GRAVITY / q_s)
     except NoEvidence as error:
         return dict(status="unresolved", reason=str(error))
-    state = dict(static_margin=-raw["derivatives"]["Cma"] / raw["derivatives"]["CLa"],
-                 deflection_deg=raw["total"]["pitch"], alpha_deg=raw["total"]["Alpha"])
+    cla, cma = (raw["derivatives"][field] for field in ("CLa", "Cma"))
+    if not (isfinite(cla) and isfinite(cma) and cla > 1e-6):
+        return dict(status="unresolved", reason="No positive finite held-trim lift slope", native_action=raw["id"])
+    state = dict(static_margin=-cma / cla, deflection_deg=raw["total"]["pitch"], alpha_deg=raw["total"]["Alpha"])
     return dict(status="direct", case=asdict(case), native_action=raw["id"], **state,
                 derivatives=raw["derivatives"], **assess(study, state))
 
@@ -170,26 +172,27 @@ def main():
     def reduced(x):
         nonlocal split
         split += 1
-        if split > 16 or (error := ledger.attempts) >= 480:
+        if split > 16 or ledger.attempts >= 480:
             raise NoEvidence("CG subdivision or total attempt allowance exhausted")
         case = track_case(installed.tracks["expected"], "root-probe", x)
-        return row_estimate(study, sparse, drag, ledger, case)["normalized"]
+        return row_estimate(study, sparse, drag, ledger, case).get("normalized", {})
 
-    ends = [grid[i]["candidate"]["normalized"] for i in (0, -1)]
+    ends = [grid[i]["candidate"].get("normalized", {}) for i in (0, -1)]
     first, last = grid[0]["station_mm"] / 1000, grid[-1]["station_mm"] / 1000
     for kind in ("robust", "nominal", "favorable"):
-        left, right = [end[kind] for end in ends]
+        left, right = [end.get(kind) for end in ends]
         if left is not None and right is not None and left * right < 0:
             try:
                 x = brentq(lambda station: reduced(station)[kind], first, last, xtol=.00005, maxiter=8)
                 candidates[kind] = x
                 scan.append(dict(kind=kind, predicted_boundary_x_m=x))
-            except (NoEvidence, RuntimeError, ValueError) as error:
+            except (NoEvidence, KeyError, RuntimeError, ValueError) as error:
                 scan.append(dict(kind=kind, boundary_unresolved=str(error)))
         else:
             scan.append(dict(kind=kind, endpoint_margins=[left, right], predicted_boundary_x_m=None))
-    best = max(grid, key=lambda row: row["candidate"]["normalized"]["nominal"])
-    proposed_x = best["station_mm"] / 1000
+    ranked = [row for row in grid if row["candidate"].get("normalized", {}).get("nominal") is not None]
+    best = max(ranked, key=lambda row: row["candidate"]["normalized"]["nominal"], default=None)
+    proposed_x = best["station_mm"] / 1000 if best else None
     scheduled = []
     for level, track in installed.tracks.items():
         lo, hi = track[0].cg_xyz_m[0], track[-1].cg_xyz_m[0]
@@ -198,9 +201,9 @@ def main():
     exact_roster = [(f"nominal-{kind}-{sign}", x + delta)
                     for kind, x in candidates.items() for sign, delta in (("lower", -.00005), ("upper", .00005))
                     if first <= x + delta <= last]
-    if len(exact_roster) <= 2:
+    if len(exact_roster) <= 2 and proposed_x is not None:
         exact_roster.append(("nominal-best-grid", proposed_x))
-    if len(exact_roster) <= 2:
+    if len(exact_roster) <= 2 and proposed_x is not None:
         exact_roster.append(("nominal-neighbor", min(last, proposed_x + .00005)))
     if len(exact_roster) <= 2:
         exact_roster.append(("nominal-original-interior", (first + last) / 2))
@@ -258,4 +261,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

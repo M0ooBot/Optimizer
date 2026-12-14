@@ -1,7 +1,7 @@
 """Bounded longitudinal trim and independent full-state guards."""
 
-from dataclasses import dataclass, replace
-from math import cos, radians, sin
+from dataclasses import dataclass
+from math import cos, isfinite, radians, sin
 from time import perf_counter
 
 import numpy as np
@@ -180,7 +180,14 @@ class Trim:
         )}
         if power["violations"]:
             return dict(status="thrust_infeasible", power=evidence)
-        return dict(power=evidence, endurance_min=self.study.power.reserve_energy_wh / power["chemical_power_w"] * 60)
+        energy = self.study.power.reserve_energy_wh
+        chemical = power.get("chemical_power_w")
+        actual = power.get("thrust_n")
+        if chemical is None or not isfinite(chemical) or chemical <= 0 or not isfinite(energy) or energy <= 0:
+            raise NoEvidence("Operating point has no finite positive chemical power and usable pack energy")
+        if actual is None or not isfinite(actual) or abs(actual - values["thrust_n"]) > TOLERANCES[2]:
+            raise NoEvidence("Operating point thrust does not match the verified force demand")
+        return dict(power=evidence, endurance_min=energy / chemical * 60)
 
     def run(self, worker, method, *, fail_refinement=False):
         clock = perf_counter()
@@ -204,8 +211,9 @@ class Trim:
                     residual = residual + [2 * TOLERANCES[0], 0, 0]
                     result["injection"] = "Added 0.030 N to the guard trigger only"
                 if np.max(np.abs(residual) / TOLERANCES[:len(residual)]) <= 1:
+                    evidence = self.operating_evidence(values)
                     result.update(status="equilibrium", stop_reason="independent residual within tolerance", **values)
-                    result.update(self.operating_evidence(values))
+                    result.update(evidence)
                     break
                 if iteration + 1 < limit:
                     result["refinements"].append(dict(trigger="direct residual beyond tolerance",
@@ -219,5 +227,6 @@ class Trim:
                       profile_evaluations=self.ledger.profile - start_drag,
                       attempts=self.ledger.attempts - start_attempts, sparse_residual_evaluations=self.eval_count)
         return result, detail, native
+
 
 
