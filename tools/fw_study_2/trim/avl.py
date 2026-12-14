@@ -187,5 +187,3 @@ def aero_geometry(coeff, q_s, chord, span):
 
 def transfer(force, moment, reference, cg):
     return moment + np.cross(np.asarray(reference) - cg, force)
-
-

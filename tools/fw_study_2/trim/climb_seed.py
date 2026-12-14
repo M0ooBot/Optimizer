@@ -6,10 +6,12 @@ import json
 from math import asin, degrees
 from pathlib import Path
 
+import numpy as np
+
 from planeopt.mvp_flight import _forward_up
 from tools.aero29.baseline.freeze import write_json
 
-from .avl import Ledger, NoEvidence, RawAVL
+from .avl import Ledger, NoEvidence, RawAVL, aero_geometry, transfer
 from .characterize import saved_records
 from .equilibrium import Trim, new_cases
 from .models import MeasuredDrag
@@ -56,14 +58,25 @@ def main():
         for case in new_cases(study, archive):
             if case.mode != "climb":
                 continue
-            updated = ForceSeedTrim(study, sparse, drag, ledger, case).run(solver, "direct")
+            updated, _, _ = ForceSeedTrim(study, sparse, drag, ledger, case).run(solver, "direct")
             results.append(dict(case=asdict(case), original=rows[case.name]["reference"],
                                 supplemental=updated,
                                 comparison=compare(rows[case.name]["candidate"], updated)))
+        by_ref = solver.run("full-xyz-original", drag.atmospheres["warm"], 12, 6, 4)
+        shifted = tuple(np.asarray(sparse.reference) + [.002, .005, -.005])
+        by_cg = solver.run("full-xyz-shifted", drag.atmospheres["warm"], 12, 6, 4, cg=shifted)
+        plane = study.avl.airplane
+        qs = .5 * drag.atmospheres["warm"].rho * 12**2 * plane.s_ref
+        f0, m0 = aero_geometry(by_ref["total"], qs, plane.c_ref, plane.b_ref)
+        f1, m1 = aero_geometry(by_cg["total"], qs, plane.c_ref, plane.b_ref)
+        expected = transfer(f0, m0, sparse.reference, shifted)
+        moment_test = dict(reference_xyz_m=sparse.reference, shifted_xyz_m=shifted, translated_moment_nm=expected.tolist(),
+                           direct_moment_nm=m1.tolist(), delta_moment_nm=(expected-m1).tolist(),
+                           delta_force_n=(f0-f1).tolist())
     write_json(args.out / "climb-seed-results.json", dict(results=results, ledger=asdict(ledger),
+               full_xyz_moment_rebase=moment_test,
                avl_records=saved_records(solver), profile_attempts=drag.records))
 
 
 if __name__ == "__main__":
     main()
-

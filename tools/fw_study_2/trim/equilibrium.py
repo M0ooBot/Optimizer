@@ -227,6 +227,3 @@ class Trim:
                       profile_evaluations=self.ledger.profile - start_drag,
                       attempts=self.ledger.attempts - start_attempts, sparse_residual_evaluations=self.eval_count)
         return result, detail, native
-
-
-

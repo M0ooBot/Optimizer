@@ -1,7 +1,6 @@
 """Bound continuous intervals only where an independent bound and coverage exist."""
 
 from dataclasses import dataclass
-from math import inf
 
 import numpy as np
 
@@ -14,15 +13,23 @@ class Interval:
     evaluations: int
 
 
-def subdivide(function, initial, *, slope=None, gaps=(), splits=16, min_width=.01):
+def subdivide(function, initial, *, slope=None, gaps=(), splits=16, min_width=.01, tighter_bound=False):
     """Classify every segment using a Lipschitz enclosure of both boundaries."""
     knots = sorted(set(initial) | {x for pair in gaps for x in pair})
     samples = {point: function(point) for point in knots}
     queue = [(lo, hi) for lo, hi in zip(knots[:-1], knots[1:])]
     classified = []
     work = 0
+    def priority(cell):
+        lo, hi = cell
+        width = hi - lo
+        a, b = samples[lo], samples[hi]
+        if tighter_bound and a is not None and b is not None and slope is not None:
+            return ((a + b + slope * width) / 2, width)
+        return (-100. if tighter_bound else width, width)
+
     while queue:
-        index = max(range(len(queue)), key=lambda i: queue[i][1] - queue[i][0])
+        index = max(range(len(queue)), key=lambda i: priority(queue[i]))
         lo, hi = queue.pop(index)
         left, right, width = samples[lo], samples[hi], hi - lo
         midpoint = (hi + lo) / 2
@@ -34,8 +41,12 @@ def subdivide(function, initial, *, slope=None, gaps=(), splits=16, min_width=.0
             classification = "uncertified"
         else:
             # Every x is within width/2 of at least one endpoint.
-            lower = min(left, right) - slope * width / 2
-            upper = max(left, right) + slope * width / 2
+            if tighter_bound:
+                lower = (left + right - slope * width) / 2
+                upper = (left + right + slope * width) / 2
+            else:
+                lower = min(left, right) - slope * width / 2
+                upper = max(left, right) + slope * width / 2
             if lower >= 0:
                 classification = "feasible"
             elif upper < 0:
@@ -51,7 +62,7 @@ def subdivide(function, initial, *, slope=None, gaps=(), splits=16, min_width=.0
     return dict(intervals=sorted(classified, key=lambda segment: segment.lo), samples=samples, splits=work)
 
 
-def challenges():
+def challenges(*, tighter_bound=False):
     def narrow(x):
         return .008 - abs(x - .563)
 
@@ -70,7 +81,7 @@ def challenges():
     grid = np.linspace(0, 1, 1001)
     stash = [0., .25, .5, .75, 1.]
     for name, function, gaps, truth_regions in cases:
-        run = subdivide(function, stash, slope=1., gaps=gaps)
+        run = subdivide(function, stash, slope=1., gaps=gaps, tighter_bound=tighter_bound)
         count = dict(false_exclusions=0, false_inclusions=0, unresolved_truth_grid_points=0)
         for x in grid:
             evidence = function(x)
@@ -101,3 +112,22 @@ def challenges():
                             **count, **run))
     return results
 
+
+
+def main():
+    import argparse
+    from dataclasses import asdict
+    from pathlib import Path
+
+    from tools.aero29.baseline.freeze import write_json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--tighter-bound", action="store_true")
+    args = parser.parse_args()
+    write_json(args.out, [dict(row, intervals=[asdict(interval) for interval in row["intervals"]])
+                          for row in challenges(tighter_bound=args.tighter_bound)])
+
+
+if __name__ == "__main__":
+    main()

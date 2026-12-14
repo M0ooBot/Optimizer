@@ -49,3 +49,29 @@ def test_sampled_failure_does_not_exclude_uncertified_interval():
     assert unresolved["intervals"][0].disposition == "uncertified"
 
 
+
+def test_operating_point_rejection_cannot_publish_an_equilibrium(monkeypatch):
+    from types import SimpleNamespace
+
+    from tools.fw_study_2.trim.equilibrium import NoEvidence, Trim
+
+    trim = Trim.__new__(Trim)
+    trim.ledger = Ledger()
+    trim.reports = []
+    trim.eval_count = 0
+    trim.case = SimpleNamespace(mode="level")
+    monkeypatch.setattr(trim, "ready", lambda: None)
+    monkeypatch.setattr(trim, "seed", lambda: np.array([5., 4., .5]))
+    monkeypatch.setattr(trim, "measure", lambda *args: (np.zeros(3), {}, None, None))
+    def refuse(_):
+        raise NoEvidence("Operating point rejected")
+    monkeypatch.setattr(trim, "operating_evidence", refuse)
+    result, _, _ = trim.run(None, "direct")
+    assert result["status"] == "unresolved"
+    assert result["stop_reason"] == "Operating point rejected"
+
+
+def test_tighter_lipschitz_enclosure_certifies_each_analytic_region():
+    for result in challenges(tighter_bound=True):
+        assert result["false_exclusions"] == result["false_inclusions"] == result["missed_regions"] == 0
+        assert result["splits"] <= 16

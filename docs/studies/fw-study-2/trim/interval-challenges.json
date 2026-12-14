@@ -1,0 +1,546 @@
+[
+  {
+    "name": "narrow",
+    "truth": [
+      [
+        0.555,
+        0.571
+      ]
+    ],
+    "boundaries": [
+      {
+        "truth": [
+          0.555,
+          0.571
+        ],
+        "certified": null
+      }
+    ],
+    "missed_regions": 1,
+    "solver_points": 17,
+    "original_grid_points": 5,
+    "original_grid_feasible": 0,
+    "truth_grid_points": 1001,
+    "truth_grid_calls_avoided": 984,
+    "unresolved_width": 0.03125,
+    "false_exclusions": 0,
+    "false_inclusions": 0,
+    "unresolved_truth_grid_points": 32,
+    "intervals": [
+      {
+        "lo": 0.0,
+        "hi": 0.25,
+        "disposition": "excluded",
+        "evaluations": 0
+      },
+      {
+        "lo": 0.25,
+        "hi": 0.375,
+        "disposition": "excluded",
+        "evaluations": 2
+      },
+      {
+        "lo": 0.375,
+        "hi": 0.4375,
+        "disposition": "excluded",
+        "evaluations": 5
+      },
+      {
+        "lo": 0.4375,
+        "hi": 0.5,
+        "disposition": "excluded",
+        "evaluations": 5
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.53125,
+        "disposition": "excluded",
+        "evaluations": 7
+      },
+      {
+        "lo": 0.53125,
+        "hi": 0.546875,
+        "disposition": "excluded",
+        "evaluations": 9
+      },
+      {
+        "lo": 0.546875,
+        "hi": 0.5546875,
+        "disposition": "unresolved",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.5546875,
+        "hi": 0.5625,
+        "disposition": "unresolved",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.5625,
+        "hi": 0.5703125,
+        "disposition": "unresolved",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.5703125,
+        "hi": 0.578125,
+        "disposition": "unresolved",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.578125,
+        "hi": 0.5859375,
+        "disposition": "excluded",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.5859375,
+        "hi": 0.59375,
+        "disposition": "excluded",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.59375,
+        "hi": 0.625,
+        "disposition": "excluded",
+        "evaluations": 9
+      },
+      {
+        "lo": 0.625,
+        "hi": 0.6875,
+        "disposition": "excluded",
+        "evaluations": 7
+      },
+      {
+        "lo": 0.6875,
+        "hi": 0.75,
+        "disposition": "excluded",
+        "evaluations": 7
+      },
+      {
+        "lo": 0.75,
+        "hi": 1.0,
+        "disposition": "excluded",
+        "evaluations": 2
+      }
+    ],
+    "samples": {
+      "0.0": -0.5549999999999999,
+      "0.25": -0.30499999999999994,
+      "0.5": -0.054999999999999945,
+      "0.75": -0.17900000000000005,
+      "1.0": -0.42900000000000005,
+      "0.375": -0.17999999999999994,
+      "0.625": -0.054000000000000055,
+      "0.4375": -0.11749999999999994,
+      "0.5625": 0.007500000000000055,
+      "0.6875": -0.11650000000000005,
+      "0.53125": -0.023749999999999945,
+      "0.59375": -0.022750000000000055,
+      "0.546875": -0.008124999999999945,
+      "0.578125": -0.007125000000000055,
+      "0.5546875": -0.00031249999999994477,
+      "0.5703125": 0.0006874999999999451,
+      "0.5859375": -0.014937500000000055
+    },
+    "splits": 12
+  },
+  {
+    "name": "disconnected",
+    "truth": [
+      [
+        0.185,
+        0.245
+      ],
+      [
+        0.721,
+        0.789
+      ]
+    ],
+    "boundaries": [
+      {
+        "truth": [
+          0.185,
+          0.245
+        ],
+        "certified": null
+      },
+      {
+        "truth": [
+          0.721,
+          0.789
+        ],
+        "certified": null
+      }
+    ],
+    "missed_regions": 2,
+    "solver_points": 21,
+    "original_grid_points": 5,
+    "original_grid_feasible": 1,
+    "truth_grid_points": 1001,
+    "truth_grid_calls_avoided": 980,
+    "unresolved_width": 0.234375,
+    "false_exclusions": 0,
+    "false_inclusions": 0,
+    "unresolved_truth_grid_points": 235,
+    "intervals": [
+      {
+        "lo": 0.0,
+        "hi": 0.0625,
+        "disposition": "excluded",
+        "evaluations": 9
+      },
+      {
+        "lo": 0.0625,
+        "hi": 0.125,
+        "disposition": "excluded",
+        "evaluations": 9
+      },
+      {
+        "lo": 0.125,
+        "hi": 0.15625,
+        "disposition": "excluded",
+        "evaluations": 15
+      },
+      {
+        "lo": 0.15625,
+        "hi": 0.171875,
+        "disposition": "excluded",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.171875,
+        "hi": 0.1875,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.1875,
+        "hi": 0.21875,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.21875,
+        "hi": 0.25,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.25,
+        "hi": 0.28125,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.28125,
+        "hi": 0.3125,
+        "disposition": "excluded",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.3125,
+        "hi": 0.375,
+        "disposition": "excluded",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.375,
+        "hi": 0.5,
+        "disposition": "excluded",
+        "evaluations": 7
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.625,
+        "disposition": "excluded",
+        "evaluations": 7
+      },
+      {
+        "lo": 0.625,
+        "hi": 0.6875,
+        "disposition": "excluded",
+        "evaluations": 12
+      },
+      {
+        "lo": 0.6875,
+        "hi": 0.71875,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.71875,
+        "hi": 0.75,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.75,
+        "hi": 0.78125,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.78125,
+        "hi": 0.8125,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.8125,
+        "hi": 0.84375,
+        "disposition": "excluded",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.84375,
+        "hi": 0.875,
+        "disposition": "excluded",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.875,
+        "hi": 1.0,
+        "disposition": "excluded",
+        "evaluations": 9
+      }
+    ],
+    "samples": {
+      "0.0": -0.185,
+      "0.25": -0.0050000000000000044,
+      "0.5": -0.221,
+      "0.75": 0.028999999999999998,
+      "1.0": -0.211,
+      "0.125": -0.06,
+      "0.375": -0.13,
+      "0.625": -0.096,
+      "0.875": -0.086,
+      "0.0625": -0.1225,
+      "0.1875": 0.0025000000000000022,
+      "0.3125": -0.0675,
+      "0.6875": -0.0335,
+      "0.8125": -0.023499999999999993,
+      "0.15625": -0.028749999999999998,
+      "0.21875": 0.026249999999999996,
+      "0.28125": -0.036250000000000004,
+      "0.71875": -0.002250000000000002,
+      "0.78125": 0.007750000000000007,
+      "0.84375": -0.05474999999999999,
+      "0.171875": -0.013124999999999998
+    },
+    "splits": 16
+  },
+  {
+    "name": "missing",
+    "truth": [
+      [
+        0.28,
+        0.46
+      ],
+      [
+        0.54,
+        0.72
+      ]
+    ],
+    "boundaries": [
+      {
+        "truth": [
+          0.28,
+          0.46
+        ],
+        "certified": [
+          0.289375,
+          0.46
+        ],
+        "inward_error": [
+          0.009374999999999967,
+          0.0
+        ]
+      },
+      {
+        "truth": [
+          0.54,
+          0.72
+        ],
+        "certified": [
+          0.54,
+          0.6975
+        ],
+        "inward_error": [
+          0.0,
+          0.022499999999999964
+        ]
+      }
+    ],
+    "missed_regions": 0,
+    "solver_points": 23,
+    "original_grid_points": 5,
+    "original_grid_feasible": 0,
+    "truth_grid_points": 1001,
+    "truth_grid_calls_avoided": 978,
+    "unresolved_width": 0.15875,
+    "false_exclusions": 0,
+    "false_inclusions": 0,
+    "unresolved_truth_grid_points": 157,
+    "intervals": [
+      {
+        "lo": 0.0,
+        "hi": 0.125,
+        "disposition": "excluded",
+        "evaluations": 4
+      },
+      {
+        "lo": 0.125,
+        "hi": 0.1875,
+        "disposition": "excluded",
+        "evaluations": 8
+      },
+      {
+        "lo": 0.1875,
+        "hi": 0.21875,
+        "disposition": "excluded",
+        "evaluations": 14
+      },
+      {
+        "lo": 0.21875,
+        "hi": 0.25,
+        "disposition": "excluded",
+        "evaluations": 14
+      },
+      {
+        "lo": 0.25,
+        "hi": 0.263125,
+        "disposition": "excluded",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.263125,
+        "hi": 0.27625,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.27625,
+        "hi": 0.289375,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.289375,
+        "hi": 0.3025,
+        "disposition": "feasible",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.3025,
+        "hi": 0.32875,
+        "disposition": "feasible",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.32875,
+        "hi": 0.355,
+        "disposition": "feasible",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.355,
+        "hi": 0.46,
+        "disposition": "feasible",
+        "evaluations": 6
+      },
+      {
+        "lo": 0.46,
+        "hi": 0.5,
+        "disposition": "unsupported",
+        "evaluations": 14
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.54,
+        "disposition": "unsupported",
+        "evaluations": 14
+      },
+      {
+        "lo": 0.54,
+        "hi": 0.645,
+        "disposition": "feasible",
+        "evaluations": 7
+      },
+      {
+        "lo": 0.645,
+        "hi": 0.67125,
+        "disposition": "feasible",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.67125,
+        "hi": 0.6975,
+        "disposition": "feasible",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.6975,
+        "hi": 0.72375,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.72375,
+        "hi": 0.75,
+        "disposition": "unresolved",
+        "evaluations": 16
+      },
+      {
+        "lo": 0.75,
+        "hi": 0.78125,
+        "disposition": "excluded",
+        "evaluations": 14
+      },
+      {
+        "lo": 0.78125,
+        "hi": 0.8125,
+        "disposition": "excluded",
+        "evaluations": 14
+      },
+      {
+        "lo": 0.8125,
+        "hi": 0.875,
+        "disposition": "excluded",
+        "evaluations": 10
+      },
+      {
+        "lo": 0.875,
+        "hi": 1.0,
+        "disposition": "excluded",
+        "evaluations": 6
+      }
+    ],
+    "samples": {
+      "0.0": -0.28,
+      "0.25": -0.03,
+      "0.46": 0.18000000000000002,
+      "0.5": null,
+      "0.54": 0.17999999999999997,
+      "0.75": -0.03,
+      "1.0": -0.28,
+      "0.125": -0.155,
+      "0.875": -0.155,
+      "0.355": 0.07499999999999998,
+      "0.645": 0.07499999999999998,
+      "0.1875": -0.0925,
+      "0.8125": -0.0925,
+      "0.3025": 0.022499999999999992,
+      "0.6975": 0.022499999999999992,
+      "0.21875": -0.06125,
+      "0.78125": -0.06125,
+      "0.27625": -0.0037500000000000033,
+      "0.32875": 0.04874999999999999,
+      "0.67125": 0.04874999999999999,
+      "0.72375": -0.0037500000000000033,
+      "0.263125": -0.016875,
+      "0.289375": 0.009374999999999994
+    },
+    "splits": 16
+  }
+]

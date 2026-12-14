@@ -205,5 +205,3 @@ def error_summary(predicted, direct, floors):
         comparison[key] = dict(predicted=predicted[key], direct=value, delta=delta,
                                tolerance=tolerance, passed=bool(abs(delta) <= tolerance))
     return comparison
-
-
