@@ -14,6 +14,8 @@ The [agent-led aircraft design studies draft](docs/AIRCRAFT_DESIGN_STUDIES.md) d
 
 The [fixed-candidate MVP guide](docs/MVP_USAGE.md) covers the SAE and flying-wing workbooks, geometry evidence, MCP evaluations and side-by-side comparisons.
 
+The [flying-wing solver architecture](docs/FW_SOLVER_ARCHITECTURE.md) describes the planned progressive solve, performance targets and two validation studies.
+
 ## Quick start
 
 Needs [uv](https://docs.astral.sh/uv/) and nothing else — it fetches the Python
