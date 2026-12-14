@@ -85,3 +85,56 @@ uv run --locked --extra cad --extra mcp python tools/benchmark_mvp.py \
 ```
 
 `--require-aerodynamic-cg-ends` includes the bounded-CG gate and also fails a run in which a physical limit sets either end of the range. The run's coverage records both end governors.
+
+### Standalone CG and development screens
+
+Use the locked environment with the `cad` and `mcp` extras, stock AVL 3.52, and an otherwise idle host. Keep the code and both input archives fixed during each run. Set `inputs` to the input directory containing the compact designs and their historical `catalog`. Set `b06` to the B06 input directory containing `designs/fw1-b/flying-wing-1` and its historical `data/catalog`. Use fresh output paths. The 18-CPU setting repeats the historical ceiling and allows a lower effective count when the host imposes one.
+
+```sh
+python tools/benchmark_fw_screen.py mcp "$b06/designs/fw1-b" "$b06/data/catalog" \
+  flying-wing-1 b06 b06-cg.jsonl --suite b06 --cpu-limit 18
+python tools/benchmark_fw_screen.py audit-b06 b06-cg.jsonl b06-cg-audit.json \
+  --expected-avl-sha256 fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a
+```
+
+The driver runs three cold and three guarded requests by default. Each trial measures the stdio round trip after MCP initialization and preserves the reply and full saved record. It checks the 17 W2/W3 failure pairs in each request, guard behavior, exact input bindings across trials, native trim count and fresh W7 coverage. It reports AVL attempts beyond the 17 trim tasks, including retries, separately. Use `--expected-avl-sha256 fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a` to check the historical Linux build. The benchmark reports a performance miss when work is incomplete or the round trip exceeds 60 seconds. An otherwise correct trial can exceed the timing goal.
+
+The offline audit reads the original trials, independently checks their inputs, solver identity, publication and evidence, and writes a separate report with the source file digest. Use the executable digest of the stock build that produced the records. [Recorded outcomes](FW_SCREEN_RESULTS.md).
+
+The archived compact and aerodynamic-end fixtures use full-format manifests. Run their guarded screen through the shared numerical core after a fresh full evaluation with automatic pitch cross-check. The verification uses all workbook cases and captures every original station's raw returned states in production search order, including returns from the serial fallback and supplementary work to complete the capture. The per-station report matches exact state identities and uses absolute tolerance `1e-12` and relative tolerance `1e-8` for the raw numerical evidence.
+
+```sh
+python tools/benchmark_fw_screen.py control "$inputs/designs" "$inputs/catalog" \
+  compact fw-runtime-compact compact --cpu-limit 18
+python tools/benchmark_fw_screen.py control "$inputs/designs" "$inputs/catalog" \
+  compact-aero-cg fw-runtime-compact aero --cpu-limit 18
+python tools/benchmark_mvp.py audit compact-verification.jsonl --compare-to compact-before.jsonl \
+  --numeric-atol 1e-12 --allow-model-change --require-bounded-cg
+python tools/benchmark_mvp.py audit aero-verification.jsonl --compare-to aero-before.jsonl \
+  --numeric-atol 1e-12 --allow-model-change --require-aerodynamic-cg-ends
+```
+
+Use one historical evaluation per baseline file. The audit lists both model digests and requires identical AVL, cross-check and inputs. The `-stations.json` file retains the raw evidence. Grid indices in `-parity.json` refer to the original equally spaced stations. For example, the compact grid has five stations. Its evaluation can report more than five verified stations because the evaluator also checks the rounded CG endpoints and midpoint. Boundary refinements and rounded stations outside the original grid have a null grid index in the capture. The report counts original full-pass stations, false discards, unresolved points, extra candidates, and the top choice's full outcome. A full-pass station requires every production W2/W3/W5 row to pass. An original full-pass station may lie outside an endpoint rounded inward for reporting.
+
+Generate the public positive control from the pinned compact geometry, workbook, intent and catalog. The synthetic light input preserves the compact aerodynamic geometry and spar length and centre used by its workbook. Its light spar and print-fit records are software test evidence, and its Converter files are checksum placeholders. CAD-dependent checks stay open.
+
+```sh
+python tools/build_fw_screen_light_fixture.py "$inputs/designs/compact" "$inputs/catalog" \
+  "$inputs/designs/compact-light"
+python tools/benchmark_fw_screen.py mcp "$inputs/designs" "$inputs/catalog" \
+  compact-light fw-runtime-compact-light-fixture light-screen.jsonl --suite positive --repeats 1 --cpu-limit 18
+python tools/benchmark_fw_screen.py control "$inputs/designs" "$inputs/catalog" \
+  compact-light fw-runtime-compact-light-fixture light --public-screen light-screen.jsonl --cpu-limit 18
+python tools/benchmark_fw_screen.py parity light-screen.jsonl light-verification.jsonl \
+  light-stations.json light-parity-replay.json
+```
+
+The light verification recomputes W7, all trim cases, the full CG scan and the other flight-study requirements. A parity run accepts shared states only when the records use the same bound revision, solver and inputs. Add `--expect grid_blocked` to `control` or `parity` for a blocked fixture. A cold replay can produce diagnostic comparisons while its guarded match count stays zero.
+
+For a development replay, the example selection obtains the warm forward powered cruise checks and the three warm W7 cases. The warm expected prerequisite is shared inside that follow-up. The driver times the initial request, listing, reads and selected investigation independently and retains their respective records.
+
+```sh
+python tools/benchmark_fw_screen.py mcp "$inputs/designs" "$inputs/catalog" \
+  compact-light fw-runtime-compact-light-fixture development.jsonl --suite development --repeats 1 --cpu-limit 18 \
+  --investigate tools/data/fw3-runtime/development-cruise-investigation.json
+```

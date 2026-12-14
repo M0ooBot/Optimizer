@@ -66,6 +66,24 @@ Export only shortlisted finalists in `mode: full` and evaluate each with the lig
 
 For full exports, W8 and W9 report the original WingBuilder spar and installation-clearance results. Both require evidence bound to the candidate CAD and evaluation workbook. W9 also binds the installation catalog and applies the intent's propeller-disc clearance floor. Missing, stale or inconsistent check evidence leaves the requirement open. A failed physical check in current evidence produces a fail verdict. Missing or changed bytes for an advertised artifact stop evaluation with an input error.
 
+### Screen a light revision and choose follow-up work
+
+The five tools below apply to complete finned hand-launch light exports with full-geometry AVL pitch authority. They use all workbook cases and save their scoped evidence under `runs/<run_id>/result.json`. Use the actual revision directory and substitute the returned development run ID for `DEVELOPMENT_RUN_ID` in subsequent calls.
+
+| MCP tool | Example arguments | What the call returns |
+|---|---|---|
+| `screen_candidate_cg` | `{"design_folder":"flying-wing-1","candidate_revision":"b06","check_stall":true}` | Warm expected power-off cruise W2 and W3 evidence across the installed grid, guard state, counts and a proposed sampled CG if one survives. |
+| `screen_design` | `{"design_folder":"flying-wing-1","candidate_revision":"b06"}` | Initial development checks, coverage by category and available follow-ups. An optional `compare_to` shows comparable evidence from an earlier development run in the same design. |
+| `get_evaluation` | `{"design_folder":"flying-wing-1","run_id":"DEVELOPMENT_RUN_ID"}` | Saved development evidence and parent links. |
+| `list_investigations` | `{"design_folder":"flying-wing-1","run_id":"DEVELOPMENT_RUN_ID"}` | Concrete case IDs and prerequisites for follow-up selections, such as stall, trim, roll, cruise, launch or the CG grid. |
+| `investigate` | `{"design_folder":"flying-wing-1","run_id":"DEVELOPMENT_RUN_ID","requests":[{"id":"stall","cases":["warm/low","warm/high"]}]}` | A child record with selected results, any required dependencies and links to earlier evidence. Use the exact IDs returned by `list_investigations`. |
+
+By default, `screen_candidate_cg` leaves the stall guard unchecked. W2 and W3 results are conditional. With `check_stall: true`, it computes a fresh matching stall estimate and requires cruise speed strictly above it before admitting a station blocker or proposal. `screen_design` computes that same prerequisite within its request. An invalid or unavailable prerequisite leaves the speed-dependent conclusion inconclusive. A guarded `grid_blocked` result applies to the sampled stations. A `candidate` proposal identifies the station to investigate next.
+
+The three compute calls accept `compute` and a positive finite `time_limit_s` that includes the shared queue, validation, worker cleanup and publication. Omitting the limit lets planned work continue through the 60-second performance goal. A cutoff after input validation can save completed rows with an inconclusive status and remaining work. A cutoff before validation returns without a run ID. In the [B06 cutoff replay](FW_SCREEN_RESULTS.md), an 8-second limit returned a saved incomplete development screen in about 7.08 seconds. Select remaining work explicitly. Saved read and list calls do no solver work.
+
+Use `evaluate_candidate` with the screened light revision and all cases to verify the complete numerical study. For a finalist, export a separate full revision, name it as `candidate_revision`, pass the screened light revision as `light_revision`, and require `finalist_match.status = verified`. Full requirements and release evidence govern the decision. Screen and investigation IDs serve only as development records. [Reproduce the benchmarks](FW_RUNTIME_FIXTURES.md#standalone-cg-and-development-screens).
+
 ### Lifting-line pitch cross-check
 
 For a wing with tip fins, full-geometry AVL decides W2, W3, the pitch input to W4, W5 and the recommended CG. The lifting line can repeat each reported pitch trim as a comparison: the full wing at 8 and 16 strips per section interval, and the bare main wing at 8. No verdict, margin, command, CG or library check reads the result, and on a real wing it takes most of the solver time. `pitch_cross_check` sets whether it runs (designer ruling, 2026-12-12):

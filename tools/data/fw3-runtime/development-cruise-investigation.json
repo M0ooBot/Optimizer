@@ -1,0 +1,4 @@
+[
+  {"id": "cruise", "cases": ["warm/cruise/pack_forward/on"]},
+  {"id": "stall", "cases": ["warm/low", "warm/expected", "warm/high"]}
+]
