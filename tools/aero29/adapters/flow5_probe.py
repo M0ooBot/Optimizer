@@ -1,6 +1,7 @@
 """Generate and execute flow5 v7.58 script-mode Type 1 airplane probes."""
 
 import argparse
+from dataclasses import replace
 import os
 from pathlib import Path
 import subprocess
@@ -10,6 +11,8 @@ import aerosandbox as asb
 import numpy as np
 
 from common import B19_KEY, MASS, NU, RHO, SPEED, b19_geometry, control_geometry, span_nodes
+
+XFOIL_REYNOLDS = (85000, 125000, 175000, 250000, 355000)
 
 
 def add(parent, tag, value=None):
@@ -29,14 +32,18 @@ def write_xml(root, path):
     ET.ElementTree(root).write(path, encoding="UTF-8", xml_declaration=True)
 
 
-def section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows=False):
+def section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows=False,
+                   coarse_centre_on_dense_grid=False):
     # Place a modest number of foil shape nodes. Subdivide each panel region uniformly.
     stations = span_nodes(geometry, n_shapes - 1)
+    coarse_samples = geometry.sample(stations)
     if full_centre_rows and geometry.centre_y is not None:
         frozen_centre = geometry.le[geometry.le[:, 1] <= geometry.centre_y, 1]
         stations = np.union1d(frozen_centre, stations[stations > geometry.centre_y])
     if len(stations) - 1 > nspan:
         raise ValueError(f"Geometry needs at least {len(stations)-1} half-span strips")
+    if coarse_centre_on_dense_grid:
+        geometry = replace(geometry, le=coarse_samples[0], te=coarse_samples[1], profiles=coarse_samples[2])
     le, te, profiles = geometry.sample(stations)
     chord = np.linalg.norm(te - le, axis=1)
     twist = np.rad2deg(np.arctan2(-(te - le)[:, 2], (te - le)[:, 0]))
@@ -61,9 +68,12 @@ def section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows=False):
     fields(wing, Name="Main wing", Type="MAINWING", Position=f"0,0,{le[0, 2]:.12g}",
            Tip_strips=1, symmetric="true", Two_Sided="true", Rx_angle=0, Ry_angle=0)
     rows = add(wing, "Sections")
-    names = ["NACA0012"] * len(stations) if geometry.name == "control" else [
-        f"B19-s{i:02d}" for i in range(len(stations))
-    ]
+    if geometry.name == "control":
+        names = ["NACA0012"] * len(stations)
+    elif len(geometry.le) == 2:
+        names = [geometry.name] * len(stations)
+    else:
+        names = [f"B19-s{i:02d}" for i in range(len(stations))]
     for i, foil in enumerate(names):
         fields(add(rows, "Section"), y_position=f"{length[i]:.12g}", Chord=f"{chord[i]:.12g}",
                xOffset=f"{x_offset[i]:.12g}", Dihedral=f"{dihedral[min(i, len(dihedral)-1)]:.12g}",
@@ -92,7 +102,8 @@ def t1_polar(geometry, name, *, thin, viscous, speed, reference):
     return root
 
 
-def make_script(folder, foil_names, plane_xml, polar_names, xfoil, alpha, imported_polars):
+def make_script(folder, foil_names, plane_xml, polar_names, xfoil, alpha, imported_polars,
+                xfoil_reynolds):
     root = ET.Element("xflscript", version="1.0")
     metadata = add(root, "Metadata")
     fields(metadata, make_project_file="false", polar_text_output_format="csv", Double_Precision="true")
@@ -108,8 +119,8 @@ def make_script(folder, foil_names, plane_xml, polar_names, xfoil, alpha, import
         fields(add(foil, "OpPoint_Range"), Alpha="-8,15,0.5", From_Zero="true", Spec_Alpha="true")
         batch = add(foil, "Batch_Analysis_Data")
         fields(batch, Forced_Top_Transition=1, Forced_Bottom_Transition=1)
-        fields(add(batch, "Batch_Range"), Reynolds="85000,125000,175000,250000,355000",
-               NCrit="9,9,9,9,9")
+        fields(add(batch, "Batch_Range"), Reynolds=",".join(map(str, xfoil_reynolds)),
+               NCrit=",".join(["9"]*len(xfoil_reynolds)))
         fields(add(foil, "Options"), Max_XFoil_Iterations=150, Repanel_Foils="true", Foil_Panels=150)
         fields(add(foil, "Output"), make_polars_text_file="true", make_polars_bin_file="true")
     plane = add(root, "Plane_analysis")
@@ -133,15 +144,17 @@ def make_script(folder, foil_names, plane_xml, polar_names, xfoil, alpha, import
 
 
 def prepare(geometry, folder, nspan, nchord, variants, xfoil, speed, reference, alpha,
-            imported_polars=(), full_centre_rows=False):
+            imported_polars=(), full_centre_rows=False, coarse_centre_on_dense_grid=False,
+            xfoil_reynolds=XFOIL_REYNOLDS):
     if len(variants) != 1:
         raise ValueError("Use one polar per process to avoid duplicate flow5 strip exports")
     if nspan < 4 or nchord < 2:
         raise ValueError("Require at least four half-span and two chord panels")
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "foils").mkdir(exist_ok=True)
-    n_shapes = 2 if geometry.name == "control" else min(11, nspan + 1)
-    plane, foils = section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows)
+    n_shapes = 2 if len(geometry.le) == 2 else min(11, nspan + 1)
+    plane, foils = section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows,
+                                     coarse_centre_on_dense_grid)
     for foil_name, profile in foils.items():
         if len(profile) > 151:
             profile = asb.Airfoil(foil_name, coordinates=profile).repanel(n_points_per_side=76).coordinates
@@ -159,7 +172,8 @@ def prepare(geometry, folder, nspan, nchord, variants, xfoil, speed, reference, 
         write_xml(polar, polar_path)
         polar_paths.append(polar_path)
     script = folder / "probe.xml"
-    write_xml(make_script(folder, foils, plane_xml, polar_paths, xfoil, alpha, imported_polars), script)
+    write_xml(make_script(folder, foils, plane_xml, polar_paths, xfoil, alpha, imported_polars,
+                          xfoil_reynolds), script)
     return script
 
 
@@ -185,6 +199,8 @@ def main():
     parser.add_argument("--xfoil", action="store_true")
     parser.add_argument("--full-centre-rows", action="store_true",
                         help="preserve every frozen B19 centre row; keep the original outer rows")
+    parser.add_argument("--coarse-centre-on-dense-grid", action="store_true",
+                        help="interpolate the 11-row geometry on the full-centre grid")
     parser.add_argument("--xfoil-polar-dir", type=Path)
     parser.add_argument("--speed", type=float, default=SPEED)
     parser.add_argument("--moment-reference", type=float, nargs=3, default=[0.0, 0.0, 0.0])
@@ -197,7 +213,8 @@ def main():
     if imported and args.xfoil:
         parser.error("choose generated or imported XFOIL polars")
     script = prepare(geometry, args.output.resolve(), args.span_panels_half, args.chord_panels,
-                     args.variants, args.xfoil, args.speed, args.moment_reference, args.alpha_range, imported, args.full_centre_rows)
+                     args.variants, args.xfoil, args.speed, args.moment_reference, args.alpha_range, imported, args.full_centre_rows or args.coarse_centre_on_dense_grid,
+                     args.coarse_centre_on_dense_grid)
     if args.exe:
         raise SystemExit(run(args.exe.resolve(), script))
 

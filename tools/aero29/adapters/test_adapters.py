@@ -105,3 +105,42 @@ def test_archived_vsm_perturbation_seed_is_flagged():
     assert rows[1]["initialization"] == "previous_gamma"
     assert rows[2]["initialization"] == "zero_gamma"
     assert "legacy seed" in rows[2]["control_sign_comparison"]
+
+
+def test_true_scale_ananda_and_thesis_reference():
+    from pathlib import Path
+    from followup import measured_geometry, references
+
+    study = Path(__file__).resolve().parents[3]/"docs/studies/fw3-issue-28"
+    geometry = measured_geometry(study/"cfd/fx63137-ananda-coordinates.csv")
+    assert geometry.mac == pytest.approx(0.0889)
+    assert geometry.span == pytest.approx(0.3556)
+    assert geometry.area == pytest.approx(0.03161284)
+    assert geometry.qc[0, 0] == pytest.approx(0.022225)
+    truth = references(study)
+    assert truth[(100000, "up")]["cl"] == pytest.approx(0.710744)
+    assert truth[(80000, "up")]["cd"] == pytest.approx(0.0855334)
+
+
+def test_flow5_dense_grid_coarse_geometry_control(tmp_path):
+    from dataclasses import replace
+    from geometry_parity import flow5_xml_centres
+
+    original = control_geometry()
+    y = np.linspace(0.0, 0.5, 51)
+    le = np.c_[0.02*np.sin(2*np.pi*y/0.15), y, np.zeros_like(y)]
+    le[y > 0.15, 0] = 0.0
+    shape = replace(original, name="b19-test", le=le, te=le+[0.25,0,0],
+                    profiles=np.repeat(original.profiles[:1], len(y), axis=0),
+                    centre_y=0.15, control=(0.22, 0.4), hinge=(0.64, 0.64))
+    dense_dir, coarse_dir = tmp_path/"dense", tmp_path/"coarse"
+    prepare(shape, dense_dir, 28, 4, ["thin-inviscid"], False, 10, (0.,)*3, [4,4,1],
+            full_centre_rows=True)
+    prepare(shape, coarse_dir, 28, 4, ["thin-inviscid"], False, 10, (0.,)*3, [4,4,1],
+            full_centre_rows=True, coarse_centre_on_dense_grid=True)
+    dense_edges, *_ = wing_edges(dense_dir/"plane.xml")
+    coarse_edges, *_ = wing_edges(coarse_dir/"plane.xml")
+    assert coarse_edges == pytest.approx(dense_edges)
+    _, dense, _ = flow5_xml_centres(shape, dense_dir/"plane.xml")
+    _, coarse, _ = flow5_xml_centres(shape, coarse_dir/"plane.xml")
+    assert np.max(np.abs(dense[0]-coarse[0])) > 0.005
