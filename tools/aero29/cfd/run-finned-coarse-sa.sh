@@ -5,13 +5,6 @@ set -eo pipefail
 tools=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 full=$(realpath "${1:?usage: run-finned-coarse-sa.sh SAVED_FINNED_CASE NEW_OUTPUT_ROOT}")
 out=$(realpath -m "${2:?}")
-if [[ -d /mnt/c ]]; then
-    free=$(df -B1 --output=avail /mnt/c | tail -1)
-    if (( free < 120000000000 )); then
-        printf '%s host disk floor reached before %s\n' "$(date -Is)" "$out"
-        exit 2
-    fi
-fi
 stl=$(sha256sum "$full/constant/geometry/wing.stl" | cut -d' ' -f1)
 test "$stl" = d77c8a58e9ae1686a2eb9ed9973d4d03a51c2edf69253183f5c9d388c4f31e2a
 mkdir "$out" "$out/mesh-seed"
@@ -44,5 +37,5 @@ checkMesh > log.check 2>&1
 grep -q 'Mesh OK' log.check
 sha256sum system/{blockMeshDict,snappyHexMeshDict} constant/polyMesh/{points,faces,owner,neighbour,boundary} > grid.sha256
 printf '%s coarser finned grid ready, starting the neutral 12 m/s matrix\n' "$(date -Is)"
-B19_SPEED_M_S=12 AERO29_RELEASE_RANKS=1 bash "$tools/run-b19-sa.sh" "$PWD" "$out/cases" 5.89444 3.39444 8.39444
+B19_SPEED_M_S=12 bash "$tools/run-b19-sa.sh" "$PWD" "$out/cases" 5.89444 3.39444 8.39444
 touch "$out/done"

@@ -2,8 +2,6 @@
 # Replay either frozen B19 issue grid from clean initial fields.
 set -eo pipefail
 
-tools=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-
 src=$(realpath "${1:?usage: run-b19-sa.sh SAVED_CASE NEW_OUTPUT_DIR [ALPHA...]}")
 out=$(realpath -m "${2:?usage: run-b19-sa.sh SAVED_CASE NEW_OUTPUT_DIR [ALPHA...]}")
 case "$out/" in
@@ -47,9 +45,6 @@ for alpha in "$@"; do
     trap 'err=$?; trap - ERR; printf "%s alpha=%s exit=%s\n" "$(date -Is)" "$alpha" "$err" > FAILED; exit "$err"' ERR
     printf '%s alpha=%s preparing\n' "$(date -Is)" "$alpha"
     cp -a "$src/0" "$src/system" "$src/constant" "$src/setup.json" .
-    if [[ "${AERO29_RELEASE_RANKS:-0}" == 1 ]]; then
-        foamDictionary system/controlDict -entry purgeWrite -set 1 > log.retention
-    fi
     python3 - "$alpha" "$speed_arg" <<'PY'
 import json
 import math
@@ -104,9 +99,6 @@ PY
     test -s postProcessing/aircraftLoads/0/forces.dat
     touch done
     printf '%s alpha=%s complete\n' "$(date -Is)" "$alpha"
-    if [[ "${AERO29_RELEASE_RANKS:-0}" == 1 ]]; then
-        bash "$tools/release-rank-fields.sh" "$case_dir" "$out"
-    fi
     trap - ERR
 done
 

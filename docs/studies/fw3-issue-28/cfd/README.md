@@ -165,6 +165,7 @@ C4 inner 60% band; C5's shorter bare semispan uses its own 60% band in the table
 | --- | ---: | ---: | ---: | ---: |
 | [C4](c4-alpha-6.json) | 8.46057 | .597063 | 75.6485% | +.03761 |
 | [C4 sweep-only](c4-sweep-only-alpha-6.json) | 8.47711 | .598231 | 76.0151% | +.16160 |
+| [C5](c5-alpha-6.json) | 8.58500 | .612418 | 73.1069% | −.17960 |
 
 At this angle LL refuses these cases for the historical linear-load fit
 because a section exceeds its incidence guard. The CFD inner-60 share change remains
@@ -180,7 +181,13 @@ At common CL 0.569661, bracketed by the 5° and 6° CFD results and by
 AVL changes from 77.7413% to 78.1286%. These are nearly identical
 sweep responses of +0.3882 and +0.3873 percentage points despite an
 absolute share offset of about 1.6 points. The recorded LL attached
-range ends below this CL. [Matched load and span fractions](comparison.json)
+range ends below this CL.
+
+C5 shifts 2.542 percentage points of the lift out of the inner 60%
+at fixed 6°. The shift persists at common CFD CL 0.577262, where the
+inner shares are 75.998% for C4, 76.385% for sweep-only and 73.568%
+for C5. The last-80 C5 maximum initial residual is 1.25e−4 and lift
+drift +0.00808 N. [Matched load and span fractions](comparison.json)
 
 The held-out measured control uses the rectangular AR 4 wing from Ananda,
 Sukumar and Selig at Re = 100,000 and α = 4°. Thesis Table 5.1 identifies
@@ -370,7 +377,7 @@ b19=~/fw1-b/iteration19/flying-wing-1/runs/development_screen-a2f7ff2f38ca418da9
     --avl ~/.local/bin/avl --avl-neutral "$d/../cruise/b19-neutral-pitch.json" \
     --cfd-endpoints "$d/b19-finned-12ms-a3.39444.json" "$d/b19-finned-12ms-a8.39444.json" \
     --output "$d/b19-finned-neutral-command-equivalent.json"
-B19_SPEED_M_S=12 AERO29_RELEASE_RANKS=1 bash tools/aero29/cfd/run-b19-sa.sh \
+B19_SPEED_M_S=12 bash tools/aero29/cfd/run-b19-sa.sh \
     "$a/meshFull" "$s/b19-issue28-full-center-sa-12" 5.89444
 bash tools/aero29/cfd/reduce-finned-pitch.sh "$s/b19-issue28-full-center-sa-12" "$d" 5.89444
 bash tools/aero29/cfd/run-finned-coarse-sa.sh "$a/meshFull" "$s/b19-issue28-full-coarse-sa-12"
@@ -385,9 +392,11 @@ CASE_PREFIX=coarse- bash tools/aero29/cfd/reduce-finned-pitch.sh \
 The launchers create new case directories. The study keeps mesh, solver
 dictionary, reconstructed terminal pressure, wall shear, velocity, y+ and
 turbulence fields and force-history logs in the WSL scratch directory.
-The follow-up queue clears redundant decomposed copies from each completed
-case after checking its reconstructed fields. It leaves the original
-issue archive untouched. Individual CSVs retain raw lift, pressure and
-shear contribution, normalized shares, wall area and sign diagnostics.
+The earlier batch cleared redundant decomposed copies after checking the
+reconstructed terminal evidence. The true-scale reference and subsequent
+finned runs retain their rank checkpoints. The original issue archive
+still contains its original fields. Individual CSVs retain raw lift,
+pressure and shear contribution, normalized shares, wall area and sign
+diagnostics.
 The comparison script uses conservative strip splits and forbids
 matched-CL extrapolation.

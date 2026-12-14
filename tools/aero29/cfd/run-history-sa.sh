@@ -43,9 +43,6 @@ for alpha in "$@"; do
             --surface-level "${SURFACE_LEVEL:-5}" &&
             bash "$tools/solve-sa.sh" "${solver_args[@]}"; then
             printf '%s %s complete\n' "$(date -Is)" "$case_dir"
-            if [[ -n "${REUSE_GRID_DIR:-}" ]]; then
-                bash "$tools/release-rank-fields.sh" "$case_dir" "$out"
-            fi
         else
             printf '%s %s failed\n' "$(date -Is)" "$case_dir"
             failed=1
