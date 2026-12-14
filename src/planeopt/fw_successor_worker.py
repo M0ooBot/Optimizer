@@ -40,13 +40,15 @@ def _solve(directory):
     options = {"speed_ms": m2["mission"]["cruise"]["speed_ms"]} if m2 else {}
     prepared = prepare_native(request["design"], request["revision"], catalog_dir=request["catalog"],
                               avl_command=request["avl_command"], fins=request["fins"], **options)
-    bindings = prepared.bindings
+    bindings, geometry = prepared.bindings, prepared.geometry
     if m2:
         from .fw_successor_m2 import AVL_REFERENCE_SOURCES, PROFILE_REFERENCE_SOURCES, reference_identities
 
         identities = reference_identities(m2["mission"], m2["vsm_enabled"])
         bindings = dict(bindings, m2_methods=identities)
-    write_message(directory, "geometry.json", dict(geometry=prepared.geometry, bindings=bindings,
+        bare, = prepared.vsm_airplane.wings
+        geometry = dict(geometry, bare_tip_y_m=float(bare.xsecs[-1].xyz_le[1]))
+    write_message(directory, "geometry.json", dict(geometry=geometry, bindings=bindings,
                                                   finished_at=perf_counter()))
     dispatch = None
     while dispatch is None:

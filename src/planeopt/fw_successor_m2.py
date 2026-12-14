@@ -145,7 +145,7 @@ def _vector(value, size=3):
     return isinstance(value, list) and len(value) == size and all(map(_number, value))
 
 
-def validate_reference(method, evidence, mission, identities, loads, *, source_hashes=None):
+def validate_reference(method, evidence, mission, identities, loads, *, source_hashes=None, bare_tip_y_m=None):
     """Reject broken branch outputs before publishing an observation or saving a run."""
     def require(condition):
         if not condition:
@@ -185,10 +185,13 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
         require(_counts_valid(evidence["counts"]) and evidence["counts"]["lifting_line_attempts"] == 0
                 and evidence["counts"]["xfoil_attempts"] == 0)
         rows = evidence["strips"]
+        require(_number(bare_tip_y_m) and bare_tip_y_m > 0)
         require([row["strip_id"] for row in rows] == native_ids)
         for row, bound in zip(rows, native, strict=True):
             require(type(row["strip_id"]) is int and isinstance(row["surface"], str) and bool(row["surface"])
-                    and row["region"] in {"wing", "tip_blend_or_fin"} and _vector(row["leading_edge_xyz_m"]))
+                    and _vector(row["leading_edge_xyz_m"]))
+            region = "tip_blend_or_fin" if abs(bound["leading_edge_xyz_m"][1]) > bare_tip_y_m else "wing"
+            require(row["region"] == region)
             require(all(_number(row[key]) and row[key] > 0 for key in ("area_m2", "chord_m", "mach", "reynolds"))
                     and _number(row["target_cl"]))
             require(all(row[key] == bound[key] for key in ("surface", "leading_edge_xyz_m", "area_m2", "chord_m"))

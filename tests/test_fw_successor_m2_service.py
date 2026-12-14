@@ -37,7 +37,9 @@ def install_doubles():
             "strip_id", "surface", "leading_edge_xyz_m", "edge_start_xyz_m", "edge_end_xyz_m", "area_m2", "chord_m",
             "span_width_m", "cl_local", "cl_normal", "cd_local", "force_body_n", "force_wind_n",
         ), 1)
-        strip.update(surface="wing right", leading_edge_xyz_m=[0., .1, 0.], force_body_n=[0., 0., 0.])
+        bare, = prepared.vsm_airplane.wings
+        tip_y = float(bare.xsecs[-1].xyz_le[1])
+        strip.update(surface="wing right", leading_edge_xyz_m=[0., tip_y + .02, 0.], force_body_n=[0., 0., 0.])
         totals = dict(lift_n=9., force_body_n=[0., 0., -9.], force_wind_n=[0., 0., -9.],
                       trefftz_induced_drag_n=1., coefficients={"CDff": .01}, moment_body_about_cg_nm=[0., 0., 0.])
         loads = dict(condition=prepared.geometry["condition"], state={"cg_xyz_m": [0., 0., 0.]}, support="direct",
@@ -85,7 +87,8 @@ def install_doubles():
                                      omissions=["installation"], reasons=["missing section support"]),
                     source_sha256={name: sha256(b"native").hexdigest() for name in m2.PROFILE_REFERENCE_SOURCES},
                     strips=[dict(strip_id=1, section_cd=None, profile_drag_n=None, reason="support",
-                                 surface="wing right", region="tip_blend_or_fin", leading_edge_xyz_m=[0., .1, 0.], area_m2=1.,
+                                 surface="wing right", region="tip_blend_or_fin",
+                                 leading_edge_xyz_m=result.loads["strips"][0]["leading_edge_xyz_m"], area_m2=1.,
                                  chord_m=1., target_cl=1., mach=.04, reynolds=8e4)],
                     timing_s={"total": .01})
 
@@ -114,14 +117,16 @@ def install_doubles():
                         evidence["moment"][key] = [0., 2., 0.]
                 if method == "profile" and mode == "partial_tip":
                     evidence["drag_budget"]["tip_blend_and_fin_profile_drag_n"] = 0.
-                if method == "profile" and mode in {"bad_total", "bad_tip"}:
+                if method == "profile" and mode in {"bad_total", "bad_tip", "relabeled_tip"}:
                     row = evidence["strips"][0]
                     row.update(section_cd=.1, profile_drag_n=.5)
+                    if mode == "relabeled_tip":
+                        row["region"] = "wing"
                     evidence["status"] = "complete"
                     evidence["coverage"].update(supported_strips=1, missing_strip_ids=[], complete=True)
                     evidence["drag_budget"].update(supports_dependent_power=True, known_profile_drag_n=.5,
                                                    profile_drag_n=.5, total_drag_n=2. if mode == "bad_total" else 1.5,
-                                                   tip_blend_and_fin_profile_drag_n=.5 if mode == "bad_total" else .4)
+                                                   tip_blend_and_fin_profile_drag_n={"bad_total": .5, "bad_tip": .4, "relabeled_tip": 0.}[mode])
                 if method == "profile" and mode == "bad_digest":
                     evidence["source_sha256"]["strips.txt"] = "1" * 64
                 if method == "profile" and mode == "bad_profile_geometry":
@@ -168,6 +173,7 @@ def injected(case, monkeypatch):
     ("missing_derivative", "Inconsistent M2 avl reference evidence"),
     ("fabricated_moments", "Inconsistent M2 avl reference evidence"),
     ("bad_tip", "Inconsistent M2 profile reference evidence"),
+    ("relabeled_tip", "Inconsistent M2 profile reference evidence"),
     ("partial_tip", "Inconsistent M2 profile reference evidence"),
     ("bad_digest", "Inconsistent M2 profile reference evidence"),
     ("bad_profile_geometry", "Inconsistent M2 profile reference evidence"),

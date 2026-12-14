@@ -415,7 +415,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                         raise RuntimeError(f"Successor worker omitted completed {method} evidence")
                     validate_reference(method, evidence, mission, bindings["m2"]["methods"],
                                        outcome["loads"] if outcome else None,
-                                       source_hashes=outcome["source_sha256"] if outcome else None)
+                                       source_hashes=outcome["source_sha256"] if outcome else None,
+                                       bare_tip_y_m=geometry["bare_tip_y_m"])
                     if method == "avl" and evidence["counts"] != outcome["counts"]:
                         raise ValueError("M2 AVL reference counts differ from the bound attempt")
                     references[method] = evidence
