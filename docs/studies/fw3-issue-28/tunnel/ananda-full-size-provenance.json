@@ -1,0 +1,25 @@
+{
+  "AeroSandbox": "4.2.10",
+  "NeuralFoil": "0.3.3",
+  "numpy": "2.4.6",
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "foil_path": "docs/studies/fw3-issue-28/cfd/fx63137-ananda-coordinates.csv",
+  "foil_sha256": "e35a8465e4d9e6ca0ea58363f025a2963118a11a0add128309765254208cc93f",
+  "atmosphere": {
+    "input": "pressure_temperature",
+    "density_altitude_m": null,
+    "pressure_pa": 101325.0,
+    "temperature_k": 293.15,
+    "density_kg_m3": 1.2041054298790526,
+    "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+  },
+  "alpha_deg": [
+    4.0
+  ],
+  "frozen_naca_datum": null,
+  "scale_relative_to_tunnel": 1.0,
+  "slope_alpha_min_deg": -2.0,
+  "slope_alpha_max_deg": 6.0,
+  "mach_avl": 0.0,
+  "solver_adapter_sha256": "f53397b7baed2280ea56988a3d5e887ad9effdab71f40294518c7ebfd9d85a40"
+}

@@ -98,7 +98,16 @@ def streamwise_geometry(sweep):
     return FT * sections
 
 
-def naca_wing(sweep):
+def exact_quarter_chord_x(x_le, y, chord):
+    """Area-weighted quarter-chord for a piecewise-linear planform."""
+    qc = x_le + .25 * chord
+    q0, q1 = qc[:-1], qc[1:]
+    c0, c1 = chord[:-1], chord[1:]
+    integral = np.sum(np.diff(y) * (2*q0*c0 + q0*c1 + q1*c0 + 2*q1*c1) / 6)
+    return float(integral / trapezoid(chord, y))
+
+
+def naca_wing(sweep, *, frozen_datum=False):
     model, semispan, semi_area, _, _, mac, re = NACA[sweep]
     geom = streamwise_geometry(sweep)
     x_le, y, chord = geom.T
@@ -106,17 +115,20 @@ def naca_wing(sweep):
     # section depth comes from the normal chord and is projected to x/c.
     profile = dat_foil() * [1., np.cos(np.radians(sweep))]
     foil = asb.Airfoil("NACA 64(1)-212 streamwise approximation", coordinates=profile)
-    ref = [float(trapezoid((x_le + .25 * chord) * chord, y) / trapezoid(chord, y)), 0., 0.]
+    reference_x = (float(trapezoid((x_le + .25 * chord) * chord, y) / trapezoid(chord, y))
+                   if frozen_datum else exact_quarter_chord_x(x_le, y, chord))
+    ref = [reference_x, 0., 0.]
     plane = make_plane(f"TN2284-{sweep:02d}", geom, foil, 2 * semi_area * FT**2, mac * FT, 2 * semispan * FT)
     return plane, re, ref, geom, model
 
 
-def ananda_wing(re):
-    chord = .0762
+def ananda_wing(re, *, full_size=False):
+    chord = .0889 if full_size else .0762
     geom = np.array([[0., 0., chord], [0., 2 * chord, chord]])
     profile = np.loadtxt(FOIL_FX, delimiter=",", skiprows=1)
     foil = asb.Airfoil("FX 63-137 Appendix A as tested", coordinates=profile)
-    plane = make_plane(f"Ananda-{re}", geom, foil, 4 * chord**2, chord, 4 * chord)
+    suffix = "-full-size" if full_size else ""
+    plane = make_plane(f"Ananda-{re}{suffix}", geom, foil, 4 * chord**2, chord, 4 * chord)
     return plane, re, [.25 * chord, 0., 0.], geom, "CHK-STD-1"
 
 
@@ -135,7 +147,6 @@ def slope_records(case, runs, atmosphere, speed, span, area):
     bins = np.linspace(0., span / 2, 51)
     geometry_centres = .5 * (bins[:-1] + bins[1:])
     strip_values = []
-    strip_geometry = attached[0].strips
     for run in attached:
         strip = run.strips
         strip_values.append(bin_force(strip["left_m"], strip["right_m"], strip["lift_N"], bins))
@@ -168,13 +179,14 @@ def write_csv(path, rows):
 
 def solve(args):
     args.output.mkdir(parents=True, exist_ok=False)
-    if args.case == "ananda":
-        models = [ananda_wing(re) for re in (80_000, 100_000)]
-        # Match the comparison CFD reference air properties and Re-derived speed.
+    is_ananda = args.case.startswith("ananda")
+    full_size = args.case == "ananda-full-size"
+    if is_ananda:
+        models = [ananda_wing(re, full_size=full_size) for re in (80_000, 100_000)]
         atmosphere = Atmosphere.from_pressure_temperature(101325., 293.15)
-        alphas, foil = ALPHAS_FX, FOIL_FX
+        alphas, foil = ((4.,) if full_size else ALPHAS_FX), FOIL_FX
     else:
-        models = [naca_wing(sweep) for sweep in (0, 35, 45)]
+        models = [naca_wing(sweep, frozen_datum=args.frozen_naca_datum) for sweep in (0, 35, 45)]
         atmosphere, alphas, foil = STANDARD_ATMOSPHERE, ALPHAS_NACA, FOIL_NACA
 
     totals, slopes, distributions, geometries = [], [], [], []
@@ -187,14 +199,14 @@ def solve(args):
             try:
                 arguments = plane, atmosphere, speed
                 if solver == "LL":
-                    native_ll = 32 if args.case == "ananda" else 16
+                    native_ll = 32 if is_ananda else 16
                     runs = [run_ll(*arguments, alpha, 0., ref, spanwise=native_ll) for alpha in alphas]
                 else:
                     runs = run_avl(None, *arguments, alphas, 0., ref, args.avl, args.output / (plane.name + "-avl"),
                                    chordwise=12, spanwise=96)
             except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
                 totals.extend(dict(case=plane.name, model=model, Re_MAC=reynolds, solver=solver, alpha_deg=alpha,
-                                   status="failed", reason=str(error)) for alpha in alphas)
+                                   status="failed", reason=str(error), CL=None, CD=None, Cm=None) for alpha in alphas)
                 print(solver, error, flush=True)
                 continue
             for run in runs:
@@ -202,16 +214,20 @@ def solve(args):
                     slug = f"{plane.name}-{solver}-{run.summary['alpha_deg']:g}-strips.csv"
                     write_strips(args.output / slug, run.strips)
                 totals.append(dict(case=plane.name, model=model, Re_MAC=reynolds, status="ok", **run.summary))
-            slope, density = slope_records(plane.name, runs, atmosphere, speed, plane.b_ref, plane.s_ref)
-            slopes.append(slope)
-            distributions.extend(density)
+            if not full_size:
+                slope, density = slope_records(plane.name, runs, atmosphere, speed, plane.b_ref, plane.s_ref)
+                slopes.append(slope)
+                distributions.extend(density)
     for name, rows in (("predictions", totals), ("geometry", geometries), ("slopes", slopes),
                        ("span-slopes", distributions)):
-        write_csv(args.output / f"{args.case}-{name}.csv", rows)
+        if rows:
+            write_csv(args.output / f"{args.case}-{name}.csv", rows)
     provenance = dict(
         AeroSandbox=version("aerosandbox"), NeuralFoil=version("neuralfoil"), numpy=version("numpy"),
         avl_sha256=file_hash(args.avl), foil_path=foil.as_posix(), foil_sha256=file_hash(foil),
         atmosphere=atmosphere.provenance(), alpha_deg=alphas,
+        frozen_naca_datum=args.frozen_naca_datum if not is_ananda else None,
+        scale_relative_to_tunnel=1. if full_size else 6 / 7 if is_ananda else None,
         slope_alpha_min_deg=-2., slope_alpha_max_deg=6., mach_avl=0.,
         solver_adapter_sha256=file_hash(Path("tools/aero29/baseline/solvers.py")),
     )
@@ -220,7 +236,8 @@ def solve(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=("ananda", "naca"))
+    parser.add_argument("case", choices=("ananda", "ananda-full-size", "naca"))
+    parser.add_argument("--frozen-naca-datum", action="store_true", help="Replay the blind TN 2284 datum")
     parser.add_argument("--avl", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--full-strips", action="store_true")
@@ -229,4 +246,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
