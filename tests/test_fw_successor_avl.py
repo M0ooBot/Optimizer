@@ -3,11 +3,12 @@
 import json
 from pathlib import Path
 import tarfile
+from types import SimpleNamespace
 
 import pytest
 
 from planeopt import fw_successor_native
-from planeopt.fw_successor_avl import enrich_avl, transfer_body_moment
+from planeopt.fw_successor_avl import transfer_body_moment
 from tools.fw_m2_avl_verify import recovered
 
 
@@ -52,8 +53,6 @@ def test_offline_reference_and_correct_native_strip_fields(archived_native):
 
     # Read the current adapter against the original raw files without modifying
     # the archived index or reproducing its historical coefficient shift.
-    from types import SimpleNamespace
-
     state = saved["loads"]["state"]
     current = fw_successor_native._loads(SimpleNamespace(geometry=index["geometry"], bindings=index["bindings"]),
                                         artifacts, state["q_pa"], state["weight_n"], state["target_cl"])

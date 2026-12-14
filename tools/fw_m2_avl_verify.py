@@ -121,6 +121,26 @@ def check_stock(first_path, stock_path, archived):
     baseline = next(row for row in json.loads((archived / "p03-scorecard.json").read_text())
                     if row["case"] == "b19-bare-avl-alpha4")
     reference = records["archive-bare4"]
+    archived_condition = json.loads((archived / "manifest.json").read_text())["issue_baseline"]
+    match_fields = (
+        (reference["loads"]["condition"]["density_kg_m3"], archived_condition["atmosphere"]["density_kg_m3"]),
+        (reference["loads"]["condition"]["speed_ms"], baseline["speed_m_s"]),
+        (reference["loads"]["state"]["alpha_deg"], baseline["alpha_deg"]),
+        (reference["loads"]["state"]["pitch_deg"], baseline["pitch_deg"]),
+        (reference["loads"]["state"]["roll_deg"], 0.),
+        (reference["reference"]["reference"]["point_geometry_m"], list(map(float, baseline["xyz_ref_m"]))),
+        (len(reference["loads"]["strips"]), baseline["strip_count"]),
+        (reference["reference"]["reference"]["dimensions"]["area_m2"], baseline["s_ref_m2"]),
+        (reference["reference"]["reference"]["dimensions"]["span_m"], baseline["b_ref_m"]),
+        (reference["reference"]["reference"]["dimensions"]["chord_m"], baseline["c_ref_m"]),
+        (coefficients(reference)["CDff"], baseline["CD_trefftz"]),
+    )
+    for actual, expected in match_fields:
+        equivalent(actual, expected, "archive bound condition")
+    if {surface["chordwise_panels"] for surface in reference["reference"]["mesh"]["surfaces"]} != {
+        baseline["chordwise_count"]
+    }:
+        raise ValueError("Archived matched case uses a different chordwise mesh")
     with (archived / "b19-4deg-binned.csv").open() as stream:
         bins = list(csv.DictReader(stream))
     total = sum(float(row["Replay AVL"]) for row in bins)
