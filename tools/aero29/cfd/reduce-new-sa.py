@@ -20,7 +20,7 @@ def main():
         elif case.name.startswith("c5-"):
             semispan = 0.5116
         elif case.name.startswith("fx63137-"):
-            semispan = 0.1524
+            semispan = 2 * geometry["reference_chord_m"]
         else:
             raise ValueError(f"No measurement reference for {case.name}")
         # Use C4's archived power-off CG for all historical geometries. The

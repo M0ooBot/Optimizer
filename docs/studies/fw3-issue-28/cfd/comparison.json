@@ -28,6 +28,7 @@
   ],
   "matched_cl_c4_sweep_pair": null,
   "matched_cl_all_historical": null,
+  "attached_ll_avl_at_matched_cfd_cl": null,
   "bare_b19_neutral_pitch_secants": [
     {
       "cases": [

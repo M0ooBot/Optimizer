@@ -129,23 +129,60 @@ C4 inner 60% band; C5's shorter bare semispan uses its own 60% band in the table
 ![The historical angle comparison and isolated CFD sweep effect](history-sa-span.png)
 
 The held-out measured control uses the rectangular AR 4 wing from Ananda,
-Sukumar and Selig at Re = 100,000 and α = 4°. The associated thesis gives
-a 3 in chord and provides the modified profile in Appendix A, including
-the finite trailing edge. The study loft uses those
-[coordinates](fx63137-ananda-coordinates.csv), a 0.3048 m span, nominal
-quarter chord for moments and 0.02322576 m² reference area. The speed is
-20.119268 m/s at the issue viscosity. The same SA numerics and refinement
-levels are used with a 0.033779 m base cell, scaling the B19 grid by span.
-The snapped trailing-edge resolution and absent prism layers remain
-limitations. The CFD domain excludes the tunnel walls and sting. The
-paper corrects force data for tunnel effects and reports tunnel turbulence
-below 0.1%, while this SA setup assumes fully turbulent flow.
-Reynolds number, planform, profile and angle were fixed before comparing
-against the held-out forces. Appendix B has drag polars and Appendix C lift
-and moment tables. [Conference paper](https://m-selig.ae.illinois.edu/pubs/AnandaSukumarSelig-2012-AIAA-2012-3026.pdf),
+Sukumar and Selig at Re = 100,000 and α = 4°. Thesis Table 5.1 identifies
+the clean check standard as 3.5 in chord and 14 in span, more specific than
+the abstract's general dimensions. The geometry uses the
+[Appendix A coordinates](fx63137-ananda-coordinates.csv) with the finite
+trailing edge and puts the moment datum at nominal quarter chord.
+The first CFD check uses a 6/7 geometric scale (76.2 mm chord, 0.3048 m span,
+0.02322576 m² area, 20.119268 m/s), retaining the same normalized airfoil,
+AR and chord Reynolds number. Its 0.033779 m background cell matches the
+B19 recipe's nominal cell size per span. For the incompressible model,
+geometrically scaled dimensions and matched Re allow comparing dimensionless
+coefficients. Compare a second grid at true scale (88.9 mm chord,
+0.3556 m span, 0.03161284 m² area and 17.245086 m/s), with 0.033 m
+background cells versus 0.039409 m for unchanged relative resolution.
+The cases omit the tunnel walls and sting. The paper reports tunnel
+corrections and turbulence below 0.1%, while both CFD runs use fully
+turbulent SA with a wall function. The snapped trailing edge and absent
+prism layers limit resolution.
+
+The [hold-out source rows](fx63137-ananda-holdout.csv) are from the thesis,
+run 0434aj at Re 100001.3. Appendix B (printed p. 123) supplies drag and
+Appendix C (printed p. 153) supplies moment, with the same recorded lift
+and angle in both tables. Linear interpolation to 4° gives (CL, CD, CM)
+= (0.710744, 0.0791192, −0.142540) on the ascending branch and
+(0.715222, 0.0778000, −0.150578) descending. They independently check
+the [conference-figure extractions](../tunnel/ananda-reference-angles.csv).
+The authors report relative measurement uncertainties of 3.3% in CL,
+2.7% in CD and 4.6% in CM. The tables give integrated wing coefficients,
+with no measured span loading at this condition.
+[Conference paper](https://m-selig.ae.illinois.edu/pubs/AnandaSukumarSelig-2012-AIAA-2012-3026.pdf),
 [thesis record](https://hdl.handle.net/2142/42319),
+[Table 5.1](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=75),
 [Appendix A](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=135),
-[Appendix C](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=166)
+[Appendix B, run 0434aj](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=139),
+[Appendix C, run 0434aj](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=169)
+
+### Measured 4° result
+
+| Coefficient | Tunnel ascending | Tunnel descending | 6/7-scale SA, 666,724 cells | SA minus the two branches |
+| --- | ---: | ---: | ---: | ---: |
+| CL | 0.710744 | 0.715222 | 0.793178 | +0.082434 / +0.077955 |
+| CD | 0.079119 | 0.077800 | 0.081651 | +0.002532 / +0.003851 |
+| CM at quarter chord | −0.142540 | −0.150578 | −0.177989 | −0.035449 / −0.027411 |
+
+At the fixed angle, the SA discrepancies exceed the quoted measurement
+uncertainty on both branches, including a lift overprediction of
+10.90–11.60%. The last-80 maximum initial residual is 1.85e−5,
+the lift range is 0.00157 N, lift drift is 0.000770 N and the relative
+mass-flux error is 5.28e−10. Face-median y+ is 21.12 and the maximum is
+67.74. The model returned zero reversed projected shear on the resolved
+upper wall. These checks support numerical settling while the measured
+comparison exposes a model or mesh bias. A single fixed-angle point
+tests neither drag at matched CL nor physical separation. The independent
+true-scale finer-grid check is queued. [Case data](fx63137-alpha-4.json),
+[held-out errors](fx63137-holdout-score.json)
 
 ## Full neutral pitch and next model
 
@@ -157,8 +194,8 @@ saved cruise command is +4.86756° symmetric elevon. The planned neutral
 secant addresses the neutral surface. The cruise operating point and
 control authority require the deflected geometry. The stock AVL replay
 at the exact neutral angles and CG gives 321.990 mm aft and 5.323% static
-margin, with CL 0.07044 / 0.53370 and CM +0.04040 / +0.01592. The separate
-saved deflected AVL neutral point is 322.226 mm aft. The bare SA grids
+margin, with CL 0.07044 / 0.53370 and CM +0.04040 / +0.01592. The native AVL derivative at the neutral centre angle gives 321.882 mm
+aft. The separate saved deflected AVL neutral point is 322.226 mm aft. The bare SA grids
 at the issue speed give 293.65 mm aft across 0°–4° and 295.18 mm aft across
 4°–8°, both ahead of the 306.494 mm pitch reference. Those are different
 geometry and speed conditions from the finned cruise secant.
@@ -224,6 +261,10 @@ bash tools/aero29/cfd/run-followup-sa.sh "$h" "$shear" "$cfd" "$a" "$s" "$d/fx63
 "$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/history-sa-6/*-alpha-6 "$s"/reference-sa/fx63137-alpha-4 --output "$d"
 bash tools/aero29/cfd/reduce-b19-sa.sh "$a" "$s/b19-issue28-sa-0-8" "$s/yplus-retained" "$d" "$s/b19-issue28-sa-12/alpha-12"
 bash tools/aero29/cfd/reduce-finned-pitch.sh "$s/b19-issue28-full-sa-12" "$d"
+bash tools/aero29/cfd/run-reference-true-scale-sa.sh "$d/fx63137-ananda-coordinates.csv" "$cfd" "$s/reference-sa-true-scale"
+"$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/reference-sa-true-scale/fx63137-alpha-4 --name-prefix true-scale- --output "$d"
+"$PYTHON" tools/aero29/cfd/ananda_holdout_score.py "$d/fx63137-ananda-holdout.csv" \
+    "$d/fx63137-alpha-4.json" "$d/true-scale-fx63137-alpha-4.json" --output "$d/fx63137-holdout-score.json"
 
 b19=~/fw1-b/iteration19/flying-wing-1/runs/development_screen-a2f7ff2f38ca418da9bb273e6b6df495
 "$PYTHON" -m tools.aero29.history.loading --c4 "$h/evaluation-d1e95959b4c04e938044dffe99e0a22b" \

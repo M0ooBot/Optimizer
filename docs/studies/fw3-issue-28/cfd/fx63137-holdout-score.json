@@ -1,0 +1,54 @@
+{
+  "run": "0434aj",
+  "re_experiment": 100001.3,
+  "cfd_comparisons": [
+    {
+      "case": "fx63137-alpha-4",
+      "chord_m": 0.0762,
+      "span_m": 0.3048,
+      "reynolds": 100000.00521822575,
+      "branches": {
+        "up": {
+          "CL": {
+            "experiment": 0.710744,
+            "quoted_abs_experiment_uncertainty": 0.023454552000000004,
+            "cfd": 0.7931775550383421,
+            "signed_cfd_minus_experiment": 0.08243355503834204
+          },
+          "CD": {
+            "experiment": 0.0791192,
+            "quoted_abs_experiment_uncertainty": 0.0021362184,
+            "cfd": 0.08165132448624478,
+            "signed_cfd_minus_experiment": 0.0025321244862447773
+          },
+          "CM": {
+            "experiment": -0.14254,
+            "quoted_abs_experiment_uncertainty": 0.0065568399999999995,
+            "cfd": -0.17798885579475418,
+            "signed_cfd_minus_experiment": -0.03544885579475418
+          }
+        },
+        "down": {
+          "CL": {
+            "experiment": 0.7152222222222222,
+            "quoted_abs_experiment_uncertainty": 0.023602333333333333,
+            "cfd": 0.7931775550383421,
+            "signed_cfd_minus_experiment": 0.07795533281611988
+          },
+          "CD": {
+            "experiment": 0.0778,
+            "quoted_abs_experiment_uncertainty": 0.0021005999999999998,
+            "cfd": 0.08165132448624478,
+            "signed_cfd_minus_experiment": 0.0038513244862447837
+          },
+          "CM": {
+            "experiment": -0.15057777777777778,
+            "quoted_abs_experiment_uncertainty": 0.006926577777777778,
+            "cfd": -0.17798885579475418,
+            "signed_cfd_minus_experiment": -0.027411078016976398
+          }
+        }
+      }
+    }
+  ]
+}

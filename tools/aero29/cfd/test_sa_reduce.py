@@ -2,7 +2,8 @@ import unittest
 
 import numpy as np
 
-from tools.aero29.cfd.compare_sa import pitch_secant
+from tools.aero29.cfd.ananda_holdout_score import interpolate
+from tools.aero29.cfd.compare_sa import interpolate_model, pitch_secant
 from tools.aero29.cfd.sa_reduce import fraction_below, range_drift, strip_values
 
 
@@ -50,6 +51,23 @@ class TestSAReintegration(unittest.TestCase):
         self.assertAlmostEqual(result["neutral_point_body_normal_force_aft_m"], 0.35)
         self.assertAlmostEqual(result["neutral_point_cl_projection_aft_m"], 0.35)
         self.assertAlmostEqual(result["static_margin_body_normal_force"], 0.2)
+    def test_match_avoids_bridge_across_refused_angle(self):
+        first = dict(alpha_deg=4., cl=0.5, lift_n=2., inner_60pct_semispan_n=1.)
+        middle = dict(alpha_deg=5., cl=0.6, lift_n=3., inner_60pct_semispan_n=1.)
+        last = dict(alpha_deg=6., cl=0.7, lift_n=4., inner_60pct_semispan_n=2.)
+        result = interpolate_model((first, middle, last), .65)
+        self.assertAlmostEqual(result["inner_60pct_share"], 3 / 7)
+        middle["section_incidence_guard"] = {"status": "outside_model_range"}
+        self.assertIn("status", interpolate_model((first, middle, last), .65))
+    def test_interpolates_measured_drag_only_in_range(self):
+        low = dict(alpha_deg=3.04, CL=.647, CD=.0719, CM=-.1483)
+        high = dict(alpha_deg=4.29, CL=.730, CD=.0813, CM=-.1408)
+        result = interpolate(low, high, 4.)
+        self.assertAlmostEqual(result["CL"], .710744)
+        self.assertAlmostEqual(result["CD"], .0791192)
+        self.assertAlmostEqual(result["CM"], -.14254)
+        with self.assertRaises(ValueError):
+            interpolate(low, high, 5.)
 
 if __name__ == "__main__":
     unittest.main()

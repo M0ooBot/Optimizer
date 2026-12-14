@@ -69,6 +69,43 @@ def matched_cl(folder, pairs):
     return {"cl": target, "common_interval": [low, high], "curves": curves}
 
 
+def interpolate_model(states, target):
+    ordered = sorted(states, key=lambda state: state["alpha_deg"])
+    for a, b in zip(ordered, ordered[1:]):
+        if any(state.get("section_incidence_guard", {}).get("status") == "outside_model_range"
+               for state in (a, b)):
+            continue
+        if a["cl"] <= target <= b["cl"] and b["cl"] > a["cl"]:
+            t = (target - a["cl"]) / (b["cl"] - a["cl"])
+            alpha = (1 - t) * a["alpha_deg"] + t * b["alpha_deg"]
+            lift = (1 - t) * a["lift_n"] + t * b["lift_n"]
+            inner_lift = (1 - t) * a["inner_60pct_semispan_n"] + t * b["inner_60pct_semispan_n"]
+            return {"bracket_alpha_deg": [a["alpha_deg"], b["alpha_deg"]],
+                    "alpha_deg": alpha, "inner_60pct_share": inner_lift / lift}
+    return {"status": "CL outside recorded increasing attached interval"}
+
+
+def compare_fixed_model_brackets(folder, matched):
+    if not matched or "cl" not in matched:
+        return None
+    targets = json.loads((folder.parent / "history/bare-matrix.json").read_text())
+    targets += json.loads((folder / "historical-ll-avl-5-6.json").read_text())
+    cl = matched["cl"]
+    results = {"cl": cl, "curves": {}}
+    for cfd_case, matched_curve in matched["curves"].items():
+        geometry = cfd_case.removesuffix("-alpha-5")
+        results["curves"][geometry] = {"CFD": {"alpha_deg": matched_curve["alpha_deg"],
+                                              "inner_60pct_share": matched_curve["inner_60pct_share"]}}
+        for solver in ("LL", "AVL"):
+            states = {
+                state["alpha_deg"]: state
+                for run in targets
+                if run["case"] == geometry and run["solver"] == solver and run["model"] == "bare"
+                for state in run["fixed_angles"]
+            }
+            results["curves"][geometry][solver] = interpolate_model(states.values(), cl)
+    return results
+
 def pitch_secant(low, high):
     """Secant neutral point expressed as positive aft from the common datum."""
     p0, p1 = low["terminal"], high["terminal"]
@@ -130,8 +167,10 @@ def main():
                                        [[read_case(folder, label) for label in pair] for pair in pair_names] if a and b]
     angle_names = [[f"{label}-alpha-{a}" for a in (5, 6)] for label in ("c4", "c4-sweep-only", "c5")]
     angle_brackets = [[read_case(folder, label) for label in pair] for pair in angle_names]
-    result["matched_cl_c4_sweep_pair"] = matched_cl(folder, angle_brackets[:2])
+    c4_matched = matched_cl(folder, angle_brackets[:2])
+    result["matched_cl_c4_sweep_pair"] = c4_matched
     result["matched_cl_all_historical"] = matched_cl(folder, angle_brackets) if all(angle_brackets[2]) else None
+    result["attached_ll_avl_at_matched_cfd_cl"] = compare_fixed_model_brackets(folder, c4_matched)
     angles = (0, 4, 8, 12)
     bare = [read_case(folder, f"b19-fine-{alpha}") for alpha in angles]
     result["bare_b19_neutral_pitch_secants"] = [

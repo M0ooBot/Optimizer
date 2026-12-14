@@ -8,7 +8,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 
-CHORD_MM = 76.2
+SCALED_CHORD_MM = 76.2
 ASPECT_RATIO = 4
 
 
@@ -28,16 +28,16 @@ def profile_on_cosine_grid(coordinates):
     return profile.tolist()
 
 
-def sections(coordinates):
+def sections(coordinates, chord_mm):
     profile = profile_on_cosine_grid(coordinates)
-    half_span_mm = ASPECT_RATIO * CHORD_MM / 2
+    half_span_mm = ASPECT_RATIO * chord_mm / 2
     return {
         "wing": [
             [
                 float(span_mm),
                 {
-                    "le_mm": [-span_mm, 0., CHORD_MM / 4],
-                    "chord_mm": CHORD_MM,
+                    "le_mm": [-span_mm, 0., chord_mm / 4],
+                    "chord_mm": chord_mm,
                     "chord_axis": [0., 0., -1.],
                     "up_axis": [0., 1., 0.],
                     "profile": profile,
@@ -52,10 +52,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("coordinates", type=Path)
     parser.add_argument("sections", type=Path)
+    parser.add_argument("--chord-mm", type=float, default=SCALED_CHORD_MM)
     args = parser.parse_args()
+    if not args.chord_mm > 0:
+        raise ValueError("Chord must be positive")
     coordinates = np.loadtxt(args.coordinates, delimiter=",", skiprows=1)
     with args.sections.open("x") as out:
-        json.dump(sections(coordinates), out, allow_nan=False, separators=(",", ":"))
+        json.dump(sections(coordinates, args.chord_mm), out, allow_nan=False, separators=(",", ":"))
         out.write("\n")
 
 
