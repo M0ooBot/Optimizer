@@ -1,4 +1,4 @@
-"""Reusable AVL 3.52 session for captured direct native states."""
+"""AVL 3.52 process and raw evidence capture for direct native states."""
 
 from copy import copy, deepcopy
 from hashlib import sha256
@@ -13,7 +13,7 @@ from .mvp_fw_avl import _SESSION_PREFIX
 
 
 class DirectAVLSession:
-    """Run one stock process for one inviscid lattice, changing run case data in OPER."""
+    """Capture a stock state. CPOML invalidates the cached LU pivot indices."""
 
     def __init__(self, prepared, chords, work_dir=None, cutoff=None):
         self.template = copy(prepared.avl)
@@ -50,14 +50,16 @@ class DirectAVLSession:
             self.directory.cleanup()
             self.directory = None
 
-    def _start(self):
+    def _start(self, reference):
         _budget(self.cutoff)
         if sha256(Path(self.executable).read_bytes()).hexdigest() != self.digest:
             raise ValueError("AVL executable changed after binding")
         self.directory = TemporaryDirectory(prefix="fw-direct-avl-", dir=self.work_dir)
         self.path = Path(self.directory.name)
         mesh = self.path / "airplane.avl"
-        content = self.template.write_avl(mesh)
+        analysis = copy(self.template)
+        analysis.xyz_ref = list(reference)
+        content = analysis.write_avl(mesh)
         mesh.write_text(content.replace(str(self.path) + "/", "").replace(str(self.path) + chr(92), ""),
                         encoding="utf-8")
         self._files = {p.name: p.read_bytes() for p in self.path.iterdir() if p.is_file()}
@@ -66,7 +68,7 @@ class DirectAVLSession:
                                         stdout=self.log, stderr=subprocess.STDOUT)
         self.process_starts += 1
         self._log_offset = 0
-        self.reference = tuple(self.template.xyz_ref)
+        self.reference = tuple(reference)
 
     def run(self, prepared, expected, *, lift_constraint=None, pitch_constraint=None, artifact_sink=None):
         timeout = _budget(self.cutoff)
@@ -75,9 +77,9 @@ class DirectAVLSession:
         counts = dict(native_invocations=1, operating_points=1, retries=0, lifting_line_attempts=0,
                       process_starts=int(fresh), requested_cases=1, scheduled_tasks=1)
         try:
-            if fresh:
-                self._start()
             analysis = prepared.avl
+            if fresh:
+                self._start(analysis.xyz_ref)
             deck = [*_SESSION_PREFIX] if fresh else ["oper"]
             settings = analysis._default_keystroke_file_contents()
             if settings[:len(_SESSION_PREFIX)] != _SESSION_PREFIX:
@@ -95,9 +97,7 @@ class DirectAVLSession:
                 deck.append(f"a c {lift_constraint:.12g}")
             if pitch_constraint is not None:
                 deck.append(f"d1 pm {pitch_constraint:.12g}")
-            # Keep the lattice factorization and initialize operating states
-            # independently. Prescribed controls retained by AVL can otherwise
-            # alter printed loads even when the same state is requested again.
+            # Make initial operating variables explicit even in fresh processes.
             deck.append("i")
             files = ("totals.txt", "body.txt", "stability.txt", "strips.txt", "cpoml.dat", "done.run")
             for name in files:

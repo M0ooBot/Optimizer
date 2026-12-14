@@ -29,7 +29,7 @@ class DirectEvaluator:
     """Assess matching states within one bound lattice and installed power model."""
 
     def __init__(self, prepared, power=None, installation=None, *, auxiliary_power_w=0., power_gap=None,
-                 chords=12, cutoff=None, work_dir=None, artifact_sink=None, fresh=False,
+                 chords=12, cutoff=None, work_dir=None, artifact_sink=None, fresh=True,
                  profile_window=PRIMARY_WINDOW, legacy_hinge=False, max_trim_states=MAX_TRIM_STATES):
         if type(chords) is not int or not 2 <= chords <= 40:
             raise ValueError("Chordwise panel count must be an integer from 2 to 40")
@@ -50,6 +50,7 @@ class DirectEvaluator:
             profile=_policy(profile_window, legacy_hinge=legacy_hinge),
             installation=prepared.geometry["installation"], auxiliary_power_w=auxiliary_power_w,
             max_trim_states=max_trim_states,
+            native_session_policy="fresh per state" if fresh else "unsafe CPOML reuse diagnostic",
         )
         self.cutoff = cutoff
         self.artifact_sink = artifact_sink
