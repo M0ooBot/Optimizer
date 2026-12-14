@@ -499,7 +499,7 @@ def _validate_case_declarations(cases, records, evidence):
 
 
 def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, inertia=None,
-                day_stall=None, run_id=None, bindings=None, observe=None):
+                day_stall=None, run_id=None, bindings=None, observe=None, reduction=None):
     """Run the direct roster or an explicitly scoped batch with earlier parent evidence."""
     start = perf_counter()
     roster = build_roster(mission)
@@ -534,6 +534,16 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             raise ValueError("Direct mission and bound geometry revisions disagree")
     identity_data = dict(mission=fingerprint(mission), solver=bindings, quantities=quantities,
                          day_stall=day_stall, run_id=run_id)
+    switches = reduction.switches if reduction is not None else frozenset()
+    if reduction is not None and (
+        reduction.mission_sha256 != identity_data["mission"]
+        or reduction.prior_identity != (prior["identity"] if prior is not None else None)
+    ):
+        raise ValueError("Mission reduction and its prior bindings disagree with this request")
+    if switches:
+        identity_data["reduction"] = {"switches": sorted(switches)}
+        if reduction.previous_roll_common_deg is not None:
+            identity_data["reduction"]["previous_roll_common_deg"] = reduction.previous_roll_common_deg
     identity = fingerprint(identity_data)
     if prior is not None and (prior.get("identity") != identity
                               or fingerprint(prior.get("identity_data")) != identity):
@@ -555,22 +565,60 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
     cache = {_state_key(row): key for key, row in previous.items()
              if row["phase"] != "roll" and row["execution"] == "dispatched"}
     common = None
-    for row in roster:
+    roll_estimates, roll_direct = {}, {}
+    def dispatch_rows():
+        pending = [row for row in roster if row["id"] in selected and row["phase"] == "grid"]
+        for row in roster:
+            if row["id"] not in selected:
+                continue
+            if row["phase"] != "grid" or "grid" not in switches:
+                yield row
+                continue
+            from .fw_successor_reduction_grid import select_grid_row
+
+            while pending:
+                next_row = select_grid_row(pending, roster, all_records, evaluator, quantities, travel, guards)
+                pending.remove(next_row)
+                yield next_row
+
+    for row in dispatch_rows():
         key = row["id"]
-        if key not in selected:
-            continue
         begin = perf_counter()
         before = getattr(evaluator, "counts", {})
         state = {}
         checks = {}
         shared = None
         counts = {}
+        estimate = None
+        candidate_seed = None
+        if "variations" in switches and not row["primary"]:
+            from .fw_successor_reduction_variations import variation_estimate
+
+            estimate, candidate_seed = variation_estimate(
+                row, roster, all_records, evaluator, quantities, travel, guards, inertia, reduction.read_case)
+            if candidate_seed is not None and "powered" in switches and row["mode"] in ("level", "full", "steady"):
+                estimate = dict(estimate, seed_role="unused",
+                                direct_reason="Local powered prediction uses the bound same-condition trim")
+                candidate_seed = None
+        if "grid" in switches and row["phase"] == "grid":
+            from .fw_successor_reduction_grid import estimate_grid
+
+            estimate = estimate_grid(row, roster, all_records, evaluator, quantities, travel, guards)
+            if estimate is None:
+                estimate = dict(status="unsupported", direct=True, reason="Local CG estimate unavailable")
         if row["dispatch_gap"]:
             state = dict(status="unresolved", gap=row["dispatch_gap"])
             execution = "declared-gap"
         elif row["phase"] == "roll":
             if common is None:
                 common = _common(roster, all_records, quantities, travel, guards)
+                if "roll" in switches:
+                    from .fw_successor_reduction import roll_schedule
+
+                    roll_estimates, roll_direct = roll_schedule(
+                        roster, all_records, travel, band, helix, common["diagnostic_roll_deg"],
+                        previous_common=reduction.previous_roll_common_deg)
+            estimate = roll_estimates.get(key)
             parent_record = all_records.get(row["parent"])
             parent = parent_record["state"] if parent_record else None
             if parent is None:
@@ -579,7 +627,17 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             elif not _finite(band):
                 execution = "declared-gap"
                 state = dict(status="unresolved", gap="Declared pitch model band unavailable")
+            elif estimate is not None and key not in roll_direct:
+                execution = "estimate-only"
+                state = dict(status="estimate-only", assessment="unresolved", attempts=[],
+                             diagnostic_common_roll_deg=common["diagnostic_roll_deg"],
+                             authority_basis=common["scope"],
+                             parent_state_sha256=parent_record["observation_hashes"]["full"],
+                             direct_evaluation_allowance=0)
+                counts = dict(direct_evaluations=0)
             else:
+                if estimate is not None:
+                    estimate = dict(estimate, direct_reason=roll_direct[key])
                 execution = "dispatched"
                 offset = {"low": -band, "nominal": 0., "high": band}[row["edge"]]
                 state = solve_roll(evaluator, row["condition"], parent, offset, row["sign"],
@@ -596,22 +654,47 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                                                    for name in _native_counts(attempt)}}))
                 counts["direct_evaluations"] = len(state["attempts"])
                 state["direct_evaluation_allowance"] = ROLL_CALL_LIMIT
+        elif row["phase"] == "grid" and estimate is not None and estimate.get("direct") is False:
+            execution = "estimate-only"
+            state = dict(status="estimate-only", assessment="unresolved", attempts=[])
+            checks = _assess(row, state, quantities, travel, evaluator, inertia)
+            counts = dict(direct_evaluations=0)
         else:
             signature = _state_key(row)
             shared = cache.get(signature)
             if shared is None:
                 execution = "dispatched"
-                seed = all_records.get(row["seed"], {}).get("state")
-                state = evaluator.trim(row["condition"], mode=row["mode"], initial=seed)
+                if "powered" in switches and row["mode"] in ("level", "full", "steady"):
+                    from .fw_successor_reduction_powered import trim_powered
+
+                    parent = all_records.get(row["seed"], {})
+                    ancestor = all_records.get(parent.get("seed"), {})
+                    state = trim_powered(evaluator, row, parent.get("state"), fallback=ancestor.get("state"),
+                                         travel=travel)
+                else:
+                    seed = candidate_seed or all_records.get(row["seed"], {}).get("state")
+                    if candidate_seed is not None:
+                        estimate = dict(estimate, seed_role="direct initial angles")
+                    state = evaluator.trim(row["condition"], mode=row["mode"], initial=seed)
                 cache[signature] = key
                 counts = _native_counts(state)
+                if "direct_evaluations" in state:
+                    counts["direct_evaluations"] = state["direct_evaluations"]
             else:
                 execution = "reused"
+                if candidate_seed is not None:
+                    estimate = dict(estimate, seed_role="unused",
+                                    direct_reason="Reused a bound equivalent direct observation")
                 state = all_records[shared]["state"]
             checks = _assess(row, state, quantities, travel, evaluator, inertia)
+        if estimate is not None and shared is None:
+            state = dict(state, reduction_estimate=estimate)
         if execution == "dispatched" and before:
             counts.update({name: current - before.get(name, 0)
                            for name, current in evaluator.counts.items()})
+        if estimate is not None and "variations" in switches and not row["primary"]:
+            for name, value in estimate.get("section_support", {}).get("counts", {}).items():
+                counts[f"estimate_{name}"] = value
         if row["phase"] not in ("static", "grid"):
             eligibility = _stall_eligibility(row["condition"], guards)
             if eligibility["status"] == "below_or_at_stall":
@@ -623,13 +706,16 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                       observation_hashes=(all_records[shared]["observation_hashes"] if shared
                                           else _observation_hashes(state)),
                       stall_eligibility=eligibility, started_s=begin-start, completed_s=end-start, elapsed_s=end-begin)
+        if estimate is not None and shared is not None:
+            record["reduction_estimate"] = estimate
         records[key] = all_records[key] = record
         if observe:
             observe(record)
     reduction_begin = perf_counter()
     report = _report(mission, roster, all_records, quantities, guards)
     return dict(schema="fw-direct-mission-m3-v1", identity=identity, identity_data=identity_data,
-                records=records, omitted=[row["id"] for row in roster if row["id"] not in all_records],
+                records={key: records[key] for key in cases if key in records},
+                omitted=[row["id"] for row in roster if row["id"] not in all_records],
                 elapsed_s=perf_counter()-start, reduction_s=perf_counter()-reduction_begin,
                 phases=_phase_totals(records), report=report)
 
@@ -679,7 +765,7 @@ def merge_mission_batches(mission, batches, *, require_complete=True):
                     or _state_key(record) != _state_key(producer)
                     or state_hash(record) is None or state_hash(record) != state_hash(producer)):
                 raise ValueError(f"Reused observation has a different or absent source: {record['id']}")
-        if record["phase"] != "roll" or record["execution"] != "dispatched":
+        if record["phase"] != "roll" or record["execution"] not in ("dispatched", "estimate-only"):
             continue
         roll_state = record["state"]
         parent = ordered.get(record["parent"])
