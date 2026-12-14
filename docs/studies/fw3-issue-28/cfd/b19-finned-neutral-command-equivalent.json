@@ -1,0 +1,28 @@
+{
+  "study": "Fixed alpha, fixed CG and lift free to change. Uses a local AVL derivative.",
+  "alpha_deg": 5.89444,
+  "speed_m_s": 12,
+  "reference_cg_asb_m": [
+    0.3064936194080153,
+    1.97713686571081e-20,
+    0.007493010164351341
+  ],
+  "baseline_symmetric_command_deg": 0.0,
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "avl_neutral_cl": 0.3018910566424843,
+  "avl_neutral_cm": 0.02861513333219292,
+  "native_avl_Cmd01_per_degree": -0.005852,
+  "native_avl_CLd01_per_degree": 0.022994,
+  "cfd_neutral_cm": 0.004524644979140659,
+  "cfd_source": {
+    "cases": [
+      "b19-finned-12ms-a3.39444",
+      "b19-finned-12ms-a8.39444"
+    ],
+    "method": "angle secant interpolation"
+  },
+  "cfd_minus_avl_neutral_cm": -0.02409048835305226,
+  "avl_command_equivalent_to_neutral_cfd_offset_deg": 4.1166248040075635,
+  "avl_linear_command_for_zero_cm_deg": 4.8898040553986535,
+  "conditional_linear_command_for_zero_cm_with_cfd_neutral_intercept_deg": 0.7731792513910899
+}

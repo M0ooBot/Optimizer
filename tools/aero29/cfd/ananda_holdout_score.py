@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 FIELDS = ("CL", "CD", "CM")
-RELATIVE_EXPERIMENT_UNCERTAINTY = {"CL": .033, "CD": .027, "CM": .046}
+ILLUSTRATIVE_RE90K_A5_RELATIVE_UNCERTAINTY = {"CL": .0333, "CD": .0272, "CM": .0462}
 
 
 def interpolate(low, high, alpha):
@@ -44,14 +44,21 @@ def main():
             run["branches"][branch] = {
                 field: {
                     "experiment": obs[field],
-                    "quoted_abs_experiment_uncertainty": abs(obs[field]) * RELATIVE_EXPERIMENT_UNCERTAINTY[field],
+                    "illustrative_re90k_a5_abs_uncertainty_scale": (
+                        abs(obs[field]) * ILLUSTRATIVE_RE90K_A5_RELATIVE_UNCERTAINTY[field]
+                    ),
                     "cfd": terminal[field.lower()],
                     "signed_cfd_minus_experiment": terminal[field.lower()] - obs[field],
                 }
                 for field in FIELDS
             }
         checks.append(run)
-    output = {"run": rows[0]["run"], "re_experiment": float(rows[0]["reynolds"]), "cfd_comparisons": checks}
+    output = {
+        "run": rows[0]["run"], "re_experiment": float(rows[0]["reynolds"]),
+        "illustrative_uncertainty_reference": "Thesis §3.9.2 worked example, Re 90,000 at 5 deg.",
+        "illustrative_relative_uncertainty": ILLUSTRATIVE_RE90K_A5_RELATIVE_UNCERTAINTY,
+        "cfd_comparisons": checks,
+    }
     args.output.write_text(json.dumps(output, indent=2, allow_nan=False) + "\n")
 
 

@@ -181,6 +181,8 @@ def main():
     ]
     finned = [read_case(folder, f"b19-finned-12ms-a{alpha}") for alpha in ("3.39444", "8.39444")]
     result["finned_b19_neutral_pitch_secant"] = pitch_secant(*finned) if all(finned) else None
+    coarse = [read_case(folder, f"coarse-b19-finned-12ms-a{alpha}") for alpha in ("3.39444", "8.39444")]
+    result["finned_b19_coarse_neutral_pitch_secant"] = pitch_secant(*coarse) if all(coarse) else None
     (folder / "comparison.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
 
 

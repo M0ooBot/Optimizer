@@ -178,11 +178,13 @@ and angle in both tables. Linear interpolation to 4° gives (CL, CD, CM)
 = (0.710744, 0.0791192, −0.142540) on the ascending branch and
 (0.715222, 0.0778000, −0.150578) descending. They independently check
 the [conference-figure extractions](../tunnel/ananda-reference-angles.csv).
-The authors report relative measurement uncertainties of 3.3% in CL,
-2.7% in CD and 4.6% in CM. The tables give integrated wing coefficients,
+The thesis gives illustrative relative uncertainties of 3.33% in CL,
+2.72% in CD and 4.62% in CM for a worked example at Re 90,000 and 5°.
+The Re 100,001.3 table gives integrated wing coefficients,
 with no measured span loading at this condition.
 [Conference paper](https://m-selig.ae.illinois.edu/pubs/AnandaSukumarSelig-2012-AIAA-2012-3026.pdf),
 [thesis record](https://hdl.handle.net/2142/42319),
+[Illustrative uncertainty calculation](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=64),
 [Table 5.1](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=75),
 [Appendix A](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=135),
 [Appendix B, run 0434aj](https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=139),
@@ -196,9 +198,10 @@ with no measured span loading at this condition.
 | CD | 0.079119 | 0.077800 | 0.081651 | +0.002532 / +0.003851 |
 | CM at quarter chord | −0.142540 | −0.150578 | −0.177989 | −0.035449 / −0.027411 |
 
-At the fixed angle, the SA discrepancies exceed the quoted measurement
-uncertainty on both branches, including a lift overprediction of
-10.90–11.60%. The last-80 maximum initial residual is 1.85e−5,
+At the fixed angle, SA overpredicts lift by 10.90–11.60%, drag by
+3.20–4.95% and the magnitude of nose-down moment by 18.20–24.87%.
+The propagated example uncertainty scales in the score provide context.
+This hold-out has no pointwise acceptance limits. The last-80 maximum initial residual is 1.85e−5,
 the lift range is 0.00157 N, lift drift is 0.000770 N and the relative
 mass-flux error is 5.28e−10. Face-median y+ is 21.12 and the maximum is
 67.74. The model returned zero reversed projected shear on the resolved
@@ -210,22 +213,58 @@ true-scale finer-grid check is queued. [Case data](fx63137-alpha-4.json),
 
 ## Full neutral pitch and next model
 
-The finned neutral B19 grid is queued at 12 m/s and 3.39444° / 8.39444°.
-These angles bracket the saved power-off cruise angle at the forward CG by
-2.5°. Its force and moment secant gives a neutral-point estimate for this
-interval using body-normal force, with wind-axis CL also reported. The
-saved cruise command is +4.86756° symmetric elevon. The planned neutral
-secant addresses the neutral surface. The cruise operating point and
-control authority require the deflected geometry. The stock AVL replay
-at the exact neutral angles and CG gives 321.990 mm aft and 5.323% static
-margin, with CL 0.07044 / 0.53370 and CM +0.04040 / +0.01592. The native AVL derivative at the neutral centre angle gives 321.882 mm
-aft. The separate saved deflected AVL neutral point is 322.226 mm aft. The bare SA grids
-at the issue speed give 293.65 mm aft across 0°–4°, 295.18 mm aft across
-4°–8° and 298.59 mm aft across 8°–12°, all ahead of the 306.494 mm pitch reference. Those are different
-geometry and speed conditions from the finned cruise secant.
-[Frozen cruise state](../baseline/manifest.json), [paired AVL result](b19-finned-12ms-avl.json)
+The finned neutral B19 grid ran at 12 m/s with 729,729 cells at 3.39444°
+and 8.39444°. These angles bracket the saved power-off cruise angle at the
+forward CG by 2.5°. Stability and moments use the same CG and MAC as the
+[neutral AVL comparison](b19-finned-12ms-avl.json). The saved cruise command
+is +4.86756° symmetric elevon. The neutral secant addresses the neutral
+geometry. The cruise operating point and control authority require the
+deflected geometry. [Frozen cruise state](../baseline/manifest.json)
 
-For a deflected run, generate closed surfaces from the frozen B19 geometry
+| Condition at 12 m/s | CL | CD | CM at forward CG | Pitch, N·m |
+| --- | ---: | ---: | ---: | ---: |
+| [Finned neutral SA, 3.39444°](b19-finned-12ms-a3.39444.json) | .114665 | .029424 | +.021564 | +.13673 |
+| [Finned neutral SA, 8.39444°](b19-finned-12ms-a8.39444.json) | .550994 | .046490 | −.012514 | −.07935 |
+| Finned neutral AVL, 3.39444° | .070435 | .002117 induced | +.040400 | +.25617 |
+| Finned neutral AVL, 8.39444° | .533695 | .015466 induced | +.015923 | +.10096 |
+
+| SA case | Last-80 max residual | Last-80 lift drift, N | Last-80 drag drift, N | Last-80 pitch drift, N·m | Median / max y+ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3.39444° | 7.19e−6 | +3.52e−5 | +1.79e−8 | −1.78e−6 | 58.39 / 214.76 |
+| 8.39444° | 8.47e−6 | +2.27e−4 | +1.35e−6 | −1.23e−5 | 58.53 / 239.47 |
+
+At the forward CG of 306.494 mm, SA gives a body-normal secant neutral
+point 329.263 mm aft and 7.822% MAC static margin, versus 321.990 mm and
+5.323% from same-angle AVL. The SA pitch and lift slopes through the
+interval are −0.006816 CM/° and +0.087266 CL/°. The native AVL derivative
+at the centre angle gives 321.882 mm aft. The separate saved deflected
+AVL neutral point is 322.226 mm aft. The 7.273 mm SA–AVL secant difference
+is 2.50% MAC, inside the study's ±3% MAC review band. It can still cross
+zero margin for a CG between the predicted neutral points. The neutral
+CM offsets at the shared low and high attitudes are −0.01884 and
+−0.02844. Absolute pitch therefore matters independently of the neutral
+point. [Neutral secants](comparison.json), [review band](../README.md),
+[AVL centre-angle reference](../cruise/b19-neutral-pitch.json)
+
+At 5.89444° the neutral CFD endpoint interpolant is CM +0.004525 versus
+direct AVL +0.028615. Using AVL's local symmetric-control derivative
+−0.005852 CM/° at the same state, that difference is equivalent to
++4.12° of AVL command at fixed α, beyond the ±2° review band. A linear
+zero-CM calculation gives +4.89° using the AVL intercept and +0.77° if
+the CFD neutral intercept is substituted while keeping the AVL control
+derivative. This is conditional on fixed α and the AVL derivative.
+Lift is free to change, and the CFD loads used here have neutral
+elevons. The direct CFD centre angle and a coarser-grid finned comparison
+are queued. [Equivalent command calculation](b19-finned-neutral-command-equivalent.json)
+
+The bare SA grids at the issue speed give secant neutral points of
+293.65 mm aft across 0°–4°, 295.18 mm aft across 4°–8° and 298.59 mm
+aft across 8°–12°, all ahead of the 306.494 mm pitch reference. Those
+are different geometry and speed conditions from the finned cruise secant.
+
+A qualified deflected or transitional run requires additional geometry
+and validation. The frozen B19 archive is a light export with hinge
+references and no closed STEP. For a deflected run, generate closed surfaces from B19
 using the saved left and right hinge endpoints and the tested command sign.
 Retain the physical design's control gap and bracket when dimensions are
 available, and state any sealed-gap assumption. Check the neutral and
@@ -297,6 +336,16 @@ b19=~/fw1-b/iteration19/flying-wing-1/runs/development_screen-a2f7ff2f38ca418da9
     --output "$s/historical-ll-avl-5-6" --summary "$d/historical-ll-avl-5-6.json"
 "$PYTHON" -m tools.aero29.cfd.avl_finned_pitch --run "$b19" --manifest "$d/../baseline/manifest.json" \
     --avl ~/.local/bin/avl --raw "$s/finned-avl-12ms" --summary "$d/b19-finned-12ms-avl.json"
+"$PYTHON" -m tools.aero29.cfd.avl_equivalent_command --run "$b19" --manifest "$d/../baseline/manifest.json" \
+    --avl ~/.local/bin/avl --avl-neutral "$d/../cruise/b19-neutral-pitch.json" \
+    --cfd-endpoints "$d/b19-finned-12ms-a3.39444.json" "$d/b19-finned-12ms-a8.39444.json" \
+    --output "$d/b19-finned-neutral-command-equivalent.json"
+B19_SPEED_M_S=12 AERO29_RELEASE_RANKS=1 bash tools/aero29/cfd/run-b19-sa.sh \
+    "$a/meshFull" "$s/b19-issue28-full-center-sa-12" 5.89444
+bash tools/aero29/cfd/reduce-finned-pitch.sh "$s/b19-issue28-full-center-sa-12" "$d" 5.89444
+bash tools/aero29/cfd/run-finned-coarse-sa.sh "$a/meshFull" "$s/b19-issue28-full-coarse-sa-12"
+CASE_PREFIX=coarse- bash tools/aero29/cfd/reduce-finned-pitch.sh \
+    "$s/b19-issue28-full-coarse-sa-12/cases" "$d" 3.39444 5.89444 8.39444
 "$PYTHON" tools/aero29/cfd/compare_sa.py "$d"
 "$PYTHON" -m tools.aero29.cfd.plot_history_sa "$d"
 "$PYTHON" tools/aero29/cfd/plot_b19_sa.py "$d"

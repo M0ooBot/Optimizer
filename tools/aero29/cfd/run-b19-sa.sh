@@ -2,6 +2,8 @@
 # Replay either frozen B19 issue grid from clean initial fields.
 set -eo pipefail
 
+tools=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
 src=$(realpath "${1:?usage: run-b19-sa.sh SAVED_CASE NEW_OUTPUT_DIR [ALPHA...]}")
 out=$(realpath -m "${2:?usage: run-b19-sa.sh SAVED_CASE NEW_OUTPUT_DIR [ALPHA...]}")
 case "$out/" in
@@ -16,7 +18,16 @@ test -f "$src/0/U"
 stl=$(sha256sum "$src/constant/geometry/wing.stl" | cut -d' ' -f1)
 case "$stl" in
     5c708ce0c06976588a1e35c14e2a199bae3f46468c6ab322f2c6d22652fc37ed) cells=719232 ;;
-    d77c8a58e9ae1686a2eb9ed9973d4d03a51c2edf69253183f5c9d388c4f31e2a) cells=729729 ;;
+    d77c8a58e9ae1686a2eb9ed9973d4d03a51c2edf69253183f5c9d388c4f31e2a)
+        cells=729729
+        if [[ -f "$src/grid.sha256" ]]; then
+            # The coarser full grid has the original STL and its own checked topology.
+            (cd "$src"; sha256sum --check --status grid.sha256)
+            grep -q 'Mesh OK' "$src/log.check"
+            cells=$(awk '$1 == "cells:" {print $2}' "$src/log.check")
+            [[ "$cells" =~ ^[0-9]+$ ]]
+        fi
+        ;;
     *) printf 'Expected an exact retained issue 28 fine bare or finned surface\n' >&2; exit 2 ;;
 esac
 mkdir "$out"
@@ -90,6 +101,9 @@ PY
     test -s postProcessing/aircraftLoads/0/forces.dat
     touch done
     printf '%s alpha=%s complete\n' "$(date -Is)" "$alpha"
+    if [[ "${AERO29_RELEASE_RANKS:-0}" == 1 ]]; then
+        bash "$tools/release-rank-fields.sh" "$case_dir" "$out"
+    fi
     trap - ERR
 done
 

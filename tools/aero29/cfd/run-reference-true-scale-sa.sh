@@ -26,4 +26,5 @@ speed=$(python3 -c 'print(1e5 * 1.5330881413253555e-5 / .0889)')
     --cfd-source "$cfd_source" --output "$out/fx63137-alpha-4" --speed "$speed" --alpha 4 \
     --reference-area 0.03161284 --reference-chord 0.0889 --base-cell 0.033
 bash "$tools/solve-sa.sh" "$out/fx63137-alpha-4"
+bash "$tools/release-rank-fields.sh" "$out/fx63137-alpha-4" "$out"
 touch "$out/done"
