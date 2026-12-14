@@ -16,8 +16,55 @@
       "remaining_lift_outside_published_bands_n": 0.06043823698080786
     }
   },
-  "matched_angle_c4_sweep": [],
+  "matched_angle_c4_sweep": [
+    {
+      "original": "c4-alpha-5",
+      "swept": "c4-sweep-only-alpha-5",
+      "delta_lift_n": 0.0029410080738303535,
+      "delta_cd": 0.000616271997716758,
+      "delta_cm": 0.022868646511312957,
+      "delta_inner_60pct_share_points": 0.3856232669508963
+    }
+  ],
   "matched_cl_c4_sweep_pair": null,
   "matched_cl_all_historical": null,
+  "bare_b19_neutral_pitch_secants": [
+    {
+      "cases": [
+        "b19-fine-0",
+        "b19-fine-4"
+      ],
+      "alpha_deg": [
+        0,
+        4
+      ],
+      "cg_aft_m": 0.3064936194080153,
+      "cg_up_m": 0.007493010164351341,
+      "cm_per_degree": 0.0025969557761801095,
+      "cl_per_degree": 0.058529434774849176,
+      "dcm_dcl": 0.044370081244933766,
+      "neutral_point_body_normal_force_aft_m": 0.29364742299808233,
+      "neutral_point_cl_projection_aft_m": 0.2935774365040856,
+      "static_margin_body_normal_force": -0.04412966142061095
+    },
+    {
+      "cases": [
+        "b19-fine-4",
+        "b19-fine-8"
+      ],
+      "alpha_deg": [
+        4,
+        8
+      ],
+      "cg_aft_m": 0.3064936194080153,
+      "cg_up_m": 0.007493010164351341,
+      "cm_per_degree": 0.0022769646214054777,
+      "cl_per_degree": 0.058549554322242285,
+      "dcm_dcl": 0.03888952952354901,
+      "neutral_point_body_normal_force_aft_m": 0.2951772162637769,
+      "neutral_point_cl_projection_aft_m": 0.2951728315644887,
+      "static_margin_body_normal_force": -0.038874467065460674
+    }
+  ],
   "finned_b19_neutral_pitch_secant": null
 }

@@ -64,7 +64,22 @@ PAIR_ONLY=1 SURFACE_LEVEL=4 stage "$scratch/history-sa-coarse-5" bash "$tools/ru
     "$historical" "$sweep" "$cfd_source" "$scratch/history-sa-coarse-5" 5
 B19_SPEED_M_S=12 stage "$scratch/b19-issue28-full-sa-12" bash "$tools/run-b19-sa.sh" \
     "$audit/meshFull" "$scratch/b19-issue28-full-sa-12" 3.39444 8.39444
+continue_c4_pair() {
+    local destination="$scratch/history-sa-5-continued"
+    local shape result=0
+    mkdir "$destination" || return 2
+    for shape in c4 c4-sweep-only; do
+        local name="$shape-alpha-5"
+        if ! bash "$tools/continue-sa.sh" "$scratch/history-sa-5/$name" "$destination/$name" 800; then
+            result=1
+        fi
+    done
+    return "$result"
+}
+
+stage "$scratch/history-sa-5-continued" continue_c4_pair
 REUSE_GRID_DIR="$scratch/history-sa-5" stage "$scratch/history-sa-6" bash "$tools/run-history-sa.sh" \
     "$historical" "$sweep" "$cfd_source" "$scratch/history-sa-6" 6
 
+printf '%s all follow-up stages finished, status=%s\n' "$(date -Is)" "$failed"
 exit "$failed"

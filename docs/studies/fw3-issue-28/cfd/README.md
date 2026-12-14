@@ -60,6 +60,7 @@ bare grid, with the same viscosity, relaxation and numerics.
 | Bare fine 8° | 1.93e−5 | 0.00285 | +0.00140 | 28.67 | 108.27 |
 | Finned 4° | 4.73e−6 | 0.000070 | +0.000033 | 48.26 | 179.03 |
 | C4 fine 5° | 1.59e−4 | 0.01710 | +0.00862 | 26.16 | 99.39 |
+| C4 sweep-only fine 5° | 1.44e−4 | 0.01634 | +0.00823 | 26.24 | 100.18 |
 
 The force histories pair the same numerical iteration's forces, moments,
 outer/outlet mass fluxes and worst initial residual per equation. The
@@ -95,12 +96,23 @@ box and wake envelope encompassing the three shapes, the issue fine recipe
 (0.105 m background, surface / feature levels 5 / 6, wake level 2,
 2.55-span margin, no layers), and a common C4 CG for pitch. The reference
 areas and mean aerodynamic chords are those of each archived main wing.
-[C4 fine 5°](c4-alpha-5.json) returned 7.6810 N, 76.682% of its lift inside
-60% semispan and 0.02495 N·m nose-up. The 500-step case meets the force
-settling limits and misses the last-80 residual criterion. Its solved rank
-fields were reconstructed after retrying the postprocessor and are intact.
-Results for the paired geometry, complete redesign and grid sensitivity
-are being added as cases finish.
+| Fine 5° case | Cells | Lift, N | Lift inside ±150 mm | Lift inside 60% of semispan | Nose-up pitch, N·m |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [C4](c4-alpha-5.json) | 904,986 | 7.6810 | 42.058% | 76.682% | +0.02495 |
+| [C4 sweep-only](c4-sweep-only-alpha-5.json) | 901,864 | 7.6840 | 42.419% | 77.067% | +0.13330 |
+
+The isolated sweep change is +0.3856 percentage points inside 60%
+semispan. Total lift changes by only 0.00294 N, smaller than the drift of
+either calculation. Stock AVL at the same angle gives +0.3036 percentage
+points and +0.08254 N. LL4 gives +1.0620 percentage points and +0.19619 N.
+Absolute C4 CFD load at 5° is closer to stock AVL (8.4593 N and 77.328%
+inside 60% semispan) than LL4 (4.2343 N and 61.985%). The C4 CFD and AVL shares
+within ±150 mm differ by 0.097 percentage point. This is a fixed-angle
+numerical loading comparison. Both CFD cases meet the force-settling limits
+and miss the maximum initial residual criterion over the last 80 iterations.
+The first C4 solution was reconstructed after retrying the postprocessor.
+Continue both cases on their original grids to verify the weak lift change
+and repeat the pair on a coarser common recipe. [Fixed-angle LL and AVL records](historical-ll-avl-5-6.json)
 
 The held-out measured control uses the rectangular AR 4 wing from Ananda,
 Sukumar and Selig at Re = 100,000 and α = 4°. The associated thesis gives
@@ -129,7 +141,14 @@ These angles bracket the saved power-off cruise angle at the forward CG by
 interval using body-normal force, with wind-axis CL also reported. The
 saved cruise command is +4.86756° symmetric elevon. The planned neutral
 secant addresses the neutral surface. The cruise operating point and
-control authority require the deflected geometry. [Frozen cruise state](../baseline/manifest.json)
+control authority require the deflected geometry. The stock AVL replay
+at the exact neutral angles and CG gives 321.990 mm aft and 5.323% static
+margin, with CL 0.07044 / 0.53370 and CM +0.04040 / +0.01592. The separate
+saved deflected AVL neutral point is 322.226 mm aft. The bare SA grids
+at the issue speed give 293.65 mm aft across 0°–4° and 295.18 mm aft across
+4°–8°, both ahead of the 306.494 mm pitch reference. Those are different
+geometry and speed conditions from the finned cruise secant.
+[Frozen cruise state](../baseline/manifest.json), [paired AVL result](b19-finned-12ms-avl.json)
 
 For a deflected run, generate closed surfaces from the frozen B19 geometry
 using the saved left and right hinge endpoints and the tested command sign.
@@ -172,7 +191,7 @@ with LF. Pass that project's parent of the `cfd` package to the launchers.
 
 ~~~sh
 export PYTHON=~/.venvs/pr27-fixes/bin/python
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$PWD"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$PWD/src:$PWD"
 a=~/fw1-b/iteration19/audit
 s=~/aero29-cfd
 d=docs/studies/fw3-issue-28/cfd
@@ -186,7 +205,21 @@ bash tools/aero29/cfd/reduce-b19-sa.sh "$a" "$s/b19-issue28-sa-0-8" "$s/yplus-re
 bash tools/aero29/cfd/run-history-sa.sh "$h" "$shear" "$cfd" "$s/history-sa-5" 5
 bash tools/aero29/cfd/run-followup-sa.sh "$h" "$shear" "$cfd" "$a" "$s" "$d/fx63137-ananda-coordinates.csv"
 "$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/history-sa-5/*-alpha-5 --output "$d"
+"$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/history-sa-coarse-5/*-alpha-5 --name-prefix coarse- --output "$d"
+"$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/history-sa-5-continued/*-alpha-5 --name-prefix continued- --output "$d"
+"$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/history-sa-6/*-alpha-6 "$s"/reference-sa/fx63137-alpha-4 --output "$d"
+bash tools/aero29/cfd/reduce-b19-sa.sh "$a" "$s/b19-issue28-sa-0-8" "$s/yplus-retained" "$d" "$s/b19-issue28-sa-12/alpha-12"
+bash tools/aero29/cfd/reduce-finned-pitch.sh "$s/b19-issue28-full-sa-12" "$d"
+
+b19=~/fw1-b/iteration19/flying-wing-1/runs/development_screen-a2f7ff2f38ca418da9bb273e6b6df495
+"$PYTHON" -m tools.aero29.history.loading --c4 "$h/evaluation-d1e95959b4c04e938044dffe99e0a22b" \
+    --c5 "$h/evaluation-a98640351aea43c1a0bcac408357a177" --b19 "$b19" --models bare --cases c4 c4-sweep-only c5 \
+    --alphas 5 6 --no-limit-fit --avl ~/.local/bin/avl --match-cl .54 .56 .58 \
+    --output "$s/historical-ll-avl-5-6" --summary "$d/historical-ll-avl-5-6.json"
+"$PYTHON" -m tools.aero29.cfd.avl_finned_pitch --run "$b19" --manifest "$d/../baseline/manifest.json" \
+    --avl ~/.local/bin/avl --raw "$s/finned-avl-12ms" --summary "$d/b19-finned-12ms-avl.json"
 "$PYTHON" tools/aero29/cfd/compare_sa.py "$d"
+"$PYTHON" -m tools.aero29.cfd.plot_history_sa "$d"
 "$PYTHON" tools/aero29/cfd/plot_b19_sa.py "$d"
 "$PYTHON" -m unittest tools.aero29.cfd.test_sa_reduce
 ~~~

@@ -124,6 +124,7 @@ def main():
         ["c4-alpha-5", "c4-sweep-only-alpha-5"],
         ["c4-alpha-6", "c4-sweep-only-alpha-6"],
         ["coarse-c4-alpha-5", "coarse-c4-sweep-only-alpha-5"],
+        ["continued-c4-alpha-5", "continued-c4-sweep-only-alpha-5"],
     ]
     result["matched_angle_c4_sweep"] = [fixed_c4_sweep_delta(a, b) for a, b in
                                        [[read_case(folder, label) for label in pair] for pair in pair_names] if a and b]
@@ -131,6 +132,11 @@ def main():
     angle_brackets = [[read_case(folder, label) for label in pair] for pair in angle_names]
     result["matched_cl_c4_sweep_pair"] = matched_cl(folder, angle_brackets[:2])
     result["matched_cl_all_historical"] = matched_cl(folder, angle_brackets) if all(angle_brackets[2]) else None
+    angles = (0, 4, 8, 12)
+    bare = [read_case(folder, f"b19-fine-{alpha}") for alpha in angles]
+    result["bare_b19_neutral_pitch_secants"] = [
+        pitch_secant(low, high) for low, high in zip(bare, bare[1:]) if low and high
+    ]
     finned = [read_case(folder, f"b19-finned-12ms-a{alpha}") for alpha in ("3.39444", "8.39444")]
     result["finned_b19_neutral_pitch_secant"] = pitch_secant(*finned) if all(finned) else None
     (folder / "comparison.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")

@@ -2,6 +2,7 @@ import unittest
 
 import numpy as np
 
+from tools.aero29.cfd.compare_sa import pitch_secant
 from tools.aero29.cfd.sa_reduce import fraction_below, range_drift, strip_values
 
 
@@ -28,6 +29,27 @@ class TestSAReintegration(unittest.TestCase):
         self.assertEqual(stats["range"], 4.)
         self.assertEqual(stats["last_half_minus_first_half"], 3.)
 
+    def test_pitch_secant_uses_body_normal_force_with_nose_up_positive(self):
+        common = {"moment_reference_m": [0., 0.01, -0.3]}
+        ref = {"chord_m": 0.25}
+        low = {
+            "case": "low",
+            "conditions": {"alpha_deg": 2.},
+            "reference": ref,
+            "terminal": {**common, "force_xyz_n": [0., 6., 0.], "nose_up_pitch_nm": 0.02,
+                         "cl": 0.4, "cm": 0.01},
+        }
+        high = {
+            "case": "high",
+            "conditions": {"alpha_deg": 6.},
+            "reference": ref,
+            "terminal": {**common, "force_xyz_n": [0., 8., 0.], "nose_up_pitch_nm": -0.08,
+                         "cl": 0.6, "cm": -0.03},
+        }
+        result = pitch_secant(low, high)
+        self.assertAlmostEqual(result["neutral_point_body_normal_force_aft_m"], 0.35)
+        self.assertAlmostEqual(result["neutral_point_cl_projection_aft_m"], 0.35)
+        self.assertAlmostEqual(result["static_margin_body_normal_force"], 0.2)
 
 if __name__ == "__main__":
     unittest.main()

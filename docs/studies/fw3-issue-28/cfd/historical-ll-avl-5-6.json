@@ -1,0 +1,362 @@
+[
+  {
+    "case": "c4",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 5.0,
+        "pitch_deg": 0.0,
+        "cl": 0.2988158032666081,
+        "lift_n": 4.234313410806471,
+        "closure_n": 8.881784197001252e-16,
+        "within_50_mm_n": 0.20379999408826832,
+        "within_150_mm_n": 0.8961407057820712,
+        "inner_60pct_semispan_n": 2.6246440933226545,
+        "outer_40pct_main_n": 1.6096693174838155,
+        "outside_main_semispan_n": 8.881784197001252e-16,
+        "within_150_mm_share": 0.21163778370656589,
+        "inner_60pct_semispan_share": 0.6198511632663399,
+        "mirror_right_minus_left_lift_n": 4.440892098500626e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3248577439342434,
+        "lift_n": 4.603335856764625,
+        "closure_n": 3.552713678800501e-15,
+        "within_50_mm_n": 0.20797808329415224,
+        "within_150_mm_n": 0.919982749657491,
+        "inner_60pct_semispan_n": 2.77261795556971,
+        "outer_40pct_main_n": 1.8307179011949186,
+        "outside_main_semispan_n": -3.552713678800501e-15,
+        "within_150_mm_share": 0.19985132049523865,
+        "inner_60pct_semispan_share": 0.6023062496070831,
+        "mirror_right_minus_left_lift_n": 1.3322676295501878e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 222 at 11.49\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.540": null,
+      "0.560": null,
+      "0.580": null
+    }
+  },
+  {
+    "case": "c4",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 5.0,
+        "pitch_deg": 0.0,
+        "cl": 0.5969765409450418,
+        "lift_n": 8.459344337304406,
+        "closure_n": -3.710749910013078e-06,
+        "within_50_mm_n": 1.2380131769827663,
+        "within_150_mm_n": 3.566032423349602,
+        "inner_60pct_semispan_n": 6.541436327113612,
+        "outer_40pct_main_n": 1.9179042994408828,
+        "outside_main_semispan_n": 3.710749911789435e-06,
+        "within_150_mm_share": 0.4215495056305898,
+        "inner_60pct_semispan_share": 0.7732793543190912,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6541885305321316,
+        "lift_n": 9.270056127374598,
+        "closure_n": -2.6942557944664713e-06,
+        "within_50_mm_n": 1.321285371341593,
+        "within_150_mm_n": 3.831372277385738,
+        "inner_60pct_semispan_n": 7.096904027699063,
+        "outer_40pct_main_n": 2.173149405419741,
+        "outside_main_semispan_n": 2.6942557944664713e-06,
+        "within_150_mm_share": 0.41330626532795683,
+        "inner_60pct_semispan_share": 0.7655729296764247,
+        "mirror_right_minus_left_lift_n": 8.881784197001252e-16
+      }
+    ],
+    "matched_lift": {
+      "0.540": null,
+      "0.560": null,
+      "0.580": null
+    }
+  },
+  {
+    "case": "c4-sweep-only",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 5.0,
+        "pitch_deg": 0.0,
+        "cl": 0.31266096142874594,
+        "lift_n": 4.430503633143443,
+        "closure_n": 3.552713678800501e-15,
+        "within_50_mm_n": 0.20614521665301602,
+        "within_150_mm_n": 0.9315345005385518,
+        "inner_60pct_semispan_n": 2.7933041830192398,
+        "outer_40pct_main_n": 1.6371994501242053,
+        "outside_main_semispan_n": -1.7763568394002505e-15,
+        "within_150_mm_share": 0.21025476507230123,
+        "inner_60pct_semispan_share": 0.630471028648585,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3411741914357736,
+        "lift_n": 4.834545022133991,
+        "closure_n": -1.7763568394002505e-15,
+        "within_50_mm_n": 0.21058464731558468,
+        "within_150_mm_n": 0.9581961114413451,
+        "inner_60pct_semispan_n": 2.962787653006677,
+        "outer_40pct_main_n": 1.8717573691273142,
+        "outside_main_semispan_n": 0.0,
+        "within_150_mm_share": 0.19819778429085613,
+        "inner_60pct_semispan_share": 0.6128369142167774,
+        "mirror_right_minus_left_lift_n": -2.220446049250313e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 222 at 11.49\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.540": null,
+      "0.560": null,
+      "0.580": null
+    }
+  },
+  {
+    "case": "c4-sweep-only",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 5.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6028010744253148,
+        "lift_n": 8.541879798808116,
+        "closure_n": 4.812180728563931e-06,
+        "within_50_mm_n": 1.2549548392983119,
+        "within_150_mm_n": 3.620737578191025,
+        "inner_60pct_semispan_n": 6.631193527518402,
+        "outer_40pct_main_n": 1.9106910834704411,
+        "outside_main_semispan_n": -4.812180726787574e-06,
+        "within_150_mm_share": 0.42388065197267716,
+        "inner_60pct_semispan_share": 0.7763154813351131,
+        "mirror_right_minus_left_lift_n": -8.881784197001252e-16
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6607943748714458,
+        "lift_n": 9.363663008168322,
+        "closure_n": 1.263895956782335e-07,
+        "within_50_mm_n": 1.3399567359897788,
+        "within_150_mm_n": 3.892437759676495,
+        "inner_60pct_semispan_n": 7.197505582582288,
+        "outer_40pct_main_n": 2.1661575519756298,
+        "outside_main_semispan_n": -1.263895956782335e-07,
+        "within_150_mm_share": 0.41569605359365835,
+        "inner_60pct_semispan_share": 0.7686634574849177,
+        "mirror_right_minus_left_lift_n": 0.0
+      }
+    ],
+    "matched_lift": {
+      "0.540": null,
+      "0.560": null,
+      "0.580": null
+    }
+  },
+  {
+    "case": "c5",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.5116,
+    "area_m2": 0.3319567379176614,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9147507083932752,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "fixed_angles": [
+      {
+        "alpha_deg": 5.0,
+        "pitch_deg": 0.0,
+        "cl": 0.31273560583954335,
+        "lift_n": 4.383995866062592,
+        "closure_n": 0.0,
+        "within_50_mm_n": 0.16090248827309817,
+        "within_150_mm_n": 0.7811176766209623,
+        "inner_60pct_semispan_n": 2.510830804227755,
+        "outer_40pct_main_n": 1.8731650618348388,
+        "outside_main_semispan_n": -1.7763568394002505e-15,
+        "within_150_mm_share": 0.1781748205256656,
+        "inner_60pct_semispan_share": 0.5727265446723181,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3403649555144128,
+        "lift_n": 4.771310110091373,
+        "closure_n": 0.0,
+        "within_50_mm_n": 0.1665097305610367,
+        "within_150_mm_n": 0.81170658631485,
+        "inner_60pct_semispan_n": 2.6761628165601614,
+        "outer_40pct_main_n": 2.0951472935312108,
+        "outside_main_semispan_n": 8.881784197001252e-16,
+        "within_150_mm_share": 0.1701223704990547,
+        "inner_60pct_semispan_share": 0.5608863718373802,
+        "mirror_right_minus_left_lift_n": 3.1086244689504383e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 258 at 10.52\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.540": null,
+      "0.560": null,
+      "0.580": null
+    }
+  },
+  {
+    "case": "c5",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.5116,
+    "area_m2": 0.3319567379176614,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9147507083932752,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "fixed_angles": [
+      {
+        "alpha_deg": 5.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6160121928930975,
+        "lift_n": 8.635393145713946,
+        "closure_n": 4.013569123273442e-06,
+        "within_50_mm_n": 1.2131052938480218,
+        "within_150_mm_n": 3.5337007197083956,
+        "inner_60pct_semispan_n": 6.4921382422499985,
+        "outer_40pct_main_n": 2.143258917033073,
+        "outside_main_semispan_n": -4.0135691250497985e-06,
+        "within_150_mm_share": 0.40921133063435533,
+        "inner_60pct_semispan_share": 0.7518057525235291,
+        "mirror_right_minus_left_lift_n": -8.881784197001252e-16
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6722811853741569,
+        "lift_n": 9.42418414302379,
+        "closure_n": -1.7497534408050797e-06,
+        "within_50_mm_n": 1.2975631823908138,
+        "within_150_mm_n": 3.8041606656643654,
+        "inner_60pct_semispan_n": 7.037435640135177,
+        "outer_40pct_main_n": 2.3867467531351725,
+        "outside_main_semispan_n": 1.7497534408050797e-06,
+        "within_150_mm_share": 0.4036594158105854,
+        "inner_60pct_semispan_share": 0.746742161797062,
+        "mirror_right_minus_left_lift_n": 0.0
+      }
+    ],
+    "matched_lift": {
+      "0.540": null,
+      "0.560": null,
+      "0.580": null
+    }
+  }
+]
