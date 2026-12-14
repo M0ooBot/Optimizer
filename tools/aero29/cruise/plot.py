@@ -46,7 +46,7 @@ def common_bare_lift(bare):
 
 def drag_figure(report, output):
     fig, axes = plt.subplots(2, 2, figsize=(11.7, 7.7), layout="constrained", sharey="row")
-    fig.suptitle("B19 drag versus lift", loc="left", fontsize=19, weight="bold")
+    fig.suptitle("B19 drag versus lift", x=.015, ha="left", fontsize=19, weight="bold")
     colors = {"streamwise": "#067775", "perpendicular": "#6f4f99", "production": "#be522c"}
     comparisons = []
     for col, speed in enumerate((12., 16.)):

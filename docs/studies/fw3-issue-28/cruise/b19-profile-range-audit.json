@@ -1,0 +1,233 @@
+[
+  {
+    "case": "v12-fixed-power-on",
+    "originally_rejected_per_half": 21,
+    "recovered_per_half": 0,
+    "widened_alpha_range_deg": [
+      -20.0,
+      24.0
+    ],
+    "strips": [
+      {
+        "y_m": 0.06015625,
+        "projected_reynolds": 70023.7187189,
+        "target_cl": 1.25195927853,
+        "highest_sampled_cl": 1.2125144664555363,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.06171875,
+        "projected_reynolds": 68573.7950271,
+        "target_cl": 1.27767933229,
+        "highest_sampled_cl": 1.198373505728318,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.0640625,
+        "projected_reynolds": 66690.807768,
+        "target_cl": 1.31282767711,
+        "highest_sampled_cl": 1.176958331324851,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.0671875,
+        "projected_reynolds": 64641.2485174,
+        "target_cl": 1.35332056948,
+        "highest_sampled_cl": 1.1493992250019698,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.0703125,
+        "projected_reynolds": 63102.2682153,
+        "target_cl": 1.3852696028,
+        "highest_sampled_cl": 1.125908049670327,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.0734375,
+        "projected_reynolds": 62043.8430218,
+        "target_cl": 1.40801788639,
+        "highest_sampled_cl": 1.1083127167842923,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.07578125,
+        "projected_reynolds": 61538.0270558,
+        "target_cl": 1.41912202269,
+        "highest_sampled_cl": 1.0987723933383424,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.07734375,
+        "projected_reynolds": 61354.093839,
+        "target_cl": 1.4229743811,
+        "highest_sampled_cl": 1.0950731485976126,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.07890625,
+        "projected_reynolds": 61284.0612734,
+        "target_cl": 1.42426964643,
+        "highest_sampled_cl": 1.0931279579209772,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.08046875,
+        "projected_reynolds": 61328.4799212,
+        "target_cl": 1.42297913142,
+        "highest_sampled_cl": 1.093093772436033,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.08203125,
+        "projected_reynolds": 61488.5680889,
+        "target_cl": 1.41903099477,
+        "highest_sampled_cl": 1.0950053992264213,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.08359375,
+        "projected_reynolds": 61766.2109315,
+        "target_cl": 1.41244565841,
+        "highest_sampled_cl": 1.0987702710499043,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.08515625,
+        "projected_reynolds": 62163.9643869,
+        "target_cl": 1.40325177478,
+        "highest_sampled_cl": 1.1042058629155715,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.08671875,
+        "projected_reynolds": 62685.0582676,
+        "target_cl": 1.391474724,
+        "highest_sampled_cl": 1.1125318071902155,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.08828125,
+        "projected_reynolds": 63333.3978653,
+        "target_cl": 1.3771176361,
+        "highest_sampled_cl": 1.1220206278192277,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.08984375,
+        "projected_reynolds": 64113.5692573,
+        "target_cl": 1.36023207027,
+        "highest_sampled_cl": 1.1331902221525696,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.09140625,
+        "projected_reynolds": 65030.8417995,
+        "target_cl": 1.34093963157,
+        "highest_sampled_cl": 1.1459361495291305,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.09296875,
+        "projected_reynolds": 66091.158867,
+        "target_cl": 1.31935596914,
+        "highest_sampled_cl": 1.1601589221463395,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.09453125,
+        "projected_reynolds": 67301.1235373,
+        "target_cl": 1.29558061221,
+        "highest_sampled_cl": 1.1749003950167987,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.09609375,
+        "projected_reynolds": 68667.9725031,
+        "target_cl": 1.2697356101,
+        "highest_sampled_cl": 1.1907882688051596,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      },
+      {
+        "y_m": 0.09765625,
+        "projected_reynolds": 70199.5299636,
+        "target_cl": 1.24199393301,
+        "highest_sampled_cl": 1.207402116231754,
+        "recovered": false,
+        "matched_alpha_deg": null,
+        "matched_CD": null,
+        "matched_confidence": null
+      }
+    ]
+  },
+  {
+    "case": "v16-fixed-power-on",
+    "originally_rejected_per_half": 0,
+    "recovered_per_half": 0,
+    "widened_alpha_range_deg": [
+      -20.0,
+      24.0
+    ],
+    "strips": []
+  }
+]
