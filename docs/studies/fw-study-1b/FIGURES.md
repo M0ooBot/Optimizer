@@ -11,3 +11,19 @@
 Each point compares a tapered wing with a rectangular wing at the same corrected angle. Right means the tapered wing produced more lift in the tunnel. Up means the model predicted more lift. The diagonal is exact agreement. Grey bands mark changes within 0.02 lift coefficient on either axis. Many measured changes produced little predicted response. Reconstructing chord from the printed aspect ratio left the directional conclusions unchanged. All points come from one experimental family.
 
 [Tunnel study, Fig. 7](https://www.emiliobotero.com/publications/low_re_taper.pdf#page=8) · [Point data](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/measurements/summary/s8036-pair-directions.csv) · [Geometry audit](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/GEOMETRY.md)
+
+## 02 · Can we reconstruct the tunnel wings two ways?
+
+![Five RPI half-wing outlines reconstructed from two sets of published dimensions, with a NACA 0015 contour and its fitted section](rpi/rpi-geometry.png)
+
+The wall is at the left of each planform. The continuous and dashed outlines use different published dimensions. They almost coincide. The dotted line joins the quarter-chord stations. The last panel compares the airfoil coordinates with the curve supplied to the section model. Agreement here checks our reading of the dimensions. The photographs cannot reveal the exact mounted twist or the wall boundary layer.
+
+[Neal and colleagues, Fig. 2](https://arxiv.org/pdf/2308.12442#page=4) · [Reconstructed stations](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/rpi/rpi-geometry-stations.csv)
+
+## 03 · How much can a drawing change the answer?
+
+![The effect of using dimensions read from the S8036 drawing on paired lift changes for lifting line, AVL and VSM](measurements/drawing-summary/drawing-directions.png)
+
+The dark point uses the stated dimensions. The blue stroke uses the printed aspect ratio. The orange line shows how far the answer moves when we use the outlines traced from the paper. A diamond means that one outline gave a tie and the other cleared the grey band. None of the points moved all the way from a clear gain to a clear loss. The cross marks a missing comparison. The drawing test cannot tell us how precisely the physical wings were manufactured.
+
+[Pointwise classifications](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/measurements/drawing-summary/drawing-directions.csv) · [Drawing dimensions](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1/taper/figure2-planform-comparison.csv)

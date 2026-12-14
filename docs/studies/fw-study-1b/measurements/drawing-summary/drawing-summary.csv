@@ -1,0 +1,4 @@
+solver,absolute_points_attempted,absolute_points_paired,max_abs_CL_change,residuals_spanning_central_observation,residuals_partly_reduced,taper_directions_attempted,taper_directions_paired,changed_drawing_directions,changed_combined_range_directions
+LL,50,50,0.018680695139984604,0,11,40,40,15,15
+AVL,50,50,0.013816187708273198,2,5,40,40,14,14
+VSM,50,49,0.021807540547596593,0,9,40,39,5,5

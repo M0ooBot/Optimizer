@@ -61,15 +61,15 @@ def common_row(solver, taper, variant, re, alpha, plane, speed):
                 geometry_variant=variant, case_kind="S8036 retrospective", observed_quantity="CL only")
 
 
-def ll_run(taper, variant, output):
+def ll_run(taper, variant, output, *, angles=ANGLES, fixture=setup):
     started = perf_counter()
-    plane, air, mean, source = setup(taper,variant)
+    plane, air, mean, source = fixture(taper,variant)
     prepared = perf_counter() - started
     rows = []
     with gzip.open(output/f"ll-taper-{taper:g}-{variant}.jsonl.gz","wt",encoding="utf-8",compresslevel=5) as raw:
         for re in REYNOLDS:
             speed = re*NU/mean
-            for alpha in ANGLES:
+            for alpha in angles:
                 state_start = perf_counter()
                 row = common_row("LL",taper,variant,re,alpha,plane,speed)
                 strips = {}
@@ -87,9 +87,9 @@ def ll_run(taper, variant, output):
                       worker_peak_mib=memory_peak_mib(),attempted=len(rows),geometry=source)
 
 
-def avl_run(taper, variant, output, shell, binary):
+def avl_run(taper, variant, output, shell, binary, *, angles=ANGLES, fixture=setup):
     started = perf_counter()
-    plane, air, mean, source = setup(taper,variant)
+    plane, air, mean, source = fixture(taper,variant)
     prepared = perf_counter() - started
     actual_speed = REYNOLDS[0]*NU/mean
     rows = []
@@ -114,17 +114,17 @@ def avl_run(taper, variant, output, shell, binary):
                 solved = Path(binary)
                 proxy = subprocess
             with patch.object(solvers,"subprocess",proxy):
-                results = solvers.run_avl(None,plane,air,actual_speed,ANGLES,0.,(0.,0.,0.),solved,deck,
+                results = solvers.run_avl(None,plane,air,actual_speed,angles,0.,(0.,0.,0.),solved,deck,
                                           chordwise=12,spanwise=96)
-            if len(results) != len(ANGLES) or any(r.summary["strip_count"] != 192 for r in results):
-                raise ValueError("Expected 13 normalized native AVL results, each with 192 strip rows")
+            if len(results) != len(angles) or any(r.summary["strip_count"] != 192 for r in results):
+                raise ValueError(f"Expected {len(angles)} normalized native AVL results, each with 192 strip rows")
         except EXPECTED as error:
             failure=f"{type(error).__name__}: {error}"
         with tarfile.open(output/f"avl-taper-{taper:g}-{variant}.tar.gz","w:gz") as archive:
             for item in sorted(deck.glob("*")):
                 archive.add(item,arcname=item.name)
     for re in REYNOLDS:
-        for i,alpha in enumerate(ANGLES):
+        for i,alpha in enumerate(angles):
             row = common_row("AVL",taper,variant,re,alpha,plane,re*NU/mean)
             row.update(zero_mach=True,normalized_solution_actual_reynolds=REYNOLDS[0],
                        normalized_solution_reused=re!=REYNOLDS[0],confidence_screen="not_applicable_inviscid")
@@ -135,7 +135,7 @@ def avl_run(taper, variant, output, shell, binary):
                 row.update(status="ok",**{key:value[key] for key in ("CL","CD","Cm","closure_N","strip_count")})
             rows.append(row)
     return rows, dict(solver="AVL",taper=taper,geometry_variant=variant,preparation_s=prepared,wall_s=perf_counter()-started,
-                      worker_peak_mib=memory_peak_mib(),attempted=len(ANGLES),geometry=source,failure=failure)
+                      worker_peak_mib=memory_peak_mib(),attempted=len(angles),geometry=source,failure=failure)
 
 
 def run_case(job):

@@ -1,6 +1,6 @@
 # How much of the tunnel discrepancy could be geometry?
 
-**For the tapered wings, the two published interpretations of chord give the same directional decisions.** For the MH45 section, changing how the solver represents the trailing edge changes the apparent error substantially. The distinction matters when deciding whether to trust a comparison.
+**The drawing matters more than dimensional rounding.** Using the printed aspect ratio in place of the printed mean chord changed no taper decisions. Tracing the published outline instead changed whether some lift differences cleared the study's threshold. None switched directly from a meaningful gain to a meaningful loss or vice versa.
 
 Three shapes enter the question. The physical article includes its manufactured surface, mounted alignment, tips, wall or support. The reconstruction uses the dimensions and coordinates the authors reported. Each solver then samples or fits those inputs, sometimes projecting the chord or discarding thickness. The comparison below separates those steps wherever the evidence permits.
 
@@ -19,6 +19,20 @@ The [tunnel drawing and dimensions](../fw-study-1/taper/README.md) give a reflec
 For example, at Re 100,000 and 0°, changing taper from 1 to 0.2 increased measured CL by 0.0442. Lifting line predicted a decrease of 0.0415 under either reading. The sign conflict survives the chord check. Total tunnel uncertainty, surface finish, transition and incidence alignment remain open. This is a lift comparison at fixed incidence. These data cannot tell us which wing separates first.
 
 [Signed residuals for each specimen](measurements/summary/s8036-geometry-residuals.csv) · [Effect on each taper difference](measurements/summary/s8036-pair-directions.csv) · [Source experiment, Fig. 7](https://www.emiliobotero.com/publications/low_re_taper.pdf#page=8)
+
+### What if we used the outline in the paper?
+
+The [Figure 2 corners](../fw-study-1/taper/figure2-planform-comparison.csv) read from the drawing give root and tip chord changes as large as 2.77 mm and 2.39 mm. We used those coordinates literally in a separate [exploratory test](AMENDMENTS.md). Changing both wings in a pair moves the taper difference by the difference of their two geometry effects. Those effects can reinforce or cancel.
+
+| Method | Largest absolute CL change on one wing | Measured centre inside range | Paired taper classifications changed |
+|---|---:|---:|---:|
+| A · Lifting line | 0.01868 | 0/50 | 15/40 |
+| B · AVL | 0.01382 | 2/50 | 14/40 |
+| C · VSM | 0.02181 | 0/49 | 5/39 |
+
+All changes passed between a tie and a directional call. Carrying both shapes makes those comparisons inconclusive. The example at 0° above still gives opposite directions in the tunnel and lifting line. **The outline can affect small design preferences, but these two reconstructions leave nearly all absolute discrepancies open.** A drawing is an especially weak way to estimate the actual surface. It would be a mistake to adjust the wing until a measured curve fits.
+
+[Drawing runs by point](measurements/drawing-summary/drawing-residuals.csv) · [Paired classifications](measurements/drawing-summary/drawing-directions.csv) · [Coverage and changes](measurements/drawing-summary/drawing-summary.csv) · [Separate equal-lift check](measurements/summary/s8036-matched-lift-directions.csv)
 
 ## Cross-checks from the frozen Study 1 archive
 
