@@ -41,7 +41,7 @@ def fixed_c4_sweep_delta(original, swept):
     }
 
 
-def matched_cl(folder, pairs):
+def matched_cl(folder, pairs, *, target=None):
     """Use a midpoint in the common monotonic interval. Forbid extrapolation."""
     brackets = [pair for pair in pairs if all(pair)]
     if len(brackets) < 2:
@@ -52,7 +52,10 @@ def matched_cl(folder, pairs):
     high = min(case["terminal"]["cl"] for _, case in brackets)
     if high < low:
         return {"status": "The CFD aircraft CL intervals do not overlap", "bounds": [low, high]}
-    target = (low + high) / 2
+    if target is None:
+        target = (low + high) / 2
+    elif not low <= target <= high:
+        return {"status": "Requested CL outside the common interval", "target": target, "bounds": [low, high]}
     curves = {}
     for a, b in brackets:
         z = a["terminal"]["cl"]
@@ -172,6 +175,12 @@ def main():
     angle_brackets = [[read_case(folder, label) for label in pair] for pair in angle_names]
     c4_matched = matched_cl(folder, angle_brackets[:2])
     result["matched_cl_c4_sweep_pair"] = c4_matched
+    continued_five = [read_case(folder, f"continued-{names[0]}") for names in angle_names[:2]]
+    if c4_matched and "cl" in c4_matched and all(continued_five):
+        continued_pairs = [[continued, original[1]] for continued, original in zip(continued_five, angle_brackets[:2])]
+        result["matched_cl_using_continued_five_degree_cases"] = matched_cl(
+            folder, continued_pairs, target=c4_matched["cl"],
+        )
     result["matched_cl_all_historical"] = matched_cl(folder, angle_brackets) if all(angle_brackets[2]) else None
     result["attached_ll_avl_at_matched_cfd_cl"] = compare_fixed_model_brackets(folder, c4_matched)
     angles = (0, 4, 8, 12)

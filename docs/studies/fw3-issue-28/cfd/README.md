@@ -159,7 +159,7 @@ C4 inner 60% band; C5's shorter bare semispan uses its own 60% band in the table
 
 ![The historical angle comparison and isolated CFD sweep effect](history-sa-span.png)
 
-### Reused-grid 6° check and matched lift
+### Diagnostic 6° comparison and matched lift
 
 | Fine 6° case | Lift, N | CL | Lift inside 60% semispan | Nose-up pitch, N·m |
 | --- | ---: | ---: | ---: | ---: |
@@ -171,7 +171,9 @@ At this angle LL refuses these cases for the historical linear-load fit
 because a section exceeds its incidence guard. The CFD inner-60 share change remains
 +0.3666 percentage points at 6°, with +0.03460 N inside ±150 mm and
 +0.12399 N·m nose-up at the common CG. The last-80 maximum initial residuals
-are 1.73e−4 and 1.68e−4, with lift drift +0.00998 and +0.00970 N.
+are 1.73e−4 and 1.68e−4, with lift drift +0.00998 and +0.00970 N. Both 6° cases miss the last-window
+residual criterion, so the fixed-angle results and the interpolation
+that uses these endpoints are diagnostic.
 The wall-function snapshots have reversed projected traction on
 0.143% and 0.201% of the upper area. A physical separation assessment
 requires flow evidence that resolves the boundary layer.
@@ -181,7 +183,9 @@ At common CL 0.569661, bracketed by the 5° and 6° CFD results and by
 AVL changes from 77.7413% to 78.1286%. These are nearly identical
 sweep responses of +0.3882 and +0.3873 percentage points despite an
 absolute share offset of about 1.6 points. The recorded LL attached
-range ends below this CL.
+range ends below this CL. Replacing the 5° bracket with its
+800-step continuation at the same CL changes the CFD paired difference
+from +0.38816 to +0.39064 percentage points.
 
 C5 shifts 2.542 percentage points of the lift out of the inner 60%
 at fixed 6°. The shift persists at common CFD CL 0.577262, where the
