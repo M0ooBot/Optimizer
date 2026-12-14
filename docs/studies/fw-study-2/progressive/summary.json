@@ -1,0 +1,390 @@
+{
+  "cancel": {
+    "correction_client_s": null,
+    "counts": {
+      "attempts": 2,
+      "case_attempts": {
+        "geometry": 1,
+        "stall.expected": 1
+      },
+      "case_states": {
+        "geometry": 1,
+        "stall.expected": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 2
+    },
+    "final_client_s": 0.3183848799963016,
+    "first_aero_client_s": null,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": false,
+    "saved_result_sha256": null,
+    "status": "cancelled"
+  },
+  "cleanup-failure": {
+    "correction_client_s": 0.7443686719998368,
+    "counts": {
+      "attempts": 6,
+      "case_attempts": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 6
+    },
+    "final_client_s": 0.914633052998397,
+    "first_aero_client_s": 0.32276314299815567,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": false,
+    "saved_result_sha256": null,
+    "status": "cleanup_failed"
+  },
+  "cruise-first": {
+    "correction_client_s": 0.7820994180001435,
+    "counts": {
+      "attempts": 6,
+      "case_attempts": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 6
+    },
+    "final_client_s": 0.980531424000219,
+    "first_aero_client_s": 0.34779752799659036,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "efca92ee0a0bbd263207514fe0187f994d0ec500d1b319d60d3c32cdd1ed6a6b",
+    "status": "saved"
+  },
+  "guard-failure": {
+    "correction_client_s": 0.8355463449988747,
+    "counts": {
+      "attempts": 4,
+      "case_attempts": {
+        "cruise.off": 1,
+        "geometry": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "geometry": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 4
+    },
+    "final_client_s": 0.8501679789987975,
+    "first_aero_client_s": 0.3819588710030075,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "d20ad59572c297608a4d3ca18ffabc658d74eafb6bea2e4c5a2523dbcf267c27",
+    "status": "saved"
+  },
+  "guard-first": {
+    "correction_client_s": null,
+    "counts": {
+      "attempts": 6,
+      "case_attempts": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 6
+    },
+    "final_client_s": 1.0271203849988524,
+    "first_aero_client_s": 0.340920778005966,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "efca92ee0a0bbd263207514fe0187f994d0ec500d1b319d60d3c32cdd1ed6a6b",
+    "status": "saved"
+  },
+  "high-mass-failure": {
+    "correction_client_s": 0.7904301509988727,
+    "counts": {
+      "attempts": 6,
+      "case_attempts": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 6
+    },
+    "final_client_s": 0.9937565569998696,
+    "first_aero_client_s": 0.41232237899384927,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "2db756723339616da5c2842849bde896960b862c497c32bfa3566ba754d7ef59",
+    "status": "saved"
+  },
+  "memory-limited": {
+    "correction_client_s": null,
+    "counts": {
+      "attempts": 6,
+      "case_attempts": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 6
+    },
+    "final_client_s": 1.1618678529994213,
+    "first_aero_client_s": 0.7557396030024393,
+    "memory_waits": 1,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "efca92ee0a0bbd263207514fe0187f994d0ec500d1b319d60d3c32cdd1ed6a6b",
+    "status": "saved"
+  },
+  "orderly-stop": {
+    "correction_client_s": null,
+    "counts": {
+      "attempts": 2,
+      "case_attempts": {
+        "geometry": 1,
+        "stall.expected": 1
+      },
+      "case_states": {
+        "geometry": 1,
+        "stall.expected": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 2
+    },
+    "final_client_s": 0.7384754230006365,
+    "first_aero_client_s": 0.7311878900000011,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "0f28fa334f5bf0544aa15eab41eb06ea60228f619cb0f4471f0680772a9c1a81",
+    "status": "partial_saved"
+  },
+  "refinement-limit": {
+    "correction_client_s": 0.7709087840048596,
+    "counts": {
+      "attempts": 11,
+      "case_attempts": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "refinement": 5,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "refinement": 5,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 11
+    },
+    "final_client_s": 1.7297011500049848,
+    "first_aero_client_s": 0.330467955005588,
+    "memory_waits": 0,
+    "refinements": 4,
+    "saved_result": true,
+    "saved_result_sha256": "b8371176872dd6a949d3d286368fb55077e0344217dd315a08d7ed732aed2eb3",
+    "status": "saved"
+  },
+  "retry": {
+    "correction_client_s": 0.7407357069969294,
+    "counts": {
+      "attempts": 7,
+      "case_attempts": {
+        "cruise.off": 2,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 6
+    },
+    "final_client_s": 1.0457427700021071,
+    "first_aero_client_s": 0.5259884819970466,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "efca92ee0a0bbd263207514fe0187f994d0ec500d1b319d60d3c32cdd1ed6a6b",
+    "status": "saved"
+  },
+  "retry-exhausted": {
+    "correction_client_s": null,
+    "counts": {
+      "attempts": 5,
+      "case_attempts": {
+        "cruise.off": 2,
+        "geometry": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "geometry": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 4
+    },
+    "final_client_s": 0.8999978589999955,
+    "first_aero_client_s": 0.7412382580005215,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": true,
+    "saved_result_sha256": "7495680b332fc55fe53b9626283e642e0eabc10ca32b5e29d24592f710fc6938",
+    "status": "saved"
+  },
+  "stale-input": {
+    "correction_client_s": 0.7299298660000204,
+    "counts": {
+      "attempts": 6,
+      "case_attempts": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "cruise.on": 1,
+        "geometry": 1,
+        "grid": 1,
+        "stall.expected": 1,
+        "stall.high": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 6
+    },
+    "final_client_s": 0.9317541479977081,
+    "first_aero_client_s": 0.31534053300129017,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": false,
+    "saved_result_sha256": null,
+    "status": "stale_input"
+  },
+  "worker-crash": {
+    "correction_client_s": null,
+    "counts": {
+      "attempts": 3,
+      "case_attempts": {
+        "cruise.off": 1,
+        "geometry": 1,
+        "stall.expected": 1
+      },
+      "case_states": {
+        "cruise.off": 1,
+        "geometry": 1,
+        "stall.expected": 1
+      },
+      "cg_splits": 0,
+      "equilibrium_iterations": 0,
+      "states": 3
+    },
+    "final_client_s": 0.5600977380017866,
+    "first_aero_client_s": null,
+    "memory_waits": 0,
+    "refinements": 0,
+    "saved_result": false,
+    "saved_result_sha256": null,
+    "status": "worker_crash"
+  }
+}
