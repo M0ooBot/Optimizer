@@ -113,7 +113,8 @@
         "cfd/foam_read.py": "2c11e021414f2403ba3b1c6359376df71da3d5c03491e72c0bfb0fc118cfb99f"
       },
       "foam_n_procs": 1,
-      "max_lambda_iteration_warning_occurrences": 0
+      "max_lambda_iteration_warning_occurrences": 0,
+      "final_window_iterations_with_max_lambda_warning": 0
     },
     "sa-kulfan-fine": {
       "model": "SpalartAllmaras",
@@ -228,7 +229,8 @@
         "cfd/foam_read.py": "2c11e021414f2403ba3b1c6359376df71da3d5c03491e72c0bfb0fc118cfb99f"
       },
       "foam_n_procs": 1,
-      "max_lambda_iteration_warning_occurrences": 0
+      "max_lambda_iteration_warning_occurrences": 0,
+      "final_window_iterations_with_max_lambda_warning": 0
     }
   },
   "comparison": {

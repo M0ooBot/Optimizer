@@ -154,6 +154,14 @@ def analyze(base, transition, case, restore_mesh=False):
     run["foam_n_procs"] = int(re.search(r"^nProcs\s+: (\d+)$", log, re.M)[1])
     run["max_lambda_iteration_warning_occurrences"] = sum(
         file.read_text(encoding="ascii", errors="replace").count("maxLambdaIter(") for file in logs)
+    warning_steps = set()
+    iteration = 0
+    for line in log.splitlines():
+        if match := re.match(r"^Time = (\d+)", line):
+            iteration = int(match[1])
+        if "maxLambdaIter(" in line and final - WINDOW < iteration <= final:
+            warning_steps.add(iteration)
+    run["final_window_iterations_with_max_lambda_warning"] = len(warning_steps)
     return run, history
 
 
@@ -248,6 +256,9 @@ def compare(runs):
                 "cd_pressure": lm["cd_pressure"] - sst["cd_pressure"],
                 "cd_viscous": lm["cd_viscous"] - sst["cd_viscous"],
                 "force_windows_match": sst["force_mean_iterations"] == lm["force_mean_iterations"],
+                "both_same_grid_numerical_gates_pass": all(
+                    run["residual_and_mass_gates_pass"] and run["cl"]["settling_gate_pass"]
+                    and run["cd"]["settling_gate_pass"] for run in (sst, lm)),
             }
     return report
 
