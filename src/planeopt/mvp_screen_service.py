@@ -16,6 +16,7 @@ from .mvp_server import child, input_snapshot, run_in_thread, save_run, snapshot
 
 
 DEVELOPMENT_KINDS = {"development_screen", "development_investigation"}
+DEVELOPMENT_ENGINE = "legacy"
 DEVELOPMENT_POLICY = "flying-wing-development-v1"
 SOFT_GOAL_S = 60.
 _SOLVER_BINDINGS = ("model_sha256", "solver_versions", "avl_executable_sha256", "model_settings", "avl_execution")
@@ -46,6 +47,8 @@ def _solver_bindings(provenance):
 
 def _check_parent(parent, prepared, snapshot_hashes):
     differences = []
+    if parent.get("engine", DEVELOPMENT_ENGINE) != DEVELOPMENT_ENGINE:
+        raise ValueError(f"Development run {parent['run_id']} has an incompatible engine")
     if parent["policy_version"] != DEVELOPMENT_POLICY or parent["cg_policy_version"] != CG_SCREEN_POLICY:
         differences.append("development policy")
     if parent["input_hashes"] != prepared.input_hashes or parent["snapshot_hashes"] != snapshot_hashes:
