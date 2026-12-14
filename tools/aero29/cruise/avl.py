@@ -61,6 +61,8 @@ class StripSession:
             self.process.wait(timeout=5.)
 
     def run(self, speed, alpha, pitch, label):
+        if self.candidate is None and pitch != 0.:
+            raise ValueError("An AVL lattice without controls cannot accept a pitch command")
         state = f"{label}-{next(self.states):03d}"
         files = tuple(f"{state}.{ext}" for ext in ("ft", "fs", "fsb", "ready"))
         total_file, strips_file, body_file, ready = (self.directory / name for name in files)
@@ -69,8 +71,11 @@ class StripSession:
         commands = self.analysis._default_keystroke_file_contents()
         if commands[:len(_SESSION_PREFIX)] != _SESSION_PREFIX:
             raise ValueError("AVL setup sequence differs from the frozen production path")
+        commands = commands[len(_SESSION_PREFIX):]
+        if self.candidate is None:
+            commands = [command for command in commands if not command.startswith(("d1 ", "d2 "))]
         start = time.perf_counter()
-        self._send([*commands[len(_SESSION_PREFIX):], "i", "x",
+        self._send([*commands, "i", "x",
                     f"ft {files[0]}", f"fs {files[1]}", f"fsb {files[2]}", "s", files[3]])
         while not ready.is_file():
             if self.process.poll() is not None or time.perf_counter() - start > 360.:
@@ -84,10 +89,10 @@ class StripSession:
             raise ValueError(f"AVL state {state} has no controls report")
         controls = {cells[1]: float(cells[0]) for line in control_rows.split("DESIGN", 1)[0].splitlines()
                     if len(cells := line.split()) == 2}
-        if not {"pitch", "roll"} <= controls.keys():
-            raise ValueError(f"AVL state {state} is missing pitch or roll")
+        expected_controls = {} if self.candidate is None else {"pitch": pitch, "roll": 0.}
         if (abs(total["Alpha"] - alpha) > 5.1e-6 or abs(total["Beta"]) > 5.1e-6
-                or abs(controls["pitch"] - pitch) > 1e-6 or abs(controls["roll"]) > 1e-6):
+                or controls.keys() != expected_controls.keys()
+                or any(abs(controls[key] - value) > 1e-6 for key, value in expected_controls.items())):
             raise ValueError(f"AVL state {state} did not achieve the prescribed conditions")
         precise = _fs_rows(strips_file.read_text(), machine=True)
         legacy = np.round(precise, 4)

@@ -1,0 +1,82 @@
+{
+  "case": "Ananda CHK-STD-1 AR4, Appendix A FX 63-137",
+  "profile_file": "docs/studies/fw3-issue-28/cfd/fx63137-ananda-coordinates.csv",
+  "profile_sha256": "e35a8465e4d9e6ca0ea58363f025a2963118a11a0add128309765254208cc93f",
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "versions": {
+    "python": "3.12.14",
+    "avl": "3.52",
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "numpy": "2.4.6"
+  },
+  "atmosphere": {
+    "input": "pressure_temperature",
+    "density_altitude_m": null,
+    "pressure_pa": 101325.0,
+    "temperature_k": 293.15,
+    "density_kg_m3": 1.2041054298790526,
+    "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+  },
+  "avl_mach": 0.0,
+  "neuralfoil_model": "medium",
+  "neuralfoil_section_alpha_deg": [
+    -14.0,
+    16.0,
+    0.25
+  ],
+  "alpha_deg": [
+    -4.0,
+    -2.0,
+    0.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0
+  ],
+  "batches": [
+    {
+      "case": "Ananda-80000",
+      "reynolds": 80000,
+      "area_m2": 0.03161284,
+      "cref_m": 0.0889,
+      "span_m": 0.3556,
+      "xref_m": 0.022225,
+      "speed_ms": 13.552478634980877,
+      "reference_xyz_m": "[0.022225, 0.0, 0.0]",
+      "chordwise_panels": 12,
+      "half_panels": 96,
+      "section_mach": 0.0394846838196144,
+      "avl_setup_before_first_point_s": 0.007437640997522976,
+      "polar_setup_s": 0.039454121000744635,
+      "avl_point_elapsed_s": 21.677645408999524,
+      "profile_total_elapsed_s": 0.08263963799981866,
+      "batch_elapsed_s": 21.8472293800005
+    },
+    {
+      "case": "Ananda-100000",
+      "reynolds": 100000,
+      "area_m2": 0.03161284,
+      "cref_m": 0.0889,
+      "span_m": 0.3556,
+      "xref_m": 0.022225,
+      "speed_ms": 16.940598293726097,
+      "reference_xyz_m": "[0.022225, 0.0, 0.0]",
+      "chordwise_panels": 12,
+      "half_panels": 96,
+      "section_mach": 0.049355854774518,
+      "avl_setup_before_first_point_s": 0.004383748997497605,
+      "polar_setup_s": 0.002568661999248434,
+      "avl_point_elapsed_s": 21.967834621998918,
+      "profile_total_elapsed_s": 0.08291802000530879,
+      "batch_elapsed_s": 22.09032733999993
+    }
+  ],
+  "interpretation": "Numerical profile coverage uses the increasing lift branch through zero angle. Confidence below 0.5 is reported as a diagnostic. Cases above 8 degrees are stress probes and have no attached-flight validation. Both hybrid variants inherit native AVL lift and moment. Section polar interpolation adds only wind-axis profile drag."
+}

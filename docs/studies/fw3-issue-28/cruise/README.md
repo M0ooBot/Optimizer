@@ -86,6 +86,8 @@ The fresh full-wing AVL centre state at 12 m/s and 5.89444° with neutral elevon
 
 The full neutral CFD pair at the same angles and CG gives a body-normal secant neutral point at 329.263 mm aft and a 7.822% MAC static margin. The neutral point is 7.273 mm or 2.50% MAC aft of the equivalent AVL secant, within the provisional review band. Its moment slope is −0.006816 per degree. At 8.39444° its Cm is −0.01251 while the AVL value is +0.01592. The pair uses a fully turbulent SA model on one finned grid. It provides a neutral-surface numerical comparison. Deflected trim and absolute pitching moment still require independent evidence. Retain AVL's pitch authority. [CFD force and moment secant](../cfd/comparison.json)
 
+The [Ananda rectangular-wing experiment](ananda-avl-nf.md) tests the same drag augmentation against corrected tunnel measurements outside B19.
+
 ## Public screen runtime
 
 The B19 development screen completed once cold and three times warm on the same Intel Core Ultra 9 285 WSL2 host. The client, server and their descendants were pinned to logical CPU 23, with one effective worker and one thread per native pool. Cold is the first request in a fresh MCP server process. The three warm requests reused that process and submitted the same frozen input. The normal OS page cache and concurrent study activity remained in place. The wall column is the complete `screen_design` round trip. [Timing and parity scorecard](b19-benchmark.json) · [Raw MCP returns and memory logs](b19-benchmark-raw.tar.gz)
