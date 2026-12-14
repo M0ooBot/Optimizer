@@ -87,7 +87,7 @@ def table_utilization(geometry, table, strips):
     result = dict(peak_utilization=local_cl[index]/peak_cl[index], peak_station_mm=abs(y[index])*1000,
                   local_re_min=np.min(re), local_re_max=np.max(re),
                   section_confidence_min=np.min(confidence))
-    coverage, flags = section_coverage(re, strips["alpha_section_deg"], confidence)
+    coverage, flags = section_coverage(re, strips["alpha_section_deg"], confidence, table.re_grid)
     result.update(coverage)
     strips.update(flags)
     if geometry.control:

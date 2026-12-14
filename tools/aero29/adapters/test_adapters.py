@@ -167,3 +167,30 @@ def test_ananda_reports_only_comparable_total_drag(tmp_path):
     assert float(thin["pred_minus_tunnel_cl"]) == pytest.approx(0.16494845)
     assert thin["tunnel_source"] == "thesis run 0433aj"
     assert float(results[("thick", "up")]["pred_minus_tunnel_cd"]) == pytest.approx(0.004487629)
+
+
+def test_tunnel_sweep_status_schema_uses_published_naca_datum():
+    from pathlib import Path
+
+    from run_tunnel import FX_ANGLES, NACA_ANGLES, models, point_metadata
+
+    study = Path(__file__).resolve().parents[3]/"docs/studies/fw3-issue-28"
+    geometry = list(models(study, "naca"))
+    assert [row[0] for row in geometry] == ["TN2284-00", "TN2284-35", "TN2284-45"]
+    assert [row[2] for row in geometry] == [1490000, 1820000, 1990000]
+    assert geometry[0][3][0] == pytest.approx(0.11397214177934258)
+    assert [len(row[1].le) for row in geometry] == [10, 10, 10]
+    assert len(FX_ANGLES) == 13
+    assert NACA_ANGLES == (-2., 0., 2., 4., 6.)
+    key = point_metadata("Ananda-80000", "flow5", "thin-inviscid", "independent", 3, 2.)
+    assert key["CD_prediction_kind"] == "inviscid"
+    assert key["sweep_order"] == 4
+    assert key["score_band"] == "primary_attached"
+
+
+def test_naca_extended_reynolds_grid_covers_high_reynolds_strip():
+    from review_metrics import section_coverage
+    from run_tunnel import NACA_REYNOLDS_GRID
+
+    coverage, _ = section_coverage([1_500_000], [3.], [.8], NACA_REYNOLDS_GRID)
+    assert coverage["final_table_coverage"] == "within"

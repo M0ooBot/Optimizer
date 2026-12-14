@@ -33,10 +33,12 @@ def write_xml(root, path):
 
 
 def section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows=False,
-                   coarse_centre_on_dense_grid=False):
+                   coarse_centre_on_dense_grid=False, all_geometry_rows=False):
     # Place a modest number of foil shape nodes. Subdivide each panel region uniformly.
     stations = span_nodes(geometry, n_shapes - 1)
     coarse_samples = geometry.sample(stations)
+    if all_geometry_rows:
+        stations = geometry.le[:, 1]
     if full_centre_rows and geometry.centre_y is not None:
         frozen_centre = geometry.le[geometry.le[:, 1] <= geometry.centre_y, 1]
         stations = np.union1d(frozen_centre, stations[stations > geometry.centre_y])
@@ -145,7 +147,7 @@ def make_script(folder, foil_names, plane_xml, polar_names, xfoil, alpha, import
 
 def prepare(geometry, folder, nspan, nchord, variants, xfoil, speed, reference, alpha,
             imported_polars=(), full_centre_rows=False, coarse_centre_on_dense_grid=False,
-            xfoil_reynolds=XFOIL_REYNOLDS):
+            xfoil_reynolds=XFOIL_REYNOLDS, all_geometry_rows=False):
     if len(variants) != 1:
         raise ValueError("Use one polar per process to avoid duplicate flow5 strip exports")
     if nspan < 4 or nchord < 2:
@@ -154,7 +156,7 @@ def prepare(geometry, folder, nspan, nchord, variants, xfoil, speed, reference, 
     (folder / "foils").mkdir(exist_ok=True)
     n_shapes = 2 if len(geometry.le) == 2 else min(11, nspan + 1)
     plane, foils = section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows,
-                                     coarse_centre_on_dense_grid)
+                                     coarse_centre_on_dense_grid, all_geometry_rows)
     for foil_name, profile in foils.items():
         if len(profile) > 151:
             profile = asb.Airfoil(foil_name, coordinates=profile).repanel(n_points_per_side=76).coordinates

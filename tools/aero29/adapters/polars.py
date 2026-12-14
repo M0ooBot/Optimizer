@@ -11,14 +11,15 @@ COL = ("CL", "CD", "CM", "analysis_confidence")
 
 
 class PolarTable:
-    def __init__(self, geometry, command=0.0):
+    def __init__(self, geometry, command=0.0, re_grid=RE_GRID):
+        self.re_grid = np.asarray(re_grid, dtype=float)
         self.y = span_nodes(geometry, 12) if geometry.control else geometry.le[:, 1]
         sample = geometry.sample(self.y)[2]
         self.command = command
         self.flap = geometry.control is not None and command != 0.0
         self.query_clips = 0
         self.tables = []
-        alpha, re = np.meshgrid(ALPHA_POLAR, RE_GRID)
+        alpha, re = np.meshgrid(ALPHA_POLAR, self.re_grid)
         for flapped in ([False, True] if self.flap else [False]):
             values = []
             for profile in sample:
@@ -27,7 +28,7 @@ class PolarTable:
                              hinge=np.mean(geometry.hinge) if flapped else 0.64)
                 values.append(np.column_stack([data[key] for key in COL]).reshape(alpha.shape + (4,)))
             self.tables.append(RegularGridInterpolator(
-                (self.y, np.log(RE_GRID), A_GRID), np.asarray(values), bounds_error=True,
+                (self.y, np.log(self.re_grid), A_GRID), np.asarray(values), bounds_error=True,
             ))
 
     def _points(self, y, re, alpha):
@@ -35,10 +36,10 @@ class PolarTable:
         if not all(np.all(np.isfinite(values)) for values in (y, re, alpha)):
             raise ValueError("Nonfinite polar lookup")
         # Keep iterative trial states finite and record any clipping in that solve.
-        outside = (re < RE_GRID[0]) | (re > RE_GRID[-1]) | (alpha < A_GRID[0]) | (alpha > A_GRID[-1])
+        outside = (re < self.re_grid[0]) | (re > self.re_grid[-1]) | (alpha < A_GRID[0]) | (alpha > A_GRID[-1])
         self.query_clips += int(np.count_nonzero(outside))
         return np.stack([np.clip(y, self.y[0], self.y[-1]),
-                         np.log(np.clip(re, RE_GRID[0], RE_GRID[-1])),
+                         np.log(np.clip(re, self.re_grid[0], self.re_grid[-1])),
                          np.clip(alpha, A_GRID[0], A_GRID[-1])], axis=-1)
 
     def values(self, y, re, alpha, flapped=False):

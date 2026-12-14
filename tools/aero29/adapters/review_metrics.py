@@ -11,10 +11,10 @@ CONFIDENCE_SCREEN = 0.50
 DIAGNOSTIC_PEAK_WINDOW = (-2.0, 24.0)
 
 
-def section_coverage(re, alpha_deg, confidence):
+def section_coverage(re, alpha_deg, confidence, re_grid=RE_GRID):
     re, alpha_deg, confidence = map(np.asarray, (re, alpha_deg, confidence))
-    re_low = ~np.isfinite(re) | (re < RE_GRID[0])
-    re_high = re > RE_GRID[-1]
+    re_low = ~np.isfinite(re) | (re < re_grid[0])
+    re_high = re > re_grid[-1]
     alpha_low = ~np.isfinite(alpha_deg) | (alpha_deg < ALPHA_POLAR[0])
     alpha_high = alpha_deg > ALPHA_POLAR[-1]
     low_confidence = ~np.isfinite(confidence) | (confidence < CONFIDENCE_SCREEN)
