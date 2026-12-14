@@ -1,0 +1,69 @@
+{
+  "accessed_toronto": "2026-12-13",
+  "sources": {
+    "MH45.LFT": "https://m-selig.ae.illinois.edu/pd/pub/lsat/vol1/MH45.LFT",
+    "MH45.DRG": "https://m-selig.ae.illinois.edu/pd/pub/lsat/vol1/MH45.DRG",
+    "mh45-as-built.dat": "https://m-selig.ae.illinois.edu/uiuc_lsat/Low-Speed-Airfoil-Data-V1.pdf#page=287",
+    "mh45-nominal.dat": "https://m-selig.ae.illinois.edu/ads/coord/mh45.dat"
+  },
+  "file_sha256": {
+    "MH45.LFT": "5aae274f7ac10a3bb174270ebc2f76ec3a862e3c46a5d30cd613438558c367b3",
+    "MH45.DRG": "37dda91233cfd15acca342bcf9ecf2957b4a7c3d59dff263ca177100fc2a744f",
+    "mh45-as-built.dat": "288b6bfe500406ec4ed81fae4b438e0f40abc30fc4861cee38ca2ab8b1e7a738",
+    "mh45-nominal.dat": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612"
+  },
+  "chapter_and_coordinates_pdf_sha256": "da6e1b71723a20c66ef6450011e42f3af26fc99147203daf2b2233ce14089de8",
+  "as_built_extraction": "86 x/c, y/c pairs, 5 decimals, Appendix A first two columns of printed p. 264. PDF text pairs arranged in contour order and cross-checked against the rendered page.",
+  "tunnel": {
+    "surface": "C. Fox, smooth, clean",
+    "turbulence_intensity_upper_bound_fraction": 0.001,
+    "corrections": "Published corrected coefficients and angles. Standard solid blockage, wake blockage and streamline curvature. Lift-only wake blockage used assumed Cd 0.04.",
+    "lift_column_cm": "Computed constant \u22120.006 for the alpha correction. No measured pitch moment.",
+    "freestream_velocity_uncertainty_max_fraction": 0.005,
+    "angle_uncertainty_deg": 0.08,
+    "lift_uncertainty_fraction": 0.015,
+    "drag_instrument_and_repeatability_upper_bound_fractions": [
+      0.01,
+      0.015
+    ],
+    "drag_span_sampling_uncertainty_fraction": {
+      "indicative_100k": 0.03,
+      "indicative_200k_and_above": 0.015
+    },
+    "drag_span_sampling_scope": "Facility estimates from E374 mid-polar. At 60k, large variations prevent a reliable general accuracy number. P01 preserves the four recorded wakes."
+  },
+  "environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.12.14",
+    "bindings": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "matplotlib": "3.11.1"
+    },
+    "xfoil_version": "6.99",
+    "xfoil_binary_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd",
+    "xfoil_upstream_6_99_source_sha256": "5c0250643f52ce0e75d7338ae2504ce7907f2d49a30f921826717b8ac12ebe40",
+    "xfoil_panels": 160,
+    "xfoil_iteration_cap": 160,
+    "neuralfoil_model_size": "medium",
+    "upper_and_lower_forced_transition_xc": [
+      1.0,
+      1.0
+    ]
+  },
+  "geometry_records": {
+    "as-built": {
+      "points": 86,
+      "vertical_thickness_max_c": 0.1038237550368965,
+      "vertical_camber_max_c": 0.01917427482724222
+    },
+    "nominal": {
+      "points": 67,
+      "vertical_thickness_max_c": 0.09844055698731638,
+      "vertical_camber_max_c": 0.017062155809296896
+    }
+  },
+  "xfoil_status": "PWRT rows or explicitly stored converged points recovered from interrupted console logs. Missing rows are kept as failures."
+}

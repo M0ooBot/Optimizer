@@ -1,0 +1,4906 @@
+{
+  "blocks": [
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.0029999999999999897,
+        "mae": 0.10918823529411764,
+        "max_abs_error": 0.2504
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.0029999999999999897,
+        "mae": 0.10918823529411764,
+        "max_abs_error": 0.2504
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.10354,
+        "mae": 0.10354,
+        "max_abs_error": 0.1189
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.09933997764022576,
+      "cl_slope_error_per_deg": 0.001845056308455842,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.25,
+        "sampled_cl": 1.0606,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.0,
+          10.5
+        ]
+      },
+      "peak_cl_signed_error": -0.05840000000000001,
+      "peak_alpha_deg_signed_error": -1.8699999999999992
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.008485195193669455,
+        "mae": 0.05153515065067291,
+        "max_abs_error": 0.2343511659054882
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.008485195193669455,
+        "mae": 0.05153515065067291,
+        "max_abs_error": 0.2343511659054882
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.008868641443087846,
+        "mae": 0.011371636112323804,
+        "max_abs_error": 0.029216217161393793
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.10238165427614798,
+      "cl_slope_error_per_deg": 0.004886732944378067,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.5,
+        "sampled_cl": 1.1521047331894532,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.25,
+          11.75
+        ]
+      },
+      "peak_cl_signed_error": 0.03310473318945317,
+      "peak_alpha_deg_signed_error": -0.6199999999999992
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.039594117647058835,
+        "mae": 0.12061764705882352,
+        "max_abs_error": 0.31320000000000003
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": -0.039594117647058835,
+        "mae": 0.12061764705882352,
+        "max_abs_error": 0.31320000000000003
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.03093999999999999,
+        "mae": 0.0779,
+        "max_abs_error": 0.1101
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.1306755310446377,
+      "cl_slope_error_per_deg": 0.03318060971286778,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.0967,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.75,
+          10.25
+        ]
+      },
+      "peak_cl_signed_error": -0.022299999999999986,
+      "peak_alpha_deg_signed_error": -2.119999999999999
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.016302819070586866,
+        "mae": 0.05610175368275028,
+        "max_abs_error": 0.12664260113067158
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": -0.016302819070586866,
+        "mae": 0.05610175368275028,
+        "max_abs_error": 0.12664260113067158
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.03105865777028009,
+        "mae": 0.047172531142288046,
+        "max_abs_error": 0.11172862658833368
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.12094383267602235,
+      "cl_slope_error_per_deg": 0.023448911344252435,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.178626179712923,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.75,
+          11.25
+        ]
+      },
+      "peak_cl_signed_error": 0.059626179712922944,
+      "peak_alpha_deg_signed_error": -1.1199999999999992
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": -0.13111875,
+        "mae": 0.16689374999999998,
+        "max_abs_error": 0.3277
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": -0.13111875,
+        "mae": 0.16689374999999998,
+        "max_abs_error": 0.3277
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.11690000000000003,
+        "mae": 0.13446,
+        "max_abs_error": 0.2628
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.14465717285196183,
+      "cl_slope_error_per_deg": 0.04716225152019192,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.1127,
+        "bracketed": false,
+        "alpha_bracket_deg": null
+      },
+      "peak_cl_signed_error": null,
+      "peak_alpha_deg_signed_error": null
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.08560361177512374,
+        "mae": 0.10727487304308585,
+        "max_abs_error": 0.3749467929996785
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": -0.09109086925075711,
+        "mae": 0.11384252086859059,
+        "max_abs_error": 0.3749467929996785
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.08986665413841338,
+        "mae": 0.10491017175223458,
+        "max_abs_error": 0.2237251343095758
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.13714143241279034,
+      "cl_slope_error_per_deg": 0.03964651108102042,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 8.5,
+        "sampled_cl": 0.9871769467509794,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          8.25,
+          8.75
+        ]
+      },
+      "peak_cl_signed_error": -0.13182305324902055,
+      "peak_alpha_deg_signed_error": -3.619999999999999
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": -0.03945625000000002,
+        "mae": 0.050431250000000004,
+        "max_abs_error": 0.17800000000000002
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": -0.03945625000000002,
+        "mae": 0.050431250000000004,
+        "max_abs_error": 0.17800000000000002
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.04814000000000002,
+        "mae": 0.04814000000000002,
+        "max_abs_error": 0.16690000000000002
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.12017182259427911,
+      "cl_slope_error_per_deg": 0.022676901262509194,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.1125,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.5,
+          11.0
+        ]
+      },
+      "peak_cl_signed_error": -0.00649999999999995,
+      "peak_alpha_deg_signed_error": -1.3699999999999992
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.05251057325093336,
+        "mae": 0.07252608926294615,
+        "max_abs_error": 0.3327227119322802
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": -0.034997314583349176,
+        "mae": 0.05626380034611277,
+        "max_abs_error": 0.1468338967163018
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.05804291473772964,
+        "mae": 0.05804291473772964,
+        "max_abs_error": 0.14098947315431135
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09749492133176992,
+      "predicted_cl_slope_per_deg": 0.1223244415416929,
+      "cl_slope_error_per_deg": 0.02482952020992299,
+      "observed_peak": {
+        "alpha_deg": 12.12,
+        "sampled_cl": 1.119,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.65,
+          13.54
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.1370670450336884,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.5,
+          11.0
+        ]
+      },
+      "peak_cl_signed_error": 0.01806704503368839,
+      "peak_alpha_deg_signed_error": -1.3699999999999992
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.046343749999999996,
+        "mae": 0.13365624999999998,
+        "max_abs_error": 0.25939999999999996
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.046343749999999996,
+        "mae": 0.13365624999999998,
+        "max_abs_error": 0.25939999999999996
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.11949999999999998,
+        "mae": 0.11949999999999998,
+        "max_abs_error": 0.13169999999999998
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.09500026843070374,
+      "cl_slope_error_per_deg": 0.00031360255814461,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.25,
+        "sampled_cl": 1.0606,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.0,
+          10.5
+        ]
+      },
+      "peak_cl_signed_error": 0.0676,
+      "peak_alpha_deg_signed_error": 0.9299999999999997
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.04923564443128139,
+        "mae": 0.08909097633235646,
+        "max_abs_error": 0.4015703505133743
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.04923564443128139,
+        "mae": 0.08909097633235646,
+        "max_abs_error": 0.4015703505133743
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.00992366604578885,
+        "mae": 0.00992366604578885,
+        "max_abs_error": 0.0257187247375662
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.09824608406818795,
+      "cl_slope_error_per_deg": 0.0035594181956288273,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.5,
+        "sampled_cl": 1.1521047331894532,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.25,
+          11.75
+        ]
+      },
+      "peak_cl_signed_error": 0.15910473318945317,
+      "peak_alpha_deg_signed_error": 2.1799999999999997
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.0019999999999999844,
+        "mae": 0.15539999999999998,
+        "max_abs_error": 0.3155
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.0019999999999999844,
+        "mae": 0.15539999999999998,
+        "max_abs_error": 0.3155
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.05217999999999999,
+        "mae": 0.08702,
+        "max_abs_error": 0.1179
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.1265110887046038,
+      "cl_slope_error_per_deg": 0.03182442283204469,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.0967,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.75,
+          10.25
+        ]
+      },
+      "peak_cl_signed_error": 0.10370000000000001,
+      "peak_alpha_deg_signed_error": 0.6799999999999997
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.025799272057495805,
+        "mae": 0.09332266482037588,
+        "max_abs_error": 0.32715844860497756
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.025799272057495805,
+        "mae": 0.09332266482037588,
+        "max_abs_error": 0.32715844860497756
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.010941953866368556,
+        "mae": 0.04474426669464897,
+        "max_abs_error": 0.08820880704307517
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.11666444516260638,
+      "cl_slope_error_per_deg": 0.021977779290047253,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.178626179712923,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.75,
+          11.25
+        ]
+      },
+      "peak_cl_signed_error": 0.18562617971292295,
+      "peak_alpha_deg_signed_error": 1.6799999999999997
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 14,
+        "bias": -0.07162857142857144,
+        "mae": 0.1848285714285714,
+        "max_abs_error": 0.3296
+      },
+      "common_full_sweep": {
+        "n": 14,
+        "bias": -0.07162857142857144,
+        "mae": 0.1848285714285714,
+        "max_abs_error": 0.3296
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.09558000000000003,
+        "mae": 0.12782,
+        "max_abs_error": 0.23220000000000002
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.1469323487518811,
+      "cl_slope_error_per_deg": 0.05224568287932198,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.1127,
+        "bracketed": false,
+        "alpha_bracket_deg": null
+      },
+      "peak_cl_signed_error": null,
+      "peak_alpha_deg_signed_error": null
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": -0.050272932353181705,
+        "mae": 0.07840204825599201,
+        "max_abs_error": 0.2022035008517434
+      },
+      "common_full_sweep": {
+        "n": 14,
+        "bias": -0.05125007224605819,
+        "mae": 0.0833976332778414,
+        "max_abs_error": 0.2022035008517434
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.07018565574030536,
+        "mae": 0.10085215990718163,
+        "max_abs_error": 0.2022035008517434
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.1365309178352144,
+      "cl_slope_error_per_deg": 0.041844251962655274,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 8.5,
+        "sampled_cl": 0.9871769467509794,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          8.25,
+          8.75
+        ]
+      },
+      "peak_cl_signed_error": -0.005823053249020549,
+      "peak_alpha_deg_signed_error": -0.8200000000000003
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": -0.01846000000000001,
+        "mae": 0.07303333333333333,
+        "max_abs_error": 0.25939999999999996
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": -0.01846000000000001,
+        "mae": 0.07303333333333333,
+        "max_abs_error": 0.25939999999999996
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.027720000000000012,
+        "mae": 0.03371999999999999,
+        "max_abs_error": 0.1365
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.11488912973088143,
+      "cl_slope_error_per_deg": 0.020202463858322306,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.1125,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.5,
+          11.0
+        ]
+      },
+      "peak_cl_signed_error": 0.11950000000000005,
+      "peak_alpha_deg_signed_error": 1.4299999999999997
+    },
+    {
+      "block": "lift-61400",
+      "kind": "lift",
+      "reynolds": 61400,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": -0.012131457790101913,
+        "mae": 0.07439963202884739,
+        "max_abs_error": 0.2863524318584635
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": -0.014477617048763786,
+        "mae": 0.07782221209144881,
+        "max_abs_error": 0.2863524318584635
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.03789507455907855,
+        "mae": 0.04832219790718957,
+        "max_abs_error": 0.11910623327153601
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09468666587255913,
+      "predicted_cl_slope_per_deg": 0.11818922934036458,
+      "cl_slope_error_per_deg": 0.02350256346780545,
+      "observed_peak": {
+        "alpha_deg": 9.32,
+        "sampled_cl": 0.993,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.79,
+          7.82
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.1370670450336884,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.5,
+          11.0
+        ]
+      },
+      "peak_cl_signed_error": 0.1440670450336884,
+      "peak_alpha_deg_signed_error": 1.4299999999999997
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.04345294117647058,
+        "mae": 0.10319411764705885,
+        "max_abs_error": 0.23700000000000002
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.04345294117647058,
+        "mae": 0.10319411764705885,
+        "max_abs_error": 0.23700000000000002
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.18662,
+        "mae": 0.18662,
+        "max_abs_error": 0.23700000000000002
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.09396470168003838,
+      "cl_slope_error_per_deg": 0.003029869276399172,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.0607,
+        "bracketed": false,
+        "alpha_bracket_deg": null
+      },
+      "peak_cl_signed_error": null,
+      "peak_alpha_deg_signed_error": null
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.03253940631755027,
+        "mae": 0.0488627286370796,
+        "max_abs_error": 0.1702181926902241
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.03253940631755027,
+        "mae": 0.0488627286370796,
+        "max_abs_error": 0.1702181926902241
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.016711601938827165,
+        "mae": 0.03691080229606927,
+        "max_abs_error": 0.05049800089310527
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.10317811790989385,
+      "cl_slope_error_per_deg": 0.012243285506254642,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1626537238535777,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": 0.05865372385357759,
+      "peak_alpha_deg_signed_error": -0.11999999999999922
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.02931176470588235,
+        "mae": 0.13625294117647058,
+        "max_abs_error": 0.2851
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.02931176470588235,
+        "mae": 0.13625294117647058,
+        "max_abs_error": 0.2851
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.2142,
+        "mae": 0.2142,
+        "max_abs_error": 0.2519
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.08519094419581316,
+      "cl_slope_error_per_deg": -0.005743888207826051,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.0672,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.75,
+          10.25
+        ]
+      },
+      "peak_cl_signed_error": -0.036800000000000166,
+      "peak_alpha_deg_signed_error": -2.369999999999999
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.025900684164702915,
+        "mae": 0.04454956638463847,
+        "max_abs_error": 0.1015613368076469
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.025900684164702915,
+        "mae": 0.04454956638463847,
+        "max_abs_error": 0.1015613368076469
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.034046004491852425,
+        "mae": 0.03646003245904185,
+        "max_abs_error": 0.05166642362529114
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.09666763088285905,
+      "cl_slope_error_per_deg": 0.005732798479219842,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.2059030772809196,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": 0.10190307728091952,
+      "peak_alpha_deg_signed_error": -0.11999999999999922
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.009466666666666682,
+        "mae": 0.16079999999999997,
+        "max_abs_error": 0.26519999999999994
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.009466666666666682,
+        "mae": 0.16079999999999997,
+        "max_abs_error": 0.26519999999999994
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.19966,
+        "mae": 0.19966,
+        "max_abs_error": 0.25129999999999997
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.09732899206364341,
+      "cl_slope_error_per_deg": 0.0063941596600042006,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 9.5,
+        "sampled_cl": 1.0735,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.25,
+          9.75
+        ]
+      },
+      "peak_cl_signed_error": -0.030500000000000194,
+      "peak_alpha_deg_signed_error": -2.869999999999999
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.004045131229520979,
+        "mae": 0.0645956255828456,
+        "max_abs_error": 0.2766753392119764
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.008256743788152698,
+        "mae": 0.06953611393252943,
+        "max_abs_error": 0.2766753392119764
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.0394323204882968,
+        "mae": 0.049480645807722025,
+        "max_abs_error": 0.06240113256584584
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.09964012431202846,
+      "cl_slope_error_per_deg": 0.008705291908389243,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.2121162193335695,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": 0.10811621933356941,
+      "peak_alpha_deg_signed_error": -1.1199999999999992
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.039417647058823536,
+        "mae": 0.07757058823529407,
+        "max_abs_error": 0.25129999999999997
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": -0.039417647058823536,
+        "mae": 0.07757058823529407,
+        "max_abs_error": 0.25129999999999997
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.02629999999999999,
+        "mae": 0.02629999999999999,
+        "max_abs_error": 0.0561
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.08606811360243306,
+      "cl_slope_error_per_deg": -0.004866718801206149,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.1672,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": 0.06319999999999992,
+      "peak_alpha_deg_signed_error": -1.1199999999999992
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.014044107892623543,
+        "mae": 0.04927496671146351,
+        "max_abs_error": 0.27633365666564236
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": -0.014044107892623543,
+        "mae": 0.04927496671146351,
+        "max_abs_error": 0.27633365666564236
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.0070585333772140765,
+        "mae": 0.02272283830236394,
+        "max_abs_error": 0.03916076231287466
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09093483240363921,
+      "predicted_cl_slope_per_deg": 0.09729013404517238,
+      "cl_slope_error_per_deg": 0.006355301641533168,
+      "observed_peak": {
+        "alpha_deg": 12.37,
+        "sampled_cl": 1.104,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.69,
+          13.9
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.75,
+        "sampled_cl": 1.1800208226076758,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.5,
+          12.0
+        ]
+      },
+      "peak_cl_signed_error": 0.07602082260767573,
+      "peak_alpha_deg_signed_error": -0.6199999999999992
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.07703333333333333,
+        "mae": 0.11717999999999999,
+        "max_abs_error": 0.2224
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.07703333333333333,
+        "mae": 0.11717999999999999,
+        "max_abs_error": 0.2224
+      },
+      "common_lift_window": {
+        "n": 4,
+        "bias": 0.17160000000000003,
+        "mae": 0.17160000000000003,
+        "max_abs_error": 0.2224
+      },
+      "lift_fit_n": 4,
+      "observed_cl_slope_per_deg": 0.09057897237494059,
+      "predicted_cl_slope_per_deg": 0.10338166991496252,
+      "cl_slope_error_per_deg": 0.012802697540021932,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.0607,
+        "bracketed": false,
+        "alpha_bracket_deg": null
+      },
+      "peak_cl_signed_error": null,
+      "peak_alpha_deg_signed_error": null
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.07260584004336196,
+        "mae": 0.09231081294626628,
+        "max_abs_error": 0.3476323276052371
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.0755448500722906,
+        "mae": 0.09656348783538854,
+        "max_abs_error": 0.3476323276052371
+      },
+      "common_lift_window": {
+        "n": 4,
+        "bias": 0.012804653249709159,
+        "mae": 0.042122031536348456,
+        "max_abs_error": 0.05863475657327859
+      },
+      "lift_fit_n": 4,
+      "observed_cl_slope_per_deg": 0.09057897237494059,
+      "predicted_cl_slope_per_deg": 0.10758491555854849,
+      "cl_slope_error_per_deg": 0.017005943183607902,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1626537238535777,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": 0.07165372385357771,
+      "peak_alpha_deg_signed_error": 1.5700000000000003
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.08251874999999999,
+        "mae": 0.14555624999999997,
+        "max_abs_error": 0.2532
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.08251874999999999,
+        "mae": 0.14555624999999997,
+        "max_abs_error": 0.2532
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.20808,
+        "mae": 0.20808,
+        "max_abs_error": 0.2532
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09049634770091909,
+      "predicted_cl_slope_per_deg": 0.09056560750277565,
+      "cl_slope_error_per_deg": 6.925980185655545e-05,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 10.0,
+        "sampled_cl": 1.0672,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.75,
+          10.25
+        ]
+      },
+      "peak_cl_signed_error": -0.023800000000000043,
+      "peak_alpha_deg_signed_error": -0.6799999999999997
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.06586452256067055,
+        "mae": 0.08785585307054533,
+        "max_abs_error": 0.36386987703317153
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.06586452256067055,
+        "mae": 0.08785585307054533,
+        "max_abs_error": 0.36386987703317153
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.03191614071210904,
+        "mae": 0.04105963173587603,
+        "max_abs_error": 0.05269176376321316
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09049634770091909,
+      "predicted_cl_slope_per_deg": 0.09893552770429129,
+      "cl_slope_error_per_deg": 0.008439180003372196,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.2059030772809196,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": 0.11490307728091964,
+      "peak_alpha_deg_signed_error": 1.5700000000000003
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 14,
+        "bias": 0.06789285714285716,
+        "mae": 0.1736357142857143,
+        "max_abs_error": 0.2687
+      },
+      "common_full_sweep": {
+        "n": 14,
+        "bias": 0.06789285714285716,
+        "mae": 0.1736357142857143,
+        "max_abs_error": 0.2687
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.1953,
+        "mae": 0.1953,
+        "max_abs_error": 0.25489999999999996
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09049634770091909,
+      "predicted_cl_slope_per_deg": 0.10183531652974452,
+      "cl_slope_error_per_deg": 0.01133896882882543,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 9.5,
+        "sampled_cl": 1.0735,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.25,
+          9.75
+        ]
+      },
+      "peak_cl_signed_error": -0.01750000000000007,
+      "peak_alpha_deg_signed_error": -1.1799999999999997
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.04046605350568781,
+        "mae": 0.07562151422275772,
+        "max_abs_error": 0.31415561507751255
+      },
+      "common_full_sweep": {
+        "n": 14,
+        "bias": 0.05688090142578766,
+        "mae": 0.07579060454957866,
+        "max_abs_error": 0.31415561507751255
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.03534937489599192,
+        "mae": 0.05549204715542314,
+        "max_abs_error": 0.0631175256464302
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09049634770091909,
+      "predicted_cl_slope_per_deg": 0.10343737460514642,
+      "cl_slope_error_per_deg": 0.012941026904227326,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.2121162193335695,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": 0.12111621933356953,
+      "peak_alpha_deg_signed_error": 0.5700000000000003
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.003912499999999991,
+        "mae": 0.06927499999999999,
+        "max_abs_error": 0.3013
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.003912499999999991,
+        "mae": 0.06927499999999999,
+        "max_abs_error": 0.3013
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.021919999999999985,
+        "mae": 0.021919999999999985,
+        "max_abs_error": 0.026799999999999997
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09049634770091909,
+      "predicted_cl_slope_per_deg": 0.08987689799315413,
+      "cl_slope_error_per_deg": -0.0006194497077649658,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.1672,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": 0.07620000000000005,
+      "peak_alpha_deg_signed_error": 0.5700000000000003
+    },
+    {
+      "block": "lift-102100",
+      "kind": "lift",
+      "reynolds": 102100,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.021267576882851878,
+        "mae": 0.05523908583442729,
+        "max_abs_error": 0.32825892271994694
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.021267576882851878,
+        "mae": 0.05523908583442729,
+        "max_abs_error": 0.32825892271994694
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.004711973958806286,
+        "mae": 0.027262754293633746,
+        "max_abs_error": 0.05637695083706865
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.09049634770091909,
+      "predicted_cl_slope_per_deg": 0.09961814663854035,
+      "cl_slope_error_per_deg": 0.009121798937621259,
+      "observed_peak": {
+        "alpha_deg": 10.68,
+        "sampled_cl": 1.091,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.19,
+          9.22
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.75,
+        "sampled_cl": 1.1800208226076758,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.5,
+          12.0
+        ]
+      },
+      "peak_cl_signed_error": 0.08902082260767585,
+      "peak_alpha_deg_signed_error": 1.0700000000000003
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.03456470588235296,
+        "mae": 0.0755176470588235,
+        "max_abs_error": 0.23720000000000002
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.03456470588235296,
+        "mae": 0.0755176470588235,
+        "max_abs_error": 0.23720000000000002
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.15122,
+        "mae": 0.15122,
+        "max_abs_error": 0.23720000000000002
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.12635771006580893,
+      "cl_slope_error_per_deg": 0.019152491746081204,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.0856,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": -0.06040000000000001,
+      "peak_alpha_deg_signed_error": 0.5800000000000001
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.021320948387202842,
+        "mae": 0.04284092438840895,
+        "max_abs_error": 0.09297416476614861
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.021320948387202842,
+        "mae": 0.04284092438840895,
+        "max_abs_error": 0.09297416476614861
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.0038203259402918325,
+        "mae": 0.01949818577046382,
+        "max_abs_error": 0.026461297908391513
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.11442567312384835,
+      "cl_slope_error_per_deg": 0.007220454804120632,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1981812266532685,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": 0.05218122665326863,
+      "peak_alpha_deg_signed_error": 1.58
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.028829411764705895,
+        "mae": 0.10753529411764703,
+        "max_abs_error": 0.2523
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.028829411764705895,
+        "mae": 0.10753529411764703,
+        "max_abs_error": 0.2523
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.19549999999999998,
+        "mae": 0.19549999999999998,
+        "max_abs_error": 0.2523
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.10968627958779661,
+      "cl_slope_error_per_deg": 0.002481061268068893,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.0767,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.75,
+          11.25
+        ]
+      },
+      "peak_cl_signed_error": -0.06929999999999992,
+      "peak_alpha_deg_signed_error": 0.33000000000000007
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.017887763950842236,
+        "mae": 0.037047958920357206,
+        "max_abs_error": 0.10755851405305394
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": 0.017887763950842236,
+        "mae": 0.037047958920357206,
+        "max_abs_error": 0.10755851405305394
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.010589638904879004,
+        "mae": 0.01964218183292498,
+        "max_abs_error": 0.026941586372978055
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.11251836407709219,
+      "cl_slope_error_per_deg": 0.005313145757364468,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2070516739777266,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "peak_cl_signed_error": 0.061051673977726706,
+      "peak_alpha_deg_signed_error": 2.58
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.054660000000000035,
+        "mae": 0.11909999999999996,
+        "max_abs_error": 0.2905
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.054660000000000035,
+        "mae": 0.11909999999999996,
+        "max_abs_error": 0.2905
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.22435999999999998,
+        "mae": 0.22435999999999998,
+        "max_abs_error": 0.2905
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.10306919469079978,
+      "cl_slope_error_per_deg": -0.00413602362892794,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.0716,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": -0.0743999999999998,
+      "peak_alpha_deg_signed_error": 1.58
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.005400923272859507,
+        "mae": 0.0440030801250498,
+        "max_abs_error": 0.11903829579138725
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.011049257035788558,
+        "mae": 0.044816792590003506,
+        "max_abs_error": 0.11903829579138725
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.01754264267835397,
+        "mae": 0.020231673359080972,
+        "max_abs_error": 0.03360133937067952
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.10922352350682606,
+      "cl_slope_error_per_deg": 0.002018305187098335,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.234524735038924,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "peak_cl_signed_error": 0.088524735038924,
+      "peak_alpha_deg_signed_error": 2.08
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.035123529411764685,
+        "mae": 0.0507823529411765,
+        "max_abs_error": 0.2678999999999999
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": -0.035123529411764685,
+        "mae": 0.0507823529411765,
+        "max_abs_error": 0.2678999999999999
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.02020000000000002,
+        "mae": 0.02020000000000002,
+        "max_abs_error": 0.0639
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.11318907114417265,
+      "cl_slope_error_per_deg": 0.005983852824444927,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.1783,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "peak_cl_signed_error": 0.032299999999999995,
+      "peak_alpha_deg_signed_error": 2.08
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.02014364886754365,
+        "mae": 0.036424680556477435,
+        "max_abs_error": 0.08739518293479875
+      },
+      "common_full_sweep": {
+        "n": 17,
+        "bias": -0.02014364886754365,
+        "mae": 0.036424680556477435,
+        "max_abs_error": 0.08739518293479875
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.023725517725042954,
+        "mae": 0.023725517725042954,
+        "max_abs_error": 0.060401886184814874
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10720521831972772,
+      "predicted_cl_slope_per_deg": 0.11399939376495222,
+      "cl_slope_error_per_deg": 0.006794175445224496,
+      "observed_peak": {
+        "alpha_deg": 10.67,
+        "sampled_cl": 1.146,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.27,
+          12.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.0,
+        "sampled_cl": 1.192828150050734,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.75,
+          13.25
+        ]
+      },
+      "peak_cl_signed_error": 0.04682815005073415,
+      "peak_alpha_deg_signed_error": 2.33
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.06776249999999999,
+        "mae": 0.09282499999999996,
+        "max_abs_error": 0.24389999999999995
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.06776249999999999,
+        "mae": 0.09282499999999996,
+        "max_abs_error": 0.24389999999999995
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.17018,
+        "mae": 0.17018,
+        "max_abs_error": 0.24389999999999995
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.12196581995586174,
+      "cl_slope_error_per_deg": 0.014895577964434331,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.0856,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": -0.056400000000000006,
+      "peak_alpha_deg_signed_error": 0.5099999999999998
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.044630264384337925,
+        "mae": 0.06431310722339753,
+        "max_abs_error": 0.28364127828933994
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.044630264384337925,
+        "mae": 0.06431310722339753,
+        "max_abs_error": 0.28364127828933994
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.01159411216585822,
+        "mae": 0.021570524249161702,
+        "max_abs_error": 0.03138880737313038
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.1149980988246475,
+      "cl_slope_error_per_deg": 0.007927856833220087,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1981812266532685,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": 0.056181226653268634,
+      "peak_alpha_deg_signed_error": 1.5099999999999998
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.07330000000000002,
+        "mae": 0.10976250000000001,
+        "max_abs_error": 0.25910000000000005
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.07330000000000002,
+        "mae": 0.10976250000000001,
+        "max_abs_error": 0.25910000000000005
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.20634000000000002,
+        "mae": 0.20634000000000002,
+        "max_abs_error": 0.25910000000000005
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.1099783764610085,
+      "cl_slope_error_per_deg": 0.002908134469581089,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.0,
+        "sampled_cl": 1.0767,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.75,
+          11.25
+        ]
+      },
+      "peak_cl_signed_error": -0.06529999999999991,
+      "peak_alpha_deg_signed_error": 0.2599999999999998
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.042986761297030586,
+        "mae": 0.06003349752130659,
+        "max_abs_error": 0.29903277882333235
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.042986761297030586,
+        "mae": 0.06003349752130659,
+        "max_abs_error": 0.29903277882333235
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.018354813389508354,
+        "mae": 0.02475381365826069,
+        "max_abs_error": 0.03394045855469935
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.11287624217773468,
+      "cl_slope_error_per_deg": 0.005806000186307267,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2070516739777266,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "peak_cl_signed_error": 0.06505167397772671,
+      "peak_alpha_deg_signed_error": 2.51
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.08286666666666667,
+        "mae": 0.12895999999999996,
+        "max_abs_error": 0.2965
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.08286666666666667,
+        "mae": 0.12895999999999996,
+        "max_abs_error": 0.2965
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.2365,
+        "mae": 0.2365,
+        "max_abs_error": 0.2965
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.10233062434801748,
+      "cl_slope_error_per_deg": -0.004739617643409924,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.0716,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "peak_cl_signed_error": -0.0703999999999998,
+      "peak_alpha_deg_signed_error": 1.5099999999999998
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.0333221986729837,
+        "mae": 0.05685677773874799,
+        "max_abs_error": 0.3191309667258678
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.04025479241312531,
+        "mae": 0.05593611575938849,
+        "max_abs_error": 0.3191309667258678
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.025524318900216603,
+        "mae": 0.025524318900216603,
+        "max_abs_error": 0.04089596980374827
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.10911790769825895,
+      "cl_slope_error_per_deg": 0.002047665706831542,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.234524735038924,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "peak_cl_signed_error": 0.092524735038924,
+      "peak_alpha_deg_signed_error": 2.01
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.0017866666666666734,
+        "mae": 0.06272000000000001,
+        "max_abs_error": 0.2708999999999999
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.0017866666666666734,
+        "mae": 0.06272000000000001,
+        "max_abs_error": 0.2708999999999999
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.012519999999999995,
+        "mae": 0.013399999999999999,
+        "max_abs_error": 0.0561
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.11344950925487464,
+      "cl_slope_error_per_deg": 0.00637926726344723,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.1783,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "peak_cl_signed_error": 0.0363,
+      "peak_alpha_deg_signed_error": 2.01
+    },
+    {
+      "block": "lift-203700",
+      "kind": "lift",
+      "reynolds": 203700,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.0064724511867298405,
+        "mae": 0.05054499647130997,
+        "max_abs_error": 0.28255919366633553
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.009970096891108926,
+        "mae": 0.05084851394413354,
+        "max_abs_error": 0.28255919366633553
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.016051761471180946,
+        "mae": 0.016529574821266466,
+        "max_abs_error": 0.054117626050019255
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.10707024199142741,
+      "predicted_cl_slope_per_deg": 0.11443753651141267,
+      "cl_slope_error_per_deg": 0.00736729451998526,
+      "observed_peak": {
+        "alpha_deg": 10.74,
+        "sampled_cl": 1.142,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.13,
+          9.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.0,
+        "sampled_cl": 1.192828150050734,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.75,
+          13.25
+        ]
+      },
+      "peak_cl_signed_error": 0.050828150050734155,
+      "peak_alpha_deg_signed_error": 2.26
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.021925000000000004,
+        "mae": 0.0822,
+        "max_abs_error": 0.1985
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.021925000000000004,
+        "mae": 0.0822,
+        "max_abs_error": 0.1985
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.12999999999999998,
+        "mae": 0.12999999999999998,
+        "max_abs_error": 0.1985
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.13443790457441235,
+      "cl_slope_error_per_deg": 0.022437253230191606,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.5,
+        "sampled_cl": 1.0948,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.25,
+          11.75
+        ]
+      },
+      "peak_cl_signed_error": -0.08220000000000005,
+      "peak_alpha_deg_signed_error": 0.7300000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.020169200685687613,
+        "mae": 0.035096075555152074,
+        "max_abs_error": 0.10825288178687376
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": 0.020703032124561215,
+        "mae": 0.03656283667336721,
+        "max_abs_error": 0.10825288178687376
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.00026452509714039175,
+        "mae": 0.013436889151557427,
+        "max_abs_error": 0.01838132336006429
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.11705575850874603,
+      "cl_slope_error_per_deg": 0.005055107164525285,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.2391805426664924,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "peak_cl_signed_error": 0.06218054266649231,
+      "peak_alpha_deg_signed_error": 1.7300000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 14,
+        "bias": 0.041914285714285716,
+        "mae": 0.10881428571428572,
+        "max_abs_error": 0.23300000000000004
+      },
+      "common_full_sweep": {
+        "n": 14,
+        "bias": 0.041914285714285716,
+        "mae": 0.10881428571428572,
+        "max_abs_error": 0.23300000000000004
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.16852,
+        "mae": 0.16852,
+        "max_abs_error": 0.23300000000000004
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.12526853312158537,
+      "cl_slope_error_per_deg": 0.013267881777364626,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.0942,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": -0.08279999999999998,
+      "peak_alpha_deg_signed_error": 0.4800000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.01909212667946942,
+        "mae": 0.030203886129035167,
+        "max_abs_error": 0.09909736071055342
+      },
+      "common_full_sweep": {
+        "n": 14,
+        "bias": 0.024445228528567654,
+        "mae": 0.03246561902281083,
+        "max_abs_error": 0.09909736071055342
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.0071991788051274565,
+        "mae": 0.014692387114981812,
+        "max_abs_error": 0.02457222226818312
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.11686322625584113,
+      "cl_slope_error_per_deg": 0.004862574911620385,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.224006114026928,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "peak_cl_signed_error": 0.047006114026928,
+      "peak_alpha_deg_signed_error": 1.7300000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.04694666666666667,
+        "mae": 0.12159999999999999,
+        "max_abs_error": 0.25489999999999996
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.04694666666666667,
+        "mae": 0.12159999999999999,
+        "max_abs_error": 0.25489999999999996
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.19784,
+        "mae": 0.19784,
+        "max_abs_error": 0.25489999999999996
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.11679231267449976,
+      "cl_slope_error_per_deg": 0.004791661330279015,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.0966,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "peak_cl_signed_error": -0.08040000000000003,
+      "peak_alpha_deg_signed_error": 1.7300000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": 0.010582360293628886,
+        "mae": 0.03327530310878145,
+        "max_abs_error": 0.10521258043174408
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.017193724750053416,
+        "mae": 0.03251162710601164,
+        "max_abs_error": 0.10521258043174408
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.011757435027599995,
+        "mae": 0.019345313549245114,
+        "max_abs_error": 0.028778685855719466
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.11593827687779798,
+      "cl_slope_error_per_deg": 0.003937625533577238,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.0,
+        "sampled_cl": 1.225968252486646,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.75,
+          13.25
+        ]
+      },
+      "peak_cl_signed_error": 0.048968252486645936,
+      "peak_alpha_deg_signed_error": 2.2300000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": -0.008593750000000008,
+        "mae": 0.03744374999999997,
+        "max_abs_error": 0.08279999999999998
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": -0.008593750000000008,
+        "mae": 0.03744374999999997,
+        "max_abs_error": 0.08279999999999998
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.023040000000000005,
+        "mae": 0.023040000000000005,
+        "max_abs_error": 0.059000000000000004
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.11548728232112729,
+      "cl_slope_error_per_deg": 0.0034866309769065462,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.2065,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "peak_cl_signed_error": 0.02949999999999986,
+      "peak_alpha_deg_signed_error": 1.9800000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 17,
+      "direction": "ascending",
+      "available_full_sweep": {
+        "n": 17,
+        "bias": -0.011431893269057159,
+        "mae": 0.03866544507277778,
+        "max_abs_error": 0.09121621029815863
+      },
+      "common_full_sweep": {
+        "n": 16,
+        "bias": -0.008816054877277591,
+        "mae": 0.03775170366873075,
+        "max_abs_error": 0.09121621029815863
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.028595052206637727,
+        "mae": 0.028595052206637727,
+        "max_abs_error": 0.06245468060483
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11200065134422074,
+      "predicted_cl_slope_per_deg": 0.11948945139958515,
+      "cl_slope_error_per_deg": 0.007488800055364411,
+      "observed_peak": {
+        "alpha_deg": 10.77,
+        "sampled_cl": 1.177,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          9.35,
+          12.31
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2085533010426235,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "peak_cl_signed_error": 0.03155330104262344,
+      "peak_alpha_deg_signed_error": 2.4800000000000004
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.03204666666666666,
+        "mae": 0.08424666666666666,
+        "max_abs_error": 0.20450000000000002
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.03204666666666666,
+        "mae": 0.08424666666666666,
+        "max_abs_error": 0.20450000000000002
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.13308,
+        "mae": 0.13308,
+        "max_abs_error": 0.20450000000000002
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.13264891884982308,
+      "cl_slope_error_per_deg": 0.02136252169700882,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.5,
+        "sampled_cl": 1.0948,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.25,
+          11.75
+        ]
+      },
+      "peak_cl_signed_error": -0.08020000000000005,
+      "peak_alpha_deg_signed_error": 0.75
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.020837336291608614,
+        "mae": 0.036181243533481275,
+        "max_abs_error": 0.10927001313407003
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.02131436021611097,
+        "mae": 0.037681194607441806,
+        "max_abs_error": 0.10927001313407003
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.004151676990847028,
+        "mae": 0.016341649258941805,
+        "max_abs_error": 0.019458738235812456
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.11688263938650623,
+      "cl_slope_error_per_deg": 0.00559624223369197,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.2391805426664924,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "peak_cl_signed_error": 0.06418054266649231,
+      "peak_alpha_deg_signed_error": 1.75
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.04000666666666666,
+        "mae": 0.10196666666666666,
+        "max_abs_error": 0.2394
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.04000666666666666,
+        "mae": 0.10196666666666666,
+        "max_abs_error": 0.2394
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.16244,
+        "mae": 0.16244,
+        "max_abs_error": 0.2394
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.1299901270200084,
+      "cl_slope_error_per_deg": 0.018703729867194138,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 11.25,
+        "sampled_cl": 1.0942,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.0,
+          11.5
+        ]
+      },
+      "peak_cl_signed_error": -0.08079999999999998,
+      "peak_alpha_deg_signed_error": 0.5
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.021208463010649242,
+        "mae": 0.03194467822618687,
+        "max_abs_error": 0.1012569020312104
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.024962419919654876,
+        "mae": 0.03173426406630365,
+        "max_abs_error": 0.1012569020312104
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.010838537841549796,
+        "mae": 0.017113272482572134,
+        "max_abs_error": 0.029789742951892906
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.1166538177379021,
+      "cl_slope_error_per_deg": 0.005367420585087837,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.224006114026928,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "peak_cl_signed_error": 0.049006114026928005,
+      "peak_alpha_deg_signed_error": 1.75
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": 0.04648000000000001,
+        "mae": 0.12168000000000001,
+        "max_abs_error": 0.2597
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.04648000000000001,
+        "mae": 0.12168000000000001,
+        "max_abs_error": 0.2597
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.19868,
+        "mae": 0.19868,
+        "max_abs_error": 0.2597
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.11667474838197507,
+      "cl_slope_error_per_deg": 0.005388351229160815,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.0966,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "peak_cl_signed_error": -0.07840000000000003,
+      "peak_alpha_deg_signed_error": 1.75
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": 0.014545729536586087,
+        "mae": 0.03480890234160426,
+        "max_abs_error": 0.10669096519055188
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": 0.01812231168416188,
+        "mae": 0.034522628985907834,
+        "max_abs_error": 0.10669096519055188
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": 0.01559129697712176,
+        "mae": 0.022034934990373168,
+        "max_abs_error": 0.03387816745528771
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.11567612119212492,
+      "cl_slope_error_per_deg": 0.0043897240393106635,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.0,
+        "sampled_cl": 1.225968252486646,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.75,
+          13.25
+        ]
+      },
+      "peak_cl_signed_error": 0.05096825248664594,
+      "peak_alpha_deg_signed_error": 2.25
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 15,
+        "bias": -0.0009666666666666731,
+        "mae": 0.032499999999999994,
+        "max_abs_error": 0.08529999999999993
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": -0.0009666666666666731,
+        "mae": 0.032499999999999994,
+        "max_abs_error": 0.08529999999999993
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.017760000000000005,
+        "mae": 0.02000000000000001,
+        "max_abs_error": 0.0555
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.1147563039061344,
+      "cl_slope_error_per_deg": 0.003469906753320137,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.2065,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "peak_cl_signed_error": 0.03149999999999986,
+      "peak_alpha_deg_signed_error": 2.0
+    },
+    {
+      "block": "lift-304900",
+      "kind": "lift",
+      "reynolds": 304900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 16,
+      "direction": "descending",
+      "available_full_sweep": {
+        "n": 16,
+        "bias": -0.009381087470247733,
+        "mae": 0.03742383442055932,
+        "max_abs_error": 0.0933730953349805
+      },
+      "common_full_sweep": {
+        "n": 15,
+        "bias": -0.006554076244613453,
+        "mae": 0.03646633965827915,
+        "max_abs_error": 0.0933730953349805
+      },
+      "common_lift_window": {
+        "n": 5,
+        "bias": -0.02510495554479323,
+        "mae": 0.02510495554479323,
+        "max_abs_error": 0.05935893556658723
+      },
+      "lift_fit_n": 5,
+      "observed_cl_slope_per_deg": 0.11128639715281426,
+      "predicted_cl_slope_per_deg": 0.11925513673072778,
+      "cl_slope_error_per_deg": 0.007968739577913525,
+      "observed_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.175,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.22,
+          9.26
+        ]
+      },
+      "predicted_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.2085533010426235,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "peak_cl_signed_error": 0.03355330104262344,
+      "peak_alpha_deg_signed_error": 2.5
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -5.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0037447518833500252,
+        "mae": 0.0039670212001202115,
+        "max_abs_error": 0.009654606741573032
+      }
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0037707210900435103,
+        "mae": 0.0039817601032373145,
+        "max_abs_error": 0.009428333654186199
+      }
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -5.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0009082858633261619,
+        "mae": 0.002519906061280486,
+        "max_abs_error": 0.005899308357348702
+      }
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -6.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.00168463070416636,
+        "mae": 0.0029367173342156085,
+        "max_abs_error": 0.006668100173016365
+      }
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 7,
+      "alpha_range_of_model_branch": [
+        -2.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 7,
+        "bias": 0.005235901691962803,
+        "mae": 0.005235901691962803,
+        "max_abs_error": 0.007655071428571428
+      }
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -5.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 7,
+        "bias": 0.0024614541180321002,
+        "mae": 0.0030595807670751583,
+        "max_abs_error": 0.007702903746099738
+      }
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 3,
+      "alpha_range_of_model_branch": [
+        -1.75,
+        3.0
+      ],
+      "common_matched_cd": {
+        "n": 3,
+        "bias": -0.0029246044627712457,
+        "mae": 0.0029246044627712457,
+        "max_abs_error": 0.006564999999999998
+      }
+    },
+    {
+      "block": "drag-60900",
+      "kind": "drag",
+      "reynolds": 60900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -6.25,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 3,
+        "bias": -0.003151245287551001,
+        "mae": 0.003151245287551001,
+        "max_abs_error": 0.007067808791480355
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -5.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": -0.004452581871798851,
+        "mae": 0.004452581871798851,
+        "max_abs_error": 0.008129411764705882
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": -0.0017741149351430154,
+        "mae": 0.0018320199914384633,
+        "max_abs_error": 0.0036061349265814786
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -5.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": -0.005899066521434942,
+        "mae": 0.005899066521434942,
+        "max_abs_error": 0.011506396761133603
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -6.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": -0.0007085406938394604,
+        "mae": 0.0007085406938394604,
+        "max_abs_error": 0.0007266547282554423
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -2.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -5.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -1.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-61600",
+      "kind": "drag",
+      "reynolds": 61600,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -6.25,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": null,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -5.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0013748002951297718,
+        "mae": 0.0025720182754084145,
+        "max_abs_error": 0.004231876675603218
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -6.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0010423490901600673,
+        "mae": 0.0018236699925671996,
+        "max_abs_error": 0.004078671293748649
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -5.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": 5.258582375252405e-05,
+        "mae": 0.0023993401569036834,
+        "max_abs_error": 0.005495581737849779
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": 7.353047381202155e-05,
+        "mae": 0.0014515211559497185,
+        "max_abs_error": 0.002820378864664002
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -5.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0013713658844452408,
+        "mae": 0.0017874496753156168,
+        "max_abs_error": 0.003924246575342466
+      }
+    },
+    {
+      "block": "drag-101100",
+      "kind": "drag",
+      "reynolds": 101100,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -6.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0013173391992691633,
+        "mae": 0.0017730887942315995,
+        "max_abs_error": 0.004365700212318741
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": null,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -5.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": -0.0009740923076923085,
+        "mae": 0.0013671076923076932,
+        "max_abs_error": 0.0023412000000000016
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -6.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": 0.002062744900123493,
+        "mae": 0.002062744900123493,
+        "max_abs_error": 0.0021958862088459624
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -5.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": -0.001011251233922178,
+        "mae": 0.002026502070042579,
+        "max_abs_error": 0.003037753303964757
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": 0.0037229143545967295,
+        "mae": 0.0037229143545967295,
+        "max_abs_error": 0.005255995356556364
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -6.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": 5.6910020925364166e-05,
+        "mae": 0.0008178725877702863,
+        "max_abs_error": 0.0008747826086956505
+      }
+    },
+    {
+      "block": "drag-102500",
+      "kind": "drag",
+      "reynolds": 102500,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -6.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": 0.0012646109983711403,
+        "mae": 0.0012646109983711403,
+        "max_abs_error": 0.0014809096799865522
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": null,
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 4,
+      "alpha_range_of_model_branch": [
+        -0.75,
+        6.5
+      ],
+      "common_matched_cd": {
+        "n": 4,
+        "bias": -0.0013133666464297381,
+        "mae": 0.0015132579507775644,
+        "max_abs_error": 0.00324
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 4,
+        "bias": -0.0011946951035367694,
+        "mae": 0.0011946951035367694,
+        "max_abs_error": 0.001730213846667399
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 4,
+      "alpha_range_of_model_branch": [
+        -3.5,
+        0.25
+      ],
+      "common_matched_cd": {
+        "n": 4,
+        "bias": 0.000159961664473286,
+        "mae": 0.0006594617759804002,
+        "max_abs_error": 0.0011488468809073733
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 4,
+        "bias": -0.0003026690332478964,
+        "mae": 0.00038644997039748554,
+        "max_abs_error": 0.0008588684882902663
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 6,
+      "alpha_range_of_model_branch": [
+        -6.25,
+        5.5
+      ],
+      "common_matched_cd": {
+        "n": 6,
+        "bias": -0.001498184700898143,
+        "mae": 0.001498184700898143,
+        "max_abs_error": 0.0018264591439688706
+      }
+    },
+    {
+      "block": "drag-201900",
+      "kind": "drag",
+      "reynolds": 201900,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 11,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 6,
+        "bias": -0.0012306224752897282,
+        "mae": 0.0012306224752897282,
+        "max_abs_error": 0.0015963632506264813
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        3.75
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0010976023391812868,
+        "mae": 0.0010976023391812868,
+        "max_abs_error": 0.0010976023391812868
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 2.9111831151475837e-05,
+        "mae": 2.9111831151475837e-05,
+        "max_abs_error": 2.9111831151475837e-05
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -0.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -5.25,
+        0.25
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0010702666666666666,
+        "mae": 0.0010702666666666666,
+        "max_abs_error": 0.0010702666666666666
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0018225095715117233,
+        "mae": 0.0018225095715117233,
+        "max_abs_error": 0.0018225095715117233
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -6.25,
+        5.5
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.00024682051282051524,
+        "mae": 0.00024682051282051524,
+        "max_abs_error": 0.00024682051282051524
+      }
+    },
+    {
+      "block": "drag-204700",
+      "kind": "drag",
+      "reynolds": 204700,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0003181470344370326,
+        "mae": 0.0003181470344370326,
+        "max_abs_error": 0.0003181470344370326
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -1.75,
+        7.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -0.75,
+        2.5
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -5.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -6.25,
+        5.5
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0035741687979539624,
+        "mae": 0.0035741687979539624,
+        "max_abs_error": 0.0035741687979539624
+      }
+    },
+    {
+      "block": "drag-204200",
+      "kind": "drag",
+      "reynolds": 204200,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 1,
+      "eligible": 1,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0029947168881509292,
+        "mae": 0.0029947168881509292,
+        "max_abs_error": 0.0029947168881509292
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -1.75,
+        0.25
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": -0.0006753846153846142,
+        "mae": 0.0006753846153846142,
+        "max_abs_error": 0.0006753846153846142
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": -0.0005885258714918139,
+        "mae": 0.0005885258714918139,
+        "max_abs_error": 0.0005885258714918139
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -6.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.00048165629266259187,
+        "mae": 0.000733539557563369,
+        "max_abs_error": 0.0015728070175438594
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0006773972119465551,
+        "mae": 0.0006899819628808446,
+        "max_abs_error": 0.0011623463932758545
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -5.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.00047404410760695337,
+        "mae": 0.0010069180506052046,
+        "max_abs_error": 0.0019418181818181817
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.000583393674686371,
+        "mae": 0.0006562478658737713,
+        "max_abs_error": 0.0012618682671134453
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -6.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0010996752947859795,
+        "mae": 0.0010996752947859795,
+        "max_abs_error": 0.0020670161290322567
+      }
+    },
+    {
+      "block": "drag-302600",
+      "kind": "drag",
+      "reynolds": 302600,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 10,
+      "eligible": 8,
+      "model_supported": 8,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 8,
+        "bias": -0.0008238221840219367,
+        "mae": 0.0008238221840219367,
+        "max_abs_error": 0.0018212542539678845
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -5.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "as-built",
+      "ncrit": 7.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 0,
+      "alpha_range_of_model_branch": [
+        -4.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "as-built",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 0,
+        "bias": null,
+        "mae": null,
+        "max_abs_error": null
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 1,
+      "alpha_range_of_model_branch": [
+        -5.5,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0011768942731277526,
+        "mae": 0.0011768942731277526,
+        "max_abs_error": 0.0011768942731277526
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "as-built",
+      "ncrit": 11.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 1,
+        "bias": 0.0003703333191953633,
+        "mae": 0.0003703333191953633,
+        "max_abs_error": 0.0003703333191953633
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "XFOIL",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -5.75,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": 0.0001608059701492517,
+        "mae": 0.0012568059701492532,
+        "max_abs_error": 0.001417611940298505
+      }
+    },
+    {
+      "block": "drag-306500",
+      "kind": "drag",
+      "reynolds": 306500,
+      "geometry": "nominal",
+      "ncrit": 9.0,
+      "solver": "NeuralFoil",
+      "observed": 2,
+      "eligible": 2,
+      "model_supported": 2,
+      "alpha_range_of_model_branch": [
+        -7.0,
+        8.0
+      ],
+      "common_matched_cd": {
+        "n": 2,
+        "bias": -0.00029451514531991276,
+        "mae": 0.0007588543209758446,
+        "max_abs_error": 0.0010533694662957574
+      }
+    }
+  ],
+  "observed_scatter": [
+    {
+      "block": "lift-61400",
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.015001448567855985,
+        "mae": 0.015001448567855985,
+        "max_abs_error": 0.018565789473684202
+      }
+    },
+    {
+      "block": "lift-102100",
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.0016503512984713975,
+        "mae": 0.0017635588456412221,
+        "max_abs_error": 0.003434210526315873
+      }
+    },
+    {
+      "block": "lift-203700",
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.007256765307212698,
+        "mae": 0.007256765307212698,
+        "max_abs_error": 0.008834437086092772
+      }
+    },
+    {
+      "block": "lift-304900",
+      "descending_minus_ascending_cl": {
+        "n": 5,
+        "bias": -0.0047368283332209745,
+        "mae": 0.0047368283332209745,
+        "max_abs_error": 0.00777300613496934
+      }
+    },
+    {
+      "block": "drag-60900",
+      "wake_spread_cd_median": 0.0083,
+      "wake_spread_cd_max": 0.015399999999999997
+    },
+    {
+      "block": "drag-61600",
+      "wake_spread_cd_median": 0.012500000000000002,
+      "wake_spread_cd_max": 0.018300000000000004
+    },
+    {
+      "block": "drag-101100",
+      "wake_spread_cd_median": 0.0039000000000000007,
+      "wake_spread_cd_max": 0.0121
+    },
+    {
+      "block": "drag-102500",
+      "wake_spread_cd_median": 0.0031000000000000003,
+      "wake_spread_cd_max": 0.003599999999999999
+    },
+    {
+      "block": "drag-201900",
+      "wake_spread_cd_median": 0.001599999999999999,
+      "wake_spread_cd_max": 0.0522
+    },
+    {
+      "block": "drag-204700",
+      "wake_spread_cd_median": 0.006799999999999999,
+      "wake_spread_cd_max": 0.006799999999999999
+    },
+    {
+      "block": "drag-204200",
+      "wake_spread_cd_median": 0.003599999999999999,
+      "wake_spread_cd_max": 0.003599999999999999
+    },
+    {
+      "block": "drag-302600",
+      "wake_spread_cd_median": 0.0014000000000000002,
+      "wake_spread_cd_max": 0.0037
+    },
+    {
+      "block": "drag-306500",
+      "wake_spread_cd_median": 0.004450000000000001,
+      "wake_spread_cd_max": 0.005000000000000001
+    }
+  ]
+}

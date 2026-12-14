@@ -37,7 +37,7 @@ def stock_plot(directory):
 
     fig, axes = plt.subplots(4, 3, figsize=(12, 10.7), sharex="col", sharey="col", layout="constrained")
     fig.suptitle("MH45 in the UIUC tunnel · as-built section, free transition at Ncrit 9",
-                 x=.04, ha="left", fontsize=16, weight="semibold")
+                 x=.04, ha="left", fontsize=16, weight="bold")
     for (lift_ax, drag_ax, err_ax), lift_block in zip(axes, (b for b in blocks if b.kind == "lift"), strict=True):
         re = lift_block.reynolds
         drag_blocks = [block for block in blocks if block.kind == "drag" and abs(block.reynolds / re - 1) < .04]
@@ -50,7 +50,7 @@ def stock_plot(directory):
             values = lift_block.readings[indices]
             lift_ax.scatter(values[:, 0], values[:, 1], facecolors=MEASURED if direction == "ascending" else "white",
                             edgecolors=MEASURED, linewidths=.7, s=14, zorder=5, label=f"UIUC {direction}")
-        lift_ax.set_title(f"Lift Re {re:,}", loc="left", fontsize=10, weight="semibold")
+        lift_ax.set_title(f"Lift Re {re:,}", loc="left", fontsize=10, weight="bold")
 
         for block in drag_blocks:
             rows = block.readings
@@ -70,8 +70,8 @@ def stock_plot(directory):
                     err_ax.scatter(matched[:, 0], matched[:, 1] * 1e4, color=PALETTE[solver], s=16,
                                    edgecolor="white", linewidth=.35, label=solver)
         drag_ax.set_title("Drag Re " + " / ".join(f"{block.reynolds:,}" for block in drag_blocks),
-                          loc="left", fontsize=10, weight="semibold")
-        err_ax.set_title("Matched attached points", loc="left", fontsize=10, weight="semibold")
+                          loc="left", fontsize=10, weight="bold")
+        err_ax.set_title("Matched attached points", loc="left", fontsize=10, weight="bold")
         err_ax.axhline(0., color=MEASURED, lw=.75)
         for ax in (lift_ax, drag_ax, err_ax):
             decorate(ax)
@@ -82,10 +82,10 @@ def stock_plot(directory):
         for ax, label in zip(row, ("Section lift coefficient", "Section drag coefficient", "Predicted − measured Cd (×10⁻⁴)")):
             ax.set_ylabel(label)
     axes[0, 0].legend(loc="lower right", frameon=True, fontsize=7, ncol=2)
-    axes[0, 1].legend(loc="upper left", frameon=True, fontsize=7)
-    handles, labels = axes[0, 2].get_legend_handles_labels()
-    distinct = dict(zip(labels, handles))
-    axes[0, 2].legend(distinct.values(), distinct, loc="lower left", frameon=True, fontsize=7)
+    for ax, corner in ((axes[0, 1], "upper left"), (axes[0, 2], "lower left")):
+        handles, labels = ax.get_legend_handles_labels()
+        distinct = dict(zip(labels, handles))
+        ax.legend(distinct.values(), distinct, loc=corner, frameon=True, fontsize=7)
     fig.savefig(directory / "mh45-tunnel-benchmark.png", dpi=155)
     plt.close(fig)
 
@@ -96,7 +96,7 @@ def b19_plot(directory):
     focus = ("centre-12", "critical-inboard-12", "elevon-mid-12")
     fig, axes = plt.subplots(2, len(focus), figsize=(12, 7), layout="constrained")
     fig.suptitle("B19 section sensitivities at 12 m/s · two-dimensional model results",
-                 x=.04, ha="left", fontsize=16, weight="semibold")
+                 x=.04, ha="left", fontsize=16, weight="bold")
     styles = {"nominal": "--", "exported-neutral": "-", "exported-cruise-command": ":"}
     labels = {"nominal": "Stock", "exported-neutral": "Exported", "exported-cruise-command": "Cruise command"}
     names = ("Centreline", "Inboard W7 station", "Elevon midpoint")
@@ -105,7 +105,7 @@ def b19_plot(directory):
         info = next(row for row in report["geometry"] if row["case"] == section)
         tag = " · above measured Re" if info["mh45_re_coverage"]["drag"] == "above_measured" else ""
         lift_ax.set_title(f"{name} · Re {info['reynolds_streamwise']:,}{tag}", loc="left",
-                          fontsize=10, weight="semibold")
+                          fontsize=10, weight="bold")
         for (identifier, form, ncrit, solver), polar in predictions.items():
             if identifier != section or ncrit != 9.:
                 continue

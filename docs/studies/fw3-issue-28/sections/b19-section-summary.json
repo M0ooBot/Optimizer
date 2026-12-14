@@ -1,0 +1,1402 @@
+{
+  "geometry": [
+    {
+      "case": "centre-12",
+      "station_span_m": 0.0,
+      "speed_m_s": 12,
+      "chord_m": 0.48000000863323267,
+      "twist_deg": -0.0016125200519011447,
+      "reynolds_streamwise": 375712,
+      "mach": 0.034961590318422324,
+      "neutral_vertical_t_over_c": 0.1244526431621839,
+      "mh45_re_coverage": {
+        "lift": "above_measured",
+        "drag": "above_measured"
+      },
+      "hinge_fraction": null,
+      "cruise_deflection_deg": 0.0
+    },
+    {
+      "case": "critical-inboard-12",
+      "station_span_m": 0.08436749425015752,
+      "speed_m_s": 12,
+      "chord_m": 0.3254567360360651,
+      "twist_deg": -0.2529457182752546,
+      "reynolds_streamwise": 254746,
+      "mach": 0.034961590318422324,
+      "neutral_vertical_t_over_c": 0.1284757512637111,
+      "mh45_re_coverage": {
+        "lift": "within_measured",
+        "drag": "within_measured"
+      },
+      "hinge_fraction": null,
+      "cruise_deflection_deg": 0.0
+    },
+    {
+      "case": "centre-joint-12",
+      "station_span_m": 0.15,
+      "speed_m_s": 12,
+      "chord_m": 0.24800000005891784,
+      "twist_deg": -0.8999999999999792,
+      "reynolds_streamwise": 194118,
+      "mach": 0.034961590318422324,
+      "neutral_vertical_t_over_c": 0.13067977801789707,
+      "mh45_re_coverage": {
+        "lift": "within_measured",
+        "drag": "within_measured"
+      },
+      "hinge_fraction": null,
+      "cruise_deflection_deg": 0.0
+    },
+    {
+      "case": "elevon-mid-12",
+      "station_span_m": 0.346315,
+      "speed_m_s": 12,
+      "chord_m": 0.22627500006060897,
+      "twist_deg": -4.269819737323446,
+      "reynolds_streamwise": 177113,
+      "mach": 0.034961590318422324,
+      "neutral_vertical_t_over_c": 0.12451587988376199,
+      "mh45_re_coverage": {
+        "lift": "within_measured",
+        "drag": "within_measured"
+      },
+      "hinge_fraction": 0.6397287731205568,
+      "cruise_deflection_deg": 4.86756
+    },
+    {
+      "case": "centre-16",
+      "station_span_m": 0.0,
+      "speed_m_s": 16.0,
+      "chord_m": 0.48000000863323267,
+      "twist_deg": -0.0016125200519011447,
+      "reynolds_streamwise": 500950,
+      "mach": 0.04661545375789643,
+      "neutral_vertical_t_over_c": 0.1244526431621839,
+      "mh45_re_coverage": {
+        "lift": "above_measured",
+        "drag": "above_measured"
+      },
+      "hinge_fraction": null,
+      "cruise_deflection_deg": 0.0
+    },
+    {
+      "case": "elevon-mid-16",
+      "station_span_m": 0.346315,
+      "speed_m_s": 16.0,
+      "chord_m": 0.22627500006060897,
+      "twist_deg": -4.269819737323446,
+      "reynolds_streamwise": 236151,
+      "mach": 0.04661545375789643,
+      "neutral_vertical_t_over_c": 0.12451587988376199,
+      "mh45_re_coverage": {
+        "lift": "within_measured",
+        "drag": "within_measured"
+      },
+      "hinge_fraction": 0.6397287731205568,
+      "cruise_deflection_deg": 4.86756
+    }
+  ],
+  "sampled_polars": [
+    {
+      "case": "centre-12",
+      "geometry": "nominal",
+      "solver": "XFOIL",
+      "reynolds": 375712,
+      "at_alpha_0_deg": {
+        "cl": 0.1287,
+        "cd": 0.0068,
+        "cm": -0.0111
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.0,
+        "sampled_cl": 1.2358,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.75,
+          13.25
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.5087548638132297,
+          "predicted_cd": 0.006820700389105058,
+          "predicted_top_xtr": 0.6569727626459144,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3599624060150375,
+          "predicted_cd": 0.007804774436090226,
+          "predicted_top_xtr": 0.4772748120300752,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.2176470588235295,
+          "predicted_cd": 0.010720823529411765,
+          "predicted_top_xtr": 0.24571529411764703,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "centre-12",
+      "geometry": "nominal",
+      "solver": "NeuralFoil",
+      "reynolds": 375712,
+      "at_alpha_0_deg": {
+        "cl": 0.08765055540310165,
+        "cd": 0.007198634470544961,
+        "cm": -0.0022366429672085303,
+        "confidence": 0.9828540933048314
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.0,
+        "sampled_cl": 1.230594827640126,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.75,
+          13.25
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9349939350427449,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.732981947442796,
+          "predicted_cd": 0.0073367473997904414,
+          "predicted_confidence": 0.9835901204342248,
+          "predicted_top_xtr": 0.6320690519092675,
+          "predicted_bottom_xtr": 0.9923831100321054
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.2650237262074997,
+          "predicted_cd": 0.008062552605312174,
+          "predicted_confidence": 0.9836718037051331,
+          "predicted_top_xtr": 0.47757056505453227,
+          "predicted_bottom_xtr": 0.9999965644869003
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.198443689011299,
+          "predicted_cd": 0.010880552502453001,
+          "predicted_confidence": 0.9827147146821245,
+          "predicted_top_xtr": 0.23803035518477345,
+          "predicted_bottom_xtr": 0.9999896370657715
+        }
+      }
+    },
+    {
+      "case": "centre-12",
+      "geometry": "exported-neutral",
+      "solver": "XFOIL",
+      "reynolds": 375712,
+      "at_alpha_0_deg": {
+        "cl": 0.0748,
+        "cd": 0.00774,
+        "cm": -0.0001
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 14.5,
+        "sampled_cl": 1.3938,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          14.25,
+          14.75
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.9946555819477436,
+          "predicted_cd": 0.007458931116389548,
+          "predicted_top_xtr": 0.5873714964370546,
+          "predicted_bottom_xtr": 0.9551897862232779
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.390909090909091,
+          "predicted_cd": 0.008440181818181819,
+          "predicted_top_xtr": 0.45195272727272723,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.123616236162363,
+          "predicted_cd": 0.010778450184501846,
+          "predicted_top_xtr": 0.3006763837638376,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "centre-12",
+      "geometry": "exported-neutral",
+      "solver": "NeuralFoil",
+      "reynolds": 375712,
+      "at_alpha_0_deg": {
+        "cl": 0.07627857306598163,
+        "cd": 0.008171600320522101,
+        "cm": 0.0004560029565307067,
+        "confidence": 0.9810508216288986
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.5,
+        "sampled_cl": 1.3418510780633575,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.25,
+          13.75
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9693661874515288,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 1.0297444525268649,
+          "predicted_cd": 0.007919378436347015,
+          "predicted_confidence": 0.9826537099165762,
+          "predicted_top_xtr": 0.5840488888198291,
+          "predicted_bottom_xtr": 0.9015881933877962
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.2948329781570593,
+          "predicted_cd": 0.008655521777702044,
+          "predicted_confidence": 0.9830360287488958,
+          "predicted_top_xtr": 0.45544185005494914,
+          "predicted_bottom_xtr": 0.9999964900205576
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.11912626575059,
+          "predicted_cd": 0.0110484613750591,
+          "predicted_confidence": 0.9816075955723942,
+          "predicted_top_xtr": 0.28547887543025885,
+          "predicted_bottom_xtr": 0.9999898405737718
+        }
+      }
+    },
+    {
+      "case": "critical-inboard-12",
+      "geometry": "nominal",
+      "solver": "XFOIL",
+      "reynolds": 254746,
+      "at_alpha_0_deg": {
+        "cl": 0.1557,
+        "cd": 0.00821,
+        "cm": -0.0173
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1866,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.4457831325301206,
+          "predicted_cd": 0.008217831325301204,
+          "predicted_top_xtr": 0.6930722891566264,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.339622641509434,
+          "predicted_cd": 0.00904377358490566,
+          "predicted_top_xtr": 0.519145283018868,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.225393700787402,
+          "predicted_cd": 0.012093582677165355,
+          "predicted_top_xtr": 0.2781933070866141,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "critical-inboard-12",
+      "geometry": "nominal",
+      "solver": "NeuralFoil",
+      "reynolds": 254746,
+      "at_alpha_0_deg": {
+        "cl": 0.12013228253282233,
+        "cd": 0.00860116971798615,
+        "cm": -0.009911547216805452,
+        "confidence": 0.9852492372012135
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.1986946730864938,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "confidence_at_sampled_peak": 0.880258939053291,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.5601670166692071,
+          "predicted_cd": 0.008764422331739683,
+          "predicted_confidence": 0.9859400641991908,
+          "predicted_top_xtr": 0.679620130411858,
+          "predicted_bottom_xtr": 0.9999987189770809
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3020831479393404,
+          "predicted_cd": 0.009356113697677252,
+          "predicted_confidence": 0.9873059897107441,
+          "predicted_top_xtr": 0.51945591261817,
+          "predicted_bottom_xtr": 0.9999965113851847
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.242393096155633,
+          "predicted_cd": 0.012449025792848723,
+          "predicted_confidence": 0.985640030602099,
+          "predicted_top_xtr": 0.2672812686832331,
+          "predicted_bottom_xtr": 0.9999894789388976
+        }
+      }
+    },
+    {
+      "case": "critical-inboard-12",
+      "geometry": "exported-neutral",
+      "solver": "XFOIL",
+      "reynolds": 254746,
+      "at_alpha_0_deg": {
+        "cl": 0.0734,
+        "cd": 0.00923,
+        "cm": 0.0003
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 14.25,
+        "sampled_cl": 1.357,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          14.0,
+          14.5
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.8722098214285715,
+          "predicted_cd": 0.009114441964285715,
+          "predicted_top_xtr": 0.6173383928571429,
+          "predicted_bottom_xtr": 0.9691299107142858
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.372262773722628,
+          "predicted_cd": 0.009973357664233577,
+          "predicted_top_xtr": 0.48415547445255475,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.115740740740741,
+          "predicted_cd": 0.01247888888888889,
+          "predicted_top_xtr": 0.33271851851851847,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "critical-inboard-12",
+      "geometry": "exported-neutral",
+      "solver": "NeuralFoil",
+      "reynolds": 254746,
+      "at_alpha_0_deg": {
+        "cl": 0.07734014535996064,
+        "cd": 0.00967238513554248,
+        "cm": 0.0003192917969174992,
+        "confidence": 0.9836523952059172
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.5,
+        "sampled_cl": 1.3147345799300703,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.25,
+          13.75
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9682601170298666,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.9407233017660186,
+          "predicted_cd": 0.009550952390234442,
+          "predicted_confidence": 0.985034383606091,
+          "predicted_top_xtr": 0.6099686651174564,
+          "predicted_bottom_xtr": 0.9245287250882903
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.2382273394849475,
+          "predicted_cd": 0.010228146568423859,
+          "predicted_confidence": 0.9862382480397417,
+          "predicted_top_xtr": 0.4903499427507721,
+          "predicted_bottom_xtr": 0.9999965703339015
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.121375613580134,
+          "predicted_cd": 0.012776155806750901,
+          "predicted_confidence": 0.9850621942289959,
+          "predicted_top_xtr": 0.31791464769200506,
+          "predicted_bottom_xtr": 0.9999898324206893
+        }
+      }
+    },
+    {
+      "case": "centre-joint-12",
+      "geometry": "nominal",
+      "solver": "XFOIL",
+      "reynolds": 194118,
+      "at_alpha_0_deg": {
+        "cl": 0.1651,
+        "cd": 0.00951,
+        "cm": -0.0201
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.176,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.3648373983739839,
+          "predicted_cd": 0.00952459349593496,
+          "predicted_top_xtr": 0.7219959349593497,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3139312977099236,
+          "predicted_cd": 0.01022324427480916,
+          "predicted_top_xtr": 0.5498645038167939,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.23,
+          "predicted_cd": 0.013347999999999999,
+          "predicted_top_xtr": 0.301968,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "centre-joint-12",
+      "geometry": "nominal",
+      "solver": "NeuralFoil",
+      "reynolds": 194118,
+      "at_alpha_0_deg": {
+        "cl": 0.14774516959030828,
+        "cd": 0.009856900285584261,
+        "cm": -0.01623904339888143,
+        "confidence": 0.9854081473777111
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.1932397278426747,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "confidence_at_sampled_peak": 0.8772212215169577,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.416380408387282,
+          "predicted_cd": 0.009965696698150272,
+          "predicted_confidence": 0.9859595471784212,
+          "predicted_top_xtr": 0.716418985937591,
+          "predicted_bottom_xtr": 0.9999987359800283
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3222210604388565,
+          "predicted_cd": 0.01058859187189935,
+          "predicted_confidence": 0.9885828959969136,
+          "predicted_top_xtr": 0.548182651543481,
+          "predicted_bottom_xtr": 0.9999964825299664
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.25184884057911,
+          "predicted_cd": 0.013803942536538725,
+          "predicted_confidence": 0.9873840921038509,
+          "predicted_top_xtr": 0.29283405177475036,
+          "predicted_bottom_xtr": 0.9999894443537719
+        }
+      }
+    },
+    {
+      "case": "centre-joint-12",
+      "geometry": "exported-neutral",
+      "solver": "XFOIL",
+      "reynolds": 194118,
+      "at_alpha_0_deg": {
+        "cl": 0.074,
+        "cd": 0.01076,
+        "cm": 0.0003
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 14.25,
+        "sampled_cl": 1.3511,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          14.0,
+          14.5
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.7574110671936759,
+          "predicted_cd": 0.01072,
+          "predicted_top_xtr": 0.6423116600790514,
+          "predicted_bottom_xtr": 0.980548418972332
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.358455882352941,
+          "predicted_cd": 0.011379411764705883,
+          "predicted_top_xtr": 0.5079867647058823,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.1123595505617985,
+          "predicted_cd": 0.014043820224719101,
+          "predicted_top_xtr": 0.35629775280898873,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "centre-joint-12",
+      "geometry": "exported-neutral",
+      "solver": "NeuralFoil",
+      "reynolds": 194118,
+      "at_alpha_0_deg": {
+        "cl": 0.08201183151985326,
+        "cd": 0.011097948922286797,
+        "cm": -0.0008418035289366525,
+        "confidence": 0.9838873984759581
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.5,
+        "sampled_cl": 1.3091370815316767,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.25,
+          13.75
+        ]
+      },
+      "confidence_at_sampled_peak": 0.968489975377299,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.8570097751355126,
+          "predicted_cd": 0.011150116341343743,
+          "predicted_confidence": 0.9850589617082102,
+          "predicted_top_xtr": 0.6304449626061105,
+          "predicted_bottom_xtr": 0.9433294723043517
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.2499672366597276,
+          "predicted_cd": 0.011670096329105881,
+          "predicted_confidence": 0.9874553098163417,
+          "predicted_top_xtr": 0.5124338920711765,
+          "predicted_bottom_xtr": 0.9999965572257241
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.136110131224994,
+          "predicted_cd": 0.014350951983663119,
+          "predicted_confidence": 0.9873740082918547,
+          "predicted_top_xtr": 0.34377124912531515,
+          "predicted_bottom_xtr": 0.9999897853501903
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-12",
+      "geometry": "nominal",
+      "solver": "XFOIL",
+      "reynolds": 177113,
+      "at_alpha_0_deg": {
+        "cl": 0.1699,
+        "cd": 0.01002,
+        "cm": -0.0216
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.25,
+        "sampled_cl": 1.1775,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.0,
+          12.5
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.32097457627118653,
+          "predicted_cd": 0.010045677966101695,
+          "predicted_top_xtr": 0.7324771186440678,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.30019305019305,
+          "predicted_cd": 0.010696100386100386,
+          "predicted_top_xtr": 0.5599455598455598,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.23069105691057,
+          "predicted_cd": 0.013836016260162603,
+          "predicted_top_xtr": 0.31055365853658523,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-12",
+      "geometry": "nominal",
+      "solver": "NeuralFoil",
+      "reynolds": 177113,
+      "at_alpha_0_deg": {
+        "cl": 0.15824293996404082,
+        "cd": 0.01031535944774943,
+        "cm": -0.018596163425210213,
+        "confidence": 0.9853218146182817
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.75,
+        "sampled_cl": 1.193060395597702,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.5,
+          13.0
+        ]
+      },
+      "confidence_at_sampled_peak": 0.8698622929592711,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.3538814287685334,
+          "predicted_cd": 0.0104009773097678,
+          "predicted_confidence": 0.9857782700860631,
+          "predicted_top_xtr": 0.7291624085848645,
+          "predicted_bottom_xtr": 0.9999987390817573
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3236352265786753,
+          "predicted_cd": 0.011088956806499262,
+          "predicted_confidence": 0.988795266583859,
+          "predicted_top_xtr": 0.5574651996876616,
+          "predicted_bottom_xtr": 0.9999964805036357
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.250629056104805,
+          "predicted_cd": 0.014314465597915216,
+          "predicted_confidence": 0.9879311529726277,
+          "predicted_top_xtr": 0.3023934061931897,
+          "predicted_bottom_xtr": 0.9999894491145882
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-12",
+      "geometry": "exported-neutral",
+      "solver": "XFOIL",
+      "reynolds": 177113,
+      "at_alpha_0_deg": {
+        "cl": 0.0986,
+        "cd": 0.01112,
+        "cm": -0.0044
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 14.25,
+        "sampled_cl": 1.3299,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          14.0,
+          14.5
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.5491803278688525,
+          "predicted_cd": 0.011102131147540984,
+          "predicted_top_xtr": 0.6695950819672131,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3914233576642334,
+          "predicted_cd": 0.01172485401459854,
+          "predicted_top_xtr": 0.5227408759124088,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.138059701492537,
+          "predicted_cd": 0.01441776119402985,
+          "predicted_top_xtr": 0.3576955223880597,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-12",
+      "geometry": "exported-neutral",
+      "solver": "NeuralFoil",
+      "reynolds": 177113,
+      "at_alpha_0_deg": {
+        "cl": 0.09429959963742379,
+        "cd": 0.011358240475639322,
+        "cm": -0.003645565702602954,
+        "confidence": 0.9831252155602029
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.5,
+        "sampled_cl": 1.2880368529247255,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.25,
+          13.75
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9631150269975775,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.7304853722217635,
+          "predicted_cd": 0.01154878390479285,
+          "predicted_confidence": 0.9840629866877901,
+          "predicted_top_xtr": 0.6549866363181864,
+          "predicted_bottom_xtr": 0.9733805609277878
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.32711000750028,
+          "predicted_cd": 0.01199850195365068,
+          "predicted_confidence": 0.9874056457665076,
+          "predicted_top_xtr": 0.5246991763606574,
+          "predicted_bottom_xtr": 0.9999964458752905
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.1697216302387154,
+          "predicted_cd": 0.014822290007626802,
+          "predicted_confidence": 0.9876727666760874,
+          "predicted_top_xtr": 0.34834708680331866,
+          "predicted_bottom_xtr": 0.9999896635950468
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-12",
+      "geometry": "exported-cruise-command",
+      "solver": "XFOIL",
+      "reynolds": 177113,
+      "at_alpha_0_deg": {
+        "cl": 0.5032,
+        "cd": 0.0127,
+        "cm": -0.0621
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.4417,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {},
+        "0.5": {
+          "predicted_alpha_deg": -0.019704433497536866,
+          "predicted_cd": 0.01274886699507389,
+          "predicted_top_xtr": 0.7278300492610837,
+          "predicted_bottom_xtr": 0.9828990147783252
+        },
+        "0.8": {
+          "predicted_alpha_deg": 2.686567164179105,
+          "predicted_cd": 0.012363731343283581,
+          "predicted_top_xtr": 0.5234522388059701,
+          "predicted_bottom_xtr": 0.9999
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-12",
+      "geometry": "exported-cruise-command",
+      "solver": "NeuralFoil",
+      "reynolds": 177113,
+      "at_alpha_0_deg": {
+        "cl": 0.5024179920642798,
+        "cd": 0.012355605589430859,
+        "cm": -0.061491433228353695,
+        "confidence": 0.9786754707724187
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.0,
+        "sampled_cl": 1.4036053916659113,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.75,
+          12.25
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9613438215670259,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": -2.980350803697101,
+          "predicted_cd": 0.015630356423933855,
+          "predicted_confidence": 0.9594470115252143,
+          "predicted_top_xtr": 0.819894849207393,
+          "predicted_bottom_xtr": 0.5392279094045958
+        },
+        "0.5": {
+          "predicted_alpha_deg": -0.02317106292236501,
+          "predicted_cd": 0.01237995726283209,
+          "predicted_confidence": 0.9785448437851982,
+          "predicted_top_xtr": 0.7267619910957578,
+          "predicted_bottom_xtr": 0.8871945679672391
+        },
+        "0.8": {
+          "predicted_alpha_deg": 2.716366563285237,
+          "predicted_cd": 0.01263328295775426,
+          "predicted_confidence": 0.9872112477817448,
+          "predicted_top_xtr": 0.504447690244267,
+          "predicted_bottom_xtr": 0.999994424509928
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-12",
+      "geometry": "exported-cruise-command",
+      "solver": "NeuralFoil production control",
+      "reynolds": 177113,
+      "at_alpha_0_deg": {
+        "cl": 0.5120250697564344,
+        "cd": 0.013170519142423174,
+        "cm": -0.00910163824608204,
+        "confidence": 0.9875100934190368
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 10.75,
+        "sampled_cl": 1.2975627797378095,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.5,
+          11.0
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9576564956382553,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": -2.7126714350287093,
+          "predicted_cd": 0.012625436926506398,
+          "predicted_confidence": 0.9840642518384921,
+          "predicted_top_xtr": 0.6549823364596127,
+          "predicted_bottom_xtr": 0.973319555072574
+        },
+        "0.5": {
+          "predicted_alpha_deg": -0.11644792851617378,
+          "predicted_cd": 0.013117904834192638,
+          "predicted_confidence": 0.9874052479125738,
+          "predicted_top_xtr": 0.5246867839094254,
+          "predicted_bottom_xtr": 0.9999986748233064
+        },
+        "0.8": {
+          "predicted_alpha_deg": 2.725753997096436,
+          "predicted_cd": 0.01620129749807084,
+          "predicted_confidence": 0.9876737079516084,
+          "predicted_top_xtr": 0.3483579712171759,
+          "predicted_bottom_xtr": 0.9999972153054528
+        }
+      }
+    },
+    {
+      "case": "centre-16",
+      "geometry": "nominal",
+      "solver": "XFOIL",
+      "reynolds": 500950,
+      "at_alpha_0_deg": {
+        "cl": 0.0978,
+        "cd": 0.00593,
+        "cm": -0.0046
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.282,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.5986666666666667,
+          "predicted_cd": 0.00604184,
+          "predicted_top_xtr": 0.6286298666666666,
+          "predicted_bottom_xtr": 0.9968522666666667
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.365671641791045,
+          "predicted_cd": 0.007114029850746269,
+          "predicted_top_xtr": 0.44742537313432834,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {}
+      }
+    },
+    {
+      "case": "centre-16",
+      "geometry": "nominal",
+      "solver": "NeuralFoil",
+      "reynolds": 500950,
+      "at_alpha_0_deg": {
+        "cl": 0.07277877938432795,
+        "cd": 0.006487946514486832,
+        "cm": 0.0010966213895895545,
+        "confidence": 0.9788660315551427
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.274565762668008,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9548403149959036,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.8661065501934235,
+          "predicted_cd": 0.00652340636014271,
+          "predicted_confidence": 0.979675881674765,
+          "predicted_top_xtr": 0.6021350306738866,
+          "predicted_bottom_xtr": 0.9739106852253484
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.255883618049552,
+          "predicted_cd": 0.007327943076706625,
+          "predicted_confidence": 0.9795365618046773,
+          "predicted_top_xtr": 0.4476061557995848,
+          "predicted_bottom_xtr": 0.9999965775835814
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.147293290861177,
+          "predicted_cd": 0.009954446645661573,
+          "predicted_confidence": 0.9802261832242674,
+          "predicted_top_xtr": 0.22110523654735253,
+          "predicted_bottom_xtr": 0.9999898211013043
+        }
+      }
+    },
+    {
+      "case": "centre-16",
+      "geometry": "exported-neutral",
+      "solver": "XFOIL",
+      "reynolds": 500950,
+      "at_alpha_0_deg": {
+        "cl": 0.0769,
+        "cd": 0.00712,
+        "cm": -0.0005
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 14.5,
+        "sampled_cl": 1.4438,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          14.25,
+          14.75
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 1.1103988603988606,
+          "predicted_cd": 0.00666,
+          "predicted_top_xtr": 0.5583709401709402,
+          "predicted_bottom_xtr": 0.9128498575498576
+        },
+        "0.5": {},
+        "0.8": {}
+      }
+    },
+    {
+      "case": "centre-16",
+      "geometry": "exported-neutral",
+      "solver": "NeuralFoil",
+      "reynolds": 500950,
+      "at_alpha_0_deg": {
+        "cl": 0.07730250304624715,
+        "cd": 0.007473007436983761,
+        "cm": -6.62092334738487e-05,
+        "confidence": 0.9759265444836824
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.75,
+        "sampled_cl": 1.3806773498449312,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.5,
+          14.0
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9698797359781788,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 1.0796950605284337,
+          "predicted_cd": 0.007181585235191538,
+          "predicted_confidence": 0.9778503256522304,
+          "predicted_top_xtr": 0.5614578149739246,
+          "predicted_bottom_xtr": 0.8665070068235418
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3462286344744077,
+          "predicted_cd": 0.007831411106731242,
+          "predicted_confidence": 0.9785230970890025,
+          "predicted_top_xtr": 0.4284588897193593,
+          "predicted_bottom_xtr": 0.9999964157847369
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.074662549746758,
+          "predicted_cd": 0.010067710214425233,
+          "predicted_confidence": 0.9780511689529223,
+          "predicted_top_xtr": 0.2695802541756755,
+          "predicted_bottom_xtr": 0.9999900017388629
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-16",
+      "geometry": "nominal",
+      "solver": "XFOIL",
+      "reynolds": 236151,
+      "at_alpha_0_deg": {
+        "cl": 0.1583,
+        "cd": 0.00854,
+        "cm": -0.018
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.1833,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.4285714285714288,
+          "predicted_cd": 0.008557142857142857,
+          "predicted_top_xtr": 0.7012142857142857,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.3301526717557253,
+          "predicted_cd": 0.009338091603053435,
+          "predicted_top_xtr": 0.5270725190839695,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.224000000000001,
+          "predicted_cd": 0.01244632,
+          "predicted_top_xtr": 0.28463359999999993,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-16",
+      "geometry": "nominal",
+      "solver": "NeuralFoil",
+      "reynolds": 236151,
+      "at_alpha_0_deg": {
+        "cl": 0.1274454167055899,
+        "cd": 0.00893278579893903,
+        "cm": -0.01160842898152088,
+        "confidence": 0.9853842862772648
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.0,
+        "sampled_cl": 1.1967581942182857,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.75,
+          13.25
+        ]
+      },
+      "confidence_at_sampled_peak": 0.8835022377614458,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.5220688861159837,
+          "predicted_cd": 0.009085415066962357,
+          "predicted_confidence": 0.9860516229583954,
+          "predicted_top_xtr": 0.6898203882679347,
+          "predicted_bottom_xtr": 0.9999987271157027
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.307209484914696,
+          "predicted_cd": 0.00966530727455553,
+          "predicted_confidence": 0.9877624013389096,
+          "predicted_top_xtr": 0.5277692148036268,
+          "predicted_bottom_xtr": 0.9999965040397574
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.2433847085504395,
+          "predicted_cd": 0.012798390946264832,
+          "predicted_confidence": 0.9861503563380296,
+          "predicted_top_xtr": 0.2742553756268587,
+          "predicted_bottom_xtr": 0.999989475371146
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-16",
+      "geometry": "exported-neutral",
+      "solver": "XFOIL",
+      "reynolds": 236151,
+      "at_alpha_0_deg": {
+        "cl": 0.0718,
+        "cd": 0.00938,
+        "cm": 0.001
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 14.0,
+        "sampled_cl": 1.3397,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.75,
+          14.25
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.7161458333333335,
+          "predicted_cd": 0.009397291666666667,
+          "predicted_top_xtr": 0.6386875,
+          "predicted_bottom_xtr": 0.9938614583333334
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.422661870503597,
+          "predicted_cd": 0.010230503597122301,
+          "predicted_top_xtr": 0.4935474820143885,
+          "predicted_bottom_xtr": 1.0
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.137453874538745,
+          "predicted_cd": 0.012825940959409594,
+          "predicted_top_xtr": 0.33496273062730625,
+          "predicted_bottom_xtr": 1.0
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-16",
+      "geometry": "exported-neutral",
+      "solver": "NeuralFoil",
+      "reynolds": 236151,
+      "at_alpha_0_deg": {
+        "cl": 0.07870321169678196,
+        "cd": 0.009820899138384093,
+        "cm": -6.314463788340825e-05,
+        "confidence": 0.9831957399839447
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 13.25,
+        "sampled_cl": 1.298961935921716,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          13.0,
+          13.5
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9667193847534936,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": 0.8808140375647693,
+          "predicted_cd": 0.009846959389125184,
+          "predicted_confidence": 0.9844791892947563,
+          "predicted_top_xtr": 0.6246147850507316,
+          "predicted_bottom_xtr": 0.9506532051746447
+        },
+        "0.5": {
+          "predicted_alpha_deg": 3.311412463977244,
+          "predicted_cd": 0.01047084207721738,
+          "predicted_confidence": 0.9863384017624219,
+          "predicted_top_xtr": 0.4993897840904096,
+          "predicted_bottom_xtr": 0.9999964685348797
+        },
+        "0.8": {
+          "predicted_alpha_deg": 6.165474859275624,
+          "predicted_cd": 0.013131074618676514,
+          "predicted_confidence": 0.985436729462871,
+          "predicted_top_xtr": 0.3210147394662864,
+          "predicted_bottom_xtr": 0.9999896789793359
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-16",
+      "geometry": "exported-cruise-command",
+      "solver": "XFOIL",
+      "reynolds": 236151,
+      "at_alpha_0_deg": {
+        "cl": 0.4912,
+        "cd": 0.01112,
+        "cm": -0.0582
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.5,
+        "sampled_cl": 1.4539,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          12.25,
+          12.75
+        ]
+      },
+      "confidence_at_sampled_peak": null,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": -2.686411149825784,
+          "predicted_cd": 0.01328,
+          "predicted_top_xtr": 0.7982905923344947,
+          "predicted_bottom_xtr": 0.5392125435540069
+        },
+        "0.5": {
+          "predicted_alpha_deg": 0.08593749999999972,
+          "predicted_cd": 0.010951562500000001,
+          "predicted_top_xtr": 0.71116875,
+          "predicted_bottom_xtr": 0.735240625
+        },
+        "0.8": {}
+      }
+    },
+    {
+      "case": "elevon-mid-16",
+      "geometry": "exported-cruise-command",
+      "solver": "NeuralFoil",
+      "reynolds": 236151,
+      "at_alpha_0_deg": {
+        "cl": 0.49228354704476224,
+        "cd": 0.010466991597922084,
+        "cm": -0.05870474559633744,
+        "confidence": 0.9804384602432861
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 12.0,
+        "sampled_cl": 1.415588834782661,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          11.75,
+          12.25
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9641656174433583,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": -2.763322540580489,
+          "predicted_cd": 0.012614296657203018,
+          "predicted_confidence": 0.9628557519030342,
+          "predicted_top_xtr": 0.7953426186869487,
+          "predicted_bottom_xtr": 0.5201839391363403
+        },
+        "0.5": {
+          "predicted_alpha_deg": 0.07053345871337363,
+          "predicted_cd": 0.010422473303472542,
+          "predicted_confidence": 0.9806980622694687,
+          "predicted_top_xtr": 0.6962581473045667,
+          "predicted_bottom_xtr": 0.8354366467513085
+        },
+        "0.8": {
+          "predicted_alpha_deg": 2.726921528104182,
+          "predicted_cd": 0.011225321486650716,
+          "predicted_confidence": 0.9858780250266848,
+          "predicted_top_xtr": 0.46732780926870654,
+          "predicted_bottom_xtr": 0.9999944028988802
+        }
+      }
+    },
+    {
+      "case": "elevon-mid-16",
+      "geometry": "exported-cruise-command",
+      "solver": "NeuralFoil production control",
+      "reynolds": 236151,
+      "at_alpha_0_deg": {
+        "cl": 0.5140258969298035,
+        "cd": 0.01150842522187775,
+        "cm": -0.008626917620776156,
+        "confidence": 0.986393747518375
+      },
+      "positive_sampled_peak": {
+        "alpha_deg": 10.25,
+        "sampled_cl": 1.3073174454387355,
+        "bracketed": true,
+        "alpha_bracket_deg": [
+          10.0,
+          10.5
+        ]
+      },
+      "confidence_at_sampled_peak": 0.9637768724989444,
+      "at_matched_cl": {
+        "0.2": {
+          "predicted_alpha_deg": -2.562779349944216,
+          "predicted_cd": 0.010765035201624617,
+          "predicted_confidence": 0.9844799562895579,
+          "predicted_top_xtr": 0.6246109236361979,
+          "predicted_bottom_xtr": 0.9507159121864939
+        },
+        "0.5": {
+          "predicted_alpha_deg": -0.13203386599484235,
+          "predicted_cd": 0.011447955641129775,
+          "predicted_confidence": 0.9863374132076028,
+          "predicted_top_xtr": 0.49937216576509774,
+          "predicted_bottom_xtr": 0.9999986695614947
+        },
+        "0.8": {
+          "predicted_alpha_deg": 2.7215534166646504,
+          "predicted_cd": 0.01435289990662822,
+          "predicted_confidence": 0.9854362784673214,
+          "predicted_top_xtr": 0.3209872393963351,
+          "predicted_bottom_xtr": 0.999997219913782
+        }
+      }
+    }
+  ],
+  "environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.12.14",
+    "bindings": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "matplotlib": "3.11.1"
+    },
+    "xfoil_version": "6.99",
+    "xfoil_binary_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd",
+    "xfoil_upstream_6_99_source_sha256": "5c0250643f52ce0e75d7338ae2504ce7907f2d49a30f921826717b8ac12ebe40",
+    "xfoil_panels": 160,
+    "xfoil_iteration_cap": 160,
+    "neuralfoil_model_size": "medium",
+    "upper_and_lower_forced_transition_xc": [
+      1.0,
+      1.0
+    ]
+  },
+  "archive_sha256": "170576000436dcd8c06dc44837729d69726936da0dc85816e167ea2d6520e4e8",
+  "sections_json_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+  "nominal_mh45_sha256": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612",
+  "definition_thickness_scales": {
+    "centre": 1.26,
+    "outer_fraction_0": 1.32,
+    "outer_fraction_1": 1.16
+  },
+  "scope": "2D section sensitivity with free stream and streamwise physical chord, using original bare wing stations. No sweep velocity projection, induction, gap or seal model.",
+  "control_geometry": "AeroSandbox rotates the aft contour about the lower surface hinge for positive command. The explicit contour feeds XFOIL and NeuralFoil. A separately labelled production NeuralFoil method uses its angle shift and drag multiplier on the neutral contour."
+}
