@@ -119,7 +119,7 @@ def test_true_scale_ananda_and_thesis_reference():
     assert geometry.qc[0, 0] == pytest.approx(0.022225)
     truth = references(study)
     assert truth[(100000, "up")]["cl"] == pytest.approx(0.710744)
-    assert truth[(80000, "up")]["cd"] == pytest.approx(0.0855334)
+    assert truth[(80000, "up")]["cd"] == pytest.approx(0.0855123711)
 
 
 def test_flow5_dense_grid_coarse_geometry_control(tmp_path):
@@ -144,3 +144,26 @@ def test_flow5_dense_grid_coarse_geometry_control(tmp_path):
     _, dense, _ = flow5_xml_centres(shape, dense_dir/"plane.xml")
     _, coarse, _ = flow5_xml_centres(shape, coarse_dir/"plane.xml")
     assert np.max(np.abs(dense[0]-coarse[0])) > 0.005
+
+
+def test_ananda_reports_only_comparable_total_drag(tmp_path):
+    import csv
+    from pathlib import Path
+
+    from followup import references, score
+
+    study = Path(__file__).resolve().parents[3]/"docs/studies/fw3-issue-28"
+    scores = [
+        dict(id="thin", configuration="thin-inviscid", reynolds="80000", cl="0.7", cd="0.04", cm="-0.15"),
+        dict(id="thick", configuration="thick-xfoil", reynolds="80000", cl="0.7", cd="0.09", cm="-0.15"),
+    ]
+    score(scores, references(study), tmp_path)
+    with (tmp_path/"ananda-comparison.csv").open(newline="", encoding="utf-8") as file:
+        results = {(row["id"], row["branch"]): row for row in csv.DictReader(file)}
+    thin = results[("thin", "up")]
+    assert thin["pred_minus_tunnel_cd"] == ""
+    assert thin["drag_prediction_kind"] == "inviscid"
+    assert float(thin["cd"]) == pytest.approx(0.04)
+    assert float(thin["pred_minus_tunnel_cl"]) == pytest.approx(0.16494845)
+    assert thin["tunnel_source"] == "thesis run 0433aj"
+    assert float(results[("thick", "up")]["pred_minus_tunnel_cd"]) == pytest.approx(0.004487629)

@@ -62,22 +62,16 @@ def measured_geometry(path):
 
 
 def references(inputs):
-    if inputs is None:
-        return {}
-    with (inputs/"cfd/fx63137-ananda-holdout.csv").open() as file:
-        exact = list(csv.DictReader(file))
-    with (inputs/"tunnel/ananda-reference-angles.csv").open() as file:
-        extracted = list(csv.DictReader(file))
+    nominal = {"0433aj": 80000, "0434aj": 100000}
     rows = {}
-    for branch in BRANCHES:
-        points = [r for r in exact if r["branch"] == branch]
-        alpha = [float(r["alpha_deg"]) for r in points]
-        fit = [np.interp(ALPHA, alpha, [float(r[key]) for r in points]) for key in ("CL", "CD", "CM")]
-        rows[(100000, branch)] = dict(zip(("cl", "cd", "cm"), fit, strict=True), source="thesis run 0434aj")
-        row = next(r for r in extracted if r["solver"] == "LL" and r["case"] == "Ananda-80000"
-                   and r["branch"] == branch and float(r["alpha_deg"]) == ALPHA)
-        rows[(80000, branch)] = dict(cl=float(row["CL_tunnel"]), cd=float(row["CD_tunnel"]),
-                                     cm=float(row["Cm_tunnel"]), source="AIAA 2012-3026 curve digitization")
+    with (inputs/"tunnel/ananda-4deg-numeric-crosscheck.csv").open(newline="", encoding="utf-8") as file:
+        for point in csv.DictReader(file):
+            if point["run"] not in nominal or float(point["alpha_deg"]) != ALPHA:
+                continue
+            row = rows.setdefault((nominal[point["run"]], point["branch"]),
+                                  dict(source=f"thesis run {point['run']}",
+                                       reynolds=float(point["Re_MAC"])))
+            row[point["quantity"].lower()] = float(point["thesis"])
     return rows
 
 
@@ -139,11 +133,16 @@ def score(rows, measured_rows, out):
     combined = []
     for row in rows:
         for branch in BRANCHES:
-            measured = measured_rows[(row["reynolds"], branch)]
-            item = dict(row, branch=branch, tunnel_source=measured["source"])
+            measured = measured_rows[(int(row["reynolds"]), branch)]
+            inviscid = row["configuration"].endswith("-inviscid")
+            item = dict(row, branch=branch, tunnel_source=measured["source"],
+                        tunnel_reynolds=measured["reynolds"],
+                        drag_prediction_kind="inviscid" if inviscid else "total")
             for key in ("cl", "cd", "cm"):
                 item[f"tunnel_{key}"] = measured[key]
-                item[f"pred_minus_tunnel_{key}"] = (row[key] - measured[key]) if key in row else None
+                prediction = row.get(key)
+                applicable = prediction not in (None, "") and (key != "cd" or not inviscid)
+                item[f"pred_minus_tunnel_{key}"] = float(prediction)-measured[key] if applicable else None
             combined.append(item)
     write_rows(out/"ananda-comparison.csv", combined)
 
@@ -154,9 +153,12 @@ def main():
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--study-inputs", type=Path)
     parser.add_argument("--flow5", type=Path)
+    parser.add_argument("--ananda-solves", type=Path, help="re-score these saved solves without running solvers")
     args = parser.parse_args()
-    if bool(args.study_inputs) != bool(args.flow5) or not (args.bundle or args.study_inputs):
-        parser.error("use --bundle for the seed check or both --study-inputs and --flow5 for Ananda")
+    if args.ananda_solves and args.flow5:
+        parser.error("choose fresh or saved Ananda results")
+    if bool(args.study_inputs) != bool(args.flow5 or args.ananda_solves) or not (args.bundle or args.study_inputs):
+        parser.error("use --bundle for the seed check or --study-inputs with an Ananda solve source")
     args.output.mkdir(parents=True, exist_ok=True)
     if args.bundle:
         same_seed(args.bundle, args.output)
@@ -164,6 +166,9 @@ def main():
         geo = measured_geometry(args.study_inputs/"cfd/fx63137-ananda-coordinates.csv")
         rows = measured(geo, args.output.resolve(), args.flow5.resolve())
         score(rows, references(args.study_inputs), args.output)
+    if args.ananda_solves:
+        with args.ananda_solves.open(newline="", encoding="utf-8") as file:
+            score(list(csv.DictReader(file)), references(args.study_inputs), args.output)
 
 
 if __name__ == "__main__":
