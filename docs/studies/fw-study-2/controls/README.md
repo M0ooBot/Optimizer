@@ -15,3 +15,19 @@ python tools/benchmark_fw_screen.py audit-b06 docs/studies/fw-study-2/controls/b
 ## Compact controls
 
 The [archived catalog](compact-historical-catalog.tar.gz) is the historical test input, retained solely for replay. Current component approvals remain unchanged. Extract into a fresh working directory and copy the checked-in [compact](../../../../tools/data/fw3-runtime/compact) and [aerodynamic-end](../../../../tools/data/fw3-runtime/compact-aero-cg) inputs under its designs directory. Run the two control commands from the fixture instructions with a four-CPU limit. Full verification, including boundary work, precedes the guarded comparison. Passes refer to the sampled numerical CG matrix only.
+
+### Results on the original stations
+
+| Control | Full passes | Screen survivors | Unresolved on screen | Passing stations discarded | Guarded screen, s | Full verification, s |
+|---|---:|---:|---:|---:|---:|---:|
+| [Compact](compact-parity.json) | 5/5 | 5 | 0 | 0 | 6.87 | 320.70 |
+| [Aerodynamic ends](aero-parity.json) | 26/33 | 29 | 4 | 0 | 11.25 | 1,207.96 |
+
+Both top choices passed full CG verification. Guarded values agreed with the corresponding samples of the full evaluation at all 38 original stations. The aerodynamic-end screen's unresolved indices were 0, 1, 31 and 32. Three further retained stations, indices 2, 3 and 30, failed deeper checks. The 26 passes ran from index 4 through 29 inclusive. The short screen times do not measure verification. These two archived numerical controls use the benchmark's core path. B06 and the B19 development timings use public client requests.
+
+To reproduce the comparisons without a solver, extract the [compact records](compact-raw.tar.gz) and [aerodynamic-end records](aero-raw.tar.gz) into the same empty directory. With that directory assigned to `d`, run the two checks from the checkout root. Both commands reproduced the published parity files byte for byte after extraction.
+
+```sh
+python tools/benchmark_fw_screen.py parity "$d/compact-screen.json" "$d/compact-verification.jsonl" "$d/compact-stations.json" "$d/compact-check.json"
+python tools/benchmark_fw_screen.py parity "$d/aero-screen.json" "$d/aero-verification.jsonl" "$d/aero-stations.json" "$d/aero-check.json"
+```
