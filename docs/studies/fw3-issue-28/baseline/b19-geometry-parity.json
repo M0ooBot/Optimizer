@@ -1,0 +1,28 @@
+{
+  "bare": {
+    "n_sections_per_half": 143,
+    "span_m": 0.9474156303166843,
+    "geometric_planform_area_m2": 0.25576847416923915,
+    "geometric_projected_area_m2": 0.2557493079453033,
+    "max": {
+      "ll_le_error_mm": 0.0,
+      "ll_qc_error_mm": 2.2647653197549456e-06,
+      "ll_skin_max_delta_mm": 0.00020104932545967648,
+      "ll_profile_coordinate_max_delta": 0.0,
+      "avl_le_error_mm": 6.448903004163306e-06,
+      "avl_qc_error_mm": 5.446522312541918
+    }
+  },
+  "full": {
+    "n_sections_per_half": 191,
+    "span_m": 1.283206573063815,
+    "geometric_planform_area_m2": 0.3348788672741224,
+    "geometric_projected_area_m2": 0.3169463039169298,
+    "max": {
+      "ll_le_error_mm": 0.0,
+      "ll_qc_error_mm": 0.004182111329009364,
+      "ll_skin_max_delta_mm": 0.018580279216941702,
+      "ll_profile_coordinate_max_delta": 0.0
+    }
+  }
+}
