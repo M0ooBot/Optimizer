@@ -61,3 +61,15 @@ $env:PYTHONPATH = 'src;tools/aero29/adapters'
 ```
 
 VSM 2.3.0 at a2a91cb02c05cef4c0201dfe2a666eba8e941f0f ran on Windows under Python 3.13.14. Package versions, one-worker/one-math-thread provenance, corner cases and timings are saved. The 973 controlled research attempts took 606 s including preparation and writes, with a 567 MiB process high-water RSS. The equal candidate workload used seven scheduled angles and two direct demand refinements per pass. Its cold time was 17.04 s; the three warm passes were 9.48, 9.52 and 10.11 s, with 9.52 s median. The timing preserves a fresh table and probe each pass while the warm process retains imports and the native JIT state. The geometry/peak code was independently reviewed. Regression cases cover below-unity passage, endpoint, missing flank, ties, confidence, leading-strip changes, early discontinuity, earlier unresolved rivals and bin edge registration. [Candidate timing](timing.json) · [Study batch timing](controlled-timing.json)
+
+## Attempt accounting
+
+| Method C workload | Actual aerodynamic state attempts | Frozen allowance per method |
+|---|---:|---:|
+| Controlled primary paths and direct demand refinements | 865 (824 scheduled + 41 refinements) | 2,592 |
+| Path challenges and separately diagnosed lower subintervals | 135 (108 fresh checks + 15 supplemental seed checks + 12 lower refinements) | 2,592 |
+| Native, refined, observer and benchmark replays | 352 (221 exact + 54 refined + 41 observed + 36 timed) | 1,500 |
+| New physical-family geometry replays | 300 (230 RPI + 70 S8036 drawing) | 2,000 |
+| **Total Method C** | **1,652** | Part of the 27,000-attempt study-wide cap |
+
+The largest controlled geometry–speed–mesh group used 12 primary and lower-subinterval attempts combined, with at most two refinements per demand target. The frozen limits were 24 and four respectively. No event or speed refinements were triggered. The supplemental base diagnostics used both fresh and reverse seeds, and all supplemental seed and lower-subinterval results keep the primary eligibility unchanged. The counts exclude polar queries, refusal rows that made no solver call and internal Picard retries or Reynolds refreshes within a single state. [Frozen work limits](../PROTOCOL.md#sequencing-budgets-and-matching)

@@ -43,3 +43,11 @@ The two meshes give similar lift distributions across the wing. The gaps beneath
 The horizontal dotted line is weight. The highest sampled lifting-line point is well below it. AVL reaches it near 17.76° but lacks independent evidence that the flow remains attached. On the right the two models put the smallest local margins at different span stations at the same angle. Their local flow conventions differ. The two wings also carry different total lift at this angle.
 
 [Lifting-line probes](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/attached/A-attempts.csv) · [AVL probes](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/attached/B-attempts.csv)
+
+## 06 · How far did we extrapolate?
+
+![The linear W7 lift trend compared with ten direct LL16 samples at the fitted speed](compare/historical-w7/ll16-w7-direct.png)
+
+The old calculation used just two samples, 0° and 4° at 9.649 m/s. Its fitted speed of 9.054 m/s would require the horizontal line's lift coefficient. When we ran the same resolution directly at that speed, the largest sample carried only 4.79 N of the required 9.01 N. The dashed extension shows the scale of the extrapolation. The experiment gives no measured stall angle for this aircraft.
+
+[Data behind the plot](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/compare/historical-w7/ll16-w7-direct.csv) · [Full historical probe](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/attached/historical/A/retrospective.json)
