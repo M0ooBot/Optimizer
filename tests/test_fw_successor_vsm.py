@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from planeopt.fw_successor_native import NativeCutoff
-from planeopt.fw_successor_vsm import ANGLES_DEG, _track
+from planeopt.fw_successor_vsm import ANGLE_RAD, ANGLES_DEG, REFRESH_LIMIT, _NativeSweep, _track
 from planeopt.fw_successor_vsm_events import qualify_events, section_peak
 
 
@@ -94,3 +94,35 @@ def test_expired_cutoff_makes_no_invocation():
     solver = SimpleNamespace(cutoff=0.)
     with pytest.raises(NativeCutoff):
         _track(solver, ANGLES_DEG, history="controlled")
+
+
+def test_exhausted_reynolds_refresh_reports_the_table_actually_solved():
+    sweep = object.__new__(_NativeSweep)
+    sweep.cutoff = None
+    sweep.wing = SimpleNamespace(speed=8., rho=1., mu=1e-5)
+    sweep.body = SimpleNamespace(panels=[SimpleNamespace()])
+    sweep.y = np.array([.2])
+    sweep.chord = np.array([.3])
+    sweep.tangent = np.array([[0., 1., 0.]])
+    table_re = []
+
+    def lookup(re):
+        table_re.append(float(re[0]))
+        return np.zeros((1, len(ANGLE_RAD), 3))
+
+    def solve(body, gamma_distribution):
+        return dict(gamma_distribution=np.array([1.]), gamma_converged=True)
+
+    def compute(gamma):
+        return np.zeros(1), np.array([8. + len(table_re)]), np.ones(1)
+
+    def evidence(row, result, drag, lift, effective, next_re, cl, gamma, used_re, *flags):
+        row.update(numerical_status="reynolds_not_converged", next_re=float(next_re[0]), table_re=float(used_re[0]))
+
+    sweep.solver = SimpleNamespace(compute_aerodynamic_quantities=compute, gamma_loop=lambda: None, solve=solve)
+    sweep._lookup, sweep._evidence = lookup, evidence
+    row = dict(alpha_deg=0.)
+    assert sweep.evaluate(row, None) is None
+    assert len(table_re) == REFRESH_LIMIT
+    assert row["table_re"] == table_re[-1]
+    assert row["next_re"] > row["table_re"]

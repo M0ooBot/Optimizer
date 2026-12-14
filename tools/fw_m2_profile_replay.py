@@ -36,17 +36,17 @@ def _digest(path):
 
 def _table(prepared, strips, *, pitch, q, window=profile.PRIMARY_WINDOW):
     geometry = profile._wing_geometry(prepared, True)
-    _, sections, _, _ = geometry
+    _, sections, _, _, _ = geometry
     demands = []
     meta = {}
     for strip in strips:
         identifier, side, xyz, chord, area, re, lift = strip
-        index, fraction, controls = profile._strip_geometry(geometry, side, xyz, chord, pitch, 0.)
+        index, fraction, controls = profile._strip_geometry(geometry, side, xyz, chord, pitch, 0., legacy_hinge=True)
         foil, digest = profile._effective_section(sections, index, fraction, controls)
         demands.append((identifier, foil, digest, round(re), 0., lift))
         meta[identifier] = dict(area_m2=area, reynolds=re, target_cl=lift, side=side, y_m=xyz[1],
                                 deflected=any(abs(c["deflection_deg"]) > 1e-8 for c in controls))
-    policy = profile._policy(window)
+    policy = profile._policy(window, legacy_hinge=True)
     matches, counts = profile._match_sections(demands, window=window)
     rows = []
     for identifier, inputs in meta.items():
@@ -186,10 +186,10 @@ def _launch(prepared):
     assert all(item["available"] and abs(item["result"]["roll_residual"]) <= 2e-5 for item in roll)
     reports["level-primary"] = dict(state_id=original["state"]["id"], total_profile_n=None,
                                     axial_error_n=None, source_sha256=frozen_primary_sha,
-                                    policy=profile._policy(profile.PRIMARY_WINDOW),
+                                    policy=profile._policy(profile.PRIMARY_WINDOW, legacy_hinge=True),
                                     original_roll_rows=len(original["local_roll"]))
     reports["level-sensitivity"] = dict(state_id=corrected["state"]["id"], source_sha256=upper_sha,
-                                        policy=profile._policy(profile.SENSITIVITY_WINDOW),
+                                        policy=profile._policy(profile.SENSITIVITY_WINDOW, legacy_hinge=True),
                                         axial_error_n=corrected["state"]["axial_error_n"],
                                         thrust_n=corrected["state"]["thrust_n"],
                                         pitch_deg=corrected["state"]["pitch_deg"],
@@ -274,5 +274,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

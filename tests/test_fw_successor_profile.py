@@ -62,16 +62,17 @@ def native_case(monkeypatch):
         asb.WingXSec(xyz_le=[0., 0., 0.], chord=.45, airfoil=foil, control_surfaces=[
             asb.ControlSurface(name="elevon", symmetric=True, hinge_point=.75),
         ]),
-        asb.WingXSec(xyz_le=[0., 1., 0.], chord=.45, airfoil=foil),
+        asb.WingXSec(xyz_le=[0., 1., 0.], chord=.35, airfoil=foil),
     ]
     aircraft = asb.Airplane(wings=[asb.Wing(name="wing", symmetric=True, xsecs=sections)])
     prepared = SimpleNamespace(full_airplane=aircraft, vsm_airplane=aircraft,
+                               vsm_geometry=SimpleNamespace(hinge_fractions=(.75, .55)),
                                geometry=dict(reference_dimensions=dict(area_m2=.9)),
                                avl=SimpleNamespace(op_point=SimpleNamespace(velocity=12.)))
     q = .5 * STANDARD_ATMOSPHERE.rho * 12**2
     raw_totals = dict(Alpha=5., pitch=2., roll=3., CDff=.015, CDvis=0.)
     raw = [
-        (f"wing {side}", 12, [[i, 0., y, 0., .45, .4, 0., 0., cl+.1, cl, .02, 0., 0., 0., 0.]])
+        (f"wing {side}", 12, [[i, 0., y, 0., .4, .4, 0., 0., cl+.1, cl, .02, 0., 0., 0., 0.]])
         for i, side, y, cl in ((1, "right", .5, .2), (2, "left", -.5, .35))
     ]
     monkeypatch.setattr(profile, "_native_strips", lambda _: raw)
@@ -98,9 +99,12 @@ def test_signed_controls_and_withheld_direct_contour(native_case, monkeypatch):
     assert [row["controls"][0]["deflection_deg"] for row in (right, left)] == [5., -1.]
     assert [row["target_cl"] for row in (right, left)] == [.2, .35]
     assert right["contour_sha256"] != left["contour_sha256"]
+    expected_hinge = (.45 * .75 + .35 * .55) / (.45 + .35)
+    assert [row["controls"][0]["hinge_x_over_c"] for row in (right, left)] == pytest.approx([expected_hinge] * 2)
+    assert expected_hinge != pytest.approx((.75 + .55) / 2)
     assert result["drag_budget"]["profile_drag_n"] == fsum(row["profile_drag_n"] for row in (right, left))
     clean = prepared.full_airplane.wings[0].xsecs[0].airfoil
-    isolated = clean.blend_with_another_airfoil(clean, .5).add_control_surface(-1., .75, modify_polars=False)
+    isolated = clean.blend_with_another_airfoil(clean, .5).add_control_surface(-1., expected_hinge, modify_polars=False)
     alpha = np.arange(-7., 8.25, .25)
     raw = isolated.get_aero_from_neuralfoil(alpha=alpha, Re=left["query_reynolds"], mach=left["mach"],
                                             n_crit=9., xtr_upper=1., xtr_lower=1.,
