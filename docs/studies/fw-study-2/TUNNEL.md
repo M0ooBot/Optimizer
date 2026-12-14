@@ -29,3 +29,24 @@ At the published chord the [inherited contour analysis](../fw-study-1/mh45/READM
 The fit closely reproduces maximum thickness but changes the edge and shifts the lower surface by up to 0.804 mm near x/c = 0.0016. Sparse nose sampling matters there. A raw versus fitted XFOIL comparison changes the entire representation. It cannot isolate an edge effect. Earlier lift-only tests with the aft region changed reduced the signed bias by 0.177 and 0.185 in Cl. Those changes cannot be applied as corrections to Cd.
 
 Keep the original 40 points and the ten moderate positive lift comparisons in the [protocol](PROTOCOL.md). Treat geometry-dependent support and a change across the 15% threshold as unresolved. Evaluate both solvers on the same fitted geometry and repeat XFOIL on the measured profile. A NeuralFoil prediction re-fitted from the raw file would not provide a second independent raw-contour check. Use the results solely for section drag. No wind-tunnel observation here validates the uncut B19 planform, fins, control gaps, motor installation, CG or flight performance.
+
+## Observed effect at the same lift
+
+The following [measured and fitted XFOIL comparisons](drag/mh45.json) hold the solver and requested flow fixed. The raw contour is still repaneled by XFOIL. A difference measures the effect of representation and associated numerical behavior, including convergence.
+
+| Re | Section Cl | Measured Cd | Error using measured coordinates | Error using the common fit |
+|---:|---:|---:|---:|---:|
+| 60,900 | 0.247 | 0.0216 | +1.3% | −7.4% |
+| 60,900 | 0.389 | 0.0283 | −20.8% | −19.5% |
+| 60,900 | 0.534 | 0.0296 | −18.7% | −15.4% |
+| 101,100 | 0.220 | 0.0165 | −10.6% | −11.3% |
+| 101,100 | 0.338 | 0.0187 | −22.6% | −17.0% |
+| 101,100 | 0.513 | 0.0170 | −9.1% | −6.3% |
+| 201,900 | 0.304 | 0.0109 | +3.7% | −10.0% |
+| 201,900 | 0.492 | 0.0115 | −4.4% | −9.5% |
+| 302,600 | 0.314 | 0.0085 | +9.7% | −4.7% |
+| 302,600 | 0.488 | 0.0094 | +2.0% | No bracket |
+
+Of ten cruise comparisons, nine have both predictions. Six are inside the proposed ±15% band for both representations and three miss it for both. The fit loses the last point. A small error on the measured input does not restore that missing bracket. The error changes sign at three of the six shared passes. Even the direction of a correction based on those residuals would depend on the chosen contour.
+
+Across all 40 eligible observations, 24 have both predictions, eight only the measured representation, four only the fitted representation and four neither. Three of the 24 change sides of the 15% threshold. They are outside the cruise subset, at Re 101,100 and Cl 0.916, Re 201,900 and Cl 0.803, and Re 302,600 and Cl −0.030. These counts describe this specific clean model, with no adjustment for an unknown as-mounted shape elsewhere along the span.
