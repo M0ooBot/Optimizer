@@ -399,9 +399,12 @@ def evaluation_summary(record, result_path):
     """Return the verdicts an agent acts on. Per-state evidence stays in result.json."""
     summary = {k: record[k] for k in SUMMARY_FIELDS if k in record}
     summary["result"] = str(result_path)
+    from .fw_successor_flow_view import flow5_overview
     from .fw_successor_stability_view import cruise_stability_overview
     if stability := cruise_stability_overview(record):
         summary["cruise_stability"] = stability
+    if flow5 := flow5_overview(record):
+        summary["flow5"] = flow5
     if cross_check := cross_check_note(record):
         summary["pitch_cross_check"] = cross_check
     if "runtime" in record:
@@ -430,7 +433,8 @@ def evaluation_summary(record, result_path):
 
 
 def mission_stability_summary(design, run_id):
-    """Read mission stability for a result stored under the owning design."""
+    """Read saved stability and flow5 evidence under the owning design."""
+    from .fw_successor_flow_view import flow5_overview
     from .fw_successor_stability_view import cruise_stability_overview, read_saved_mission
 
     runs = design / "runs"
@@ -443,9 +447,14 @@ def mission_stability_summary(design, run_id):
             continue
         if path.resolve().parent != run.resolve():
             raise ValueError(f"Result leaves its owning run {run_id}")
-        overview = cruise_stability_overview(read_saved_mission(path))
-        if overview:
-            return dict(run_id=run_id, result=str(path), cruise_stability=overview)
+        saved = read_saved_mission(path)
+        summary = dict(run_id=run_id, result=str(path))
+        if overview := cruise_stability_overview(saved):
+            summary["cruise_stability"] = overview
+        if flow5 := flow5_overview(saved):
+            summary["flow5"] = flow5
+        if "cruise_stability" in summary or "flow5" in summary:
+            return summary
     raise ValueError(f"No readable cruise stability summary for {run_id}")
 
 
@@ -764,7 +773,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 
     @mcp.tool()
     async def get_mission_stability(design_folder: str, run_id: str) -> dict[str, Any]:
-        """Read compact W6 and W12 mission model outcomes and governing evidence links."""
+        """Read saved W6 and W12 mission outcomes, flow5 diagnostics, and links where available."""
         return await run_in_thread(lambda: mission_stability_summary(design_path(design_folder), run_id))
 
     @mcp.tool()

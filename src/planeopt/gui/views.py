@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..fw_successor_flow_view import flow5_overview, read_flow5_evidence
 from ..fw_successor_stability_view import (
     cruise_stability_overview, read_cruise_stability_evidence, read_saved_mission,
 )
@@ -300,14 +301,80 @@ class DetailView(QScrollArea):
         try:
             saved = read_saved_mission(path)
             overview = cruise_stability_overview(saved)
+            flow5 = flow5_overview(saved)
         except (OSError, ValueError, EOFError):
             self.show_placeholder("The mission result could not be read.")
             return
-        if not overview:
+        if not overview and not flow5:
             self.show_placeholder("This run has no cruise stability summary.")
             return
-        self._add_cruise_stability(saved, overview)
+        if overview:
+            self._add_cruise_stability(saved, overview)
+        if flow5:
+            self._add_flow5(saved, flow5)
         self._layout.addStretch(1)
+
+    def _add_flow5(self, saved, overview) -> None:
+        self._layout.addWidget(_section("flow5 induced-drag comparison"))
+
+        def line(text):
+            label = QLabel(text)
+            label.setTextFormat(Qt.PlainText)
+            label.setWordWrap(True)
+            self._layout.addWidget(label)
+
+        line(overview["note"])
+        if method := overview.get("method"):
+            line(method)
+        for phase, row in overview["phases"].items():
+            line(f"{phase.capitalize()} · {row['status']}")
+            if selected := row["selected"]:
+                value = _fmt(selected["value"], ".5g", f" {row['units']}")
+                line(f"{selected['case_id']} · state {selected['state_id']} · {row['rule']} {value}")
+            condition = row["condition"]
+            if condition:
+                cg = condition.get("cg_xyz_m")
+                line(" · ".join(str(value) for value in (
+                    condition.get("day"), condition.get("mass_case"), condition.get("placement"),
+                    _fmt(condition["speed_m_s"], ".5g", " m/s") if "speed_m_s" in condition else None,
+                    f"CG x {_fmt(cg[0], '.5g', ' m')}" if cg else None,
+                    f"Climb target {_fmt(condition['climb_target_m_s'], '.5g', ' m/s')}"
+                    if phase == "climb" and condition.get("climb_target_m_s") is not None else None,
+                ) if value is not None))
+            line(f"Coverage {row['coverage']} · {row['eligible_count']} of {row['considered_count']} cases supported")
+            if len(row["ties"]) > 1:
+                line(f"Tied cases · {', '.join(row['ties'])}")
+            if row["coverage_gaps"]:
+                line(f"Coverage gaps · {', '.join(row['coverage_gaps'])}")
+            if values := row.get("discrepancies"):
+                def show(key, units):
+                    return _fmt(values.get(key), ".5g", units)
+
+                line(f"Incidence · AVL {show('avl_alpha_deg', '°')} · flow5 {show('flow5_alpha_deg', '°')}"
+                     f" · lift mismatch {show('lift_error_n', ' N')}")
+                line(f"Induced drag · AVL {show('avl_induced_drag_n', ' N')}"
+                     f" · flow5 {show('flow5_induced_drag_n', ' N')}"
+                     f" · difference {show('induced_drag_delta_n', ' N')}")
+                line(f"Axial residual · AVL {show('axial_residual_n', ' N')}"
+                     f" · with flow5 induced drag {show('axial_residual_with_flow5_n', ' N')}"
+                     f" · change {show('axial_residual_change_n', ' N')}")
+                line(f"Pitch moment difference {show('pitch_difference_nm', ' N·m')}"
+                     f" · hypothetical pitch residual {show('hypothetical_pitch_residual_nm', ' N·m')}")
+                line(f"Maximum half-span cumulative lift difference {show('max_half_lift_difference_pp', ' pp')}"
+                     f" at projected span station {show('projected_y_m', ' m')}")
+            for warning in row["warnings"]:
+                line(warning)
+            links = " · ".join(
+                f'<a href="{escape(pointer, quote=True)}">{escape(name)}</a>'
+                for name, pointer in row["evidence_links"].items()
+            )
+            label = QLabel(links)
+            label.setTextFormat(Qt.RichText)
+            label.setWordWrap(True)
+            label.linkActivated.connect(lambda pointer: self._show_saved_evidence(
+                saved, pointer, read_flow5_evidence, "Saved flow5 evidence",
+            ))
+            self._layout.addWidget(label)
 
     def _add_cruise_stability(self, saved, overview) -> None:
         self._layout.addWidget(_section("Cruise stability model results"))
@@ -349,13 +416,16 @@ class DetailView(QScrollArea):
                 self._layout.addWidget(detail)
 
     def _show_stability_evidence(self, saved, pointer) -> None:
+        self._show_saved_evidence(saved, pointer, read_cruise_stability_evidence, "Saved cruise stability evidence")
+
+    def _show_saved_evidence(self, saved, pointer, read_evidence, title) -> None:
         dialog = QDialog(self)
-        dialog.setWindowTitle("Saved cruise stability evidence")
+        dialog.setWindowTitle(title)
         layout = QVBoxLayout(dialog)
         view = QTextEdit(dialog)
         view.setReadOnly(True)
         try:
-            value = read_cruise_stability_evidence(saved, pointer)
+            value = read_evidence(saved, pointer)
         except (KeyError, TypeError):
             view.setPlainText("This saved record does not contain the selected evidence.")
         else:
@@ -406,6 +476,8 @@ class DetailView(QScrollArea):
 
         if overview := cruise_stability_overview(data):
             self._add_cruise_stability(data, overview)
+        if flow5 := flow5_overview(data):
+            self._add_flow5(data, flow5)
         self._layout.addWidget(_section("flight point"))
         grid = MetricGrid()
         grid.add("cruise speed", _fmt(summary.v_ms, ".2f", " m/s"))
