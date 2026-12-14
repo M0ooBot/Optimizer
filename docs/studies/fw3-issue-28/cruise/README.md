@@ -86,6 +86,21 @@ The fresh full-wing AVL centre state at 12 m/s and 5.89444° with neutral elevon
 
 The full neutral CFD pair at the same angles and CG gives a body-normal secant neutral point at 329.263 mm aft and a 7.822% MAC static margin. The neutral point is 7.273 mm or 2.50% MAC aft of the equivalent AVL secant, within the provisional review band. Its moment slope is −0.006816 per degree. At 8.39444° its Cm is −0.01251 while the AVL value is +0.01592. The pair uses a fully turbulent SA model on one finned grid. It provides a neutral-surface numerical comparison. Deflected trim and absolute pitching moment still require independent evidence. Retain AVL's pitch authority. [CFD force and moment secant](../cfd/comparison.json)
 
+## Public screen runtime
+
+The B19 development screen completed once cold and three times warm on the same Intel Core Ultra 9 285 WSL2 host. The client, server and their descendants were pinned to logical CPU 23, with one effective worker and one thread per native pool. Cold is the first request in a fresh MCP server process. The three warm requests reused that process and submitted the same frozen input. The normal OS page cache and concurrent study activity remained in place. The wall column is the complete `screen_design` round trip. [Timing and parity scorecard](b19-benchmark.json) · [Raw MCP returns and memory logs](b19-benchmark-raw.tar.gz)
+
+| Trial | Public wall (s) | Numerical runtime (s) | AVL session attempts | Additional fresh AVL | LL calls | Lattice cache hits | Observed peak tree RSS (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cold | 782.69 | 779.35 | 14 | 2 | 5 | 15 | 1,634, late samples |
+| Warm 1 | 979.00 | 974.11 | 14 | 5 | 5 | 18 | 4,713 |
+| Warm 2 | 1,059.12 | 1,054.23 | 14 | 6 | 5 | 19 | 5,103 |
+| Warm 3 | 1,100.39 | 1,095.54 | 14 | 7 | 5 | 20 | 5,104 |
+
+The warm median wall time was 1,059.12 s. The archived issue run recorded 14 AVL session attempts and five LL calls in 203.26 s, with an effective CPU limit of 18 and 11 peak case workers. Every repeat here returned exactly the archive's nine CG samples, W2 and W3 checks, and stall-day outcomes. Each also recorded one hit for shared trim, the power-off seed, the AVL session state and stationary state. The larger number of AVL calls comes from fresh fallback attempts. Calls with recorded fresh lattice writes took 86.25–96.00 s, consistent with a 45 s session timeout followed by fresh execution. The runtime record identifies the fallback sites and elapsed time. The session trigger itself is unavailable. [Original record](../baseline/b19-frozen.tar.gz) · [Per-stage and fallback sites](b19-benchmark.json)
+
+The cold process-tree sampling started near the end of that run and covers its last 252 s. Warm samples span the complete corresponding requests, with individual peaks estimated by sampling every two seconds. Summed tree RSS can count shared pages more than once. GNU time measured a largest process RSS of 5,206 MiB across the suite. The public screen exercised the production workflow. The experimental drag budgets were timed per AVL case in the cruise scorecard and run outside this suite. [Memory and timing evidence](b19-benchmark-raw.tar.gz)
+
 ## Replay
 
 Use the pinned solver environment and one compute core. Cruise and pitch replay verify every frozen file digest and the prepared input bindings before evaluating loads. The benchmark and the cruise replay use separate outputs. Run the following from the repository root after unpacking the [verified archive](../baseline/README.md).

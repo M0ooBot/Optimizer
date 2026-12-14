@@ -1,0 +1,639 @@
+{
+  "benchmark": "Public screen_design over MCP stdio, same persistent server, fresh input snapshot per request",
+  "process_state_basis": "Cold means first request in the new server process. Warm requests repeat the same input after completed screen/list/get calls. The OS page cache was left in normal use.",
+  "sample_boundaries": "Process-tree RSS samples grouped by screen completion written by the client. Each group can contain short list/get requests between screens. Summed RSS can count shared pages more than once.",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu_limit": 1,
+  "suite_memory": {
+    "largest_process_rss_MiB": 5205.58984375
+  },
+  "complete": true,
+  "issue_baseline": {
+    "solver_calls": {
+      "avl_session": 14,
+      "lifting_line": 5
+    },
+    "cache_hits": {
+      "development_identical_cg_trim": 1,
+      "trim_power_off_seed": 1,
+      "avl_lattice": 1,
+      "avl_session_state": 1,
+      "avl_stationary_state": 1
+    },
+    "wall_seconds": 203.25697119599863,
+    "effective_cpu_limit": 18,
+    "peak_concurrent_workers": 11
+  },
+  "per_trial": [
+    {
+      "trial": 1,
+      "process_state": "cold",
+      "public_roundtrip_s": 782.688092239001,
+      "numerical_runtime_s": 779.3542579269997,
+      "solver_calls": {
+        "lifting_line": 5,
+        "avl_session": 14,
+        "avl_fresh": 2
+      },
+      "cache_hits": {
+        "development_identical_cg_trim": 1,
+        "avl_lattice": 15,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "fresh_avl_call_sites": [
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 308.2193082549856,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 92.93499648999932
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 308.6507304667282,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 89.22213038500195
+        }
+      ],
+      "station_parity": {
+        "exact_station_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "changed_station_indices": [],
+        "same_stall_day_outcomes": true
+      },
+      "exclusive_seconds_by_stage": {
+        "input_snapshot": 4.887923365000461,
+        "intent_workbook_read": 0.008944037999754073,
+        "workbook_parse": 0.010384321001765784,
+        "geometry_read": 0.1997735629993258,
+        "catalog_and_input_hashes": 0.0016578680006205104,
+        "input_bindings": 0.12123473299652687,
+        "development_plan": 0.2409608340021805,
+        "section_load": 46.12434419499914,
+        "attached_flow_polars": 6.772771728999942,
+        "section_stall_polars": 56.31046061199595,
+        "first_section_stall": 0.013295202006702311,
+        "avl_lattice_setup": 0.0052731879986822605,
+        "avl_call": 633.4816079520024,
+        "avl_trim": 0.13195508998978767,
+        "trim_case": 0.001190376999147702,
+        "lifting_line": 29.79100067800391,
+        "powered_trim": 0.1692329739962588,
+        "launch_roll_probe": 0.0002346399996895343,
+        "cg_screen_station": 0.49266952400284936,
+        "avl_lattice_write": 0.0005293110007187352,
+        "development_tasks": 0.5736589580046711,
+        "development_assembly": 0.0011941619995923247
+      },
+      "development_status": "completed",
+      "grid_counts": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 17747372442,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 5791776768
+      },
+      "native_threads": [
+        1,
+        1
+      ],
+      "peak_observed_process_tree_rss_MiB": 1634.1328125,
+      "memory_samples": 127,
+      "memory_sample_span_s": 252.44868803024292
+    },
+    {
+      "trial": 2,
+      "process_state": "warm",
+      "public_roundtrip_s": 979.0036058760015,
+      "numerical_runtime_s": 974.1083476349995,
+      "solver_calls": {
+        "lifting_line": 5,
+        "avl_session": 14,
+        "avl_fresh": 5
+      },
+      "cache_hits": {
+        "development_identical_cg_trim": 1,
+        "avl_lattice": 18,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "fresh_avl_call_sites": [
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 306.92504161975785,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 92.68730377400061
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 308.6507304667282,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 92.48880894399917
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.0821526784708,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 93.18479782899885
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.51357489021336,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 92.96187512600227
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.94499710195595,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 96.00455430200236
+        }
+      ],
+      "station_parity": {
+        "exact_station_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "changed_station_indices": [],
+        "same_stall_day_outcomes": true
+      },
+      "exclusive_seconds_by_stage": {
+        "input_snapshot": 2.9456230529976892,
+        "intent_workbook_read": 0.006255922999116592,
+        "workbook_parse": 0.005856906998815248,
+        "geometry_read": 0.12588499699995737,
+        "catalog_and_input_hashes": 0.0009581060003256425,
+        "input_bindings": 0.08569323400297435,
+        "development_plan": 0.14970446599909337,
+        "section_load": 44.283587614998396,
+        "attached_flow_polars": 7.07751669499703,
+        "section_stall_polars": 74.11742590599897,
+        "first_section_stall": 0.018187203007983044,
+        "avl_lattice_setup": 0.010171797010116279,
+        "avl_call": 804.9695856209946,
+        "avl_trim": 0.13769387198772165,
+        "trim_case": 0.001059733003785368,
+        "lifting_line": 38.915253052997286,
+        "powered_trim": 0.18565376400511013,
+        "launch_roll_probe": 0.00019782999515882693,
+        "avl_lattice_write": 0.0011387440063117538,
+        "cg_screen_station": 0.246928193992062,
+        "development_tasks": 0.8168584900049609,
+        "development_assembly": 0.003183695000188891
+      },
+      "development_status": "completed",
+      "grid_counts": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 18150664602,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 5791776768
+      },
+      "native_threads": [
+        1,
+        1
+      ],
+      "peak_observed_process_tree_rss_MiB": 4713.4921875,
+      "memory_samples": 345,
+      "memory_sample_span_s": 977.8072590827942
+    },
+    {
+      "trial": 3,
+      "process_state": "warm",
+      "public_roundtrip_s": 1059.1243080709974,
+      "numerical_runtime_s": 1054.2311397259982,
+      "solver_calls": {
+        "lifting_line": 5,
+        "avl_session": 14,
+        "avl_fresh": 6
+      },
+      "cache_hits": {
+        "development_identical_cg_trim": 1,
+        "avl_lattice": 19,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "fresh_avl_call_sites": [
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 306.92504161975785,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 89.99308453599951
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 307.35646383150043,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 87.92138200000045
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 308.6507304667282,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 91.03564116800044
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.0821526784708,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 91.21014204800304
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.51357489021336,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 90.52971120200164
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.94499710195595,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 94.98165365500245
+        }
+      ],
+      "station_parity": {
+        "exact_station_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "changed_station_indices": [],
+        "same_stall_day_outcomes": true
+      },
+      "exclusive_seconds_by_stage": {
+        "input_snapshot": 5.045744429997285,
+        "intent_workbook_read": 0.008973205000074813,
+        "workbook_parse": 0.01243629600139684,
+        "geometry_read": 0.452571922000061,
+        "catalog_and_input_hashes": 0.0021630430019285996,
+        "input_bindings": 0.11904109299575794,
+        "development_plan": 0.06549966300008236,
+        "section_load": 75.1768090939986,
+        "attached_flow_polars": 11.277533091000805,
+        "section_stall_polars": 95.60754588399504,
+        "first_section_stall": 0.029507716004445683,
+        "avl_lattice_setup": 0.011642596000456251,
+        "avl_call": 839.6590768200076,
+        "avl_trim": 0.16384525199828204,
+        "trim_case": 0.0010539970062382054,
+        "lifting_line": 25.501366122000036,
+        "powered_trim": 0.15204222899774322,
+        "launch_roll_probe": 0.00020257199867046438,
+        "avl_lattice_write": 0.0015605260014126543,
+        "cg_screen_station": 0.17946770198977902,
+        "development_tasks": 0.7544613270001719,
+        "development_assembly": 0.002053058000456076
+      },
+      "development_status": "completed",
+      "grid_counts": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 14575098266,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 5791776768
+      },
+      "native_threads": [
+        1,
+        1
+      ],
+      "peak_observed_process_tree_rss_MiB": 5102.89453125,
+      "memory_samples": 521,
+      "memory_sample_span_s": 1056.9744658470154
+    },
+    {
+      "trial": 4,
+      "process_state": "warm",
+      "public_roundtrip_s": 1100.3879186879967,
+      "numerical_runtime_s": 1095.5393052780018,
+      "solver_calls": {
+        "lifting_line": 5,
+        "avl_session": 14,
+        "avl_fresh": 7
+      },
+      "cache_hits": {
+        "development_identical_cg_trim": 1,
+        "avl_lattice": 20,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "fresh_avl_call_sites": [
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 306.92504161975785,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 86.25248399799966
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 307.35646383150043,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 90.81106740199903
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 307.787886043243,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 89.25926479199916
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 308.6507304667282,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 93.62361402600072
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.0821526784708,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 95.2782126130005
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.51357489021336,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 93.37848507399758
+        },
+        {
+          "labels": {
+            "case": "pack_forward",
+            "cg_mm": 309.94499710195595,
+            "day": "warm",
+            "phase": "cruise",
+            "power": "off",
+            "speed_ms": 12,
+            "variation": "expected"
+          },
+          "fresh_writes": 1,
+          "avl_call_wall_s": 94.54197573199781
+        }
+      ],
+      "station_parity": {
+        "exact_station_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "changed_station_indices": [],
+        "same_stall_day_outcomes": true
+      },
+      "exclusive_seconds_by_stage": {
+        "input_snapshot": 5.700090095997439,
+        "intent_workbook_read": 0.009586116000718903,
+        "workbook_parse": 0.014493108999886317,
+        "geometry_read": 0.18888660399898072,
+        "catalog_and_input_hashes": 0.0013341830017452594,
+        "input_bindings": 0.482592903998011,
+        "development_plan": 0.07320509200144443,
+        "section_load": 63.537804155999765,
+        "attached_flow_polars": 10.403617272000702,
+        "section_stall_polars": 79.35102607599765,
+        "first_section_stall": 0.02792570000383421,
+        "avl_lattice_setup": 0.005681134010956157,
+        "avl_call": 899.285424446989,
+        "avl_trim": 0.15756550000151037,
+        "trim_case": 0.0011167899938300252,
+        "lifting_line": 35.24198985100156,
+        "powered_trim": 0.2202376999957778,
+        "launch_roll_probe": 0.0001703489942883607,
+        "avl_lattice_write": 0.0013054850060143508,
+        "cg_screen_station": 0.11507746401184704,
+        "development_tasks": 0.7102714999928139,
+        "development_assembly": 0.001624713000637712
+      },
+      "development_status": "completed",
+      "grid_counts": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 16635570586,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 5791776768
+      },
+      "native_threads": [
+        1,
+        1
+      ],
+      "peak_observed_process_tree_rss_MiB": 5103.78125,
+      "memory_samples": 545,
+      "memory_sample_span_s": 1099.2357873916626
+    }
+  ],
+  "warm_median_public_roundtrip_s": 1059.1243080709974,
+  "raw_timings_sha256": "1e826d9076d5fa345202eacc4c32bba727ca7161761788f15155ba98ae948e0d"
+}
