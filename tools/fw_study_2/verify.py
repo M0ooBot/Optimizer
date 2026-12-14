@@ -161,6 +161,35 @@ def verify_runtime_controls():
                 require(file_digest(stream, "sha256").hexdigest() == trial["raw_sha256"],
                         f"Public B19 audit binding changed for {member}")
 
+    progressive = read("development-progressive")
+    require(progressive["suite"]["avl_sha256"] == STOCK_AVL and
+            progressive["suite"]["cpu_affinity"] == screen["suite"]["cpu_affinity"] and
+            progressive["suite"]["request"] == screen["suite"]["request"] and len(progressive["trials"]) == 4,
+            "Progressive runtime suite differs from its frozen public comparison")
+    with tarfile.open(runtime / "development-progressive-raw.tar.gz") as raw:
+        for trial in progressive["trials"]:
+            require(trial["grid"]["completed"] == trial["grid"]["planned"] == 9 and not trial["parity_changes"] and
+                    trial["final_guard"]["state"] == "valid" and trial["first_public_useful_s"] < 60.,
+                    f"Progressive B19 evidence differs in trial {trial['trial']}")
+            member = f"fw-study-2-runtime-progressive-matched/evidence/trial-{trial['trial']}.json"
+            with raw.extractfile(member) as stream:
+                require(file_digest(stream, "sha256").hexdigest() == trial["raw_sha256"],
+                        f"Progressive B19 audit binding changed for {member}")
+
+    control = read("development-direct")
+    require(control["suite"]["tool"] == "investigate" and len(control["trials"]) == 1 and
+            control["suite"]["cpu_affinity"] == screen["suite"]["cpu_affinity"],
+            "Scoped direct control lost its interface, affinity or sample count")
+    direct, = control["trials"]
+    require(direct["grid"]["completed"] == 9 and not direct["parity_changes"] and
+            direct["direct_current_work"] == {key: True for key in (
+                "parent_matches", "guard_from_this_request", "new_native_evaluations", "current_case_results"
+            )}, "Scoped direct control lacks fresh matched evidence")
+    with tarfile.open(runtime / "development-direct-raw.tar.gz") as raw:
+        with raw.extractfile("fw-study-2-runtime-direct-common/trial-1.json") as stream:
+            require(file_digest(stream, "sha256").hexdigest() == direct["raw_sha256"],
+                    "Scoped direct control lost its raw digest binding")
+
     replays = read("hardware-recovery")
     require(replays["real_geometry_change"] is True, "AVL recovery case lost the same-size geometry change")
     require(all(row["process_status"] == 0 and not row["changes"] for row in replays["replays"].values()),
@@ -187,6 +216,16 @@ def verify_runtime_controls():
                 with raw.extractfile(f"{folder}/{local}") as stream:
                     require(file_digest(stream, "sha256").hexdigest() == suite[digest_key],
                             f"{name} audit binding changed for {local}")
+
+    confirmed = read("hardware-fifteen-polars-confirmation")
+    require(confirmed["suite"]["affinity"] == screen["suite"]["cpu_affinity"] and len(confirmed["trials"]) == 8,
+            "Hardware confirmation lacks the required paired CPU affinity or repeats")
+    require(all(trial["polar_convergence"].get("ok") == 90 and not trial["issues"] and not trial["parity_changes"]
+                for trial in confirmed["trials"]), "Hardware confirmation has unmatched results")
+    with tarfile.open(runtime / "hardware-confirmation-raw.tar.gz") as raw:
+        with raw.extractfile("fw-study-2-runtime-hardware-confirmation/trials.jsonl") as stream:
+            require(file_digest(stream, "sha256").hexdigest() == confirmed["trials_sha256"],
+                    "Hardware confirmation lost its raw digest binding")
 
 
 def package():
