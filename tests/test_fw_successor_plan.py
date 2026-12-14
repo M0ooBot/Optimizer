@@ -163,3 +163,29 @@ def test_nonfinite_speeds_emit_json_safe_gaps(inputs, invalid_speed):
     assert affected["schedule"] == "gap"
     assert affected["physical_condition"]["speed_m_s"] is None
     assert _rows(plan)["fast.off"]["schedule"] == "required"
+
+
+
+def test_mandatory_named_cruise_trim_satisfies_coincident_grid_refinement(inputs):
+    mission, protocol = inputs
+    original = build_plan(*inputs)
+    for context in (mission["primary"], *mission["variations"]):
+        placements = {row["id"]: row for row in context["placements"]}
+        placements["pack_aft"].update(placements["grid-4"], id="pack_aft")
+
+    plan = build_plan(mission, protocol)
+    rows = _rows(plan)
+    aliases = {row["requested_case_id"]: row for row in plan["shared_cases"]}
+    assert rows["cruise.pack_aft.off"]["direct_cg_check"]
+    assert "cg.grid-4.estimate" in rows
+    assert "cg.grid-4.direct" not in rows
+    assert aliases["cg.grid-4.direct"]["satisfied_by"] == "cruise.pack_aft.off"
+    assert aliases["cg.grid-4.direct"]["physical_condition"]["placement"]["id"] == "grid-4"
+    assert plan["required_cases"] == original["required_cases"]
+    assert plan["nominal_work"]["direct_cg_checks"] == 3
+    assert plan["request_maximum"]["direct_cg_checks"] == 9
+    assert plan["request_maximum"]["task_dispatches"] == original["request_maximum"]["task_dispatches"] - 1
+    assert plan["request_maximum"]["native_invocations"] == original["request_maximum"]["native_invocations"] - 3
+    common = rows["controls.common-travel"]
+    assert "cruise.pack_aft.off" in common["dependencies"]
+    assert len(common["skippable_dependencies"]) == 6

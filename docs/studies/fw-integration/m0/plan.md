@@ -67,8 +67,10 @@ The [raw record](plan-measurements.json) binds the local implementation by sourc
 
 The [first timing record](plan-measurements-first.json) measured the original planner before review. Its warm medians were 5.06 ms and 30.60 ms. Both arms were repeated against the v2 protocol after restoring all logical purposes in secondary contexts and including optional direct CG refinements in the common-travel dependency ledger. Both trials are planner-only measurements.
 
+The [review timing record](plan-measurements-review.json) repeats the same protocol after allowing an existing mandatory cruise trim to cover a coincident interior CG refinement. Both arms reproduced the frozen B19 ledger SHA-256 `6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0`. The variant where the aft workbook placement coincides with grid station 4 now schedules three mandatory and six conditional grid checks. Baseline warm requests took 5.91–6.87 ms (median 6.11 ms) and instrumented requests took 45.66–52.49 ms (median 47.75 ms).
+
 | M0 item | Completed | Follow-up |
 |---|---|---|
 | Fixture and protocol freeze | Exact B19 primary and secondary tracks, external archive verification and named controls | Numerical comparators require the archived support rules and withheld cases. |
-| Mission and finite work | Executable CLI with four mission replays, resource validation and 14 planner tests | Native adapters need bounded operation reporting and entry-point enforcement. |
+| Mission and finite work | Executable CLI with four mission replays, resource validation and 15 planner tests | Native adapters need bounded operation reporting and entry-point enforcement. |
 | Isolated timing | Matched planner-only cold and warm replays and overhead | M1 measures actual AVL latency, evidence capture and publication in the full request path. |

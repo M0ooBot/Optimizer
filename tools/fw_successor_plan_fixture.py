@@ -80,4 +80,3 @@ fixture = {
     'low_speed': point(8,'bare neutral low-speed diagnostic')
 }
 Path(sys.argv[3]).write_text(json.dumps(fixture, indent=2) + '\n')
-

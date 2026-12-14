@@ -3,7 +3,6 @@
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 from importlib.metadata import version
-from itertools import product
 from math import cos, isfinite, radians, sin
 from pathlib import Path
 import re
@@ -165,25 +164,29 @@ def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=Non
     return PreparedNative(geometry, bindings, analysis)
 
 
+class NativeCutoff(TimeoutError):
+    """The caller's request budget expired."""
+
+
 def _budget(cutoff):
     if cutoff is None:
         return TIMEOUT_S
     remaining = cutoff - perf_counter()
     if remaining <= 0:
-        raise TimeoutError("Native cruise work cutoff expired")
+        raise NativeCutoff("Native cruise work cutoff expired")
     return min(TIMEOUT_S, remaining)
 
 
-def run_native(prepared, work_dir, *, cutoff=None, on_invocation=None):
+def run_native(prepared, work_dir, *, cutoff=None, on_invocation=None, on_before_invocation=None):
     """Run one AVL operating point in an isolated child directory of work_dir."""
     from tempfile import TemporaryDirectory
 
     _budget(cutoff)
     with TemporaryDirectory(prefix="native-avl-", dir=work_dir) as folder:
-        return _run(prepared, Path(folder), cutoff, on_invocation)
+        return _run(prepared, Path(folder), cutoff, on_invocation, on_before_invocation)
 
 
-def _run(prepared, directory, cutoff, on_invocation=None):
+def _run(prepared, directory, cutoff, on_invocation, on_before_invocation):
     geometry, avl = prepared.geometry, prepared.avl
     condition = geometry["condition"]
     q = .5 * condition["density_kg_m3"] * condition["speed_ms"] ** 2
@@ -200,15 +203,33 @@ def _run(prepared, directory, cutoff, on_invocation=None):
     executable = prepared.bindings["solver"]["executable"]
     if sha256(Path(executable).read_bytes()).hexdigest() != prepared.bindings["solver"]["executable_sha256"]:
         raise ValueError("AVL executable changed after binding")
-    started = perf_counter()
+    command = [executable, "airplane.avl"]
     with (directory / "stdout.txt").open("wb") as stdout, (directory / "stderr.txt").open("wb") as stderr:
-        timeout = _budget(cutoff)
-        if on_invocation is not None:
-            on_invocation()
-        process = subprocess.run([executable, "airplane.avl"], cwd=directory, input=deck,
-                                 stdout=stdout, stderr=stderr, timeout=timeout, check=False)
+        if on_before_invocation is not None:
+            on_before_invocation()
+        started = perf_counter()
+        deadline = started + TIMEOUT_S
+        caller_limited = cutoff is not None and cutoff < deadline
+        if caller_limited:
+            deadline = cutoff
+        _budget(cutoff)
+        with subprocess.Popen(command, cwd=directory, stdin=subprocess.PIPE, stdout=stdout, stderr=stderr) as process:
+            try:
+                if on_invocation is not None:
+                    on_invocation()
+                process.communicate(deck, timeout=max(0., deadline - perf_counter()))
+            except subprocess.TimeoutExpired as error:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+                    if caller_limited:
+                        raise NativeCutoff("Native cruise work cutoff expired") from error
+                    raise
+            except BaseException:
+                process.kill()
+                process.wait()
+                raise
     native_s = perf_counter() - started
-    _budget(cutoff)
     if process.returncode:
         diagnostics = (directory / "stderr.txt").read_text(errors="replace")[-500:]
         raise RuntimeError(f"AVL exited with code {process.returncode}. {diagnostics}")
@@ -218,11 +239,16 @@ def _run(prepared, directory, cutoff, on_invocation=None):
     missing = required - artifacts.keys()
     if missing:
         raise ValueError(f"AVL omitted required outputs {sorted(missing)}")
+    if empty := sorted(name for name in required if not artifacts[name].strip()):
+        raise ValueError(f"AVL produced empty required outputs {empty}")
     logs = artifacts["stdout.txt"].decode("ascii", errors="replace")
-    banner = re.search(r"Athena Vortex Lattice\s+Program\s+Version\s+(\S+)", logs)
+    banner = re.search(r"^\s*Athena Vortex Lattice[ \t]+Program[ \t]+Version[ \t]+(\d+\.\d+(?:\.\d+)?)[ \t]*$", logs, re.M)
+    if not banner:
+        raise ValueError("Missing or invalid AVL version banner")
     iterations = re.findall(r"^\s*(\d+)\s+(?:[+-]?\d\.\d+E[+-]\d+\s+){6}[+-]?\d\.\d+E[+-]\d+\s*$", logs, re.M)
     loads = _loads(prepared, artifacts, q, weight, target_cl)
-    loads["solver"] = dict(loads["solver"], avl_version=banner[1] if banner else None,
+    _budget(cutoff)
+    loads["solver"] = dict(loads["solver"], avl_version=banner[1],
                            cdcl_warning_count=logs.count("* CDCL: input CL data out of order"))
     counts = dict(requested_cases=1, scheduled_tasks=1, native_invocations=1, operating_points=1,
                   retries=0, lifting_line_attempts=0, native_s=native_s,
@@ -250,6 +276,29 @@ def _totals(raw):
             raise ValueError(f"Missing or nonfinite AVL total {key}")
         coefficients[key] = value
     return coefficients
+
+
+def _total_counts(raw):
+    counts = []
+    for name in ("Surfaces", "Strips"):
+        match = re.search(rf"^\s*# {name}\s*=\s*(\d+)\s*$", raw, re.M)
+        if not match:
+            raise ValueError(f"Missing or invalid AVL total {name} count")
+        counts.append(int(match[1]))
+    return tuple(counts)
+
+
+def _validate_stability(raw, coefficients, counts):
+    totals, heading, derivatives = raw.partition("Stability-axis derivatives")
+    if not heading or _totals(totals) != coefficients or _total_counts(totals) != counts:
+        raise ValueError("AVL stability output is missing or disagrees with total forces")
+    keys = [f"{coefficient}{variable}" for coefficient in ("CL", "CY", "CD", "Cl", "Cm", "Cn")
+            for variable in ("a", "b", "p", "q", "r", "d01", "d02")]
+    keys.extend(("CDffd01", "CDffd02", "ed01", "ed02", "Xnp"))
+    for key in keys:
+        match = re.search(rf"(?<!\S){key}\s*=\s*(\S+)", derivatives)
+        if not match or not isfinite(float(match[1])):
+            raise ValueError(f"Missing or nonfinite AVL stability derivative or value {key}")
 
 
 def _native_strips(raw):
@@ -291,21 +340,28 @@ def _native_boundaries(raw):
     if lines[:2] != ["CPOML", "VERSION 1.0"]:
         raise ValueError("Unexpected AVL CPOML format")
     surfaces = []
-    for index, line in enumerate(lines):
-        if line != "SURFACE":
-            continue
+    headers = [index for index, line in enumerate(lines) if line == "SURFACE"]
+    for index, end in zip(headers, [*headers[1:], len(lines)]):
         span, chord = map(int, _numbers(lines[index + 3], 2))
         start = index + 8
         if not lines[start - 1].startswith("VERTEX_GRID") or span < 1 or chord < 1:
             raise ValueError("Missing AVL CPOML vertex grid")
+        element_header = start + (span + 1) * (chord + 1)
+        if element_header >= end or not lines[element_header].startswith("ELEMENT_CP"):
+            raise ValueError("Incomplete AVL CPOML vertex grid")
         vertices = []
-        for offset in range(span + 1):
-            row = _numbers(lines[start + offset * (chord + 1)], 6)
+        for offset, line in enumerate(lines[start:element_header]):
+            row = _numbers(line, 6)
+            if offset % (chord + 1):
+                continue
             if row[::2] != row[1::2]:
                 raise ValueError("Trailing surface separation at AVL CPOML leading edge")
             vertices.append(row[::2])
-        if not lines[start + (span + 1) * (chord + 1)].startswith("ELEMENT_CP"):
-            raise ValueError("Incomplete AVL CPOML vertex grid")
+        elements = [line for line in lines[element_header + 1:end] if line.strip()]
+        if len(elements) != span * chord:
+            raise ValueError("Incomplete AVL CPOML pressure elements")
+        for line in elements:
+            _numbers(line, 8)
         surfaces.append((lines[index + 1].strip(), chord, np.asarray(vertices)))
     if not surfaces or len(surfaces) != int(_numbers(lines[2], 1)[0]):
         raise ValueError("Missing AVL CPOML surfaces")
@@ -316,7 +372,10 @@ def _loads(prepared, artifacts, q, weight, target_cl):
     def raw(name):
         return artifacts[name].decode("ascii")
 
-    coeff = _totals(raw("totals.txt"))
+    totals = raw("totals.txt")
+    coeff = _totals(totals)
+    counts = _total_counts(totals)
+    _validate_stability(raw("stability.txt"), coeff, counts)
     validity = _validity_gap({"alpha": coeff["Alpha"], "pitch": coeff["pitch"]}, cl=target_cl, cm=0.)
     if validity:
         raise ValueError(validity)
@@ -343,6 +402,8 @@ def _loads(prepared, artifacts, q, weight, target_cl):
     body = _body_strips(raw("body.txt"))
     strips = _native_strips(raw("strips.txt"))
     boundaries = _native_boundaries(raw("cpoml.dat"))
+    if counts != (len(strips), sum(len(values) for _, _, values in strips)):
+        raise ValueError("AVL total surface or strip counts disagree with STRP")
     for (name, chordwise, values), (vertex_surface, vertex_chord, vertices) in zip(strips, boundaries, strict=True):
         if (name, chordwise, len(values) + 1) != (vertex_surface, vertex_chord, len(vertices)):
             raise ValueError("AVL CPOML and STRP surfaces disagree")
@@ -398,7 +459,3 @@ def _loads(prepared, artifacts, q, weight, target_cl):
                      strip_force_wind_n=summed_wind.tolist(), weight_residual_n=-float(force_wind[2]) - weight),
         strips=rows,
     )
-
-
-
-

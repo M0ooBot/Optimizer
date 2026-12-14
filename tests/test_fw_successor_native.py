@@ -47,6 +47,7 @@ def test_native_b19(b19, tmp_path, fins, count):
     assert result.counts["native_invocations"] == result.counts["operating_points"] == 1
     assert result.counts["lifting_line_attempts"] == result.counts["retries"] == 0
     geometry, loads = prepared.geometry, result.loads
+    assert loads["solver"]["avl_version"] == "3.52"
     assert loads["condition"]["fins"] is fins
     assert loads["condition"]["speed_ms"] == 12.
     assert loads["condition"]["power_mode"] == "off"
@@ -69,23 +70,161 @@ def test_native_b19(b19, tmp_path, fins, count):
     assert b"airplane.avl.af0" in result.artifacts["airplane.avl"]
     assert b"native-avl-" not in result.artifacts["airplane.avl"]
 
+    q, weight, target = (loads["state"][name] for name in ("q_pa", "weight_n", "target_cl"))
+    artifacts = result.artifacts
+    corruptions = [
+        (dict(stability=artifacts["stability.txt"].replace(b" Cma =", b" Bad =")), "stability derivative"),
+        (dict(totals=artifacts["totals.txt"].replace(b"# Strips   =", b"# Damaged  =")), "Strips count"),
+        (dict(totals=artifacts["totals.txt"].replace(b"# Surfaces =   2", b"# Surfaces =   3"),
+              stability=artifacts["stability.txt"].replace(b"# Surfaces =   2", b"# Surfaces =   3")),
+         "surface or strip counts disagree"),
+        ({"cpoml": b"\n".join(artifacts["cpoml.dat"].splitlines()[:-2])}, "pressure elements"),
+    ]
+    for changes, message in corruptions:
+        altered = dict(artifacts)
+        for name, raw in changes.items():
+            altered["cpoml.dat" if name == "cpoml" else name + ".txt"] = raw
+        with pytest.raises(ValueError, match=message):
+            native._loads(prepared, altered, q, weight, target)
 
-def test_missing_native_output_has_no_fallback(tmp_path, b19, monkeypatch):
-    from subprocess import CompletedProcess
 
-    prepared = native.prepare_native(b19, "b19")
-    launched = []
+
+@pytest.fixture
+def prepared(tmp_path):
+    from hashlib import sha256
+
+    executable = tmp_path / "solver"
+    executable.write_bytes(b"test solver")
+
+    class Lattice:
+        def write_avl(self, path):
+            return "test lattice"
+
+        def _default_keystroke_file_contents(self):
+            return []
+
+    geometry = dict(condition=dict(density_kg_m3=1.2, speed_ms=12.),
+                    mass=dict(mass_kg=1.), reference_dimensions=dict(area_m2=.25))
+    solver = dict(executable=str(executable), executable_sha256=sha256(executable.read_bytes()).hexdigest())
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+    return native.PreparedNative(geometry, dict(solver=solver), Lattice()), work_dir
+
+
+class TestProcess:
+    __test__ = False
+
+    def __init__(self, code=0):
+        self.returncode = code
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+    def communicate(self, *_args, **_kwargs):
+        pass
+
+    def poll(self):
+        return self.returncode
+
+    def kill(self):
+        self.returncode = -9
+
+    def wait(self):
+        return self.returncode
+
+
+def test_missing_native_output_has_no_fallback(prepared, monkeypatch):
+    model, work_dir = prepared
     events = []
 
-    def incomplete(command, **kwargs):
-        assert events == ["dispatch"]
-        launched.append(command)
-        return CompletedProcess(command, 0)
+    def incomplete(_command, **_kwargs):
+        assert events == ["before"]
+        events.append("spawn")
+        return TestProcess()
 
-    monkeypatch.setattr(native.subprocess, "run", incomplete)
+    monkeypatch.setattr(native.subprocess, "Popen", incomplete)
     with pytest.raises(ValueError, match="omitted required outputs"):
-        native.run_native(prepared, tmp_path, on_invocation=lambda: events.append("dispatch"))
-    assert len(launched) == 1
-    assert list(tmp_path.iterdir()) == []
+        native.run_native(model, work_dir, on_before_invocation=lambda: events.append("before"),
+                          on_invocation=lambda: events.append("invocation"))
+    assert events == ["before", "spawn", "invocation"]
+    assert list(work_dir.iterdir()) == []
 
 
+@pytest.mark.parametrize(("corruption", "message"), [
+    ("empty stability", "empty required outputs"),
+    ("nonempty stability", "total force axes"),
+    ("missing version", "AVL version banner"),
+])
+def test_rejects_corrupt_or_empty_required_output(prepared, monkeypatch, corruption, message):
+    model, work_dir = prepared
+
+    def incomplete(_command, *, cwd, stdout, **_kwargs):
+        for name in ("stability.txt", "totals.txt", "body.txt", "strips.txt", "cpoml.dat"):
+            (cwd / name).write_text("invalid" if corruption != "empty stability" or name != "stability.txt" else "")
+        if corruption != "missing version":
+            stdout.write(b"Athena Vortex Lattice  Program      Version  3.52\n")
+            stdout.flush()
+        return TestProcess()
+
+    monkeypatch.setattr(native.subprocess, "Popen", incomplete)
+    with pytest.raises(ValueError, match=message):
+        native.run_native(model, work_dir)
+
+
+def test_cutoff_after_pre_spawn_callback_prevents_invocation(prepared, monkeypatch):
+    model, work_dir = prepared
+    now = [0.]
+    invocations = []
+    monkeypatch.setattr(native, "perf_counter", lambda: now[0])
+    monkeypatch.setattr(native.subprocess, "Popen", lambda *a, **k: pytest.fail("spawned after cutoff"))
+    with pytest.raises(native.NativeCutoff):
+        native.run_native(model, work_dir, cutoff=1., on_before_invocation=lambda: now.__setitem__(0, 2.),
+                          on_invocation=lambda: invocations.append(1))
+    assert not invocations
+
+
+def test_failed_spawn_is_not_an_invocation(prepared, monkeypatch):
+    model, work_dir = prepared
+    invocations = []
+
+    def failed_spawn(*_args, **_kwargs):
+        raise OSError("spawn failure")
+
+    monkeypatch.setattr(native.subprocess, "Popen", failed_spawn)
+    with pytest.raises(OSError, match="spawn failure"):
+        native.run_native(model, work_dir, on_invocation=lambda: invocations.append(1))
+    assert not invocations
+
+
+@pytest.mark.parametrize(("returncode", "cutoff", "error"), [
+    (42, 1., RuntimeError),
+    (None, 1., native.NativeCutoff),
+    (None, None, native.subprocess.TimeoutExpired),
+    (None, 5., native.subprocess.TimeoutExpired),
+])
+def test_exit_and_wait_timeout_classification(prepared, monkeypatch, returncode, cutoff, error):
+    model, work_dir = prepared
+    now = [0.]
+    invocations = []
+
+    class TestWait(TestProcess):
+        def communicate(self, _deck, *, timeout):
+            assert timeout == (1. if cutoff == 1. else 3.)
+            now[0] = timeout + .05
+            raise native.subprocess.TimeoutExpired("AVL", timeout)
+
+    process = TestWait(returncode)
+    monkeypatch.setattr(native, "TIMEOUT_S", 3.)
+    monkeypatch.setattr(native, "perf_counter", lambda: now[0])
+    monkeypatch.setattr(native.subprocess, "Popen", lambda *a, **k: process)
+    with pytest.raises(error) as raised:
+        native.run_native(model, work_dir, cutoff=cutoff, on_invocation=lambda: invocations.append(1))
+    if returncode is not None:
+        assert "exited with code 42" in str(raised.value)
+    else:
+        assert process.returncode == -9
+    assert invocations == [1]
+    assert list(work_dir.iterdir()) == []

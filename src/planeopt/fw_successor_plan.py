@@ -227,11 +227,11 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
         }
         return case_id
 
-    def share(case_id, producer, op, requirements, physical):
+    def share(case_id, producer, op, requirements, physical, *, schedule=None):
         shares.append({
             "requested_case_id": case_id, "satisfied_by": producer,
             "placement": physical["placement"]["id"], "physical_condition": physical,
-            "operation": op, "requirement": requirements, "schedule": rows[producer]["schedule"],
+            "operation": op, "requirement": requirements, "schedule": schedule or rows[producer]["schedule"],
         })
         rows[producer]["requirement"] = list(dict.fromkeys([*rows[producer]["requirement"], *requirements]))
         return producer
@@ -268,17 +268,22 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
     cruise_powered = []
     cruise_direct = {}
     if cruise is not None:
-        grid_placements = [placements[key] for key in grid]
-        grid_signatures = {
-            (row["battery_x_m"], row["mass_kg"], tuple(row["cg_xyz_m"])) for row in grid_placements
+        cruise_signatures = {}
+        cruise_roster = dict.fromkeys([*cruise_placements, grid[0], grid[-1]])
+        signatures = {
+            place: _freeze({key: value for key, value in placements[place].items() if key != "id"})
+            for place in dict.fromkeys([*cruise_roster, *grid])
         }
-        for index, place in enumerate(dict.fromkeys([*cruise_placements, grid[0], grid[-1]])):
-            state = placements[place]
-            signature = (state["battery_x_m"], state["mass_kg"], tuple(state["cg_xyz_m"]))
-            cruise_direct[place] = ready(
+        grid_signatures = {signatures[place] for place in grid}
+        for index, place in enumerate(cruise_roster):
+            signature = signatures[place]
+            producer = ready(
                 f"cruise.{place}.off", cruise, place, "off", ["W2", "W3", "W4", "W6", "W12"],
                 base, priority=10 + index, power="off", path=0,
                 direct_cg_check=signature in grid_signatures)
+            cruise_direct[place] = producer
+            if rows[producer]["schedule"] == "required":
+                cruise_signatures[signature] = producer
         for place in cruise_placements:
             cruise_powered.append(ready(
                 f"cruise.{place}.powered", cruise, place, "powered", ["W2", "W3", "W4", "endurance"],
@@ -287,7 +292,12 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
         for place in grid:
             estimate = ready(f"cg.{place}.estimate", cruise, place, "cg-estimate", ["W2", "W3"],
                              endpoints, power="off", path=0)
-            if place not in cruise_direct:
+            if place in cruise_direct:
+                continue
+            if producer := cruise_signatures.get(signatures[place]):
+                share(f"cg.{place}.direct", producer, "off", ["W2", "W3"],
+                      condition(cruise, place, power="off", path=0), schedule="refinement")
+            else:
                 ready(f"cg.{place}.direct", cruise, place, "off", ["W2", "W3"], (estimate,),
                       power="off", path=0, schedule="refinement", direct_cg_check=True,
                       eligibility="distinct proposal, decision-critical ambiguity or invalidated estimate")
@@ -450,4 +460,3 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
                       "maximum_concurrent_memory_mib": min(sum(jobs[:workers]), memory_mib),
                       "math_threads_per_task": 1},
     }
-
