@@ -1,12 +1,39 @@
 # M3 archived balance audit
 
-Run the standard-library audit from the repository root after the benchmark has published its results.
+Replay the three archived request sets from the repository root with the standard-library audit. The recorded run used system Python 3 on WSL.
 
 ```sh
-python -m tools.fw_m3_balance_audit /path/to/expanded-cold /path/to/mesh-six /path/to/sensitivity-plus9 --json /tmp/balance.json
+python3 -S tools/fw_m3_balance_audit.py \
+  docs/studies/fw-integration/m3/expanded/requests/expanded-cold \
+  docs/studies/fw-integration/m3/expanded/requests/mesh-six \
+  docs/studies/fw-integration/m3/expanded/requests/sensitivity-plus9 \
+  --json docs/studies/fw-integration/m3/balance-results.json
 ```
 
 Each input is the directory containing `result.json.gz` and its indexed `evidence-*.zip` files. The CLI prints case counts, maximum accepted residuals by quantity and per-case discrepancies. The optional JSON carries the signed reconstructed residuals and support for each case, a count of native attempts with no derived capture, and the largest absolute error and its case ID for each measured check. A discrepancy causes exit code 1. A documented coverage gap or an unresolved physical result can have consistent evidence and still exit 0. Inspect the case support and assessment before using a number.
+
+## Recorded results
+
+The audit exited 0 with zero discrepancies across 301 cases and 778 derived state captures. All recorded native attempts had derived states. The JSON retains full-precision maxima, case IDs, classifications and assessments. [Recorded audit results](balance-results.json)
+
+| Check | Expanded cold | Six chordwise panels | +9° lookup |
+| --- | ---: | ---: | ---: |
+| Cases | 147 | 147 | 7 |
+| Derived state captures | 380 | 379 | 19 |
+| Cases with discrepancies | 0 | 0 | 0 |
+| Accepted normal residual (N) | 0.002682378 | 0.002104305 | 0.00002812470 |
+| Accepted pitch residual (N m) | 0.0002952006 | 0.0002937852 | 0.0000004984776 |
+| Accepted axial residual (N) | 0.004189294 | 0.004223213 | 0.003766691 |
+| Matched-roll lift residual (N) | 0 | 0 | 0 |
+| Balanced roll coefficient | 0.00001 | 0.00001 | 0.00001 |
+| FSB force closure, largest component (N) | 0.0001879681 | 0.0002017712 | 0.00005205738 |
+| FSB moment closure, largest component (N m) | 0.00009416260 | 0.00009589021 | 0.00005752222 |
+| Wind/body force closure, largest of lift and drag (N) | 0.0003243963 | 0.0002756544 | 0.00008669082 |
+| Requested versus delivered thrust (N) | 4.663 × 10⁻¹⁴ | 4.663 × 10⁻¹⁴ | 8.882 × 10⁻¹⁶ |
+
+Residuals and closure errors are absolute maxima. The greatest difference in the archive arithmetic checks was 2.576 × 10⁻¹⁴ W in pack loss for `warm-expected.launch.initial.full` in both full-roster runs. The largest printed command difference was 0.000004887° in the six-panel run. Reconstructed climb rate and reported target margin agreed exactly across the supported steady-climb cases.
+
+Each 147-case request had 127 supported and 20 unresolved states. Incomplete strip drag left four states unresolved with native captures, including full-thrust axial excess and powered level demand at the warm expected-mass 8 m/s launch point. The other 16 unresolved states had no native state. Each request included 48 matched-lift roll cases, of which 12 retained an unresolved assessment from their powered parents. The +9° request supported the warm expected-mass initial powered level trim and all six signed roll settings in its scoped roster. [Expanded scope and coverage](expanded/expanded-results.md)
 
 ## What the audit reconstructs
 
