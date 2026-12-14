@@ -16,6 +16,7 @@
           0.0181,
           0.0167
         ],
+        "wake_range_cd": 0.004,
         "paired": false,
         "A": {
           "prediction": null,
@@ -24,7 +25,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.018278805420736233,
@@ -33,7 +35,8 @@
           "relative_error": 0.009878752526863602,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.02024766917293233,
@@ -42,7 +45,8 @@
           "relative_error": 0.11865575541062594,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -59,6 +63,7 @@
           0.0173,
           0.0221
         ],
+        "wake_range_cd": 0.006500000000000002,
         "paired": true,
         "A": {
           "prediction": 0.018306298932384342,
@@ -67,7 +72,8 @@
           "relative_error": -0.01047032797922471,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.018866771036364763,
@@ -76,7 +82,8 @@
           "relative_error": 0.019825461425122367,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.021022108433734938,
@@ -85,7 +92,8 @@
           "relative_error": 0.136330185607294,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -102,6 +110,7 @@
           0.0195,
           0.0214
         ],
+        "wake_range_cd": 0.0057,
         "paired": true,
         "A": {
           "prediction": 0.020000529595015575,
@@ -110,7 +119,8 @@
           "relative_error": -0.07404955578631604,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.019932941993141006,
@@ -119,7 +129,8 @@
           "relative_error": -0.07717861142865717,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.02187858527131783,
@@ -128,7 +139,8 @@
           "relative_error": 0.01289746626471422,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -145,6 +157,7 @@
           0.0277,
           0.0273
         ],
+        "wake_range_cd": 0.004499999999999997,
         "paired": true,
         "A": {
           "prediction": 0.02277798245614035,
@@ -153,7 +166,8 @@
           "relative_error": -0.19512429483603,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "fail"
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
         },
         "C": {
           "prediction": 0.02277798245614035,
@@ -162,7 +176,8 @@
           "relative_error": -0.19512429483603,
           "selection": "target_band",
           "supported": true,
-          "geometry_guarded_score": "fail"
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
         },
         "raw": {
           "prediction": 0.022400691642651297,
@@ -171,7 +186,8 @@
           "relative_error": -0.20845612570136757,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
         }
       },
       {
@@ -188,6 +204,7 @@
           0.0273,
           0.0322
         ],
+        "wake_range_cd": 0.009499999999999998,
         "paired": true,
         "A": {
           "prediction": 0.025031333333333336,
@@ -196,7 +213,8 @@
           "relative_error": -0.1543468468468468,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "fail"
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
         },
         "C": {
           "prediction": 0.023099887708561213,
@@ -205,7 +223,8 @@
           "relative_error": -0.2195983882242834,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "fail"
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
         },
         "raw": {
           "prediction": 0.024059237288135592,
@@ -214,7 +233,8 @@
           "relative_error": -0.18718792945487867,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
         }
       },
       {
@@ -231,6 +251,7 @@
           0.0342,
           0.0243
         ],
+        "wake_range_cd": 0.0143,
         "paired": true,
         "A": {
           "prediction": 0.024936962025316454,
@@ -239,7 +260,8 @@
           "relative_error": -0.08319992553983621,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.023549878317786273,
@@ -248,7 +270,8 @@
           "relative_error": -0.13419565008138698,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.024927303370786517,
@@ -257,7 +280,8 @@
           "relative_error": -0.08355502313284857,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -274,6 +298,7 @@
           0.0293,
           0.0222
         ],
+        "wake_range_cd": 0.008299999999999998,
         "paired": true,
         "A": {
           "prediction": 0.024452372881355933,
@@ -282,7 +307,8 @@
           "relative_error": 0.04497320005794581,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.025000225402364972,
@@ -291,7 +317,8 @@
           "relative_error": 0.06838570095576801,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.024233673469387755,
@@ -300,7 +327,8 @@
           "relative_error": 0.03562707134135702,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -317,6 +345,7 @@
           0.0298,
           0.0215
         ],
+        "wake_range_cd": 0.008300000000000002,
         "paired": true,
         "A": {
           "prediction": 0.027506514522821577,
@@ -325,7 +354,8 @@
           "relative_error": 0.10913365011377331,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.027662544660731026,
@@ -334,7 +364,8 @@
           "relative_error": 0.1154251879327027,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.025464444444444446,
@@ -343,7 +374,8 @@
           "relative_error": 0.026792114695340593,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -360,6 +392,7 @@
           0.0345,
           0.0425
         ],
+        "wake_range_cd": 0.018300000000000004,
         "paired": false,
         "A": {
           "prediction": null,
@@ -368,7 +401,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.03197334527174456,
@@ -377,7 +411,8 @@
           "relative_error": -0.022221857133193954,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_geometry_sensitive"
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.021193603238866397,
@@ -386,7 +421,8 @@
           "relative_error": -0.3518775767930765,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
         }
       },
       {
@@ -403,6 +439,7 @@
           0.0239,
           0.0199
         ],
+        "wake_range_cd": 0.006700000000000001,
         "paired": false,
         "A": {
           "prediction": null,
@@ -411,7 +448,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.02020957334057652,
@@ -420,7 +458,8 @@
           "relative_error": -0.033034768393467875,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.020608263718263718,
@@ -429,7 +468,8 @@
           "relative_error": -0.013958673767286168,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -446,6 +486,7 @@
           0.0137,
           0.0103
         ],
+        "wake_range_cd": 0.005899999999999999,
         "paired": false,
         "A": {
           "prediction": null,
@@ -454,7 +495,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.0148393695678658,
@@ -463,7 +505,8 @@
           "relative_error": 0.20645281039559343,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "fail"
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
         },
         "raw": {
           "prediction": 0.015310750436300175,
@@ -472,7 +515,8 @@
           "relative_error": 0.24477645823578653,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
         }
       },
       {
@@ -489,6 +533,7 @@
           0.0151,
           0.0093
         ],
+        "wake_range_cd": 0.005800000000000001,
         "paired": true,
         "A": {
           "prediction": 0.013290787037037037,
@@ -497,7 +542,8 @@
           "relative_error": 0.014563895957025662,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.01368591404176273,
@@ -506,7 +552,8 @@
           "relative_error": 0.04472626272997941,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.014878121484814398,
@@ -515,7 +562,8 @@
           "relative_error": 0.13573446448964865,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -532,6 +580,7 @@
           0.0186,
           0.0155
         ],
+        "wake_range_cd": 0.004099999999999998,
         "paired": true,
         "A": {
           "prediction": 0.014635829596412556,
@@ -540,7 +589,8 @@
           "relative_error": -0.11298002445984513,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.013943302415112317,
@@ -549,7 +599,8 @@
           "relative_error": -0.1549513687810717,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_geometry_sensitive"
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": false
         },
         "raw": {
           "prediction": 0.014753030303030303,
@@ -558,7 +609,8 @@
           "relative_error": -0.10587695133149685,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -575,6 +627,7 @@
           0.0201,
           0.0189
         ],
+        "wake_range_cd": 0.002999999999999999,
         "paired": true,
         "A": {
           "prediction": 0.015515108225108225,
@@ -583,7 +636,8 @@
           "relative_error": -0.1703150681760308,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "fail"
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
         },
         "C": {
           "prediction": 0.015515108225108225,
@@ -592,7 +646,8 @@
           "relative_error": -0.1703150681760308,
           "selection": "target_band",
           "supported": true,
-          "geometry_guarded_score": "fail"
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
         },
         "raw": {
           "prediction": 0.014468123324396783,
@@ -601,7 +656,8 @@
           "relative_error": -0.22630356554027903,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
         }
       },
       {
@@ -618,6 +674,7 @@
           0.0171,
           0.0176
         ],
+        "wake_range_cd": 0.0011999999999999997,
         "paired": true,
         "A": {
           "prediction": 0.01593556451612903,
@@ -626,7 +683,8 @@
           "relative_error": -0.06261385199241,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.015862093683420092,
@@ -635,7 +693,8 @@
           "relative_error": -0.06693566568117112,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.015452131147540984,
@@ -644,7 +703,8 @@
           "relative_error": -0.09105110896817749,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -661,6 +721,7 @@
           0.018,
           0.0175
         ],
+        "wake_range_cd": 0.0015999999999999973,
         "paired": true,
         "A": {
           "prediction": 0.016284120000000003,
@@ -669,7 +730,8 @@
           "relative_error": -0.04771228070175427,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.016666766679526657,
@@ -678,7 +740,8 @@
           "relative_error": -0.02533528189902596,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.01582766169154229,
@@ -687,7 +750,8 @@
           "relative_error": -0.07440574903261474,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -704,6 +768,7 @@
           0.0191,
           0.0209
         ],
+        "wake_range_cd": 0.002799999999999997,
         "paired": true,
         "A": {
           "prediction": 0.01714979079497908,
@@ -712,7 +777,8 @@
           "relative_error": -0.10210519398015279,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.01811272142790915,
@@ -721,7 +787,8 @@
           "relative_error": -0.051689977596379486,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.0162572192513369,
@@ -730,7 +797,8 @@
           "relative_error": -0.14883668841168063,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -747,6 +815,7 @@
           0.0237,
           0.0251
         ],
+        "wake_range_cd": 0.0039000000000000007,
         "paired": true,
         "A": {
           "prediction": 0.020543933054393306,
@@ -755,7 +824,8 @@
           "relative_error": -0.10678551937420407,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_geometry_sensitive"
+          "geometry_guarded_score": "unresolved_geometry_sensitive",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.020729710756871366,
@@ -764,7 +834,8 @@
           "relative_error": -0.09870822796211451,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_geometry_sensitive"
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.01885456,
@@ -773,7 +844,8 @@
           "relative_error": -0.18023652173913046,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
         }
       },
       {
@@ -790,6 +862,7 @@
           0.0269,
           0.0274
         ],
+        "wake_range_cd": 0.003599999999999999,
         "paired": true,
         "A": {
           "prediction": 0.027035347826086954,
@@ -798,7 +871,8 @@
           "relative_error": 0.020201804757998276,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.028429603591401023,
@@ -807,7 +881,8 @@
           "relative_error": 0.07281522986418958,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.024158799999999998,
@@ -816,7 +891,8 @@
           "relative_error": -0.08834716981132082,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -833,6 +909,7 @@
           0.0177,
           0.0181
         ],
+        "wake_range_cd": 0.0026000000000000016,
         "paired": true,
         "A": {
           "prediction": 0.018578811659192826,
@@ -841,7 +918,8 @@
           "relative_error": 0.04965037622558336,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.019895886208845963,
@@ -850,7 +928,8 @@
           "relative_error": 0.1240613677314103,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.018093015384615385,
@@ -859,7 +938,8 @@
           "relative_error": 0.022204259017818345,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -876,6 +956,7 @@
           0.0139,
           0.0117
         ],
+        "wake_range_cd": 0.0027999999999999987,
         "paired": false,
         "A": {
           "prediction": null,
@@ -884,7 +965,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.01174986638877892,
@@ -893,7 +975,8 @@
           "relative_error": -0.036896197641072194,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -902,7 +985,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       },
       {
@@ -919,6 +1003,7 @@
           0.012,
           0.0093
         ],
+        "wake_range_cd": 0.002700000000000001,
         "paired": true,
         "A": {
           "prediction": 0.00957598615916955,
@@ -927,7 +1012,8 @@
           "relative_error": -0.08800131817432856,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.009503743363915379,
@@ -936,7 +1022,8 @@
           "relative_error": -0.09488158438901158,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -945,7 +1032,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       },
       {
@@ -962,6 +1050,7 @@
           0.0108,
           0.0101
         ],
+        "wake_range_cd": 0.0008999999999999998,
         "paired": true,
         "A": {
           "prediction": 0.00969,
@@ -970,7 +1059,8 @@
           "relative_error": -0.08584905660377352,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.009929267720771788,
@@ -979,7 +1069,8 @@
           "relative_error": -0.06327663011586905,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -988,7 +1079,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       },
       {
@@ -1005,6 +1097,7 @@
           0.0111,
           0.0108
         ],
+        "wake_range_cd": 0.0002999999999999999,
         "paired": true,
         "A": {
           "prediction": 0.00980759842519685,
@@ -1013,7 +1106,8 @@
           "relative_error": -0.10022032796359168,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.00980759842519685,
@@ -1022,7 +1116,8 @@
           "relative_error": -0.10022032796359168,
           "selection": "target_band",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.011299782608695652,
@@ -1031,7 +1126,8 @@
           "relative_error": 0.03667730355005986,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1048,6 +1144,7 @@
           0.0115,
           0.0112
         ],
+        "wake_range_cd": 0.0009999999999999992,
         "paired": true,
         "A": {
           "prediction": 0.01041236641221374,
@@ -1056,7 +1153,8 @@
           "relative_error": -0.09457683372054435,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.01041236641221374,
@@ -1065,7 +1163,8 @@
           "relative_error": -0.09457683372054435,
           "selection": "target_band",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.010995526315789475,
@@ -1074,7 +1173,8 @@
           "relative_error": -0.04386727688787175,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1091,6 +1191,7 @@
           0.0132,
           0.0133
         ],
+        "wake_range_cd": 0.001599999999999999,
         "paired": true,
         "A": {
           "prediction": 0.011169310344827587,
@@ -1099,7 +1200,8 @@
           "relative_error": -0.14082228116710868,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.011419406108381555,
@@ -1108,7 +1210,8 @@
           "relative_error": -0.12158414550911108,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.01109122448979592,
@@ -1117,7 +1220,8 @@
           "relative_error": -0.14682888540031386,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1134,6 +1238,7 @@
           0.0154,
           0.0152
         ],
+        "wake_range_cd": 0.0014999999999999996,
         "paired": true,
         "A": {
           "prediction": 0.012859382716049384,
@@ -1142,7 +1247,8 @@
           "relative_error": -0.14838525059275606,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_geometry_sensitive"
+          "geometry_guarded_score": "unresolved_geometry_sensitive",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.013369786153332602,
@@ -1151,7 +1257,8 @@
           "relative_error": -0.11458369845479463,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_geometry_sensitive"
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.01186,
@@ -1160,7 +1267,8 @@
           "relative_error": -0.21456953642384105,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
         }
       },
       {
@@ -1177,6 +1285,7 @@
           0.0178,
           0.0187
         ],
+        "wake_range_cd": 0.0019000000000000024,
         "paired": true,
         "A": {
           "prediction": 0.016498625,
@@ -1185,7 +1294,8 @@
           "relative_error": -0.08340972222222219,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.016219723445142227,
@@ -1194,7 +1304,8 @@
           "relative_error": -0.09890425304765399,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -1203,7 +1314,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       },
       {
@@ -1220,6 +1332,7 @@
           0.0173,
           0.0163
         ],
+        "wake_range_cd": 0.006799999999999999,
         "paired": true,
         "A": {
           "prediction": 0.016416022304832713,
@@ -1228,7 +1341,8 @@
           "relative_error": 0.1017464634115915,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.01567006181684403,
@@ -1237,7 +1351,8 @@
           "relative_error": 0.051682001130471736,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -1246,7 +1361,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       },
       {
@@ -1263,6 +1379,7 @@
           0.0231,
           0.0213
         ],
+        "wake_range_cd": 0.003599999999999999,
         "paired": false,
         "A": {
           "prediction": null,
@@ -1271,7 +1388,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.024410048573731108,
@@ -1280,7 +1398,8 @@
           "relative_error": 0.14601167012822105,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -1289,7 +1408,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       },
       {
@@ -1306,6 +1426,7 @@
           0.0135,
           0.0115
         ],
+        "wake_range_cd": 0.0034999999999999996,
         "paired": true,
         "A": {
           "prediction": 0.010389774436090226,
@@ -1314,7 +1435,8 @@
           "relative_error": -0.080550934859272,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.010452556760444758,
@@ -1323,7 +1445,8 @@
           "relative_error": -0.07499497695179132,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.010698532110091743,
@@ -1332,7 +1455,8 @@
           "relative_error": -0.05322724689453594,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1349,6 +1473,7 @@
           0.0114,
           0.0094
         ],
+        "wake_range_cd": 0.0037,
         "paired": true,
         "A": {
           "prediction": 0.007961650485436893,
@@ -1357,7 +1482,8 @@
           "relative_error": -0.1530159058045859,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_geometry_sensitive"
+          "geometry_guarded_score": "unresolved_geometry_sensitive",
+          "numerical_15_percent_pass": false
         },
         "C": {
           "prediction": 0.008237653606724146,
@@ -1366,7 +1492,8 @@
           "relative_error": -0.1236538716250909,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.008613112582781458,
@@ -1375,7 +1502,8 @@
           "relative_error": -0.08371142736367475,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1392,6 +1520,7 @@
           0.0092,
           0.0084
         ],
+        "wake_range_cd": 0.0014999999999999996,
         "paired": true,
         "A": {
           "prediction": 0.007912274881516588,
@@ -1400,7 +1529,8 @@
           "relative_error": -0.07996803703295494,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.00822715001526027,
@@ -1409,7 +1539,8 @@
           "relative_error": -0.04335464938834075,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.0083875,
@@ -1418,7 +1549,8 @@
           "relative_error": -0.024709302325581297,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1435,6 +1567,7 @@
           0.0087,
           0.0084
         ],
+        "wake_range_cd": 0.0003999999999999993,
         "paired": true,
         "A": {
           "prediction": 0.008101863117870723,
@@ -1443,7 +1576,8 @@
           "relative_error": -0.046839633191679754,
           "selection": "all_xfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "C": {
           "prediction": 0.008101863117870723,
@@ -1452,7 +1586,8 @@
           "relative_error": -0.046839633191679754,
           "selection": "target_band",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.009321784841075794,
@@ -1461,7 +1596,8 @@
           "relative_error": 0.0966805695383286,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1478,6 +1614,7 @@
           0.0091,
           0.0092
         ],
+        "wake_range_cd": 0.0005999999999999998,
         "paired": false,
         "A": {
           "prediction": null,
@@ -1486,7 +1623,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": null,
@@ -1495,7 +1633,8 @@
           "relative_error": null,
           "selection": "target_band",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "raw": {
           "prediction": 0.009585748218527316,
@@ -1504,7 +1643,8 @@
           "relative_error": 0.019760448779501647,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1521,6 +1661,7 @@
           0.0106,
           0.0103
         ],
+        "wake_range_cd": 0.0005999999999999998,
         "paired": false,
         "A": {
           "prediction": null,
@@ -1529,7 +1670,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.009634636955545837,
@@ -1538,7 +1680,8 @@
           "relative_error": -0.09107198532586443,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.009598878923766815,
@@ -1547,7 +1690,8 @@
           "relative_error": -0.0944453845503005,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1564,6 +1708,7 @@
           0.0129,
           0.013
         ],
+        "wake_range_cd": 0.0013000000000000008,
         "paired": false,
         "A": {
           "prediction": null,
@@ -1572,7 +1717,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.012136518159840851,
@@ -1581,7 +1727,8 @@
           "relative_error": -0.04436864883142899,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.01112719298245614,
@@ -1590,7 +1737,8 @@
           "relative_error": -0.123843072247548,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1607,6 +1755,7 @@
           0.0156,
           0.0156
         ],
+        "wake_range_cd": 0.0008999999999999998,
         "paired": false,
         "A": {
           "prediction": null,
@@ -1615,7 +1764,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.014370991943761794,
@@ -1624,7 +1774,8 @@
           "relative_error": -0.06681870495053288,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "pass"
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": 0.014714,
@@ -1633,7 +1784,8 @@
           "relative_error": -0.044545454545454596,
           "selection": "raw_geometry_control",
           "supported": true,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
         }
       },
       {
@@ -1650,6 +1802,7 @@
           0.0209,
           0.021
         ],
+        "wake_range_cd": 0.005000000000000001,
         "paired": false,
         "A": {
           "prediction": null,
@@ -1658,7 +1811,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.02029087099308503,
@@ -1667,7 +1821,8 @@
           "relative_error": 0.045921185210568524,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -1676,7 +1831,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       },
       {
@@ -1693,6 +1849,7 @@
           0.0165,
           0.0151
         ],
+        "wake_range_cd": 0.0039000000000000007,
         "paired": false,
         "A": {
           "prediction": null,
@@ -1701,7 +1858,8 @@
           "relative_error": null,
           "selection": "all_xfoil",
           "supported": false,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
         },
         "C": {
           "prediction": 0.014057127862424102,
@@ -1710,7 +1868,8 @@
           "relative_error": -0.03718302312163688,
           "selection": "neuralfoil",
           "supported": true,
-          "geometry_guarded_score": "unresolved_missing_support"
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
         },
         "raw": {
           "prediction": null,
@@ -1719,7 +1878,8 @@
           "relative_error": null,
           "selection": "raw_geometry_control",
           "supported": false,
-          "geometry_guarded_score": null
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
         }
       }
     ],
@@ -1740,6 +1900,7 @@
             "within_15_percent": 1,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 1,
             "raw_support_differs": 1
           },
@@ -1753,6 +1914,7 @@
             "within_15_percent": 1,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 0,
             "raw_support_differs": 0
           }
@@ -1774,6 +1936,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 2,
             "raw_support_differs": 2
           },
@@ -1786,7 +1949,8 @@
             },
             "within_15_percent": 0,
             "primary_errors_missing": 0,
-            "geometry_changes": 1,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 1,
             "geometry_missing": 0,
             "raw_support_differs": 0
           }
@@ -1808,6 +1972,7 @@
             "within_15_percent": 2,
             "primary_errors_missing": 0,
             "geometry_changes": 1,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 1,
             "raw_support_differs": 1
           },
@@ -1820,7 +1985,8 @@
             },
             "within_15_percent": 1,
             "primary_errors_missing": 0,
-            "geometry_changes": 2,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 2,
             "geometry_missing": 0,
             "raw_support_differs": 0
           }
@@ -1842,6 +2008,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 0,
             "raw_support_differs": 0
           },
@@ -1855,6 +2022,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 0,
             "raw_support_differs": 0
           }
@@ -1876,6 +2044,7 @@
             "within_15_percent": 2,
             "primary_errors_missing": 0,
             "geometry_changes": 1,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 4,
             "raw_support_differs": 3
           },
@@ -1888,7 +2057,8 @@
             },
             "within_15_percent": 2,
             "primary_errors_missing": 0,
-            "geometry_changes": 1,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 1,
             "geometry_missing": 4,
             "raw_support_differs": 4
           }
@@ -1910,6 +2080,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 1,
             "raw_support_differs": 1
           },
@@ -1923,6 +2094,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 1,
             "raw_support_differs": 1
           }
@@ -1944,6 +2116,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 1,
             "raw_support_differs": 0
           },
@@ -1957,6 +2130,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 1,
             "raw_support_differs": 1
           }
@@ -1978,6 +2152,7 @@
             "within_15_percent": 1,
             "primary_errors_missing": 1,
             "geometry_changes": 1,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 4,
             "raw_support_differs": 4
           },
@@ -1991,6 +2166,7 @@
             "within_15_percent": 1,
             "primary_errors_missing": 1,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 1,
             "raw_support_differs": 1
           }
@@ -2012,6 +2188,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 2,
             "raw_support_differs": 0
           },
@@ -2025,6 +2202,7 @@
             "within_15_percent": 0,
             "primary_errors_missing": 0,
             "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
             "geometry_missing": 2,
             "raw_support_differs": 2
           }

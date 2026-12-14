@@ -1,6 +1,7 @@
 """Study 2 measured MH45 and matched-state installed profile comparison."""
 
 import argparse
+from dataclasses import replace
 from importlib.metadata import version
 import json
 import os
@@ -20,6 +21,7 @@ from tools.aero29.sections.score import DRAG_WINDOW, attached_branch, errors, ma
 from tools.aero29.sections.solvers import Case, XFOIL_SOURCE_SHA256, neuralfoil, write_coordinates, xfoil_pass
 from tools.aero29.sections.sources import GEOMETRIES, SOURCES, SOURCE_HASHES, load_sources
 from tools.fw_study_1.sections.score_mh45 import DRAG_GRID
+from .frames import FoilFrame
 
 GRID = DRAG_GRID
 BIN_SHA = "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd"
@@ -31,7 +33,7 @@ class PolarRun:
         self.exe, self.root = executable, root
         self.records = []
 
-    def xfoil(self, case, coordinates, directions=BRANCHES):
+    def xfoil(self, case, coordinates, directions=BRANCHES, *, frame=None):
         directory = self.root / case.identifier
         directory.mkdir(parents=True)
         write_coordinates(directory / "section.dat", case.identifier, coordinates)
@@ -41,8 +43,13 @@ class PolarRun:
                 raise RuntimeError("Finite per-strategy XFOIL path allowance exhausted")
             angles = GRID[GRID >= 0] if direction == "positive" else GRID[GRID <= 0][::-1]
             started = perf_counter()
-            rows, status, recovered = xfoil_pass(self.exe, directory, case, angles, direction,
+            solver_angles = frame.angles(angles) if frame else angles
+            solver_case = replace(case, reynolds=frame.reynolds(case.reynolds)) if frame else case
+            rows, status, recovered = xfoil_pass(self.exe, directory, solver_case, solver_angles, direction,
                                                  ("PANE", "PSAV {direction}-panels.dat"))
+            if frame:
+                rows = {a: frame.to_nominal(rows[normalized])
+                        for a, normalized in zip(angles, solver_angles, strict=True) if normalized in rows}
             try:
                 panels = np.loadtxt(directory / f"{direction}-panels.dat")
                 count = len(panels)
@@ -52,17 +59,23 @@ class PolarRun:
                 status += " / wrong or missing panel count"
                 rows = {}
             all_rows.update({a: row for a, row in rows.items() if a not in all_rows or a != 0})
-            self.records.append(dict(case=case.identifier, reynolds=case.reynolds, direction=direction,
+            self.records.append(dict(case=case.identifier, reynolds=case.reynolds,
+                                     solver_reynolds=solver_case.reynolds, solver_angles=solver_angles.tolist(),
+                                     direction=direction,
                                      elapsed_s=perf_counter()-started, angles=angles.tolist(), supported=len(rows),
                                      panel_count=count, console_recovered=recovered, status=status,
                                      angles_missing=[a for a in angles if a not in rows]))
         return all_rows
 
 
-def neural_table(case, foil, stats):
+def neural_table(case, foil, stats, *, frame=None):
     started = perf_counter()
-    points, info = neuralfoil(case, foil, GRID)
-    result = {p["alpha_deg"]: p for p in points if p["status"] == "ok" and p["confidence"] >= .5}
+    if frame:
+        result = frame.solve_neural(GRID, case.reynolds, case.mach, case.ncrit)
+        info = "direct_analytic_kulfan"
+    else:
+        points, info = neuralfoil(case, foil, GRID)
+        result = {p["alpha_deg"]: p for p in points if p["status"] == "ok" and p["confidence"] >= .5}
     stats.append(dict(case=case.identifier, reynolds=case.reynolds, elapsed_s=perf_counter()-started,
                       batch=info, usable=len(result), requested=len(GRID)))
     return result
@@ -100,11 +113,12 @@ def classify(measured_cd, fitted_cd, raw_cd, *, solver="XFOIL"):
     return "pass" if fit_pass else "fail"
 
 
-def run_mh45(strategy, exe, out, foil, blocks):
+def run_mh45(strategy, exe, out, foil, blocks, *, normalized=False):
     started = perf_counter()
     run = PolarRun(exe, out / "native")
     points, batches = [], []
     fit, normalization = kulfan_in_original_frame(foil)
+    frame = FoilFrame.from_foil(foil) if normalized else None
     ready = perf_counter()
     for block in blocks:
         case = Case("mh45-drag", block.key, "C. Fox MH45", block.reynolds)
@@ -112,7 +126,7 @@ def run_mh45(strategy, exe, out, foil, blocks):
                         if DRAG_WINDOW[0] <= block.readings[i, 0] <= DRAG_WINDOW[1]]
         normals, selectors = {}, {}
         if strategy == "C":
-            nfoil = neural_table(case, foil, batches)
+            nfoil = neural_table(case, foil, batches, frame=frame)
             for obs in observations:
                 index = obs["source_sample"]
                 normal = matched(obs["observed_cl"], nfoil)
@@ -124,7 +138,9 @@ def run_mh45(strategy, exe, out, foil, blocks):
             directions = set(BRANCHES)
         if directions:
             geometry = foil if strategy == "raw" else fit
-            native = run.xfoil(case, geometry.coordinates, tuple(b for b in BRANCHES if b in directions))
+            if frame:
+                geometry = frame.raw if strategy == "raw" else frame.fitted_unit_chord()
+            native = run.xfoil(case, geometry.coordinates, tuple(b for b in BRANCHES if b in directions), frame=frame)
         else:
             native = {}
         for obs in observations:
@@ -213,7 +229,7 @@ def installed_geometry(study, details, strips):
     return result
 
 
-def run_installed(strategy, exe, out, study, model, details, strips):
+def run_installed(strategy, exe, out, study, model, details, strips, *, normalized=False):
     started = perf_counter()
     geometry = installed_geometry(study, details, strips)
     run = PolarRun(exe, out / "native")
@@ -228,16 +244,18 @@ def run_installed(strategy, exe, out, study, model, details, strips):
         geometry_id = f"b19-starboard-{int(strip['strip_index']):03d}"
         effective, fit, controls = geometry[idx]
         deflected = any(abs(surface[0]) > 1e-8 for surface in controls)
-        case = Case("installed-cruise", geometry_id, "b19-finned", int(np.rint(re)))
+        frame = FoilFrame.from_foil(effective) if normalized else None
+        case = Case("installed-cruise", geometry_id, "b19-finned", re if frame else int(np.rint(re)))
         reason = "all_xfoil"
         if strategy == "C":
-            matched_nf = matched(cl, neural_table(case, effective, batches))
+            matched_nf = matched(cl, neural_table(case, effective, batches, frame=frame))
             reason = selection(cl, matched_nf, deflected)
         if reason == "neuralfoil":
             prediction = matched_nf
         else:
             directions = BRANCHES if strategy == "A" else target_directions(matched_nf.get("predicted_alpha_deg"))
-            prediction = matched(cl, run.xfoil(case, fit.coordinates, directions))
+            panel_input = frame.fitted_unit_chord() if frame else fit
+            prediction = matched(cl, run.xfoil(case, panel_input.coordinates, directions, frame=frame))
         cd = prediction.get("predicted_cd")
         points.append(dict(station_y_m=float(strip["y_m"]), area_m2=area, reynolds=re,
                            command=controls, deflected=bool(deflected), fit_trailing_edge=fit.TE_thickness(),
@@ -283,8 +301,22 @@ def installation_summary(a, c, study, model, trim, strips):
                               power=thrust_for_drag(study, model, speed, cg, alpha, total))
             except (ValueError, RuntimeError) as error:
                 answer.update(total_drag_n=total, power_status="unresolved", power_error=str(error))
+    speed, cg, alpha = condition["speed"], condition["cg"], baseline["alpha_deg"]
+    change = methods["C"]["common_profile_drag_n"] - methods["A"]["common_profile_drag_n"]
+    sensitivity = dict(classification="post_hoc_fixed_state_common_subset_only", delta_drag_n=change,
+                       common_strip_count=len(common), held_outside_support=True,
+                       support="Common profile-drag delta applied to the supported streamwise NeuralFoil budget")
+    try:
+        nominal = thrust_for_drag(study, model, speed, cg, alpha, baseline["drag_n"])
+        shifted = thrust_for_drag(study, model, speed, cg, alpha, baseline["drag_n"] + change)
+        sensitivity.update(baseline=nominal, shifted=shifted, changes={
+            key: shifted[key] - nominal[key] for key in ("thrust_N", "electrical_power_W", "chemical_power_W",
+                                                        "endurance_min")})
+    except (ValueError, RuntimeError) as error:
+        sensitivity.update(reason=str(error), status="unresolved")
     return dict(methods=methods, induced_trefftz_n=trefftz, prior_streamwise_profile_n=source_drag,
-                prior_streamwise_total_n=baseline["drag_n"], prior_operating_point=baseline["power"])
+                prior_streamwise_total_n=baseline["drag_n"], prior_operating_point=baseline["power"],
+                common_subset_sensitivity=sensitivity)
 
 
 def main():
@@ -295,6 +327,8 @@ def main():
     cli.add_argument("--frozen", type=Path)
     cli.add_argument("--strips", type=Path)
     cli.add_argument("--installation", type=Path)
+    cli.add_argument("--normalized-check", action="store_true",
+                     help="Run one corrected common-frame pair, preserving original timing comparisons")
     args = cli.parse_args()
     exe = args.xfoil.resolve(strict=True)
     if sha256(exe) != BIN_SHA:
@@ -310,12 +344,14 @@ def main():
         setup = installed_input(args.frozen, args.strips, args.installation)
         solve = run_installed
     input_s = perf_counter() - setup_started
-    raw = solve("raw", exe, args.out / "raw-control", *setup) if args.profile == "mh45" else None
+    raw = (solve("raw", exe, args.out / "raw-control", *setup, normalized=args.normalized_check)
+           if args.profile == "mh45" else None)
     timings = []
-    for trial in range(4):
+    for trial in range(1 if args.normalized_check else 4):
         data = {}
         for strategy in (("A", "C") if trial % 2 == 0 else ("C", "A")):
-            results = solve(strategy, exe, args.out / f"trial-{trial}-{strategy}", *setup)
+            results = solve(strategy, exe, args.out / f"trial-{trial}-{strategy}", *setup,
+                            normalized=args.normalized_check)
             data[strategy] = results
             print(f"{args.profile} {trial} {strategy} {results['wall_s']:.3f}s "
                   f"({results['numeric']['native_unique_paths']} paths)", flush=True)
@@ -326,6 +362,7 @@ def main():
                             attempts={method: result["numeric"]["all_native_attempts"] for method, result in data.items()},
                             A_to_C_fraction_saved=1 - data["C"]["wall_s"] / data["A"]["wall_s"]))
         write_json(args.out / "study.json", dict(profile=args.profile, scores=score, timings=timings,
+                   normalization_mode="common_unit_chord" if args.normalized_check else "original_coordinates",
                    provenance=dict(xfoil_sha256=BIN_SHA, xfoil_source_sha256=XFOIL_SOURCE_SHA256,
                                    input_setup_s=input_s, affinities=sorted(os.sched_getaffinity(0)),
                                    kernel=platform.release(), python=platform.python_version(),
@@ -337,5 +374,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
 
 
