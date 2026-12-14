@@ -84,6 +84,13 @@ def request_capture(tmp_path):
     return source, launch, roll, native_key, native
 
 
+def test_publish_labels_windows_frozen_source():
+    provenance = {"command": [r"C:\Users\local-only\frozen\tools\fw_m3_benchmark.py", "run"]}
+    replacements = labels(provenance)
+    assert replacements[r"C:\Users\local-only\frozen"] == "<frozen-source>"
+    assert replacements["C:/Users/local-only/frozen"] == "<frozen-source>"
+
+
 def test_publish_rehashes_redacted_observations_and_preserves_raw_artifacts(request_capture, tmp_path):
     source, launch, roll, native_key, native = request_capture
     release = tmp_path / "release"

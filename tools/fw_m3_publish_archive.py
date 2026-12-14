@@ -92,8 +92,9 @@ def labels(provenance):
         if flag in command:
             replacements[command[command.index(flag) + 1]] = token
     script = command[0]
-    if script.endswith("/tools/fw_m3_benchmark.py") or script.endswith(r"	oolsw_m3_benchmark.py"):
-        replacements[script[:-len("/tools/fw_m3_benchmark.py")]] = "<frozen-source>"
+    suffix = "/tools/fw_m3_benchmark.py"
+    if script.replace(chr(92), "/").endswith(suffix):
+        replacements[script[:-len(suffix)]] = "<frozen-source>"
     for original in list(replacements):
         path = original.replace(chr(92), "/")
         if match := re.match(r"(/home/[^/]+)(?:/|$)", path):

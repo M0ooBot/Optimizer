@@ -282,7 +282,7 @@ def render(target, runs, history):
         ("Disc center XYZ (m)", installation["disc_center_xyz_m"]),
         ("Disc diameter (m)", installation["disc_diameter_m"]),
         ("Interference", installation["interference"]), ("Required cutout", installation["required_cutout"]),
-        ("Final CAD disc clearance (m)", installation["final_disc_clearance_m"]),
+        ("Required post-cut disc clearance (m)", installation["final_disc_clearance_m"]),
     ))
     lines += ["", "Both geometry and mass model use the uncut airframe. Keep W9 open until the final CAD clearance check. "
               "The case tables record the bound day, mass, battery placement and actual CG.", ""]
@@ -337,10 +337,13 @@ def render(target, runs, history):
                   f"Recorded reduction took {number(timing['mission_reduction_s'])} s, verification "
                   f"{number(timing['verification_s'])} s, evidence partitioning {number(timing['partition_s'])} s, "
                   f"cleanup {number(timing['cleanup_s'])} s and result publication {number(timing['publication_s'])} s. "
-                  "The VSM work overlaps direct tasks and its measured tail is in the timing ledger. "
                   "Queue and preparation include preceding jobs on the same worker, isolated in the timing ledger.", ""]
+        vsm = summary["vsm"]
+        if vsm:
+            lines += ["The VSM work overlaps direct tasks and its measured tail is in the timing ledger.", ""]
+        else:
+            lines += ["This request omitted VSM.", ""]
         if label == "expanded-cold":
-            vsm = summary["vsm"]
             lines += [f"First aerodynamic observation {'missed' if receipts['first_aerodynamic'] > 60 else 'met'} "
                       "the 60 s target. The 300 s routine ceiling provides context for the expanded direct receipt. "
                       "The exhaustive grid and roll waves are individually timed, and this campaign omits the full routine roster.", ""]
@@ -356,18 +359,21 @@ def render(target, runs, history):
             (key, check["assessment"], check.get("governing_case", check.get("governing_direct_setting")))
             for key, check in m["requirements"].items()))
         w4 = m["requirements"]["W4"]
-        lines += ["", f"Provisional aerodynamic common roll travel {number(w4['diagnostic_roll_deg'])}° "
+        lines += ["", f"Provisional mechanical roll travel from aerodynamic trims {number(w4['diagnostic_roll_deg'])}° "
                   f"with governing surface {number(w4['governing_surface'])} and edge {number(w4['governing_edge'])}. "
                   "The mission ledger lists every contributing state, missing pitch prerequisite and blocked day. "
-                  "Expected-mass launch roll rows cover the warm day only. The low/high full and steady launch rows "
-                  "are explicit gaps. A full-day result requires qualified same-run W7 samples at low, expected and high mass.", ""]
+                  "A full-day result requires qualified same-run W7 samples at low, expected and high mass.", ""]
+        if label == "expanded-cold":
+            lines += ["Expected-mass launch roll rows cover the warm day only. The low- and high-mass full-thrust and "
+                      "steady launch rows are explicit gaps.", ""]
         lines += table(("M4 input", "Governing eligible case", "Selection metric", "Value"), (
             (kind, (entry["selected"] or {}).get("case_id"), entry["metric"], (entry["selected"] or {}).get("value"))
             for kind, entry in summary["flow5_candidates"].items()))
         lines += [""]
         if label == "sensitivity-plus9":
             lines += ["This isolated control changes the polar window and retrims the 8 m/s warm expected level case and six roll settings. "
-                      "Its provisional travel comes only from the scoped records. Signed travel margins may therefore change "
+                      "Its scope omits the low- and high-mass launch rows. Provisional travel comes only from the scoped records. "
+                      "Signed travel margins may therefore change "
                       "with the available common-travel evidence as well as the polar lookup. "
                       "[Matched cases and numerical deltas](plus9-comparison.csv)", ""]
     lines += ["## Archived launch comparison", "",
