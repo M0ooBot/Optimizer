@@ -90,4 +90,3 @@ The same-host one-worker public screen took 782.69 s cold and 979.00, 1,059.12 a
 | CFD, cruise and historical pairs | [CFD commands and reductions](cfd/README.md#replay) · [Cruise and runtime commands](cruise/README.md#replay) · [History replay](history/README.md#repeat) |
 
 Pin regressions for strip-force closure, symmetry, commands, polar coverage and cache identity. Compare full AVL and original W7 over adjacent angles and at matched lift. Validate wall-resolved transition and mesh behavior against the measured FX wing before using CFD to judge deflected B19 drag or absolute pitch.
-
