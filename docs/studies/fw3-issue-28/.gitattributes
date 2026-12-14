@@ -1,0 +1,5 @@
+# Preserve checksum-bearing evidence tables across Windows and Linux checkouts.
+*.csv text eol=lf
+*.json text eol=lf
+# Preserve the downloaded TN 2284 profile, including its CRLF and blank-line spacing.
+tunnel/n64212.dat -text whitespace=-blank-at-eol

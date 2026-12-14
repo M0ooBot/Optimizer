@@ -1,0 +1,2 @@
+# Bash launchers must also run from Windows Git checkouts used through WSL.
+*.sh text eol=lf

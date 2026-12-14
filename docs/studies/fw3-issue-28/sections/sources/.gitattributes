@@ -1,1 +1,5 @@
-* -text
+# Raw upstream files and the extracted as-built contour are byte-exact.
+MH45.DRG -text whitespace=-blank-at-eol
+MH45.LFT -text whitespace=-blank-at-eol
+mh45-nominal.dat -text whitespace=-blank-at-eol
+mh45-as-built.dat -text
