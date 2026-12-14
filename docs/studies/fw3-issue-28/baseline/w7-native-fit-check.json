@@ -1,0 +1,41 @@
+{
+  "saved_first_limit_m_s": 9.054025123122674,
+  "saved_first_y_m": 0.08436749425015752,
+  "saved_first_eta": 0.1781002794348173,
+  "saved_mid_elevon_utilization": 0.9526494500605606,
+  "max_abs_fit_additional_difference": 5.913491918363434e-12,
+  "max_abs_fit_basic_difference": 4.680145160307347e-13,
+  "fit_input_CL": [
+    -0.03814062878535656,
+    0.11106905679214585
+  ],
+  "fresh_peak_polars_at_saved_root": [
+    {
+      "y_m": 0.08436749425015752,
+      "reynolds": 93588.1742362215,
+      "reproduced_cl_max": 1.315460603986421,
+      "saved_cl_max": 1.3154606039862518,
+      "section_limit_abs_difference": 1.6919798895287386e-13,
+      "archived_utilization": 0.9999999993729446,
+      "verified_utilization": 0.999999999372816
+    },
+    {
+      "y_m": 0.303993553396107,
+      "reynolds": 130819.73292762552,
+      "reproduced_cl_max": 1.3034453290829395,
+      "saved_cl_max": 1.3034453290828596,
+      "section_limit_abs_difference": 7.993605777301127e-14,
+      "archived_utilization": 0.9710053738136804,
+      "verified_utilization": 0.9710053738136208
+    },
+    {
+      "y_m": 0.3463323780296312,
+      "reynolds": 128035.19121708437,
+      "reproduced_cl_max": 1.3013431741554602,
+      "saved_cl_max": 1.3013431741555208,
+      "section_limit_abs_difference": 6.061817714453355e-14,
+      "archived_utilization": 0.9526377178816745,
+      "verified_utilization": 0.9526377178817189
+    }
+  ]
+}

@@ -1,0 +1,1038 @@
+{
+  "predictions": [
+    {
+      "case": "bare-neutral-cl",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 8.177462119362556,
+      "lift_coefficient_at_first_limit": 0.8911415623986763,
+      "critical_y_m": 0.13984375,
+      "critical_eta": 0.2952109834904363,
+      "peaks": [
+        {
+          "y_m": 0.13984375,
+          "utilization": 0.9999999968816966
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5553624796523741
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.20982736130507
+        }
+      ],
+      "hinge_mid_utilization": 0.76163882870678,
+      "hinge_mid_reserve": 0.23836117129322,
+      "launch_speed_m_s": 9.812954543235067,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "bare-neutral-cl-factor0.9.csv"
+    },
+    {
+      "case": "bare-neutral-cl",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 7.72686855465469,
+      "lift_coefficient_at_first_limit": 0.998106152796013,
+      "critical_y_m": 0.13984375,
+      "critical_eta": 0.2952109834904363,
+      "peaks": [
+        {
+          "y_m": 0.13984375,
+          "utilization": 0.9999994402478424
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5582129306771472
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.21603336823780903
+        }
+      ],
+      "hinge_mid_utilization": 0.7726577088362618,
+      "hinge_mid_reserve": 0.22734229116373816,
+      "launch_speed_m_s": 9.272242265585627,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "bare-neutral-cl-factor1.csv"
+    },
+    {
+      "case": "bare-neutral-cl",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 7.342484138277692,
+      "lift_coefficient_at_first_limit": 1.1053447362391449,
+      "critical_y_m": 0.13984375,
+      "critical_eta": 0.2952109834904363,
+      "peaks": [
+        {
+          "y_m": 0.13984375,
+          "utilization": 0.9999995648828799
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5606405218955486
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.22127047658947907
+        }
+      ],
+      "hinge_mid_utilization": 0.7820495993945503,
+      "hinge_mid_reserve": 0.21795040060544968,
+      "launch_speed_m_s": 8.810980965933231,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "bare-neutral-cl-factor1.1.csv"
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 16.32741805577401,
+      "lift_coefficient_at_first_limit": 0.22353665910716214,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 0.9999998195987542
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.15380477540114723
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.02308945625291935
+        }
+      ],
+      "hinge_mid_utilization": 0.16087233538561663,
+      "hinge_mid_reserve": 0.8391276646143834,
+      "launch_speed_m_s": 19.592901666928814,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "bare-neutral-cl_norm-factor0.9.csv"
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 15.460518824762714,
+      "lift_coefficient_at_first_limit": 0.24930767790642966,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 0.999999998400415
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.15208636930997138
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.028010508614035628
+        }
+      ],
+      "hinge_mid_utilization": 0.1684671812218694,
+      "hinge_mid_reserve": 0.8315328187781306,
+      "launch_speed_m_s": 18.552622589715256,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "bare-neutral-cl_norm-factor1.csv"
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 14.759818628520568,
+      "lift_coefficient_at_first_limit": 0.27354056510161945,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.0000000012748542
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.14997457152388807
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.031640736945166566
+        }
+      ],
+      "hinge_mid_utilization": 0.17337942146671795,
+      "hinge_mid_reserve": 0.8266205785332821,
+      "launch_speed_m_s": 17.71178235422468,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "bare-neutral-cl_norm-factor1.1.csv"
+    },
+    {
+      "case": "bare-cruise-command-cl",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 7.992337974895651,
+      "lift_coefficient_at_first_limit": 0.9329021627196962,
+      "critical_y_m": 0.14140625,
+      "critical_eta": 0.29850943023334625,
+      "peaks": [
+        {
+          "y_m": 0.14140625,
+          "utilization": 0.9999999992198233
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5504607498438694
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.23246196613357348
+        }
+      ],
+      "hinge_mid_utilization": 0.8550508576321552,
+      "hinge_mid_reserve": 0.14494914236784484,
+      "launch_speed_m_s": 9.590805569874782,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "bare-cruise-command-cl-factor0.9.csv"
+    },
+    {
+      "case": "bare-cruise-command-cl",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 7.5702408999236,
+      "lift_coefficient_at_first_limit": 1.0398348813625735,
+      "critical_y_m": 0.14140625,
+      "critical_eta": 0.29850943023334625,
+      "peaks": [
+        {
+          "y_m": 0.14140625,
+          "utilization": 0.9999999010330709
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5535944438063485
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.2364824441688635
+        }
+      ],
+      "hinge_mid_utilization": 0.8567529447991913,
+      "hinge_mid_reserve": 0.14324705520080872,
+      "launch_speed_m_s": 9.08428907990832,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "bare-cruise-command-cl-factor1.csv"
+    },
+    {
+      "case": "bare-cruise-command-cl",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 7.208388636991827,
+      "lift_coefficient_at_first_limit": 1.1468520485029363,
+      "critical_y_m": 0.14140625,
+      "critical_eta": 0.29850943023334625,
+      "peaks": [
+        {
+          "y_m": 0.14140625,
+          "utilization": 0.9999999566450528
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5561719437717495
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.23998094195195288
+        }
+      ],
+      "hinge_mid_utilization": 0.8585419865550007,
+      "hinge_mid_reserve": 0.1414580134449993,
+      "launch_speed_m_s": 8.650066364390192,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "bare-cruise-command-cl-factor1.1.csv"
+    },
+    {
+      "case": "bare-cruise-command-cl_norm",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 15.01324956044438,
+      "lift_coefficient_at_first_limit": 0.26438351595974763,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.0000000023377191
+        },
+        {
+          "y_m": 0.2558275549556118,
+          "utilization": 0.31701201346099406
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.14980360707279633
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.04730081419510987
+        }
+      ],
+      "hinge_mid_utilization": 0.2688765941208619,
+      "hinge_mid_reserve": 0.731123405879138,
+      "launch_speed_m_s": 18.015899472533256,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "bare-cruise-command-cl_norm-factor0.9.csv"
+    },
+    {
+      "case": "bare-cruise-command-cl_norm",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 14.3738085313297,
+      "lift_coefficient_at_first_limit": 0.2884297612700338,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.0000000001019023
+        },
+        {
+          "y_m": 0.2558275549556118,
+          "utilization": 0.31006944732816655
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.1475073155179438
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.049322853045742666
+        }
+      ],
+      "hinge_mid_utilization": 0.2639473523897812,
+      "hinge_mid_reserve": 0.7360526476102188,
+      "launch_speed_m_s": 17.24857023759564,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "bare-cruise-command-cl_norm-factor1.csv"
+    },
+    {
+      "case": "bare-cruise-command-cl_norm",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 13.836761108759005,
+      "lift_coefficient_at_first_limit": 0.31125396719650017,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.0000000000038631
+        },
+        {
+          "y_m": 0.2558275549556118,
+          "utilization": 0.30318822570460735
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.1450837517394049
+        },
+        {
+          "y_m": 0.4685733613687566,
+          "utilization": 0.0506474052932226
+        }
+      ],
+      "hinge_mid_utilization": 0.2588096573150872,
+      "hinge_mid_reserve": 0.7411903426849128,
+      "launch_speed_m_s": 16.604113330510806,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "bare-cruise-command-cl_norm-factor1.1.csv"
+    },
+    {
+      "case": "finned-neutral-cl",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 7.143741252252784,
+      "lift_coefficient_at_first_limit": 1.1677028752401164,
+      "critical_y_m": 0.13984375,
+      "critical_eta": 0.2952109834904363,
+      "peaks": [
+        {
+          "y_m": 0.13984375,
+          "utilization": 0.9999999701525444
+        },
+        {
+          "y_m": 0.16245030058301316,
+          "utilization": 0.9976100990687473
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.7788183206463958
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5584641244032829
+        }
+      ],
+      "hinge_mid_utilization": 0.8899362372921664,
+      "hinge_mid_reserve": 0.11006376270783358,
+      "launch_speed_m_s": 8.572489502703341,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "finned-neutral-cl-factor0.9.csv"
+    },
+    {
+      "case": "finned-neutral-cl",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 6.739627003842507,
+      "lift_coefficient_at_first_limit": 1.3119342133895384,
+      "critical_y_m": 0.14140625,
+      "critical_eta": 0.29850943023334625,
+      "peaks": [
+        {
+          "y_m": 0.14140625,
+          "utilization": 0.9999999997989283
+        },
+        {
+          "y_m": 0.16245030058301316,
+          "utilization": 0.9986826724040598
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.8000465688804476
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5598274269117993
+        }
+      ],
+      "hinge_mid_utilization": 0.9043766746217925,
+      "hinge_mid_reserve": 0.0956233253782075,
+      "launch_speed_m_s": 8.087552404611008,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": false,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "finned-neutral-cl-factor1.csv"
+    },
+    {
+      "case": "finned-neutral-cl",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 6.400746832377909,
+      "lift_coefficient_at_first_limit": 1.4545293248746554,
+      "critical_y_m": 0.14140625,
+      "critical_eta": 0.29850943023334625,
+      "peaks": [
+        {
+          "y_m": 0.14140625,
+          "utilization": 0.9999998552184914
+        },
+        {
+          "y_m": 0.16245030058301316,
+          "utilization": 0.9994853821834556
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.8176825861955329
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.560193874352671
+        }
+      ],
+      "hinge_mid_utilization": 0.9165920005512626,
+      "hinge_mid_reserve": 0.08340799944873745,
+      "launch_speed_m_s": 7.68089619885349,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": false,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "finned-neutral-cl-factor1.1.csv"
+    },
+    {
+      "case": "finned-neutral-cl_norm",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 15.5245002647567,
+      "lift_coefficient_at_first_limit": 0.24725695881864668,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 0.9999999978757919
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.15228777242771493
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.09424681398707334
+        }
+      ],
+      "hinge_mid_utilization": 0.17383008869677408,
+      "hinge_mid_reserve": 0.8261699113032259,
+      "launch_speed_m_s": 18.62940031770804,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "finned-neutral-cl_norm-factor0.9.csv"
+    },
+    {
+      "case": "finned-neutral-cl_norm",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 14.617538434433268,
+      "lift_coefficient_at_first_limit": 0.2788915092968371,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.0000000024660727
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.14947430165280745
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.10842994213464807
+        }
+      ],
+      "hinge_mid_utilization": 0.18163847815963388,
+      "hinge_mid_reserve": 0.8183615218403661,
+      "launch_speed_m_s": 17.54104612131992,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "finned-neutral-cl_norm-factor1.csv"
+    },
+    {
+      "case": "finned-neutral-cl_norm",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 13.911425629202894,
+      "lift_coefficient_at_first_limit": 0.3079218481619409,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.0000000000148912
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.14627153342575372
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.11821945074861794
+        }
+      ],
+      "hinge_mid_utilization": 0.18608281654210582,
+      "hinge_mid_reserve": 0.8139171834578942,
+      "launch_speed_m_s": 16.693710755043472,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "finned-neutral-cl_norm-factor1.1.csv"
+    },
+    {
+      "case": "finned-cruise-command-cl",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 7.074607618695379,
+      "lift_coefficient_at_first_limit": 1.1906361558025913,
+      "critical_y_m": 0.26205270524711843,
+      "critical_eta": 0.5531948109395755,
+      "peaks": [
+        {
+          "y_m": 0.26205270524711843,
+          "utilization": 0.9999996531097053
+        },
+        {
+          "y_m": 0.14296874999999998,
+          "utilization": 0.9771489543632618
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.8114591927675467
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5390381303720219
+        }
+      ],
+      "hinge_mid_utilization": 0.9648157859282929,
+      "hinge_mid_reserve": 0.03518421407170713,
+      "launch_speed_m_s": 8.489529142434455,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": false,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "finned-cruise-command-cl-factor0.9.csv"
+    },
+    {
+      "case": "finned-cruise-command-cl",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 6.691858482231749,
+      "lift_coefficient_at_first_limit": 1.3307310345560086,
+      "critical_y_m": 0.26205270524711843,
+      "critical_eta": 0.5531948109395755,
+      "peaks": [
+        {
+          "y_m": 0.26205270524711843,
+          "utilization": 0.9999999987687286
+        },
+        {
+          "y_m": 0.14296874999999998,
+          "utilization": 0.9765960925502392
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.8268838068434232
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.540345966898269
+        }
+      ],
+      "hinge_mid_utilization": 0.9689125395608418,
+      "hinge_mid_reserve": 0.03108746043915822,
+      "launch_speed_m_s": 8.030230178678098,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": false,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "finned-cruise-command-cl-factor1.csv"
+    },
+    {
+      "case": "finned-cruise-command-cl",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 6.369171691729117,
+      "lift_coefficient_at_first_limit": 1.4689867179581095,
+      "critical_y_m": 0.26205270524711843,
+      "critical_eta": 0.5531948109395755,
+      "peaks": [
+        {
+          "y_m": 0.26205270524711843,
+          "utilization": 0.9999996427750528
+        },
+        {
+          "y_m": 0.14296874999999998,
+          "utilization": 0.9758922656640902
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.8394865650638651
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5406157677462397
+        }
+      ],
+      "hinge_mid_utilization": 0.9723279205062474,
+      "hinge_mid_reserve": 0.02767207949375261,
+      "launch_speed_m_s": 7.6430060300749405,
+      "speed_le_8": true,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": false,
+      "launch_speed_le_10": true,
+      "cruise_stall_guard": true,
+      "strip_file": "finned-cruise-command-cl-factor1.1.csv"
+    },
+    {
+      "case": "finned-cruise-command-cl_norm",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 14.227005711991982,
+      "lift_coefficient_at_first_limit": 0.29441285563200775,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.00000000014157
+        },
+        {
+          "y_m": 0.26205270524711843,
+          "utilization": 0.3198524088741717
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.14990508878060596
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.1467555188133955
+        }
+      ],
+      "hinge_mid_utilization": 0.28402344123837764,
+      "hinge_mid_reserve": 0.7159765587616224,
+      "launch_speed_m_s": 17.072406854390376,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "finned-cruise-command-cl_norm-factor0.9.csv"
+    },
+    {
+      "case": "finned-cruise-command-cl_norm",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 13.572158510504835,
+      "lift_coefficient_at_first_limit": 0.3235086781135044,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 0.9999999996290786
+        },
+        {
+          "y_m": 0.26205270524711843,
+          "utilization": 0.31102428473839655
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.15652124519734154
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.14337834799983792
+        }
+      ],
+      "hinge_mid_utilization": 0.27845815169369353,
+      "hinge_mid_reserve": 0.7215418483063065,
+      "launch_speed_m_s": 16.2865902126058,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "finned-cruise-command-cl_norm-factor1.csv"
+    },
+    {
+      "case": "finned-cruise-command-cl_norm",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 13.036961182901255,
+      "lift_coefficient_at_first_limit": 0.3506154395438047,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 0.9999999536741243
+        },
+        {
+          "y_m": 0.26205270524711843,
+          "utilization": 0.30227250623237306
+        },
+        {
+          "y_m": 0.46343890757917106,
+          "utilization": 0.16051387152634253
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.13994036208156307
+        }
+      ],
+      "hinge_mid_utilization": 0.27234102442892205,
+      "hinge_mid_reserve": 0.727658975571078,
+      "launch_speed_m_s": 15.644353419481504,
+      "speed_le_8": false,
+      "first_eta_le_60_percent": true,
+      "elevon_mid_le_90_percent": true,
+      "launch_speed_le_10": false,
+      "cruise_stall_guard": false,
+      "strip_file": "finned-cruise-command-cl_norm-factor1.1.csv"
+    }
+  ],
+  "holdout": [
+    {
+      "case": "bare-neutral-cl",
+      "angle_deg": 2.0,
+      "aircraft_CL": 0.0114803614941035,
+      "strip_mae": 0.0001524624990450158,
+      "strip_max_abs_error": 0.00044476145006074747,
+      "strip_signed_bias": 4.540218099200027e-05,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-neutral-cl",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.2545665753908105,
+      "strip_mae": 0.0006700278190771968,
+      "strip_max_abs_error": 0.0021188455977477483,
+      "strip_signed_bias": -0.00019746112550338076,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-neutral-cl",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.3748234200439173,
+      "strip_mae": 0.0020654389618133978,
+      "strip_max_abs_error": 0.006676459813907076,
+      "strip_signed_bias": -0.0006065033844342805,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "angle_deg": 2.0,
+      "aircraft_CL": 0.0114803614941035,
+      "strip_mae": 0.0008851256230478816,
+      "strip_max_abs_error": 0.006406354857399155,
+      "strip_signed_bias": -0.0007235668683828584,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.2545665753908105,
+      "strip_mae": 0.004315045339601747,
+      "strip_max_abs_error": 0.03206694793719378,
+      "strip_signed_bias": 0.0037154382144115377,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.3748234200439173,
+      "strip_mae": 0.013464727421668089,
+      "strip_max_abs_error": 0.10014558659098527,
+      "strip_signed_bias": 0.01170753374770797,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-cruise-command-cl",
+      "angle_deg": 2.0,
+      "aircraft_CL": 0.09013526057973473,
+      "strip_mae": 0.00012167434320831935,
+      "strip_max_abs_error": 0.0004310839885825757,
+      "strip_signed_bias": 3.5426025843495166e-05,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-cruise-command-cl",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.3328456681766065,
+      "strip_mae": 0.0005795387140688141,
+      "strip_max_abs_error": 0.0020774369033375872,
+      "strip_signed_bias": -0.0001675503460859637,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-cruise-command-cl",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.4525784263637824,
+      "strip_mae": 0.0018259204571130123,
+      "strip_max_abs_error": 0.006565413554544985,
+      "strip_signed_bias": -0.0005269022339161452,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-cruise-command-cl_norm",
+      "angle_deg": 2.0,
+      "aircraft_CL": 0.09013526057973473,
+      "strip_mae": 0.0008698136817052782,
+      "strip_max_abs_error": 0.006669501255392063,
+      "strip_signed_bias": -0.0007766408900844329,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-cruise-command-cl_norm",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.3328456681766065,
+      "strip_mae": 0.0042528546955328565,
+      "strip_max_abs_error": 0.03274747646191223,
+      "strip_signed_bias": 0.003863394288518298,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "bare-cruise-command-cl_norm",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.4525784263637824,
+      "strip_mae": 0.013267825410044093,
+      "strip_max_abs_error": 0.10176198027490835,
+      "strip_signed_bias": 0.012080336316241584,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-neutral-cl",
+      "angle_deg": 2.0,
+      "aircraft_CL": -0.05810753086378076,
+      "strip_mae": 0.00042768125157155353,
+      "strip_max_abs_error": 0.0008021655652040646,
+      "strip_signed_bias": -0.0004215513039277915,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-neutral-cl",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.311679486775299,
+      "strip_mae": 0.0012759626672204595,
+      "strip_max_abs_error": 0.0033652634235188106,
+      "strip_signed_bias": 0.0012527065167724772,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-neutral-cl",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.497144101628251,
+      "strip_mae": 0.0033831809167987254,
+      "strip_max_abs_error": 0.010222052393728642,
+      "strip_signed_bias": 0.0033147218385173685,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-neutral-cl_norm",
+      "angle_deg": 2.0,
+      "aircraft_CL": -0.05810753086378076,
+      "strip_mae": 0.0014912604624317664,
+      "strip_max_abs_error": 0.008640908993453378,
+      "strip_signed_bias": -0.0014864574534747125,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-neutral-cl_norm",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.311679486775299,
+      "strip_mae": 0.006292427054163306,
+      "strip_max_abs_error": 0.0405266089246854,
+      "strip_signed_bias": 0.0062836733453974095,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-neutral-cl_norm",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.497144101628251,
+      "strip_mae": 0.018906674503853686,
+      "strip_max_abs_error": 0.1247978830776264,
+      "strip_signed_bias": 0.018890617279972217,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-cruise-command-cl",
+      "angle_deg": 2.0,
+      "aircraft_CL": 0.0528992016356859,
+      "strip_mae": 0.0004582730917990847,
+      "strip_max_abs_error": 0.0008185694042487021,
+      "strip_signed_bias": -0.00045212935607353167,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-cruise-command-cl",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.4236290431625721,
+      "strip_mae": 0.0013640794078785272,
+      "strip_max_abs_error": 0.0034120065454252,
+      "strip_signed_bias": 0.0013420518901462006,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-cruise-command-cl",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.6091654193194533,
+      "strip_mae": 0.003660195493705343,
+      "strip_max_abs_error": 0.010342622333855578,
+      "strip_signed_bias": 0.0035492358305102842,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-cruise-command-cl_norm",
+      "angle_deg": 2.0,
+      "aircraft_CL": 0.0528992016356859,
+      "strip_mae": 0.0015940549651226367,
+      "strip_max_abs_error": 0.009131500395049341,
+      "strip_signed_bias": -0.0015900113923377995,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-cruise-command-cl_norm",
+      "angle_deg": 6.0,
+      "aircraft_CL": 0.4236290431625721,
+      "strip_mae": 0.0065838016083425484,
+      "strip_max_abs_error": 0.04186031307801463,
+      "strip_signed_bias": 0.006577202104102722,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    },
+    {
+      "case": "finned-cruise-command-cl_norm",
+      "angle_deg": 8.0,
+      "aircraft_CL": 0.6091654193194533,
+      "strip_mae": 0.01965179863866399,
+      "strip_max_abs_error": 0.1280964971366123,
+      "strip_signed_bias": 0.019641494853646697,
+      "scope": "Prediction of an excluded native AVL state; physical separation is unresolved."
+    }
+  ]
+}
