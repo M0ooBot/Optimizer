@@ -486,29 +486,40 @@ def _state_key(row):
     }))
 
 
+def _validate_case_declarations(cases, records, evidence):
+    if records.keys() - cases.keys():
+        raise ValueError(f"{evidence} contains undeclared cases")
+    for key, record in records.items():
+        if any(name not in record or record[name] != value for name, value in cases[key].items()):
+            raise ValueError(f"{evidence} case declarations differ for {key}")
+
+
 def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, inertia=None,
                 day_stall=None, run_id=None, bindings=None, observe=None):
     """Run the direct roster or an explicitly scoped batch with earlier parent evidence."""
     start = perf_counter()
     roster = build_roster(mission)
-    ids = {row["id"] for row in roster}
-    selected = ids if scope is None else set(scope)
-    if unknown := selected - ids:
+    cases = {row["id"]: row for row in roster}
+    selected = cases.keys() if scope is None else set(scope)
+    if unknown := selected - cases.keys():
         raise ValueError(f"Unknown mission case IDs: {sorted(unknown)}")
     quantities = quantities if quantities is not None else getattr(evaluator, "quantities", {})
     day_stall = day_stall or {}
-    if bindings is None:
-        bindings = getattr(evaluator, "mission_bindings", None)
-    if bindings is None and hasattr(evaluator, "prepared"):
-        bindings = {
-            "prepared": evaluator.prepared.bindings,
+    prepared = getattr(evaluator, "prepared", None)
+    evaluator_bindings = getattr(evaluator, "mission_bindings", None)
+    if evaluator_bindings is None and prepared is not None:
+        evaluator_bindings = {
+            "prepared": prepared.bindings,
             "mesh_chords": getattr(evaluator.session, "chords", None),
             "profile_window": getattr(evaluator, "profile_window", None),
             "legacy_hinge": getattr(evaluator, "legacy_hinge", None),
         }
+    if evaluator_bindings is not None:
+        if bindings is not None and fingerprint(bindings) != fingerprint(evaluator_bindings):
+            raise ValueError("Explicit mission bindings disagree with the evaluator's bindings")
+        bindings = evaluator_bindings
     if bindings is None:
         bindings = {"evaluator": f"{type(evaluator).__module__}.{type(evaluator).__qualname__}"}
-    prepared = getattr(evaluator, "prepared", None)
     if prepared is not None:
         inputs = prepared.bindings["input_hashes"]
         for declaration, bound in (("workbook", "workbook.xlsx"), ("candidate_manifest", "candidate.json")):
@@ -524,6 +535,10 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                               or fingerprint(prior.get("identity_data")) != identity):
         raise ValueError("Prior mission evidence has incompatible bindings")
     previous = {} if prior is None else prior["records"]
+    _validate_case_declarations(cases, previous, "Prior mission evidence")
+    for key, record in previous.items():
+        if _bound_observation(record) is None:
+            raise ValueError(f"Prior mission observation evidence does not match its digest: {key}")
     if selected & previous.keys():
         raise ValueError("Scoped mission dispatch duplicates prior results")
     contexts = [mission["primary"], *mission.get("variations", ())]
@@ -635,11 +650,7 @@ def merge_mission_batches(mission, batches, *, require_complete=True):
             raise ValueError(f"Duplicate mission dispatches: {sorted(duplicates)}")
         records.update(batch["records"])
     cases = {row["id"]: row for row in roster}
-    if records.keys() - cases.keys():
-        raise ValueError("Mission batch contains undeclared cases")
-    for key, record in records.items():
-        if any(record[name] != value for name, value in cases[key].items()):
-            raise ValueError(f"Mission batch case declarations differ for {key}")
+    _validate_case_declarations(cases, records, "Mission batch")
     omitted = [row["id"] for row in roster if row["id"] not in records
                or records[row["id"]]["execution"] == "missing-dependency"]
     if require_complete and omitted:
