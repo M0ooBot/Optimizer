@@ -1,0 +1,6 @@
+# Post hoc full-throttle seed check
+
+The frozen direct cases used a 12° climb seed, per-step path changes of at most 3°, and at most five fresh direct residual queries. They stop at 24° under simultaneous residual error even though the initial candidate checks close near 36.6° and 40.0°. This supplemental replay changes the seed only. Preserve the original failed reference results.
+
+For the two original warm expected forward full-throttle cases start the direct path solver at `asin((T_forward_at_the_original_alpha_seed − 0.5 N) / weight)`. The fixed 0.5 N is a round launch/cruise drag seed. No candidate-root attitude or force prediction enters it. The original alpha and symmetric elevon seeds, stock solver, finite limits, direct sectional coverage, profile method, trim tolerances, and direct-correction clamps remain in force. Require every evaluated point to share the original candidate's supported drag hull and the same state bounds. Add at most two independent direct solves, five state attempts each, one worker and one fresh stock AVL session. Compare original candidate states against the supplemental reroot with the original errors. The payload is an attached-flow equilibrium consistency check under the fixed frozen motor model. It leaves independent launch controllability, slipstream and physical climb coverage open.
+
