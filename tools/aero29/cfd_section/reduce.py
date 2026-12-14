@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 from statistics import fmean
 
-from .run import ANCHOR, CFD_SOURCES, PROFILE, drag_row, foam_build, load_benchmark
+from .run import ANCHOR, CFD_SOURCES, PROFILE, drag_row, foam_build, load_benchmark, source_hash
 
 
 WINDOW = 100
@@ -86,11 +86,34 @@ def row_history(base, case, setup):
         yield {**coeff, **{f"res_{field}": val for field, val in row.get("residuals", {}).items()}}
 
 
-def analyze(base, transition, case):
+def wall_y_plus_snapshot(case, final):
+    # This delayed function object writes under its first output time, not the run segment start.
+    output = []
+    for path in (case / "postProcessing/wallUnits").glob("*/yPlus.dat"):
+        for line in path.read_text(encoding="ascii").splitlines():
+            columns = line.split()
+            if columns[:2] == [str(final), "section"]:
+                output.append(list(map(float, columns[2:])))
+    if len(output) != 1 or len(output[0]) != 3:
+        raise ValueError(f"Expected one terminal section y+ sample in {case}")
+    low, high, mean = output[0]
+    if not all(math.isfinite(value) for value in output[0]) or not 0 <= low <= mean <= high:
+        raise ValueError(f"Invalid terminal section y+ sample in {case}")
+    return output[0]
+
+
+def analyze(base, transition, case, restore_mesh=False):
     run = json.loads((case / "run.json").read_text())
     setup = run["setup"]
     final = setup["stopping"]["iteration_limit"]
-    base.COORDINATES[PROFILE] = case / "mh45-c-grid-input.dat"
+    contour = case / "mh45-c-grid-input.dat"
+    if source_hash(contour) != run["mesh_input_sha256_lf"]:
+        raise ValueError(f"Mesher input digest differs from recorded data in {case}")
+    base.COORDINATES[PROFILE] = contour
+    if restore_mesh and not (case / "constant/polyMesh").exists():
+        cells = base.make_mesh(case, run["grid"], airfoil=PROFILE)
+        if cells != run["mesh_cells"]:
+            raise ValueError(f"Regenerated mesh cell count differs in {case}")
     history = list(row_history(base, case, setup))
     tail = history[-WINDOW:]
     preceding = history[-2 * WINDOW:-WINDOW]
@@ -111,11 +134,7 @@ def analyze(base, transition, case):
                residual_and_mass_gates_pass=max(residuals.values()) <= RESIDUAL_LIMIT and mass <= MASS_LIMIT,
                cd_component_closure_max_abs=balance,
                force_mean_iterations=[final - WINDOW + 1, final])
-    run["wall_y_plus_min_max_mean"] = next(
-        list(map(float, columns[2:]))
-        for iteration, columns, _ in transition.history_lines(case, "wallUnits", "yPlus.dat")
-        if iteration == final and columns[1] == "section"
-    )
+    run["wall_y_plus_min_max_mean"] = wall_y_plus_snapshot(case, final)
     run["reverse_wall_shear_x_over_chord_at_final"] = transition.shear_readback(
         case, run["grid"], final, airfoil=PROFILE)
     for key, limit in FORCE_LIMITS.items():
@@ -128,7 +147,10 @@ def analyze(base, transition, case):
     logs = sorted(case.glob("log.foamRun*"))
     log = logs[-1].read_text(encoding="ascii", errors="replace")
     run["foam_build"] = foam_build(logs[-1])
-    run["cfd_source_sha256_lf"] = CFD_SOURCES
+    for key in ("cfd_source_sha256_lf", "restart_cfd_source_sha256_lf"):
+        if key in run and run[key] != CFD_SOURCES:
+            raise ValueError(f"Mismatched solve source hashes in {case}")
+    run["reduction_cfd_source_sha256_lf"] = CFD_SOURCES
     run["foam_n_procs"] = int(re.search(r"^nProcs\s+: (\d+)$", log, re.M)[1])
     run["max_lambda_iteration_warning_occurrences"] = sum(
         file.read_text(encoding="ascii", errors="replace").count("maxLambdaIter(") for file in logs)
@@ -137,7 +159,7 @@ def analyze(base, transition, case):
 
 def case_signature(run, *, ignore_angle=False):
     shared = ("geometry", "mesh_input_sha256_lf", "source_contour_sha256_lf", "cfd_benchmark_revision",
-              "cfd_source_sha256_lf", "foam_build", "chord_m", "span_m", "farfield_radius_chord")
+              "reduction_cfd_source_sha256_lf", "foam_build", "chord_m", "span_m", "farfield_radius_chord")
     setup = {key: value for key, value in run["setup"].items()
              if key != "stopping" and (not ignore_angle or key != "alpha_deg")}
     return (*(run[key] for key in shared), setup)
@@ -146,6 +168,7 @@ def case_signature(run, *, ignore_angle=False):
 def assessment_signature(run):
     return (case_signature(run), run["tunnel_row"], run["force_mean_iterations"],
             run.get("restart_iteration"), run.get("relaxation"), run["model"],
+            run.get("cfd_source_sha256_lf"), run.get("restart_cfd_source_sha256_lf"),
             run.get("inlet_nuTilda_to_nu"), run.get("inlet_intensity_percent"), run.get("inlet_nut_to_nu"))
 
 
@@ -181,8 +204,9 @@ def compare(runs):
             report[model] = assess_grid_pair(coarse, fine)
         elif anchor_runs:
             report[model] = {"verdict": "one grid available"}
-    fine_sa = sorted((float(run["tunnel_row"]["alpha_deg"]), run) for run in runs.values()
-                     if run["grid"] == "fine" and run["model"] == "SpalartAllmaras")
+    fine_sa = [(float(run["tunnel_row"]["alpha_deg"]), run) for run in runs.values()
+               if run["grid"] == "fine" and run["model"] == "SpalartAllmaras"]
+    fine_sa.sort(key=lambda item: item[0])
     if len(fine_sa) >= 2:
         first = fine_sa[0][1]
         if any(case_signature(first, ignore_angle=True) != case_signature(run, ignore_angle=True)
@@ -233,6 +257,8 @@ def main():
     parser.add_argument("cfd", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("case", type=Path, nargs="+")
+    parser.add_argument("--restore-mesh", action="store_true",
+                        help="Regenerate omitted polyMesh files from the archived contour and grid")
     args = parser.parse_args()
     if any(args.case.count(case) > 1 for case in args.case):
         parser.error("Provide each case once")
@@ -240,7 +266,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     results = {}
     for case in args.case:
-        run, history = analyze(base, transition, case.resolve())
+        run, history = analyze(base, transition, case.resolve(), restore_mesh=args.restore_mesh)
         if case.name in results:
             raise ValueError(f"Duplicate case name {case.name}")
         results[case.name] = run

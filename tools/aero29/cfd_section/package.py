@@ -12,8 +12,9 @@ def selected(case, final):
     files.extend(sorted(case.glob("log.foamRun*")))
     if (case / "run-segments.json").exists():
         files.append(case / "run-segments.json")
-    for directory in ("0", "initial-system", "system", "constant", "postProcessing"):
-        files.extend(sorted(path for path in (case / directory).rglob("*") if path.is_file()
+    dictionaries = [case / name for name in ("0", "system", "constant", "postProcessing")]
+    for directory in (*dictionaries, *sorted(case.glob("initial-system*"))):
+        files.extend(sorted(path for path in directory.rglob("*") if path.is_file()
                             and "polyMesh" not in path.parts))
     for name in ("wallShearStress", "yPlus", "gammaInt", "ReThetat"):
         field = case / str(final) / name
@@ -29,7 +30,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("case", type=Path, nargs="+")
     args = parser.parse_args()
-    with args.output.open("wb") as file, gzip.GzipFile(filename="", fileobj=file, mtime=0) as zipped:
+    with args.output.open("wb") as file, gzip.GzipFile(filename="", mode="wb", fileobj=file, mtime=0) as zipped:
         with tarfile.open(mode="w", fileobj=zipped) as archive:
             for case in sorted(args.case):
                 run = json.loads((case / "run.json").read_text())

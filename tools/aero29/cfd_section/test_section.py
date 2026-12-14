@@ -51,3 +51,29 @@ def test_screening_requires_convergence_before_measured_accuracy_verdict():
     assert (scores["cl"]["verdict"], scores["cd"]["verdict"]) == ("pass", "fail")
     rejected = assess_grid_pair(case, {**case, "residual_and_mass_gates_pass": False})
     assert tuple(value["verdict"] for value in rejected.values()) == ("inconclusive", "inconclusive")
+
+
+def test_duplicates_and_mismatched_sources_cannot_be_screened(tmp_path, monkeypatch):
+    from tools.aero29.cfd_section import run
+    from tools.aero29.cfd_section.reduce import compare
+
+    monkeypatch.setattr(run, "CFD_SOURCES", {"different.txt": "expected-hash"})
+    (tmp_path / "different.txt").write_text("different file", encoding="ascii")
+    with pytest.raises(ValueError, match="differs from CFD revision"):
+        run.load_benchmark(tmp_path)
+    case = {"model": "SpalartAllmaras", "grid": "coarse", "tunnel_row": {"source_sample": "6"}}
+    with pytest.raises(ValueError, match="one result per model"):
+        compare({"pilot": case, "continuation": case})
+
+
+def test_wall_units_can_start_writing_at_the_terminal_iteration(tmp_path):
+    from tools.aero29.cfd_section.reduce import wall_y_plus_snapshot
+
+    wall = tmp_path / "postProcessing/wallUnits"
+    for tick in (1800, 2700):
+        out = wall / str(tick)
+        out.mkdir(parents=True)
+        (out / "yPlus.dat").write_text(f"# Time  patch  min  max  mean\n{tick} section 0.2 1.4 0.4\n")
+    assert wall_y_plus_snapshot(tmp_path, 2700) == [0.2, 1.4, 0.4]
+    with pytest.raises(ValueError, match="one terminal section"):
+        wall_y_plus_snapshot(tmp_path, 1801)

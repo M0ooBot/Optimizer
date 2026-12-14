@@ -178,17 +178,26 @@ def continue_case(base, source, case, final, relaxation):
     setup = run["setup"]
     stop = setup["stopping"]
     last = stop["iteration_limit"]
-    if run["model"] != "SpalartAllmaras" or not 0 < last < final or (source / "run-segments.json").exists():
-        raise ValueError("Expected a completed initial SA case and a larger iteration limit")
+    if run["model"] != "SpalartAllmaras" or not 0 < last < final:
+        raise ValueError("Expected a completed SA case and a larger iteration limit")
+    existing_segments = source / "run-segments.json"
+    previous = json.loads(existing_segments.read_text()) if existing_segments.exists() else [
+        {"start": 0, "log": "log.foamRun"}]
     started = time.monotonic()
     case.mkdir(parents=True)
     for directory in ("0", "constant", "system", "postProcessing", str(last)):
         shutil.copytree(source / directory, case / directory)
     for name in ("mh45-c-grid-input.dat", "log.checkMesh"):
         shutil.copy2(source / name, case / name)
-    shutil.copy2(source / "log.foamRun", case / "log.foamRun.0")
-    # Preserve the input dictionaries from the first solve for the native evidence archive.
-    shutil.copytree(source / "system", case / "initial-system")
+    segments = []
+    for index, segment in enumerate(previous):
+        target = f"log.foamRun.{index}"
+        shutil.copy2(source / segment["log"], case / target)
+        segments.append({"start": segment["start"], "log": target})
+    for directory in source.glob("initial-system*"):
+        shutil.copytree(directory, case / directory.name)
+    # Preserve the predecessor dictionaries for the native evidence archive.
+    shutil.copytree(source / "system", case / f"initial-system-{last}")
     for name, old, new in (
             ("controlDict", "startTime 0;", f"startTime {last};"),
             ("controlDict", f"endTime {last};", f"endTime {final};"),
@@ -204,15 +213,17 @@ def continue_case(base, source, case, final, relaxation):
         contents = path.read_text(encoding="ascii")
         contents = contents.replace("p 0.3;", "p 0.2;").replace(" 0.5;", " 0.25;")
         path.write_text(contents, encoding="ascii")
-    segments = [{"start": 0, "log": "log.foamRun.0"}, {"start": last, "log": "log.foamRun.1"}]
+    current_log = f"log.foamRun.{len(segments)}"
+    segments.append({"start": last, "log": current_log})
     (case / "run-segments.json").write_text(json.dumps(segments, indent=2) + "\n", encoding="ascii")
     base.run_tool(case, "foamRun")
-    (case / "log.foamRun").rename(case / "log.foamRun.1")
-    build = foam_build(case / "log.foamRun.1")
-    if foam_build(case / "log.foamRun.0") != build:
+    (case / "log.foamRun").rename(case / current_log)
+    build = foam_build(case / current_log)
+    if any(foam_build(case / segment["log"]) != build for segment in segments[:-1]):
         raise ValueError("Continuation used a different OpenFOAM build")
     stop.update(iteration_limit=final, checkpoint_interval=final)
-    run.update(restart_iteration=last, relaxation=relaxation, cfd_source_sha256_lf=CFD_SOURCES,
+    applied_relaxation = run.get("relaxation", "original") if relaxation == "original" else relaxation
+    run.update(restart_iteration=last, relaxation=applied_relaxation, restart_cfd_source_sha256_lf=CFD_SOURCES,
                foam_build=build, restart_solve_seconds=round(time.monotonic() - started, 2))
     (case / "run.json").write_text(json.dumps(run, indent=2) + "\n", encoding="ascii")
 
@@ -231,6 +242,8 @@ def main():
     parser.add_argument("--relaxation", choices=("original", "stronger"), default="original")
     parser.add_argument("--geometry", choices=("raw", "kulfan"), default="kulfan")
     args = parser.parse_args()
+    if args.iterations < 200:
+        parser.error("Allow at least 200 iterations for the current and preceding force windows")
     base, transition = load_benchmark(args.cfd)
     if args.continue_sa:
         continue_case(base, args.continue_sa, args.case, args.iterations, args.relaxation)
