@@ -206,8 +206,8 @@ def _coverage_and_drag(rows, induced, cd_vis):
     return coverage, budget
 
 
-def run_profile(prepared, native_result, *, cutoff=None):
-    """Use the primary lookup and the native local strip demand for a modeled drag budget."""
+def run_profile(prepared, native_result, *, cutoff=None, window=PRIMARY_WINDOW, legacy_hinge=False):
+    """Use one explicitly identified lookup and native local strip demand for a drag budget."""
     started = perf_counter()
     _budget(cutoff)
     loads = native_result.loads
@@ -258,7 +258,9 @@ def run_profile(prepared, native_result, *, cutoff=None):
                     raise ValueError("unrecognized native profile surface")
                 if query_re <= 0:
                     raise ValueError("nonpositive streamwise Reynolds number")
-                index, fraction, controls = _strip_geometry(geometry, side, xyz, chord, pitch, roll)
+                index, fraction, controls = _strip_geometry(
+                    geometry, side, xyz, chord, pitch, roll, legacy_hinge=legacy_hinge,
+                )
                 row.update(section_index=index, section_blend=fraction, controls=controls,
                            deflected=any(abs(control["deflection_deg"]) > 1e-8 for control in controls))
                 key = index, fraction, tuple((control["hinge_x_over_c"], control["deflection_deg"])
@@ -273,7 +275,7 @@ def run_profile(prepared, native_result, *, cutoff=None):
     if next(observed, None) is not None:
         raise ValueError("extra native profile strips")
     prepared_at = perf_counter()
-    matches, counts = _match_sections(demands, cutoff=cutoff)
+    matches, counts = _match_sections(demands, cutoff=cutoff, window=window)
     matched_at = perf_counter()
     for row in rows:
         row.update(matches.get(row["strip_id"], {}))
@@ -284,7 +286,8 @@ def run_profile(prepared, native_result, *, cutoff=None):
     condition = dict(condition, alpha_deg=alpha, pitch_deg=pitch, roll_deg=roll, q_pa=q, mach=mach)
     return dict(
         schema="fw-successor-profile-v1", status="complete" if budget["supports_dependent_power"] else "unsupported",
-        policy=_policy(PRIMARY_WINDOW), condition=condition, counts=counts, coverage=coverage, drag_budget=budget,
+        policy=_policy(window, legacy_hinge=legacy_hinge), condition=condition, counts=counts,
+        coverage=coverage, drag_budget=budget,
         source_sha256={name: sha256(native_result.artifacts[name]).hexdigest()
                        for name in ("strips.txt", "totals.txt", "airplane.avl")},
         warnings=["MH45 clean-section evidence shows potential low-Reynolds-number drag underprediction. "

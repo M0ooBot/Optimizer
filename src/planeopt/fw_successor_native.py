@@ -399,10 +399,8 @@ def _loads(prepared, artifacts, q, weight, target_cl, *, fixed_state=None):
     validity = _validity_gap({"alpha": coeff["Alpha"], "pitch": coeff["pitch"]}, cl=target_cl, cm=0.)
     if validity and fixed_state is None:
         raise ValueError(validity)
-    target = dict(CLtot=target_cl, Cmtot=0., roll=0., Beta=0., Mach=0.)
-    if fixed_state is not None:
-        target = dict(fixed_state, Beta=0., Mach=0.)
-    target.update({key: 0. for key in ("pb/2V", "qc/2V", "rb/2V")})
+    target = dict(Beta=0., Mach=0., **{key: 0. for key in ("pb/2V", "qc/2V", "rb/2V")})
+    target.update(dict(CLtot=target_cl, Cmtot=0., roll=0.) if fixed_state is None else fixed_state)
     if any(abs(coeff[key] - value) > .0001 for key, value in target.items()):
         raise ValueError("AVL did not reach the requested attached-flow state")
 
