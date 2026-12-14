@@ -300,16 +300,13 @@ def verify_fx():
                 near(match["paper_vector"], expected[key], tolerance, f"{run} {branch} {key} vector check")
 
     high = read_json("cfd/fx63137-holdout-score.json")
-    low_path = "cfd/fx63137-re80-holdout-score.json"
-    low = read_json(low_path) if (STUDY / low_path).is_file() else None
-    require(high["run"] == "0434aj", "FX Re 100k CFD anchors must use the matching thesis run")
-    specs = [
+    low = read_json("cfd/fx63137-re80-holdout-score.json")
+    require((low["run"], high["run"]) == ("0433aj", "0434aj"), "FX CFD anchors must use matching thesis runs")
+    specs = (
         (high, "fx63137-alpha-4", 666724, 0.0762, 100000),
         (high, "true-scale-fx63137-alpha-4", 1004018, 0.0889, 100000),
-    ]
-    if low is not None:
-        require(low["run"] == "0433aj", "FX Re 80k CFD anchor must use the matching thesis run")
-        specs.append((low, "true-scale-re80-fx63137-alpha-4", 1004018, 0.0889, 80000))
+        (low, "true-scale-re80-fx63137-alpha-4", 1004018, 0.0889, 80000),
+    )
     cases = {}
     for score, case, cells, chord, reynolds in specs:
         solve = read_json(f"cfd/{case}.json")
@@ -331,9 +328,6 @@ def verify_fx():
                 near(actual["signed_cfd_minus_experiment"], predicted - observed, 1e-10,
                      f"{case} {branch} signed error in {key}")
         cases[case] = solve, record
-
-    if low is None:
-        return "independent FX branch interpolation and scaled and true-scale CFD anchors"
 
     low_case, low_record = cases["true-scale-re80-fx63137-alpha-4"]
     high_case, high_record = cases["true-scale-fx63137-alpha-4"]
@@ -440,6 +434,71 @@ def verify_naca():
         require(score["attempted"] == score["valid"] == "7", f"{solver} holdout coverage")
     verify_naca_pitch(points, observations)
     return "swept TN 2284 holdout loading error and corrected pitch slopes"
+
+
+def verify_companion():
+    points = {}
+    key_fields = ("reynolds", "solver", "configuration", "comparison", "quantity")
+    expected_states = {(branch, angle) for branch in ("up", "down") for angle in (0, 2, 4, 6, 8)}
+    for row in rows("companion/fx-points.csv"):
+        if row["phase"] != "attached" or row["reference_branch"] not in ("up", "down"):
+            continue
+        key = tuple(row[field] for field in key_fields)
+        state = (row["reference_branch"], float(row["alpha_deg"]))
+        series = points.setdefault(key, {})
+        require(state not in series, f"Duplicate companion FX measurement {key} {state}")
+        valid = row["status"] == "valid"
+        require(valid == bool(row["error"]), f"FX status/eligible error mismatch {key} {state}")
+        if valid:
+            error = float(row["prediction"]) - float(row["observed"])
+            near(row["error"], error, 1e-10, f"FX signed error {key} {state}")
+            if row["comparison"] == "matched CL":
+                low, high = (float(row[name]) for name in ("lower_alpha_deg", "upper_alpha_deg"))
+                require(-4 <= low <= high <= 8 and high - low in (0, 2),
+                        f"FX valid match must use adjacent eligible angles {key} {state}")
+            series[state] = error
+        else:
+            series[state] = None
+
+    drag_scores = rows("companion/fx-drag-paired-with-ll.csv")
+    require(drag_scores, "Missing FX paired drag scores")
+    for record in drag_scores:
+        re_mac, *label = (record[field] for field in key_fields)
+        method = points[(re_mac, *label)]
+        ll = points[(re_mac, "LL", "native", "matched CL", "CD")]
+        require(method.keys() == ll.keys() == expected_states, f"FX drag attempts do not cover both branches {label}")
+        common = [state for state in sorted(expected_states) if method[state] is not None and ll[state] is not None]
+        for key, number in (("attempted", len(expected_states)), ("paired", len(common)),
+                            ("supported_method", sum(value is not None for value in method.values())),
+                            ("supported_LL", sum(value is not None for value in ll.values()))):
+            require(record[key] == str(number), f"FX {re_mac} {label} {key} coverage")
+        for name, values in (("method", method), ("LL", ll)):
+            errors = [values[state] for state in common]
+            if errors:
+                near(record[f"MAE_{name}"], statistics.fmean(map(abs, errors)), 1e-10, f"FX {label} {name} paired MAE")
+                near(record[f"bias_{name}"], statistics.fmean(errors), 1e-10, f"FX {label} {name} paired bias")
+                near(record[f"worst_{name}"], max(map(abs, errors)), 1e-10, f"FX {label} {name} paired worst error")
+            else:
+                require(not record[f"MAE_{name}"], f"FX {label} missing overlap receives a score")
+
+    for re_mac, lift_mae, drag_mae in (("80000", 0.111516597, 0.025245006), ("100000", 0.016059567, 0.003112132)):
+        lift = points[(re_mac, "VSM", "rib", "fixed alpha", "CL")]
+        require(lift.keys() == expected_states and None not in lift.values(), f"VSM Re {re_mac} lift coverage")
+        near(statistics.fmean(map(abs, lift.values())), lift_mae, 1e-8, f"VSM Re {re_mac} attached lift MAE")
+        flow5 = one(drag_scores, reynolds=re_mac, solver="flow5", configuration="thick-xfoil")
+        require(flow5["paired"] == "10" and float(flow5["MAE_method"]) < float(flow5["MAE_LL"]),
+                f"flow5 Re {re_mac} loses its full-coverage paired advantage")
+        near(flow5["MAE_method"], drag_mae, 1e-8, f"flow5 Re {re_mac} matched-lift CD MAE")
+
+    naca = rows("companion/naca-companion-summary.csv")
+    thin = one(naca, case=HOLDOUT, solver="flow5", configuration="thin-inviscid")
+    require(thin["angles_valid_CL"] == "5" and thin["span_valid"] == "0" and thin["unscaled_span_count"] == "7",
+            "Retrospective flow5 strip comparison must remain diagnostic")
+    near(thin["unscaled_span_diagnostic_MAE"], 0.021776470, 1e-8, "45 degree flow5 diagnostic span MAE")
+    for record in (row for row in naca if row["case"] == HOLDOUT):
+        require((record["solver"] in {"LL", "AVL"}) == (record["evidence"] == "original sealed holdout"),
+                "Only the frozen original LL and AVL forecasts were sealed for the NACA holdout")
+    return "true-size FX matched-lift errors and coverage, and retrospective NACA eligibility"
 
 
 def verify_scores_and_refusals():
@@ -550,7 +609,7 @@ def verify_links():
 def main():
     try:
         for verify in (verify_hashes, verify_b19, verify_mh45_cfd, verify_cfd_pitch,
-                       verify_fx, verify_naca, verify_scores_and_refusals, verify_links):
+                       verify_fx, verify_naca, verify_companion, verify_scores_and_refusals, verify_links):
             print("Verified", verify())
     except (ValueError, OSError, KeyError, tarfile.TarError) as error:
         print(f"Evidence verification failed: {error}", file=sys.stderr)

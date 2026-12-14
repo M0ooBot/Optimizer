@@ -1,7 +1,7 @@
 # FW-3 · Solver comparison and validation plan for issue 28
 
 > **Study results · December 2026**
-> [Interactive report](REPORT.html) · [Decisions and findings](RESULTS.md) · [Evidence index and replay](EVIDENCE.md) · [Probe outcomes](probe-queue.csv)
+> [Which solver should run alongside AVL?](companion/README.md) · [Interactive report](REPORT.html) · [Decisions and findings](RESULTS.md) · [Evidence index and replay](EVIDENCE.md) · [Probe outcomes](probe-queue.csv)
 > The original probe plan follows.
 
 **Handoff to the probe coordinator · Draft · 13 December 2026**
