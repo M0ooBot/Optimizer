@@ -10,6 +10,7 @@ import re
 import shutil
 from tempfile import TemporaryDirectory
 from time import perf_counter
+import zlib
 
 
 SCHEMA = "fw-successor-evidence-v1"
@@ -67,6 +68,8 @@ def _put_curve(stage, case, loads, strips):
     pages = []
     for first in range(0, len(strips), PAGE_ROWS):
         rows = strips[first:first + PAGE_ROWS]
+        if any(not isinstance(row, dict) or row.keys() != _STRIP_UNITS.keys() for row in rows):
+            raise EvidenceError("Invalid native strip fields")
         data = _json_bytes(rows)
         if len(data) > MAX_PAGE_BYTES:
             raise EvidenceError("Native strip page exceeds the maximum size")
@@ -185,7 +188,10 @@ def read_successor_curve(design, run_id, case_id, curve_id=STRIP_CURVE, *, page=
     if curve["case_id"] != case_id or curve["format"] != "json+gzip" or curve["page_rows"] != PAGE_ROWS:
         raise EvidenceError("Curve identity or format mismatch")
     if fields is not None:
-        if isinstance(fields, str) or any(field not in curve["columns"] for field in fields):
+        if isinstance(fields, str):
+            raise EvidenceError("Curve fields must be a sequence of field names")
+        fields = tuple(fields)
+        if any(field not in curve["columns"] for field in fields):
             raise EvidenceError("Unknown curve field")
     descriptor = pages[page]
     first = page * PAGE_ROWS
@@ -208,7 +214,7 @@ def read_successor_curve(design, run_id, case_id, curve_id=STRIP_CURVE, *, page=
         if (not isinstance(rows, list) or len(rows) != count
                 or any(not isinstance(row, dict) or row.keys() != curve["columns"].keys() for row in rows)):
             raise EvidenceError("Invalid curve page rows or columns")
-    except (OSError, EOFError, json.JSONDecodeError) as error:
+    except (OSError, EOFError, UnicodeError, json.JSONDecodeError, zlib.error) as error:
         raise EvidenceError(f"Curve page unavailable for {case_id}: {error}") from error
     if fields is not None:
         rows = [{field: row[field] for field in fields} for row in rows]

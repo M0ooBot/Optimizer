@@ -235,6 +235,7 @@ def _request(design, revision, catalog_dir, started, deadline, phases, cancelled
     bindings = None
 
     def emit(event_type, **payload):
+        phases[f"{event_type}_ready_s"] = perf_counter() - started
         if event and capture:
             event(deepcopy(dict(event=event_type, provisional=True, run_id=run_id, case_id=CASE_ID,
                                 engine=ENGINE, revision=revision, schema_version=SCHEMA_VERSION,
@@ -345,6 +346,14 @@ def _request(design, revision, catalog_dir, started, deadline, phases, cancelled
         counts = outcome["counts"] if outcome else _counts(dispatched, invocation is not None)
         if counts.get("lifting_line_attempts") != 0:
             raise RuntimeError("The experimental successor permits zero lifting-line attempts")
+        if outcome:
+            loads = outcome["loads"]
+            if (counts.get("native_invocations") != 1 or counts.get("operating_points") != 1
+                    or not all(loads.get(key) for key in ("axes", "totals", "closure", "solver", "strips"))):
+                raise ValueError("Successor worker omitted required completed loads evidence")
+            solver = loads["solver"]
+            if any(solver.get(key) != value for key, value in bindings["solver"].items()):
+                raise ValueError("Successor worker loads do not match the bound solver identity")
         full_capture = outcome is not None and capture
         artifacts = {}
         if full_capture:

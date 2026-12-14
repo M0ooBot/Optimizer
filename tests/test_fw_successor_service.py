@@ -229,3 +229,27 @@ def test_normal_hang_fails_and_reaps_real_descendants(case, monkeypatch):
         run(case, avl_command=avl)
     assert_reaped(pid_file)
     assert_nothing_published(case)
+
+
+def test_duplicate_requests_each_get_an_independent_record(case):
+    records = []
+    stop = Event()
+    stop.set()
+
+    async def submit():
+        lock = anyio.Lock()
+
+        async def request():
+            records.append(await service.run_successor_request(
+                case[0], "b19", case[1], lock, stop_and_save=stop
+            ))
+
+        async with anyio.create_task_group() as group:
+            group.start_soon(request)
+            group.start_soon(request)
+
+    anyio.run(submit)
+    assert len(records) == 2 and records[0]["run_id"] != records[1]["run_id"]
+    assert records[0]["bindings"] == records[1]["bindings"]
+    assert all(record["reason_code"] == "stop_and_save" for record in records)
+    assert sum(record["solver_call_count"] for record in records) == 0
