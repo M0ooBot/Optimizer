@@ -1,0 +1,42 @@
+{
+  "variant": "sweep_fwd",
+  "data": [
+    {
+      "variant": "sweep_fwd",
+      "panels_per_half": 32,
+      "original_record_id": "C-sweep_fwd-sweep_fwd-primary-up-32-8-09",
+      "original_refusal": "direct_branch_disagreement",
+      "earlier_record_id": "C-sweep_fwd-sweep_fwd-primary-up-32-8-02",
+      "lower_subinterval_connected": true,
+      "original_residual_n": 0.023540270254204243,
+      "upper_parent_discarded": "C-sweep_fwd-sweep_fwd-primary-up-32-8-03",
+      "diagnostic_matched": true,
+      "diagnostic_target_residual_n": 7.154136420350898e-05,
+      "diagnostic_alpha_deg": 2.6100379364443396,
+      "diagnostic_cl": 0.10000738979397526,
+      "diagnostic_refusal": null,
+      "test_record_ids": [
+        "C-sweep_fwd-sweep_fwd-cl_0.10_lower_subinterval-lower_connected-32-8-00"
+      ]
+    },
+    {
+      "variant": "sweep_fwd",
+      "panels_per_half": 64,
+      "original_record_id": "C-sweep_fwd-sweep_fwd-primary-up-64-8-09",
+      "original_refusal": "direct_branch_disagreement",
+      "earlier_record_id": "C-sweep_fwd-sweep_fwd-primary-up-64-8-02",
+      "lower_subinterval_connected": true,
+      "original_residual_n": 0.016608061335063207,
+      "upper_parent_discarded": "C-sweep_fwd-sweep_fwd-primary-up-64-8-03",
+      "diagnostic_matched": true,
+      "diagnostic_target_residual_n": 0.00012045150382689052,
+      "diagnostic_alpha_deg": 2.603813322645909,
+      "diagnostic_cl": 0.10001244191814346,
+      "diagnostic_refusal": null,
+      "test_record_ids": [
+        "C-sweep_fwd-sweep_fwd-cl_0.10_lower_subinterval-lower_connected-64-8-00"
+      ]
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}

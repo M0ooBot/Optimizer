@@ -1,0 +1,42 @@
+{
+  "variant": "foil_s8036",
+  "data": [
+    {
+      "variant": "foil_s8036",
+      "panels_per_half": 32,
+      "original_record_id": "C-foil_s8036-foil_s8036-primary-up-32-8-09",
+      "original_refusal": "direct_branch_disagreement",
+      "earlier_record_id": "C-foil_s8036-foil_s8036-primary-up-32-8-02",
+      "lower_subinterval_connected": true,
+      "original_residual_n": 0.020926825179105824,
+      "upper_parent_discarded": "C-foil_s8036-foil_s8036-primary-up-32-8-03",
+      "diagnostic_matched": true,
+      "diagnostic_target_residual_n": 2.6575201615863797e-05,
+      "diagnostic_alpha_deg": 2.4563480349299907,
+      "diagnostic_cl": 0.10000274505898761,
+      "diagnostic_refusal": null,
+      "test_record_ids": [
+        "C-foil_s8036-foil_s8036-cl_0.10_lower_subinterval-lower_connected-32-8-00"
+      ]
+    },
+    {
+      "variant": "foil_s8036",
+      "panels_per_half": 64,
+      "original_record_id": "C-foil_s8036-foil_s8036-primary-up-64-8-09",
+      "original_refusal": "direct_branch_disagreement",
+      "earlier_record_id": "C-foil_s8036-foil_s8036-primary-up-64-8-02",
+      "lower_subinterval_connected": true,
+      "original_residual_n": 0.02835136208957667,
+      "upper_parent_discarded": "C-foil_s8036-foil_s8036-primary-up-64-8-03",
+      "diagnostic_matched": true,
+      "diagnostic_target_residual_n": 0.00012758987763217267,
+      "diagnostic_alpha_deg": 2.4508683358129204,
+      "diagnostic_cl": 0.10001317926935735,
+      "diagnostic_refusal": null,
+      "test_record_ids": [
+        "C-foil_s8036-foil_s8036-cl_0.10_lower_subinterval-lower_connected-64-8-00"
+      ]
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}

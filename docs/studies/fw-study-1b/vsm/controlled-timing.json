@@ -1,0 +1,66 @@
+{
+  "cases": {
+    "base": {
+      "geometry_and_table_preparation_seconds": 5.15894660000049,
+      "elapsed_seconds": 58.70323630000348,
+      "solver_calls": 106
+    },
+    "sweep_fwd": {
+      "geometry_and_table_preparation_seconds": 5.751000200005365,
+      "elapsed_seconds": 59.0003813000003,
+      "solver_calls": 107
+    },
+    "sweep_aft": {
+      "geometry_and_table_preparation_seconds": 5.080867600001511,
+      "elapsed_seconds": 61.64261709999846,
+      "solver_calls": 108
+    },
+    "twist_less": {
+      "geometry_and_table_preparation_seconds": 6.4642471999977715,
+      "elapsed_seconds": 73.11453890000121,
+      "solver_calls": 108
+    },
+    "twist_more": {
+      "geometry_and_table_preparation_seconds": 5.702834299998358,
+      "elapsed_seconds": 80.67096749999473,
+      "solver_calls": 112
+    },
+    "taper_less": {
+      "geometry_and_table_preparation_seconds": 5.964763699994364,
+      "elapsed_seconds": 66.54778069999884,
+      "solver_calls": 106
+    },
+    "taper_more": {
+      "geometry_and_table_preparation_seconds": 6.272330200001306,
+      "elapsed_seconds": 65.36619100000098,
+      "solver_calls": 106
+    },
+    "foil_mh45": {
+      "geometry_and_table_preparation_seconds": 5.5870991999981925,
+      "elapsed_seconds": 63.3874164000008,
+      "solver_calls": 112
+    },
+    "foil_s8036": {
+      "geometry_and_table_preparation_seconds": 7.2852098000003025,
+      "elapsed_seconds": 77.43078239999886,
+      "solver_calls": 108
+    }
+  },
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "VSM": "2.3.0",
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "numba": "0.68.1"
+    },
+    "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+    "workers": 1,
+    "math_threads": 1
+  },
+  "elapsed_seconds": 606.2612293999991,
+  "peak_rss_bytes": 594862080
+}

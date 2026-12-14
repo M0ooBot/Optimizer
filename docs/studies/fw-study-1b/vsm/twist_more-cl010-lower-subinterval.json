@@ -1,0 +1,21 @@
+{
+  "variant": "twist_more",
+  "data": [
+    {
+      "variant": "twist_more",
+      "panels_per_half": 32,
+      "reason": "primary_direct_match_available"
+    },
+    {
+      "variant": "twist_more",
+      "panels_per_half": 64,
+      "original_record_id": "C-twist_more-twist_more-primary-up-64-8-09",
+      "original_refusal": "direct_branch_disagreement",
+      "earlier_record_id": "C-twist_more-twist_more-primary-up-64-8-03",
+      "lower_subinterval_connected": false,
+      "original_residual_n": -0.001996848568453058,
+      "upper_parent_discarded": "C-twist_more-twist_more-primary-up-64-8-04"
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}

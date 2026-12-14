@@ -1,0 +1,2143 @@
+{
+  "events": [
+    {
+      "specimen_id": "rpi_1_0",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "nominal",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_1_0-nominal-nominal-published_sequence-32-29.87711142-23",
+          "variant": "nominal",
+          "specimen_id": "rpi_1_0",
+          "scope": "common",
+          "configuration": "nominal",
+          "geometry_sha256": "1d0a43087fe37d9e2a1c07c72c92061492ba3173ef18cd05b361d4e6d40d564e",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 18
+      }
+    },
+    {
+      "specimen_id": "rpi_1_0",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "te_sweep_rounding",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_1_0-te_sweep_rounding-te_sweep_rounding-published_sequence-32-29.87711142-23",
+          "variant": "te_sweep_rounding",
+          "specimen_id": "rpi_1_0",
+          "scope": "common",
+          "configuration": "te_sweep_rounding",
+          "geometry_sha256": "1d0a43087fe37d9e2a1c07c72c92061492ba3173ef18cd05b361d4e6d40d564e",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 18
+      }
+    },
+    {
+      "specimen_id": "rpi_1_30",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "nominal",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_1_30-nominal-nominal-published_sequence-32-29.87711142-23",
+          "variant": "nominal",
+          "specimen_id": "rpi_1_30",
+          "scope": "common",
+          "configuration": "nominal",
+          "geometry_sha256": "7824a09d119fcc92ca08562e483a25cbe98e36c2324609055e6ed2441547bba3",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 15
+      }
+    },
+    {
+      "specimen_id": "rpi_1_30",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "te_sweep_rounding",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_1_30-te_sweep_rounding-te_sweep_rounding-published_sequence-32-29.87711142-23",
+          "variant": "te_sweep_rounding",
+          "specimen_id": "rpi_1_30",
+          "scope": "common",
+          "configuration": "te_sweep_rounding",
+          "geometry_sha256": "7824a09d119fcc92ca08562e483a25cbe98e36c2324609055e6ed2441547bba3",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 15
+      }
+    },
+    {
+      "specimen_id": "rpi_0269_0",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "nominal",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_0269_0-nominal-nominal-published_sequence-32-29.87711142-23",
+          "variant": "nominal",
+          "specimen_id": "rpi_0269_0",
+          "scope": "common",
+          "configuration": "nominal",
+          "geometry_sha256": "c3ab6e50a48f7e18feb3efa25c136ca152cd10c327d45b204cd05b7be48a6b1b",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 18
+      }
+    },
+    {
+      "specimen_id": "rpi_0269_0",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "te_sweep_rounding",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_0269_0-te_sweep_rounding-te_sweep_rounding-published_sequence-32-29.87711142-23",
+          "variant": "te_sweep_rounding",
+          "specimen_id": "rpi_0269_0",
+          "scope": "common",
+          "configuration": "te_sweep_rounding",
+          "geometry_sha256": "a249335b219b4617ab17492c59b7b1b8da76c312c085fc0fdc4dbde040331c5b",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 17
+      }
+    },
+    {
+      "specimen_id": "rpi_0269_30",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "nominal",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_0269_30-nominal-nominal-published_sequence-32-29.87711142-23",
+          "variant": "nominal",
+          "specimen_id": "rpi_0269_30",
+          "scope": "common",
+          "configuration": "nominal",
+          "geometry_sha256": "86c52cb35819e800f921fcda03a4ef43d2ad19aff40837cfb1ed3452d146190e",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 13
+      }
+    },
+    {
+      "specimen_id": "rpi_0269_30",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "te_sweep_rounding",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_0269_30-te_sweep_rounding-te_sweep_rounding-published_sequence-32-29.87711142-23",
+          "variant": "te_sweep_rounding",
+          "specimen_id": "rpi_0269_30",
+          "scope": "common",
+          "configuration": "te_sweep_rounding",
+          "geometry_sha256": "8f05651462a4243f3a704319fd211aeaf48ed291fd78e283a130a6544e77d692",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 12
+      }
+    },
+    {
+      "specimen_id": "rpi_0269_35p8",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "nominal",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_0269_35p8-nominal-nominal-published_sequence-32-29.87711142-23",
+          "variant": "nominal",
+          "specimen_id": "rpi_0269_35p8",
+          "scope": "common",
+          "configuration": "nominal",
+          "geometry_sha256": "cfc01946a1ab4fe3e6b265433868dabf48977125981f9bdbc4bf1b52caa4d37b",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 12
+      }
+    },
+    {
+      "specimen_id": "rpi_0269_35p8",
+      "method": "C",
+      "branch": "published_sequence",
+      "geometry_variant": "te_sweep_rounding",
+      "alpha_interval_deg": null,
+      "eta_interval": null,
+      "criterion": "first modeled section alpha-peak passage at three-quarter chord",
+      "event_eligible": false,
+      "reason": "no_contiguous_same_strip_passage",
+      "native_event": {
+        "track": {
+          "method": "C",
+          "record_id": "C-rpi_0269_35p8-te_sweep_rounding-te_sweep_rounding-published_sequence-32-29.87711142-23",
+          "variant": "te_sweep_rounding",
+          "specimen_id": "rpi_0269_35p8",
+          "scope": "common",
+          "configuration": "te_sweep_rounding",
+          "geometry_sha256": "8a0b41a861af8d98b37c7b5d7033bbf35c2c77206e72ab441077a0f21fc8c324",
+          "branch": "published_sequence",
+          "continuation_direction": "up",
+          "speed_ms": 29.877111415592555,
+          "alpha_deg": null,
+          "half_panels": 32,
+          "panels_per_half": 32,
+          "resolution": "primary",
+          "s_ref_m2": 0.064516,
+          "rho_kg_m3": 1.1828451563007547,
+          "validation_scope": "retrospective RPI spatial diagnostic"
+        },
+        "rule": "first_positive_to_nonpositive_alpha_peak_minus_alpha_effective",
+        "event_supported": false,
+        "whole_wing_event_supported": false,
+        "reason": "no_contiguous_same_strip_passage",
+        "scheduled_states": 23,
+        "with_whole_peak_coverage": 11
+      }
+    }
+  ],
+  "reductions": [
+    {
+      "specimen_id": "rpi_1_0",
+      "geometry_variant": "nominal",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 23,
+      "operating_screen_passes": 20,
+      "whole_wing_peak_screen_passes": 18,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 60,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 54,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 0.9001749000017298,
+      "elapsed_seconds": 6.891344800002116
+    },
+    {
+      "specimen_id": "rpi_1_0",
+      "geometry_variant": "te_sweep_rounding",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 23,
+      "operating_screen_passes": 20,
+      "whole_wing_peak_screen_passes": 18,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 60,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 54,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 0.861200800005463,
+      "elapsed_seconds": 4.172991600004025
+    },
+    {
+      "specimen_id": "rpi_1_30",
+      "geometry_variant": "nominal",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 15,
+      "whole_wing_peak_screen_passes": 15,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 54,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 50,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 48,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 44,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 38,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 0.8803160000024945,
+      "elapsed_seconds": 5.02125270000397
+    },
+    {
+      "specimen_id": "rpi_1_30",
+      "geometry_variant": "te_sweep_rounding",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 15,
+      "whole_wing_peak_screen_passes": 15,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 54,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 50,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 48,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 44,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 38,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 0.9513977999959025,
+      "elapsed_seconds": 6.116019299995969
+    },
+    {
+      "specimen_id": "rpi_0269_0",
+      "geometry_variant": "nominal",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 18,
+      "whole_wing_peak_screen_passes": 18,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 60,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 56,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 52,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 0.9519018999999389,
+      "elapsed_seconds": 7.461760499994853
+    },
+    {
+      "specimen_id": "rpi_0269_0",
+      "geometry_variant": "te_sweep_rounding",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 18,
+      "whole_wing_peak_screen_passes": 17,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 60,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 56,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 54,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 1.0135628999996698,
+      "elapsed_seconds": 7.451545199997781
+    },
+    {
+      "specimen_id": "rpi_0269_30",
+      "geometry_variant": "nominal",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 14,
+      "whole_wing_peak_screen_passes": 13,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 54,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 52,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 50,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 46,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 42,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 0.9973952000000281,
+      "elapsed_seconds": 7.529769400003715
+    },
+    {
+      "specimen_id": "rpi_0269_30",
+      "geometry_variant": "te_sweep_rounding",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 14,
+      "whole_wing_peak_screen_passes": 12,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 60,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 54,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 52,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 50,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 46,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 42,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 1.0870424999957322,
+      "elapsed_seconds": 7.435741599998437
+    },
+    {
+      "specimen_id": "rpi_0269_35p8",
+      "geometry_variant": "nominal",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 12,
+      "whole_wing_peak_screen_passes": 12,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 56,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 52,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 48,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 44,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 40,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 38,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 30,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 0.9974389999988489,
+      "elapsed_seconds": 7.318758699999307
+    },
+    {
+      "specimen_id": "rpi_0269_35p8",
+      "geometry_variant": "te_sweep_rounding",
+      "scheduled": 23,
+      "attempts": 23,
+      "numerically_converged": 22,
+      "operating_screen_passes": 12,
+      "whole_wing_peak_screen_passes": 11,
+      "supported_peak_panels_by_alpha": [
+        {
+          "alpha_deg": 0.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "gamma_not_converged"
+        },
+        {
+          "alpha_deg": 1.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 2.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 3.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 4.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 5.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 6.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 7.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 8.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 9.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 10.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 11.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 12.0,
+          "supported_peak_panel_count": 64,
+          "operating_polar_supported": true,
+          "final_table_coverage": "within",
+          "failure_reason": null
+        },
+        {
+          "alpha_deg": 13.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 14.0,
+          "supported_peak_panel_count": 62,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 15.0,
+          "supported_peak_panel_count": 58,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 16.0,
+          "supported_peak_panel_count": 56,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 17.0,
+          "supported_peak_panel_count": 50,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 18.0,
+          "supported_peak_panel_count": 48,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 19.0,
+          "supported_peak_panel_count": 44,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 20.0,
+          "supported_peak_panel_count": 40,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 21.0,
+          "supported_peak_panel_count": 38,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        },
+        {
+          "alpha_deg": 22.0,
+          "supported_peak_panel_count": 30,
+          "operating_polar_supported": false,
+          "final_table_coverage": "within",
+          "failure_reason": "final_confidence_below_floor"
+        }
+      ],
+      "preparation_seconds": 1.0147979999965173,
+      "elapsed_seconds": 6.96325049999723
+    }
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "VSM": "2.3.0",
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "numba": "0.68.1"
+    },
+    "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+    "workers": 1,
+    "math_threads": 1
+  },
+  "elapsed_seconds": 66.43271909999748,
+  "peak_rss_bytes": 507740160
+}

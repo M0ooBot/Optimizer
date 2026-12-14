@@ -1,0 +1,40 @@
+{
+  "variant": "taper_more",
+  "data": [
+    {
+      "variant": "taper_more",
+      "initial_branch": "reverse_seed",
+      "panels_per_half": 32,
+      "alpha_deg": 2.632070628162639,
+      "original_record_id": "C-taper_more-taper_more-primary-up-32-8-09",
+      "diagnostic_record_id": "C-taper_more-taper_more-cl_0.10_seed_check-reverse_seed-32-8-00",
+      "original_refusal": "direct_branch_disagreement",
+      "original_residual_n": 0.023042364201115384,
+      "comparison_made": true,
+      "diagnostic_weight_conclusion": "not_applicable_to_this_shared_lower_CL_control",
+      "diagnostic_cl": 0.10238014332635133,
+      "delta_cl": 5.261543478685127e-09,
+      "diagnostic_target_residual_n": 0.023042415138665118,
+      "max_alpha_section_difference_deg": 6.181121188220118e-07,
+      "max_difference_station_mm": 82.49999999999999
+    },
+    {
+      "variant": "taper_more",
+      "initial_branch": "reverse_seed",
+      "panels_per_half": 64,
+      "alpha_deg": 2.6163036559333044,
+      "original_record_id": "C-taper_more-taper_more-primary-up-64-8-09",
+      "diagnostic_record_id": "C-taper_more-taper_more-cl_0.10_seed_check-reverse_seed-64-8-00",
+      "original_refusal": "direct_branch_disagreement",
+      "original_residual_n": 0.016344493378149916,
+      "comparison_made": true,
+      "diagnostic_weight_conclusion": "not_applicable_to_this_shared_lower_CL_control",
+      "diagnostic_cl": 0.10168845913465964,
+      "delta_cl": 1.7096683997686046e-07,
+      "diagnostic_target_residual_n": 0.01634614852591265,
+      "max_alpha_section_difference_deg": 9.821464008297198e-06,
+      "max_difference_station_mm": 78.74999999999999
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}

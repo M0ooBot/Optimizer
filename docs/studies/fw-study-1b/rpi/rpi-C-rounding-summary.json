@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "specimen_id": "rpi_1_0",
+      "attempted": 23,
+      "paired": 20,
+      "cl_delta_range": [
+        0.0,
+        0.0
+      ],
+      "largest_abs_cl_delta": 0.0
+    },
+    {
+      "specimen_id": "rpi_1_30",
+      "attempted": 23,
+      "paired": 15,
+      "cl_delta_range": [
+        0.0,
+        0.0
+      ],
+      "largest_abs_cl_delta": 0.0
+    },
+    {
+      "specimen_id": "rpi_0269_0",
+      "attempted": 23,
+      "paired": 18,
+      "cl_delta_range": [
+        -0.00013224974343162277,
+        2.6392881751879926e-05
+      ],
+      "largest_abs_cl_delta": 0.00013224974343162277
+    },
+    {
+      "specimen_id": "rpi_0269_30",
+      "attempted": 23,
+      "paired": 14,
+      "cl_delta_range": [
+        -4.2786154207496985e-05,
+        0.00011355562206316616
+      ],
+      "largest_abs_cl_delta": 0.00011355562206316616
+    },
+    {
+      "specimen_id": "rpi_0269_35p8",
+      "attempted": 23,
+      "paired": 12,
+      "cl_delta_range": [
+        -2.5447820560409173e-05,
+        9.705119164216125e-05
+      ],
+      "largest_abs_cl_delta": 9.705119164216125e-05
+    }
+  ]
+}

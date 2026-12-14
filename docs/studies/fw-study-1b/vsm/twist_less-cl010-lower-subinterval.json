@@ -1,0 +1,16 @@
+{
+  "variant": "twist_less",
+  "data": [
+    {
+      "variant": "twist_less",
+      "panels_per_half": 32,
+      "reason": "primary_direct_match_available"
+    },
+    {
+      "variant": "twist_less",
+      "panels_per_half": 64,
+      "reason": "primary_direct_match_available"
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}

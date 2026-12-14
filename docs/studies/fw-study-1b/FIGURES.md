@@ -27,3 +27,11 @@ The wall is at the left of each planform. The continuous and dashed outlines use
 The dark point uses the stated dimensions. The blue stroke uses the printed aspect ratio. The orange line shows how far the answer moves when we use the outlines traced from the paper. A diamond means that one outline gave a tie and the other cleared the grey band. None of the points moved all the way from a clear gain to a clear loss. The cross marks a missing comparison. The drawing test cannot tell us how precisely the physical wings were manufactured.
 
 [Pointwise classifications](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/measurements/drawing-summary/drawing-directions.csv) · [Drawing dimensions](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1/taper/figure2-planform-comparison.csv)
+
+## 04 · Where is the most important missing measurement?
+
+![VSM spanwise lift and angular margin on two panel counts, with gaps inboard](vsm/b19-supported-span-margin.png)
+
+The two meshes give similar lift distributions across the wing. The gaps beneath them matter. Each cross marks a place where the calculation could not establish a section peak. A cross at zero carries no numerical margin. The inboard gap includes the neighbourhood of the original warning around 83 mm. The shaded region covers the elevon and the dashed line marks the start of the outer 40% of the wing.
+
+[VSM replay and input definitions](https://github.com/M0ooBot/Optimizer/tree/codex/fw-study-1b/docs/studies/fw-study-1b/vsm)

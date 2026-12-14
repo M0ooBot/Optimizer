@@ -1,0 +1,73 @@
+{
+  "trials": [
+    {
+      "trial": "cold_process",
+      "seconds": 17.041588400003093,
+      "preparation_seconds": 7.736593199995696,
+      "import_seconds": 3.1096477000028244,
+      "solver_calls": 9,
+      "demand_refinement_calls": 2,
+      "gamma_failures": 0,
+      "polar_screen_failures": 0,
+      "picard_iterations": 7065,
+      "peak_rss_bytes": 466853888
+    },
+    {
+      "trial": "warm_1",
+      "seconds": 9.476900000001478,
+      "preparation_seconds": 6.893407700001262,
+      "import_seconds": 0.0,
+      "solver_calls": 9,
+      "demand_refinement_calls": 2,
+      "gamma_failures": 0,
+      "polar_screen_failures": 0,
+      "picard_iterations": 7065,
+      "peak_rss_bytes": 545746944
+    },
+    {
+      "trial": "warm_2",
+      "seconds": 9.52071579999756,
+      "preparation_seconds": 6.804157999999006,
+      "import_seconds": 0.0,
+      "solver_calls": 9,
+      "demand_refinement_calls": 2,
+      "gamma_failures": 0,
+      "polar_screen_failures": 0,
+      "picard_iterations": 7065,
+      "peak_rss_bytes": 569282560
+    },
+    {
+      "trial": "warm_3",
+      "seconds": 10.107722199994896,
+      "preparation_seconds": 7.338606599994819,
+      "import_seconds": 0.0,
+      "solver_calls": 9,
+      "demand_refinement_calls": 2,
+      "gamma_failures": 0,
+      "polar_screen_failures": 0,
+      "picard_iterations": 7065,
+      "peak_rss_bytes": 569282560
+    }
+  ],
+  "warm_median_s": 9.52071579999756,
+  "warm_range_s": [
+    9.476900000001478,
+    10.107722199994896
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "VSM": "2.3.0",
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "numba": "0.68.1"
+    },
+    "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+    "workers": 1,
+    "math_threads": 1
+  },
+  "note": "Fresh process then reuse imports/JIT, rebuild fixture, mesh and polar table. Includes all seven scheduled states, direct demand refinements and reductions, zeros solver seed on path entry. Output I/O excluded."
+}

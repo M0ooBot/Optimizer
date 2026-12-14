@@ -1,0 +1,28 @@
+{
+  "variant": "twist_more",
+  "data": [
+    {
+      "variant": "twist_more",
+      "panels_per_half": 32,
+      "reason": "primary_direct_match_available"
+    },
+    {
+      "variant": "twist_more",
+      "initial_branch": "reverse_seed",
+      "panels_per_half": 64,
+      "alpha_deg": 3.1412618501652445,
+      "original_record_id": "C-twist_more-twist_more-primary-up-64-8-09",
+      "diagnostic_record_id": "C-twist_more-twist_more-cl_0.10_seed_check-reverse_seed-64-8-00",
+      "original_refusal": "direct_branch_disagreement",
+      "original_residual_n": -0.001996848568453058,
+      "comparison_made": true,
+      "diagnostic_weight_conclusion": "not_applicable_to_this_shared_lower_CL_control",
+      "diagnostic_cl": 0.09979372267114356,
+      "delta_cl": -1.4844419110593421e-08,
+      "diagnostic_target_residual_n": -0.0019969922788186656,
+      "max_alpha_section_difference_deg": 2.5409976840862214e-05,
+      "max_difference_station_mm": 78.74999999999999
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}

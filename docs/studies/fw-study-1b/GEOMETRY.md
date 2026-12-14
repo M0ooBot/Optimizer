@@ -44,6 +44,10 @@ All changes passed between a tie and a directional call. Carrying both shapes ma
 
 These checks reuse the original sensitivity runs and exclusions. They supply no independent repetitions.
 
+## RPI · Rounded angles and a wall-mounted wing
+
+For the five [RPI specimens](rpi/README.md) the second reconstruction uses the printed edge angles instead of the printed taper. One trailing-edge angle is 8.2° in the figure and 8.3° in the table. The largest change to a tip trailing-edge station is about 0.166 mm. On [79 paired VSM states](rpi/rpi-C-rounding-deltas.csv) that passed both operating screens, the largest CL change was 0.000132. Neither outline gave a supported C event on any specimen. There is no numerical onset difference to attribute to this rounding. The mirror model also omits the actual fence boundary layer and the article's as-built details are unavailable.
+
 ## What would resolve the ambiguity?
 
 For each wing in the same tunnel campaign, retain the as-mounted incidence zero, measured sections across the span including the nose and trailing edge, twist, tip and wall gap, and the measurement uncertainty. Repeat the force sweep in both directions with synchronized span-calibrated surface observations from before the first persistent reversal. A paired test with one design change, repeated on the same rig, would distinguish a shift in loading from a change in where separation starts.

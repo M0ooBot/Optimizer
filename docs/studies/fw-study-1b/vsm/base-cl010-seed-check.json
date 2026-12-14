@@ -1,0 +1,69 @@
+{
+  "data": [
+    {
+      "initial_branch": "reverse_seed",
+      "panels_per_half": 32,
+      "alpha_deg": 2.63373691737434,
+      "original_record_id": "C-base-base-primary-up-32-8-09",
+      "diagnostic_record_id": "C-base-base-cl_0.10_seed_check-reverse_seed-32-8-00",
+      "original_refusal": "direct_branch_disagreement",
+      "original_residual_n": 0.023211709027348038,
+      "comparison_made": true,
+      "diagnostic_weight_conclusion": "not_applicable_to_this_shared_lower_CL_control",
+      "diagnostic_cl": 0.10239763086087544,
+      "delta_cl": 4.908737027964349e-10,
+      "diagnostic_target_residual_n": 0.02321171377954745,
+      "max_alpha_section_difference_deg": 3.4677735527566256e-07,
+      "max_difference_station_mm": 82.49999999999999
+    },
+    {
+      "initial_branch": "fresh",
+      "panels_per_half": 32,
+      "alpha_deg": 2.63373691737434,
+      "original_record_id": "C-base-base-primary-up-32-8-09",
+      "diagnostic_record_id": "C-base-base-cl_0.10_seed_check-fresh-32-8-00",
+      "original_refusal": "direct_branch_disagreement",
+      "original_residual_n": 0.023211709027348038,
+      "comparison_made": true,
+      "diagnostic_weight_conclusion": "not_applicable_to_this_shared_lower_CL_control",
+      "diagnostic_cl": 0.10239763028573579,
+      "delta_cl": -8.4265955324625e-11,
+      "diagnostic_target_residual_n": 0.0232117082115606,
+      "max_alpha_section_difference_deg": 4.437463729800584e-09,
+      "max_difference_station_mm": 82.49999999999999
+    },
+    {
+      "initial_branch": "reverse_seed",
+      "panels_per_half": 64,
+      "alpha_deg": 2.6174534066010136,
+      "original_record_id": "C-base-base-primary-up-64-8-09",
+      "diagnostic_record_id": "C-base-base-cl_0.10_seed_check-reverse_seed-64-8-00",
+      "original_refusal": "direct_branch_disagreement",
+      "original_residual_n": 0.01648175501353011,
+      "comparison_made": true,
+      "diagnostic_weight_conclusion": "not_applicable_to_this_shared_lower_CL_control",
+      "diagnostic_cl": 0.1017026405375968,
+      "delta_cl": 1.740658342463952e-07,
+      "diagnostic_target_residual_n": 0.016483440162978757,
+      "max_alpha_section_difference_deg": 7.170983994164715e-06,
+      "max_difference_station_mm": 78.74999999999999
+    },
+    {
+      "initial_branch": "fresh",
+      "panels_per_half": 64,
+      "alpha_deg": 2.6174534066010136,
+      "original_record_id": "C-base-base-primary-up-64-8-09",
+      "diagnostic_record_id": "C-base-base-cl_0.10_seed_check-fresh-64-8-00",
+      "original_refusal": "direct_branch_disagreement",
+      "original_residual_n": 0.01648175501353011,
+      "comparison_made": true,
+      "diagnostic_weight_conclusion": "not_applicable_to_this_shared_lower_CL_control",
+      "diagnostic_cl": 0.1017024664529096,
+      "delta_cl": -1.8852946981340324e-11,
+      "diagnostic_target_residual_n": 0.016481754831012663,
+      "max_alpha_section_difference_deg": 1.3599716908174742e-09,
+      "max_difference_station_mm": 78.74999999999999
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}

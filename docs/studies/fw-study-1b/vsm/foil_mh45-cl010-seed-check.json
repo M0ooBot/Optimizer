@@ -1,0 +1,16 @@
+{
+  "variant": "foil_mh45",
+  "data": [
+    {
+      "variant": "foil_mh45",
+      "panels_per_half": 32,
+      "reason": "primary_direct_match_available"
+    },
+    {
+      "variant": "foil_mh45",
+      "panels_per_half": 64,
+      "reason": "primary_direct_match_available"
+    }
+  ],
+  "effect": "The original paired demand classification is retained."
+}
