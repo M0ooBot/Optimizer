@@ -1,0 +1,1487 @@
+{
+  "specimen": "Charles Fox smooth clean MH45",
+  "reference": "Appendix A CMM midspan contour",
+  "nominal_chord_mm": 304.8,
+  "nominal_span_mm": 854.075,
+  "specified_dimensional_tolerance_mm": 0.396875,
+  "approximate_rectangular_area_m2": 0.26032206,
+  "specimen_alpha_zero_measurement": null,
+  "printed_coordinate_step_xc": 1e-05,
+  "local_cmm_uncertainty": null,
+  "cmm_spanwise_survey": null,
+  "sources": {
+    "pdf_sha256": "da6e1b71723a20c66ef6450011e42f3af26fc99147203daf2b2233ce14089de8",
+    "nominal_sha256": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612",
+    "native_archive_sha256": "19e07cffcfabc331a23f3c63e7c992cfac180bda89afdcc7c5381d442d763b35"
+  },
+  "archive_exact_match_at_printed_precision": true,
+  "kulfan_normalization": {
+    "rotation_deg": 0.03724374118778157,
+    "scale": 1.000039790324779,
+    "translation_chord": [
+      -4e-05,
+      -0.00053
+    ]
+  },
+  "prediction_scope": "2D section; neither endplates nor measured spanwise variation in the solver geometry",
+  "metrics": {
+    "CMM midspan": {
+      "points": 86,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.10383207084468665,
+      "max_thickness_mm": 31.64801519346049,
+      "max_thickness_location_xc": 0.25072,
+      "max_camber_xc": 0.019181595026642982,
+      "max_camber_mm": 5.8465501641207815,
+      "max_camber_location_xc": 0.35884,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 4,
+          "radius_xc": 0.008812927853396777,
+          "radius_mm": 2.6861804097153374,
+          "rms_fit_mm": 0.09269462636498862
+        },
+        "0.015": {
+          "n": 7,
+          "radius_xc": 0.013515833331971087,
+          "radius_mm": 4.1196259995847875,
+          "rms_fit_mm": 0.3901900855275251
+        },
+        "0.025": {
+          "n": 10,
+          "radius_xc": 0.01747286275581088,
+          "radius_mm": 5.325728567971157,
+          "rms_fit_mm": 0.5402686462640017
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.13139999999999996,
+        "lower": 0.11217999999999995
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00082,
+        "lower": 0.0062699999999999995
+      }
+    },
+    "UIUC nominal": {
+      "points": 67,
+      "le_xc": 1.426e-05,
+      "upper_te_xz_c": [
+        1.0,
+        0.0
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        0.0
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.09845116926020435,
+      "max_thickness_mm": 30.007916390510285,
+      "max_thickness_location_xc": 0.27575978,
+      "max_camber_xc": 0.017066222610135955,
+      "max_camber_mm": 5.201784651569439,
+      "max_camber_location_xc": 0.3205639,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 10,
+          "radius_xc": 0.010023206431966783,
+          "radius_mm": 3.0550733204634755,
+          "rms_fit_mm": 0.12374079348937093
+        },
+        "0.015": {
+          "n": 10,
+          "radius_xc": 0.010023206431966783,
+          "radius_mm": 3.0550733204634755,
+          "rms_fit_mm": 0.12374079348937093
+        },
+        "0.025": {
+          "n": 12,
+          "radius_xc": 0.015519671470359176,
+          "radius_mm": 4.730395864165477,
+          "rms_fit_mm": 0.3084045699151186
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.050351980000000074,
+        "lower": 0.05345120000000003
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 3.7869999999999995e-05,
+        "lower": 0.00020402000000000002
+      }
+    },
+    "NeuralFoil shared fit": {
+      "points": 399,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.0000007236541266,
+        0.0009932695083828295
+      ],
+      "lower_te_xz_c": [
+        0.9999992763458733,
+        -0.0012332695083828293
+      ],
+      "te_vertical_gap_xc": 0.0022265390167656588,
+      "te_vertical_gap_mm": 0.6786490923101728,
+      "max_thickness_xc": 0.10388727995117972,
+      "max_thickness_mm": 31.66484292911958,
+      "max_thickness_location_xc": 0.2826246559261399,
+      "max_camber_xc": 0.019204006671282855,
+      "max_camber_mm": 5.853381233407014,
+      "max_camber_location_xc": 0.3485690076807896,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 21,
+          "radius_xc": 0.010202126405399232,
+          "radius_mm": 3.1096081283656862,
+          "rms_fit_mm": 0.10029020429607954
+        },
+        "0.015": {
+          "n": 31,
+          "radius_xc": 0.013514205065084602,
+          "radius_mm": 4.119129703837787,
+          "rms_fit_mm": 0.2806595942271668
+        },
+        "0.025": {
+          "n": 41,
+          "radius_xc": 0.017796655118689702,
+          "radius_mm": 5.424420480176622,
+          "rms_fit_mm": 0.5629308144627819
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.007892549608520094,
+        "lower": 0.007893272616251112
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 6.29027002682155e-05,
+        "lower": 6.167504718636223e-05
+      }
+    },
+    "XFOIL panels raw-160": {
+      "points": 160,
+      "le_xc": -2.470686e-05,
+      "upper_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.10401049480390433,
+      "max_thickness_mm": 31.70239881623004,
+      "max_thickness_location_xc": 0.2718499,
+      "max_camber_xc": 0.019173871232575745,
+      "max_camber_mm": 5.844195951689088,
+      "max_camber_location_xc": 0.3565264,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 10,
+          "radius_xc": 0.00840701313452254,
+          "radius_mm": 2.5624576034024704,
+          "rms_fit_mm": 0.13792945983911134
+        },
+        "0.015": {
+          "n": 13,
+          "radius_xc": 0.013737436440176758,
+          "radius_mm": 4.187170626965876,
+          "rms_fit_mm": 0.3983395460960521
+        },
+        "0.025": {
+          "n": 15,
+          "radius_xc": 0.01779851640719546,
+          "radius_mm": 5.424987800913177,
+          "rms_fit_mm": 0.5908797759991399
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.014153099999999974,
+        "lower": 0.0142814
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00027717506000000003,
+        "lower": 0.00026479056000000003
+      }
+    },
+    "XFOIL panels raw-240": {
+      "points": 240,
+      "le_xc": -2.191112e-05,
+      "upper_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.10400939092719155,
+      "max_thickness_mm": 31.702062354607985,
+      "max_thickness_location_xc": 0.2732593,
+      "max_camber_xc": 0.01917449157659747,
+      "max_camber_mm": 5.844385032546909,
+      "max_camber_location_xc": 0.3576991,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 15,
+          "radius_xc": 0.00968808080299184,
+          "radius_mm": 2.9529270287519127,
+          "rms_fit_mm": 0.21151772128533944
+        },
+        "0.015": {
+          "n": 18,
+          "radius_xc": 0.011805738817836087,
+          "radius_mm": 3.5983891916764392,
+          "rms_fit_mm": 0.2919181821261337
+        },
+        "0.025": {
+          "n": 22,
+          "radius_xc": 0.01705037470946854,
+          "radius_mm": 5.196954211446011,
+          "rms_fit_mm": 0.536720194291413
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.0094109,
+        "lower": 0.009493500000000044
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00018216832000000002,
+        "lower": 7.194885e-05
+      }
+    },
+    "XFOIL panels kulfan-160": {
+      "points": 160,
+      "le_xc": 5.134953e-05,
+      "upper_te_xz_c": [
+        1.000001,
+        0.0009932695
+      ],
+      "lower_te_xz_c": [
+        0.9999993,
+        -0.00123327
+      ],
+      "te_vertical_gap_xc": 0.0022265395,
+      "te_vertical_gap_mm": 0.6786492396000001,
+      "max_thickness_xc": 0.10388460292152207,
+      "max_thickness_mm": 31.66402697047993,
+      "max_thickness_location_xc": 0.2891055,
+      "max_camber_xc": 0.019205797579085342,
+      "max_camber_mm": 5.853927102105213,
+      "max_camber_location_xc": 0.3461854,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 12,
+          "radius_xc": 0.010255109923387235,
+          "radius_mm": 3.1257575046484294,
+          "rms_fit_mm": 0.10222585699857038
+        },
+        "0.015": {
+          "n": 16,
+          "radius_xc": 0.012959186373077237,
+          "radius_mm": 3.9499600065139417,
+          "rms_fit_mm": 0.24661797640823777
+        },
+        "0.025": {
+          "n": 20,
+          "radius_xc": 0.01730836851629825,
+          "radius_mm": 5.275590723767706,
+          "rms_fit_mm": 0.5237950256366217
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.01464169999999998,
+        "lower": 0.014817699999999934
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 8.673176999999998e-05,
+        "lower": 0.00028321347
+      }
+    },
+    "XFOIL panels kulfan-240": {
+      "points": 240,
+      "le_xc": 5.049593e-05,
+      "upper_te_xz_c": [
+        1.000001,
+        0.0009932695
+      ],
+      "lower_te_xz_c": [
+        0.9999993,
+        -0.00123327
+      ],
+      "te_vertical_gap_xc": 0.0022265395,
+      "te_vertical_gap_mm": 0.6786492396000001,
+      "max_thickness_xc": 0.10388250394417771,
+      "max_thickness_mm": 31.663387202185366,
+      "max_thickness_location_xc": 0.285487,
+      "max_camber_xc": 0.019205410176677366,
+      "max_camber_mm": 5.853809021851261,
+      "max_camber_location_xc": 0.3473138,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 19,
+          "radius_xc": 0.010666384073373218,
+          "radius_mm": 3.251113865564157,
+          "rms_fit_mm": 0.1231504009942596
+        },
+        "0.015": {
+          "n": 25,
+          "radius_xc": 0.01359009444588564,
+          "radius_mm": 4.142260787105943,
+          "rms_fit_mm": 0.2864652132408763
+        },
+        "0.025": {
+          "n": 29,
+          "radius_xc": 0.01647461416757254,
+          "radius_mm": 5.02146239827611,
+          "rms_fit_mm": 0.47151081432808517
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.00973730000000006,
+        "lower": 0.009852900000000053
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00013792687,
+        "lower": 2.0012279999999997e-05
+      }
+    },
+    "XFOIL panels cadd-arclength-160": {
+      "points": 160,
+      "le_xc": 5.018419e-05,
+      "upper_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.10400415739892813,
+      "max_thickness_mm": 31.700467175193292,
+      "max_thickness_location_xc": 0.2739281,
+      "max_camber_xc": 0.019175136608862043,
+      "max_camber_mm": 5.844581638381151,
+      "max_camber_location_xc": 0.3581735,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 9,
+          "radius_xc": 0.008736197095222109,
+          "radius_mm": 2.662792874623699,
+          "rms_fit_mm": 0.17410614281759937
+        },
+        "0.015": {
+          "n": 12,
+          "radius_xc": 0.012211443471616899,
+          "radius_mm": 3.722047970148831,
+          "rms_fit_mm": 0.2743131817681757
+        },
+        "0.025": {
+          "n": 15,
+          "radius_xc": 0.018766883426822006,
+          "radius_mm": 5.720146068495348,
+          "rms_fit_mm": 0.6427758411619607
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.014078800000000002,
+        "lower": 0.014200600000000008
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00064985681,
+        "lower": 6.150350999999999e-05
+      }
+    },
+    "XFOIL CADD buffer": {
+      "points": 90,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.10383207084468665,
+      "max_thickness_mm": 31.64801519346049,
+      "max_thickness_location_xc": 0.25072,
+      "max_camber_xc": 0.019181595026642982,
+      "max_camber_mm": 5.8465501641207815,
+      "max_camber_location_xc": 0.35884,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 7,
+          "radius_xc": 0.008658238267315039,
+          "radius_mm": 2.639031023877624,
+          "rms_fit_mm": 0.08923520156635245
+        },
+        "0.015": {
+          "n": 11,
+          "radius_xc": 0.013137126502507864,
+          "radius_mm": 4.004196157964397,
+          "rms_fit_mm": 0.3650372152216191
+        },
+        "0.025": {
+          "n": 14,
+          "radius_xc": 0.01720651289961618,
+          "radius_mm": 5.244545131803012,
+          "rms_fit_mm": 0.5450596572274525
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.13139999999999996,
+        "lower": 0.11217999999999995
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00019744320000000001,
+        "lower": 0.0006676566
+      }
+    },
+    "XFOIL input raw-160": {
+      "points": 86,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.10383207084468665,
+      "max_thickness_mm": 31.64801519346049,
+      "max_thickness_location_xc": 0.25072,
+      "max_camber_xc": 0.019181595026642982,
+      "max_camber_mm": 5.8465501641207815,
+      "max_camber_location_xc": 0.35884,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 4,
+          "radius_xc": 0.008812927853396777,
+          "radius_mm": 2.6861804097153374,
+          "rms_fit_mm": 0.09269462636498862
+        },
+        "0.015": {
+          "n": 7,
+          "radius_xc": 0.013515833331971087,
+          "radius_mm": 4.1196259995847875,
+          "rms_fit_mm": 0.3901900855275251
+        },
+        "0.025": {
+          "n": 10,
+          "radius_xc": 0.01747286275581088,
+          "radius_mm": 5.325728567971157,
+          "rms_fit_mm": 0.5402686462640017
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.13139999999999996,
+        "lower": 0.11217999999999995
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00082,
+        "lower": 0.0062699999999999995
+      }
+    },
+    "XFOIL input kulfan-160": {
+      "points": 399,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.000000723654,
+        0.000993269508
+      ],
+      "lower_te_xz_c": [
+        0.999999276346,
+        -0.001233269508
+      ],
+      "te_vertical_gap_xc": 0.0022265390160000004,
+      "te_vertical_gap_mm": 0.6786490920768001,
+      "max_thickness_xc": 0.10388727995083999,
+      "max_thickness_mm": 31.66484292901603,
+      "max_thickness_location_xc": 0.282624655926,
+      "max_camber_xc": 0.019204006671022223,
+      "max_camber_mm": 5.853381233327574,
+      "max_camber_location_xc": 0.348569007681,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 21,
+          "radius_xc": 0.01020212640544735,
+          "radius_mm": 3.1096081283803523,
+          "rms_fit_mm": 0.10029020428882518
+        },
+        "0.015": {
+          "n": 31,
+          "radius_xc": 0.013514205064946966,
+          "radius_mm": 4.119129703795835,
+          "rms_fit_mm": 0.2806595942278291
+        },
+        "0.025": {
+          "n": 41,
+          "radius_xc": 0.017796655118625698,
+          "radius_mm": 5.424420480157113,
+          "rms_fit_mm": 0.5629308144946825
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.007892549608999988,
+        "lower": 0.00789327261599998
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 6.290270000000001e-05,
+        "lower": 6.1675047e-05
+      }
+    },
+    "nose-only": {
+      "points": 130,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "lower_te_xz_c": [
+        1.0,
+        -0.00012
+      ],
+      "te_vertical_gap_xc": 0.0,
+      "te_vertical_gap_mm": 0.0,
+      "max_thickness_xc": 0.10383207084468665,
+      "max_thickness_mm": 31.64801519346049,
+      "max_thickness_location_xc": 0.25072,
+      "max_camber_xc": 0.019181595026642982,
+      "max_camber_mm": 5.8465501641207815,
+      "max_camber_location_xc": 0.35884,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 21,
+          "radius_xc": 0.010202126405399232,
+          "radius_mm": 3.1096081283656862,
+          "rms_fit_mm": 0.10029020429607954
+        },
+        "0.015": {
+          "n": 35,
+          "radius_xc": 0.013681206864351066,
+          "radius_mm": 4.170031852254205,
+          "rms_fit_mm": 0.2891169629208913
+        },
+        "0.025": {
+          "n": 48,
+          "radius_xc": 0.01779485485155942,
+          "radius_mm": 5.423871758755311,
+          "rms_fit_mm": 0.571564267488536
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.13139999999999996,
+        "lower": 0.11217999999999995
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 6.29027002682155e-05,
+        "lower": 6.167504718636223e-05
+      }
+    },
+    "trailing-edge-only": {
+      "points": 161,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.0000007236541266,
+        0.0009932695083828295
+      ],
+      "lower_te_xz_c": [
+        0.9999992763458733,
+        -0.0012332695083828293
+      ],
+      "te_vertical_gap_xc": 0.0022265390167656588,
+      "te_vertical_gap_mm": 0.6786490923101728,
+      "max_thickness_xc": 0.10383207084468665,
+      "max_thickness_mm": 31.64801519346049,
+      "max_thickness_location_xc": 0.25072,
+      "max_camber_xc": 0.019181595026642982,
+      "max_camber_mm": 5.8465501641207815,
+      "max_camber_location_xc": 0.35884,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 4,
+          "radius_xc": 0.008812927853396777,
+          "radius_mm": 2.6861804097153374,
+          "rms_fit_mm": 0.09269462636498862
+        },
+        "0.015": {
+          "n": 7,
+          "radius_xc": 0.013515833331971087,
+          "radius_mm": 4.1196259995847875,
+          "rms_fit_mm": 0.3901900855275251
+        },
+        "0.025": {
+          "n": 10,
+          "radius_xc": 0.01747286275581088,
+          "radius_mm": 5.325728567971157,
+          "rms_fit_mm": 0.5402686462640017
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.13139999999999996,
+        "lower": 0.11217999999999995
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 0.00082,
+        "lower": 0.0062699999999999995
+      }
+    },
+    "nose-and-trailing-edge": {
+      "points": 205,
+      "le_xc": 4e-05,
+      "upper_te_xz_c": [
+        1.0000007236541266,
+        0.0009932695083828295
+      ],
+      "lower_te_xz_c": [
+        0.9999992763458733,
+        -0.0012332695083828293
+      ],
+      "te_vertical_gap_xc": 0.0022265390167656588,
+      "te_vertical_gap_mm": 0.6786490923101728,
+      "max_thickness_xc": 0.10383207084468665,
+      "max_thickness_mm": 31.64801519346049,
+      "max_thickness_location_xc": 0.25072,
+      "max_camber_xc": 0.019181595026642982,
+      "max_camber_mm": 5.8465501641207815,
+      "max_camber_location_xc": 0.35884,
+      "circle_fit_by_window_xc": {
+        "0.0075": {
+          "n": 21,
+          "radius_xc": 0.010202126405399232,
+          "radius_mm": 3.1096081283656862,
+          "rms_fit_mm": 0.10029020429607954
+        },
+        "0.015": {
+          "n": 35,
+          "radius_xc": 0.013681206864351066,
+          "radius_mm": 4.170031852254205,
+          "rms_fit_mm": 0.2891169629208913
+        },
+        "0.025": {
+          "n": 48,
+          "radius_xc": 0.01779485485155942,
+          "radius_mm": 5.423871758755311,
+          "rms_fit_mm": 0.571564267488536
+        }
+      },
+      "largest_axial_gap_xc": {
+        "upper": 0.13139999999999996,
+        "lower": 0.11217999999999995
+      },
+      "first_axial_nose_gap_xc": {
+        "upper": 6.29027002682155e-05,
+        "lower": 6.167504718636223e-05
+      }
+    }
+  },
+  "differences": {
+    "CMM midspan": {
+      "upper": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": 0.0,
+        "max_camber_mm": 0.0
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.0,
+        "0.015": 0.0,
+        "0.025": 0.0
+      }
+    },
+    "UIUC nominal": {
+      "upper": {
+        "matched": 2147,
+        "max_abs_mm": 1.7376363967435215,
+        "signed_delta_mm_at_max": -1.7376363967435215,
+        "x_at_max_xc": 0.40971,
+        "signed_mean_mm": -1.2633883826648074,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2147,
+        "max_abs_mm": 1.111045968567562,
+        "signed_delta_mm_at_max": 1.111045968567562,
+        "x_at_max_xc": 0.80331,
+        "signed_mean_mm": 0.5971036430454648,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2147,
+        "max_abs_mm": 2.6526032432743816,
+        "signed_delta_mm_at_max": -2.6526032432743816,
+        "x_at_max_xc": 0.71415,
+        "signed_mean_mm": -1.8604920257102724,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2147,
+        "max_abs_mm": 0.6519284370012245,
+        "signed_delta_mm_at_max": -0.6519284370012245,
+        "x_at_max_xc": 0.40971,
+        "signed_mean_mm": -0.33314236980967127,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": -1.640098802950206,
+        "max_camber_mm": -0.6447655125513423
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.368892910748138,
+        "0.015": -1.064552679121312,
+        "0.025": -0.5953327038056804
+      }
+    },
+    "NeuralFoil shared fit": {
+      "upper": {
+        "matched": 2480,
+        "max_abs_mm": 0.5593265089658336,
+        "signed_delta_mm_at_max": 0.5593265089658336,
+        "x_at_max_xc": 0.0016000972467623729,
+        "signed_mean_mm": 0.02907009838145327,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2479,
+        "max_abs_mm": 0.8036722168437818,
+        "signed_delta_mm_at_max": -0.8036722168437818,
+        "x_at_max_xc": 0.0015939144842828372,
+        "signed_mean_mm": -0.010238880167501544,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "thickness": {
+        "matched": 2479,
+        "max_abs_mm": 1.3629903574485833,
+        "signed_delta_mm_at_max": 1.3629903574485833,
+        "x_at_max_xc": 0.0016000972467623729,
+        "signed_mean_mm": 0.03918381493310087,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "camber": {
+        "matched": 2479,
+        "max_abs_mm": 0.163507237221519,
+        "signed_delta_mm_at_max": -0.163507237221519,
+        "x_at_max_xc": 0.00477,
+        "signed_mean_mm": 0.00935302729904889,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.6786490923101728,
+        "max_thickness_mm": 0.01682773565908846,
+        "max_camber_mm": 0.006831069286232783
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.4234277186503488,
+        "0.015": -0.0004962957470002749,
+        "0.025": 0.09869191220546458
+      }
+    },
+    "XFOIL panels raw-160": {
+      "upper": {
+        "matched": 2240,
+        "max_abs_mm": 0.2181553615322662,
+        "signed_delta_mm_at_max": -0.2181553615322662,
+        "x_at_max_xc": 0.99827,
+        "signed_mean_mm": 0.024077745799764485,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2240,
+        "max_abs_mm": 0.6243342026296651,
+        "signed_delta_mm_at_max": -0.6243342026296651,
+        "x_at_max_xc": 0.000933086,
+        "signed_mean_mm": -0.009973557161138765,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2240,
+        "max_abs_mm": 0.6528406042617039,
+        "signed_delta_mm_at_max": 0.6528406042617039,
+        "x_at_max_xc": 0.002088393,
+        "signed_mean_mm": 0.03405130296090325,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2240,
+        "max_abs_mm": 0.31367907725815297,
+        "signed_delta_mm_at_max": -0.31367907725815297,
+        "x_at_max_xc": 0.000933086,
+        "signed_mean_mm": 0.007052094319312863,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": 0.054383622769549333,
+        "max_camber_mm": -0.0023542124316939805
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": -0.12372280631286703,
+        "0.015": 0.06754462738108824,
+        "0.025": 0.09925923294202033
+      }
+    },
+    "XFOIL panels raw-240": {
+      "upper": {
+        "matched": 2320,
+        "max_abs_mm": 0.1405295570410988,
+        "signed_delta_mm_at_max": 0.1405295570410988,
+        "x_at_max_xc": 0.6477576,
+        "signed_mean_mm": 0.026268403160483005,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2320,
+        "max_abs_mm": 0.6283978093550239,
+        "signed_delta_mm_at_max": -0.6283978093550239,
+        "x_at_max_xc": 0.001433177,
+        "signed_mean_mm": -0.01227151703487448,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2320,
+        "max_abs_mm": 0.6575976023415182,
+        "signed_delta_mm_at_max": 0.6575976023415182,
+        "x_at_max_xc": 0.001433177,
+        "signed_mean_mm": 0.038539920195357485,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2320,
+        "max_abs_mm": 0.3080143083162623,
+        "signed_delta_mm_at_max": -0.3080143083162623,
+        "x_at_max_xc": 0.00086,
+        "signed_mean_mm": 0.006998443062804263,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": 0.054047161147494194,
+        "max_camber_mm": -0.0021651315738724364
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.26674661903657526,
+        "0.015": -0.5212368079083483,
+        "0.025": -0.12877435652514624
+      }
+    },
+    "XFOIL panels kulfan-160": {
+      "upper": {
+        "matched": 2241,
+        "max_abs_mm": 0.5519498840040921,
+        "signed_delta_mm_at_max": 0.5519498840040921,
+        "x_at_max_xc": 0.001370591,
+        "signed_mean_mm": 0.027121099223198032,
+        "common_xc_range": [
+          5.134953e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2240,
+        "max_abs_mm": 0.8032047394679427,
+        "signed_delta_mm_at_max": -0.8032047394679427,
+        "x_at_max_xc": 0.002264804,
+        "signed_mean_mm": -0.006991479597334074,
+        "common_xc_range": [
+          5.134953e-05,
+          0.9999993
+        ]
+      },
+      "thickness": {
+        "matched": 2240,
+        "max_abs_mm": 1.3350828474104541,
+        "signed_delta_mm_at_max": 1.3350828474104541,
+        "x_at_max_xc": 0.002264804,
+        "signed_mean_mm": 0.03397318729689314,
+        "common_xc_range": [
+          5.134953e-05,
+          0.9999993
+        ]
+      },
+      "camber": {
+        "matched": 2240,
+        "max_abs_mm": 0.16314102263555236,
+        "signed_delta_mm_at_max": -0.16314102263555236,
+        "x_at_max_xc": 0.00477,
+        "signed_mean_mm": 0.009995114051112499,
+        "common_xc_range": [
+          5.134953e-05,
+          0.9999993
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.6786492396000001,
+        "max_thickness_mm": 0.016011777019439677,
+        "max_camber_mm": 0.0073769379844312866
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.43957709493309194,
+        "0.015": -0.16966599307084573,
+        "0.025": -0.05013784420345058
+      }
+    },
+    "XFOIL panels kulfan-240": {
+      "upper": {
+        "matched": 2321,
+        "max_abs_mm": 0.5579708151161126,
+        "signed_delta_mm_at_max": 0.5579708151161126,
+        "x_at_max_xc": 0.001530715,
+        "signed_mean_mm": 0.029503962109205435,
+        "common_xc_range": [
+          5.049593e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2320,
+        "max_abs_mm": 0.8090240364861243,
+        "signed_delta_mm_at_max": -0.8090240364861243,
+        "x_at_max_xc": 0.002015923,
+        "signed_mean_mm": -0.009326184360244398,
+        "common_xc_range": [
+          5.049593e-05,
+          0.9999993
+        ]
+      },
+      "thickness": {
+        "matched": 2320,
+        "max_abs_mm": 1.3564747485251087,
+        "signed_delta_mm_at_max": 1.3564747485251087,
+        "x_at_max_xc": 0.002015923,
+        "signed_mean_mm": 0.03869658826128077,
+        "common_xc_range": [
+          5.049593e-05,
+          0.9999993
+        ]
+      },
+      "camber": {
+        "matched": 2320,
+        "max_abs_mm": 0.1631409034912514,
+        "signed_delta_mm_at_max": -0.1631409034912514,
+        "x_at_max_xc": 0.00477,
+        "signed_mean_mm": 0.010022109770395988,
+        "common_xc_range": [
+          5.049593e-05,
+          0.9999993
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.6786492396000001,
+        "max_thickness_mm": 0.01537200872487432,
+        "max_camber_mm": 0.00725885773047974
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.5649334558488195,
+        "0.015": 0.022634787521155886,
+        "0.025": -0.3042661696950466
+      }
+    },
+    "XFOIL panels cadd-arclength-160": {
+      "upper": {
+        "matched": 2240,
+        "max_abs_mm": 0.24779158935960524,
+        "signed_delta_mm_at_max": -0.24779158935960524,
+        "x_at_max_xc": 0.99827,
+        "signed_mean_mm": 0.023966091519182654,
+        "common_xc_range": [
+          5.018419e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2240,
+        "max_abs_mm": 0.6230995798955025,
+        "signed_delta_mm_at_max": -0.6230995798955025,
+        "x_at_max_xc": 0.0008390053,
+        "signed_mean_mm": -0.009657348899440954,
+        "common_xc_range": [
+          5.018419e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2240,
+        "max_abs_mm": 0.6468021618794618,
+        "signed_delta_mm_at_max": 0.6468021618794618,
+        "x_at_max_xc": 0.002305901,
+        "signed_mean_mm": 0.033623440418623605,
+        "common_xc_range": [
+          5.018419e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2240,
+        "max_abs_mm": 0.3109405687468685,
+        "signed_delta_mm_at_max": -0.3109405687468685,
+        "x_at_max_xc": 0.00086,
+        "signed_mean_mm": 0.007154371309870849,
+        "common_xc_range": [
+          5.018419e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": 0.0524519817328013,
+        "max_camber_mm": -0.0019685257396302447
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": -0.0233875350916386,
+        "0.015": -0.39757802943595655,
+        "0.025": 0.3944175005241908
+      }
+    },
+    "XFOIL CADD buffer": {
+      "upper": {
+        "matched": 2087,
+        "max_abs_mm": 0.053413238236097546,
+        "signed_delta_mm_at_max": 0.053413238236097546,
+        "x_at_max_xc": 0.0002374432,
+        "signed_mean_mm": 4.665574736693025e-05,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2087,
+        "max_abs_mm": 0.6078304732455503,
+        "signed_delta_mm_at_max": -0.6078304732455503,
+        "x_at_max_xc": 0.0007076566,
+        "signed_mean_mm": -0.0032861467875177504,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2087,
+        "max_abs_mm": 0.6209010144682903,
+        "signed_delta_mm_at_max": 0.6209010144682903,
+        "x_at_max_xc": 0.0007076566,
+        "signed_mean_mm": 0.003332802534884681,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2087,
+        "max_abs_mm": 0.30008419377951917,
+        "signed_delta_mm_at_max": -0.30008419377951917,
+        "x_at_max_xc": 0.00086,
+        "signed_mean_mm": -0.0016197455200754102,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": 0.0,
+        "max_camber_mm": 0.0
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": -0.04714938583771344,
+        "0.015": -0.11542984162039005,
+        "0.025": -0.08118343616814538
+      }
+    },
+    "XFOIL input raw-160": {
+      "upper": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2083,
+        "max_abs_mm": 0.0,
+        "signed_delta_mm_at_max": 0.0,
+        "x_at_max_xc": 4e-05,
+        "signed_mean_mm": 0.0,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": 0.0,
+        "max_camber_mm": 0.0
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.0,
+        "0.015": 0.0,
+        "0.025": 0.0
+      }
+    },
+    "XFOIL input kulfan-160": {
+      "upper": {
+        "matched": 2480,
+        "max_abs_mm": 0.5593265089410232,
+        "signed_delta_mm_at_max": 0.5593265089410232,
+        "x_at_max_xc": 0.001600097247,
+        "signed_mean_mm": 0.029070098372558435,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2479,
+        "max_abs_mm": 0.8036722169870585,
+        "signed_delta_mm_at_max": -0.8036722169870585,
+        "x_at_max_xc": 0.001593914484,
+        "signed_mean_mm": -0.010238880155897837,
+        "common_xc_range": [
+          4e-05,
+          0.999999276346
+        ]
+      },
+      "thickness": {
+        "matched": 2479,
+        "max_abs_mm": 1.362990357564583,
+        "signed_delta_mm_at_max": 1.362990357564583,
+        "x_at_max_xc": 0.001600097247,
+        "signed_mean_mm": 0.039183814912646844,
+        "common_xc_range": [
+          4e-05,
+          0.999999276346
+        ]
+      },
+      "camber": {
+        "matched": 2479,
+        "max_abs_mm": 0.1635072371351749,
+        "signed_delta_mm_at_max": -0.1635072371351749,
+        "x_at_max_xc": 0.00477,
+        "signed_mean_mm": 0.009353027300425585,
+        "common_xc_range": [
+          4e-05,
+          0.999999276346
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.6786490920768001,
+        "max_thickness_mm": 0.016827735555537515,
+        "max_camber_mm": 0.006831069206792328
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.42342771866501483,
+        "0.015": -0.0004962957889524944,
+        "0.025": 0.09869191218595574
+      }
+    },
+    "nose-only": {
+      "upper": {
+        "matched": 2127,
+        "max_abs_mm": 0.5593265089658336,
+        "signed_delta_mm_at_max": 0.5593265089658336,
+        "x_at_max_xc": 0.0016000972467623729,
+        "signed_mean_mm": 0.006439824881567198,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2127,
+        "max_abs_mm": 0.8036722168437818,
+        "signed_delta_mm_at_max": -0.8036722168437818,
+        "x_at_max_xc": 0.0015939144842828372,
+        "signed_mean_mm": -0.013847665900079012,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "thickness": {
+        "matched": 2127,
+        "max_abs_mm": 1.3629903574485833,
+        "signed_delta_mm_at_max": 1.3629903574485833,
+        "x_at_max_xc": 0.0016000972467623729,
+        "signed_mean_mm": 0.020287490781646208,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "camber": {
+        "matched": 2127,
+        "max_abs_mm": 0.163507237221519,
+        "signed_delta_mm_at_max": -0.163507237221519,
+        "x_at_max_xc": 0.00477,
+        "signed_mean_mm": -0.0037039205092559073,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.0,
+        "max_thickness_mm": 0.0,
+        "max_camber_mm": 0.0
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.4234277186503488,
+        "0.015": 0.05040585266941733,
+        "0.025": 0.09814319078415412
+      }
+    },
+    "trailing-edge-only": {
+      "upper": {
+        "matched": 2164,
+        "max_abs_mm": 0.3393507020833879,
+        "signed_delta_mm_at_max": 0.3393507020833879,
+        "x_at_max_xc": 1.0,
+        "signed_mean_mm": -0.0007637864916803114,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2163,
+        "max_abs_mm": 0.3391265076986492,
+        "signed_delta_mm_at_max": -0.3391265076986492,
+        "x_at_max_xc": 0.9999992763458733,
+        "signed_mean_mm": -3.493505971021195e-05,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "thickness": {
+        "matched": 2163,
+        "max_abs_mm": 0.6782598464758616,
+        "signed_delta_mm_at_max": 0.6782598464758616,
+        "x_at_max_xc": 0.9999992763458733,
+        "signed_mean_mm": -0.0008860934516534417,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "camber": {
+        "matched": 2163,
+        "max_abs_mm": 0.047227632716077564,
+        "signed_delta_mm_at_max": -0.047227632716077564,
+        "x_at_max_xc": 0.99827,
+        "signed_mean_mm": -0.00047798178553693237,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.6786490923101728,
+        "max_thickness_mm": 0.0,
+        "max_camber_mm": 0.0
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.0,
+        "0.015": 0.0,
+        "0.025": 0.0
+      }
+    },
+    "nose-and-trailing-edge": {
+      "upper": {
+        "matched": 2208,
+        "max_abs_mm": 0.5593265089658336,
+        "signed_delta_mm_at_max": 0.5593265089658336,
+        "x_at_max_xc": 0.0016000972467623729,
+        "signed_mean_mm": 0.005455015197054908,
+        "common_xc_range": [
+          4e-05,
+          1.0
+        ]
+      },
+      "lower": {
+        "matched": 2207,
+        "max_abs_mm": 0.8036722168437818,
+        "signed_delta_mm_at_max": -0.8036722168437818,
+        "x_at_max_xc": 0.0015939144842828372,
+        "signed_mean_mm": -0.013379950114916741,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "thickness": {
+        "matched": 2207,
+        "max_abs_mm": 1.3629903574485833,
+        "signed_delta_mm_at_max": 1.3629903574485833,
+        "x_at_max_xc": 0.0016000972467623729,
+        "signed_mean_mm": 0.018683675920541508,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "camber": {
+        "matched": 2207,
+        "max_abs_mm": 0.163507237221519,
+        "signed_delta_mm_at_max": -0.163507237221519,
+        "x_at_max_xc": 0.00477,
+        "signed_mean_mm": -0.0040381121546459895,
+        "common_xc_range": [
+          4e-05,
+          0.9999992763458733
+        ]
+      },
+      "signed_scalar_delta_mm": {
+        "te_vertical_gap_mm": 0.6786490923101728,
+        "max_thickness_mm": 0.0,
+        "max_camber_mm": 0.0
+      },
+      "signed_le_radius_delta_mm_by_window_xc": {
+        "0.0075": 0.4234277186503488,
+        "0.015": 0.05040585266941733,
+        "0.025": 0.09814319078415412
+      }
+    }
+  }
+}

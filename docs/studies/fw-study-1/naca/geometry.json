@@ -1,0 +1,730 @@
+{
+  "cases": {
+    "TN2284-00": {
+      "reference": {
+        "nasa_area_m2": 0.5072505984000001,
+        "nasa_area_equivalent_span_m": 1.322832,
+        "nasa_mac_m": 0.3944112,
+        "nasa_root_mm": 453.23760000000004,
+        "nasa_tip_mm": 328.5744,
+        "nasa_ar": 3.45,
+        "nasa_mach": null,
+        "nasa_re": 1490000,
+        "projected_root_le_from_unswept_quarter_m": -0.11330940000000002,
+        "original_avl_reference": [
+          0.5072505984000001,
+          0.3944112,
+          1.322832
+        ],
+        "original_blind_avl_datum_x_m": 0.11395575530685627,
+        "corrected_avl_datum_x_m": 0.11397214177934259,
+        "max_native_avl_deck_rounding_difference_m": 5.798662883194083e-09,
+        "machupx_final_internal_geometry": "unextracted; exact adapter inputs retained",
+        "mount": "tunnel-floor rotation about 38% of unswept root chord",
+        "root_filler_delta_half_area_m2": 0.0,
+        "streamwise_root_definition_mm": 453.2376000000001,
+        "unrotated_equivalent_span_ft": 2.17,
+        "unrotated_true_span_ft": 2.1985318287986026,
+        "flow5_thin_spanwise_counts": [
+          15,
+          5,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "flow5_thin_chordwise_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "flow5_thick_spanwise_counts": [
+          15,
+          5,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "flow5_thick_chordwise_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "LL_panels": 288,
+        "VSM_panels": 64,
+        "VSM_max_effective_chord_reduction": 0.10886782117750794,
+        "VSM_max_quarter_chord_geometry_shift_m": 0.0031699553719216345
+      },
+      "representations": {
+        "drawing reconstruction": {
+          "area_m2": 0.5170919613937854,
+          "span_m": 1.3402249967396282,
+          "mac_m": 0.3917267819733167,
+          "datum_xqc_m": 0.11392828141431471,
+          "extrema": {}
+        },
+        "drawing without root filler": {
+          "area_m2": 0.5170919613937854,
+          "span_m": 1.3402249967396282,
+          "mac_m": 0.3917267819733167,
+          "datum_xqc_m": 0.11392828141431471,
+          "extrema": {
+            "le_delta_mm": [
+              0.0,
+              0.0
+            ],
+            "te_delta_mm": [
+              0.0,
+              0.0
+            ],
+            "chord_delta_mm": [
+              0.0,
+              0.0
+            ],
+            "qc_delta_mm": [
+              0.0,
+              0.0
+            ],
+            "qc_sweep_delta_deg": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "archived LL/VSM/MachUpX adapter input": {
+          "area_m2": 0.5166103339949304,
+          "span_m": 1.3396857900160002,
+          "mac_m": 0.3916092281974026,
+          "datum_xqc_m": 0.11397214177934259,
+          "extrema": {
+            "le_delta_mm": [
+              -6.248161645018291,
+              0.6698428950080001
+            ],
+            "te_delta_mm": [
+              6.248161645018263,
+              0.6698428950080001
+            ],
+            "chord_delta_mm": [
+              12.496323290036553,
+              0.6698428950080001
+            ],
+            "qc_delta_mm": [
+              -3.124080822509173,
+              0.6698428950080001
+            ],
+            "qc_sweep_delta_deg": [
+              -9.78956644183192,
+              0.6483338421727952
+            ]
+          }
+        },
+        "archived native AVL": {
+          "area_m2": 0.5166103330877713,
+          "span_m": 1.3396858,
+          "mac_m": 0.39160922684795213,
+          "datum_xqc_m": 0.11397214207739317,
+          "extrema": {
+            "le_delta_mm": [
+              -6.248366199534977,
+              0.6698429
+            ],
+            "te_delta_mm": [
+              6.248374148843689,
+              0.6698429
+            ],
+            "chord_delta_mm": [
+              12.496740348378665,
+              0.6698429
+            ],
+            "qc_delta_mm": [
+              -3.1241811124403105,
+              0.6698429
+            ],
+            "qc_sweep_delta_deg": [
+              -9.789564974039887,
+              0.6483338421727952
+            ]
+          }
+        },
+        "archived flow5 thin input": {
+          "area_m2": 0.5166103339951011,
+          "span_m": 1.339685790016,
+          "mac_m": 0.3916092281975121,
+          "datum_xqc_m": 0.11397214177935709,
+          "extrema": {
+            "le_delta_mm": [
+              -6.248161644812095,
+              0.669842895008
+            ],
+            "te_delta_mm": [
+              6.24816164567657,
+              0.669842895008
+            ],
+            "chord_delta_mm": [
+              12.496323290488665,
+              0.669842895008
+            ],
+            "qc_delta_mm": [
+              -3.1240808221899288,
+              0.669842895008
+            ],
+            "qc_sweep_delta_deg": [
+              -9.789566441685352,
+              0.6483338421727952
+            ]
+          }
+        },
+        "archived flow5 thick input": {
+          "area_m2": 0.5166103339951011,
+          "span_m": 1.339685790016,
+          "mac_m": 0.3916092281975121,
+          "datum_xqc_m": 0.11397214177935709,
+          "extrema": {
+            "le_delta_mm": [
+              -6.248161644812095,
+              0.669842895008
+            ],
+            "te_delta_mm": [
+              6.24816164567657,
+              0.669842895008
+            ],
+            "chord_delta_mm": [
+              12.496323290488665,
+              0.669842895008
+            ],
+            "qc_delta_mm": [
+              -3.1240808221899288,
+              0.669842895008
+            ],
+            "qc_sweep_delta_deg": [
+              -9.789566441685352,
+              0.6483338421727952
+            ]
+          }
+        },
+        "drawing E cut from D": {
+          "area_m2": 0.5168048120405968,
+          "span_m": 1.3402254492453385,
+          "mac_m": 0.3914871414573369,
+          "datum_xqc_m": 0.1138200980184103,
+          "extrema": {
+            "le_delta_mm": [
+              -0.1170874924995291,
+              0.669842895008
+            ],
+            "te_delta_mm": [
+              -0.4341431734318224,
+              0.0
+            ],
+            "chord_delta_mm": [
+              -0.4341431734318224,
+              0.0
+            ],
+            "qc_delta_mm": [
+              -0.11212023257939352,
+              0.6698428950080001
+            ],
+            "qc_sweep_delta_deg": [
+              -0.0006592937911449326,
+              0.6684372171238896
+            ]
+          }
+        }
+      }
+    },
+    "TN2284-35": {
+      "reference": {
+        "nasa_area_m2": 0.6298826112000001,
+        "nasa_area_equivalent_span_m": 1.4630400000000001,
+        "nasa_mac_m": 0.4812792,
+        "nasa_root_mm": 561.7464,
+        "nasa_tip_mm": 390.4488,
+        "nasa_ar": 3.4,
+        "nasa_mach": null,
+        "nasa_re": 1820000,
+        "projected_root_le_from_unswept_quarter_m": -0.16913917901019637,
+        "original_avl_reference": [
+          0.6298826112000001,
+          0.4812792,
+          1.4630400000000001
+        ],
+        "original_blind_avl_datum_x_m": 0.35291150219120915,
+        "corrected_avl_datum_x_m": 0.35984243410514566,
+        "max_native_avl_deck_rounding_difference_m": 5.671075387070346e-09,
+        "machupx_final_internal_geometry": "unextracted; exact adapter inputs retained",
+        "mount": "tunnel-floor rotation about 38% of unswept root chord",
+        "root_filler_delta_half_area_m2": 0.012231179471513975,
+        "streamwise_root_definition_mm": 565.2686136014964,
+        "unrotated_equivalent_span_ft": 2.71,
+        "unrotated_true_span_ft": 2.7385325710979957,
+        "flow5_thin_spanwise_counts": [
+          15,
+          5,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "flow5_thin_chordwise_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "flow5_thick_spanwise_counts": [
+          15,
+          5,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "flow5_thick_chordwise_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "LL_panels": 288,
+        "VSM_panels": 64,
+        "VSM_max_effective_chord_reduction": 0.1030858812676691,
+        "VSM_max_quarter_chord_geometry_shift_m": 0.0037641630466688225
+      },
+      "representations": {
+        "drawing reconstruction": {
+          "area_m2": 0.6380927352923436,
+          "span_m": 1.472117427160608,
+          "mac_m": 0.4671946449099209,
+          "datum_xqc_m": 0.3606276179447355,
+          "extrema": {}
+        },
+        "drawing without root filler": {
+          "area_m2": 0.6136303763493156,
+          "span_m": 1.472117427160608,
+          "mac_m": 0.44765503561276054,
+          "datum_xqc_m": 0.38037956005546636,
+          "extrema": {
+            "le_delta_mm": [
+              232.02246701019638,
+              0.0
+            ],
+            "te_delta_mm": [
+              -1.4739620635140227e-07,
+              0.736058713580304
+            ],
+            "chord_delta_mm": [
+              -232.02246701019635,
+              0.0
+            ],
+            "qc_delta_mm": [
+              174.01685025764732,
+              0.0
+            ],
+            "qc_sweep_delta_deg": [
+              -78.5938142116904,
+              0.0
+            ]
+          }
+        },
+        "archived LL/VSM/MachUpX adapter input": {
+          "area_m2": 0.6361502615088925,
+          "span_m": 1.4711746210682746,
+          "mac_m": 0.4663403082670909,
+          "datum_xqc_m": 0.35984243410514566,
+          "extrema": {
+            "le_delta_mm": [
+              2.4750528345608425,
+              0.7342185667963532
+            ],
+            "te_delta_mm": [
+              -9.871206650546416,
+              0.5796462369444894
+            ],
+            "chord_delta_mm": [
+              -9.871206650546306,
+              0.5796462369444894
+            ],
+            "qc_delta_mm": [
+              -2.467801662636715,
+              0.5796462369444894
+            ],
+            "qc_sweep_delta_deg": [
+              -15.514294867956188,
+              0.7355873105341373
+            ]
+          }
+        },
+        "archived native AVL": {
+          "area_m2": 0.6361502580654568,
+          "span_m": 1.47117462,
+          "mac_m": 0.4663403057628853,
+          "datum_xqc_m": 0.3598424340999601,
+          "extrema": {
+            "le_delta_mm": [
+              2.475056688151178,
+              0.7342185667963532
+            ],
+            "te_delta_mm": [
+              -9.871204763561847,
+              0.5796462369444894
+            ],
+            "chord_delta_mm": [
+              -9.871210972747956,
+              0.5796462369444894
+            ],
+            "qc_delta_mm": [
+              -2.4677965340008656,
+              0.5796462369444894
+            ],
+            "qc_sweep_delta_deg": [
+              -15.514289994778572,
+              0.73558731
+            ]
+          }
+        },
+        "archived flow5 thin input": {
+          "area_m2": 0.6361502615088169,
+          "span_m": 1.471174621068,
+          "mac_m": 0.4663403082669948,
+          "datum_xqc_m": 0.3598424341054097,
+          "extrema": {
+            "le_delta_mm": [
+              2.475052835747782,
+              0.7342185667963532
+            ],
+            "te_delta_mm": [
+              -9.871206650442389,
+              0.5796462369444894
+            ],
+            "chord_delta_mm": [
+              -9.871206650647169,
+              0.5796462369444894
+            ],
+            "qc_delta_mm": [
+              -2.46780166245697,
+              0.5796462369444894
+            ],
+            "qc_sweep_delta_deg": [
+              -15.51429486942964,
+              0.735587310534
+            ]
+          }
+        },
+        "archived flow5 thick input": {
+          "area_m2": 0.6361502615088169,
+          "span_m": 1.471174621068,
+          "mac_m": 0.4663403082669948,
+          "datum_xqc_m": 0.3598424341054097,
+          "extrema": {
+            "le_delta_mm": [
+              2.475052835747782,
+              0.7342185667963532
+            ],
+            "te_delta_mm": [
+              -9.871206650442389,
+              0.5796462369444894
+            ],
+            "chord_delta_mm": [
+              -9.871206650647169,
+              0.5796462369444894
+            ],
+            "qc_delta_mm": [
+              -2.46780166245697,
+              0.5796462369444894
+            ],
+            "qc_sweep_delta_deg": [
+              -15.51429486942964,
+              0.735587310534
+            ]
+          }
+        }
+      }
+    },
+    "TN2284-45": {
+      "reference": {
+        "nasa_area_m2": 0.7357920768,
+        "nasa_area_equivalent_span_m": 1.578864,
+        "nasa_mac_m": 0.52578,
+        "nasa_root_mm": 636.4224,
+        "nasa_tip_mm": 396.24,
+        "nasa_ar": 3.39,
+        "nasa_mach": null,
+        "nasa_re": 1990000,
+        "projected_root_le_from_unswept_quarter_m": -0.21014456870982332,
+        "original_avl_reference": [
+          0.7357920768,
+          0.52578,
+          1.578864
+        ],
+        "original_blind_avl_datum_x_m": 0.47721869161461145,
+        "corrected_avl_datum_x_m": 0.4914149371091193,
+        "max_native_avl_deck_rounding_difference_m": 5.780728451476591e-09,
+        "machupx_final_internal_geometry": "unextracted; exact adapter inputs retained",
+        "mount": "tunnel-floor rotation about 38% of unswept root chord",
+        "root_filler_delta_half_area_m2": 0.01774347255398584,
+        "streamwise_root_definition_mm": 643.8698018139648,
+        "unrotated_equivalent_span_ft": 3.33,
+        "unrotated_true_span_ft": 3.355114439589411,
+        "flow5_thin_spanwise_counts": [
+          15,
+          5,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "flow5_thin_chordwise_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "flow5_thick_spanwise_counts": [
+          15,
+          5,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "flow5_thick_chordwise_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "LL_panels": 288,
+        "VSM_panels": 64,
+        "VSM_max_effective_chord_reduction": 0.19015924723761446,
+        "VSM_max_quarter_chord_geometry_shift_m": 0.002411444598506507
+      },
+      "representations": {
+        "drawing reconstruction": {
+          "area_m2": 0.7413948925913681,
+          "span_m": 1.584403793606727,
+          "mac_m": 0.5133520068350487,
+          "datum_xqc_m": 0.4923440246384546,
+          "extrema": {}
+        },
+        "drawing without root filler": {
+          "area_m2": 0.7059079474833965,
+          "span_m": 1.584403793606727,
+          "mac_m": 0.4851056619558205,
+          "datum_xqc_m": 0.5236358236225174,
+          "extrema": {
+            "le_delta_mm": [
+              273.02785670982337,
+              0.0
+            ],
+            "te_delta_mm": [
+              -1.4600631814687404e-07,
+              0.7922018968033635
+            ],
+            "chord_delta_mm": [
+              -273.02785670982325,
+              0.0
+            ],
+            "qc_delta_mm": [
+              204.77089253236753,
+              0.0
+            ],
+            "qc_sweep_delta_deg": [
+              -74.7315463142894,
+              0.10694725606845408
+            ]
+          }
+        },
+        "archived LL/VSM/MachUpX adapter input": {
+          "area_m2": 0.7395103267820431,
+          "span_m": 1.5834215217479355,
+          "mac_m": 0.5126867837734421,
+          "datum_xqc_m": 0.4914149371091193,
+          "extrema": {
+            "le_delta_mm": [
+              2.048439227138932,
+              0.7902213920613551
+            ],
+            "te_delta_mm": [
+              -10.129068390393625,
+              0.6218784889906404
+            ],
+            "chord_delta_mm": [
+              -10.129068390393403,
+              0.6218784889906404
+            ],
+            "qc_delta_mm": [
+              -2.532267097598462,
+              0.6218784889906404
+            ],
+            "qc_sweep_delta_deg": [
+              -17.111167524705877,
+              0.7917107608739677
+            ]
+          }
+        },
+        "archived native AVL": {
+          "area_m2": 0.7395103240341997,
+          "span_m": 1.58342152,
+          "mac_m": 0.512686781852812,
+          "datum_xqc_m": 0.4914149353397775,
+          "extrema": {
+            "le_delta_mm": [
+              2.048439889840381,
+              0.7902213920613551
+            ],
+            "te_delta_mm": [
+              -10.129066613960624,
+              0.6218784889906404
+            ],
+            "chord_delta_mm": [
+              -10.129070204976776,
+              0.6218784889906404
+            ],
+            "qc_delta_mm": [
+              -2.5322639602279873,
+              0.6218784889906404
+            ],
+            "qc_sweep_delta_deg": [
+              -17.11116312406441,
+              0.79171076
+            ]
+          }
+        },
+        "archived flow5 thin input": {
+          "area_m2": 0.7395103267820989,
+          "span_m": 1.583421521748,
+          "mac_m": 0.5126867837735273,
+          "datum_xqc_m": 0.4914149371088936,
+          "extrema": {
+            "le_delta_mm": [
+              2.048439226985388,
+              0.7902213920613551
+            ],
+            "te_delta_mm": [
+              -10.129068391108387,
+              0.6218784889906404
+            ],
+            "chord_delta_mm": [
+              -10.12906839084149,
+              0.6218784889906404
+            ],
+            "qc_delta_mm": [
+              -2.53226709797727,
+              0.6218784889906404
+            ],
+            "qc_sweep_delta_deg": [
+              -17.111167523471416,
+              0.791710760874
+            ]
+          }
+        },
+        "archived flow5 thick input": {
+          "area_m2": 0.7395103267820989,
+          "span_m": 1.583421521748,
+          "mac_m": 0.5126867837735273,
+          "datum_xqc_m": 0.4914149371088936,
+          "extrema": {
+            "le_delta_mm": [
+              2.048439226985388,
+              0.7902213920613551
+            ],
+            "te_delta_mm": [
+              -10.129068391108387,
+              0.6218784889906404
+            ],
+            "chord_delta_mm": [
+              -10.12906839084149,
+              0.6218784889906404
+            ],
+            "qc_delta_mm": [
+              -2.53226709797727,
+              0.6218784889906404
+            ],
+            "qc_sweep_delta_deg": [
+              -17.111167523471416,
+              0.791710760874
+            ]
+          }
+        }
+      }
+    }
+  },
+  "sources": {
+    "pdf_sha256": "fb27f3c2b44a356ad9a7ec2d4fbd4b9e34f93da360ff144a62faa77cb0e8baec",
+    "foil_sha256": "cf48ed01f45e2d1d6c5d67a511dd44fefcede3f011c4d5925411165fed3ee0c5",
+    "avl_archive_sha256": "8309a160745081d5472a29164766ce7f9ddc21a9d77275b5c417c86f4bcd310f",
+    "archived_adapter_coordinates_sha256": "cf71761a2e399307da565fd11d2df7eb73319d77af78fe13b9c245a8cf499c3b",
+    "native_flow5_archive_sha256": "0f2feb3468f6bd13235ecfc24c230f2a8561c2c9167ea8914993bbd1f40a43c2"
+  },
+  "section_tables": "specified designation plus nominal coordinates, no measured sections",
+  "rounding_resolution": {
+    "semispan_and_semiarea": 0.01,
+    "chords": 0.001,
+    "angles_degrees": 1
+  },
+  "geometry_only": true
+}
