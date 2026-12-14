@@ -106,7 +106,7 @@ $b19_overlay
 <h3>FX 63-137 · measured rectangular AR4 wing</h3>
 <p>At 4°, ascending measured CL rises by 0.176 between Re 80k and 100k. All tested predictions available at 80k overpredict lift. At 100k, VSM comes closest on CL but underpredicts total CD and predicts a more nose-down Cm. The tested steady SA, LL, AVL and other adapter cases also give overly nose-down Cm. The indexed thesis values independently cross-check the extracted curves. The inviscid total-CD cells are blank.</p>
 <div class="numeric">$fx_table</div>
-<p>The experiment uses a nominal 88.9 mm chord and natural transition. Only the designated SA row uses 6/7 scale at matched Re. Retrospective adapters and the true-size LL and AVL rows use the physical dimensions and modelled air states. The thesis uncertainty worked example at Re 90k and 5° provides context for the measurement process. Branches and Reynolds effects are visible at the measured 4° point. Agreement in one coefficient does not establish accuracy in the others.</p>
+<p>The experiment uses a nominal 88.9 mm chord and natural transition. The 6/7-size SA row uses a scaled geometry at matched Re. Retrospective adapters and the true-size LL and AVL rows use the physical dimensions and modelled air states. The thesis uncertainty worked example at Re 90k and 5° provides context for the branch and Reynolds effects at 4°.</p>
 <p class="source"><a href="tunnel/ananda-4deg-numeric-crosscheck.csv">Indexed tunnel coefficients</a> · <a href="tunnel/ananda-full-size-predictions.csv">True-size LL and AVL</a> · <a href="adapters/followup/ananda-comparison.csv">Adapter errors</a> · <a href="cfd/fx63137-holdout-score.json">SA mesh, coefficients and signed errors</a> · <a href="https://hdl.handle.net/2142/42319">Ananda thesis</a></p>
 <h3>MH45 · the polar comparison depends on contour input</h3>
 <p>At Re 102,100 and 203,700, XFOIL’s raw-contour lift biases of +0.214 and +0.196 fall to +0.039 and +0.010 using NeuralFoil’s common Kulfan contour. NeuralFoil gives +0.034 and +0.011 there. The original attached-lift ranking chiefly measured the contour representation. The controlled rerun covers five matched angles at each Re. Peak and drag comparisons retain contour and transition uncertainty. B19’s thicker, sometimes deflected contours and centreline cruise Reynolds numbers outside the measurements add uncertainty.</p>
@@ -121,6 +121,9 @@ $b19_overlay
 <summary>Utilization at the modelled first-section limits</summary>
 <figure><img src="$w7_png" alt="B19 section utilization curves for several neutral and deflected load conventions. Large differences remain between streamwise and section-normal conventions.">
 <figcaption>These model-derived roots and local section fractions are diagnostic. The archived LL prediction has a second loaded region near 304 mm within 2.9 percentage points of its reported peak.</figcaption></figure>
+<p>Both bare AVL conventions use the same NeuralFoil section-limit model and production section multiplier, with Reynolds number evaluated in each convention. At 85.2 mm and 4°, AVL’s streamwise <code>cl</code> is 0.1870 and its perpendicular <code>cl_norm</code> is 0.7642. The same-aircraft-CL loading holdout at 8° gives width-weighted errors of 0.0021 and 0.0135, respectively. These quantify the numerical fit to AVL’s loads.</p>
+<p>With fins and the saved cruise command, the streamwise experiment gives 6.69 m/s at 55.3% semispan and 96.9% midpoint use. The perpendicular experiment gives 13.57 m/s at 16.7% and 27.8%. Both are diagnostics, with different limits and downstream screens. The original and streamwise 1.2× speeds give modelled 15°-boundary climb-rate lower bounds of 2.81 and 2.40 m/s. All nine archived CG classifications remain unresolved. <a href="baseline/W7.md">Full W7 cases, thresholds and refusals</a></p>
+<p>The <a href="cfd/b19-sa-span.png">SA loading progression at 0°, 4°, 8° and 12°</a> shows the bare fine-grid total lift rising from −0.962 to 8.829 N. The centre share falls from 49.7% at 4° to 40.3% at 12°. Fully turbulent wall-function snapshots without prism layers can track force redistribution. Wall traction and total load at these four angles leave physical separation onset and peak lift unresolved.</p>
 </details>
 <p class="source"><a href="baseline/W7.md">W7 evidence and replay</a> · <a href="baseline/w7-launch-and-cg.json">Launch and CG sensitivity</a> · <a href="adapters/vsm-w7.json.gz">VSM coverage and refusals</a> · <a href="cfd/README.md">SA incidence progression and shear evidence</a></p>
 </section>
@@ -137,7 +140,7 @@ $b19_overlay
 <tr><th scope="row">12 m/s</th><td>Finned AVL + NF perpendicular</td><td colspan="3">Unsupported</td></tr>
 <tr><th scope="row">16 m/s</th><td>Production LL8</td><td>0.67214</td><td>28.379</td><td>30.131</td></tr>
 <tr><th scope="row">16 m/s</th><td>Finned AVL + NF streamwise</td><td>0.67175</td><td>28.370</td><td>30.140</td></tr>
-<tr><th scope="row">16 m/s</th><td>Finned AVL + NF perpendicular</td><td>0.53111</td><td>25.228</td><td>33.911</td></tr>
+<tr><th scope="row">16 m/s</th><td>Finned AVL + NF perpendicular (diagnostic)</td><td>0.53111</td><td>25.228</td><td>33.911</td></tr>
 </tbody></table></div>
 <p>A ±0.005 CD sensitivity spans 15.52–19.34 W at 12 m/s and 24.07–32.79 W at 16 m/s, holding the production attitude. The present models omit installed propeller wash, surface and junction effects and the eventual CAD cutout. Keep those outside the inferred performance margin.</p>
 <details open>
@@ -162,7 +165,11 @@ $b19_overlay
 <tr><th scope="row">Apply a general 0.34 m/s estimator correction</th><td>Keep unused</td><td>The archived rationale came from one estimate-to-evaluator difference. C4 and C5 errors change sign, and the audit found no production implementation or discard attributable to that offset alone.</td></tr>
 <tr><th scope="row">Span preference and installation</th><td>Keep</td><td>Use the designer’s 1.30 m cap and independent CAD, mass and stability checks. A centreline motor can move forward if useful. Keep W9 open until actual CAD verifies the motor and swept-disc cutout, including 15 mm disc clearance. The aerodynamic and mass results use the recorded uncut inputs.</td></tr>
 </tbody></table></div>
-<p>At matched CL 0.570, the paired 5°/6° fine SA interpolation moves the inner-60% share from 76.14% to 76.53%. The near agreement with the 5° fixed-angle redistribution supports a small attached-loading shift over this bracket. <a href="cfd/comparison.json">Paired angles and matched-lift data</a></p>
+<details>
+<summary>Matched-lift loading and launch at the same speed</summary>
+<p>At matched CL 0.570, the fine SA C4 sweep-only change in inner-60% share is +0.388 percentage points. Both 6° endpoint cases miss the residual criterion. Replacing the 5° endpoints with their continuations changes this diagnostic to +0.391. The independent AVL calculation gives +0.387 points with absolute shares about 1.6 points higher. These comparisons suggest a small shift in inner loading for the isolated shear. At matched CFD CL 0.577, complete C5 has 73.57% inside 60% semispan versus C4’s 76.00%. That comparison also uses unconverged 6° endpoints. Physical first separation remains open. <a href="cfd/comparison.json">Paired angles and matched-lift data</a></p>
+<p>The finned AVL warm power-off replay gives C4 −4.014° elevon at its archived 9.179 m/s. At that same speed C5 gives −6.791°, an extra 2.78° nose-up command. C5 gives −5.777° at its own archived 9.628 m/s, or 1.76° more nose-up than C4 at C4’s archived speed. These replays use each design’s saved forward CG and mass. <a href="history/launch-trim.json">Launch trim replay</a></p>
+</details>
 <p class="source"><a href="history/README.md">Recovered history and exact replays</a> · <a href="history/bare-matrix.json">Matched-angle and matched-lift matrix</a> · <a href="decision-log.csv">Source-linked choices and exclusions</a> · <a href="cfd/README.md">Paired mesh comparisons</a></p>
 </section>
 
@@ -180,14 +187,14 @@ $b19_overlay
 <tr><th scope="row">OpenFOAM 14 steady SA</th><td>Independent numerical comparator for neutral loads, mesh changes and one matched-Re experimental condition.</td><td>Fully turbulent wall-function runs with no prism layers. Absolute lift, pitch and transition-sensitive drag need their own validation. See measured FX residuals.</td></tr>
 <tr><th scope="row">XFOIL 6.99 and NeuralFoil 0.3.3</th><td>Measured MH45 and the common-contour test. Section sensitivities for exported B19.</td><td>Related polar models. Thicker profiles, flap geometry, transition and measurement coverage limit W7 and cruise.</td></tr>
 </tbody></table></div>
-<p>The one-worker public screen took <strong>783 s cold and 979–1,100 s warm</strong> on the same host. All requests used 14 AVL session attempts and five LL calls, with 2–7 fresh AVL fallbacks. Memory peaked near 5.1 GiB across the measured warm requests. The original 203 s run used up to 11 case workers. Alternative adapters were timed per case only. CFD mesh, field and settling evidence is separate from screen timing.</p>
+<p>The one-worker public screen took <strong>783 s cold and 979–1,100 s warm</strong> on the same host. All requests used 14 AVL session attempts and five LL calls, with 2–7 fresh AVL fallbacks. Sampled process-tree memory peaked near 5.0 GiB across the warm requests. The original 203 s run used up to 11 case workers. Alternative adapters were timed per case only. CFD mesh, field and settling evidence is separate from screen timing.</p>
 <h3>Next checks in decision order</h3>
 <ol>
 <li>Save full AVL strips alongside original W7 and pin regressions for force closure, symmetry, command signs, polar coverage and cache identities. Compare at matched lift and over adjacent angles before relying on a first-location change.</li>
 <li>Repeat the sweep and twist counterfactual on a compliant geometry. Use consistent mass and controls and resolve differences larger than mesh and model uncertainty before revising any stall rationale.</li>
 <li>Run a wall-resolved transition and grid study against the FX reference first. Then compare the actual finned, deflected B19 geometry at matched normal force, pitch and CG, using separate installed drag evidence. The 3% MAC neutral-point and 2° command bands remain review triggers.</li>
 </ol>
-<p class="source"><a href="RESULTS.md">Markdown results and replay index</a> · <a href="baseline/README.md#replay">Original geometry and baseline</a> · <a href="tunnel/README.md#replay-and-sources">Tunnel extracts</a> · <a href="adapters/README.md#replay">Adapter environments</a> · <a href="cfd/README.md#replay">CFD runs and reductions</a> · <a href="cruise/b19-benchmark.json">Timing and memory</a></p>
+<p class="source"><a href="RESULTS.md">Markdown results</a> · <a href="EVIDENCE.md">Evidence verifier and replay index</a> · <a href="baseline/README.md#replay">Original geometry and baseline</a> · <a href="tunnel/README.md#replay-and-sources">Tunnel extracts</a> · <a href="adapters/README.md#replay">Adapter environments</a> · <a href="cfd/README.md#replay">CFD runs and reductions</a> · <a href="cruise/b19-benchmark.json">Timing and memory</a></p>
 </section>
 </main>
 <footer>FW-3 solver comparison · Frozen evidence and experimental probes · <a href="README.md">Study plan</a> · <a href="baseline/manifest.json">Input manifest</a> · <a href="https://github.com/M0ooBot/Optimizer/issues/28">Issue 28</a> · <a href="https://github.com/M0ooBot/Optimizer/pull/29">PR #29</a></footer>

@@ -1,6 +1,6 @@
 # FW-3 solver comparison results
 
-[Open the report with figures](REPORT.html) · [Issue 28](https://github.com/M0ooBot/Optimizer/issues/28) · [PR #29](https://github.com/M0ooBot/Optimizer/pull/29) · [Study plan](README.md)
+[Open the report with figures](REPORT.html) · [Evidence verifier and replay index](EVIDENCE.md) · [Issue 28](https://github.com/M0ooBot/Optimizer/issues/28) · [PR #29](https://github.com/M0ooBot/Optimizer/pull/29) · [Study plan](README.md)
 
 ## Decisions
 
@@ -48,10 +48,12 @@ The W7 first-section stall screen requires a limit at or below 8.0 m/s at warm t
 | Bare neutral W7 | 9.05 m/s, 84.4 mm, 95.3% elevon midpoint | AVL streamwise 7.73 m/s, 139.8 mm, 77.3%. Perpendicular 15.46 m/s, 78.9 mm, 16.8%. Streamwise requires CL 0.998 versus sample maximum 0.375 and crosses 8.0 m/s under ±10% section-limit sensitivity. The perpendicular root extrapolates loading in speed from 9.649 m/s. |
 | 1.2× launch | 10.86 m/s | Streamwise 9.27 or perpendicular 18.55 m/s against a 10 m/s ceiling. The models change the comparison. VSM produces only 2.55–2.58 N at its local limit at 8 m/s, versus 9.014 N weight, and has no supported weight-matched bracket. |
 | Powered trim at 12 m/s | 0.51874 N, 17.414 W, 49.188 min | Streamwise 0.51769 N, 17.395 W, 49.241 min. The finned hybrid budget at the shared state includes 0.18877 N induced, 0.24175 N main-wing profile and 0.08716 N tip/fin profile. Perpendicular has 42 uncovered strips at the shared state and no supported retrim. |
-| Powered trim at 16 m/s | 0.67214 N, 28.379 W, 30.131 min | Streamwise 0.67175 N, 28.370 W, 30.140 min. Perpendicular 0.53111 N and 25.228 W, with an unverified section convention and extensive Re extrapolation. |
+| Powered trim at 16 m/s | 0.67214 N, 28.379 W, 30.131 min | Streamwise 0.67175 N, 28.370 W, 30.140 min. Perpendicular diagnostic 0.53111 N and 25.228 W, with an unverified section convention and extensive Re extrapolation. |
 | Finned neutral 12 m/s pitch | AVL endpoint neutral point 321.990 mm | Original SA mesh 329.263 mm, or 2.50% MAC farther aft. Endpoint Cm differences are −0.01884 and −0.02844. The original midpoint interpolant and AVL control derivative give a +4.12° equivalent shift at fixed α. |
 
 A ±0.005 CD sensitivity maps to 15.52–19.34 W at 12 m/s and 24.07–32.79 W at 16 m/s at production attitude. Installed drag, propeller wash, junction flow and eventual cutout remain model gaps. [W7 evidence](baseline/W7.md) · [Launch and CG evidence](baseline/w7-launch-and-cg.json) · [Cruise budgets and drag versus lift](cruise/README.md) · [Neutral pitch secants](cfd/comparison.json) · [Command sensitivity](cfd/b19-finned-neutral-command-equivalent.json)
+
+The bare SA loading progression at 0°, 4°, 8° and 12° uses one fine grid. Total lift rises from −0.962 N to 8.829 N and the ±150 mm share falls from 49.7% at 4° to 40.3% at 12°. The four fully turbulent wall-function snapshots leave physical first separation and peak lift unresolved. [SA loading progression](cfd/b19-sa-span.png) · [Wall traction and numerical checks](cfd/README.md)
 
 ## C4 to C5 and the current envelope
 
@@ -64,7 +66,9 @@ A ±0.005 CD sensitivity maps to 15.52–19.34 W at 12 m/s and 24.07–32.79 W a
 
 The finned C4, shear and C5 results retain the LL–AVL loading disagreement. All three finned first-limit fits fail the shared incidence guard at a fin at 0°. [Historical evidence and replay](history/README.md) · [Finned matrix](history/finned-matrix.json) · [CFD checks](cfd/README.md#historical-and-measured-checks) · [Decision log](decision-log.csv)
 
-At matched CL 0.570 the paired 5°/6° fine SA interpolation moves the inner-60% share from 76.14% to 76.53%. [Matched-lift interpolation](cfd/comparison.json)
+At matched CL 0.570 the fine SA sweep-only change in inner-60% share is +0.388 points, or +0.391 with the continued 5° endpoints. Both 6° endpoints miss the residual criterion, so the interpolation is diagnostic. AVL gives +0.387 points while its absolute shares are about 1.6 points higher. At matched CFD CL 0.577, complete C5 gives 73.57% inside 60% semispan versus C4’s 76.00%. That interpolation also uses 6° endpoints that miss the residual criterion. [Matched-lift interpolation](cfd/comparison.json)
+
+Warm power-off AVL gives C4 −4.014° elevon at its archived 9.179 m/s and C5 −6.791° at the same speed, an extra 2.78° nose-up command. At C5's higher archived speed of 9.628 m/s, its command is −5.777°, 1.76° more nose up than C4 at C4's speed. Both replays use the archived pack-forward mass and CG. [Launch trim and speed basis](history/launch-trim.json)
 
 ## Method readiness and cost
 
@@ -85,6 +89,7 @@ The same-host one-worker public screen took 782.69 s cold and 979.00, 1,059.12 a
 | Result | Inputs and commands |
 |---|---|
 | Offline HTML | Run the report builder from the checkout root with Python. Pass **--check** to verify the committed output instead of writing. [Builder](../../../tools/aero29/report/build.py) |
+| Offline evidence checks | From the checkout root run **python -m tools.aero29.verify_evidence** for measurements, inputs, selected scores, refusals and local links. [Verification scope](EVIDENCE.md) |
 | Original B19 and W7 | [Manifest](baseline/manifest.json) · [Frozen inputs](baseline/b19-frozen.tar.gz) · [Baseline commands](baseline/README.md#replay) · [W7 commands](baseline/W7.md) |
 | Physical scores | [Tunnel data and scripts](tunnel/README.md#replay-and-sources) · [Section commands](sections/README.md#replay) · [Adapter environments](adapters/README.md#replay) · [True-size FX and flow5 follow-up](adapters/followup/README.md#replay) |
 | CFD, cruise and historical pairs | [CFD commands and reductions](cfd/README.md#replay) · [Cruise and runtime commands](cruise/README.md#replay) · [History replay](history/README.md#repeat) |

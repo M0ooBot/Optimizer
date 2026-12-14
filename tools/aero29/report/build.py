@@ -5,7 +5,9 @@ import base64
 import csv
 import json
 from collections import defaultdict
+from hashlib import sha256
 from html import escape
+from math import isclose, isfinite
 from pathlib import Path
 from string import Template
 
@@ -179,57 +181,191 @@ def overlay(cases):
     return "\n".join(items) + '<ul class="legend">' + "".join(legend) + "</ul>"
 
 
-def fx_table():
-    refs = {
-        (round(float(row["Re_MAC"]), -3), row["branch"], row["quantity"]): float(row["thesis"])
-        for row in csv_rows("tunnel/ananda-4deg-numeric-crosscheck.csv")
-    }
-    cases = {
-        "Tunnel ascending": [tuple(refs[re, "up", key] for key in ("CL", "CD", "Cm")) for re in (80000, 100000)],
-        "Tunnel descending": [tuple(refs[re, "down", key] for key in ("CL", "CD", "Cm")) for re in (80000, 100000)],
-    }
-    study_cases = {
-        "LL (true size)": {},
-        "AVL (true size, inviscid)": {},
-        "VSM rib": {},
-        "Patched MachUpX nonlinear": {},
-        "Patched MachUpX linear": {},
-        "flow5 thin inviscid": {},
-        "flow5 thick + XFOIL": {},
-    }
+FX_REYNOLDS = (80000, 100000)
+FX_DIMENSIONS = (0.0889, 0.3556, 0.03161284)
+FX_QUANTITIES = ("CL", "CD", "Cm")
+FX_BRANCHES = {"up": "Tunnel ascending", "down": "Tunnel descending"}
+FX_RUNS = {"0433aj": (80000, 80001.7), "0434aj": (100000, 100001.3)}
+FX_BASELINE_CASES = {
+    "LL": "LL (true size)",
+    "AVL": "AVL (true size, inviscid)",
+}
+FX_ADAPTER_CASES = {
+    ("vsm", "rib"): "VSM rib",
+    ("machupx", "nonlinear"): "Patched MachUpX nonlinear",
+    ("machupx", "linear"): "Patched MachUpX linear",
+    ("flow5", "thin-inviscid"): "flow5 thin inviscid",
+    ("flow5", "thick-xfoil"): "flow5 thick + XFOIL",
+}
+FX_CFD_CASES = {
+    "fx63137-alpha-4": ("6/7 size", 6 / 7),
+    "true-scale-fx63137-alpha-4": ("true size", 1),
+}
+
+
+def unique_fx(records, key, value):
+    if key in records:
+        raise ValueError(f"Duplicate FX reference or solution: {key}")
+    records[key] = value
+
+
+def fx_number(value):
+    result = float(value)
+    if not isfinite(result):
+        raise ValueError(f"Non-finite FX value: {value}")
+    return result
+
+
+def fx_dimensions(chord, span, area, scale=1):
+    inputs = tuple(map(fx_number, (chord, span, area)))
+    test_chord, test_span, test_area = FX_DIMENSIONS
+    expected = (scale * test_chord, scale * test_span, scale**2 * test_area)
+    if not all(isclose(a, b, abs_tol=1e-9) for a, b in zip(inputs, expected)):
+        raise ValueError(f"FX dimensions do not match scale {scale}: {inputs}")
+
+
+def fx_reynolds(value, valid=FX_REYNOLDS):
+    actual = fx_number(value)
+    for re in valid:
+        if abs(actual - re) <= 0.01:
+            return re
+    raise ValueError(f"Unexpected FX simulation Reynolds number: {value}")
+
+
+def fx_references():
+    values = {}
+    for row in csv_rows("tunnel/ananda-4deg-numeric-crosscheck.csv"):
+        run, branch, quantity = row["run"], row["branch"], row["quantity"]
+        if run not in FX_RUNS or branch not in FX_BRANCHES or quantity not in FX_QUANTITIES:
+            raise ValueError(f"Unexpected FX measurement identity: {(run, branch, quantity)}")
+        re, measured_re = FX_RUNS[run]
+        if float(row["alpha_deg"]) != 4 or float(row["Re_MAC"]) != measured_re:
+            raise ValueError(f"FX measurement condition differs from the indexed run: {row}")
+        unique_fx(values, (branch, re, quantity), fx_number(row["thesis"]))
+    return values
+
+
+def fx_prediction(row, quantities, inviscid):
+    status = row["status"].strip()
+    if status == "ok":
+        return tuple(
+            "" if inviscid and index == 1 else fx_number(row[key])
+            for index, key in enumerate(quantities)
+        )
+    if not status:
+        raise ValueError(f"FX solver result has no status: {row}")
+    return (f"Unscored ({status})", "", "")
+
+
+def fx_solver_predictions():
+    results = {}
     for row in csv_rows("tunnel/ananda-full-size-predictions.csv"):
-        case = "LL (true size)" if row["solver"] == "LL" else "AVL (true size, inviscid)"
-        study_cases[case][int(row["Re_MAC"])] = (row["CL"], row["CD"], row["Cm"])
+        solver = row["solver"]
+        re = fx_reynolds(row["Re_MAC"])
+        if (solver not in FX_BASELINE_CASES or row["model"] != "CHK-STD-1"
+                or row["case"] != f"Ananda-{re}-full-size" or float(row["alpha_deg"]) != 4):
+            raise ValueError(f"Unexpected FX baseline case: {row}")
+        if row["status"] == "ok":
+            fx_dimensions(row["c_ref_m"], row["b_ref_m"], row["s_ref_m2"])
+            if json.loads(row["xyz_ref_m"]) != [0.022225, 0.0, 0.0]:
+                raise ValueError(f"Unexpected FX baseline moment datum: {row['xyz_ref_m']}")
+        unique_fx(
+            results,
+            (FX_BASELINE_CASES[solver], re),
+            fx_prediction(row, FX_QUANTITIES, inviscid=solver == "AVL"),
+        )
+
+    contour = sha256((STUDY / "cfd/fx63137-ananda-coordinates.csv").read_bytes()).hexdigest()
     for row in csv_rows("adapters/followup/ananda-solves.csv"):
-        label = {
-            ("vsm", "rib"): "VSM rib",
-            ("machupx", "nonlinear"): "Patched MachUpX nonlinear",
-            ("machupx", "linear"): "Patched MachUpX linear",
-            ("flow5", "thin-inviscid"): "flow5 thin inviscid",
-            ("flow5", "thick-xfoil"): "flow5 thick + XFOIL",
-        }[row["solver"], row["configuration"]]
-        assert row["status"] == "ok", row["id"]
-        study_cases[label][int(row["reynolds"])] = (row["cl"], row["cd"], row["cm"])
-    for case, points in study_cases.items():
-        cases[case] = [points[80000], points[100000]]
+        solver = (row["solver"], row["configuration"])
+        re = fx_reynolds(row["reynolds"])
+        if (solver not in FX_ADAPTER_CASES or row["comparison"] != "retrospective"
+                or float(row["alpha_deg"]) != 4
+                or row["source_profile_sha256"] != contour):
+            raise ValueError(f"Unexpected FX adapter case: {row}")
+        if row["status"] == "ok":
+            fx_dimensions(row["chord_m"], row["span_m"], row["area_m2"])
+            if not isclose(float(row["quarter_chord_m"]), 0.022225):
+                raise ValueError(f"Unexpected FX adapter moment datum: {row['quarter_chord_m']}")
+        unique_fx(
+            results,
+            (FX_ADAPTER_CASES[solver], re),
+            fx_prediction(row, ("cl", "cd", "cm"), inviscid=solver == ("flow5", "thin-inviscid")),
+        )
+    return results
 
-    sa = json.loads((STUDY / "cfd/fx63137-holdout-score.json").read_text(encoding="utf-8"))
-    for comparison in sa["cfd_comparisons"]:
-        true_scale = abs(comparison["scale_relative_to_test"] - 1) < 1e-6
-        label = f'OpenFOAM SA, {"true size" if true_scale else "6/7 size"} ({comparison["cells"]:,} cells)'
-        prediction = tuple(comparison["branches"]["up"][key]["cfd"] for key in ("CL", "CD", "CM"))
-        cases[label] = [("", "", ""), prediction]
 
+def fx_cfd_predictions(references):
+    score = json.loads((STUDY / "cfd/fx63137-holdout-score.json").read_text(encoding="utf-8"))
+    if score["run"] not in FX_RUNS:
+        raise ValueError(f"Unexpected measured run in FX CFD score: {score['run']}")
+    nominal_re, measured_re = FX_RUNS[score["run"]]
+    if fx_number(score["re_experiment"]) != measured_re:
+        raise ValueError("The Reynolds number in the FX CFD score differs from its measured run")
+    rows = {}
+    for comparison in score["cfd_comparisons"]:
+        name = comparison["case"]
+        if name not in FX_CFD_CASES:
+            raise ValueError(f"Unexpected scored FX CFD case: {name}")
+        size, scale = FX_CFD_CASES[name]
+        data = json.loads((STUDY / "cfd" / f"{name}.json").read_text(encoding="utf-8"))
+        conditions, geometry = data["conditions"], data["reference"]
+        chord = geometry["chord_m"]
+        span = 2 * geometry["semispan_m"]
+        fx_dimensions(chord, span, geometry["area_m2"], scale)
+        re = fx_reynolds(conditions["speed_m_s"] * chord / conditions["kinematic_viscosity_m2_s"])
+        if (
+            data["case"] != name or conditions["alpha_deg"] != 4 or re != nominal_re
+            or not data["openfoam"].startswith("14-")
+            or not isclose(comparison["reynolds"], re, abs_tol=0.01)
+            or not isclose(comparison["chord_m"], chord)
+            or not isclose(comparison["span_m"], span)
+            or not isclose(comparison["scale_relative_to_test"], scale)
+            or comparison["cells"] != data["mesh_quality"]["cells"]
+        ):
+            raise ValueError(f"FX CFD score and reduced case metadata differ: {name}")
+        values = tuple(fx_number(data["terminal"][key.lower()]) for key in FX_QUANTITIES)
+        for branch in FX_BRANCHES:
+            for key, value in zip(FX_QUANTITIES, values):
+                scored = comparison["branches"][branch][key.upper()]
+                if not isclose(scored["cfd"], value) or not isclose(
+                    scored["experiment"], references[branch, re, key], abs_tol=1e-8
+                ):
+                    raise ValueError(f"FX CFD coefficient or reference mismatch: {(name, branch, key)}")
+        unique_fx(rows, (name, re), (f"OpenFOAM SA, {size} ({comparison['cells']:,} cells)", values))
+    return rows
+
+
+def fx_table():
+    references = fx_references()
+    predictions = fx_solver_predictions()
+    cfd = fx_cfd_predictions(references)
     rows = []
-    for label, pairs in cases.items():
-        values = []
-        for point in pairs:
-            cl, cd, cm = point
-            values.extend(
-                f"{float(value):.5f}" if value != "" else ""
-                for value in (cl, cd if "inviscid" not in label else "", cm)
-            )
-        rows.append((label, *values))
+    missing = ("Missing", "", "")
+    unscored = ("No recorded solve", "", "")
+
+    def format_row(label, points):
+        values = [f"{item:.5f}" if isinstance(item, float) else item for point in points for item in point]
+        return (label, *values)
+
+    for branch, label in FX_BRANCHES.items():
+        rows.append(format_row(label, (
+            tuple(references[branch, re, key] for key in FX_QUANTITIES)
+            for re in FX_REYNOLDS
+        )))
+    for label in (*FX_BASELINE_CASES.values(), *FX_ADAPTER_CASES.values()):
+        rows.append(format_row(label, (
+            predictions.get((label, re), missing) for re in FX_REYNOLDS
+        )))
+    for name, (size, _) in FX_CFD_CASES.items():
+        case = [cfd[name, re] for re in FX_REYNOLDS if (name, re) in cfd]
+        if case:
+            label, _ = case[0]
+            rows.append(format_row(label, (
+                cfd.get((name, re), (label, unscored))[1] for re in FX_REYNOLDS
+            )))
+        else:
+            rows.append(format_row(f"OpenFOAM SA, {size}", (unscored, unscored)))
     return table(
         ("Source", "80k CL", "80k CD", "80k Cm", "100k CL", "100k CD", "100k Cm"),
         rows,
