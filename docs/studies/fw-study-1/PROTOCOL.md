@@ -1,0 +1,22 @@
+# Study 1 comparison protocol
+
+Recorded on 14 December 2026 before evaluating any new predictions. The [brief](https://github.com/M0ooBot/Optimizer/blob/001c69b9ee388b639b0f97cc23a53c57932ea0bf/docs/studies/FW_STUDY_1_STALL_BRIEF.md) governs the study. The experimental base is `7ee65fea58c91c74c5b9592afe211769bf32a6ea`. The original offline verifier passed on this checkout, including 102 hashes. Preserve the original calculations and eligibility flags. Run the original B19 track and compare it before altering its path.
+
+## What can be used to choose settings?
+
+No fitting to observations or adjustment of the proposed targets. Use frozen model settings for replay. Use B19 numerical residuals, geometry parity and synthetic symmetry checks for debugging. Treat sweeps over inputs, discretization and paths as sensitivity experiments. Retain failed attempts and distinguish fixes from alternative configurations.
+
+FX 63-137, the clean MH45 section and TN 2284 have been seen in the previous study. They are benchmarks for replication. Reserve **every newly identified independent finite wing**, including swept, tapered or deflected variants, as a validation holdout. Keep its measured responses out of model selection and debugging. Require documented geometry, reference axes and dimensions, Reynolds number, surface and transition conditions, control convention where relevant and traceable observations with uncertainty assessed before scoring. Record gaps even if no holdout can be scored.
+
+## Scoring and minimum coverage
+
+Apply the [frozen FX protocol](../fw3-issue-28/companion/protocol.md) unchanged. Score each geometry, Reynolds number and direction separately. Use prediction minus observation, with signed mean, mean absolute and largest absolute errors, attempted and supported counts and reasons for exclusions. Intersect observation IDs for model comparisons. Count a single reused prediction explicitly. Keep convergence, final input domain, the original minimum confidence of 0.50 where defined, and physical evidence separate. Trial clipping alone does not describe the final state. Never interpolate through an unsupported point.
+
+- Require all five attached angles on each branch for a condition-wide attached claim. Score partial coverage descriptively. The proposed CL MAE target is 0.05. Compare total drag at matched lift using adjacent supported attached states. Report moment slopes over common supported attached points and identify sign errors.
+- Attempt all six high angles by direction. Require full high-angle coverage for a whole-range claim. A sampled peak on either measured or predicted data needs a lower, supported immediate neighbor on each side. Report a missing flank, tie without a clear maximum, gap or endpoint as unresolved for the peak test. Keep the largest sampled value visible. Compare bounded peaks using absolute relative CL error of at most 10% and angle error of at most 2°. Do not transfer a bracket to a different branch.
+- Require spatial evidence of onset within 10% of semispan for the proposed location comparison and repeated spatial observations through increasing load to judge progression. Require measured trim within 2° for the proposed trim comparison. Require measured independent pitch and roll responses, including finite combined travel around supported trim, before judging reserve. Missing observations preclude a pass. No reserve threshold is assumed.
+- Report modeled local utilization separately from aircraft lift. For B19 retain the original W7 and launch references, uncut geometry and open W9. A force residual alone cannot establish a flight condition. An unsupported branch breaks any connected interval.
+
+## Measurement limits
+
+The [FX extraction record](../fw3-issue-28/tunnel/README.md) estimates ±0.03° and ±0.002 CL or ±0.001 CD and Cm for digitization. The 90k, 5° example of 3.3% lift, 2.7% drag and 4.6% moment uncertainty is condition-specific. Pointwise experimental uncertainty at 80k and 100k remains separate and unresolved. For [MH45](../fw3-issue-28/sections/README.md) use the published 1.5% lift and 0.08° angle estimates and retain wake scatter and transition uncertainty. No universal low-Re drag allowance is justified. Keep sample spacing visible for peak angles. Treat comparisons to targets as descriptive where uncertainty could change a verdict. These rules confer no aircraft pass or flight-speed clearance.
