@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FW-3 solver comparison for the B19 flying wing and the C4 to C5 design decision">
+<title>FW-3 solver comparison · Issue 28</title>
+<style>
+:root{color-scheme:light;--ink:#162a3a;--muted:#435d6c;--edge:#cbd8df;--paper:#f3f7f8;--white:#fff;--teal:#07635b;--rust:#9f341b;--navy:#162d43}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#125f79;text-underline-offset:.18em}a:hover{color:#884022}a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #aa5c25;outline-offset:3px}
+.skip{position:absolute;left:.7rem;top:-500px;background:#fff;padding:.65rem}.skip:focus{top:.7rem}
+.wrap,main,footer{width:min(72rem,calc(100% - 3rem));margin-inline:auto}
+header{background:var(--navy);color:#fff;padding:2.3rem 0 1.7rem;border-bottom:.28rem solid #41928e}
+.header-meta{font-size:.85rem;font-weight:650;letter-spacing:.04em;color:#b9dede;margin:0 0 .35rem}
+h1,h2,h3{line-height:1.16;color:inherit}
+h1{font-size:clamp(2.27rem,5vw,4.0rem);letter-spacing:-.042em;margin:.05rem 0 .65rem}
+.lede{font-size:clamp(1.04rem,2vw,1.23rem);line-height:1.45;max-width:58rem;margin:0;color:#e2edf4}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;padding-top:1.15rem;font-size:.88rem}
+nav a{color:#d4eff2}nav a:hover{color:#fff}
+main{padding-top:1.2rem}
+section{margin:0 0 2rem;scroll-margin:1rem}
+h2{font-size:clamp(1.66rem,3.6vw,2.26rem);letter-spacing:-.032em;margin:0 0 .55rem}
+h3{font-size:1.15rem;margin:1rem 0 .25rem}
+p{margin:.55rem 0 .8rem}p:last-child{margin-bottom:0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1rem 0}
+.card{background:#fff;border:1px solid var(--edge);border-top:.22rem solid #33847d;border-radius:.6rem;padding:.85rem 1rem}
+.card:nth-child(1){border-top-color:var(--rust)}
+.card h3{margin:0;font-size:1.05rem}.card p{font-size:.9rem;margin:.45rem 0 0}
+.decision{font-size:.77rem;font-weight:750;color:var(--teal);margin:0 0 .25rem;display:block}
+.card .decision:first-child{margin:0 0 .25rem}
+.callout{border-left:.23rem solid #39837d;background:#e7f0f1;padding:.76rem 1rem;margin:.7rem 0;color:#213e4b}
+figure{margin:.85rem 0;background:#fff;border:1px solid var(--edge);border-radius:.65rem;padding:.8rem 1rem}
+figcaption,.small{font-size:.86rem;color:var(--muted)}
+figcaption{margin:.25rem 0 .45rem}
+.overlay{width:100%;height:auto;display:block}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.35rem .75rem;padding:0;margin:.7rem 0 .2rem;list-style:none}
+.legend li{display:flex;align-items:center;gap:.45rem;font-size:.82rem}
+.legend svg{flex-shrink:0}
+.table-scroll{overflow:auto;margin:.75rem 0 .55rem;border:1px solid var(--edge);border-radius:.55rem;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.87rem;line-height:1.35}
+caption{text-align:left;padding:.58rem .75rem;font-weight:750;color:var(--navy);background:#e9f0f4}
+td,th{text-align:left;padding:.52rem .72rem;border-top:1px solid #dce5eb;vertical-align:top}
+thead th{background:#f2f6f8;white-space:nowrap;text-align:left}
+tbody tr:nth-child(even){background:#f7fafb}
+.numeric td{font-variant-numeric:tabular-nums;white-space:nowrap}
+details{background:#fff;border:1px solid var(--edge);border-radius:.55rem;margin:.32rem 0 .65rem;padding:.68rem .82rem}
+summary{font-weight:700;cursor:pointer;color:#185b6a}
+details figure{padding:.35rem .55rem}
+img{max-width:100%;height:auto;display:block;margin-inline:auto}
+.source{font-size:.86rem;color:var(--muted)}
+ol,ul{padding-inline-start:1.25rem}li{margin:.2rem 0}
+footer{border-top:1px solid var(--edge);padding:1rem 0 2rem;font-size:.85rem;color:var(--muted)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:530px){.wrap,main,footer{width:calc(100% - 1.5rem)}header{padding:1.4rem 0 1rem}.cards{grid-template-columns:1fr}figure{padding:.6rem}.overlay text{font-size:21px}.legend{grid-template-columns:1fr 1fr}.legend li{font-size:.75rem;gap:.3rem}.legend svg{width:22px}}
+@media print{body{background:#fff;color:#161d26;font-size:9pt}header{background:#fff;color:#161d26;padding:.3rem 0 .7rem;border-color:#8c9eaa}.header-meta,.lede{color:#253e4b}.wrap,main,footer{width:100%}nav,.skip{display:none}main{padding-top:.7rem}.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}.card{padding:.35rem .55rem}section{margin-bottom:.9rem}h2,h3,caption{break-after:avoid}figure,.card,tr{break-inside:avoid}figure{margin:.4rem 0;padding:.35rem}.table-scroll{overflow:visible;border:0}table{font-size:8pt}td,th{padding:.25rem .35rem}details{padding:.3rem .45rem}details::details-content{content-visibility:visible!important}.overlay{max-height:58mm}img{width:auto;max-height:107mm}a{color:#122f45}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to results</a>
+<header>
+<div class="wrap">
+<p class="header-meta">FW-3 · Issue 28 / PR #29 · 14 December 2026</p>
+<h1>Solver comparison</h1>
+<p class="lede">B19’s lifting-line solution underloads the centre relative to every other tested solver family. The blind swept-wing tunnel test favors AVL for attached loading. The evidence supports a second loading check and a review of the C4 design reasoning. Physical stall, installed drag and B19 trim remain unresolved.</p>
+<nav aria-label="Report sections"><a href="#loading">B19 loading</a><a href="#measurements">Physical benchmarks</a><a href="#w7">W7 and launch</a><a href="#cruise">Cruise and pitch</a><a href="#history">C4 → C5</a><a href="#methods">Methods and replay</a></nav>
+</div>
+</header>
+<main id="main">
+<section aria-labelledby="decisions">
+<h2 id="decisions">Study decisions</h2>
+<div class="cards">
+<div class="card"><p class="decision">Recommend an experimental check</p><h3>Span loading and W7</h3><p>Use full-aircraft AVL as the primary attached span-load cross-check beside W7, the original first-section stall screen. Flag native lifting-line (LL) centre loading and hold decisions that depend on disputed W7 alone.</p></div>
+<div class="card"><p class="decision">Retain provisionally</p><h3>Cruise drag and power</h3><p>Keep the installed production path. Track a paired finned AVL Trefftz and streamwise NeuralFoil budget at matched lift and trim.</p></div>
+<div class="card"><p class="decision">Retain</p><h3>Pitch and trim</h3><p>Keep full AVL as the production authority. The CFD neutral-point comparison is inside the review band at the endpoint mesh, with a consequential absolute pitch offset.</p></div>
+<div class="card"><p class="decision">Reopen</p><h3>C4 design reasoning</h3><p>Revisit sweep and twist at the current 1.30 m cap. Preserve independent constraints and the original trial evidence. The historical first-stall location remains unresolved.</p></div>
+</div>
+<p class="callout">Keep the original W7 method. Where W7 alone would determine a candidate decision, use the discrepancy to trigger another check. Launch, centre-of-gravity (CG) and physical performance decisions remain open.</p>
+</section>
+
+<section id="loading" aria-labelledby="loading-title">
+<h2 id="loading-title">B19 at the same angle</h2>
+<p>At 4°, original LL16 carries <strong>23.9%</strong> of total lift inside ±150 mm. Original AVL gives <strong>52.8%</strong>. The Vortex Step Method (VSM), patched MachUpX, flow5 and bare OpenFOAM 14 Spalart–Allmaras (SA) give <strong>45.5–49.7%</strong> in the displayed cases. Total bare SA lift changes 9.4% across the two meshes and its central share changes by 0.16 percentage points.</p>
+<p>At the same <strong>2.75 N total lift</strong>, restoring the frozen centre planform from a constant-chord continuation drops LL’s ±150 mm share from <strong>42.95% to 19.51%</strong>. AVL gives <strong>46.21% on both shapes</strong> to the displayed precision. This test uses the neutral-elevon sweeps. <a href="baseline/b19-neutral-matched-force.json">Matched-force data</a></p>
+<figure>
+<figcaption>Frozen B19, 9.6494 m/s, neutral elevons and zero sideslip. All traces show wind-axis lift in common nominal 25 mm bands. End bands are clipped to the main-wing span. Flow5 table totals use native lift and retain the small strip closure residual in the scorecard. Finned SA plots the reported main-wing bands and uses full-aircraft lift for its shares.</figcaption>
+$b19_overlay
+</figure>
+<div class="numeric">$b19_table</div>
+<p>The replay localizes the LL trough to the solved circulation. The mean induced angle is −4.45° in the 0–50 mm starboard band and −0.63° in the 275–300 mm band. The trough survives the LL resolution and core changes tested and already exists in the earliest same-export revision tested, <code>b618c06e</code>. B19’s onset and the exact responsible term remain open. Flow5’s matched-grid centre restoration changes the ±150 mm share by only −0.023 points at 4°.</p>
+<p class="source"><a href="baseline/b19-overlay-summary.csv">Original and replay integrals</a> · <a href="baseline/b19-ll-trace-bands.csv">LL circulation trace</a> · <a href="baseline/b19-revision-provenance.json">Revision replay</a> · <a href="baseline/geometry.md">Geometry and matched-lift probes</a> · <a href="adapters/smoke-4deg.csv">Adapter case settings</a> · <a href="adapters/followup/flow5-centre-cases.csv">Flow5 matched grid</a></p>
+</section>
+
+<section id="measurements" aria-labelledby="measurements-title">
+<h2 id="measurements-title">What the tunnels establish</h2>
+<h3>NACA TN 2284 · blind 45° sweep</h3>
+<p>Over the measured pressure stations, weighted span-slope MAE is <strong>0.051 for AVL and 0.176 for LL</strong>. AVL captures the measured inboard loading more closely and still underpredicts the outermost station. The measured dCm/dCL is −0.043, versus −0.028 AVL and −0.198 LL after translating the frozen predictions to the corrected quarter-MAC datum. The frozen predictions are preserved. The holdout at Re 1.99 million tests geometry and attached span loading at sweep. B19 has a different Reynolds regime, planform and sections.</p>
+<details open>
+<summary>Span-loading figure and frozen pitch correction</summary>
+<figure><img src="$naca_png" alt="Measured and calculated load slopes at zero, 35 and 45 degrees sweep. For the blind 45-degree wing AVL follows measured inboard slopes more closely than LL and underpredicts the outermost station.">
+<figcaption>The holdout uses seven measured span stations. The 14.196 mm pitch-datum correction shifts both blind model slopes by about +0.027. At matched lift and three shared observations, corrected Cm MAE is 0.0071 AVL and 0.0425 LL. Measurement extraction and planform approximation add independent uncertainty.</figcaption></figure>
+</details>
+<p class="source"><a href="tunnel/naca-span-slopes.csv">Load slopes</a> · <a href="tunnel/naca-pitch-datum-correction.csv">Frozen predictions and pitch correction</a> · <a href="tunnel/naca-errors.csv">Errors and coverage</a> · <a href="https://ntrs.nasa.gov/api/citations/19930082940/downloads/19930082940.pdf">Original NACA experiment</a></p>
+<h3>FX 63-137 · measured rectangular AR4 wing</h3>
+<p>At 4°, ascending measured CL rises by 0.176 between Re 80k and 100k. All tested predictions available at 80k overpredict lift. At 100k, VSM comes closest on CL but underpredicts total CD and predicts a more nose-down Cm. The tested steady SA, LL, AVL and other adapter cases also give overly nose-down Cm. The indexed thesis values independently cross-check the extracted curves. The inviscid total-CD cells are blank.</p>
+<div class="numeric">$fx_table</div>
+<p>The experiment uses a nominal 88.9 mm chord and natural transition. Only the designated SA row uses 6/7 scale at matched Re. Retrospective adapters and the true-size LL and AVL rows use the physical dimensions and modelled air states. The thesis uncertainty worked example at Re 90k and 5° provides context for the measurement process. Branches and Reynolds effects are visible at the measured 4° point. Agreement in one coefficient does not establish accuracy in the others.</p>
+<p class="source"><a href="tunnel/ananda-4deg-numeric-crosscheck.csv">Indexed tunnel coefficients</a> · <a href="tunnel/ananda-full-size-predictions.csv">True-size LL and AVL</a> · <a href="adapters/followup/ananda-comparison.csv">Adapter errors</a> · <a href="cfd/fx63137-holdout-score.json">SA mesh, coefficients and signed errors</a> · <a href="https://hdl.handle.net/2142/42319">Ananda thesis</a></p>
+<h3>MH45 · the polar comparison depends on contour input</h3>
+<p>At Re 102,100 and 203,700, XFOIL’s raw-contour lift biases of +0.214 and +0.196 fall to +0.039 and +0.010 using NeuralFoil’s common Kulfan contour. NeuralFoil gives +0.034 and +0.011 there. The original attached-lift ranking chiefly measured the contour representation. The controlled rerun covers five matched angles at each Re. Peak and drag comparisons retain contour and transition uncertainty. B19’s thicker, sometimes deflected contours and centreline cruise Reynolds numbers outside the measurements add uncertainty.</p>
+<p class="source"><a href="sections/mh45-contour-summary.json">Common-contour scores</a> · <a href="sections/mh45-errors.json">Original scores and coverage</a> · <a href="sections/b19-section-summary.json">Exported-section and elevon sensitivity</a> · <a href="https://m-selig.ae.illinois.edu/uiuc_lsat/Low-Speed-Airfoil-Data-V1.pdf#page=287">UIUC measured geometry</a></p>
+</section>
+
+<section id="w7" aria-labelledby="w7-title">
+<h2 id="w7-title">Attached loading is a separate check from W7</h2>
+<p>W7 requires a modelled first-section limit at or below 8.0 m/s at warm takeoff mass, inboard of 60% of the semispan, with the elevon midpoint at or below 90% of its section lift limit. The original bare-wing result is 9.05 m/s at 17.8% semispan with 95.3% elevon-midpoint use. Bare neutral AVL streamwise gives 7.73 m/s and 77.3%. Perpendicular gives 15.46 m/s and 16.8%. The streamwise estimate needs CL 0.998 versus the tested 0–8° sweep maximum of 0.375 and crosses the 8.0 m/s threshold when section limits vary ±10%. The perpendicular estimate extrapolates loading from 9.649 to 15.46 m/s. The 1.2× launch comparison consequently spans 9.27–18.55 m/s against a 10 m/s ceiling.</p>
+<p>Use full AVL strips for an attached-loading check and preserve original W7 results. The streamwise W7 fit remains experimental. VSM’s first local limit at 8 m/s produces only about 2.6 N against 9.014 N weight, with low local polar confidence. The B19 steady SA 0°/4°/8°/12° loads and reversed-shear areas give a progression; first local limit, first resolved separation and aircraft CL peak remain separate quantities. Launch and CG decisions remain open.</p>
+<details open>
+<summary>Utilization at the modelled first-section limits</summary>
+<figure><img src="$w7_png" alt="B19 section utilization curves for several neutral and deflected load conventions. Large differences remain between streamwise and section-normal conventions.">
+<figcaption>These model-derived roots and local section fractions are diagnostic. The archived LL prediction has a second loaded region near 304 mm within 2.9 percentage points of its reported peak.</figcaption></figure>
+</details>
+<p class="source"><a href="baseline/W7.md">W7 evidence and replay</a> · <a href="baseline/w7-launch-and-cg.json">Launch and CG sensitivity</a> · <a href="adapters/vsm-w7.json.gz">VSM coverage and refusals</a> · <a href="cfd/README.md">SA incidence progression and shear evidence</a></p>
+</section>
+
+<section id="cruise" aria-labelledby="cruise-title">
+<h2 id="cruise-title">Cruise power and neutral pitch</h2>
+<p>Installed power differs by <strong>0.019 W at 12 m/s</strong> and <strong>0.009 W at 16 m/s</strong> between production and the retrimmed finned streamwise hybrid. At 12 m/s, 0.189 N induced plus 0.329 N profile in the hybrid nearly equals 0.253 N induced plus 0.266 N profile in the production surrogate. The matching totals are compatible with different component errors. At the shared 12 m/s state the perpendicular convention has 42 unsupported strips and lacks a supported retrim. At 16 m/s it gives a 3.15 W lower result with substantial extrapolation.</p>
+<div class="table-scroll numeric" tabindex="0" role="region" aria-label="Cruise models at powered trim">
+<table><caption>Same installed power model · independent powered retrims</caption>
+<thead><tr><th scope="col">Speed</th><th scope="col">Drag path</th><th scope="col">Drag (N)</th><th scope="col">Power (W)</th><th scope="col">Endurance (min)</th></tr></thead>
+<tbody>
+<tr><th scope="row">12 m/s</th><td>Production LL8</td><td>0.51874</td><td>17.414</td><td>49.188</td></tr>
+<tr><th scope="row">12 m/s</th><td>Finned AVL + NF streamwise</td><td>0.51769</td><td>17.395</td><td>49.241</td></tr>
+<tr><th scope="row">12 m/s</th><td>Finned AVL + NF perpendicular</td><td colspan="3">Unsupported</td></tr>
+<tr><th scope="row">16 m/s</th><td>Production LL8</td><td>0.67214</td><td>28.379</td><td>30.131</td></tr>
+<tr><th scope="row">16 m/s</th><td>Finned AVL + NF streamwise</td><td>0.67175</td><td>28.370</td><td>30.140</td></tr>
+<tr><th scope="row">16 m/s</th><td>Finned AVL + NF perpendicular</td><td>0.53111</td><td>25.228</td><td>33.911</td></tr>
+</tbody></table></div>
+<p>A ±0.005 CD sensitivity spans 15.52–19.34 W at 12 m/s and 24.07–32.79 W at 16 m/s, holding the production attitude. The present models omit installed propeller wash, surface and junction effects and the eventual CAD cutout. Keep those outside the inferred performance margin.</p>
+<details open>
+<summary>Drag versus lift and powered trim markers</summary>
+<figure><img src="$cruise_png" alt="At 12 and 16 metres per second, the finned streamwise experiment is close to the production drag curve near powered trim. The two bare-wing models differ at matched lift.">
+<figcaption>The upper panels share full AVL lift. The lower panels compare each bare model at its own lift. Diamonds mark the independently retrimmed points.</figcaption></figure>
+</details>
+<h3>Neutral point and the pitch offset</h3>
+<p>The full-wing neutral 12 m/s endpoint secants give 322.0 mm aft of datum from AVL and 329.3 mm from SA, a <strong>2.50% mean aerodynamic chord (MAC)</strong> difference inside the 3% review band. SA’s endpoint Cm is 0.0188 to 0.0284 lower than AVL. The original mid-angle interpolant implies +4.12° equivalent shift using AVL’s local derivative at fixed α, beyond the ±2° review band. This is a sensitivity using neutral geometry. Retain AVL pitch and trim authority pending a resolved deflected comparison and independent evidence.</p>
+<p class="source"><a href="cruise/b19-cruise.json">Power, coverage, matching and sensitivity</a> · <a href="cruise/b19-neutral-pitch.json">AVL neutral runs</a> · <a href="cfd/comparison.json">CFD and AVL secants</a> · <a href="cfd/b19-finned-neutral-command-equivalent.json">Equivalent command calculation</a></p>
+</section>
+
+<section id="history" aria-labelledby="history-title">
+<h2 id="history-title">Reopen the C4 → C5 reasoning</h2>
+<p>The C4 estimator’s 14.3% first-stall location and the saved evaluator’s 92.2% came from different LL workflows. Switching to the more detailed evaluator reproduced its result. C5’s coupled redesign moved the evaluated first station to 13.8%, raised the modelled limit from 7.65 to 8.02 m/s, and added 1.76° of warm nose-up launch command. The original designs span 1.490 and 1.496 m.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Historical design decisions">
+<table><caption>Decision audit</caption>
+<thead><tr><th scope="col">Choice</th><th scope="col">Verdict</th><th scope="col">Evidence and next action</th></tr></thead>
+<tbody>
+<tr><th scope="row">Reduce sweep to move first stall inboard</th><td>Reopen</td><td>Standalone C4 sweep shear flips the LL fit with the inboard peak only 0.030 ahead. AVL starts inboard and does not switch. At 5°, the fine SA shear moves only +0.39 points of lift inside 60% semispan, versus +0.73 on the coarse pair. Total lift change has opposite signs on those meshes. B19’s current-span shear also shows no LL first-region switch.</td></tr>
+<tr><th scope="row">Choose the complete C5 shape for its stall benefit</th><td>Unresolved</td><td>Sweep, twist, centre chord, panel location and fins changed together. The paired evidence covers attached loads and selected angles. The physical first separated region and benefit remain open.</td></tr>
+<tr><th scope="row">Apply a general 0.34 m/s estimator correction</th><td>Keep unused</td><td>The archived rationale came from one estimate-to-evaluator difference. C4 and C5 errors change sign, and the audit found no production implementation or discard attributable to that offset alone.</td></tr>
+<tr><th scope="row">Span preference and installation</th><td>Keep</td><td>Use the designer’s 1.30 m cap and independent CAD, mass and stability checks. A centreline motor can move forward if useful. Keep W9 open until actual CAD verifies the motor and swept-disc cutout, including 15 mm disc clearance. The aerodynamic and mass results use the recorded uncut inputs.</td></tr>
+</tbody></table></div>
+<p>At matched CL 0.570, the paired 5°/6° fine SA interpolation moves the inner-60% share from 76.14% to 76.53%. The near agreement with the 5° fixed-angle redistribution supports a small attached-loading shift over this bracket. <a href="cfd/comparison.json">Paired angles and matched-lift data</a></p>
+<p class="source"><a href="history/README.md">Recovered history and exact replays</a> · <a href="history/bare-matrix.json">Matched-angle and matched-lift matrix</a> · <a href="decision-log.csv">Source-linked choices and exclusions</a> · <a href="cfd/README.md">Paired mesh comparisons</a></p>
+</section>
+
+<section id="methods" aria-labelledby="methods-title">
+<h2 id="methods-title">Methods, cost and replay</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Solver capability and study limits">
+<table><caption>Where each tested method informs the decision</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Evidence used</th><th scope="col">Decision limits</th></tr></thead>
+<tbody>
+<tr><th scope="row">AeroSandbox LL 4.2.10 + NF 0.3.3</th><td>Original W7 fit, original drag surrogate and exact B19 replay.</td><td>Centre trough develops in solved circulation. Swept NACA span and low-Re FX forces give independent reasons to flag the loading.</td></tr>
+<tr><th scope="row">AVL 3.52</th><td>Primary experimental attached span-loading cross-check on the full wing. Production pitch and trim. Finned Trefftz + NF streamwise budget experimental.</td><td>Bare replay resolves measured NACA sweep trend. Inviscid total drag excluded from FX total-CD score. Local coefficient convention and section limits control the W7 sensitivity.</td></tr>
+<tr><th scope="row">VSM 2.3.0</th><td>Rib-aligned neutral load comparison and geometry checks.</td><td>Crossing perpendicular legs refused B19. Continuation and polar confidence limit high-angle use. No supported weight-matched W7 bracket.</td></tr>
+<tr><th scope="row">Patched MachUpX 2.7.2</th><td>Explicit-coordinate fix enabled bare B19 linear and nonlinear runs.</td><td>Stock explicit B19 path fails. Nonlinear 64-strip/side 4° case and several angles fail to converge. Finned strip-bound check declines the geometry.</td></tr>
+<tr><th scope="row">flow5 7.58 + XFOIL</th><td>Thin and thick neutral B19, matched centre grid, measured FX checks.</td><td>Viscous interpolation recovered after contour repaneling. Coupled viscous loop off. No covered finned or deflected retrim.</td></tr>
+<tr><th scope="row">OpenFOAM 14 steady SA</th><td>Independent numerical comparator for neutral loads, mesh changes and one matched-Re experimental condition.</td><td>Fully turbulent wall-function runs with no prism layers. Absolute lift, pitch and transition-sensitive drag need their own validation. See measured FX residuals.</td></tr>
+<tr><th scope="row">XFOIL 6.99 and NeuralFoil 0.3.3</th><td>Measured MH45 and the common-contour test. Section sensitivities for exported B19.</td><td>Related polar models. Thicker profiles, flap geometry, transition and measurement coverage limit W7 and cruise.</td></tr>
+</tbody></table></div>
+<p>The one-worker public screen took <strong>783 s cold and 979–1,100 s warm</strong> on the same host. All requests used 14 AVL session attempts and five LL calls, with 2–7 fresh AVL fallbacks. Memory peaked near 5.1 GiB across the measured warm requests. The original 203 s run used up to 11 case workers. Alternative adapters were timed per case only. CFD mesh, field and settling evidence is separate from screen timing.</p>
+<h3>Next checks in decision order</h3>
+<ol>
+<li>Save full AVL strips alongside original W7 and pin regressions for force closure, symmetry, command signs, polar coverage and cache identities. Compare at matched lift and over adjacent angles before relying on a first-location change.</li>
+<li>Repeat the sweep and twist counterfactual on a compliant geometry. Use consistent mass and controls and resolve differences larger than mesh and model uncertainty before revising any stall rationale.</li>
+<li>Run a wall-resolved transition and grid study against the FX reference first. Then compare the actual finned, deflected B19 geometry at matched normal force, pitch and CG, using separate installed drag evidence. The 3% MAC neutral-point and 2° command bands remain review triggers.</li>
+</ol>
+<p class="source"><a href="RESULTS.md">Markdown results and replay index</a> · <a href="baseline/README.md#replay">Original geometry and baseline</a> · <a href="tunnel/README.md#replay-and-sources">Tunnel extracts</a> · <a href="adapters/README.md#replay">Adapter environments</a> · <a href="cfd/README.md#replay">CFD runs and reductions</a> · <a href="cruise/b19-benchmark.json">Timing and memory</a></p>
+</section>
+</main>
+<footer>FW-3 solver comparison · Frozen evidence and experimental probes · <a href="README.md">Study plan</a> · <a href="baseline/manifest.json">Input manifest</a> · <a href="https://github.com/M0ooBot/Optimizer/issues/28">Issue 28</a> · <a href="https://github.com/M0ooBot/Optimizer/pull/29">PR #29</a></footer>
+</body>
+</html>
+
