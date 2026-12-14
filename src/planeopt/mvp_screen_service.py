@@ -111,21 +111,24 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                         fingerprint.require_unchanged_package()
                         local, parts = snapshot_inputs(design, revision, catalog_dir, snapshot, recheck=recheck.append)
                         snapshot_hashes = _snapshot_hashes(snapshot)
-                    with stage("input_bindings"):
-                        try:
-                            prepared = prepare_flying_wing_screen(local, revision, parts)
-                        except ValueError as error:
+                    before_bindings = deadline and deadline.expired()
+                    if before_bindings:
+                        phases["snapshot_s"] = perf_counter() - capture_start
+                    else:
+                        with stage("input_bindings"):
+                            try:
+                                prepared = prepare_flying_wing_screen(local, revision, parts)
+                            except ValueError as error:
+                                if parent is not None:
+                                    raise ValueError(f"Cannot use development run {parent['run_id']}. "
+                                                     f"Refresh the inputs and run screen_design again. {error}") from error
+                                raise
                             if parent is not None:
-                                raise ValueError(f"Cannot use development run {parent['run_id']}. "
-                                                 f"Refresh the inputs and run screen_design again. {error}") from error
-                            raise
-                        if parent is not None:
-                            _check_parent(parent, prepared, snapshot_hashes)
-                            validate_selections(investigation_catalog(prepared), requests)
-                    phases["snapshot_s"] = perf_counter() - capture_start
-                    before_snapshot = deadline and deadline.expired()
-                    if not before_snapshot:
+                                _check_parent(parent, prepared, snapshot_hashes)
+                                validate_selections(investigation_catalog(prepared), requests)
                         work_started = perf_counter()
+                        phases["snapshot_s"] = work_started - capture_start
+                        # A valid request still needs a plan for any unstarted checks at cutoff.
                         if kind == "cg_screen":
                             evidence = run_cg_screen(prepared, check_stall=check_stall)
                         else:
@@ -133,7 +136,7 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                         work_ended = perf_counter()
                 # scope() must finish reaping workers and solver descendants before staging a run.
                 runtime.check()
-                if before_snapshot:
+                if before_bindings:
                     return _before_snapshot(kind, revision, deadline, started, "snapshot", **phases)
                 cleaned = perf_counter()
                 phases.update(work_s=work_ended - work_started, cleanup_s=cleaned - work_ended)
@@ -149,7 +152,9 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                                                   for row in record["grid"] if row["work"] in {"interrupted", "unstarted"}]
                     if record["stall_guard"]["state"] == "unavailable" and check_stall:
                         guard = record["stall_guard"]
-                        record["remaining_checks"].append(dict(task_id=guard["source_task"], work="unavailable",
+                        guard_work = {"stall_unstarted": "unstarted", "stall_interrupted": "interrupted"}.get(
+                            guard["reason_code"], "unavailable")
+                        record["remaining_checks"].append(dict(task_id=guard["source_task"], work=guard_work,
                                                                omission=guard["reason_code"]))
                 else:
                     _development_metadata(record, run_id, parent, requested, comparison)

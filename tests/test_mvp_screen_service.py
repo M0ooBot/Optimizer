@@ -3,18 +3,24 @@
 import asyncio
 import json
 from pathlib import Path
+import shutil
 from threading import Event
 from types import SimpleNamespace
 
 import pytest
 
-from planeopt import mvp_evaluate, mvp_screen_service as screening
+from planeopt import mvp_evaluate, mvp_runtime, mvp_screen_service as screening, mvp_server
+from planeopt.mvp_candidate import content_hash
 from planeopt.mvp_fw_avl import avl_execution
-from planeopt.mvp_fw_screen import finish_cg_screen, make_stall_guard
-from planeopt.mvp_runtime import EvaluationRuntime, InfrastructureFailure, TaskResult, active_runtime
+from planeopt.mvp_fw_screen import WARM_STALL_ID, finish_cg_screen, make_stall_guard
+from planeopt.mvp_power import catalog_parts
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, InfrastructureFailure, TaskResult, active_runtime
 from planeopt.mvp_server import compare, server
+from test_fw_bundle_contract import EXAMPLE
+from test_mvp_fw_candidate import _light_evidence
+from test_mvp_fw_development import flight_doubles
 from test_mvp_fw_screen import _outcomes, _plan, _trim
-from test_mvp_service import CATALOG, _candidate, design
+from test_mvp_service import CATALOG, REPO, _candidate, design
 
 
 CATALOG_ROWS = [dict(id="stall", cases=[{"id": "warm/expected"}], missing_dependencies=[], time_estimate_s=None,
@@ -56,6 +62,37 @@ def service(design, monkeypatch):
     monkeypatch.setattr(screening, "_bound_avl", lambda: ("avl", "avl"))
     monkeypatch.setattr(screening.fingerprint, "require_unchanged_package", lambda: None)
     return server(design.parent, CATALOG)
+
+
+@pytest.fixture
+def flying_wing_service(tmp_path, monkeypatch):
+    pytest.importorskip("mcp")
+    design = tmp_path / "flying-wing-1"
+    (design / "geometry").mkdir(parents=True)
+    for name in ("intent.yaml", "workbook.xlsx"):
+        shutil.copyfile(REPO / "designs" / design.name / name, design / name)
+    revision = design / "geometry" / EXAMPLE.name
+    shutil.copytree(EXAMPLE, revision)
+    _light_evidence(revision, content_hash((design / "workbook.xlsx").read_bytes()),
+                    content_hash(json.dumps(catalog_parts(CATALOG), sort_keys=True).encode()))
+
+    def bound_avl():
+        return "available-for-fixture", "solver-digest"
+
+    monkeypatch.setattr(mvp_evaluate, "_bound_avl", bound_avl)
+    monkeypatch.setattr(screening, "_bound_avl", bound_avl)
+    monkeypatch.setattr(screening.fingerprint, "solver_versions", lambda *_: {"avl": "3.52-fixture"})
+    monkeypatch.setattr(EvaluationRuntime, "_process_scheduler",
+                        lambda self: pytest.fail("A process scheduler started for an expired screen"))
+    return design, server(design.parent, CATALOG, ComputeSettings("custom", 1, False))
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    clock = SimpleNamespace(now=0.)
+    for module in (mvp_server, screening, mvp_runtime):
+        monkeypatch.setattr(module, "perf_counter", lambda: clock.now)
+    return clock
 
 
 async def _call(service, design, tool, **kwargs):
@@ -177,22 +214,111 @@ def test_queued_deadline_is_removed_and_reports_zero_calls(design, service, monk
     asyncio.run(exercise())
 
 
-def test_cutoff_before_validated_snapshot_discards_inputs(design, service, monkeypatch):
+def test_cutoff_before_input_bindings_discards_inputs(design, service, clock, monkeypatch):
     captured = []
-    prepare = screening.prepare_flying_wing_screen
+    snapshot_inputs = screening.snapshot_inputs
 
-    def slow_input_bindings(local, revision, parts):
+    def slow_capture(*args, **kwargs):
+        local, parts = snapshot_inputs(*args, **kwargs)
         captured.append(local)
-        return prepare(local, revision, parts)
+        clock.now = .85
+        return local, parts
 
-    monkeypatch.setattr(screening, "prepare_flying_wing_screen", slow_input_bindings)
-    monkeypatch.setattr(screening.WorkDeadline, "expired", lambda self: bool(captured))
-    monkeypatch.setattr(screening.WorkDeadline, "remaining_work", lambda self: 1.)
-    monkeypatch.setattr(screening, "run_cg_screen", lambda *args, **kwargs: pytest.fail("A solver ran after the cutoff"))
+    monkeypatch.setattr(screening, "snapshot_inputs", slow_capture)
+    monkeypatch.setattr(screening, "prepare_flying_wing_screen",
+                        lambda *args: pytest.fail("Input binding validation began after the cutoff"))
     result = asyncio.run(_call(service, design, "screen_candidate_cg", candidate_revision="sampled", time_limit_s=1.))
+    assert result["reason_code"] == "deadline_before_snapshot"
     assert result["phase"] == "snapshot" and result["solver_call_count"] == 0
     assert result["run_id"] is result["result"] is None
+    assert result["timing"]["elapsed_s"] == .85 and result["timing"]["work_cutoff_s"] == .8
     assert not captured[0].exists() and not (design / "runs").exists()
+
+
+def test_late_input_binding_errors_are_propagated(design, service, clock, monkeypatch):
+    def invalid_bindings(*args):
+        clock.now = .95
+        raise ValueError("Invalid fixture bindings")
+
+    monkeypatch.setattr(screening, "prepare_flying_wing_screen", invalid_bindings)
+    with pytest.raises(Exception, match="Invalid fixture bindings"):
+        asyncio.run(_call(service, design, "screen_candidate_cg", candidate_revision="sampled", time_limit_s=1.))
+    assert not (design / "runs").exists()
+
+
+def _assert_clean_cutoff(result, calls):
+    assert result["run_id"], result
+    assert result["status"] == "inconclusive" and result["timing"]["soft_goal_met"] is False
+    assert result["timing"]["work_cutoff_s"] == pytest.approx(.8)
+    assert result["timing"]["elapsed_s"] == pytest.approx(.95)
+    assert result["runtime"]["solver_calls"] == {}
+    assert not calls
+    record_path = Path(result["result"])
+    record = json.loads(record_path.read_bytes())
+    assert record["run_id"] == result["run_id"] and (record_path.parent / "inputs").is_dir()
+    assert record["remaining_checks"] == result["remaining_checks"]
+    return record
+
+
+@pytest.mark.parametrize("tool", ["screen_candidate_cg", "screen_design"])
+def test_cutoff_during_input_bindings_publishes_unstarted_checks(
+        flying_wing_service, clock, flight_doubles, monkeypatch, tool):
+    design, service = flying_wing_service
+    calls, _ = flight_doubles
+    prepare = screening.prepare_flying_wing_screen
+
+    def slow_bindings(*args):
+        prepared = prepare(*args)
+        clock.now = .95
+        return prepared
+
+    monkeypatch.setattr(screening, "prepare_flying_wing_screen", slow_bindings)
+    options = {"check_stall": True} if tool == "screen_candidate_cg" else {}
+    result = asyncio.run(_call(service, design, tool, candidate_revision=EXAMPLE.name, time_limit_s=1., **options))
+    record = _assert_clean_cutoff(result, calls)
+    if tool == "screen_candidate_cg":
+        assert result["reason_code"] == "grid_incomplete"
+        station_ids = [f"cg.station.{index}" for index in range(result["grid_counts"]["planned"])]
+        assert station_ids and result["grid_counts"]["unstarted"] == len(station_ids)
+        assert [(row["task_id"], row["work"]) for row in record["grid"]] == [
+            (task_id, "unstarted") for task_id in station_ids
+        ]
+        assert result["remaining_checks"] == [
+            *[dict(task_id=task_id, work="unstarted", omission="deadline") for task_id in station_ids],
+            dict(task_id=WARM_STALL_ID, work="unstarted", omission="stall_unstarted"),
+        ]
+        assert result["stall_guard"]["state"] == "unavailable"
+    else:
+        assert not result["coverage_complete"]
+        assert [task["id"] for task in record["tasks"]] == result["remaining_checks"]
+        assert {WARM_STALL_ID, "cg.station.0", "geometry/installed"} <= set(result["remaining_checks"])
+        assert all(task["state"] == "unstarted" for task in record["tasks"])
+
+
+def test_cutoff_during_parent_validation_publishes_follow_up(flying_wing_service, clock, flight_doubles, monkeypatch):
+    design, service = flying_wing_service
+    calls, _ = flight_doubles
+    check_parent = screening._check_parent
+
+    def slow_parent_validation(*args):
+        check_parent(*args)
+        clock.now = .95
+
+    monkeypatch.setattr(screening, "_check_parent", slow_parent_validation)
+
+    async def exercise():
+        parent = await _call(service, design, "screen_design", candidate_revision=EXAMPLE.name)
+        calls.clear()
+        selection = {"id": "stall", "cases": ["cold/expected"]}
+        result = await _call(service, design, "investigate", run_id=parent["run_id"], requests=[selection],
+                             time_limit_s=1.)
+        record = _assert_clean_cutoff(result, calls)
+        assert record["parent_id"] == parent["run_id"] and record["requested"] == [selection]
+        assert result["remaining_selections"] == [{"id": "stall", "case_id": "cold/expected"}]
+        assert result["remaining_checks"] == ["stall/cold/expected"]
+        assert [task["state"] for task in record["tasks"]] == ["unstarted"]
+
+    asyncio.run(exercise())
 
 
 def test_partial_cg_is_published_after_cleanup_in_original_order(design, service, monkeypatch):
