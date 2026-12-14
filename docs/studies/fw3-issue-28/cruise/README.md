@@ -33,7 +33,13 @@ The finned VSM cases each logged 868 clipped polar queries. Minimum local polar 
 
 ## Neutral pitch
 
-The frozen full-wing AVL endpoint comparison at 12 m/s gives a nose-up moment slope of −0.0048954 per degree across 3.39444° and 8.39444° with neutral elevons. The body-normal-force secant gives a neutral point 321.990 mm aft of the geometry datum and a 5.32% MAC static margin at the forward CG. A wind-axis lift secant gives 321.874 mm using the same moments. The archived deflected power-off trim gives 322.226 mm. The common body-normal-force convention permits comparison with the CFD force projection. The ±3% MAC band is the study's review trigger. [Raw AVL endpoint forces and secants](../cfd/b19-finned-12ms-avl.json)
+The fresh full-wing AVL centre state at 12 m/s and 5.89444° with neutral elevons gives a neutral point at 321.882 mm aft of the geometry datum. The native derivatives give a 5.286% MAC static margin about the forward CG. The two flanking cases give a nose-up moment slope of −0.0048954 per degree. The body-normal-force secant gives a neutral point at 321.990 mm and a 5.323% MAC static margin. The wind-axis lift secant gives 321.874 mm from the same moments. The archived deflected power-off trim gives 322.226 mm. The common body-normal-force convention permits comparison with the CFD force projection. The ±3% MAC band is the study’s review trigger. [Centre and endpoint states](b19-neutral-pitch.json) · [Shared endpoint analysis](../cfd/b19-finned-12ms-avl.json)
+
+| Neutral angle | Lift (N) | CL | Nose-up moment (N m) | Cm |
+|---|---:|---:|---:|---:|
+| 3.39444° | 1.53425 | 0.070435 | +0.25617 | +0.040400 |
+| 5.89444° | 6.57594 | 0.301891 | +0.18145 | +0.028615 |
+| 8.39444° | 11.62520 | 0.533695 | +0.10096 | +0.015923 |
 
 ## Replay
 
