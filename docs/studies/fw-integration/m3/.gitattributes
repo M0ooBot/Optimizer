@@ -1,0 +1,13 @@
+# Evidence digests also apply on Windows checkouts.
+.gitattributes text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.stderr text eol=lf
+*.stdout text eol=lf
+*.txt text eol=lf
+
+*.gz binary
+*.zip binary

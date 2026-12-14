@@ -16,3 +16,7 @@ M0 freezes the reference fixtures and plans a bounded routine workload. M1 measu
 ## M2 direct reference evidence
 
 The [M2 status and evidence](m2/README.md) covers refreshed M1, isolated AVL, profile and VSM checks, the opt-in client and the paired accumulated M2 reference workload.
+
+## M3 direct mission evidence
+
+The [M3 status and evidence](m3/README.md) covers the expanded direct B19 mission, its controls, and the scope of the numerical and physical checks.
