@@ -1,6 +1,6 @@
 # Stock MH45 and B19 section sensitivities
 
-Use the stock MH45 benchmark to quantify uncertainty in the section models. It supports attached lift and matched-lift profile-drag comparisons for the clean model. XFOIL and NeuralFoil bracket the four ascending sampled lift peaks in opposite directions and lose common drag coverage at several Reynolds numbers. B19's thicker profiles and elevons can move the predicted near-stall limit and drag enough to affect W7 and cruise. Physical evidence for those changes remains open.
+Use the stock MH45 benchmark to quantify uncertainty in the section models. At Re 102,100 and 203,700 the large original lift-error gap largely closes when XFOIL uses the same fitted contour as NeuralFoil. The original fit and raw-contour runs bracket the four ascending sampled lift peaks in opposite directions and lose common drag coverage at several Reynolds numbers. B19's thicker profiles and elevons can move the predicted near-stall limit and drag enough to affect W7 and cruise. Physical evidence for those changes remains open.
 
 ![MH45 lift, drag and measured drag errors](mh45-tunnel-benchmark.png)
 
@@ -8,7 +8,7 @@ Use the stock MH45 benchmark to quantify uncertainty in the section models. It s
 
 The clean C. Fox model is the physical reference. Its 86 as-built contour pairs come from Appendix A and were checked against the rendered page. The nominal MH45 file is the exact source named in B19's frozen definition. Both shapes were run independently at 61,400, 102,100, 203,700 and 304,900 for the four lift blocks, and at each of nine separate drag-block Reynolds numbers from 60,900 to 306,500. The drag file contains the lift and wake-averaged drag measured within each block. Five short negative-alpha runs stay separate from their neighbouring longer runs. [Physical data and input hashes](mh45-provenance.json) · [UIUC LSAT Volume 1, Appendix A](https://m-selig.ae.illinois.edu/uiuc_lsat/Low-Speed-Airfoil-Data-V1.pdf#page=287)
 
-At the primary free-transition setting, NeuralFoil had the smaller attached-window lift MAE on each ascending sweep. Both methods overpredicted the lift slope at Re 61,400. The assigned angle window was −2° to +6° and all five points per ascending block were available for both solvers. The measured positive maxima are bracketed by adjacent samples roughly 1.4–1.7° apart. They are sampled peaks, with additional uncertainty between the test angles.
+In the original setup, XFOIL ran on the raw as-built contour and NeuralFoil used its internal smooth fit. The table records the original attached-window errors. The common-contour check below tests the effect of that difference. Both methods overpredicted the lift slope at Re 61,400. The assigned angle window was −2° to +6° and all five points per ascending block were available for both solvers. The measured positive maxima are bracketed by adjacent samples roughly 1.4–1.7° apart. They are sampled peaks, with additional uncertainty between the test angles.
 
 | Lift Re | Measured slope per degree | XFOIL / NeuralFoil slope | XFOIL / NeuralFoil lift MAE | Measured sampled Cl peak | XFOIL / NeuralFoil peak delta |
 |---:|---:|---:|---:|---:|---:|
@@ -40,6 +40,23 @@ The facility estimated 1.5% lift coefficient and 0.08° angle uncertainties. The
 The tabulated as-built and nominal contours give maximum vertical thicknesses of 10.38% and 9.84% chord, and maximum vertical cambers of 1.92% and 1.71% chord respectively. On the 24 observations common to both geometries at Ncrit 9, the nominal contour increased the negative drag bias from −0.00091 to −0.00139 in XFOIL and from −0.00086 to −0.00115 in NeuralFoil. Transition sensitivity was larger on its eight-point common set. Moving Ncrit from 7 to 11 changed XFOIL's signed Cd bias from −0.00393 to +0.00464 and NeuralFoil's from −0.00381 to +0.00214. There was no calibration to these observations.
 
 XFOIL returned 4,090 of 4,376 requested stock points across 52 case/settings combinations. Six passes timed out at 15 seconds. The driver recovered 224 already-stored points from their console logs and preserved the remaining gaps. NeuralFoil returned every requested value. The point CSV records its confidence alongside each prediction. [Stock solver coverage and timings](mh45-solves.json)
+
+### As-built contour sensitivity
+
+A second visual reading of both MH45 columns on p. 264 matched all 86 archived coordinate pairs at the printed precision. The XFOIL load log warns “Poor input coordinate distribution” and reports a 63.8° input corner at point 47. That point is `(0.00004, 0.00053)` at the leading edge, followed by the lower-surface point `(0.00631, −0.00670)`. The jump is present in the printed table. The original runs already called `PANE` after loading this contour. [UIUC LSAT Volume 1, Appendix A](https://m-selig.ae.illinois.edu/uiuc_lsat/Low-Speed-Airfoil-Data-V1.pdf#page=287) · [Original XFOIL logs](mh45-xfoil-raw.tar.gz)
+
+The standard NeuralFoil call uses the normalized eight-weight Kulfan fit from AeroSandbox 4.2.10. The common-contour check sampled that same fit at 200 points per side and reversed AeroSandbox’s normalization before passing it to XFOIL. The largest computed vertical displacement from the raw contour is 0.160% chord on the upper side at x/c = 0.00086, and 0.111% chord on the lower side at the trailing edge. The XFOIL `CADD` sensitivity inserted four arclength-spline points near the nose using a 12° angle criterion over −0.002 ≤ x/c ≤ 0.03. All runs used Ncrit 9, Mach 0 and the original transition and angle protocol through the attached window.
+
+| Model input and panel nodes | Re 102,100 bias / MAE | Re 203,700 bias / MAE |
+|---|---:|---:|
+| XFOIL, raw 160 | +0.2142 / 0.2142 | +0.1955 / 0.1955 |
+| XFOIL, raw 240 | +0.2916 / 0.2916 | +0.2378 / 0.2378 |
+| XFOIL, leading-edge CADD 160 | +0.2025 / 0.2025 | +0.1858 / 0.1858 |
+| XFOIL, common Kulfan 160 | +0.0393 / 0.0393 | +0.0100 / 0.0203 |
+| XFOIL, common Kulfan 240 | +0.0397 / 0.0397 | +0.0101 / 0.0206 |
+| NeuralFoil, same Kulfan fit | +0.0340 / 0.0365 | +0.0106 / 0.0196 |
+
+Each column uses the same five measured ascending points. The raw 160-node replay reproduces the original values to the polar file’s precision. The common fitted contour removes about 82% and 95% of the raw XFOIL bias at Re 102,100 and 203,700. Changing the raw panel count worsens the bias despite reducing the largest saved leading-edge turn from 23.8° to 16.3°. The local CADD change reduces the raw bias by about 0.01 Cl. The original solver ranking on those two sweeps was therefore mainly a contour representation effect. The fit modifies both the nose and trailing edge. The contribution of each region remains unresolved. The common-contour follow-up scores attached lift only at these two Reynolds numbers. The archived peak and matched-lift drag comparisons retain contour and paneling uncertainty. [Follow-up scores](mh45-contour-summary.json) · [Matched lift points](mh45-contour-lift-points.csv) · [All requested points](mh45-contour-polar-points.csv) · [Raw follow-up runs and panel coordinates](mh45-contour-xfoil-raw.tar.gz)
 
 ## B19 section sensitivities
 
@@ -75,6 +92,7 @@ xfoil_path=/tmp/aero29-xfoil/Xfoil/bin/xfoil
 python -m tools.aero29.sections.benchmark --xfoil "$xfoil_path" --out /tmp/aero29-stock
 python -m tools.aero29.sections.score /tmp/aero29-stock
 python -m tools.aero29.sections.plot stock /tmp/aero29-stock
+python -m tools.aero29.sections.contour --xfoil "$xfoil_path" --out /tmp/aero29-contour
 python -m tools.aero29.sections.b19 --xfoil "$xfoil_path" --out /tmp/aero29-b19
 python -m tools.aero29.sections.plot b19 /tmp/aero29-b19
 python -m pytest -q tools/aero29/sections/test_sections.py

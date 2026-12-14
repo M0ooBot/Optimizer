@@ -79,10 +79,10 @@ def write_coordinates(path, name, coordinates):
     np.savetxt(path, coordinates, header=name, comments="", fmt="%.12f")
 
 
-def xfoil_pass(executable, root, case, alphas, suffix):
+def xfoil_pass(executable, root, case, alphas, suffix, paneling_commands):
     polar_name = f"{suffix}.pol"
     commands = "\n".join([
-        "PLOP", "G F", "", "LOAD section.dat", "PANE", "OPER",
+        "PLOP", "G F", "", "LOAD section.dat", *(command.format(direction=suffix) for command in paneling_commands), "OPER",
         f"MACH {case.mach:.8f}", f"VISC {case.reynolds}", f"ITER {ITERATIONS}",
         "VPAR", f"N {case.ncrit:g}", "XTR 1 1", "", "PACC", "", "",
         *(f"ALFA {alpha:.3f}" for alpha in alphas), "PACC", "PWRT 1", polar_name, "", "QUIT", "",
@@ -108,11 +108,15 @@ def xfoil_pass(executable, root, case, alphas, suffix):
     return {**recovered, **native}, status, len(recovered.keys() - native.keys())
 
 
-def xfoil(executable, root, case, foil, alphas):
+def xfoil(executable, root, case, foil, alphas, *, paneling_commands=("PANE",)):
     root.mkdir(parents=True)
     write_coordinates(root / "section.dat", case.identifier, foil.coordinates)
-    positive, pos_status, pos_recovered = xfoil_pass(executable, root, case, alphas[alphas >= 0.], "positive")
-    negative, neg_status, neg_recovered = xfoil_pass(executable, root, case, alphas[alphas <= 0.][::-1], "negative")
+    positive, pos_status, pos_recovered = xfoil_pass(
+        executable, root, case, alphas[alphas >= 0.], "positive", paneling_commands,
+    )
+    negative, neg_status, neg_recovered = xfoil_pass(
+        executable, root, case, alphas[alphas <= 0.][::-1], "negative", paneling_commands,
+    )
     rows = []
     for alpha in alphas:
         table, status = (negative, neg_status) if alpha < 0. else (positive, pos_status)

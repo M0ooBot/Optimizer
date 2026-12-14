@@ -1,0 +1,367 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.12.14",
+    "bindings": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "matplotlib": "3.11.1"
+    },
+    "xfoil_version": "6.99",
+    "xfoil_binary_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd",
+    "xfoil_upstream_6_99_source_sha256": "5c0250643f52ce0e75d7338ae2504ce7907f2d49a30f921826717b8ac12ebe40",
+    "xfoil_panels": [
+      160,
+      240
+    ],
+    "xfoil_iteration_cap": 160,
+    "neuralfoil_model_size": "medium",
+    "upper_and_lower_forced_transition_xc": [
+      1.0,
+      1.0
+    ]
+  },
+  "source_coordinates_sha256": "288b6bfe500406ec4ed81fae4b438e0f40abc30fc4861cee38ca2ab8b1e7a738",
+  "fits": {
+    "n_weights_per_side": 8,
+    "samples_per_side": 200,
+    "normalize_then_restore": {
+      "rotation_deg": 0.03724374118778157,
+      "scale": 1.000039790324779,
+      "translation_chord": [
+        -4e-05,
+        -0.00053
+      ]
+    },
+    "vertical_offsets": {
+      "upper": {
+        "rms_offset_fraction_chord": 0.00038344249500494204,
+        "max_abs_vertical_offset_fraction_chord": 0.0015979207778698207,
+        "x_at_max_abs_offset": 0.00086
+      },
+      "lower": {
+        "rms_offset_fraction_chord": 0.00035134341358315855,
+        "max_abs_vertical_offset_fraction_chord": 0.0011132695083828292,
+        "x_at_max_abs_offset": 1.0
+      }
+    }
+  },
+  "scope": "Ncrit 9, Mach 0, Xtr 1.0, attached as-built lift blocks only. The NeuralFoil Airfoil API uses the normalized fit internally and maps back to the original frame.",
+  "section_tunnel_moment_measured": false,
+  "lift_errors": {
+    "lift-102100": {
+      "raw-160": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.2142,
+          "mae": 0.2142,
+          "max_abs_error": 0.2519
+        },
+        "max_abs_raw_replay_cl_difference": 0.0
+      },
+      "raw-240": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.29159999999999997,
+          "mae": 0.29159999999999997,
+          "max_abs_error": 0.3549
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "cadd-arclength-160": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.20249999999999999,
+          "mae": 0.20249999999999999,
+          "max_abs_error": 0.23629999999999998
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "kulfan-160": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.03933999999999999,
+          "mae": 0.03933999999999999,
+          "max_abs_error": 0.04959999999999998
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "kulfan-240": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.03967999999999999,
+          "mae": 0.03967999999999999,
+          "max_abs_error": 0.049799999999999955
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "neuralfoil-original-api": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.034046004491852425,
+          "mae": 0.03646003245904185,
+          "max_abs_error": 0.05166642362529114
+        },
+        "max_abs_raw_replay_cl_difference": null
+      }
+    },
+    "lift-203700": {
+      "raw-160": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.19549999999999998,
+          "mae": 0.19549999999999998,
+          "max_abs_error": 0.2523
+        },
+        "max_abs_raw_replay_cl_difference": 0.0
+      },
+      "raw-240": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.23777999999999996,
+          "mae": 0.23777999999999996,
+          "max_abs_error": 0.31939999999999996
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "cadd-arclength-160": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.18579999999999997,
+          "mae": 0.18579999999999997,
+          "max_abs_error": 0.24089999999999995
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "kulfan-160": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.009959999999999986,
+          "mae": 0.020319999999999987,
+          "max_abs_error": 0.025900000000000003
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "kulfan-240": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.010079999999999987,
+          "mae": 0.020599999999999986,
+          "max_abs_error": 0.0263
+        },
+        "max_abs_raw_replay_cl_difference": null
+      },
+      "neuralfoil-original-api": {
+        "requested": 5,
+        "available": 5,
+        "common_cl_error": {
+          "n": 5,
+          "bias": 0.010589638904879004,
+          "mae": 0.01964218183292498,
+          "max_abs_error": 0.026941586372978055
+        },
+        "max_abs_raw_replay_cl_difference": null
+      }
+    }
+  },
+  "setup": [
+    {
+      "reynolds": 102100,
+      "method": "raw-160",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 43,
+      "valid": 43,
+      "input_warning_turn_deg": 63.8,
+      "input_warning_point_one_based": 47,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 160,
+      "max_saved_panel_turn_deg": 32.068596424744186,
+      "max_saved_le_turn_deg": 23.763085900077407,
+      "input_sha256": "d69b639578e503e1925037e70f872b9668263bbcf0d6f65f7cbfe5fe7c88f3d5"
+    },
+    {
+      "reynolds": 102100,
+      "method": "raw-240",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 43,
+      "valid": 43,
+      "input_warning_turn_deg": 63.8,
+      "input_warning_point_one_based": 47,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 240,
+      "max_saved_panel_turn_deg": 40.82395429580333,
+      "max_saved_le_turn_deg": 16.323983958422307,
+      "input_sha256": "d69b639578e503e1925037e70f872b9668263bbcf0d6f65f7cbfe5fe7c88f3d5"
+    },
+    {
+      "reynolds": 102100,
+      "method": "cadd-arclength-160",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 43,
+      "valid": 42,
+      "input_warning_turn_deg": 63.8,
+      "input_warning_point_one_based": 47,
+      "cadd_added_buffer_points": 4,
+      "saved_panel_nodes": 160,
+      "max_saved_panel_turn_deg": 31.750562073413466,
+      "max_saved_le_turn_deg": 24.71723593987463,
+      "input_sha256": "d69b639578e503e1925037e70f872b9668263bbcf0d6f65f7cbfe5fe7c88f3d5"
+    },
+    {
+      "reynolds": 102100,
+      "method": "kulfan-160",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 43,
+      "valid": 43,
+      "input_warning_turn_deg": null,
+      "input_warning_point_one_based": null,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 160,
+      "max_saved_panel_turn_deg": 14.352709827315932,
+      "max_saved_le_turn_deg": 14.352709827315932,
+      "input_sha256": "eeb04375f8ed138632dcc0356f4497ab15e553f1727107f3c67bdf8a64178cd5"
+    },
+    {
+      "reynolds": 102100,
+      "method": "kulfan-240",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 43,
+      "valid": 43,
+      "input_warning_turn_deg": null,
+      "input_warning_point_one_based": null,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 240,
+      "max_saved_panel_turn_deg": 9.689785751650854,
+      "max_saved_le_turn_deg": 9.689785751650854,
+      "input_sha256": "eeb04375f8ed138632dcc0356f4497ab15e553f1727107f3c67bdf8a64178cd5"
+    },
+    {
+      "reynolds": 102100,
+      "method": "neuralfoil-original-api",
+      "batch": "ok",
+      "requested": 43,
+      "valid": 43
+    },
+    {
+      "reynolds": 203700,
+      "method": "raw-160",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 41,
+      "valid": 40,
+      "input_warning_turn_deg": 63.8,
+      "input_warning_point_one_based": 47,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 160,
+      "max_saved_panel_turn_deg": 32.068596424744186,
+      "max_saved_le_turn_deg": 23.763085900077407,
+      "input_sha256": "db1291db51a81fcada1189b3d205921d48ec9d57b869ca11eb3e1f747ba36023"
+    },
+    {
+      "reynolds": 203700,
+      "method": "raw-240",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 41,
+      "valid": 41,
+      "input_warning_turn_deg": 63.8,
+      "input_warning_point_one_based": 47,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 240,
+      "max_saved_panel_turn_deg": 40.82395429580333,
+      "max_saved_le_turn_deg": 16.323983958422307,
+      "input_sha256": "db1291db51a81fcada1189b3d205921d48ec9d57b869ca11eb3e1f747ba36023"
+    },
+    {
+      "reynolds": 203700,
+      "method": "cadd-arclength-160",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 41,
+      "valid": 41,
+      "input_warning_turn_deg": 63.8,
+      "input_warning_point_one_based": 47,
+      "cadd_added_buffer_points": 4,
+      "saved_panel_nodes": 160,
+      "max_saved_panel_turn_deg": 31.750562073413466,
+      "max_saved_le_turn_deg": 24.71723593987463,
+      "input_sha256": "db1291db51a81fcada1189b3d205921d48ec9d57b869ca11eb3e1f747ba36023"
+    },
+    {
+      "reynolds": 203700,
+      "method": "kulfan-160",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 41,
+      "valid": 41,
+      "input_warning_turn_deg": null,
+      "input_warning_point_one_based": null,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 160,
+      "max_saved_panel_turn_deg": 14.352709827315932,
+      "max_saved_le_turn_deg": 14.352709827315932,
+      "input_sha256": "fc204ffa762bdde02b892aef40d00c21b0d166823308e7ec9bb767fbb011b138"
+    },
+    {
+      "reynolds": 203700,
+      "method": "kulfan-240",
+      "positive_pass": "ok",
+      "negative_pass": "ok",
+      "console_recovered": 0,
+      "requested": 41,
+      "valid": 41,
+      "input_warning_turn_deg": null,
+      "input_warning_point_one_based": null,
+      "cadd_added_buffer_points": null,
+      "saved_panel_nodes": 240,
+      "max_saved_panel_turn_deg": 9.689785751650854,
+      "max_saved_le_turn_deg": 9.689785751650854,
+      "input_sha256": "fc204ffa762bdde02b892aef40d00c21b0d166823308e7ec9bb767fbb011b138"
+    },
+    {
+      "reynolds": 203700,
+      "method": "neuralfoil-original-api",
+      "batch": "ok",
+      "requested": 41,
+      "valid": 41
+    }
+  ]
+}

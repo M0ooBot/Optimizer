@@ -87,3 +87,27 @@ def test_console_recovery_requires_native_stored_point_marker():
     assert set(points) == {0.}
     assert points[0.]["top_xtr"] == .8211
     assert points[0.]["cd"] == .0142
+
+
+
+def test_as_built_common_kulfan_contour_preserves_the_angle_reference():
+    from aerosandbox import Airfoil
+    from tools.aero29.sections.contour import kulfan_in_original_frame, turn_angles
+    from tools.aero29.sections.sources import GEOMETRIES, SOURCES
+
+    contour = np.loadtxt(SOURCES / GEOMETRIES["as-built"], skiprows=1)
+    assert contour[46:48].tolist() == [[.00004, .00053], [.00631, -.00670]]
+    turns = turn_angles(contour)
+    assert np.argmax(np.abs(turns)) + 2 == 47
+    assert abs(turns[45]) == pytest.approx(63.8, abs=.1)
+
+    foil = Airfoil("MH45 as-built", coordinates=contour)
+    output, metadata = kulfan_in_original_frame(foil)
+    x, y = metadata["translation_chord"]
+    scale = metadata["scale"]
+    angle = np.radians(metadata["rotation_deg"])
+    actual = output.translate(translate_x=x, translate_y=y).scale(scale_x=scale, scale_y=scale).rotate(angle=angle)
+    reference = foil.normalize().to_kulfan_airfoil(
+        n_weights_per_side=8, normalize_coordinates=False,
+    ).to_airfoil(n_coordinates_per_side=200)
+    np.testing.assert_allclose(actual.coordinates, reference.coordinates, rtol=0, atol=1e-14)
