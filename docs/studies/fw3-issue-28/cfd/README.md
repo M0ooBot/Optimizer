@@ -274,13 +274,16 @@ deflected geometry. [Frozen cruise state](../baseline/manifest.json)
 | Condition at 12 m/s | CL | CD | CM at forward CG | Pitch, N·m |
 | --- | ---: | ---: | ---: | ---: |
 | [Finned neutral SA, 3.39444°](b19-finned-12ms-a3.39444.json) | .114665 | .029424 | +.021564 | +.13673 |
+| [Finned neutral SA, 5.89444°](b19-finned-12ms-a5.89444.json) | .333968 | .034643 | +.004850 | +.03075 |
 | [Finned neutral SA, 8.39444°](b19-finned-12ms-a8.39444.json) | .550994 | .046490 | −.012514 | −.07935 |
 | Finned neutral AVL, 3.39444° | .070435 | .002117 induced | +.040400 | +.25617 |
+| Finned neutral AVL, 5.89444° | .301891 | .006258 induced | +.028615 | +.18145 |
 | Finned neutral AVL, 8.39444° | .533695 | .015466 induced | +.015923 | +.10096 |
 
 | SA case | Last-80 max residual | Last-80 lift drift, N | Last-80 drag drift, N | Last-80 pitch drift, N·m | Median / max y+ |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 3.39444° | 7.19e−6 | +3.52e−5 | +1.79e−8 | −1.78e−6 | 58.39 / 214.76 |
+| 5.89444° | 8.23e−6 | +1.13e−4 | +2.61e−7 | −6.05e−6 | 58.67 / 225.52 |
 | 8.39444° | 8.47e−6 | +2.27e−4 | +1.35e−6 | −1.23e−5 | 58.53 / 239.47 |
 
 At the forward CG of 306.494 mm, SA gives a body-normal secant neutral
@@ -296,16 +299,21 @@ CM offsets at the shared low and high attitudes are −0.01884 and
 point. [Neutral secants](comparison.json), [review band](../README.md),
 [AVL centre-angle reference](../cruise/b19-neutral-pitch.json)
 
-At 5.89444° the neutral CFD endpoint interpolant is CM +0.004525 versus
-direct AVL +0.028615. Using AVL's local symmetric-control derivative
-−0.005852 CM/° at the same state, that difference is equivalent to
-+4.12° of AVL command at fixed α, beyond the ±2° review band. A linear
-zero-CM calculation gives +4.89° using the AVL intercept and +0.77° if
-the CFD neutral intercept is substituted while keeping the AVL control
-derivative. This is conditional on fixed α and the AVL derivative.
-Lift is free to change, and the CFD loads used here have neutral
-elevons. The direct CFD centre angle and a coarser-grid finned comparison
-are queued. [Equivalent command calculation](b19-finned-neutral-command-equivalent.json)
+At 5.89444° direct neutral CFD gives CM +0.004850 versus direct AVL
++0.028615. The approximate CFD endpoint interpolant was +0.004525.
+Using AVL's local symmetric-control derivative −0.005852 CM/° at the
+same state, the direct neutral moment difference is equivalent to
++4.06° of AVL command at fixed α, beyond the ±2° review band. A linear
+zero-CM calculation at that attitude gives +4.89° using the AVL
+intercept and +0.83° substituting the direct CFD neutral intercept.
+Both calculations use AVL's control derivative and allow lift to
+change. They test sensitivity to the neutral moment intercept.
+The CFD loads here use neutral elevons; comparing trimmed operation
+requires the deflected geometry and a coupled lift and moment solution.
+The coarser comparison uses the same surface and measures this offset
+at the same centre angle before repeating the two pitch endpoints.
+[Direct equivalent command calculation](b19-finned-neutral-command-equivalent-direct.json),
+[endpoint interpolation check](b19-finned-neutral-command-equivalent.json)
 
 The bare SA grids at the issue speed give secant neutral points of
 293.65 mm aft across 0°–4°, 295.18 mm aft across 4°–8° and 298.59 mm
@@ -393,6 +401,9 @@ b19=~/fw1-b/iteration19/flying-wing-1/runs/development_screen-a2f7ff2f38ca418da9
 B19_SPEED_M_S=12 bash tools/aero29/cfd/run-b19-sa.sh \
     "$a/meshFull" "$s/b19-issue28-full-center-sa-12" 5.89444
 bash tools/aero29/cfd/reduce-finned-pitch.sh "$s/b19-issue28-full-center-sa-12" "$d" 5.89444
+"$PYTHON" -m tools.aero29.cfd.avl_equivalent_command --run "$b19" --manifest "$d/../baseline/manifest.json" \
+    --avl ~/.local/bin/avl --avl-neutral "$d/../cruise/b19-neutral-pitch.json" \
+    --cfd-centre "$d/b19-finned-12ms-a5.89444.json" --output "$d/b19-finned-neutral-command-equivalent-direct.json"
 bash tools/aero29/cfd/run-finned-coarse-sa.sh "$a/meshFull" "$s/b19-issue28-full-coarse-sa-12"
 CASE_PREFIX=coarse- bash tools/aero29/cfd/reduce-finned-pitch.sh \
     "$s/b19-issue28-full-coarse-sa-12/cases" "$d" 3.39444 5.89444 8.39444
