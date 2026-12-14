@@ -228,3 +228,20 @@ def test_exit_and_wait_timeout_classification(prepared, monkeypatch, returncode,
         assert process.returncode == -9
     assert invocations == [1]
     assert list(work_dir.iterdir()) == []
+
+
+def test_crash_between_timeout_poll_and_kill_stays_a_crash(prepared, monkeypatch):
+    model, work_dir = prepared
+
+    class CrashingAtTimeout(TestProcess):
+        def communicate(self, _deck, *, timeout):
+            raise native.subprocess.TimeoutExpired("AVL", timeout)
+
+        def kill(self):
+            # The process independently faults between poll() and the signal reaching it.
+            self.returncode = -11
+
+    process = CrashingAtTimeout(None)
+    monkeypatch.setattr(native.subprocess, "Popen", lambda *a, **k: process)
+    with pytest.raises(RuntimeError, match="AVL exited with code -11"):
+        native.run_native(model, work_dir, cutoff=perf_counter() + 1.)

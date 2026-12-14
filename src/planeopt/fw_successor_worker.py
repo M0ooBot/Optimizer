@@ -25,6 +25,12 @@ def read_message(directory, name):
     return None
 
 
+def publish_loads(directory, payload):
+    """Publish payload first, then attest the first sampled time it was available."""
+    write_message(directory, "loads.json", payload)
+    write_message(directory, "completion.json", {"available_at": perf_counter()})
+
+
 def _solve(directory):
     from .fw_successor_native import prepare_native, run_native
 
@@ -52,8 +58,7 @@ def _solve(directory):
             if name != Path(name).name:
                 raise ValueError(f"Invalid native artifact name {name!r}")
             (artifacts / name).write_bytes(data)
-    write_message(directory, "loads.json", dict(loads=result.loads, counts=result.counts,
-                                               finished_at=perf_counter()))
+    publish_loads(directory, dict(loads=result.loads, counts=result.counts))
 
 
 def _drain(process):
@@ -133,7 +138,9 @@ def _supervise(directory, parent_pid):
     if status not in (None, 0):
         return 1
     if descendants and status == 0:
-        raise RuntimeError("Successor worker exited with unreaped solver descendants")
+        report = read_message(directory, "error.json")
+        if not report or report["type"] != "NativeCutoff":
+            raise RuntimeError("Successor worker exited with unreaped solver descendants")
     return 0
 
 
@@ -141,6 +148,8 @@ if __name__ == "__main__":
     mode, folder, *args = sys.argv[1:]
     directory = Path(folder)
     if mode == "compute":
+        from .fw_successor_native import NativeCutoff
+
         try:
             _solve(directory)
         except (Exception, KeyboardInterrupt) as error:
@@ -148,7 +157,7 @@ if __name__ == "__main__":
                 type=type(error).__name__, message=str(error),
                 at=perf_counter(),
             ))
-            if type(error).__name__ == "NativeCutoff":
+            if isinstance(error, NativeCutoff):
                 sys.exit(0)
             traceback.print_exc()
             sys.exit(1)

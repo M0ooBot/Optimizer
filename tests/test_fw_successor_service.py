@@ -93,7 +93,13 @@ def test_worker_rejects_native_crash_and_missing_outputs(case, commands, message
 
 def hanging_solver(case):
     pid_file = case[0].parent / "child-pids"
-    return executable(case, f"sleep 120 &\nprintf '%s\\n' \"$$\" \"$!\" > '{pid_file}'\nwait"), pid_file
+    affinity_file = case[0].parent / "solver-affinity"
+    return executable(case, f"""
+        awk '/^Cpus_allowed_list:/ {{print $2}}' /proc/$$/status > '{affinity_file}'
+        sleep 120 &
+        printf '%s\\n' "$$" "$!" > '{pid_file}'
+        wait
+    """), pid_file
 
 
 def assert_reaped(pid_file):
@@ -112,6 +118,7 @@ def test_single_worker_deadline_interrupts_real_descendants(case):
     finally:
         os.sched_setaffinity(0, affinity)
     assert record["runtime"]["allowed_cpus"] == [cpu]
+    assert (case[0].parent / "solver-affinity").read_text().strip() == str(cpu)
     assert perf_counter() - start < 14
     assert record["status"] == "inconclusive" and record["reason_code"] == "deadline"
     assert record["cases"][0]["status"] == "interrupted"
@@ -269,7 +276,7 @@ def test_cancel_on_either_side_of_commit(case, monkeypatch, commit_first, direct
     from planeopt import fw_successor_store
 
     original = fw_successor_store.save_successor_run
-    waiting, cancelled = Event(), Event()
+    waiting, cancelled, release = Event(), Event(), Event()
     stop = Event()
     stop.set()
     records = []
@@ -284,11 +291,13 @@ def test_cancel_on_either_side_of_commit(case, monkeypatch, commit_first, direct
             record = original(*args, commit=commit, **kwargs)
             waiting.set()
             assert cancelled.wait(5)
+            assert release.wait(5)
             return record
 
         def before_commit(rename):
             waiting.set()
             assert cancelled.wait(5)
+            assert release.wait(5)
             commit(rename)
 
         return original(*args, commit=before_commit, **kwargs)
@@ -311,6 +320,12 @@ def test_cancel_on_either_side_of_commit(case, monkeypatch, commit_first, direct
             task = asyncio.create_task(request())
             await await_gate()
             task.cancel()
+            with anyio.fail_after(5):
+                while not cancelled.is_set():
+                    await anyio.sleep(.005)
+            task.cancel()
+            await anyio.sleep(.01)
+            release.set()
             if commit_first:
                 await task
             else:
@@ -321,6 +336,7 @@ def test_cancel_on_either_side_of_commit(case, monkeypatch, commit_first, direct
             tasks.start_soon(request)
             await await_gate()
             tasks.cancel_scope.cancel()
+            release.set()
 
     anyio.run(execute)
     if commit_first:
@@ -369,3 +385,28 @@ def test_crashed_supervisor_guardian_reaps_detached_solver_descendant(case):
         run(case, avl_command=script)
     assert_reaped(pid_file)
     assert_nothing_published(case)
+
+
+def test_loads_become_complete_only_after_atomic_payload_publication(tmp_path, monkeypatch):
+    from planeopt import fw_successor_worker as protocol
+
+    now = [1.]
+    write = protocol.write_message
+
+    def delay_payload(directory, name, value):
+        if name == "loads.json":
+            now[0] += 2.
+        write(directory, name, value)
+
+    class Reader:
+        def read(self, name):
+            return protocol.read_message(tmp_path, name + ".json")
+
+    monkeypatch.setattr(protocol, "perf_counter", lambda: now[0])
+    monkeypatch.setattr(protocol, "write_message", delay_payload)
+    payload = {"loads": {"value": 4}, "counts": {"native_invocations": 1}}
+    write(tmp_path, "loads.json", payload)
+    assert service._completed_loads(Reader(), cutoff=2.) is None
+    protocol.publish_loads(tmp_path, payload)
+    assert service._completed_loads(Reader(), cutoff=2.) is None
+    assert service._completed_loads(Reader(), cutoff=3.1) == payload

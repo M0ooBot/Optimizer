@@ -6,6 +6,7 @@ from importlib.metadata import version
 from math import cos, isfinite, radians, sin
 from pathlib import Path
 import re
+from signal import SIGKILL
 import subprocess
 from time import perf_counter
 
@@ -221,10 +222,10 @@ def _run(prepared, directory, cutoff, on_invocation, on_before_invocation):
             except subprocess.TimeoutExpired as error:
                 if process.poll() is None:
                     process.kill()
-                    process.wait()
-                    if caller_limited:
-                        raise NativeCutoff("Native cruise work cutoff expired") from error
-                    raise
+                    if process.wait() == -SIGKILL:
+                        if caller_limited:
+                            raise NativeCutoff("Native cruise work cutoff expired") from error
+                        raise
             except BaseException:
                 process.kill()
                 process.wait()

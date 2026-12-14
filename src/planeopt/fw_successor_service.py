@@ -164,6 +164,16 @@ class _Worker:
                     allowed_cpus=sorted(os.sched_getaffinity(0)))
 
 
+def _completed_loads(worker, cutoff):
+    completion = worker.read("completion")
+    if completion is None or completion["available_at"] >= cutoff:
+        return None
+    payload = worker.read("loads")
+    if payload is None:
+        raise RuntimeError("Successor worker marked a missing loads payload complete")
+    return payload
+
+
 def _validate_bindings(frozen, revision, snapshot_hashes, design_name, catalog):
     bindings = dict(frozen, snapshot_hashes=snapshot_hashes, cg_policy=CG_POLICY, design_folder=design_name)
     if (bindings.get("revision") != revision or bindings.get("engine") != ENGINE or bindings.get("policy") != POLICY
@@ -235,19 +245,33 @@ async def _run_to_commit(work, handoff):
             finally:
                 done.set()
 
-    with anyio.CancelScope() as delivery:
-        async with anyio.create_task_group() as tasks:
-            tasks.start_soon(perform)
-            try:
-                await done.wait()
-            except anyio.get_cancelled_exc_class():
-                delivery.shield = True
-                handoff.cancel()
-                await done.wait()
-                if not handoff.committed:
-                    raise
-            finally:
-                delivery.shield = True
+    cancellation = anyio.get_cancelled_exc_class()
+    interrupted = None
+    try:
+        with anyio.CancelScope() as delivery:
+            async with anyio.create_task_group() as tasks:
+                tasks.start_soon(perform)
+                try:
+                    await done.wait()
+                except cancellation as failure:
+                    interrupted = failure
+                    delivery.shield = True
+                    handoff.cancel()
+                    # Shielding stops level cancellation from an AnyIO scope,
+                    # but direct asyncio Task.cancel() can still arrive repeatedly.
+                    while not done.is_set():
+                        try:
+                            await done.wait()
+                        except cancellation:
+                            continue
+                finally:
+                    delivery.shield = True
+    except cancellation as failure:
+        # A direct cancellation can also land on the task group's exit checkpoint.
+        interrupted = failure
+        handoff.cancel()
+    if interrupted is not None and not handoff.committed:
+        raise interrupted
     if error is not None:
         raise error
     return value
@@ -365,7 +389,7 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                             geometry = prepared["geometry"]
                             phases["bindings_s"] = perf_counter() - worker_started
                             emit("geometry", geometry=geometry)
-                if (candidate := worker.read("loads")) is not None and candidate["finished_at"] < completion_cutoff:
+                if (candidate := _completed_loads(worker, completion_cutoff)) is not None:
                     outcome = candidate
                     emit("loads", loads=outcome["loads"], solver_counts=outcome["counts"])
                     break
@@ -410,9 +434,9 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
             if stop_reason == "deadline":
                 return _not_started(revision, started, deadline, phases, "bindings")
             raise RuntimeError("Successor worker omitted geometry or bindings")
-        if outcome is None and (candidate := worker.read("loads")) is not None:
-            if candidate["finished_at"] < completion_cutoff:
-                outcome = candidate
+        if outcome is None:
+            outcome = _completed_loads(worker, completion_cutoff)
+            if outcome is not None:
                 emit("loads", loads=outcome["loads"], solver_counts=outcome["counts"])
         if outcome is None and stop_reason is None:
             raise RuntimeError("Successor worker omitted its completed case")
