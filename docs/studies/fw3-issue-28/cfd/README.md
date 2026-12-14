@@ -27,11 +27,15 @@ moments about the aircraft datum and the full translation to the CG.
 | [Bare 4°, fine](b19-fine-4.json) | 719,232 | 2.3355 | 0.3391 | +0.0755 | 0.3941 | 1.1608 | 49.70% |
 | [Finned 4°, original](b19-finned-4.json) | 729,729 | 2.3671 | 0.4407 | +0.0710 | 0.3987 | 1.1521 | 48.67% |
 | [Bare 8°, fine](b19-fine-8.json) | 719,232 | 5.6341 | 0.5322 | +0.1129 | 0.8078 | 2.3828 | 42.29% |
+| [Bare 12°, fine](b19-fine-12.json) | 719,232 | 8.8289 | 0.9048 | +0.1379 | 1.2080 | 3.5587 | 40.31% |
 
-The fine-grid lift slope is 0.8244 N/° from 0° to 4° and 0.8247 N/° from
-4° to 8°. The centre and outer bands therefore gain lift at almost the same
-rates across these two intervals, despite the change in the centre's fraction
-of total lift. The 0° shares divide signed local loads by negative total lift.
+The fine-grid lift slopes are 0.8244 N/° from 0° to 4°, 0.8247 N/° from
+4° to 8° and 0.7987 N/° from 8° to 12°. Over 8°–12° the centre gains less
+lift per degree and the outermost bands gain more. The 12° sample reaches
+CL 0.62684 and roughly 98% of the nominal 0.9192 kg weight at the issue
+speed. Its 0.00606 N last-window range is small relative to the change in
+lift, and the peak still lies farther inboard than the outer tips. The
+0° shares divide signed local loads by negative total lift.
 The [published finned strips](../b19-4deg-strips.csv) cover ±475 mm and
 integrate to 2.306669 N. The remaining 0.060438 N closes to the 2.367107 N
 full-wing force. Comparing the two bare grids, drag changes by −2.49% and
@@ -58,6 +62,7 @@ bare grid, with the same viscosity, relaxation and numerics.
 | Bare fine 0° | 4.74e−6 | 0.000016 | +0.000008 | 27.10 | 102.65 |
 | Bare fine 4° | 1.47e−5 | 0.00101 | +0.00049 | 27.69 | 99.82 |
 | Bare fine 8° | 1.93e−5 | 0.00285 | +0.00140 | 28.67 | 108.27 |
+| Bare fine 12° | 1.81e−5 | 0.00606 | +0.00299 | 29.76 | 116.63 |
 | Finned 4° | 4.73e−6 | 0.000070 | +0.000033 | 48.26 | 179.03 |
 | C4 fine 5° | 1.59e−4 | 0.01710 | +0.00862 | 26.16 | 99.39 |
 | C4 sweep-only fine 5° | 1.44e−4 | 0.01634 | +0.00823 | 26.24 | 100.18 |
@@ -80,7 +85,7 @@ independent measurements.
 The shear diagnostic measures surface area where traction on the wing points
 against the freestream when projected onto its drag axis. Upper and lower
 faces are classified by the direction of their area vectors. The reported
-B19 0°, 4° and 8° fine-grid snapshots have zero reverse projected traction.
+B19 0°, 4°, 8° and 12° fine-grid snapshots have zero reverse projected traction.
 This is an observation of the steady model at its resolved wall scale.
 A physical separation verdict requires near-wall flow measurements or
 a validated wall-resolved model. Both the wall treatment and absent prism
@@ -196,8 +201,8 @@ control authority require the deflected geometry. The stock AVL replay
 at the exact neutral angles and CG gives 321.990 mm aft and 5.323% static
 margin, with CL 0.07044 / 0.53370 and CM +0.04040 / +0.01592. The native AVL derivative at the neutral centre angle gives 321.882 mm
 aft. The separate saved deflected AVL neutral point is 322.226 mm aft. The bare SA grids
-at the issue speed give 293.65 mm aft across 0°–4° and 295.18 mm aft across
-4°–8°, both ahead of the 306.494 mm pitch reference. Those are different
+at the issue speed give 293.65 mm aft across 0°–4°, 295.18 mm aft across
+4°–8° and 298.59 mm aft across 8°–12°, all ahead of the 306.494 mm pitch reference. Those are different
 geometry and speed conditions from the finned cruise secant.
 [Frozen cruise state](../baseline/manifest.json), [paired AVL result](b19-finned-12ms-avl.json)
 
