@@ -1,0 +1,116 @@
+{
+  "thesis_appendix_A": "https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=135",
+  "thesis_Table5_1": "https://fileserver-az.core.ac.uk/download/pdf/10208582.pdf#page=75",
+  "source_sha256": {
+    "docs\\studies\\fw-study-1\\fx_geometry\\appendix-a-independent.csv": "a4d5c6fc8a70c170ff0b221e0e8ab74f09c5e0c26631ca31c17dac94a9f93fc3",
+    "docs\\studies\\fw3-issue-28\\cfd\\fx63137-ananda-coordinates.csv": "e35a8465e4d9e6ca0ea58363f025a2963118a11a0add128309765254208cc93f",
+    "docs\\studies\\fw3-issue-28\\tunnel\\ananda-full-size-raw.tar.gz": "bb34a81af10c34161878a2cebb32faa53c507314674e0b4465bc7b554626e26b",
+    "docs\\studies\\fw3-issue-28\\tunnel\\ananda-raw.tar.gz": "25cabe84f845d66f8363ec948eabf9c54f57a62bb8d5f41b3e8c2186ed0b495e"
+  },
+  "section_points": 69,
+  "max_archive_section_difference": 0.0,
+  "AVL_emitted_archived_deck_equal_geometry": true,
+  "AVL_AFIL_equal_archive": true,
+  "solver_AFIL_formation": "AeroSandbox cosine spline repanelling, six decimals",
+  "AVL_CLAF": 1.1054236869365806,
+  "AVL_internal_camber_slope": "unextracted; AFIL input and native strip geometry retained",
+  "measured_as_built_coordinates": "unavailable",
+  "VSM_shape_fit": {
+    "normalization": {
+      "rotation_angle": 0.13813985674109833,
+      "x_translation": -0.0,
+      "y_translation": -0.002411,
+      "scale_factor": 0.9999970935521711
+    },
+    "weights": {
+      "upper": [
+        0.21066700172340416,
+        0.13314402244395862,
+        0.4636749363709699,
+        0.1935118272477332,
+        0.37265689867783497,
+        0.3850002507429777,
+        0.19763020071594112,
+        0.482061068743363
+      ],
+      "lower": [
+        -0.17056047934823151,
+        -0.18902498133306223,
+        0.05206672700299396,
+        -0.14678624690578737,
+        0.1160692203370367,
+        0.056450067794374115,
+        0.13269353745323884,
+        0.4077765782533829
+      ],
+      "leading_edge": 0.4545424441430213,
+      "TE_thickness": 0.006678003969491773
+    },
+    "re_grid": [
+      35000.0,
+      44031.07257431702,
+      55392.43862985075,
+      69685.38529655314,
+      87666.35021033644,
+      110286.95509819496,
+      138744.36925511612,
+      174544.6683414245,
+      219582.54169146775,
+      276241.56655057165,
+      347520.3561380356,
+      437191.2577761821,
+      550000.0
+    ]
+  },
+  "LL_shape_fit": {
+    "normalization": {
+      "rotation_angle": 0.13813985674109833,
+      "x_translation": 8.131516293641283e-20,
+      "y_translation": -0.002411,
+      "scale_factor": 0.9999970935521711
+    },
+    "weights": {
+      "upper": [
+        0.21114553841563932,
+        0.14722975768609095,
+        0.4369760685681633,
+        0.23419585569145684,
+        0.3298768833232794,
+        0.4153466619454257,
+        0.18336177673664855,
+        0.48599196338395523
+      ],
+      "lower": [
+        -0.1696404935964588,
+        -0.17696109436687862,
+        0.030709694105410783,
+        -0.11472191035742678,
+        0.08216301901831163,
+        0.08110441754262085,
+        0.12066289619066586,
+        0.4117942217298157
+      ],
+      "leading_edge": 0.43489130404660364,
+      "TE_thickness": 0.006702997421948652
+    }
+  },
+  "VSM_span_panels": 64,
+  "LL_span_panels": 64,
+  "AVL_span_panels": 192,
+  "LL_max_bound_center_archive_diff_m": 4.97241137153992e-13,
+  "VSM_projected_area_m2": 0.03161283999999999,
+  "LL_panel_area_m2": 0.03161284,
+  "print_precision_x_over_c": 1e-06,
+  "peak_working_set_MiB": 276.390625,
+  "elapsed_after_import_s": 0.5140143000026001,
+  "elapsed_from_module_start_s": 3.1287636999986717,
+  "versions": {
+    "VSM": "2.3.0",
+    "aerosandbox": "4.2.10",
+    "neuralfoil": "0.3.3",
+    "numpy": "2.2.6",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2"
+  },
+  "aerodynamic_states_computed": 0
+}

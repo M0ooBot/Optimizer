@@ -1,0 +1,97 @@
+Ananda-80000-full-size
+#Mach
+0        ! AeroSandbox note: This is overwritten later to match the current OperatingPoint Mach during the AVL run.
+#IYsym   IZsym   Zsym
+0       0   0
+#Sref    Cref    Bref
+0.03161284 0.0889 0.3556
+#Xref    Yref    Zref
+0.022225 0.0 0.0
+# CDp
+0
+#===============================================================================
+SURFACE
+Ananda-80000-full-size right
+#Nchordwise  Cspace  [Nspanwise   Sspace]
+12   1
+
+COMPONENT
+1
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+0 0 0 0.0889 0   96   0
+
+AFIL
+C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af0
+
+CLAF
+1.1054236869365806  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+0 0.1778 0 0.0889 0   12   1
+
+AFIL
+C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af1
+
+CLAF
+1.1054236869365806  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#===============================================================================
+SURFACE
+Ananda-80000-full-size left
+#Nchordwise  Cspace  [Nspanwise   Sspace]
+12   1
+
+COMPONENT
+1
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+0 -0.1778 0 0.0889 0   96   0
+
+AFIL
+C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af2
+
+CLAF
+1.1054236869365806  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
+#--------------------------------------------------
+SECTION
+#Xle    Yle    Zle     Chord   Ainc  [Nspanwise   Sspace]
+0 -0 0 0.0889 0   12   1
+
+AFIL
+C:\Users\M0obo\.codex\worktrees\fw-study-1\Optimizer\docs\studies\fw-study-1\fx_geometry\audit\avl-emitted\wing.avl.af3
+
+CLAF
+1.1054236869365806  # Computed using rule from avl_doc.txt
+
+CDCL
+#CL1  CD1  CL2  CD2  CL3  CD3
+0 0 0 0 0 0
+
