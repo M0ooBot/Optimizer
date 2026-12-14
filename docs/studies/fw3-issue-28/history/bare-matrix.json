@@ -1,0 +1,1721 @@
+[
+  {
+    "case": "c4",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.14522552009543677,
+        "lift_n": 2.0578910506376467,
+        "closure_n": 8.881784197001252e-16,
+        "within_50_mm_n": 0.15525669567925235,
+        "within_150_mm_n": 0.6582819929950631,
+        "inner_60pct_semispan_n": 1.635960330894582,
+        "outer_40pct_main_n": 0.4219307197430655,
+        "outside_main_semispan_n": -8.881784197001252e-16,
+        "within_150_mm_share": 0.3198818483568853,
+        "inner_60pct_semispan_share": 0.7949693597178881,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.2721607044225933,
+        "lift_n": 3.8566023216748055,
+        "closure_n": -1.7763568394002505e-15,
+        "within_50_mm_n": 0.19779014358692232,
+        "within_150_mm_n": 0.8636537996362865,
+        "inner_60pct_semispan_n": 2.456539444940622,
+        "outer_40pct_main_n": 1.4000628767341823,
+        "outside_main_semispan_n": 1.3322676295501878e-15,
+        "within_150_mm_share": 0.22394162726667338,
+        "inner_60pct_semispan_share": 0.6369698610443768,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3248577439342434,
+        "lift_n": 4.603335856764625,
+        "closure_n": 3.552713678800501e-15,
+        "within_50_mm_n": 0.20797808329415224,
+        "within_150_mm_n": 0.919982749657491,
+        "inner_60pct_semispan_n": 2.77261795556971,
+        "outer_40pct_main_n": 1.8307179011949186,
+        "outside_main_semispan_n": -3.552713678800501e-15,
+        "within_150_mm_share": 0.19985132049523865,
+        "inner_60pct_semispan_share": 0.6023062496070831,
+        "mirror_right_minus_left_lift_n": 1.3322676295501878e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 222 at 11.49\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3691015911062805,
+        "lift_n": 5.230285011990793,
+        "closure_n": -1.7763568394002505e-15,
+        "within_50_mm_n": 0.21026822426112823,
+        "within_150_mm_n": 0.9351189893517584,
+        "inner_60pct_semispan_n": 2.985689311256869,
+        "outer_40pct_main_n": 2.244595700733922,
+        "outside_main_semispan_n": 1.7763568394002505e-15,
+        "within_150_mm_share": 0.1787892987108605,
+        "inner_60pct_semispan_share": 0.5708463887554824,
+        "mirror_right_minus_left_lift_n": 8.881784197001252e-16,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 0 at 15.00\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": {
+        "alpha_deg": 1.726061381480809,
+        "pitch_deg": 0.0,
+        "cl": 0.2,
+        "lift_n": 2.834062565980522,
+        "closure_n": 8.881784197001252e-16,
+        "within_50_mm_n": 0.17361053114291608,
+        "within_150_mm_n": 0.7469030790671529,
+        "inner_60pct_semispan_n": 1.9900528106957336,
+        "outer_40pct_main_n": 0.8440097552847887,
+        "outside_main_semispan_n": -4.440892098500626e-16,
+        "within_150_mm_share": 0.2635450212118875,
+        "inner_60pct_semispan_share": 0.7021908530121741,
+        "mirror_right_minus_left_lift_n": -2.220446049250313e-16,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      },
+      "0.250": {
+        "alpha_deg": 3.3016686574314207,
+        "pitch_deg": 0.0,
+        "cl": 0.25,
+        "lift_n": 3.5425782074756516,
+        "closure_n": 8.881784197001252e-16,
+        "within_50_mm_n": 0.19036453364156386,
+        "within_150_mm_n": 0.8277994072719115,
+        "inner_60pct_semispan_n": 2.3132804163417453,
+        "outer_40pct_main_n": 1.2292977911339054,
+        "outside_main_semispan_n": 8.881784197001252e-16,
+        "within_150_mm_share": 0.23367145586936236,
+        "inner_60pct_semispan_share": 0.6529934643249918,
+        "mirror_right_minus_left_lift_n": -2.220446049250313e-16,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      },
+      "0.300": null,
+      "0.350": null
+    },
+    "first_limit_fit": {
+      "status": "modelled_first_section_limit",
+      "mass_kg": 0.9012492547163965,
+      "speed_ms": 7.477036169744098,
+      "launch_times_1_2_ms": 8.972443403692917,
+      "aircraft_cl": 0.7966005666237991,
+      "first_eta": 0.9024481429821136,
+      "first_y_m": 0.47468772320859176,
+      "inboard_peak": {
+        "eta": 0.1414068633236011,
+        "y_m": 0.07438001010821418,
+        "utilization": 0.9193017756624576
+      },
+      "outboard_peak": {
+        "eta": 0.9024481429821136,
+        "y_m": 0.47468772320859176,
+        "utilization": 0.9999994869706382
+      },
+      "inboard_minus_outboard": -0.0806977113081806,
+      "outboard_last_tenth": {
+        "eta": 0.9024481429821136,
+        "y_m": 0.47468772320859176,
+        "utilization": 0.9999994869706382
+      },
+      "elevon_midpoint_utilization": 0.8735290032123286,
+      "elevon_midpoint_reserve": 0.12647099678767137
+    }
+  },
+  {
+    "case": "c4",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3046151501248013,
+        "lift_n": 4.31649196999618,
+        "closure_n": -2.7739499568468773e-06,
+        "within_50_mm_n": 0.785383385394679,
+        "within_150_mm_n": 2.1780014660719083,
+        "inner_60pct_semispan_n": 3.6816087573731853,
+        "outer_40pct_main_n": 0.63488043867304,
+        "outside_main_semispan_n": 2.7739499550705204e-06,
+        "within_150_mm_share": 0.5045767445442128,
+        "inner_60pct_semispan_share": 0.8529168553918202,
+        "mirror_right_minus_left_lift_n": 4.440892098500626e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.5392729332598778,
+        "lift_n": 7.641666164991659,
+        "closure_n": 3.8889637972161495e-06,
+        "within_50_mm_n": 1.151987790852775,
+        "within_150_mm_n": 3.2960476322597407,
+        "inner_60pct_semispan_n": 5.979629114242006,
+        "outer_40pct_main_n": 1.6620409397134495,
+        "outside_main_semispan_n": -3.888963796327971e-06,
+        "within_150_mm_share": 0.43132578172018826,
+        "inner_60pct_semispan_share": 0.7825033160485535,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6541885305321316,
+        "lift_n": 9.270056127374598,
+        "closure_n": -2.6942557944664713e-06,
+        "within_50_mm_n": 1.321285371341593,
+        "within_150_mm_n": 3.831372277385738,
+        "inner_60pct_semispan_n": 7.096904027699063,
+        "outer_40pct_main_n": 2.173149405419741,
+        "outside_main_semispan_n": 2.6942557944664713e-06,
+        "within_150_mm_share": 0.41330626532795683,
+        "inner_60pct_semispan_share": 0.7655729296764247,
+        "mirror_right_minus_left_lift_n": 8.881784197001252e-16
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.7669307119376518,
+        "lift_n": 10.867648107016448,
+        "closure_n": 4.374340287327527e-06,
+        "within_50_mm_n": 1.4786203286776654,
+        "within_150_mm_n": 4.346535874220827,
+        "inner_60pct_semispan_n": 8.186362487813675,
+        "outer_40pct_main_n": 2.681289993543059,
+        "outside_main_semispan_n": -4.37434028555117e-06,
+        "within_150_mm_share": 0.399951841596213,
+        "inner_60pct_semispan_share": 0.753278207685832,
+        "mirror_right_minus_left_lift_n": 8.881784197001252e-16
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null,
+      "0.300": null,
+      "0.350": {
+        "alpha_deg": 0.7736346822823895,
+        "pitch_deg": 0.0,
+        "cl": 0.35,
+        "lift_n": 4.959609490465912,
+        "closure_n": -2.7739499568468773e-06,
+        "within_50_mm_n": 0.8562878560796536,
+        "within_150_mm_n": 2.39424128871085,
+        "inner_60pct_semispan_n": 4.126065819539353,
+        "outer_40pct_main_n": 0.8335421856418952,
+        "outside_main_semispan_n": 1.4852846632606997e-06,
+        "within_150_mm_share": 0.48274794483586086,
+        "inner_60pct_semispan_share": 0.8319336083760388,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      }
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9012492547163965,
+        "speed_ms": 12.212737120149843,
+        "launch_times_1_2_ms": 14.65528454417981,
+        "aircraft_cl": 0.2985888293329558,
+        "first_eta": 0.12834604603883723,
+        "first_y_m": 0.06751002021642838,
+        "inboard_peak": {
+          "eta": 0.12834604603883723,
+          "y_m": 0.06751002021642838,
+          "utilization": 0.9999999893957492
+        },
+        "outboard_peak": {
+          "eta": 0.6083654433623418,
+          "y_m": 0.3200002232085918,
+          "utilization": 0.18321446145081124
+        },
+        "inboard_minus_outboard": 0.816785527944938,
+        "outboard_last_tenth": {
+          "eta": 0.9024481429821136,
+          "y_m": 0.47468772320859176,
+          "utilization": 0.06484604613932551
+        },
+        "elevon_midpoint_utilization": 0.17397406236859692,
+        "elevon_midpoint_reserve": 0.8260259376314031
+      },
+      "native_cl_norm": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9012492547163965,
+        "speed_ms": 11.714044619272459,
+        "launch_times_1_2_ms": 14.05685354312695,
+        "aircraft_cl": 0.3245531481783756,
+        "first_eta": 0.12910008830843778,
+        "first_y_m": 0.06790664645023828,
+        "inboard_peak": {
+          "eta": 0.12910008830843778,
+          "y_m": 0.06790664645023828,
+          "utilization": 0.9999999998174648
+        },
+        "outboard_peak": {
+          "eta": 0.6083654433623418,
+          "y_m": 0.3200002232085918,
+          "utilization": 0.20639358421610102
+        },
+        "inboard_minus_outboard": 0.7936064156013638,
+        "outboard_last_tenth": {
+          "eta": 0.9024481429821136,
+          "y_m": 0.47468772320859176,
+          "utilization": 0.08066898564427533
+        },
+        "elevon_midpoint_utilization": 0.19683361886784806,
+        "elevon_midpoint_reserve": 0.8031663811321519
+      }
+    }
+  },
+  {
+    "case": "c4-sweep-only",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.14617637277067821,
+        "lift_n": 2.071364930500968,
+        "closure_n": -1.7763568394002505e-15,
+        "within_50_mm_n": 0.1561562853145671,
+        "within_150_mm_n": 0.6768155812733373,
+        "inner_60pct_semispan_n": 1.6930929775202177,
+        "outer_40pct_main_n": 0.3782719529807479,
+        "outside_main_semispan_n": 2.220446049250313e-15,
+        "within_150_mm_share": 0.3267485952413256,
+        "inner_60pct_semispan_share": 0.8173803430720131,
+        "mirror_right_minus_left_lift_n": -1.9984014443252818e-15
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.28354933265336335,
+        "lift_n": 4.017982746408277,
+        "closure_n": 2.6645352591003757e-15,
+        "within_50_mm_n": 0.19987082905870746,
+        "within_150_mm_n": 0.8960437869769342,
+        "inner_60pct_semispan_n": 2.6037191390915826,
+        "outer_40pct_main_n": 1.4142636073166974,
+        "outside_main_semispan_n": -2.6645352591003757e-15,
+        "within_150_mm_share": 0.2230083709985859,
+        "inner_60pct_semispan_share": 0.6480165056505228,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3411741914357736,
+        "lift_n": 4.834545022133991,
+        "closure_n": -1.7763568394002505e-15,
+        "within_50_mm_n": 0.21058464731558468,
+        "within_150_mm_n": 0.9581961114413451,
+        "inner_60pct_semispan_n": 2.962787653006677,
+        "outer_40pct_main_n": 1.8717573691273142,
+        "outside_main_semispan_n": 0.0,
+        "within_150_mm_share": 0.19819778429085613,
+        "inner_60pct_semispan_share": 0.6128369142167774,
+        "mirror_right_minus_left_lift_n": -2.220446049250313e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 222 at 11.49\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.39072740048395493,
+        "lift_n": 5.536729496072281,
+        "closure_n": -2.6645352591003757e-15,
+        "within_50_mm_n": 0.21335940776388534,
+        "within_150_mm_n": 0.9780417420818622,
+        "inner_60pct_semispan_n": 3.216057365476412,
+        "outer_40pct_main_n": 2.3206721305958684,
+        "outside_main_semispan_n": 8.881784197001252e-16,
+        "within_150_mm_share": 0.17664611261497937,
+        "inner_60pct_semispan_share": 0.5808586761838124,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 0 at 15.00\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": {
+        "alpha_deg": 1.5672262510842463,
+        "pitch_deg": 0.0,
+        "cl": 0.2,
+        "lift_n": 2.834062565980522,
+        "closure_n": -1.7763568394002505e-15,
+        "within_50_mm_n": 0.17328393044206397,
+        "within_150_mm_n": 0.7627106310125308,
+        "inner_60pct_semispan_n": 2.0498822838549,
+        "outer_40pct_main_n": 0.7841802821256216,
+        "outside_main_semispan_n": 4.440892098500626e-16,
+        "within_150_mm_share": 0.26912272162511347,
+        "inner_60pct_semispan_share": 0.7233017042253217,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      },
+      "0.250": {
+        "alpha_deg": 3.0231168438966716,
+        "pitch_deg": 0.0,
+        "cl": 0.25,
+        "lift_n": 3.5425782074756524,
+        "closure_n": -1.7763568394002505e-15,
+        "within_50_mm_n": 0.18919482869360926,
+        "within_150_mm_n": 0.8425037016032844,
+        "inner_60pct_semispan_n": 2.3813252994050593,
+        "outer_40pct_main_n": 1.161252908070595,
+        "outside_main_semispan_n": -1.7763568394002505e-15,
+        "within_150_mm_share": 0.23782218832188612,
+        "inner_60pct_semispan_share": 0.672201193577016,
+        "mirror_right_minus_left_lift_n": -6.661338147750939e-16,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      },
+      "0.300": null,
+      "0.350": null
+    },
+    "first_limit_fit": {
+      "status": "modelled_first_section_limit",
+      "mass_kg": 0.9012492547163965,
+      "speed_ms": 7.084811336269847,
+      "launch_times_1_2_ms": 8.501773603523816,
+      "aircraft_cl": 0.887243843502136,
+      "first_eta": 0.1414068633236011,
+      "first_y_m": 0.07438001010821418,
+      "inboard_peak": {
+        "eta": 0.1414068633236011,
+        "y_m": 0.07438001010821418,
+        "utilization": 1.0000000000111495
+      },
+      "outboard_peak": {
+        "eta": 0.8740490053068598,
+        "y_m": 0.45974977679140827,
+        "utilization": 0.9703614155456327
+      },
+      "inboard_minus_outboard": 0.029638584465516815,
+      "outboard_last_tenth": {
+        "eta": 0.9024481429821136,
+        "y_m": 0.47468772320859176,
+        "utilization": 0.9696716431576593
+      },
+      "elevon_midpoint_utilization": 0.8920267361457892,
+      "elevon_midpoint_reserve": 0.1079732638542108
+    }
+  },
+  {
+    "case": "c4-sweep-only",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.526,
+    "area_m2": 0.3355584039034545,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9012492547163965,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "20932724c27e91db0b909052a01df75cf7426e3e6955863f985c4316df898c4c",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3063971792418738,
+        "lift_n": 4.341743880057094,
+        "closure_n": 5.975913285105605e-06,
+        "within_50_mm_n": 0.7927921490979701,
+        "within_150_mm_n": 2.2013916161966383,
+        "inner_60pct_semispan_n": 3.71706424073758,
+        "outer_40pct_main_n": 0.6246856152327975,
+        "outside_main_semispan_n": -5.975913283329248e-06,
+        "within_150_mm_share": 0.5070293589422161,
+        "inner_60pct_semispan_share": 0.8561224115063877,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.5443053453454441,
+        "lift_n": 7.712977018533116,
+        "closure_n": 2.3817526857428106e-06,
+        "within_50_mm_n": 1.167127822575098,
+        "within_150_mm_n": 3.344423626508188,
+        "inner_60pct_semispan_n": 6.058529093679631,
+        "outer_40pct_main_n": 1.6544503066061713,
+        "outside_main_semispan_n": -2.381752686630989e-06,
+        "within_150_mm_share": 0.4336099561131901,
+        "inner_60pct_semispan_share": 0.785498138931557,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6607943748714458,
+        "lift_n": 9.363663008168322,
+        "closure_n": 1.263895956782335e-07,
+        "within_50_mm_n": 1.3399567359897788,
+        "within_150_mm_n": 3.892437759676495,
+        "inner_60pct_semispan_n": 7.197505582582288,
+        "outer_40pct_main_n": 2.1661575519756298,
+        "outside_main_semispan_n": -1.263895956782335e-07,
+        "within_150_mm_share": 0.41569605359365835,
+        "inner_60pct_semispan_share": 0.7686634574849177,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.7750617186298765,
+        "lift_n": 10.982867015467304,
+        "closure_n": -5.891241887212573e-06,
+        "within_50_mm_n": 1.5005103259007195,
+        "within_150_mm_n": 4.420460032861643,
+        "inner_60pct_semispan_n": 8.308700405456797,
+        "outer_40pct_main_n": 2.6741607187686167,
+        "outside_main_semispan_n": 5.891241890765286e-06,
+        "within_150_mm_share": 0.40248689405382543,
+        "inner_60pct_semispan_share": 0.7565147054731295,
+        "mirror_right_minus_left_lift_n": 0.0
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null,
+      "0.300": null,
+      "0.350": {
+        "alpha_deg": 0.7331033898036814,
+        "pitch_deg": 0.0,
+        "cl": 0.35,
+        "lift_n": 4.959609490465913,
+        "closure_n": 5.975913285105605e-06,
+        "within_50_mm_n": 0.8613988368856018,
+        "within_150_mm_n": 2.4108817765500166,
+        "inner_60pct_semispan_n": 4.146198195937078,
+        "outer_40pct_main_n": 0.8134166117192905,
+        "outside_main_semispan_n": -5.317190455933485e-06,
+        "within_150_mm_share": 0.48610314606110955,
+        "inner_60pct_semispan_share": 0.8359928748236141,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      }
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9012492547163965,
+        "speed_ms": 12.251999241222014,
+        "launch_times_1_2_ms": 14.702399089466416,
+        "aircraft_cl": 0.29667821103971265,
+        "first_eta": 0.12834604603883723,
+        "first_y_m": 0.06751002021642838,
+        "inboard_peak": {
+          "eta": 0.12834604603883723,
+          "y_m": 0.06751002021642838,
+          "utilization": 0.9999999870666177
+        },
+        "outboard_peak": {
+          "eta": 0.6083654433623418,
+          "y_m": 0.3200002232085918,
+          "utilization": 0.16169522484135254
+        },
+        "inboard_minus_outboard": 0.8383047622252652,
+        "outboard_last_tenth": {
+          "eta": 0.9024481429821136,
+          "y_m": 0.47468772320859176,
+          "utilization": 0.053744118221311345
+        },
+        "elevon_midpoint_utilization": 0.1531376425273735,
+        "elevon_midpoint_reserve": 0.8468623574726265
+      },
+      "native_cl_norm": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9012492547163965,
+        "speed_ms": 11.776918226534939,
+        "launch_times_1_2_ms": 14.132301871841927,
+        "aircraft_cl": 0.3210970051811243,
+        "first_eta": 0.12910008830843778,
+        "first_y_m": 0.06790664645023828,
+        "inboard_peak": {
+          "eta": 0.12910008830843778,
+          "y_m": 0.06790664645023828,
+          "utilization": 0.9999999996730052
+        },
+        "outboard_peak": {
+          "eta": 0.6083654433623418,
+          "y_m": 0.3200002232085918,
+          "utilization": 0.18116145006864687
+        },
+        "inboard_minus_outboard": 0.8188385496043584,
+        "outboard_last_tenth": {
+          "eta": 0.9024481429821136,
+          "y_m": 0.47468772320859176,
+          "utilization": 0.066979695810298
+        },
+        "elevon_midpoint_utilization": 0.1723489825748904,
+        "elevon_midpoint_reserve": 0.8276510174251096
+      }
+    }
+  },
+  {
+    "case": "c5",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.5116,
+    "area_m2": 0.3319567379176614,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9147507083932752,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.1546171180776711,
+        "lift_n": 2.1674564514499335,
+        "closure_n": 3.1086244689504383e-15,
+        "within_50_mm_n": 0.11276983653580701,
+        "within_150_mm_n": 0.5295623457020296,
+        "inner_60pct_semispan_n": 1.4664412327692118,
+        "outer_40pct_main_n": 0.7010152186807248,
+        "outside_main_semispan_n": -3.1086244689504383e-15,
+        "within_150_mm_share": 0.24432433018332414,
+        "inner_60pct_semispan_share": 0.6765724090042163,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.28230858551377647,
+        "lift_n": 3.957463265252166,
+        "closure_n": 2.220446049250313e-15,
+        "within_50_mm_n": 0.15363328563630135,
+        "within_150_mm_n": 0.7418700409847218,
+        "inner_60pct_semispan_n": 2.324606469091558,
+        "outer_40pct_main_n": 1.632856796160611,
+        "outside_main_semispan_n": -3.1086244689504383e-15,
+        "within_150_mm_share": 0.18746100500757282,
+        "inner_60pct_semispan_share": 0.5873981167437157,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3403649555144128,
+        "lift_n": 4.771310110091373,
+        "closure_n": 0.0,
+        "within_50_mm_n": 0.1665097305610367,
+        "within_150_mm_n": 0.81170658631485,
+        "inner_60pct_semispan_n": 2.6761628165601614,
+        "outer_40pct_main_n": 2.0951472935312108,
+        "outside_main_semispan_n": 8.881784197001252e-16,
+        "within_150_mm_share": 0.1701223704990547,
+        "inner_60pct_semispan_share": 0.5608863718373802,
+        "mirror_right_minus_left_lift_n": 3.1086244689504383e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 258 at 10.52\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.38750862786267315,
+        "lift_n": 5.432180381421538,
+        "closure_n": 2.6645352591003757e-15,
+        "within_50_mm_n": 0.17285410264241635,
+        "within_150_mm_n": 0.8404393539039765,
+        "inner_60pct_semispan_n": 2.92333490977125,
+        "outer_40pct_main_n": 2.5088454716502904,
+        "outside_main_semispan_n": -2.6645352591003757e-15,
+        "within_150_mm_share": 0.15471492014115396,
+        "inner_60pct_semispan_share": 0.5381512955220106,
+        "mirror_right_minus_left_lift_n": -2.6645352591003757e-15,
+        "section_incidence_guard": {
+          "status": "outside_model_range",
+          "reason": "Panel 96 at 13.36\u00b0 is outside the attached-flow range for the linear loading samples"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": {
+        "alpha_deg": 1.4216418006171865,
+        "pitch_deg": 0.0,
+        "cl": 0.2,
+        "lift_n": 2.8036435789226433,
+        "closure_n": 3.1086244689504383e-15,
+        "within_50_mm_n": 0.12729313337547088,
+        "within_150_mm_n": 0.6050187192536726,
+        "inner_60pct_semispan_n": 1.7714421257173054,
+        "outer_40pct_main_n": 1.03220145320534,
+        "outside_main_semispan_n": -2.220446049250313e-15,
+        "within_150_mm_share": 0.2157973016977298,
+        "inner_60pct_semispan_share": 0.6318357080174998,
+        "mirror_right_minus_left_lift_n": -8.881784197001252e-16,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      },
+      "0.250": {
+        "alpha_deg": 2.987917167450734,
+        "pitch_deg": 0.0,
+        "cl": 0.25,
+        "lift_n": 3.504554473653304,
+        "closure_n": 3.1086244689504383e-15,
+        "within_50_mm_n": 0.14329398680796107,
+        "within_150_mm_n": 0.6881517975812934,
+        "inner_60pct_semispan_n": 2.1074728932984508,
+        "outer_40pct_main_n": 1.3970815803548553,
+        "outside_main_semispan_n": -2.220446049250313e-15,
+        "within_150_mm_share": 0.19635928125949012,
+        "inner_60pct_semispan_share": 0.6013525853691545,
+        "mirror_right_minus_left_lift_n": -6.661338147750939e-16,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      },
+      "0.300": null,
+      "0.350": null
+    },
+    "first_limit_fit": {
+      "status": "modelled_first_section_limit",
+      "mass_kg": 0.9012492547163965,
+      "speed_ms": 8.028580125228297,
+      "launch_times_1_2_ms": 9.634296150273956,
+      "aircraft_cl": 0.6984072095220272,
+      "first_eta": 0.14009319150680383,
+      "first_y_m": 0.07167167677488084,
+      "inboard_peak": {
+        "eta": 0.14009319150680383,
+        "y_m": 0.07167167677488084,
+        "utilization": 0.9999999989911413
+      },
+      "outboard_peak": {
+        "eta": 0.8101126352283519,
+        "y_m": 0.41445362418282483,
+        "utilization": 0.7713662518711646
+      },
+      "inboard_minus_outboard": 0.22863374711997675,
+      "outboard_last_tenth": {
+        "eta": 0.9033495390594697,
+        "y_m": 0.46215362418282474,
+        "utilization": 0.7490246446406539
+      },
+      "elevon_midpoint_utilization": 0.7506946881986801,
+      "elevon_midpoint_reserve": 0.24930531180131987
+    }
+  },
+  {
+    "case": "c5",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.5116,
+    "area_m2": 0.3319567379176614,
+    "speed_ms": 8.45,
+    "mass_kg": 0.9147507083932752,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "197e60fcb42dbb95fd9af9a10cadfe2a3ab493ff625192b434b6d462170f0768",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3279861236296647,
+        "lift_n": 4.597780947450189,
+        "closure_n": -3.896228977673388e-06,
+        "within_50_mm_n": 0.7535817270189753,
+        "within_150_mm_n": 2.122501417640388,
+        "inner_60pct_semispan_n": 3.6840592585047736,
+        "outer_40pct_main_n": 0.9137177927164375,
+        "outside_main_semispan_n": 3.896228977673388e-06,
+        "within_150_mm_share": 0.4616360461490608,
+        "inner_60pct_semispan_share": 0.8012689818439171,
+        "mirror_right_minus_left_lift_n": 4.440892098500626e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.5592257507120593,
+        "lift_n": 7.839348425760298,
+        "closure_n": -7.962007264161741e-06,
+        "within_50_mm_n": 1.1258002666668516,
+        "within_150_mm_n": 3.2587561984560494,
+        "inner_60pct_semispan_n": 5.940560309372788,
+        "outer_40pct_main_n": 1.8987801543802458,
+        "outside_main_semispan_n": 7.962007264161741e-06,
+        "within_150_mm_share": 0.4156922261227341,
+        "inner_60pct_semispan_share": 0.7577875081877923,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.6722811853741569,
+        "lift_n": 9.42418414302379,
+        "closure_n": -1.7497534408050797e-06,
+        "within_50_mm_n": 1.2975631823908138,
+        "within_150_mm_n": 3.8041606656643654,
+        "inner_60pct_semispan_n": 7.037435640135177,
+        "outer_40pct_main_n": 2.3867467531351725,
+        "outside_main_semispan_n": 1.7497534408050797e-06,
+        "within_150_mm_share": 0.4036594158105854,
+        "inner_60pct_semispan_share": 0.746742161797062,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.7830588117601893,
+        "lift_n": 10.977089047551248,
+        "closure_n": 2.422231142773512e-06,
+        "within_50_mm_n": 1.4569113906730689,
+        "within_150_mm_n": 4.330063016357333,
+        "inner_60pct_semispan_n": 8.106922885735075,
+        "outer_40pct_main_n": 2.870168584047315,
+        "outside_main_semispan_n": -2.422231142773512e-06,
+        "within_150_mm_share": 0.3944636868299139,
+        "inner_60pct_semispan_share": 0.7385312126572896,
+        "mirror_right_minus_left_lift_n": 0.0
+      }
+    ],
+    "matched_lift": {
+      "0.200": null,
+      "0.250": null,
+      "0.300": null,
+      "0.350": {
+        "alpha_deg": 0.38079764524946824,
+        "pitch_deg": 0.0,
+        "cl": 0.35,
+        "lift_n": 4.906376263114625,
+        "closure_n": -3.896228977673388e-06,
+        "within_50_mm_n": 0.7890167128730021,
+        "within_150_mm_n": 2.2306722038749016,
+        "inner_60pct_semispan_n": 3.8988768301731462,
+        "outer_40pct_main_n": 1.007495149652804,
+        "outside_main_semispan_n": 4.283288674855612e-06,
+        "within_150_mm_share": 0.4546476022731377,
+        "inner_60pct_semispan_share": 0.794655081691206,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "bracket_alpha_deg": [
+          0.0,
+          4.0
+        ]
+      }
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9012492547163965,
+        "speed_ms": 13.657757271111858,
+        "launch_times_1_2_ms": 16.389308725334228,
+        "aircraft_cl": 0.24133895377702555,
+        "first_eta": 0.13195860089215866,
+        "first_y_m": 0.06751002021642838,
+        "inboard_peak": {
+          "eta": 0.13195860089215866,
+          "y_m": 0.06751002021642838,
+          "utilization": 1.0000003124266306
+        },
+        "outboard_peak": {
+          "eta": 0.611984214587226,
+          "y_m": 0.3130911241828248,
+          "utilization": 0.14117244439359863
+        },
+        "inboard_minus_outboard": 0.8588278680330319,
+        "outboard_last_tenth": {
+          "eta": 0.9033495390594697,
+          "y_m": 0.46215362418282474,
+          "utilization": 0.05657964847115905
+        },
+        "elevon_midpoint_utilization": 0.13505916041523575,
+        "elevon_midpoint_reserve": 0.8649408395847642
+      },
+      "native_cl_norm": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9012492547163965,
+        "speed_ms": 14.250593108345184,
+        "launch_times_1_2_ms": 17.10071173001422,
+        "aircraft_cl": 0.22167684196272933,
+        "first_eta": 0.12876348016074718,
+        "first_y_m": 0.06587539645023827,
+        "inboard_peak": {
+          "eta": 0.12876348016074718,
+          "y_m": 0.06587539645023827,
+          "utilization": 1.0000002052814216
+        },
+        "outboard_peak": {
+          "eta": 0.611984214587226,
+          "y_m": 0.3130911241828248,
+          "utilization": 0.12500208486954603
+        },
+        "inboard_minus_outboard": 0.8749981204118756,
+        "outboard_last_tenth": {
+          "eta": 0.9033495390594697,
+          "y_m": 0.46215362418282474,
+          "utilization": 0.044570655418133674
+        },
+        "elevon_midpoint_utilization": 0.11880008368703966,
+        "elevon_midpoint_reserve": 0.8811999163129604
+      }
+    }
+  },
+  {
+    "case": "b19",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.47370781515834215,
+    "area_m2": 0.25576847416923915,
+    "speed_ms": 9.6494354162,
+    "mass_kg": 0.9191957731673265,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": -0.042755742291863894,
+        "lift_n": -0.602203355286199,
+        "closure_n": 6.661338147750939e-16,
+        "within_50_mm_n": 0.010470083921741218,
+        "within_150_mm_n": 0.04707490886740337,
+        "inner_60pct_semispan_n": -0.042058023922248056,
+        "outer_40pct_main_n": -0.5601453313639502,
+        "outside_main_semispan_n": -6.661338147750939e-16,
+        "within_150_mm_share": -0.07817111687302188,
+        "inner_60pct_semispan_share": 0.0698402351183511,
+        "mirror_right_minus_left_lift_n": -5.551115123125783e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.11248755297404439,
+        "lift_n": 1.58435752013114,
+        "closure_n": -2.220446049250313e-16,
+        "within_50_mm_n": 0.09240300584729412,
+        "within_150_mm_n": 0.39930659264357116,
+        "inner_60pct_semispan_n": 1.0833410124652412,
+        "outer_40pct_main_n": 0.5010165076658986,
+        "outside_main_semispan_n": 2.220446049250313e-16,
+        "within_150_mm_share": 0.25203061024415746,
+        "inner_60pct_semispan_share": 0.6837730743851118,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.18639628660595017,
+        "lift_n": 2.6253425432483075,
+        "closure_n": 8.881784197001252e-16,
+        "within_50_mm_n": 0.12602519345604057,
+        "within_150_mm_n": 0.5505256304236533,
+        "inner_60pct_semispan_n": 1.5707248115781902,
+        "outer_40pct_main_n": 1.0546177316701177,
+        "outside_main_semispan_n": -4.440892098500626e-16,
+        "within_150_mm_share": 0.20969668580561454,
+        "inner_60pct_semispan_share": 0.5982932839060117,
+        "mirror_right_minus_left_lift_n": 2.220446049250313e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.2551857581345995,
+        "lift_n": 3.594224109615125,
+        "closure_n": 5.329070518200751e-15,
+        "within_50_mm_n": 0.15887213696891125,
+        "within_150_mm_n": 0.6980857865391275,
+        "inner_60pct_semispan_n": 2.0502399136150937,
+        "outer_40pct_main_n": 1.5439841960000371,
+        "outside_main_semispan_n": -5.773159728050814e-15,
+        "within_150_mm_share": 0.19422433472404688,
+        "inner_60pct_semispan_share": 0.5704262870337923,
+        "mirror_right_minus_left_lift_n": -1.7763568394002505e-15,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": {
+        "alpha_deg": 6.395517310767075,
+        "pitch_deg": 0.0,
+        "cl": 0.2,
+        "lift_n": 2.8169472590389053,
+        "closure_n": 8.881784197001252e-16,
+        "within_50_mm_n": 0.13252096083860487,
+        "within_150_mm_n": 0.5797069284852345,
+        "inner_60pct_semispan_n": 1.665553073393108,
+        "outer_40pct_main_n": 1.1513941856457985,
+        "outside_main_semispan_n": -1.3322676295501878e-15,
+        "within_150_mm_share": 0.20579260993442267,
+        "inner_60pct_semispan_share": 0.5912617171119372,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      },
+      "0.250": {
+        "alpha_deg": 7.849228144384283,
+        "pitch_deg": 0.0,
+        "cl": 0.25,
+        "lift_n": 3.5211840737986315,
+        "closure_n": 8.881784197001252e-16,
+        "within_50_mm_n": 0.1563959396565412,
+        "within_150_mm_n": 0.68696182726289,
+        "inner_60pct_semispan_n": 2.0140912227501615,
+        "outer_40pct_main_n": 1.5070928510484758,
+        "outside_main_semispan_n": -5.773159728050814e-15,
+        "within_150_mm_share": 0.1950939834059285,
+        "inner_60pct_semispan_share": 0.5719925969611047,
+        "mirror_right_minus_left_lift_n": -1.9984014443252818e-15,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      },
+      "0.300": null,
+      "0.350": null
+    },
+    "first_limit_fit": {
+      "status": "modelled_first_section_limit",
+      "mass_kg": 0.9191957731673265,
+      "speed_ms": 9.15219757559694,
+      "launch_times_1_2_ms": 10.982637090716327,
+      "aircraft_cl": 0.7114313639257073,
+      "first_eta": 0.17787460094623084,
+      "first_y_m": 0.084260588586401,
+      "inboard_peak": {
+        "eta": 0.17787460094623084,
+        "y_m": 0.084260588586401,
+        "utilization": 1.0000005140148944
+      },
+      "outboard_peak": {
+        "eta": 0.6150524502129772,
+        "y_m": 0.29135515239817444,
+        "utilization": 0.9445748386340591
+      },
+      "inboard_minus_outboard": 0.055425675380835315,
+      "outboard_last_tenth": {
+        "eta": 0.9118597025465731,
+        "y_m": 0.4319550674242729,
+        "utilization": 0.7567986307315393
+      },
+      "elevon_midpoint_utilization": 0.9085509088786686,
+      "elevon_midpoint_reserve": 0.09144909112133137
+    }
+  },
+  {
+    "case": "b19",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.47370781515834215,
+    "area_m2": 0.25576847416923915,
+    "speed_ms": 9.6494354162,
+    "mass_kg": 0.9191957731673265,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": -0.1121972346055097,
+        "lift_n": -1.5802684624686778,
+        "closure_n": -3.2724439189557586e-06,
+        "within_50_mm_n": -0.10422447485495749,
+        "within_150_mm_n": -0.3297350535916488,
+        "inner_60pct_semispan_n": -0.7787938792263869,
+        "outer_40pct_main_n": -0.8014778556862094,
+        "outside_main_semispan_n": 3.2724439185116694e-06,
+        "within_150_mm_share": 0.20865761826097595,
+        "inner_60pct_semispan_share": 0.4928237813527986,
+        "mirror_right_minus_left_lift_n": -1.1102230246251565e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.131416108853496,
+        "lift_n": 1.8509612381420697,
+        "closure_n": -7.884610753183807e-07,
+        "within_50_mm_n": 0.33839683084926475,
+        "within_150_mm_n": 0.9808401694718161,
+        "inner_60pct_semispan_n": 1.6102919739021835,
+        "outer_40pct_main_n": 0.24066847577881112,
+        "outside_main_semispan_n": 7.884610750963361e-07,
+        "within_150_mm_share": 0.5299085411730984,
+        "inner_60pct_semispan_share": 0.8699760647168054,
+        "mirror_right_minus_left_lift_n": -1.1102230246251565e-16
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.2525906626541949,
+        "lift_n": 3.557672874112775,
+        "closure_n": 7.993826215191291e-06,
+        "within_50_mm_n": 0.5542594337185467,
+        "within_150_mm_n": 1.6284917558201393,
+        "inner_60pct_semispan_n": 2.795607787958731,
+        "outer_40pct_main_n": 0.7620730799802589,
+        "outside_main_semispan_n": -7.993826214747202e-06,
+        "within_150_mm_share": 0.4577407236257657,
+        "inner_60pct_semispan_share": 0.7857967516633776,
+        "mirror_right_minus_left_lift_n": 2.220446049250313e-16
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3727547198977193,
+        "lift_n": 5.2501519325484765,
+        "closure_n": 1.9888386599831165e-06,
+        "within_50_mm_n": 0.7634264163854044,
+        "within_150_mm_n": 2.2664145459920855,
+        "inner_60pct_semispan_n": 3.9683286917597065,
+        "outer_40pct_main_n": 1.281825229627429,
+        "outside_main_semispan_n": -1.988838659094938e-06,
+        "within_150_mm_share": 0.4316855159831432,
+        "inner_60pct_semispan_share": 0.7558502578102421,
+        "mirror_right_minus_left_lift_n": 4.440892098500626e-16
+      }
+    ],
+    "matched_lift": {
+      "0.200": {
+        "alpha_deg": 5.131985041336433,
+        "pitch_deg": 0.0,
+        "cl": 0.2,
+        "lift_n": 2.8169472590389053,
+        "closure_n": -7.884610753183807e-07,
+        "within_50_mm_n": 0.4605734495652519,
+        "within_150_mm_n": 1.3474061233438728,
+        "inner_60pct_semispan_n": 2.281171859287948,
+        "outer_40pct_main_n": 0.5357795819988027,
+        "outside_main_semispan_n": -4.182247845374576e-06,
+        "within_150_mm_share": 0.478321388169541,
+        "inner_60pct_semispan_share": 0.8098028289199298,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "bracket_alpha_deg": [
+          4.0,
+          6.0
+        ]
+      },
+      "0.250": {
+        "alpha_deg": 5.957240813802279,
+        "pitch_deg": 0.0,
+        "cl": 0.25,
+        "lift_n": 3.5211840737986315,
+        "closure_n": -7.884610753183807e-07,
+        "within_50_mm_n": 0.5496443791039406,
+        "within_150_mm_n": 1.6146452284341808,
+        "inner_60pct_semispan_n": 2.770266218160558,
+        "outer_40pct_main_n": 0.7509256617025604,
+        "outside_main_semispan_n": -7.806064486803876e-06,
+        "within_150_mm_share": 0.45855178104685435,
+        "inner_60pct_semispan_share": 0.7867428001774448,
+        "mirror_right_minus_left_lift_n": 2.220446049250313e-16,
+        "bracket_alpha_deg": [
+          4.0,
+          6.0
+        ]
+      },
+      "0.300": {
+        "alpha_deg": 6.789076841001221,
+        "pitch_deg": 0.0,
+        "cl": 0.3,
+        "lift_n": 4.225420888558357,
+        "closure_n": 7.993826215191291e-06,
+        "within_50_mm_n": 0.6367838446808074,
+        "within_150_mm_n": 1.8801768058559216,
+        "inner_60pct_semispan_n": 3.2582912410324165,
+        "outer_40pct_main_n": 0.9671352721538509,
+        "outside_main_semispan_n": -5.6246279100946595e-06,
+        "within_150_mm_share": 0.44496793466115664,
+        "inner_60pct_semispan_share": 0.771116375614854,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      },
+      "0.350": {
+        "alpha_deg": 7.621272443362916,
+        "pitch_deg": 0.0,
+        "cl": 0.35,
+        "lift_n": 4.9296577033180835,
+        "closure_n": 7.993826215191291e-06,
+        "within_50_mm_n": 0.7238177662481193,
+        "within_150_mm_n": 2.1456150761696193,
+        "inner_60pct_semispan_n": 3.7462578305028185,
+        "outer_40pct_main_n": 1.1834029987810588,
+        "outside_main_semispan_n": -3.1259657937710017e-06,
+        "within_150_mm_share": 0.4352462595375407,
+        "inner_60pct_semispan_share": 0.759942790344503,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      }
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9191957731673265,
+        "speed_ms": 15.471010814040001,
+        "launch_times_1_2_ms": 18.565212976848002,
+        "aircraft_cl": 0.24896964614397937,
+        "first_eta": 0.1646808139745912,
+        "first_y_m": 0.07801058858640098,
+        "inboard_peak": {
+          "eta": 0.1646808139745912,
+          "y_m": 0.07801058858640098,
+          "utilization": 1.00000018556205
+        },
+        "outboard_peak": {
+          "eta": 0.6150524502129772,
+          "y_m": 0.29135515239817444,
+          "utilization": 0.21794073861122296
+        },
+        "inboard_minus_outboard": 0.782059446950827,
+        "outboard_last_tenth": {
+          "eta": 0.9118597025465731,
+          "y_m": 0.4319550674242729,
+          "utilization": 0.08077217196094308
+        },
+        "elevon_midpoint_utilization": 0.16836001674836462,
+        "elevon_midpoint_reserve": 0.8316399832516354
+      },
+      "native_cl_norm": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9191957731673265,
+        "speed_ms": 15.270054747008267,
+        "launch_times_1_2_ms": 18.32406569640992,
+        "aircraft_cl": 0.25556571610614354,
+        "first_eta": 0.16385620228886374,
+        "first_y_m": 0.07761996358640098,
+        "inboard_peak": {
+          "eta": 0.16385620228886374,
+          "y_m": 0.07761996358640098,
+          "utilization": 0.9999997629787803
+        },
+        "outboard_peak": {
+          "eta": 0.6150524502129772,
+          "y_m": 0.29135515239817444,
+          "utilization": 0.22426653342581918
+        },
+        "inboard_minus_outboard": 0.7757332295529612,
+        "outboard_last_tenth": {
+          "eta": 0.9118597025465731,
+          "y_m": 0.4319550674242729,
+          "utilization": 0.08420259785370067
+        },
+        "elevon_midpoint_utilization": 0.1740483950498458,
+        "elevon_midpoint_reserve": 0.8259516049501542
+      }
+    }
+  },
+  {
+    "case": "b19-sweep-only",
+    "model": "bare",
+    "solver": "LL",
+    "resolution": 4,
+    "semispan_m": 0.47370781515834215,
+    "area_m2": 0.25576847416923915,
+    "speed_ms": 9.6494354162,
+    "mass_kg": 0.9191957731673265,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": -0.05096997761387769,
+        "lift_n": -0.7178986936634356,
+        "closure_n": 2.220446049250313e-16,
+        "within_50_mm_n": 0.009811683355558307,
+        "within_150_mm_n": 0.04215268238424472,
+        "inner_60pct_semispan_n": -0.09905713282765771,
+        "outer_40pct_main_n": -0.6188415608357776,
+        "outside_main_semispan_n": -3.3306690738754696e-16,
+        "within_150_mm_share": -0.058716755938278235,
+        "inner_60pct_semispan_share": 0.13798204914145945,
+        "mirror_right_minus_left_lift_n": 3.885780586188048e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.10976520747781819,
+        "lift_n": 1.5460140017123836,
+        "closure_n": 4.440892098500626e-16,
+        "within_50_mm_n": 0.09276972051294896,
+        "within_150_mm_n": 0.40707952439003225,
+        "inner_60pct_semispan_n": 1.1184846475118404,
+        "outer_40pct_main_n": 0.4275293542005436,
+        "outside_main_semispan_n": -4.440892098500626e-16,
+        "within_150_mm_share": 0.2633090799560328,
+        "inner_60pct_semispan_share": 0.723463465578574,
+        "mirror_right_minus_left_lift_n": 0.0,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.18766641723880645,
+        "lift_n": 2.6432319982725367,
+        "closure_n": 1.3322676295501878e-15,
+        "within_50_mm_n": 0.12694029785050204,
+        "within_150_mm_n": 0.5644798103908861,
+        "inner_60pct_semispan_n": 1.653061935376713,
+        "outer_40pct_main_n": 0.990170062895825,
+        "outside_main_semispan_n": -1.3322676295501878e-15,
+        "within_150_mm_share": 0.2135566650070056,
+        "inner_60pct_semispan_share": 0.625394190315893,
+        "mirror_right_minus_left_lift_n": 6.661338147750939e-16,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.2595148985917378,
+        "lift_n": 3.655198911338777,
+        "closure_n": 3.9968028886505635e-15,
+        "within_50_mm_n": 0.16026086966870456,
+        "within_150_mm_n": 0.7177172338021803,
+        "inner_60pct_semispan_n": 2.1742558215920487,
+        "outer_40pct_main_n": 1.4809430897467317,
+        "outside_main_semispan_n": -3.552713678800501e-15,
+        "within_150_mm_share": 0.1963551782574001,
+        "inner_60pct_semispan_share": 0.5948392616465548,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15,
+        "section_incidence_guard": {
+          "status": "within_section_polar_incidence_range"
+        }
+      }
+    ],
+    "matched_lift": {
+      "0.200": {
+        "alpha_deg": 6.343322016803919,
+        "pitch_deg": 0.0,
+        "cl": 0.2,
+        "lift_n": 2.8169472590389053,
+        "closure_n": 1.3322676295501878e-15,
+        "within_50_mm_n": 0.1326601408093446,
+        "within_150_mm_n": 0.5907847010185869,
+        "inner_60pct_semispan_n": 1.7425306034573735,
+        "outer_40pct_main_n": 1.0744166555815335,
+        "outside_main_semispan_n": -1.7763568394002505e-15,
+        "within_150_mm_share": 0.20972515517388587,
+        "inner_60pct_semispan_share": 0.6185882954911607,
+        "mirror_right_minus_left_lift_n": 2.220446049250313e-16,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      },
+      "0.250": {
+        "alpha_deg": 7.735139882915574,
+        "pitch_deg": 0.0,
+        "cl": 0.25,
+        "lift_n": 3.521184073798632,
+        "closure_n": 1.3322676295501878e-15,
+        "within_50_mm_n": 0.15584822439216,
+        "within_150_mm_n": 0.6974239928489646,
+        "inner_60pct_semispan_n": 2.105234084728708,
+        "outer_40pct_main_n": 1.4159499890699276,
+        "outside_main_semispan_n": -3.552713678800501e-15,
+        "within_150_mm_share": 0.19806519007016518,
+        "inner_60pct_semispan_share": 0.5978767484477442,
+        "mirror_right_minus_left_lift_n": -1.3322676295501878e-15,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      },
+      "0.300": null,
+      "0.350": null
+    },
+    "first_limit_fit": {
+      "status": "modelled_first_section_limit",
+      "mass_kg": 0.9191957731673265,
+      "speed_ms": 9.110332841304402,
+      "launch_times_1_2_ms": 10.932399409565281,
+      "aircraft_cl": 0.7179848715784263,
+      "first_eta": 0.18117304768914078,
+      "first_y_m": 0.085823088586401,
+      "inboard_peak": {
+        "eta": 0.18117304768914078,
+        "y_m": 0.085823088586401,
+        "utilization": 0.9999998735795148
+      },
+      "outboard_peak": {
+        "eta": 0.6150524502129772,
+        "y_m": 0.29135515239817444,
+        "utilization": 0.9116305849056787
+      },
+      "inboard_minus_outboard": 0.08836928867383609,
+      "outboard_last_tenth": {
+        "eta": 0.9118597025465731,
+        "y_m": 0.4319550674242729,
+        "utilization": 0.6438868701422993
+      },
+      "elevon_midpoint_utilization": 0.843406285410223,
+      "elevon_midpoint_reserve": 0.156593714589777
+    }
+  },
+  {
+    "case": "b19-sweep-only",
+    "model": "bare",
+    "solver": "AVL",
+    "chordwise": 8,
+    "nominal_spanwise": 40,
+    "semispan_m": 0.47370781515834215,
+    "area_m2": 0.25576847416923915,
+    "speed_ms": 9.6494354162,
+    "mass_kg": 0.9191957731673265,
+    "atmosphere": {
+      "input": "pressure_temperature",
+      "density_altitude_m": null,
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+    },
+    "source_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+    "fixed_angles": [
+      {
+        "alpha_deg": 0.0,
+        "pitch_deg": 0.0,
+        "cl": -0.114285803333739,
+        "lift_n": -1.6096854022401772,
+        "closure_n": -7.278887170780735e-07,
+        "within_50_mm_n": -0.10904598776770955,
+        "within_150_mm_n": -0.345474321729181,
+        "inner_60pct_semispan_n": -0.8068450474342097,
+        "outer_40pct_main_n": -0.8028410826946848,
+        "outside_main_semispan_n": 7.278887173001181e-07,
+        "within_150_mm_share": 0.21462226174654322,
+        "inner_60pct_semispan_share": 0.5012439364308917,
+        "mirror_right_minus_left_lift_n": -1.1102230246251565e-16
+      },
+      {
+        "alpha_deg": 4.0,
+        "pitch_deg": 0.0,
+        "cl": 0.1311862866492718,
+        "lift_n": 1.8477242530007914,
+        "closure_n": -1.7458503884792975e-06,
+        "within_50_mm_n": 0.33981293689435,
+        "within_150_mm_n": 0.9843277561360846,
+        "inner_60pct_semispan_n": 1.6122081293027501,
+        "outer_40pct_main_n": 0.23551437784765272,
+        "outside_main_semispan_n": 1.7458503884792975e-06,
+        "within_150_mm_share": 0.5327243794832968,
+        "inner_60pct_semispan_share": 0.8725371909171231,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 6.0,
+        "pitch_deg": 0.0,
+        "cl": 0.253283482017623,
+        "lift_n": 3.567431052146865,
+        "closure_n": 3.168227964867043e-06,
+        "within_50_mm_n": 0.558716462211726,
+        "within_150_mm_n": 1.6417670794412147,
+        "inner_60pct_semispan_n": 2.812731568439155,
+        "outer_40pct_main_n": 0.7547026519356748,
+        "outside_main_semispan_n": -3.168227964867043e-06,
+        "within_150_mm_share": 0.46020989766661535,
+        "inner_60pct_semispan_share": 0.788447352541394,
+        "mirror_right_minus_left_lift_n": 0.0
+      },
+      {
+        "alpha_deg": 8.0,
+        "pitch_deg": 0.0,
+        "cl": 0.3743578453876945,
+        "lift_n": 5.272731532322881,
+        "closure_n": -1.4342065060901632e-05,
+        "within_50_mm_n": 0.770803480341661,
+        "within_150_mm_n": 2.2896743277028078,
+        "inner_60pct_semispan_n": 4.00095935215192,
+        "outer_40pct_main_n": 1.2717578381059012,
+        "outside_main_semispan_n": 1.4342065060013454e-05,
+        "within_150_mm_share": 0.43424822858259593,
+        "inner_60pct_semispan_share": 0.7588020227514434,
+        "mirror_right_minus_left_lift_n": 0.0
+      }
+    ],
+    "matched_lift": {
+      "0.200": {
+        "alpha_deg": 5.12719564348921,
+        "pitch_deg": 0.0,
+        "cl": 0.2,
+        "lift_n": 2.8169472590389053,
+        "closure_n": -1.7458503884792975e-06,
+        "within_50_mm_n": 0.46318648693543807,
+        "within_150_mm_n": 1.3548591266801029,
+        "inner_60pct_semispan_n": 2.28882052455337,
+        "outer_40pct_main_n": 0.5281277581990027,
+        "outside_main_semispan_n": -1.0237134673296566e-06,
+        "within_150_mm_share": 0.4809671612887626,
+        "inner_60pct_semispan_share": 0.8125180608934357,
+        "mirror_right_minus_left_lift_n": 4.440892098500626e-16,
+        "bracket_alpha_deg": [
+          4.0,
+          6.0
+        ]
+      },
+      "0.250": {
+        "alpha_deg": 5.946215275335078,
+        "pitch_deg": 0.0,
+        "cl": 0.25,
+        "lift_n": 3.521184073798632,
+        "closure_n": -1.7458503884792975e-06,
+        "within_50_mm_n": 0.5528296292930379,
+        "within_150_mm_n": 1.624086982947285,
+        "inner_60pct_semispan_n": 2.780446657125287,
+        "outer_40pct_main_n": 0.7407404527501344,
+        "outside_main_semispan_n": -3.036076789530995e-06,
+        "within_150_mm_share": 0.46123319568330035,
+        "inner_60pct_semispan_share": 0.7896339977835235,
+        "mirror_right_minus_left_lift_n": 2.220446049250313e-16,
+        "bracket_alpha_deg": [
+          4.0,
+          6.0
+        ]
+      },
+      "0.300": {
+        "alpha_deg": 6.771699584982908,
+        "pitch_deg": 0.0,
+        "cl": 0.3,
+        "lift_n": 4.225420888558357,
+        "closure_n": 3.168227964867043e-06,
+        "within_50_mm_n": 0.6405501941472926,
+        "within_150_mm_n": 1.891761956736659,
+        "inner_60pct_semispan_n": 3.271209012217306,
+        "outer_40pct_main_n": 0.954208288226086,
+        "outside_main_semispan_n": 3.5881149651473265e-06,
+        "within_150_mm_share": 0.447709709075182,
+        "inner_60pct_semispan_share": 0.7741735317007409,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      },
+      "0.350": {
+        "alpha_deg": 7.59763826610852,
+        "pitch_deg": 0.0,
+        "cl": 0.35,
+        "lift_n": 4.9296577033180835,
+        "closure_n": 3.168227964867043e-06,
+        "within_50_mm_n": 0.7281356301663438,
+        "within_150_mm_n": 2.1593277857971116,
+        "inner_60pct_semispan_n": 3.7619106564955707,
+        "outer_40pct_main_n": 1.1677362274933833,
+        "outside_main_semispan_n": 1.081932912949668e-05,
+        "within_150_mm_share": 0.4380279353561807,
+        "inner_60pct_semispan_share": 0.7631180262198491,
+        "mirror_right_minus_left_lift_n": -4.440892098500626e-16,
+        "bracket_alpha_deg": [
+          6.0,
+          8.0
+        ]
+      }
+    },
+    "first_limit_fit": {
+      "cl_at_common_q_perp": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9191957731673265,
+        "speed_ms": 15.526611828392515,
+        "launch_times_1_2_ms": 18.631934194071018,
+        "aircraft_cl": 0.24718971126883613,
+        "first_eta": 0.1646808139745912,
+        "first_y_m": 0.07801058858640098,
+        "inboard_peak": {
+          "eta": 0.1646808139745912,
+          "y_m": 0.07801058858640098,
+          "utilization": 1.0000001488144028
+        },
+        "outboard_peak": {
+          "eta": 0.6150524502129772,
+          "y_m": 0.29135515239817444,
+          "utilization": 0.20234546642734605
+        },
+        "inboard_minus_outboard": 0.7976546823870567,
+        "outboard_last_tenth": {
+          "eta": 0.9118597025465731,
+          "y_m": 0.4319550674242729,
+          "utilization": 0.07344735357815926
+        },
+        "elevon_midpoint_utilization": 0.15510240393051702,
+        "elevon_midpoint_reserve": 0.844897596069483
+      },
+      "native_cl_norm": {
+        "status": "modelled_first_section_limit",
+        "mass_kg": 0.9191957731673265,
+        "speed_ms": 15.325542733397869,
+        "launch_times_1_2_ms": 18.390651280077442,
+        "aircraft_cl": 0.25371845294279377,
+        "first_eta": 0.16385620228886374,
+        "first_y_m": 0.07761996358640098,
+        "inboard_peak": {
+          "eta": 0.16385620228886374,
+          "y_m": 0.07761996358640098,
+          "utilization": 0.9999997350367421
+        },
+        "outboard_peak": {
+          "eta": 0.6150524502129772,
+          "y_m": 0.29135515239817444,
+          "utilization": 0.20821812986082192
+        },
+        "inboard_minus_outboard": 0.7917816051759202,
+        "outboard_last_tenth": {
+          "eta": 0.9118597025465731,
+          "y_m": 0.4319550674242729,
+          "utilization": 0.07660909820823453
+        },
+        "elevon_midpoint_utilization": 0.16031102580934606,
+        "elevon_midpoint_reserve": 0.8396889741906539
+      }
+    }
+  }
+]

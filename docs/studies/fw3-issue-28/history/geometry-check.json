@@ -1,0 +1,232 @@
+[
+  {
+    "case": "c4",
+    "deck_sha256": "662166d968d45da9186a0f0df7ffbef46485deb23ba42c3051b70f988a5232f4",
+    "deck_commands_sha256": "cdcd31a67386591cc002496961ee3a1af33e64d2fbdddfa178ddb520dfeae725",
+    "neutral_mach_and_elevon_commands": [
+      "mn 0",
+      "d1 d1 0",
+      "d2 d2 0"
+    ],
+    "ordered_sections_per_half": 118,
+    "max_raw_vs_ll_section_chord_direction_deg": 8.099607985145754e-06,
+    "max_avl_vs_ll_le_and_chord_error_m": 4.996051294892112e-09,
+    "max_avl_vs_ll_twist_error_deg": 4.887264992703422e-08,
+    "max_avl_airfoil_file_vs_ll_repanelled_coordinate_difference": 4.999768131374802e-07,
+    "avl_claf_range": [
+      1.1000589574600712,
+      1.1293228729001372
+    ],
+    "ll_section_twist_range_deg": [
+      -6.0552555789282065,
+      6.996629460208982
+    ],
+    "ll_incidence_checkpoints_at_0_and_4_deg": [
+      {
+        "y_m": 4.957827922623545e-05,
+        "incidence_deg": [
+          6.996596920150154,
+          10.99658089424983
+        ]
+      },
+      {
+        "y_m": 0.15293772320859175,
+        "incidence_deg": [
+          2.732909784207852,
+          6.686629721550553
+        ]
+      },
+      {
+        "y_m": 0.5241877232085917,
+        "incidence_deg": [
+          -6.0418916637238445,
+          -2.049690024749753
+        ]
+      }
+    ]
+  },
+  {
+    "case": "c4-sweep-only",
+    "deck_sha256": "17bf3da4f0b5a9aca55e17cf74af2d36d6c4f0f4446eeff26fccbb162f9f0ce9",
+    "deck_commands_sha256": "cdcd31a67386591cc002496961ee3a1af33e64d2fbdddfa178ddb520dfeae725",
+    "neutral_mach_and_elevon_commands": [
+      "mn 0",
+      "d1 d1 0",
+      "d2 d2 0"
+    ],
+    "ordered_sections_per_half": 118,
+    "max_raw_vs_ll_section_chord_direction_deg": 8.099607985145754e-06,
+    "max_avl_vs_ll_le_and_chord_error_m": 4.996051294892112e-09,
+    "max_avl_vs_ll_twist_error_deg": 4.887264992703422e-08,
+    "max_avl_airfoil_file_vs_ll_repanelled_coordinate_difference": 4.999768131374802e-07,
+    "avl_claf_range": [
+      1.1000589574600712,
+      1.1293228729001372
+    ],
+    "ll_section_twist_range_deg": [
+      -6.0552555789282065,
+      6.996629460208982
+    ],
+    "ll_incidence_checkpoints_at_0_and_4_deg": [
+      {
+        "y_m": 4.957827922623545e-05,
+        "incidence_deg": [
+          6.996596920150154,
+          10.99658089424983
+        ]
+      },
+      {
+        "y_m": 0.15293772320859175,
+        "incidence_deg": [
+          2.7356120718200807,
+          6.693266608231226
+        ]
+      },
+      {
+        "y_m": 0.5241877232085917,
+        "incidence_deg": [
+          -6.0468016667413185,
+          -2.0513502789417624
+        ]
+      }
+    ]
+  },
+  {
+    "case": "c5",
+    "deck_sha256": "5a951d88899bab49b25cac4c98673cb5d6a3a737db81731e9e755a217c5e788c",
+    "deck_commands_sha256": "cdcd31a67386591cc002496961ee3a1af33e64d2fbdddfa178ddb520dfeae725",
+    "neutral_mach_and_elevon_commands": [
+      "mn 0",
+      "d1 d1 0",
+      "d2 d2 0"
+    ],
+    "ordered_sections_per_half": 132,
+    "max_raw_vs_ll_section_chord_direction_deg": 6.502146373618258e-06,
+    "max_avl_vs_ll_le_and_chord_error_m": 4.961598382147159e-09,
+    "max_avl_vs_ll_twist_error_deg": 4.907260464648289e-08,
+    "max_avl_airfoil_file_vs_ll_repanelled_coordinate_difference": 4.999998944876793e-07,
+    "avl_claf_range": [
+      1.1000589574600712,
+      1.129353416177857
+    ],
+    "ll_section_twist_range_deg": [
+      -3.9590021104458017,
+      5.49662946020898
+    ],
+    "ll_incidence_checkpoints_at_0_and_4_deg": [
+      {
+        "y_m": 4.957827922623545e-05,
+        "incidence_deg": [
+          5.4966057476764485,
+          9.496590780781355
+        ]
+      },
+      {
+        "y_m": 0.15210362418282478,
+        "incidence_deg": [
+          2.4314453396266438,
+          6.407619830934605
+        ]
+      },
+      {
+        "y_m": 0.5098536241828249,
+        "incidence_deg": [
+          -3.9544706848869393,
+          0.044027141150295504
+        ]
+      }
+    ]
+  },
+  {
+    "case": "b19",
+    "deck_sha256": "1bfa08984c1ebf13974d459434bba87443a6524722f0febd07a2225df7e6cee9",
+    "deck_commands_sha256": "0146d8708ff8957d1a0fe280372c3c3988f866b7f37883d37291ab7f99b781f2",
+    "neutral_mach_and_elevon_commands": [
+      "mn 0",
+      "d1 d1 0",
+      "d2 d2 0"
+    ],
+    "ordered_sections_per_half": 143,
+    "max_raw_vs_ll_section_chord_direction_deg": 2.091309789151873e-06,
+    "max_avl_vs_ll_le_and_chord_error_m": 4.978625595120079e-09,
+    "max_avl_vs_ll_twist_error_deg": 4.983707491135192e-08,
+    "max_avl_airfoil_file_vs_ll_repanelled_coordinate_difference": 4.999952212259018e-07,
+    "avl_claf_range": [
+      1.0928165388475155,
+      1.1009352895948488
+    ],
+    "ll_section_twist_range_deg": [
+      -5.885646522950283,
+      -0.0016125200519011447
+    ],
+    "ll_incidence_checkpoints_at_0_and_4_deg": [
+      {
+        "y_m": 5.720570679950245e-05,
+        "incidence_deg": [
+          -0.0016136735621932103,
+          3.998386312379907
+        ]
+      },
+      {
+        "y_m": 0.14977117717280197,
+        "incidence_deg": [
+          -0.8977221502016087,
+          3.101798593327894
+        ]
+      },
+      {
+        "y_m": 0.4722039684610615,
+        "incidence_deg": [
+          -5.876477291924846,
+          -1.8775611404800296
+        ]
+      }
+    ]
+  },
+  {
+    "case": "b19-sweep-only",
+    "deck_sha256": "056598874049295b3e027555aa9043020f130bff0b24b420550ba88cad0ed75c",
+    "deck_commands_sha256": "0146d8708ff8957d1a0fe280372c3c3988f866b7f37883d37291ab7f99b781f2",
+    "neutral_mach_and_elevon_commands": [
+      "mn 0",
+      "d1 d1 0",
+      "d2 d2 0"
+    ],
+    "ordered_sections_per_half": 143,
+    "max_raw_vs_ll_section_chord_direction_deg": 2.091309789151873e-06,
+    "max_avl_vs_ll_le_and_chord_error_m": 4.978625595120079e-09,
+    "max_avl_vs_ll_twist_error_deg": 4.983707491135192e-08,
+    "max_avl_airfoil_file_vs_ll_repanelled_coordinate_difference": 4.999952212259018e-07,
+    "avl_claf_range": [
+      1.0928165388475155,
+      1.1009352895948488
+    ],
+    "ll_section_twist_range_deg": [
+      -5.885646522950283,
+      -0.0016125200519011447
+    ],
+    "ll_incidence_checkpoints_at_0_and_4_deg": [
+      {
+        "y_m": 5.720570679950245e-05,
+        "incidence_deg": [
+          -0.0016136735621932103,
+          3.998386312379907
+        ]
+      },
+      {
+        "y_m": 0.14977117717280197,
+        "incidence_deg": [
+          -0.8977221502016087,
+          3.101798593327894
+        ]
+      },
+      {
+        "y_m": 0.4722039684610615,
+        "incidence_deg": [
+          -5.877834699402715,
+          -1.877993483512855
+        ]
+      }
+    ]
+  }
+]
