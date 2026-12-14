@@ -1,0 +1,165 @@
+{
+  "profile": "installed",
+  "scores": {
+    "methods": {
+      "A": {
+        "complete_strip_count": 158,
+        "total_strips": 190,
+        "complete_area_fraction": 0.8730513486768844,
+        "common_strip_count": 158,
+        "common_area_fraction": 0.8730513486768844,
+        "common_profile_drag_n": 0.287861250839291,
+        "supported_partial_profile_drag_n": 0.287861250839291,
+        "power_status": "unresolved",
+        "groups": {
+          "deflected": {
+            "supported": 9,
+            "count": 10
+          },
+          "tip_blend_fin": {
+            "supported": 34,
+            "count": 48
+          }
+        }
+      },
+      "C": {
+        "complete_strip_count": 183,
+        "total_strips": 190,
+        "complete_area_fraction": 0.9506548177907185,
+        "common_strip_count": 158,
+        "common_area_fraction": 0.8730513486768844,
+        "common_profile_drag_n": 0.2914267985748489,
+        "supported_partial_profile_drag_n": 0.3192328557491641,
+        "power_status": "unresolved",
+        "groups": {
+          "deflected": {
+            "supported": 9,
+            "count": 10
+          },
+          "tip_blend_fin": {
+            "supported": 48,
+            "count": 48
+          }
+        }
+      }
+    },
+    "induced_trefftz_n": 0.18905719542931576,
+    "prior_streamwise_profile_n": 0.32901404198043205,
+    "prior_streamwise_total_n": 0.5180712374097478,
+    "prior_operating_point": {
+      "thrust_n": 0.5187659435054743,
+      "motor_thrusts_n": [
+        0.5187659435054743
+      ],
+      "electrical_power_w": 17.36616193156904,
+      "chemical_power_w": 17.41301433068453,
+      "pack_voltage_v": 14.760178318713761,
+      "pack_current_a": 1.1765550223435493,
+      "propeller_table": {
+        "status": "measured",
+        "table_key": "uiuc_ancf_10x6",
+        "rpm": 4460.106898494045,
+        "j": 0.6355555446997148,
+        "re_75": 48150.58064092852,
+        "data": "wind-tunnel runs",
+        "data_rpm_max": 6031,
+        "data_re_max": 68930.7767876
+      },
+      "rpm": 4460.106898494045,
+      "violations": [],
+      "auxiliary_power_w": 2
+    },
+    "common_subset_sensitivity": {
+      "classification": "post_hoc_fixed_state_common_subset_only",
+      "delta_drag_n": 0.0035655477355578946,
+      "common_strip_count": 158,
+      "held_outside_support": true,
+      "support": "Common profile-drag delta applied to the supported streamwise NeuralFoil budget",
+      "baseline": {
+        "thrust_N": 0.5208250537375443,
+        "electrical_power_W": 17.402044138408456,
+        "chemical_power_W": 17.449090877655024,
+        "endurance_min": 49.22168186423152,
+        "rpm": 4461.790556490334,
+        "propeller_table": {
+          "status": "measured",
+          "table_key": "uiuc_ancf_10x6",
+          "rpm": 4461.790556490334,
+          "j": 0.6353157176255005,
+          "re_75": 48167.52455196338,
+          "data": "wind-tunnel runs",
+          "data_rpm_max": 6031,
+          "data_re_max": 68930.7767876
+        },
+        "battery_voltage_V": 14.760095815551008,
+        "auxiliary_power_W": 2,
+        "battery_reserve_Wh": 14.31456
+      },
+      "shifted": {
+        "thrust_N": 0.5244095542017259,
+        "electrical_power_W": 17.46453815803959,
+        "chemical_power_W": 17.511924334071086,
+        "endurance_min": 49.04507258114295,
+        "rpm": 4464.718749949274,
+        "propeller_table": {
+          "status": "measured",
+          "table_key": "uiuc_ancf_10x6",
+          "rpm": 4464.718749949274,
+          "j": 0.634899044721136,
+          "re_75": 48196.99418715588,
+          "data": "wind-tunnel runs",
+          "data_rpm_max": 6031,
+          "data_re_max": 68930.7767876
+        },
+        "battery_voltage_V": 14.759952122228988,
+        "auxiliary_power_W": 2,
+        "battery_reserve_Wh": 14.31456
+      },
+      "changes": {
+        "thrust_N": 0.0035845004641815725,
+        "electrical_power_W": 0.06249401963113499,
+        "chemical_power_W": 0.06283345641606175,
+        "endurance_min": -0.17660928308856683
+      }
+    }
+  },
+  "timings": [
+    {
+      "trial": 0,
+      "order": [
+        "A",
+        "C"
+      ],
+      "stage": "cold",
+      "seconds": {
+        "A": 117.66032061000442,
+        "C": 26.306431539996993
+      },
+      "attempts": {
+        "A": 380,
+        "C": 78
+      },
+      "A_to_C_fraction_saved": 0.7764205349465942
+    }
+  ],
+  "normalization_mode": "common_unit_chord",
+  "provenance": {
+    "xfoil_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd",
+    "xfoil_source_sha256": "5c0250643f52ce0e75d7338ae2504ce7907f2d49a30f921826717b8ac12ebe40",
+    "input_setup_s": 2.3168190819997108,
+    "affinities": [
+      10
+    ],
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "python": "3.12.14",
+    "packages": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0"
+    },
+    "measured_input_sha256": null,
+    "installed_strip_sha256": "bfdf643a71c8d510c71265872fe9f212f5cb577cd11042d8a0c43c4d258fec9b",
+    "installation_sha256": "31847a9e924ef15777f4a7d9b745a5c0a958b4234b6e5b690f624f8609ccf4d8"
+  }
+}

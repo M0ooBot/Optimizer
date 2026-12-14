@@ -23,3 +23,16 @@ def test_matched_lift_does_not_bridge_a_missing_angle():
     assert not matched(.4, rows)
 
 
+
+def test_common_frame_keeps_the_physical_zero_and_nominal_force_basis():
+    import aerosandbox as asb
+    import numpy as np
+
+    from tools.fw_study_2.drag.frames import FoilFrame
+
+    source = asb.Airfoil("naca2412").rotate(angle=np.radians(.631)).scale(scale_x=1.1, scale_y=1.1)
+    frame = FoilFrame.from_foil(source)
+    assert frame.angles(np.array([0.]))[0] == round(frame.rotation, 3)
+    assert abs(frame.rotation) > .5
+    assert frame.reynolds(100_000) == int(np.rint(100_000 / frame.scale))
+    assert frame.to_nominal(dict(cl=.4, cd=.02))["cd"] == .02 / frame.scale

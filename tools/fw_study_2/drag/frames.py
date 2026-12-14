@@ -52,4 +52,3 @@ class FoilFrame:
             if np.isfinite([cl, cd, confidence]).all() and cd > 0 and confidence >= .5:
                 records[a] = self.to_nominal(dict(cl=cl, cd=cd, confidence=confidence))
         return records
-
