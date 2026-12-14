@@ -1,0 +1,44 @@
+id,solver,geometry,configuration,half_panels,stem,sampling,xml_section_rows,n_stations,max_qc_error_mm,y_at_max_qc_error_mm,chord_delta_at_max_abs_mm,y_at_max_chord_error_mm
+vsm-rib-control-n16-d0-v9.64944-a4-up,vsm,control,rib,16,,native strip centers,,16,0.0,15.625,0.0,15.625
+vsm-rib-control-n32-d0-v9.64944-a4-up,vsm,control,rib,32,,native strip centers,,32,0.0,7.8125,0.0,7.8125
+vsm-rib-control-n64-d0-v9.64944-a4-up,vsm,control,rib,64,,native strip centers,,64,0.0,3.90625,0.0,3.90625
+vsm-perpendicular-control-n32-d0-v9.64944-a4-up,vsm,control,perpendicular,32,,native strip centers,,32,0.0,7.8125,0.0,7.8125
+machupx-nonlinear-control-n16-d0-v9.64944-a4-up,machupx,control,nonlinear,16,,native strip centers,,16,0.0,15.625,0.0,15.625
+machupx-nonlinear-control-n32-d0-v9.64944-a4-up,machupx,control,nonlinear,32,,native strip centers,,32,0.0,7.8125,0.0,7.8125
+machupx-nonlinear-control-n64-d0-v9.64944-a4-up,machupx,control,nonlinear,64,,native strip centers,,64,0.0,3.90625,0.0,3.90625
+machupx-linear-control-n16-d0-v9.64944-a4-up,machupx,control,linear,16,,native strip centers,,16,0.0,15.625,0.0,15.625
+machupx-linear-control-n32-d0-v9.64944-a4-up,machupx,control,linear,32,,native strip centers,,32,0.0,7.8125,0.0,7.8125
+machupx-linear-control-n64-d0-v9.64944-a4-up,machupx,control,linear,64,,native strip centers,,64,0.0,3.90625,0.0,3.90625
+machupx-unswept-control-n32-d0-v9.64944-a4-up,machupx,control,unswept,32,,native strip centers,,32,0.0,7.8125,0.0,7.8125
+vsm-rib-b19-bare-n16-d0-v9.64944-a4-up,vsm,b19-bare,rib,16,,native strip centers,,16,3.9532074134211355,15.000000108120517,-6.312272156718423,15.000000108120517
+vsm-rib-b19-bare-n32-d0-v9.64944-a4-up,vsm,b19-bare,rib,32,,native strip centers,,32,1.1003199410285112,7.500000017412441,-1.6612952637571343,7.500000017412441
+vsm-rib-b19-bare-n64-d0-v9.64944-a4-up,vsm,b19-bare,rib,64,,native strip centers,,64,0.2910019677634855,3.750000003750112,-0.42075345702852207,3.750000003750112
+machupx-nonlinear-b19-bare-n16-d0-v9.64944-a4-up,machupx,b19-bare,nonlinear,16,,native strip centers,,16,3.4603791697111384e-06,74.99999999999999,-6.312261542728126,15.0
+machupx-nonlinear-b19-bare-n32-d0-v9.64944-a4-up,machupx,b19-bare,nonlinear,32,,native strip centers,,32,3.770031632760144e-06,82.49999999999997,-1.6612946266708617,7.499999999999999
+machupx-linear-b19-bare-n16-d0-v9.64944-a4-up,machupx,b19-bare,linear,16,,native strip centers,,16,3.4603791697111384e-06,74.99999999999999,-6.312261542728126,15.0
+machupx-linear-b19-bare-n32-d0-v9.64944-a4-up,machupx,b19-bare,linear,32,,native strip centers,,32,3.770031632760144e-06,82.49999999999997,-1.6612946266708617,7.499999999999999
+machupx-linear-b19-bare-n64-d0-v9.64944-a4-up,machupx,b19-bare,linear,64,,native strip centers,,64,3.790694681052513e-06,86.24999999999999,-0.42075341652475506,3.7500000000000004
+machupx-unswept-b19-bare-n32-d0-v9.64944-a4-up,machupx,b19-bare,unswept,32,,native strip centers,,32,3.770031632760144e-06,82.49999999999997,-1.6612946266708617,7.499999999999999
+flow5-thick-inviscid-b19-bare-n28-c8-v9.64944-a4-f5post,flow5,b19-bare,thick-inviscid,28,f5post-b19-bare-thick-inviscid-n28-c8,XML-reconstructed strip centers,,28,10.964659222561577,25.000000000006082,-15.359678499243245,25.000000000006082
+flow5-thick-inviscid-b19-bare-n28-c8-v9.64944-a4-f5post,flow5,b19-bare,thick-inviscid,28,f5post-b19-bare-thick-inviscid-n28-c8,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thick-xfoil-b19-bare-n28-c8-v9.64944-a4-f5post,flow5,b19-bare,thick-xfoil,28,f5post-b19-bare-thick-xfoil-n28-c8,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thin-inviscid-b19-bare-n28-c16-v9.64944-a4-f5post,flow5,b19-bare,thin-inviscid,28,f5post-b19-bare-thin-inviscid-n28-c16,XML-reconstructed strip centers,,28,10.964659222561577,25.000000000006082,-15.359678499243245,25.000000000006082
+flow5-thin-inviscid-b19-bare-n28-c16-v9.64944-a4-f5post,flow5,b19-bare,thin-inviscid,28,f5post-b19-bare-thin-inviscid-n28-c16,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thin-inviscid-b19-bare-n28-c8-v9.64944-a4-f5post,flow5,b19-bare,thin-inviscid,28,f5post-b19-bare-thin-inviscid-n28-c8,XML-reconstructed strip centers,,28,10.964659222561577,25.000000000006082,-15.359678499243245,25.000000000006082
+flow5-thin-inviscid-b19-bare-n28-c8-v9.64944-a4-f5post,flow5,b19-bare,thin-inviscid,28,f5post-b19-bare-thin-inviscid-n28-c8,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thin-inviscid-b19-bare-n56-c8-v9.64944-a4-f5post,flow5,b19-bare,thin-inviscid,56,f5post-b19-bare-thin-inviscid-n56-c8,XML-reconstructed strip centers,,56,10.861882714923228,20.833333333338402,-15.230961205521808,20.833333333338402
+flow5-thin-inviscid-b19-bare-n56-c8-v9.64944-a4-f5post,flow5,b19-bare,thin-inviscid,56,f5post-b19-bare-thin-inviscid-n56-c8,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thin-xfoil-b19-bare-n28-c8-v9.64944-a4-f5post,flow5,b19-bare,thin-xfoil,28,f5post-b19-bare-thin-xfoil-n28-c8,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thick-inviscid-control-n28-c8-v9.64944-a4-f5post,flow5,control,thick-inviscid,28,f5post-control-thick-inviscid-n28-c8,XML-reconstructed strip centers,,28,0.0,8.928571428571429,0.0,8.928571428571429
+flow5-thick-inviscid-control-n28-c8-v9.64944-a4-f5post,flow5,control,thick-inviscid,28,f5post-control-thick-inviscid-n28-c8,XML reconstruction at frozen stations,2,2,0.0,0.0,0.0,0.0
+flow5-thick-xfoil-control-n28-c8-v9.64944-a4-f5post,flow5,control,thick-xfoil,28,f5post-control-thick-xfoil-n28-c8,XML reconstruction at frozen stations,2,2,0.0,0.0,0.0,0.0
+flow5-thin-inviscid-control-n28-c8-v9.64944-a4-f5post,flow5,control,thin-inviscid,28,f5post-control-thin-inviscid-n28-c8,XML-reconstructed strip centers,,28,0.0,8.928571428571429,0.0,8.928571428571429
+flow5-thin-inviscid-control-n28-c8-v9.64944-a4-f5post,flow5,control,thin-inviscid,28,f5post-control-thin-inviscid-n28-c8,XML reconstruction at frozen stations,2,2,0.0,0.0,0.0,0.0
+flow5-thin-xfoil-control-n28-c8-v9.64944-a4-f5post,flow5,control,thin-xfoil,28,f5post-control-thin-xfoil-n28-c8,XML-reconstructed strip centers,,28,0.0,8.928571428571429,0.0,8.928571428571429
+flow5-thin-xfoil-control-n28-c8-v9.64944-a4-f5post,flow5,control,thin-xfoil,28,f5post-control-thin-xfoil-n28-c8,XML reconstruction at frozen stations,2,2,0.0,0.0,0.0,0.0
+flow5-thick-xfoil-b19-bare-n28-c8-v9.64944-a4-f5repanel,flow5,b19-bare,thick-xfoil,28,f5repanel-b19-bare-thick-xfoil-n28-c8,XML-reconstructed strip centers,,28,10.964659222561577,25.000000000006082,-15.359678499243245,25.000000000006082
+flow5-thick-xfoil-b19-bare-n28-c8-v9.64944-a4-f5repanel,flow5,b19-bare,thick-xfoil,28,f5repanel-b19-bare-thick-xfoil-n28-c8,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thin-xfoil-b19-bare-n28-c8-v9.64944-a4-f5repanel,flow5,b19-bare,thin-xfoil,28,f5repanel-b19-bare-thin-xfoil-n28-c8,XML-reconstructed strip centers,,28,10.964659222561577,25.000000000006082,-15.359678499243245,25.000000000006082
+flow5-thin-xfoil-b19-bare-n28-c8-v9.64944-a4-f5repanel,flow5,b19-bare,thin-xfoil,28,f5repanel-b19-bare-thin-xfoil-n28-c8,XML reconstruction at frozen stations,11,143,11.002307133777279,23.4375,-15.418430533288063,23.4375
+flow5-thick-xfoil-control-n28-c8-v9.64944-a4-f5repanel,flow5,control,thick-xfoil,28,f5repanel-control-thick-xfoil-n28-c8,XML-reconstructed strip centers,,28,0.0,8.928571428571429,0.0,8.928571428571429
+flow5-thick-xfoil-control-n28-c8-v9.64944-a4-f5repanel,flow5,control,thick-xfoil,28,f5repanel-control-thick-xfoil-n28-c8,XML reconstruction at frozen stations,2,2,0.0,0.0,0.0,0.0

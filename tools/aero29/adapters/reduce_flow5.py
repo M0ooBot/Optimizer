@@ -59,6 +59,9 @@ def wing_edges(plane_xml):
 
 def native_probes(folder):
     xmls = sorted(folder.glob("*.xml"))
+    plane = ET.parse(folder / "plane.xml")
+    chord_panels = int(plane.findtext("./Plane/wing/Sections/Section/x_number_of_panels"))
+    mode = folder.name.split("-")[0] if folder.name.startswith(("f5post-", "f5repanel-")) else folder.name.lstrip(".")
     edges, arc, x, z, chord, twist = wing_edges(folder / "plane.xml")
     logs = [file for file in folder.glob("*/script_*.log")]
     if len(logs) != 1:
@@ -100,7 +103,7 @@ def native_probes(folder):
         requested = ET.parse(folder / "probe.xml").findtext("./Plane_analysis/Plane_Analysis_Data/T12_Range")
         first, last, step = np.fromstring(requested, sep=",")
         for alpha in np.arange(first, last + 0.001, step):
-            key = f"flow5-{variant}-{name}-n{len(edges)//2}-c{folder.name.split('-c')[-1]}-v{speed:g}-a{alpha:g}-{folder.name.split('-')[0]}"
+            key = f"flow5-{variant}-{name}-n{len(edges)//2}-c{chord_panels}-v{speed:g}-a{alpha:g}-{mode}"
             case = dict(id=key, solver="flow5", geometry=name, configuration=variant,
                         alpha_deg=alpha, speed_ms=speed, area_m2=area, cref_m=mac,
                         half_panels=len(edges)//2, native_xfoil_polars=len(foil_paths),

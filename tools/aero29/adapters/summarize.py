@@ -13,6 +13,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from common import panel_overlap
+from geometry_parity import export_parity
+from review_archives import audit_python_cases, audit_w7_archive
 
 PICKS = {
     ("vsm", "rib", 32): "VSM rib",
@@ -31,7 +33,7 @@ def write_csv(path, rows):
 
 
 def select_cases(cases, geometry, alpha=None):
-    return [row for row in cases if row["status"] == "ok" and row["geometry"] == geometry
+    return [row for row in cases if row.get("solver_converged", row["status"] == "ok") and row["geometry"] == geometry
             and abs(row["speed_ms"] - 9.6494354162) < 1e-6
             and row.get("direction", "up") == "up" and row.get("deflection_deg", 0) == 0
             and (alpha is None or row["alpha_deg"] == alpha)]
@@ -106,7 +108,7 @@ def plot(output, bins, cases, bins_by_case, reference):
                                    and r.get("deflection_deg", 0) == 0 and r.get("speed_ms", 0) < 10.0],
                                   key=lambda r: r["alpha_deg"])
             high.plot([r["alpha_deg"] for r in cases_sorted],
-                      [r.get("cl", np.nan) if r["status"] == "ok" else np.nan for r in cases_sorted],
+                      [r.get("cl", np.nan) if r.get("solver_converged", r["status"] == "ok") else np.nan for r in cases_sorted],
                       style, marker=".", label=f"{label} {direction}")
     high.set(title="B19 angle continuation and solve gaps", xlabel="Angle of attack (°)",
              ylabel="Aircraft CL")
@@ -121,8 +123,11 @@ def main():
     parser.add_argument("--flow5", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--flow5-inputs", type=Path, nargs="+", default=[])
     args = parser.parse_args()
     output = args.output
+    output.mkdir(parents=True, exist_ok=True)
     cases = []
     raw = {}
     for directory, prefix in ((args.python, "python"), (args.flow5, "flow5")):
@@ -138,7 +143,13 @@ def main():
                 raw.setdefault(row["id"], []).append(row)
         compress(src, output / f"{prefix}-strips.csv.gz")
     compress(args.python / "python-cases.json", output / "python-raw-cases.json.gz")
-    compress(args.python / "vsm-w7.json", output / "vsm-w7.json.gz")
+    audit_python_cases(cases, raw)
+    w7 = audit_w7_archive(json.loads((args.python / "vsm-w7.json").read_text()))
+    with (output / "vsm-w7.json.gz").open("wb") as file:
+        with gzip.GzipFile(fileobj=file, mode="wb", mtime=0) as compressed:
+            compressed.write((json.dumps(w7, indent=2) + "\n").encode("utf-8"))
+    if args.bundle:
+        export_parity(output, cases, raw, args.bundle, args.flow5_inputs)
     compress(args.flow5 / "flow5-xfoil.json", output / "flow5-xfoil.json.gz")
     write_csv(output / "scorecard.csv", cases)
     smoke = [r for r in cases if r["geometry"] in ("b19-bare", "control") and r["alpha_deg"] == 4

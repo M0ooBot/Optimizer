@@ -17,6 +17,7 @@ import numpy as np
 from common import (B19_KEY, SPEED, b19_geometry, control_geometry,
                     isolate_centre, json_ready)
 from polars import A_GRID, PolarTable
+from review_metrics import DIAGNOSTIC_PEAK_WINDOW, section_coverage, with_model_assessment
 
 CRUISE_REFERENCE = (0.3064936194080153, 1.97713686571081e-20, 0.007493010164351341)
 CRUISE_COMMAND = 4.86756
@@ -36,7 +37,7 @@ def probe_points(geometry, matrix):
             yield "up", n, 0.0, SPEED, neutral if n == 32 else [4.0, 13.0], (0.,)*3
         yield "down", 32, 0.0, SPEED, neutral[::-1], (0.,)*3
         yield "up", 32, CRUISE_COMMAND, SPEED, neutral[:-2], (0.,)*3
-        yield "up", 32, 1.0, SPEED, [4.0], (0.,)*3
+        yield "up", 32, 1.0, SPEED, [0.0, 2.0, 4.0], (0.,)*3
     else:
         yield "up", 32, 0.0, SPEED, [0.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0], (0.,)*3
     if geometry.name in {B19_KEY, "b19-full"}:
@@ -75,7 +76,8 @@ def table_utilization(geometry, table, strips):
     alpha = np.deg2rad(strips["alpha_section_deg"])
     confidence = table.values(y, re, alpha, flapped)[:, 3]
     rows = table.per_panel(y, re, flapped)
-    mask = (A_GRID >= np.deg2rad(-2)) & (A_GRID <= np.deg2rad(24))
+    peak_lo, peak_hi = np.deg2rad(DIAGNOSTIC_PEAK_WINDOW)
+    mask = (A_GRID >= peak_lo) & (A_GRID <= peak_hi)
     peaks = np.argmax(rows[:, mask, 0], axis=1)
     peak_cl = rows[:, mask, 0][np.arange(len(y)), peaks]
     peak_alpha = A_GRID[mask][peaks]
@@ -85,6 +87,9 @@ def table_utilization(geometry, table, strips):
     result = dict(peak_utilization=local_cl[index]/peak_cl[index], peak_station_mm=abs(y[index])*1000,
                   local_re_min=np.min(re), local_re_max=np.max(re),
                   section_confidence_min=np.min(confidence))
+    coverage, flags = section_coverage(re, strips["alpha_section_deg"], confidence)
+    result.update(coverage)
+    strips.update(flags)
     if geometry.control:
         # Use the right wing and interpolate between physical control-point stations.
         ix = np.argsort(y)
@@ -138,11 +143,14 @@ def run_matrix(args, geometries):
                             if init_error is not None:
                                 raise init_error
                             if backend == "vsm":
+                                case["initialization"] = "previous_gamma" if solver.gamma is not None else "zero_gamma"
                                 summary, strips = solver.solve(alpha, speed)
                                 summary["max_qc_error_m"] = max_qc_diff
                             else:
+                                previous_attempt = direction == "down" and i > 0
+                                case["initialization"] = "previous_attempt_gamma" if previous_attempt else "linear_guess"
                                 summary, strips, diagnostic = solver.solve(
-                                    alpha, speed, continuation=direction == "down" and i > 0,
+                                    alpha, speed, continuation=previous_attempt,
                                 )
                                 log = [s.strip() for s in diagnostic.splitlines()
                                        if "converged. Final error:" in s]
@@ -156,6 +164,9 @@ def run_matrix(args, geometries):
                             strips_output.extend(dict(id=key, **row) for row in serial_rows(strips))
                         except Exception as exc:
                             case.update(status="error", reason=f"{type(exc).__name__}: {exc}")
+                        with_model_assessment(case)
+                        if "polar_queries_clipped" in case:
+                            case["solver_lookup_rows_clamped"] = case["polar_queries_clipped"]
                         case["elapsed_s"] = time.perf_counter() - start
                         results.append(case)
                         if alpha == 4.0 or case["status"] != "ok":

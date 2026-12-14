@@ -29,9 +29,14 @@ def write_xml(root, path):
     ET.ElementTree(root).write(path, encoding="UTF-8", xml_declaration=True)
 
 
-def section_schema(geometry, nspan, nchord, n_shapes):
+def section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows=False):
     # Place a modest number of foil shape nodes. Subdivide each panel region uniformly.
     stations = span_nodes(geometry, n_shapes - 1)
+    if full_centre_rows and geometry.centre_y is not None:
+        frozen_centre = geometry.le[geometry.le[:, 1] <= geometry.centre_y, 1]
+        stations = np.union1d(frozen_centre, stations[stations > geometry.centre_y])
+    if len(stations) - 1 > nspan:
+        raise ValueError(f"Geometry needs at least {len(stations)-1} half-span strips")
     le, te, profiles = geometry.sample(stations)
     chord = np.linalg.norm(te - le, axis=1)
     twist = np.rad2deg(np.arctan2(-(te - le)[:, 2], (te - le)[:, 0]))
@@ -128,7 +133,7 @@ def make_script(folder, foil_names, plane_xml, polar_names, xfoil, alpha, import
 
 
 def prepare(geometry, folder, nspan, nchord, variants, xfoil, speed, reference, alpha,
-            imported_polars=()):
+            imported_polars=(), full_centre_rows=False):
     if len(variants) != 1:
         raise ValueError("Use one polar per process to avoid duplicate flow5 strip exports")
     if nspan < 4 or nchord < 2:
@@ -136,7 +141,7 @@ def prepare(geometry, folder, nspan, nchord, variants, xfoil, speed, reference, 
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "foils").mkdir(exist_ok=True)
     n_shapes = 2 if geometry.name == "control" else min(11, nspan + 1)
-    plane, foils = section_schema(geometry, nspan, nchord, n_shapes)
+    plane, foils = section_schema(geometry, nspan, nchord, n_shapes, full_centre_rows)
     for foil_name, profile in foils.items():
         if len(profile) > 151:
             profile = asb.Airfoil(foil_name, coordinates=profile).repanel(n_points_per_side=76).coordinates
@@ -178,6 +183,8 @@ def main():
     parser.add_argument("--variants", nargs="+", default=["thin-inviscid"],
                         choices=["thin-inviscid", "thick-inviscid", "thin-xfoil", "thick-xfoil"])
     parser.add_argument("--xfoil", action="store_true")
+    parser.add_argument("--full-centre-rows", action="store_true",
+                        help="preserve every frozen B19 centre row; keep the original outer rows")
     parser.add_argument("--xfoil-polar-dir", type=Path)
     parser.add_argument("--speed", type=float, default=SPEED)
     parser.add_argument("--moment-reference", type=float, nargs=3, default=[0.0, 0.0, 0.0])
@@ -190,7 +197,7 @@ def main():
     if imported and args.xfoil:
         parser.error("choose generated or imported XFOIL polars")
     script = prepare(geometry, args.output.resolve(), args.span_panels_half, args.chord_panels,
-                     args.variants, args.xfoil, args.speed, args.moment_reference, args.alpha_range, imported)
+                     args.variants, args.xfoil, args.speed, args.moment_reference, args.alpha_range, imported, args.full_centre_rows)
     if args.exe:
         raise SystemExit(run(args.exe.resolve(), script))
 

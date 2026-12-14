@@ -54,3 +54,54 @@ def test_flow5_one_variant_and_physical_strip_bounds(tmp_path):
     with pytest.raises(ValueError, match="one polar"):
         prepare(geometry, tmp_path/"bad", 28, 8, ["thin-inviscid", "thick-inviscid"],
                 False, 9.649, (0.,)*3, [0, 8, 2])
+
+
+def test_final_table_coverage_is_separate_from_solver_convergence():
+    from review_metrics import section_coverage, with_model_assessment
+
+    coverage, flags = section_coverage([21644, 35000, 550000], [0, -22, 33], [0.012, 0.7, 0.9])
+    assert coverage["final_panels_outside_table"] == 2
+    assert flags["final_re_below_table"].tolist() == [True, False, False]
+    assert flags["final_alpha_above_table"].tolist() == [False, False, True]
+    result = with_model_assessment(dict(status="ok", **coverage))
+    assert result["solver_converged"] is True
+    assert result["final_polar_screen_passes"] is False
+    assert result["status"] == "diagnostic_only"
+
+
+def test_low_confidence_crossing_excluded_from_w7():
+    from review_metrics import w7_crossing_assessment
+
+    valid = dict(final_table_coverage="within", final_confidence_screen="passes")
+    low = dict(final_table_coverage="within", final_confidence_screen="below_floor")
+    result = w7_crossing_assessment(valid, low)
+    assert result["w7_eligible"] is False
+    assert result["crossing_final_polar_screen"] == "fails_final_polar_screen"
+    assert w7_crossing_assessment(valid, valid)["w7_eligible"] is False
+
+
+def test_flow5_geometry_anchors_match_rectangle(tmp_path):
+    from geometry_parity import compare_at_stations, flow5_xml_centres
+
+    geometry = control_geometry()
+    folder = tmp_path / "rectangle"
+    prepare(geometry, folder, 28, 8, ["thin-inviscid"], False, 9.649, (0.,)*3, [4, 4, 1])
+    y, coords, count = flow5_xml_centres(geometry, folder/"plane.xml")
+    assert count == 2
+    errors = compare_at_stations(geometry, y, *coords)
+    assert errors[:, 3:] == pytest.approx(np.zeros((2, 4)))
+
+
+def test_archived_vsm_perturbation_seed_is_flagged():
+    from review_archives import audit_python_cases
+
+    common = dict(solver="vsm", configuration="rib", geometry="b19-bare", half_panels=32,
+                  speed_ms=9.6494354162, direction="up", reference=[0, 0, 0], status="ok",
+                  gamma_converged=True)
+    rows = [dict(common, id="neutral2", alpha_deg=2, deflection_deg=0),
+            dict(common, id="neutral4", alpha_deg=4, deflection_deg=0),
+            dict(common, id="plus4", alpha_deg=4, deflection_deg=1)]
+    audit_python_cases(rows, {})
+    assert rows[1]["initialization"] == "previous_gamma"
+    assert rows[2]["initialization"] == "zero_gamma"
+    assert "legacy seed" in rows[2]["control_sign_comparison"]
