@@ -1,0 +1,2491 @@
+{
+  "metadata": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "VSM": "2.3.0",
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "numba": "0.68.1"
+    },
+    "vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f",
+    "workers": 1,
+    "math_threads": 1,
+    "rho_kg_m3": 1.1828451563,
+    "nu_m2_s": 1.53308814e-05,
+    "nominal_reynolds_chord_m": 0.075,
+    "physical_validation": "diagnostic_only_unknown_as_built_and_transition",
+    "attempted_taper_values": [
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
+    "geometry_source": {
+      "paper_sha256": "e47d909cf6dfd1fa21d3cf233a4ab13017a11629ed5ebc26afd23a29a09ed45c",
+      "uiuc_coordinates_sha256": "e6a1b44d8375e02df79f589bffbaf80952f62043cc85693cba6c7ec8119ee76f",
+      "pymupdf": "2.1"
+    }
+  },
+  "cases": [
+    {
+      "taper": 0.2,
+      "reynolds_mean_chord": 100000,
+      "mean_chord_speed_ms": 20.4411752,
+      "measured_count": 8,
+      "measured_largest_sample": {
+        "alpha_deg": 12.895117785383725,
+        "cl": 0.932732024447608,
+        "marker": 8
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 9,
+            "maximum": {
+              "largest_sampled_lift_n": 8.692260433603668,
+              "cl": 1.1219811577930918,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.030175929057302715,
+              "mae": 0.030175929057302715,
+              "worst_absolute": 0.08469374586886591
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 2,
+              "complete": false,
+              "bias": 0.0898876957421243,
+              "mae": 0.0898876957421243,
+              "worst_absolute": 0.09834098076556208
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 7.074158258768627,
+              "cl": 0.9131194738368196,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 9,
+            "maximum": {
+              "largest_sampled_lift_n": 8.708264005743974,
+              "cl": 1.1240468697601873,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.03101128189717204,
+              "mae": 0.03101128189717204,
+              "worst_absolute": 0.08616236027169533
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 2,
+              "complete": false,
+              "bias": 0.0917923164204883,
+              "mae": 0.0917923164204883,
+              "worst_absolute": 0.10015595657242249
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 9,
+            "maximum": {
+              "largest_sampled_lift_n": 6.9981850612557395,
+              "cl": 0.9033129917648813,
+              "alpha_deg": 14.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.10539736533194817,
+          "both_paired": true,
+          "nominal_residual": 0.0030133957827521984,
+          "rounded_AR_residual": 0.0032945808882599154,
+          "raw_vsm_delta_cl": 0.0002811851055077169,
+          "residual_range": [
+            0.0030133957827521984,
+            0.0032945808882599154
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.2780675164996935,
+          "both_paired": true,
+          "nominal_residual": 0.00034808434334004934,
+          "rounded_AR_residual": 0.0008554627502140866,
+          "raw_vsm_delta_cl": 0.0005073784068740372,
+          "residual_range": [
+            0.00034808434334004934,
+            0.0008554627502140866
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.4225407679431467,
+          "both_paired": true,
+          "nominal_residual": 0.021945982745369907,
+          "rounded_AR_residual": 0.022735160725945447,
+          "raw_vsm_delta_cl": 0.0007891779805755395,
+          "residual_range": [
+            0.021945982745369907,
+            0.022735160725945447
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.566153979638538,
+          "both_paired": true,
+          "nominal_residual": 0.040878436546185504,
+          "rounded_AR_residual": 0.04200884484974543,
+          "raw_vsm_delta_cl": 0.0011304083035599266,
+          "residual_range": [
+            0.040878436546185504,
+            0.04200884484974543
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.6746805418830074,
+          "both_paired": true,
+          "nominal_residual": 0.08469374586886591,
+          "rounded_AR_residual": 0.08616236027169533,
+          "raw_vsm_delta_cl": 0.0014686144028294157,
+          "residual_range": [
+            0.08469374586886591,
+            0.08616236027169533
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.7918363328177846,
+          "both_paired": true,
+          "nominal_residual": 0.09834098076556208,
+          "rounded_AR_residual": 0.10015595657242249,
+          "raw_vsm_delta_cl": 0.0018149758068604083,
+          "residual_range": [
+            0.09834098076556208,
+            0.10015595657242249
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8958315993727719,
+          "both_paired": true,
+          "nominal_residual": 0.08143441071868651,
+          "rounded_AR_residual": 0.0834286762685541,
+          "raw_vsm_delta_cl": 0.001994265549867591,
+          "residual_range": [
+            0.08143441071868651,
+            0.0834286762685541
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.002043791341246104,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0020162279117779125,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.002065711967095485,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0019780550192516344,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 0.2,
+      "reynolds_mean_chord": 150000,
+      "mean_chord_speed_ms": 30.6617628,
+      "measured_count": 9,
+      "measured_largest_sample": {
+        "alpha_deg": 14.696721332003875,
+        "cl": 1.0394370401627393,
+        "marker": 9
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 20.092783450696764,
+              "cl": 1.1526844093854227,
+              "alpha_deg": 20.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.031046141637792003,
+              "mae": 0.031046141637792003,
+              "worst_absolute": 0.05569797628943485
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.052289456417578796,
+              "mae": 0.052289456417578796,
+              "worst_absolute": 0.06729552056538068
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.77492574335942,
+              "cl": 0.9623452828432315,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 20.131877320940617,
+              "cl": 1.1549271496629556,
+              "alpha_deg": 20.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.03167068602311553,
+              "mae": 0.03167068602311553,
+              "worst_absolute": 0.05688492362079545
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.05413699317346354,
+              "mae": 0.05413699317346354,
+              "worst_absolute": 0.06888657953039212
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.975656900542145,
+              "cl": 0.9738608439366049,
+              "alpha_deg": 14.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.09568807058583782,
+          "both_paired": true,
+          "nominal_residual": 0.024448392815758044,
+          "rounded_AR_residual": 0.02462659933024633,
+          "raw_vsm_delta_cl": 0.0001782065144882855,
+          "residual_range": [
+            0.024448392815758044,
+            0.02462659933024633
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.2560759036759763,
+          "both_paired": true,
+          "nominal_residual": 0.02649092718007301,
+          "rounded_AR_residual": 0.02685276758619276,
+          "raw_vsm_delta_cl": 0.0003618404061197511,
+          "residual_range": [
+            0.02649092718007301,
+            0.02685276758619276
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.4198624350284893,
+          "both_paired": true,
+          "nominal_residual": 0.02960725426497829,
+          "rounded_AR_residual": 0.03017390649119328,
+          "raw_vsm_delta_cl": 0.000566652226214992,
+          "residual_range": [
+            0.02960725426497829,
+            0.03017390649119328
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.6026853940814625,
+          "both_paired": true,
+          "nominal_residual": 0.018986157638715806,
+          "rounded_AR_residual": 0.01981523308714983,
+          "raw_vsm_delta_cl": 0.0008290754484340246,
+          "residual_range": [
+            0.018986157638715806,
+            0.01981523308714983
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.7262168300794509,
+          "both_paired": true,
+          "nominal_residual": 0.05569797628943485,
+          "rounded_AR_residual": 0.05688492362079545,
+          "raw_vsm_delta_cl": 0.0011869473313605994,
+          "residual_range": [
+            0.05569797628943485,
+            0.05688492362079545
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8435968281758046,
+          "both_paired": true,
+          "nominal_residual": 0.06729552056538068,
+          "rounded_AR_residual": 0.06888657953039212,
+          "raw_vsm_delta_cl": 0.0015910589650114382,
+          "residual_range": [
+            0.06729552056538068,
+            0.06888657953039212
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9395167995584228,
+          "both_paired": true,
+          "nominal_residual": 0.05312998043697381,
+          "rounded_AR_residual": 0.055041254292994,
+          "raw_vsm_delta_cl": 0.0019112738560201903,
+          "residual_range": [
+            0.05312998043697381,
+            0.055041254292994
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0152277416874886,
+          "both_paired": true,
+          "nominal_residual": 0.0364428682503819,
+          "rounded_AR_residual": 0.038483145697004506,
+          "raw_vsm_delta_cl": 0.002040277446622607,
+          "residual_range": [
+            0.0364428682503819,
+            0.038483145697004506
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0021804182194662403,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0022076317928645395,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0022427402775329064,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 0.4,
+      "reynolds_mean_chord": 100000,
+      "mean_chord_speed_ms": 20.4411752,
+      "measured_count": 9,
+      "measured_largest_sample": {
+        "alpha_deg": 14.833738890976893,
+        "cl": 1.0600538348853203,
+        "marker": 9
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 9.163164653776342,
+              "cl": 1.18276461753809,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.05678417073827553,
+              "mae": 0.05678417073827553,
+              "worst_absolute": 0.08238198160147625
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.058239757281985084,
+              "mae": 0.058239757281985084,
+              "worst_absolute": 0.08481821518660548
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 9,
+            "maximum": {
+              "largest_sampled_lift_n": 7.259469122268139,
+              "cl": 0.937039062851552,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 9.179738715043209,
+              "cl": 1.1849039672034134,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.05763861372900607,
+              "mae": 0.05763861372900607,
+              "worst_absolute": 0.08413195353070646
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.06024038423625518,
+              "mae": 0.06024038423625518,
+              "worst_absolute": 0.08677480202832633
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 9,
+            "maximum": {
+              "largest_sampled_lift_n": 7.274446861967439,
+              "cl": 0.9389723622340669,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.07440362754286109,
+          "both_paired": true,
+          "nominal_residual": 0.04881679696103865,
+          "rounded_AR_residual": 0.04892234096536237,
+          "raw_vsm_delta_cl": 0.00010554400432372102,
+          "residual_range": [
+            0.04881679696103865,
+            0.04892234096536237
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.2860208588850836,
+          "both_paired": true,
+          "nominal_residual": 0.030462167030600507,
+          "rounded_AR_residual": 0.030706489082024946,
+          "raw_vsm_delta_cl": 0.0002443220514244393,
+          "residual_range": [
+            0.030462167030600507,
+            0.030706489082024946
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.45640552670952295,
+          "both_paired": true,
+          "nominal_residual": 0.04636218325532848,
+          "rounded_AR_residual": 0.04715519583502814,
+          "raw_vsm_delta_cl": 0.000793012579699659,
+          "residual_range": [
+            0.04636218325532848,
+            0.04715519583502814
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.5841297412718293,
+          "both_paired": true,
+          "nominal_residual": 0.07589772484293378,
+          "rounded_AR_residual": 0.07727708923190846,
+          "raw_vsm_delta_cl": 0.0013793643889746798,
+          "residual_range": [
+            0.07589772484293378,
+            0.07727708923190846
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.7079418062384694,
+          "both_paired": true,
+          "nominal_residual": 0.08238198160147625,
+          "rounded_AR_residual": 0.08413195353070646,
+          "raw_vsm_delta_cl": 0.0017499719292302096,
+          "residual_range": [
+            0.08238198160147625,
+            0.08413195353070646
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8155934922966758,
+          "both_paired": true,
+          "nominal_residual": 0.08481821518660548,
+          "rounded_AR_residual": 0.08677480202832633,
+          "raw_vsm_delta_cl": 0.001956586841720842,
+          "residual_range": [
+            0.08481821518660548,
+            0.08677480202832633
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9242673686160892,
+          "both_paired": true,
+          "nominal_residual": 0.06136455426641174,
+          "rounded_AR_residual": 0.06342698776098077,
+          "raw_vsm_delta_cl": 0.002062433494569027,
+          "residual_range": [
+            0.06136455426641174,
+            0.06342698776098077
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0234991052748594,
+          "both_paired": true,
+          "nominal_residual": 0.028536502392938035,
+          "rounded_AR_residual": 0.030519362919458448,
+          "raw_vsm_delta_cl": 0.0019828605265204136,
+          "residual_range": [
+            0.028536502392938035,
+            0.030519362919458448
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0018950147519232186,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0021393496653234756,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0021972356528627834,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 0.4,
+      "reynolds_mean_chord": 150000,
+      "mean_chord_speed_ms": 30.6617628,
+      "measured_count": 10,
+      "measured_largest_sample": {
+        "alpha_deg": 16.829467339494215,
+        "cl": 1.1201785553123151,
+        "marker": 10
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 20.248882196718906,
+              "cl": 1.1616394947426034,
+              "alpha_deg": 20.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.048410547955924754,
+              "mae": 0.048410547955924754,
+              "worst_absolute": 0.08271457553125994
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": 0.017018797790173262,
+              "mae": 0.03208893132848348,
+              "worst_absolute": 0.07330546758536849
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 17.177053037121286,
+              "cl": 0.9854145536212221,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 20.25589081583943,
+              "cl": 1.1620415657653351,
+              "alpha_deg": 20.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.048887940843117976,
+              "mae": 0.048887940843117976,
+              "worst_absolute": 0.08392831076432761
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": 0.01902546187025106,
+              "mae": 0.032031356291725877,
+              "worst_absolute": 0.07510521042845797
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 17.213921719604624,
+              "cl": 0.9875296391491882,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.08825516857759233,
+          "both_paired": true,
+          "nominal_residual": 0.029212087094139222,
+          "rounded_AR_residual": 0.02938334235600254,
+          "raw_vsm_delta_cl": 0.00017125526186331785,
+          "residual_range": [
+            0.029212087094139222,
+            0.02938334235600254
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.23954481010267023,
+          "both_paired": true,
+          "nominal_residual": 0.04072641376334599,
+          "rounded_AR_residual": 0.04095363635150587,
+          "raw_vsm_delta_cl": 0.00022722258815988106,
+          "residual_range": [
+            0.04072641376334599,
+            0.04095363635150587
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.43198370362547134,
+          "both_paired": true,
+          "nominal_residual": 0.02860374367952906,
+          "rounded_AR_residual": 0.028855377067660393,
+          "raw_vsm_delta_cl": 0.00025163338813133374,
+          "residual_range": [
+            0.02860374367952906,
+            0.028855377067660393
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.5923732535929602,
+          "both_paired": true,
+          "nominal_residual": 0.060795919711349566,
+          "rounded_AR_residual": 0.06131903767609348,
+          "raw_vsm_delta_cl": 0.0005231179647439133,
+          "residual_range": [
+            0.060795919711349566,
+            0.06131903767609348
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.7370419032166919,
+          "both_paired": true,
+          "nominal_residual": 0.08271457553125994,
+          "rounded_AR_residual": 0.08392831076432761,
+          "raw_vsm_delta_cl": 0.0012137352330676698,
+          "residual_range": [
+            0.08271457553125994,
+            0.08392831076432761
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8592453904784609,
+          "both_paired": true,
+          "nominal_residual": 0.07330546758536849,
+          "rounded_AR_residual": 0.07510521042845797,
+          "raw_vsm_delta_cl": 0.0017997428430894802,
+          "residual_range": [
+            0.07330546758536849,
+            0.07510521042845797
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9684636268917743,
+          "both_paired": true,
+          "nominal_residual": 0.02490999065194499,
+          "rounded_AR_residual": 0.027008425895495902,
+          "raw_vsm_delta_cl": 0.0020984352435509113,
+          "residual_range": [
+            0.02490999065194499,
+            0.027008425895495902
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0531616337117125,
+          "both_paired": true,
+          "nominal_residual": -0.018175335347777155,
+          "rounded_AR_residual": -0.016082334128535658,
+          "raw_vsm_delta_cl": 0.002093001219241497,
+          "residual_range": [
+            -0.018175335347777155,
+            -0.016082334128535658
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": 1.1050682852785558,
+          "both_paired": true,
+          "nominal_residual": -0.011964931728843275,
+          "rounded_AR_residual": -0.009929454714413977,
+          "raw_vsm_delta_cl": 0.002035477014429299,
+          "residual_range": [
+            -0.011964931728843275,
+            -0.009929454714413977
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.002139865343299796,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.00040207102273170925,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 0.6,
+      "reynolds_mean_chord": 100000,
+      "mean_chord_speed_ms": 20.4411752,
+      "measured_count": 10,
+      "measured_largest_sample": {
+        "alpha_deg": 14.90459445097164,
+        "cl": 1.071481067800815,
+        "marker": 10
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 9.08425192994943,
+              "cl": 1.1725787067591582,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.06940382401707568,
+              "mae": 0.06940382401707568,
+              "worst_absolute": 0.10364934651942592
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.038191709862482215,
+              "mae": 0.038191709862482215,
+              "worst_absolute": 0.07524999842267643
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 9,
+            "maximum": {
+              "largest_sampled_lift_n": 7.382899991369365,
+              "cl": 0.9529712948042695,
+              "alpha_deg": 12.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 9.099662366762303,
+              "cl": 1.174567857897631,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.07018488520754866,
+              "mae": 0.07018488520754866,
+              "worst_absolute": 0.10497469136131332
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.040164970639165354,
+              "mae": 0.040164970639165354,
+              "worst_absolute": 0.0772638073830062
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 7.229482809447447,
+              "cl": 0.9331684841645123,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.08513880830384407,
+          "both_paired": true,
+          "nominal_residual": 0.036040946467668256,
+          "rounded_AR_residual": 0.03611265593438301,
+          "raw_vsm_delta_cl": 7.170946671475331e-05,
+          "residual_range": [
+            0.036040946467668256,
+            0.03611265593438301
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.26886136110588266,
+          "both_paired": true,
+          "nominal_residual": 0.05210466277794579,
+          "rounded_AR_residual": 0.05221130299475396,
+          "raw_vsm_delta_cl": 0.0001066402168081737,
+          "residual_range": [
+            0.05210466277794579,
+            0.05221130299475396
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.4633100521997065,
+          "both_paired": true,
+          "nominal_residual": 0.05776388680201955,
+          "rounded_AR_residual": 0.05822598242152904,
+          "raw_vsm_delta_cl": 0.00046209561950949496,
+          "residual_range": [
+            0.05776388680201955,
+            0.05822598242152904
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.5830108151257218,
+          "both_paired": true,
+          "nominal_residual": 0.10364934651942592,
+          "rounded_AR_residual": 0.10497469136131332,
+          "raw_vsm_delta_cl": 0.0013253448418873992,
+          "residual_range": [
+            0.10364934651942592,
+            0.10497469136131332
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.701782399646803,
+          "both_paired": true,
+          "nominal_residual": 0.09746027751831887,
+          "rounded_AR_residual": 0.09939979332576399,
+          "raw_vsm_delta_cl": 0.0019395158074451135,
+          "residual_range": [
+            0.09746027751831887,
+            0.09939979332576399
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8180530216266134,
+          "both_paired": true,
+          "nominal_residual": 0.07524999842267643,
+          "rounded_AR_residual": 0.0772638073830062,
+          "raw_vsm_delta_cl": 0.002013808960329766,
+          "residual_range": [
+            0.07524999842267643,
+            0.0772638073830062
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9344930221918897,
+          "both_paired": true,
+          "nominal_residual": 0.03707130839622019,
+          "rounded_AR_residual": 0.03909939252133199,
+          "raw_vsm_delta_cl": 0.0020280841251117954,
+          "residual_range": [
+            0.03707130839622019,
+            0.03909939252133199
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.03395259190595,
+          "both_paired": true,
+          "nominal_residual": 0.002253822768550018,
+          "rounded_AR_residual": 0.004131712013157873,
+          "raw_vsm_delta_cl": 0.0018778892446078554,
+          "residual_range": [
+            0.002253822768550018,
+            0.004131712013157873
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.001801697913035527,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0019891511384728666,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.001950099661839344,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 0.6,
+      "reynolds_mean_chord": 150000,
+      "mean_chord_speed_ms": 30.6617628,
+      "measured_count": 11,
+      "measured_largest_sample": {
+        "alpha_deg": 16.971746494101943,
+        "cl": 1.1181457944390902,
+        "marker": 11
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 19.91258115995977,
+              "cl": 1.1423465499456014,
+              "alpha_deg": 20.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.04621566721487439,
+              "mae": 0.04621566721487439,
+              "worst_absolute": 0.0885288994211173
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": 0.0033815057539400006,
+              "mae": 0.03915407855569805,
+              "worst_absolute": 0.07347687162881344
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.420191855890984,
+              "cl": 0.9419948807912265,
+              "alpha_deg": 14.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 19.944772188589635,
+              "cl": 1.1441932874528649,
+              "alpha_deg": 20.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.04664658509552703,
+              "mae": 0.04664658509552703,
+              "worst_absolute": 0.08963982880199839
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": 0.005342065997776313,
+              "mae": 0.039144934213045435,
+              "worst_absolute": 0.07530859285295521
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.874571356790696,
+              "cl": 0.9680617603709826,
+              "alpha_deg": 12.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.09002396857319564,
+          "both_paired": true,
+          "nominal_residual": 0.025324066411208004,
+          "rounded_AR_residual": 0.025501821672180444,
+          "raw_vsm_delta_cl": 0.00017775526097243977,
+          "residual_range": [
+            0.025324066411208004,
+            0.025501821672180444
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.23332213769262686,
+          "both_paired": true,
+          "nominal_residual": 0.04158297841963007,
+          "rounded_AR_residual": 0.041794990900752865,
+          "raw_vsm_delta_cl": 0.00021201248112279192,
+          "residual_range": [
+            0.04158297841963007,
+            0.041794990900752865
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.43141350772552844,
+          "both_paired": true,
+          "nominal_residual": 0.024316496305713475,
+          "rounded_AR_residual": 0.024522330327578945,
+          "raw_vsm_delta_cl": 0.00020583402186546973,
+          "residual_range": [
+            0.024316496305713475,
+            0.024522330327578945
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.5991487178266064,
+          "both_paired": true,
+          "nominal_residual": 0.05132589551670308,
+          "rounded_AR_residual": 0.051773953775124504,
+          "raw_vsm_delta_cl": 0.0004480582584214243,
+          "residual_range": [
+            0.05132589551670308,
+            0.051773953775124504
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.7318697558777,
+          "both_paired": true,
+          "nominal_residual": 0.0885288994211173,
+          "rounded_AR_residual": 0.08963982880199839,
+          "raw_vsm_delta_cl": 0.0011109293808810872,
+          "residual_range": [
+            0.0885288994211173,
+            0.08963982880199839
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8531479886504731,
+          "both_paired": true,
+          "nominal_residual": 0.07347687162881344,
+          "rounded_AR_residual": 0.07530859285295521,
+          "raw_vsm_delta_cl": 0.001831721224141769,
+          "residual_range": [
+            0.07347687162881344,
+            0.07530859285295521
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9661176076917275,
+          "both_paired": true,
+          "nominal_residual": 0.01159429699046266,
+          "rounded_AR_residual": 0.013665407568688281,
+          "raw_vsm_delta_cl": 0.002071110578225621,
+          "residual_range": [
+            0.01159429699046266,
+            0.013665407568688281
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0598875761402218,
+          "both_paired": true,
+          "nominal_residual": -0.04365208796643261,
+          "rounded_AR_residual": -0.04164777061271563,
+          "raw_vsm_delta_cl": 0.002004317353716978,
+          "residual_range": [
+            -0.04365208796643261,
+            -0.04164777061271563
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": 1.1062791000626229,
+          "both_paired": true,
+          "nominal_residual": -0.027893057637083496,
+          "rounded_AR_residual": -0.025957965817822615,
+          "raw_vsm_delta_cl": 0.0019350918192608813,
+          "residual_range": [
+            -0.027893057637083496,
+            -0.025957965817822615
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.002053556068850826,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0018467375072634962,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 0.8,
+      "reynolds_mean_chord": 100000,
+      "mean_chord_speed_ms": 20.4411752,
+      "measured_count": 10,
+      "measured_largest_sample": {
+        "alpha_deg": 14.731225551381293,
+        "cl": 1.0559115944750952,
+        "marker": 10
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 8.962608391010274,
+              "cl": 1.156877180131013,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.054149115654015444,
+              "mae": 0.054149115654015444,
+              "worst_absolute": 0.08577057084074469
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.01627604036785398,
+              "mae": 0.01937936723537888,
+              "worst_absolute": 0.04133715053268905
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 10,
+            "maximum": {
+              "largest_sampled_lift_n": 7.417558367155266,
+              "cl": 0.9574449348762077,
+              "alpha_deg": 12.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 8.979225910644622,
+              "cl": 1.159022139323321,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.05492405675278039,
+              "mae": 0.05492405675278039,
+              "worst_absolute": 0.0871348292461116
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 3,
+              "complete": false,
+              "bias": 0.018132036597469463,
+              "mae": 0.020046826206249795,
+              "worst_absolute": 0.04321568487691563
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 10,
+            "maximum": {
+              "largest_sampled_lift_n": 7.432329638148276,
+              "cl": 0.9593515836538654,
+              "alpha_deg": 12.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.10532214524307934,
+          "both_paired": true,
+          "nominal_residual": 0.014422241536697342,
+          "rounded_AR_residual": 0.01448778882664098,
+          "raw_vsm_delta_cl": 6.554728994363768e-05,
+          "residual_range": [
+            0.014422241536697342,
+            0.01448778882664098
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.2711299440812704,
+          "both_paired": true,
+          "nominal_residual": 0.04930106473548085,
+          "rounded_AR_residual": 0.049395681030773964,
+          "raw_vsm_delta_cl": 9.46162952931151e-05,
+          "residual_range": [
+            0.04930106473548085,
+            0.049395681030773964
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.4650338258596268,
+          "both_paired": true,
+          "nominal_residual": 0.05462277606674648,
+          "rounded_AR_residual": 0.05512511972718437,
+          "raw_vsm_delta_cl": 0.0005023436604378873,
+          "residual_range": [
+            0.05462277606674648,
+            0.05512511972718437
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.5957107657812837,
+          "both_paired": true,
+          "nominal_residual": 0.08577057084074469,
+          "rounded_AR_residual": 0.0871348292461116,
+          "raw_vsm_delta_cl": 0.0013642584053669138,
+          "residual_range": [
+            0.08577057084074469,
+            0.0871348292461116
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.722158570287736,
+          "both_paired": true,
+          "nominal_residual": 0.06662892509040785,
+          "rounded_AR_residual": 0.06847686493319105,
+          "raw_vsm_delta_cl": 0.0018479398427831972,
+          "residual_range": [
+            0.06662892509040785,
+            0.06847686493319105
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8403395837229445,
+          "both_paired": true,
+          "nominal_residual": 0.04133715053268905,
+          "rounded_AR_residual": 0.04321568487691563,
+          "raw_vsm_delta_cl": 0.001878534344226579,
+          "residual_range": [
+            0.04133715053268905,
+            0.04321568487691563
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9452989742504526,
+          "both_paired": true,
+          "nominal_residual": 0.012145960872160244,
+          "rounded_AR_residual": 0.014052609328663257,
+          "raw_vsm_delta_cl": 0.0019066484565030128,
+          "residual_range": [
+            0.012145960872160244,
+            0.014052609328663257
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0310009699639844,
+          "both_paired": true,
+          "nominal_residual": -0.004654990301287354,
+          "rounded_AR_residual": -0.0028721844131704977,
+          "raw_vsm_delta_cl": 0.0017828058881168563,
+          "residual_range": [
+            -0.004654990301287354,
+            -0.0028721844131704977
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0018001641389682188,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0021449591923081712,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.02639966671753058,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 0.8,
+      "reynolds_mean_chord": 150000,
+      "mean_chord_speed_ms": 30.6617628,
+      "measured_count": 11,
+      "measured_largest_sample": {
+        "alpha_deg": 16.77419897954393,
+        "cl": 1.1222444959161415,
+        "marker": 11
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 19.613377416446145,
+              "cl": 1.1251818056370695,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.0010736698652977577,
+              "mae": 0.021723657507359582,
+              "worst_absolute": 0.04273504165023456
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": -0.02408529040575788,
+              "mae": 0.03860507094578833,
+              "worst_absolute": 0.06034403731408666
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.83166506226037,
+              "cl": 0.9656003086318065,
+              "alpha_deg": 16.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 19.648719838639693,
+              "cl": 1.127209332542557,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.0015023668611363699,
+              "mae": 0.02192401189933483,
+              "worst_absolute": 0.04386542796244852
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": -0.022208562126343534,
+              "mae": 0.037610262328391486,
+              "worst_absolute": 0.05844520909496742
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.8656652739954,
+              "cl": 0.9675508355002684,
+              "alpha_deg": 16.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.13018885012086726,
+          "both_paired": true,
+          "nominal_residual": -0.016335663241379847,
+          "rounded_AR_residual": -0.016156107095226538,
+          "raw_vsm_delta_cl": 0.00017955614615330906,
+          "residual_range": [
+            -0.016335663241379847,
+            -0.016156107095226538
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.2892786086963841,
+          "both_paired": true,
+          "nominal_residual": -0.01710008746706143,
+          "rounded_AR_residual": -0.016899978776706515,
+          "raw_vsm_delta_cl": 0.00020010869035491652,
+          "residual_range": [
+            -0.01710008746706143,
+            -0.016899978776706515
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.470837710586842,
+          "both_paired": true,
+          "nominal_residual": -0.01818921839671328,
+          "rounded_AR_residual": -0.0179980267235631,
+          "raw_vsm_delta_cl": 0.0001911916731501817,
+          "residual_range": [
+            -0.01818921839671328,
+            -0.0179980267235631
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.6300585744729745,
+          "both_paired": true,
+          "nominal_residual": 0.014258276781408785,
+          "rounded_AR_residual": 0.014700518938729479,
+          "raw_vsm_delta_cl": 0.0004422421573206936,
+          "residual_range": [
+            0.014258276781408785,
+            0.014700518938729479
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.7642923151335831,
+          "both_paired": true,
+          "nominal_residual": 0.04273504165023456,
+          "rounded_AR_residual": 0.04386542796244852,
+          "raw_vsm_delta_cl": 0.0011303863122139601,
+          "residual_range": [
+            0.04273504165023456,
+            0.04386542796244852
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8774799022870986,
+          "both_paired": true,
+          "nominal_residual": 0.029039561080060894,
+          "rounded_AR_residual": 0.030803400404095904,
+          "raw_vsm_delta_cl": 0.0017638393240350103,
+          "residual_range": [
+            0.029039561080060894,
+            0.030803400404095904
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9756748730667072,
+          "both_paired": true,
+          "nominal_residual": -0.019214097014890075,
+          "rounded_AR_residual": -0.01726543069768416,
+          "raw_vsm_delta_cl": 0.001948666317205916,
+          "residual_range": [
+            -0.019214097014890075,
+            -0.01726543069768416
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0622931963539788,
+          "both_paired": true,
+          "nominal_residual": -0.06034403731408666,
+          "rounded_AR_residual": -0.05844520909496742,
+          "raw_vsm_delta_cl": 0.0018988282191192418,
+          "residual_range": [
+            -0.06034403731408666,
+            -0.05844520909496742
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": 1.1120425443028148,
+          "both_paired": true,
+          "nominal_residual": -0.04582258837411568,
+          "rounded_AR_residual": -0.04392700911681846,
+          "raw_vsm_delta_cl": 0.0018955792572972197,
+          "residual_range": [
+            -0.04582258837411568,
+            -0.04392700911681846
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0020275269054874645,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0020305993082139207,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 1.0,
+      "reynolds_mean_chord": 100000,
+      "mean_chord_speed_ms": 20.4411752,
+      "measured_count": 9,
+      "measured_largest_sample": {
+        "alpha_deg": 12.966052579285108,
+        "cl": 0.9439479430860955,
+        "marker": 9
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 8.624160586446969,
+              "cl": 1.113190953456482,
+              "alpha_deg": 20.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.08304951097912927,
+              "mae": 0.08304951097912927,
+              "worst_absolute": 0.12830266075903674
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 2,
+              "complete": false,
+              "bias": 0.051901599046364655,
+              "mae": 0.051901599046364655,
+              "worst_absolute": 0.06316476776664837
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 10,
+            "maximum": {
+              "largest_sampled_lift_n": 7.304136128042185,
+              "cl": 0.942804598667733,
+              "alpha_deg": 12.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 11,
+            "maximum": {
+              "largest_sampled_lift_n": 8.682022740403088,
+              "cl": 1.1206596949862584,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": 0.0838135473795574,
+              "mae": 0.0838135473795574,
+              "worst_absolute": 0.12967520685736877
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 2,
+              "complete": false,
+              "bias": 0.053713813839730395,
+              "mae": 0.053713813839730395,
+              "worst_absolute": 0.06497051530894671
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 10,
+            "maximum": {
+              "largest_sampled_lift_n": 6.8315172105043604,
+              "cl": 0.8817998089074054,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.06123723637129913,
+          "both_paired": true,
+          "nominal_residual": 0.05818240252714768,
+          "rounded_AR_residual": 0.058247173348741965,
+          "raw_vsm_delta_cl": 6.477082159428438e-05,
+          "residual_range": [
+            0.05818240252714768,
+            0.058247173348741965
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.29144928826618727,
+          "both_paired": true,
+          "nominal_residual": 0.027513761426264494,
+          "rounded_AR_residual": 0.027618180523691305,
+          "raw_vsm_delta_cl": 0.0001044190974268111,
+          "residual_range": [
+            0.027513761426264494,
+            0.027618180523691305
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.40981278274131483,
+          "both_paired": true,
+          "nominal_residual": 0.10169728961596947,
+          "rounded_AR_residual": 0.10224911537967307,
+          "raw_vsm_delta_cl": 0.0005518257637036061,
+          "residual_range": [
+            0.10169728961596947,
+            0.10224911537967307
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.5339776397309135,
+          "both_paired": true,
+          "nominal_residual": 0.12830266075903674,
+          "rounded_AR_residual": 0.12967520685736877,
+          "raw_vsm_delta_cl": 0.0013725460983320392,
+          "residual_range": [
+            0.12830266075903674,
+            0.12967520685736877
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.6708064871067423,
+          "both_paired": true,
+          "nominal_residual": 0.09955144056722798,
+          "rounded_AR_residual": 0.10127806078831192,
+          "raw_vsm_delta_cl": 0.001726620221083941,
+          "residual_range": [
+            0.09955144056722798,
+            0.10127806078831192
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.8028193460072852,
+          "both_paired": true,
+          "nominal_residual": 0.06316476776664837,
+          "rounded_AR_residual": 0.06497051530894671,
+          "raw_vsm_delta_cl": 0.0018057475422983416,
+          "residual_range": [
+            0.06316476776664837,
+            0.06497051530894671
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9021661681730727,
+          "both_paired": true,
+          "nominal_residual": 0.04063843032608094,
+          "rounded_AR_residual": 0.04245711237051408,
+          "raw_vsm_delta_cl": 0.0018186820444331397,
+          "residual_range": [
+            0.04063843032608094,
+            0.04245711237051408
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0017358835696317243,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0018456443891785579,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.026458849091997694,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0021231775267307462,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    },
+    {
+      "taper": 1.0,
+      "reynolds_mean_chord": 150000,
+      "mean_chord_speed_ms": 30.6617628,
+      "measured_count": 11,
+      "measured_largest_sample": {
+        "alpha_deg": 17.058501572180656,
+        "cl": 1.0994306914411347,
+        "marker": 11
+      },
+      "measured_global_peak": "unresolved",
+      "predictions": {
+        "nominal": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 19.28562614591922,
+              "cl": 1.106379344513668,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": -0.034906371151379734,
+              "mae": 0.036598050980437294,
+              "worst_absolute": 0.0687450956647011
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": -0.05156920279633562,
+              "mae": 0.05156920279633562,
+              "worst_absolute": 0.07305200230499276
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.239104810683134,
+              "cl": 0.9316062646860983,
+              "alpha_deg": 14.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        },
+        "printed_AR": {
+          "up": {
+            "converged": 13,
+            "passes_polar_screen": 12,
+            "maximum": {
+              "largest_sampled_lift_n": 19.321275994461036,
+              "cl": 1.1084245078785118,
+              "alpha_deg": 18.0,
+              "final_polar_screen_passes": true,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            },
+            "attached": {
+              "attempted": 5,
+              "paired": 5,
+              "complete": true,
+              "bias": -0.03445480570002776,
+              "mae": 0.036613269342841655,
+              "worst_absolute": 0.0685280822104481
+            },
+            "high_angle": {
+              "attempted": 6,
+              "paired": 4,
+              "complete": false,
+              "bias": -0.049783257074174414,
+              "mae": 0.049783257074174414,
+              "worst_absolute": 0.07123344309944923
+            }
+          },
+          "down": {
+            "converged": 13,
+            "passes_polar_screen": 8,
+            "maximum": {
+              "largest_sampled_lift_n": 16.269912918903298,
+              "cl": 0.9333736667045982,
+              "alpha_deg": 14.0,
+              "final_polar_screen_passes": false,
+              "tied_largest_sample": false,
+              "supported_adjacent_flanks": false
+            }
+          }
+        }
+      },
+      "geometry_comparison": [
+        {
+          "alpha_deg": 0.0,
+          "scope": "attached",
+          "observed_cl": 0.1563651178641085,
+          "both_paired": true,
+          "nominal_residual": -0.04372460991745582,
+          "rounded_AR_residual": -0.0435469845484556,
+          "raw_vsm_delta_cl": 0.00017762536900021997,
+          "residual_range": [
+            -0.04372460991745582,
+            -0.0435469845484556
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 2.0,
+          "scope": "attached",
+          "observed_cl": 0.3096345703174531,
+          "both_paired": true,
+          "nominal_residual": -0.03871927107149192,
+          "rounded_AR_residual": -0.038509061935432076,
+          "raw_vsm_delta_cl": 0.0002102091360598468,
+          "residual_range": [
+            -0.03871927107149192,
+            -0.038509061935432076
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 4.0,
+          "scope": "attached",
+          "observed_cl": 0.5195932395205214,
+          "both_paired": true,
+          "nominal_residual": -0.0687450956647011,
+          "rounded_AR_residual": -0.0685280822104481,
+          "raw_vsm_delta_cl": 0.00021701345425301222,
+          "residual_range": [
+            -0.0687450956647011,
+            -0.0685280822104481
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 6.0,
+          "scope": "attached",
+          "observed_cl": 0.6650360868575935,
+          "both_paired": true,
+          "nominal_residual": -0.02757207867589373,
+          "rounded_AR_residual": -0.027086058912837774,
+          "raw_vsm_delta_cl": 0.00048601976305595596,
+          "residual_range": [
+            -0.02757207867589373,
+            -0.027086058912837774
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 8.0,
+          "scope": "attached",
+          "observed_cl": 0.7845679827355329,
+          "both_paired": true,
+          "nominal_residual": 0.004229199572643894,
+          "rounded_AR_residual": 0.005396159107034726,
+          "raw_vsm_delta_cl": 0.0011669595343908323,
+          "residual_range": [
+            0.004229199572643894,
+            0.005396159107034726
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 10.0,
+          "scope": "high_angle",
+          "observed_cl": 0.9103160306578653,
+          "both_paired": true,
+          "nominal_residual": -0.0271504914834112,
+          "rounded_AR_residual": -0.025492567482398587,
+          "raw_vsm_delta_cl": 0.0016579240010126117,
+          "residual_range": [
+            -0.0271504914834112,
+            -0.025492567482398587
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 12.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0058130102626108,
+          "both_paired": true,
+          "nominal_residual": -0.06935217154981266,
+          "rounded_AR_residual": -0.06753718994170888,
+          "raw_vsm_delta_cl": 0.0018149816081037828,
+          "residual_range": [
+            -0.06935217154981266,
+            -0.06753718994170888
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 14.0,
+          "scope": "high_angle",
+          "observed_cl": 1.062720713209454,
+          "both_paired": true,
+          "nominal_residual": -0.07305200230499276,
+          "rounded_AR_residual": -0.07123344309944923,
+          "raw_vsm_delta_cl": 0.001818559205543524,
+          "residual_range": [
+            -0.07305200230499276,
+            -0.07123344309944923
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 16.0,
+          "scope": "high_angle",
+          "observed_cl": 1.0910346099234964,
+          "both_paired": true,
+          "nominal_residual": -0.03672214584712585,
+          "rounded_AR_residual": -0.03486982777314096,
+          "raw_vsm_delta_cl": 0.0018523180739848932,
+          "residual_range": [
+            -0.03672214584712585,
+            -0.03486982777314096
+          ],
+          "range_spans_observation": false
+        },
+        {
+          "alpha_deg": 18.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0020451633648437273,
+          "residual_range": null,
+          "range_spans_observation": null
+        },
+        {
+          "alpha_deg": 20.0,
+          "scope": "high_angle",
+          "observed_cl": null,
+          "both_paired": false,
+          "nominal_residual": null,
+          "rounded_AR_residual": null,
+          "raw_vsm_delta_cl": 0.0019217370455069105,
+          "residual_range": null,
+          "range_spans_observation": null
+        }
+      ]
+    }
+  ]
+}
