@@ -14,6 +14,23 @@ The experiment substitutes AVL's Trefftz-plane induced drag and one independentl
 
 Both power tracks use the same installed propeller, motor, ESC, battery and expected 2 W avionics load. Endurance is the usable pack energy divided by chemical power, including internal pack loss. At each fixed attitude, the recorded thrust, normal force and moment remain those of the shared state. Power to overcome the calculated drag alone is shown as a separate fixed-attitude estimate. Its ±0.005 CD cases are the predeclared decision sensitivity, with no acceptance threshold implied. Matched-normal-force cases hold the symmetric command and installed thrust and adjust angle. Independently retrimmed cases iterate drag, thrust and full AVL normal and pitch balance through the production power model.
 
+## Other solver coverage
+
+The native adapter comparison holds the frozen 12 m/s power-off attitude, 5.89444° and +4.86756° elevon, at both speeds. The forward CG is the same and the normal residual is aerodynamic lift minus the 9.01423 N weight. With zero thrust, the aerodynamic pitching moment is also the pitch residual. The 16 m/s values have the 12 m/s commands held, so they do not represent 16 m/s equilibrium. [Native cases and failure records](../adapters/scorecard.csv)
+
+| Geometry and native method | Speed (m/s) | Drag (N) | Normal residual (N) | Pitch residual (N m) |
+|---|---:|---:|---:|---:|
+| Bare VSM | 12 | 0.549 | −1.977 | +0.060 |
+| Bare VSM | 16 | 0.894 | +4.003 | +0.159 |
+| Bare patched MachUpX nonlinear | 12 | 0.544 | −1.384 | +0.034 |
+| Bare patched MachUpX nonlinear | 16 | 0.907 | +5.260 | +0.119 |
+| Bare patched MachUpX linear | 12 | 0.553 | −1.013 | +0.060 |
+| Bare patched MachUpX linear | 16 | 0.922 | +5.433 | +0.137 |
+| Finned VSM | 12 | 0.603 | −0.190 | −0.115 |
+| Finned VSM | 16 | 0.972 | +7.329 | −0.144 |
+
+The finned VSM cases each logged 868 clipped polar queries. Minimum local polar confidence was 0.012 at 12 m/s and below 10⁻¹¹ at 16 m/s. Its Trefftz drag is a diagnostic and is excluded from its reported integrated total. MachUpX reported 0.244 N and 0.376 N of bare nonlinear profile drag at 12 and 16 m/s and stopped when the finned strip-bound check failed. The flow5 coverage is the bare neutral 9.65 m/s sweep, with no corresponding 12/16 m/s deflected setup or retrim. For the adapters, the evidence is limited to a native force and moment comparison. No installed power or endurance test was recorded. [Adapter methods and scope](../adapters/README.md)
+
 ## Neutral pitch
 
 The frozen full-wing AVL endpoint comparison at 12 m/s gives a nose-up moment slope of −0.0048954 per degree across 3.39444° and 8.39444° with neutral elevons. The body-normal-force secant gives a neutral point 321.990 mm aft of the geometry datum and a 5.32% MAC static margin at the forward CG. A wind-axis lift secant gives 321.874 mm using the same moments. The archived deflected power-off trim gives 322.226 mm. The common body-normal-force convention permits comparison with the CFD force projection. The ±3% MAC band is the study's review trigger. [Raw AVL endpoint forces and secants](../cfd/b19-finned-12ms-avl.json)

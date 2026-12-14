@@ -5,8 +5,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from . import profiles
-from .profiles import ProfileModel, attached_drag
+from tools.aero29.cruise import profiles
+from tools.aero29.cruise.profiles import ProfileModel, attached_drag
 
 
 def test_profile_inverse_uses_attached_branch_and_refuses_clipping():

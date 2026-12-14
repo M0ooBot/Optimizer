@@ -253,6 +253,20 @@ def polar_sweep(runs, speed, pitch):
     return output
 
 
+def production_replay_deltas(frozen, replay):
+    """Express the fresh production point in the same variables as the archive."""
+    flight = ("alpha_deg", "deflection_deg", "lift_n", "drag_n", "thrust_forward_n",
+              "normal_force_residual_n", "pitch_residual_nm", "axial_force_residual_n")
+    electrical = ("thrust_n", "electrical_power_w", "chemical_power_w", "pack_voltage_v")
+    report = {}
+    for label, first, second, fields in (
+        ("flight", frozen, replay, flight), ("power", frozen["power"], replay["power"], electrical),
+    ):
+        report[label] = {key: dict(frozen=first[key], replay=second[key], change=second[key] - first[key])
+                         for key in fields}
+    return report
+
+
 def refinements(airplane):
     """Stay below the pinned executable's 5,000-vortex limit."""
     edges = [section.xyz_le for section in airplane.wings[0].xsecs]
@@ -323,6 +337,8 @@ def run_study(frozen, output, speeds):
                 write_json(output / "b19-cruise.json", report)
                 print(case, "unsupported:", error, flush=True)
             else:
+                if speed == archived_on["speed_ms"]:
+                    report["production_12_m_s_replay"] = production_replay_deltas(archived_on, production)
                 capture(case, speed, lambda: fixed_state(
                     runs, mass, production, case, delta_cd, evaluate_bare=False,
                 ))
