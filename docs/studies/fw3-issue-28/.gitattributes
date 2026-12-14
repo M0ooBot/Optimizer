@@ -3,3 +3,4 @@
 *.json text eol=lf
 # Preserve the downloaded TN 2284 profile, including its CRLF and blank-line spacing.
 tunnel/n64212.dat -text whitespace=-blank-at-eol
+cfd_section/raw-contour-checkMesh.log -text

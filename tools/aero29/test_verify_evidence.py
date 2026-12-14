@@ -2,9 +2,10 @@
 
 from hashlib import sha256
 from io import BytesIO
+from math import sqrt
 import unittest
 
-from tools.aero29.verify_evidence import check_digest, strip_sum
+from tools.aero29.verify_evidence import check_digest, quarter_chord_datum, strip_sum, translated_pitch
 
 
 class VerifyEvidenceTest(unittest.TestCase):
@@ -17,6 +18,14 @@ class VerifyEvidenceTest(unittest.TestCase):
         self.assertAlmostEqual(strip_sum(strips, "lift"), 4.0)
         self.assertAlmostEqual(strip_sum(strips, "lift", 10.0), -0.25)
         self.assertAlmostEqual(strip_sum(strips, "lift", 16.0), 0.85)
+
+    def test_datum_integrates_chord_times_position_exactly(self):
+        stations = [(0.0, 0.0, 1.0), (2.0, 1.0, 2.0)]
+        self.assertAlmostEqual(quarter_chord_datum(stations), 17 / 18)
+
+    def test_pitch_translation_uses_wind_axis_lift_and_drag(self):
+        expected = -0.08 + 0.05 * (0.4 * sqrt(3) / 2 + 0.1 * 0.5)
+        self.assertAlmostEqual(translated_pitch(-0.08, 0.4, 0.1, 30, 0.05), expected)
 
     def test_raw_source_hash_detects_line_ending_translation(self):
         original = b"airfoil\r\n0.5 0.01\r\n"

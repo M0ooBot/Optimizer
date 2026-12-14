@@ -1,5 +1,6 @@
 """Verify the committed study evidence offline, without launching any solver."""
 
+from ast import literal_eval
 import csv
 import hashlib
 import json
@@ -11,6 +12,8 @@ import statistics
 import sys
 import tarfile
 from urllib.parse import unquote, urlsplit
+
+from .cfd.ananda_holdout_score import interpolate
 
 ROOT = Path(__file__).resolve().parents[2]
 STUDY = ROOT / "docs/studies/fw3-issue-28"
@@ -165,23 +168,104 @@ def verify_b19():
     return "B19 published strip forces, central shares and LL/AVL/CFD closure"
 
 
-def verify_measured():
-    measured_fx = rows("tunnel/ananda-indexed-80k.csv") + rows("cfd/fx63137-ananda-holdout.csv")
+def verify_fx():
+    measured = rows("tunnel/ananda-indexed-80k.csv") + rows("cfd/fx63137-ananda-holdout.csv")
     reference = rows("tunnel/ananda-4deg-numeric-crosscheck.csv")
-    errors = {"CL": 0.0008, "CD": 0.00012, "Cm": 0.00007}
+    errors = {"CL": 0.0008, "CD": 0.00012, "CM": 0.00007}
+    coefficients = {}
     for run in ("0433aj", "0434aj"):
         for branch in ("up", "down"):
-            thesis = [row for row in measured_fx if row["run"] == run and row["branch"] == branch]
-            low, high = sorted(thesis, key=lambda row: float(row["alpha_deg"]))
-            a0, a1 = float(low["alpha_deg"]), float(high["alpha_deg"])
-            require(a0 < 4.0 < a1, f"{run} {branch} does not bracket 4 degrees")
-            for quantity, tolerance in errors.items():
-                key = quantity.upper()
-                expected = float(low[key]) + (4.0 - a0) * (float(high[key]) - float(low[key])) / (a1 - a0)
+            thesis = (row for row in measured if row["run"] == run and row["branch"] == branch)
+            bracket = sorted(
+                ({key: float(row[key]) for key in ("alpha_deg", *errors)} for row in thesis),
+                key=lambda row: row["alpha_deg"],
+            )
+            expected = interpolate(*bracket, 4.0)
+            coefficients[run, branch] = expected
+            for key, tolerance in errors.items():
+                quantity = "Cm" if key == "CM" else key
                 match = one(reference, run=run, branch=branch, quantity=quantity)
-                near(match["thesis"], expected, 1e-10, f"{run} {branch} {key} at 4 degrees")
-                near(match["paper_vector"], expected, tolerance, f"{run} {branch} {key} vector check")
+                near(match["thesis"], expected[key], 1e-10, f"{run} {branch} {key} at 4 degrees")
+                near(match["paper_vector"], expected[key], tolerance, f"{run} {branch} {key} vector check")
 
+    score = read_json("cfd/fx63137-holdout-score.json")
+    require(score["run"] == "0434aj", "FX CFD 100k anchor must use the corresponding thesis run")
+    for case, cells, chord, expected in (
+        ("fx63137-alpha-4", 666724, 0.0762, (0.793177555, 0.081651324, -0.177988856)),
+        ("true-scale-fx63137-alpha-4", 1004018, 0.0889, (0.774650105, 0.079235264, -0.172631853)),
+    ):
+        solve = read_json(f"cfd/{case}.json")
+        record = one(score["cfd_comparisons"], case=case)
+        require(solve["mesh_quality"]["cells"] == record["cells"] == cells, f"{case} mesh cell count")
+        near(solve["reference"]["chord_m"], chord, 1e-9, f"{case} reference chord")
+        for key, target in zip(errors, expected):
+            predicted = solve["terminal"][key.lower()]
+            near(predicted, target, 1e-8, f"{case} terminal {key}")
+            for branch in ("up", "down"):
+                actual = record["branches"][branch][key]
+                observed = coefficients[score["run"], branch][key]
+                near(actual["experiment"], observed, 1e-10, f"{case} {branch} measured {key}")
+                near(actual["cfd"], predicted, 1e-10, f"{case} {branch} predicted {key}")
+                near(actual["signed_cfd_minus_experiment"], predicted - observed, 1e-10,
+                     f"{case} {branch} signed error in {key}")
+    return "independent FX branch interpolation and the scaled and true-scale CFD anchors"
+
+
+def quarter_chord_datum(stations):
+    """Area-weight the quarter chord of a locally linear planform."""
+    areas, moments = [], []
+    for (y0, le0, c0), (y1, le1, c1) in zip(stations, stations[1:]):
+        width = y1 - y0
+        q0, q1 = le0 + c0 / 4, le1 + c1 / 4
+        areas.append(width * (c0 + c1) / 2)
+        # Midpoint Simpson quadrature integrates the quadratic chord-times-position exactly.
+        moments.append(width * (c0 * q0 + (c0 + c1) * (q0 + q1) + c1 * q1) / 6)
+    return math.fsum(moments) / math.fsum(areas)
+
+
+def translated_pitch(cm, cl, cd, alpha_deg, dx_over_mac):
+    alpha = math.radians(alpha_deg)
+    return cm + dx_over_mac * (cl * math.cos(alpha) + cd * math.sin(alpha))
+
+
+def verify_naca_pitch(points, observations):
+    stations = sorted(tuple(float(row[key]) for key in ("y_m", "x_le_m", "chord_m"))
+                      for row in rows("tunnel/naca-geometry.csv") if row["case"] == HOLDOUT)
+    x_datum = quarter_chord_datum(stations)
+    measured = float(one(observations, case=HOLDOUT, quantity="dCm_dCL")["value"])
+    near(measured, -0.04264, 1e-10, "TN 2284 measured 45 degree pitch slope")
+    frozen = rows("tunnel/naca-predictions.csv")
+    translated = rows("tunnel/naca-pitch-datum-correction.csv")
+    for solver, expected, before in (
+        ("LL", -0.197868004562, -0.224916199467),
+        ("AVL", -0.027842743508, -0.054809378359),
+    ):
+        lifts, corrected, original = [], [], []
+        for angle in (-2.0, 0.0, 2.0, 4.0, 6.0):
+            case = dict(case=HOLDOUT, solver=solver, alpha_deg=str(angle), status="ok")
+            row = one(frozen, **case)
+            record = one(translated, **case)
+            x_orig = literal_eval(row["xyz_ref_m"])[0]
+            dx = x_datum - x_orig
+            near(dx, 0.0141962454945, 1e-10, f"{solver} 45 degree pitch datum shift")
+            near(record["dx_m"], dx, 1e-10, f"{solver} stored pitch datum shift")
+            cm, cl, cd, mac = (float(row[key]) for key in ("Cm", "CL", "CD", "c_ref_m"))
+            corrected_cm = translated_pitch(cm, cl, cd, angle, dx / mac)
+            near(record["Cm_corrected"], corrected_cm, 1e-10, f"{solver} translated Cm at {angle} degrees")
+            lifts.append(cl)
+            corrected.append(corrected_cm)
+            original.append(cm)
+        observed_record = one(points, case=HOLDOUT, solver=solver, quantity="dCm_dCL")
+        corrected_slope = statistics.linear_regression(lifts, corrected).slope
+        original_slope = statistics.linear_regression(lifts, original).slope
+        near(corrected_slope, expected, 1e-10, f"{solver} corrected 45 degree pitch slope")
+        near(original_slope, before, 1e-10, f"{solver} frozen 45 degree pitch slope")
+        near(observed_record["prediction"], corrected_slope, 1e-10, f"{solver} scored corrected pitch slope")
+        near(observed_record["original_datum_prediction"], original_slope, 1e-10, f"{solver} scored frozen pitch slope")
+        near(observed_record["error"], corrected_slope - measured, 1e-10, f"{solver} pitch slope error")
+
+
+def verify_naca():
     scores = rows("tunnel/naca-errors.csv")
     points = rows("tunnel/naca-point-comparison.csv")
     observations = rows("tunnel/naca-observations.csv")
@@ -207,7 +291,8 @@ def verify_measured():
         near(mae, expected, 1e-8, f"TN 2284 {solver} fixed holdout MAE")
         near(score["MAE"], mae, 1e-10, f"TN 2284 {solver} score aggregation")
         require(score["attempted"] == score["valid"] == "7", f"{solver} holdout coverage")
-    return "independent FX tabulated branch interpolation and swept TN 2284 holdout error"
+    verify_naca_pitch(points, observations)
+    return "swept TN 2284 holdout loading error and corrected pitch slopes"
 
 
 def verify_scores_and_refusals():
@@ -317,7 +402,7 @@ def verify_links():
 
 def main():
     try:
-        for verify in (verify_hashes, verify_b19, verify_measured, verify_scores_and_refusals, verify_links):
+        for verify in (verify_hashes, verify_b19, verify_fx, verify_naca, verify_scores_and_refusals, verify_links):
             print("Verified", verify())
     except (ValueError, OSError, KeyError, tarfile.TarError) as error:
         print(f"Evidence verification failed: {error}", file=sys.stderr)
