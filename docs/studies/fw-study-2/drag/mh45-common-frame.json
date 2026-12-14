@@ -1,0 +1,2257 @@
+{
+  "profile": "mh45",
+  "scores": {
+    "rows": [
+      {
+        "measured_cl": -0.187,
+        "measured_alpha": -3.22,
+        "observed_cd": 0.0181,
+        "cruise": false,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0207,
+          0.0169,
+          0.0181,
+          0.0167
+        ],
+        "wake_range_cd": 0.004,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.018277998956594262,
+          "matched_alpha_deg": -2.130839524220337,
+          "Cd_error": 0.0001779989565942608,
+          "relative_error": 0.009834196496920486,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.02024814952255878,
+          "matched_alpha_deg": -2.0326800008254007,
+          "Cd_error": 0.0021481495225587795,
+          "relative_error": 0.11868229406402095,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.015,
+        "measured_alpha": -1.62,
+        "observed_cd": 0.0185,
+        "cruise": false,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 2,
+        "wakes": [
+          0.019,
+          0.0156,
+          0.0173,
+          0.0221
+        ],
+        "wake_range_cd": 0.006500000000000002,
+        "paired": true,
+        "A": {
+          "prediction": 0.018305709951986875,
+          "matched_alpha_deg": -1.1902825452100192,
+          "Cd_error": -0.00019429004801312447,
+          "relative_error": -0.010502164757466188,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.018865950886237597,
+          "matched_alpha_deg": -1.1163764045025928,
+          "Cd_error": 0.0003659508862375975,
+          "relative_error": 0.019781128985816084,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.021021420314456266,
+          "matched_alpha_deg": -1.1830955892612087,
+          "Cd_error": 0.0025214203144562665,
+          "relative_error": 0.136292989970609,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.247,
+        "measured_alpha": -0.06,
+        "observed_cd": 0.0216,
+        "cruise": true,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 3,
+        "wakes": [
+          0.0203,
+          0.0252,
+          0.0195,
+          0.0214
+        ],
+        "wake_range_cd": 0.0057,
+        "paired": true,
+        "A": {
+          "prediction": 0.020001086735939973,
+          "matched_alpha_deg": 0.0435545668495374,
+          "Cd_error": -0.0015989132640600277,
+          "relative_error": -0.07402376222500127,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.019932112542643775,
+          "matched_alpha_deg": 0.40065840186718793,
+          "Cd_error": -0.0016678874573562257,
+          "relative_error": -0.07721701191464007,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.021877950394827483,
+          "matched_alpha_deg": -0.040728989270774646,
+          "Cd_error": 0.00027795039482748224,
+          "relative_error": 0.012868073834605658,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.389,
+        "measured_alpha": 1.45,
+        "observed_cd": 0.0283,
+        "cruise": true,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 4,
+        "wakes": [
+          0.0269,
+          0.0314,
+          0.0277,
+          0.0273
+        ],
+        "wake_range_cd": 0.004499999999999997,
+        "paired": true,
+        "A": {
+          "prediction": 0.022777408786252652,
+          "matched_alpha_deg": 1.397099544258104,
+          "Cd_error": -0.0055225912137473465,
+          "relative_error": -0.1951445658567967,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "C": {
+          "prediction": 0.022777408786252652,
+          "matched_alpha_deg": 1.397099544258104,
+          "Cd_error": -0.0055225912137473465,
+          "relative_error": -0.1951445658567967,
+          "selection": "target_band",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "raw": {
+          "prediction": 0.02239990739852836,
+          "matched_alpha_deg": 0.7508319772070536,
+          "Cd_error": -0.005900092601471639,
+          "relative_error": -0.20848383750783178,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
+        }
+      },
+      {
+        "measured_cl": 0.534,
+        "measured_alpha": 2.98,
+        "observed_cd": 0.0296,
+        "cruise": true,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 5,
+        "wakes": [
+          0.0248,
+          0.0343,
+          0.0273,
+          0.0322
+        ],
+        "wake_range_cd": 0.009499999999999998,
+        "paired": true,
+        "A": {
+          "prediction": 0.025030431800026794,
+          "matched_alpha_deg": 3.0535694225936894,
+          "Cd_error": -0.004569568199973208,
+          "relative_error": -0.1543773040531489,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "C": {
+          "prediction": 0.023098930871180295,
+          "matched_alpha_deg": 2.9170205999488217,
+          "Cd_error": -0.006501069128819707,
+          "relative_error": -0.21963071381147656,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "raw": {
+          "prediction": 0.024058469065321726,
+          "matched_alpha_deg": 2.142174237642289,
+          "Cd_error": -0.005541530934678275,
+          "relative_error": -0.18721388292832009,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
+        }
+      },
+      {
+        "measured_cl": 0.654,
+        "measured_alpha": 4.5,
+        "observed_cd": 0.0272,
+        "cruise": false,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 6,
+        "wakes": [
+          0.0199,
+          0.0304,
+          0.0342,
+          0.0243
+        ],
+        "wake_range_cd": 0.0143,
+        "paired": true,
+        "A": {
+          "prediction": 0.0249357392417397,
+          "matched_alpha_deg": 4.3610339965443625,
+          "Cd_error": -0.002264260758260299,
+          "relative_error": -0.08324488081839335,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.023548985771159367,
+          "matched_alpha_deg": 4.278772491281384,
+          "Cd_error": -0.0036510142288406315,
+          "relative_error": -0.13422846429561147,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.02492613611664008,
+          "matched_alpha_deg": 3.5039889782060443,
+          "Cd_error": -0.0022738638833599174,
+          "relative_error": -0.08359793688823226,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.794,
+        "measured_alpha": 6.05,
+        "observed_cd": 0.0234,
+        "cruise": false,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 7,
+        "wakes": [
+          0.021,
+          0.0211,
+          0.0293,
+          0.0222
+        ],
+        "wake_range_cd": 0.008299999999999998,
+        "paired": true,
+        "A": {
+          "prediction": 0.02445176138909266,
+          "matched_alpha_deg": 5.826605863536807,
+          "Cd_error": 0.0010517613890926591,
+          "relative_error": 0.0449470679099427,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.02499960973297507,
+          "matched_alpha_deg": 5.824644766176841,
+          "Cd_error": 0.001599609732975068,
+          "relative_error": 0.06835939029807982,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.024234283747019636,
+          "matched_alpha_deg": 5.044199933855864,
+          "Cd_error": 0.0008342837470196353,
+          "relative_error": 0.0356531515820357,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.916,
+        "measured_alpha": 7.58,
+        "observed_cd": 0.0248,
+        "cruise": false,
+        "block": "drag-60900",
+        "source": "MS00112.DAT",
+        "source_sample": 8,
+        "wakes": [
+          0.0218,
+          0.0259,
+          0.0298,
+          0.0215
+        ],
+        "wake_range_cd": 0.008300000000000002,
+        "paired": true,
+        "A": {
+          "prediction": 0.02750664503814886,
+          "matched_alpha_deg": 7.119672696447071,
+          "Cd_error": 0.0027066450381488596,
+          "relative_error": 0.10913891282858305,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.027662431050799567,
+          "matched_alpha_deg": 7.122653887057014,
+          "Cd_error": 0.002862431050799568,
+          "relative_error": 0.11542060688707936,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.02546267171897899,
+          "matched_alpha_deg": 6.610814408967355,
+          "Cd_error": 0.000662671718978991,
+          "relative_error": 0.026720633829798026,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": -0.452,
+        "measured_alpha": -6.2,
+        "observed_cd": 0.0327,
+        "cruise": false,
+        "block": "drag-61600",
+        "source": "AB00526.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0296,
+          0.0242,
+          0.0345,
+          0.0425
+        ],
+        "wake_range_cd": 0.018300000000000004,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.03197423742218248,
+          "matched_alpha_deg": -5.38997239718741,
+          "Cd_error": -0.0007257625778175208,
+          "relative_error": -0.022194574245184125,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.021193101952363787,
+          "matched_alpha_deg": -2.720947431721776,
+          "Cd_error": -0.011506898047636212,
+          "relative_error": -0.3518929066555417,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
+        }
+      },
+      {
+        "measured_cl": -0.304,
+        "measured_alpha": -4.66,
+        "observed_cd": 0.0209,
+        "cruise": false,
+        "block": "drag-61600",
+        "source": "AB00526.DAT",
+        "source_sample": 2,
+        "wakes": [
+          0.0172,
+          0.0226,
+          0.0239,
+          0.0199
+        ],
+        "wake_range_cd": 0.006700000000000001,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.020209395297396737,
+          "matched_alpha_deg": -3.3784555621881434,
+          "Cd_error": -0.0006906047026032612,
+          "relative_error": -0.033043287205897665,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.02061711218778774,
+          "matched_alpha_deg": -2.1624816710265486,
+          "Cd_error": -0.0002828878122122583,
+          "relative_error": -0.013535302019725278,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": -0.149,
+        "measured_alpha": -2.94,
+        "observed_cd": 0.0123,
+        "cruise": false,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0156,
+          0.0097,
+          0.0137,
+          0.0103
+        ],
+        "wake_range_cd": 0.005899999999999999,
+        "paired": true,
+        "A": {
+          "prediction": 0.01439095552510125,
+          "matched_alpha_deg": -2.8324654547574393,
+          "Cd_error": 0.002090955525101249,
+          "relative_error": 0.1699963841545731,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "C": {
+          "prediction": 0.01483895895426194,
+          "matched_alpha_deg": -2.738381505144197,
+          "Cd_error": 0.0025389589542619394,
+          "relative_error": 0.20641942717576744,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "raw": {
+          "prediction": 0.0153096688812162,
+          "matched_alpha_deg": -2.4186132685441746,
+          "Cd_error": 0.003009668881216199,
+          "relative_error": 0.24468852692814627,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
+        }
+      },
+      {
+        "measured_cl": 0.079,
+        "measured_alpha": -1.4,
+        "observed_cd": 0.0131,
+        "cruise": false,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 2,
+        "wakes": [
+          0.0149,
+          0.013,
+          0.0151,
+          0.0093
+        ],
+        "wake_range_cd": 0.005800000000000001,
+        "paired": true,
+        "A": {
+          "prediction": 0.013290282952364818,
+          "matched_alpha_deg": -1.748806210235445,
+          "Cd_error": 0.00019028295236481717,
+          "relative_error": 0.014525416211054744,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.013685382931792073,
+          "matched_alpha_deg": -1.357865830909614,
+          "Cd_error": 0.0005853829317920729,
+          "relative_error": 0.0446857199841277,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.014877633918604976,
+          "matched_alpha_deg": -1.9493724875262723,
+          "Cd_error": 0.0017776339186049758,
+          "relative_error": 0.1356972456950363,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.22,
+        "measured_alpha": 0.16,
+        "observed_cd": 0.0165,
+        "cruise": true,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 3,
+        "wakes": [
+          0.0145,
+          0.0174,
+          0.0186,
+          0.0155
+        ],
+        "wake_range_cd": 0.004099999999999998,
+        "paired": true,
+        "A": {
+          "prediction": 0.014636271354018453,
+          "matched_alpha_deg": -0.11088840951287673,
+          "Cd_error": -0.001863728645981548,
+          "relative_error": -0.11295325127160896,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.013942757035207245,
+          "matched_alpha_deg": -0.37719169396277547,
+          "Cd_error": -0.0025572429647927556,
+          "relative_error": -0.15498442210865185,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": false
+        },
+        "raw": {
+          "prediction": 0.014759929579036844,
+          "matched_alpha_deg": -1.5605168814285098,
+          "Cd_error": -0.0017400704209631565,
+          "relative_error": -0.10545881339170644,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.338,
+        "measured_alpha": 1.48,
+        "observed_cd": 0.0187,
+        "cruise": true,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 4,
+        "wakes": [
+          0.0171,
+          0.0188,
+          0.0201,
+          0.0189
+        ],
+        "wake_range_cd": 0.002999999999999999,
+        "paired": true,
+        "A": {
+          "prediction": 0.015514566583208397,
+          "matched_alpha_deg": 1.1830459862529799,
+          "Cd_error": -0.0031854334167916044,
+          "relative_error": -0.17034403298350825,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "C": {
+          "prediction": 0.015514566583208397,
+          "matched_alpha_deg": 1.1830459862529799,
+          "Cd_error": -0.0031854334167916044,
+          "relative_error": -0.17034403298350825,
+          "selection": "target_band",
+          "supported": true,
+          "geometry_guarded_score": "fail",
+          "numerical_15_percent_pass": false
+        },
+        "raw": {
+          "prediction": 0.01446756928910492,
+          "matched_alpha_deg": -1.0910626733929267,
+          "Cd_error": -0.004232430710895081,
+          "relative_error": -0.22633319309599362,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
+        }
+      },
+      {
+        "measured_cl": 0.513,
+        "measured_alpha": 3.34,
+        "observed_cd": 0.017,
+        "cruise": true,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 5,
+        "wakes": [
+          0.0164,
+          0.0171,
+          0.0171,
+          0.0176
+        ],
+        "wake_range_cd": 0.0011999999999999997,
+        "paired": true,
+        "A": {
+          "prediction": 0.015934979843033013,
+          "matched_alpha_deg": 3.0233912544013277,
+          "Cd_error": -0.0010650201569669879,
+          "relative_error": -0.06264824452746987,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.015861578298175305,
+          "matched_alpha_deg": 3.0698527265467597,
+          "Cd_error": -0.0011384217018246962,
+          "relative_error": -0.06696598246027624,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.01545161671172618,
+          "matched_alpha_deg": 0.8117542682597227,
+          "Cd_error": -0.0015483832882738219,
+          "relative_error": -0.09108136989846011,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.648,
+        "measured_alpha": 4.69,
+        "observed_cd": 0.0171,
+        "cruise": false,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 6,
+        "wakes": [
+          0.0164,
+          0.0164,
+          0.018,
+          0.0175
+        ],
+        "wake_range_cd": 0.0015999999999999973,
+        "paired": true,
+        "A": {
+          "prediction": 0.016283585521017562,
+          "matched_alpha_deg": 4.373257841304569,
+          "Cd_error": -0.0008164144789824385,
+          "relative_error": -0.04774353678259874,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.016666268845859384,
+          "matched_alpha_deg": 4.439679704859939,
+          "Cd_error": -0.00043373115414061664,
+          "relative_error": -0.025364394978983427,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.01582705758363194,
+          "matched_alpha_deg": 2.5960918424186183,
+          "Cd_error": -0.0012729424163680607,
+          "relative_error": -0.07444107698058834,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.79,
+        "measured_alpha": 6.18,
+        "observed_cd": 0.0191,
+        "cruise": false,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 7,
+        "wakes": [
+          0.0181,
+          0.0183,
+          0.0191,
+          0.0209
+        ],
+        "wake_range_cd": 0.002799999999999997,
+        "paired": true,
+        "A": {
+          "prediction": 0.01714959504768895,
+          "matched_alpha_deg": 5.810998267328196,
+          "Cd_error": -0.0019504049523110488,
+          "relative_error": -0.1021154425293743,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.018112456820894126,
+          "matched_alpha_deg": 5.860054453765685,
+          "Cd_error": -0.000987543179105873,
+          "relative_error": -0.05170383136679963,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.016256113082403933,
+          "matched_alpha_deg": 4.493769073890633,
+          "Cd_error": -0.0028438869175960654,
+          "relative_error": -0.1488946030155008,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.916,
+        "measured_alpha": 7.64,
+        "observed_cd": 0.023,
+        "cruise": false,
+        "block": "drag-101100",
+        "source": "JG00114.DAT",
+        "source_sample": 8,
+        "wakes": [
+          0.0219,
+          0.0212,
+          0.0237,
+          0.0251
+        ],
+        "wake_range_cd": 0.0039000000000000007,
+        "paired": true,
+        "A": {
+          "prediction": 0.020542821933413898,
+          "matched_alpha_deg": 7.137987898503127,
+          "Cd_error": -0.002457178066586102,
+          "relative_error": -0.10683382898200444,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_geometry_sensitive",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.020729826772690304,
+          "matched_alpha_deg": 7.156717993827911,
+          "Cd_error": -0.0022701732273096957,
+          "relative_error": -0.09870318379607373,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.018855617546553793,
+          "matched_alpha_deg": 6.522728958749952,
+          "Cd_error": -0.004144382453446206,
+          "relative_error": -0.1801905414541829,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
+        }
+      },
+      {
+        "measured_cl": -0.473,
+        "measured_alpha": -6.11,
+        "observed_cd": 0.0265,
+        "cruise": false,
+        "block": "drag-102500",
+        "source": "AB00527.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0275,
+          0.0239,
+          0.0269,
+          0.0274
+        ],
+        "wake_range_cd": 0.003599999999999999,
+        "paired": true,
+        "A": {
+          "prediction": 0.027032689314481082,
+          "matched_alpha_deg": -5.5878660262296584,
+          "Cd_error": 0.0005326893144810829,
+          "relative_error": 0.020101483565323885,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.0284304724077332,
+          "matched_alpha_deg": -5.6128973295059845,
+          "Cd_error": 0.0019304724077332004,
+          "relative_error": 0.07284801538615851,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.02415699396530034,
+          "matched_alpha_deg": -4.415232759516179,
+          "Cd_error": -0.002343006034699658,
+          "relative_error": -0.08841532206413805,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": -0.341,
+        "measured_alpha": -4.67,
+        "observed_cd": 0.0177,
+        "cruise": false,
+        "block": "drag-102500",
+        "source": "AB00527.DAT",
+        "source_sample": 2,
+        "wakes": [
+          0.0188,
+          0.0162,
+          0.0177,
+          0.0181
+        ],
+        "wake_range_cd": 0.0026000000000000016,
+        "paired": true,
+        "A": {
+          "prediction": 0.018578458783906165,
+          "matched_alpha_deg": -3.9860626037037536,
+          "Cd_error": 0.0008784587839061643,
+          "relative_error": 0.049630439768709844,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.01989550238485756,
+          "matched_alpha_deg": -4.2646418991002015,
+          "Cd_error": 0.002195502384857561,
+          "relative_error": 0.12403968276031417,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.018093130031099712,
+          "matched_alpha_deg": -3.503171537582436,
+          "Cd_error": 0.00039313003109971156,
+          "relative_error": 0.022210736220322685,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": -0.164,
+        "measured_alpha": -3.0,
+        "observed_cd": 0.0122,
+        "cruise": false,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.012,
+          0.0111,
+          0.0139,
+          0.0117
+        ],
+        "wake_range_cd": 0.0027999999999999987,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.01174954735157592,
+          "matched_alpha_deg": -2.9106232649251793,
+          "Cd_error": -0.00045045264842408055,
+          "relative_error": -0.03692234823148201,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "raw_geometry_control",
+          "supported": false,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
+        }
+      },
+      {
+        "measured_cl": -0.047,
+        "measured_alpha": -1.64,
+        "observed_cd": 0.0105,
+        "cruise": false,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 2,
+        "wakes": [
+          0.0097,
+          0.0109,
+          0.012,
+          0.0093
+        ],
+        "wake_range_cd": 0.002700000000000001,
+        "paired": true,
+        "A": {
+          "prediction": 0.009575611613564369,
+          "matched_alpha_deg": -1.589981575651078,
+          "Cd_error": -0.0009243883864356317,
+          "relative_error": -0.08803698918434587,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.009503363766388728,
+          "matched_alpha_deg": -1.6033055623970227,
+          "Cd_error": -0.000996636233611273,
+          "relative_error": -0.09491773653440695,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "raw_geometry_control",
+          "supported": false,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
+        }
+      },
+      {
+        "measured_cl": 0.148,
+        "measured_alpha": -0.04,
+        "observed_cd": 0.0106,
+        "cruise": false,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 3,
+        "wakes": [
+          0.0105,
+          0.011,
+          0.0108,
+          0.0101
+        ],
+        "wake_range_cd": 0.0008999999999999998,
+        "paired": true,
+        "A": {
+          "prediction": 0.009689614447094166,
+          "matched_alpha_deg": -0.3843291603945919,
+          "Cd_error": -0.0009103855529058336,
+          "relative_error": -0.08588542951941827,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.009928879055580753,
+          "matched_alpha_deg": -0.24615844436968531,
+          "Cd_error": -0.0006711209444192467,
+          "relative_error": -0.06331329664332516,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "raw_geometry_control",
+          "supported": false,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
+        }
+      },
+      {
+        "measured_cl": 0.304,
+        "measured_alpha": 1.47,
+        "observed_cd": 0.0109,
+        "cruise": true,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 4,
+        "wakes": [
+          0.011,
+          0.0109,
+          0.0111,
+          0.0108
+        ],
+        "wake_range_cd": 0.0002999999999999999,
+        "paired": true,
+        "A": {
+          "prediction": 0.00980722247954897,
+          "matched_alpha_deg": 1.1467726009717796,
+          "Cd_error": -0.0010927775204510291,
+          "relative_error": -0.10025481839000268,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.00980722247954897,
+          "matched_alpha_deg": 1.1467726009717796,
+          "Cd_error": -0.0010927775204510291,
+          "relative_error": -0.10025481839000268,
+          "selection": "target_band",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.011299378033801238,
+          "matched_alpha_deg": -0.47270100076942906,
+          "Cd_error": 0.00039937803380123843,
+          "relative_error": 0.03664018658726958,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.492,
+        "measured_alpha": 3.22,
+        "observed_cd": 0.0115,
+        "cruise": true,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 5,
+        "wakes": [
+          0.0121,
+          0.0111,
+          0.0115,
+          0.0112
+        ],
+        "wake_range_cd": 0.0009999999999999992,
+        "paired": true,
+        "A": {
+          "prediction": 0.01041203430682588,
+          "matched_alpha_deg": 2.960110466028543,
+          "Cd_error": -0.0010879656931741203,
+          "relative_error": -0.09460571244992351,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.01041203430682588,
+          "matched_alpha_deg": 2.960110466028543,
+          "Cd_error": -0.0010879656931741203,
+          "relative_error": -0.09460571244992351,
+          "selection": "target_band",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.010995063059659638,
+          "matched_alpha_deg": 0.6208286934187643,
+          "Cd_error": -0.0005049369403403621,
+          "relative_error": -0.043907560029596705,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.65,
+        "measured_alpha": 4.68,
+        "observed_cd": 0.013,
+        "cruise": false,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 6,
+        "wakes": [
+          0.0136,
+          0.012,
+          0.0132,
+          0.0133
+        ],
+        "wake_range_cd": 0.001599999999999999,
+        "paired": true,
+        "A": {
+          "prediction": 0.011169014568128311,
+          "matched_alpha_deg": 4.4657649780757325,
+          "Cd_error": -0.001830985431871688,
+          "relative_error": -0.14084503322089909,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.011419123632038992,
+          "matched_alpha_deg": 4.478168338272511,
+          "Cd_error": -0.0015808763679610073,
+          "relative_error": -0.12160587445853903,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.011090835964914694,
+          "matched_alpha_deg": 2.4454829554988065,
+          "Cd_error": -0.0019091640350853058,
+          "relative_error": -0.14685877192963892,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.803,
+        "measured_alpha": 6.14,
+        "observed_cd": 0.0151,
+        "cruise": false,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 7,
+        "wakes": [
+          0.0156,
+          0.0141,
+          0.0154,
+          0.0152
+        ],
+        "wake_range_cd": 0.0014999999999999996,
+        "paired": true,
+        "A": {
+          "prediction": 0.01285955476879005,
+          "matched_alpha_deg": 5.966378103197506,
+          "Cd_error": -0.002240445231209951,
+          "relative_error": -0.14837385637151992,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_geometry_sensitive",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.013369860892842792,
+          "matched_alpha_deg": 6.003889681430381,
+          "Cd_error": -0.0017301391071572088,
+          "relative_error": -0.1145787488183582,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_model_and_representation_contrast",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.01185898061169564,
+          "matched_alpha_deg": 4.499022293545942,
+          "Cd_error": -0.0032410193883043604,
+          "relative_error": -0.21463704558307023,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": false
+        }
+      },
+      {
+        "measured_cl": 0.948,
+        "measured_alpha": 7.73,
+        "observed_cd": 0.018,
+        "cruise": false,
+        "block": "drag-201900",
+        "source": "JG00116.DAT",
+        "source_sample": 8,
+        "wakes": [
+          0.0186,
+          0.0168,
+          0.0178,
+          0.0187
+        ],
+        "wake_range_cd": 0.0019000000000000024,
+        "paired": true,
+        "A": {
+          "prediction": 0.016498958683307603,
+          "matched_alpha_deg": 7.468101262790527,
+          "Cd_error": -0.001501041316692396,
+          "relative_error": -0.08339118426068867,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.016219846485312966,
+          "matched_alpha_deg": 7.474354823489704,
+          "Cd_error": -0.0017801535146870322,
+          "relative_error": -0.09889741748261291,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.015548419959191963,
+          "matched_alpha_deg": 6.979101344832623,
+          "Cd_error": -0.002451580040808036,
+          "relative_error": -0.136198891156002,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": -0.326,
+        "measured_alpha": -4.63,
+        "observed_cd": 0.0149,
+        "cruise": false,
+        "block": "drag-204700",
+        "source": "AB00528.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0154,
+          0.0105,
+          0.0173,
+          0.0163
+        ],
+        "wake_range_cd": 0.006799999999999999,
+        "paired": true,
+        "A": {
+          "prediction": 0.01642275652331088,
+          "matched_alpha_deg": -4.5744699967089035,
+          "Cd_error": 0.0015227565233108808,
+          "relative_error": 0.1021984243832806,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.01566985844361872,
+          "matched_alpha_deg": -4.437901726199308,
+          "Cd_error": 0.0007698584436187199,
+          "relative_error": 0.05166835192071945,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "raw_geometry_control",
+          "supported": false,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
+        }
+      },
+      {
+        "measured_cl": -0.493,
+        "measured_alpha": -6.17,
+        "observed_cd": 0.0213,
+        "cruise": false,
+        "block": "drag-204200",
+        "source": "AB00529.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0214,
+          0.0195,
+          0.0231,
+          0.0213
+        ],
+        "wake_range_cd": 0.003599999999999999,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.02441093788692967,
+          "matched_alpha_deg": -5.958474087701841,
+          "Cd_error": 0.0031109378869296697,
+          "relative_error": 0.14605342192158074,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "raw_geometry_control",
+          "supported": false,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
+        }
+      },
+      {
+        "measured_cl": -0.174,
+        "measured_alpha": -2.92,
+        "observed_cd": 0.0113,
+        "cruise": false,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0103,
+          0.01,
+          0.0135,
+          0.0115
+        ],
+        "wake_range_cd": 0.0034999999999999996,
+        "paired": true,
+        "A": {
+          "prediction": 0.010389436518983794,
+          "matched_alpha_deg": -2.810215446583755,
+          "Cd_error": -0.0009105634810162057,
+          "relative_error": -0.08058083902798281,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.010452265849131863,
+          "matched_alpha_deg": -2.818102576142436,
+          "Cd_error": -0.0008477341508681367,
+          "relative_error": -0.07502072131576432,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.010698376371846749,
+          "matched_alpha_deg": -3.5849417834462334,
+          "Cd_error": -0.0006016236281532507,
+          "relative_error": -0.05324102904011068,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": -0.03,
+        "measured_alpha": -1.45,
+        "observed_cd": 0.0094,
+        "cruise": false,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 2,
+        "wakes": [
+          0.0077,
+          0.0092,
+          0.0114,
+          0.0094
+        ],
+        "wake_range_cd": 0.0037,
+        "paired": true,
+        "A": {
+          "prediction": 0.007961360935424803,
+          "matched_alpha_deg": -1.3519562343415457,
+          "Cd_error": -0.0014386390645751979,
+          "relative_error": -0.15304670899736147,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_geometry_sensitive",
+          "numerical_15_percent_pass": false
+        },
+        "C": {
+          "prediction": 0.008237318913113996,
+          "matched_alpha_deg": -1.3356179789629288,
+          "Cd_error": -0.001162681086886004,
+          "relative_error": -0.1236894773282983,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.008612805450586744,
+          "matched_alpha_deg": -1.9073045316182677,
+          "Cd_error": -0.000787194549413256,
+          "relative_error": -0.0837441010014102,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.162,
+        "measured_alpha": 0.14,
+        "observed_cd": 0.0086,
+        "cruise": false,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 3,
+        "wakes": [
+          0.0077,
+          0.0092,
+          0.0092,
+          0.0084
+        ],
+        "wake_range_cd": 0.0014999999999999996,
+        "paired": true,
+        "A": {
+          "prediction": 0.007918101840918639,
+          "matched_alpha_deg": -0.09652579364565037,
+          "Cd_error": -0.0006818981590813612,
+          "relative_error": -0.07929048361411176,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.008226840183948477,
+          "matched_alpha_deg": 0.09582554229241137,
+          "Cd_error": -0.0003731598160515229,
+          "relative_error": -0.0433906762850608,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.008387214615251075,
+          "matched_alpha_deg": -0.9096774581068456,
+          "Cd_error": -0.00021278538474892549,
+          "relative_error": -0.024742486598712265,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.314,
+        "measured_alpha": 1.48,
+        "observed_cd": 0.0085,
+        "cruise": true,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 4,
+        "wakes": [
+          0.0083,
+          0.0086,
+          0.0087,
+          0.0084
+        ],
+        "wake_range_cd": 0.0003999999999999993,
+        "paired": true,
+        "A": {
+          "prediction": 0.008101569257590334,
+          "matched_alpha_deg": 1.2995484235929717,
+          "Cd_error": -0.0003984307424096667,
+          "relative_error": -0.04687420498937255,
+          "selection": "all_xfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "C": {
+          "prediction": 0.008101569257590334,
+          "matched_alpha_deg": 1.2995484235929717,
+          "Cd_error": -0.0003984307424096667,
+          "relative_error": -0.04687420498937255,
+          "selection": "target_band",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.0093216930926838,
+          "matched_alpha_deg": 0.06166154976817457,
+          "Cd_error": 0.0008216930926838,
+          "relative_error": 0.09666977560985882,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.488,
+        "measured_alpha": 3.03,
+        "observed_cd": 0.0094,
+        "cruise": true,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 5,
+        "wakes": [
+          0.0097,
+          0.0095,
+          0.0091,
+          0.0092
+        ],
+        "wake_range_cd": 0.0005999999999999998,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "target_band",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "raw": {
+          "prediction": 0.00958531569361253,
+          "matched_alpha_deg": 1.1191908630242426,
+          "Cd_error": 0.0001853156936125304,
+          "relative_error": 0.019714435490694723,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.648,
+        "measured_alpha": 4.5,
+        "observed_cd": 0.0106,
+        "cruise": false,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 6,
+        "wakes": [
+          0.0109,
+          0.0106,
+          0.0106,
+          0.0103
+        ],
+        "wake_range_cd": 0.0005999999999999998,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.009634440211933371,
+          "matched_alpha_deg": 4.429746655006372,
+          "Cd_error": -0.0009655597880666288,
+          "relative_error": -0.09109054604402159,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.009598554806105367,
+          "matched_alpha_deg": 2.4946836785925663,
+          "Cd_error": -0.001001445193894633,
+          "relative_error": -0.09447596168817293,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.836,
+        "measured_alpha": 6.28,
+        "observed_cd": 0.0127,
+        "cruise": false,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 7,
+        "wakes": [
+          0.0131,
+          0.0118,
+          0.0129,
+          0.013
+        ],
+        "wake_range_cd": 0.0013000000000000008,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.012136581341058158,
+          "matched_alpha_deg": 6.31298429395258,
+          "Cd_error": -0.0005634186589418416,
+          "relative_error": -0.044363673932428474,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.01112587409000732,
+          "matched_alpha_deg": 4.977227684760397,
+          "Cd_error": -0.0015741259099926793,
+          "relative_error": -0.12394692204666767,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": 0.968,
+        "measured_alpha": 7.66,
+        "observed_cd": 0.0154,
+        "cruise": false,
+        "block": "drag-302600",
+        "source": "JG00118.DAT",
+        "source_sample": 8,
+        "wakes": [
+          0.0156,
+          0.0147,
+          0.0156,
+          0.0156
+        ],
+        "wake_range_cd": 0.0008999999999999998,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.014371130484561333,
+          "matched_alpha_deg": 7.626847362192215,
+          "Cd_error": -0.0010288695154386674,
+          "relative_error": -0.06680970879471866,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.014715386542150809,
+          "matched_alpha_deg": 7.150770340687723,
+          "Cd_error": -0.0006846134578491914,
+          "relative_error": -0.04445541934085658,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      },
+      {
+        "measured_cl": -0.487,
+        "measured_alpha": -6.07,
+        "observed_cd": 0.0194,
+        "cruise": false,
+        "block": "drag-306500",
+        "source": "AB00530.DAT",
+        "source_sample": 1,
+        "wakes": [
+          0.0198,
+          0.016,
+          0.0209,
+          0.021
+        ],
+        "wake_range_cd": 0.005000000000000001,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.020291437521001654,
+          "matched_alpha_deg": -5.888724150043235,
+          "Cd_error": 0.0008914375210016534,
+          "relative_error": 0.0459503876804976,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "raw_geometry_control",
+          "supported": false,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": null
+        }
+      },
+      {
+        "measured_cl": -0.345,
+        "measured_alpha": -4.5,
+        "observed_cd": 0.0146,
+        "cruise": false,
+        "block": "drag-306500",
+        "source": "AB00530.DAT",
+        "source_sample": 2,
+        "wakes": [
+          0.0143,
+          0.0126,
+          0.0165,
+          0.0151
+        ],
+        "wake_range_cd": 0.0039000000000000007,
+        "paired": false,
+        "A": {
+          "prediction": null,
+          "matched_alpha_deg": null,
+          "Cd_error": null,
+          "relative_error": null,
+          "selection": "all_xfoil",
+          "supported": false,
+          "geometry_guarded_score": "unresolved_missing_support",
+          "numerical_15_percent_pass": null
+        },
+        "C": {
+          "prediction": 0.014056980935313095,
+          "matched_alpha_deg": -4.484143941689102,
+          "Cd_error": -0.0005430190646869056,
+          "relative_error": -0.0371930866223908,
+          "selection": "neuralfoil",
+          "supported": true,
+          "geometry_guarded_score": "pass",
+          "numerical_15_percent_pass": true
+        },
+        "raw": {
+          "prediction": 0.0158165576352085,
+          "matched_alpha_deg": -5.142521111935362,
+          "Cd_error": 0.0012165576352084987,
+          "relative_error": 0.08332586542523963,
+          "selection": "raw_geometry_control",
+          "supported": true,
+          "geometry_guarded_score": null,
+          "numerical_15_percent_pass": true
+        }
+      }
+    ],
+    "blocks": {
+      "drag-60900": {
+        "eligible": 8,
+        "paired": 7,
+        "meets_paired_coverage": true,
+        "cruise_cases": 3,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 7,
+              "bias": -0.0014844595795446408,
+              "mae": 0.002558289987327932,
+              "max_abs_error": 0.0055225912137473465
+            },
+            "within_15_percent": 1,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 1,
+            "raw_support_differs": 1
+          },
+          "C": {
+            "common_errors": {
+              "n": 7,
+              "bias": -0.0017877957655359539,
+              "mae": 0.0031672219569680205,
+              "max_abs_error": 0.006501069128819707
+            },
+            "within_15_percent": 1,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 0,
+            "raw_support_differs": 0
+          }
+        }
+      },
+      "drag-61600": {
+        "eligible": 2,
+        "paired": 0,
+        "meets_paired_coverage": false,
+        "cruise_cases": 0,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 0,
+              "bias": null,
+              "mae": null,
+              "max_abs_error": null
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 2,
+            "raw_support_differs": 2
+          },
+          "C": {
+            "common_errors": {
+              "n": 0,
+              "bias": null,
+              "mae": null,
+              "max_abs_error": null
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 1,
+            "geometry_missing": 0,
+            "raw_support_differs": 0
+          }
+        }
+      },
+      "drag-101100": {
+        "eligible": 8,
+        "paired": 8,
+        "meets_paired_coverage": true,
+        "cruise_cases": 3,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 8,
+              "bias": -0.001132117655019208,
+              "mae": 0.0017024272743857245,
+              "max_abs_error": 0.0031854334167916044
+            },
+            "within_15_percent": 2,
+            "primary_errors_missing": 0,
+            "geometry_changes": 1,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 0,
+            "raw_support_differs": 0
+          },
+          "C": {
+            "common_errors": {
+              "n": 8,
+              "bias": -0.0009310254697389036,
+              "mae": 0.0017121109412524067,
+              "max_abs_error": 0.0031854334167916044
+            },
+            "within_15_percent": 1,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 2,
+            "geometry_missing": 0,
+            "raw_support_differs": 0
+          }
+        }
+      },
+      "drag-102500": {
+        "eligible": 2,
+        "paired": 2,
+        "meets_paired_coverage": true,
+        "cruise_cases": 0,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 2,
+              "bias": 0.0007055740491936236,
+              "mae": 0.0007055740491936236,
+              "max_abs_error": 0.0008784587839061643
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 0,
+            "raw_support_differs": 0
+          },
+          "C": {
+            "common_errors": {
+              "n": 2,
+              "bias": 0.0020629873962953807,
+              "mae": 0.0020629873962953807,
+              "max_abs_error": 0.002195502384857561
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 0,
+            "raw_support_differs": 0
+          }
+        }
+      },
+      "drag-201900": {
+        "eligible": 8,
+        "paired": 7,
+        "meets_paired_coverage": true,
+        "cruise_cases": 2,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 7,
+              "bias": -0.0013697127332486642,
+              "mae": 0.0013697127332486642,
+              "max_abs_error": 0.002240445231209951
+            },
+            "within_15_percent": 2,
+            "primary_errors_missing": 0,
+            "geometry_changes": 1,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 3,
+            "raw_support_differs": 2
+          },
+          "C": {
+            "common_errors": {
+              "n": 7,
+              "bias": -0.0012770956259229881,
+              "mae": 0.0012770956259229881,
+              "max_abs_error": 0.0017801535146870322
+            },
+            "within_15_percent": 2,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 1,
+            "geometry_missing": 3,
+            "raw_support_differs": 3
+          }
+        }
+      },
+      "drag-204700": {
+        "eligible": 1,
+        "paired": 1,
+        "meets_paired_coverage": true,
+        "cruise_cases": 0,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 1,
+              "bias": 0.0015227565233108808,
+              "mae": 0.0015227565233108808,
+              "max_abs_error": 0.0015227565233108808
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 1,
+            "raw_support_differs": 1
+          },
+          "C": {
+            "common_errors": {
+              "n": 1,
+              "bias": 0.0007698584436187199,
+              "mae": 0.0007698584436187199,
+              "max_abs_error": 0.0007698584436187199
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 1,
+            "raw_support_differs": 1
+          }
+        }
+      },
+      "drag-204200": {
+        "eligible": 1,
+        "paired": 0,
+        "meets_paired_coverage": false,
+        "cruise_cases": 0,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 0,
+              "bias": null,
+              "mae": null,
+              "max_abs_error": null
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 1,
+            "raw_support_differs": 0
+          },
+          "C": {
+            "common_errors": {
+              "n": 0,
+              "bias": null,
+              "mae": null,
+              "max_abs_error": null
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 1,
+            "raw_support_differs": 1
+          }
+        }
+      },
+      "drag-302600": {
+        "eligible": 8,
+        "paired": 4,
+        "meets_paired_coverage": false,
+        "cruise_cases": 2,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 4,
+              "bias": -0.0008573828617706078,
+              "mae": 0.0008573828617706078,
+              "max_abs_error": 0.0014386390645751979
+            },
+            "within_15_percent": 1,
+            "primary_errors_missing": 1,
+            "geometry_changes": 1,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 4,
+            "raw_support_differs": 4
+          },
+          "C": {
+            "common_errors": {
+              "n": 4,
+              "bias": -0.0006955014490538326,
+              "mae": 0.0006955014490538326,
+              "max_abs_error": 0.001162681086886004
+            },
+            "within_15_percent": 1,
+            "primary_errors_missing": 1,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 1,
+            "raw_support_differs": 1
+          }
+        }
+      },
+      "drag-306500": {
+        "eligible": 2,
+        "paired": 0,
+        "meets_paired_coverage": false,
+        "cruise_cases": 0,
+        "per_strategy": {
+          "A": {
+            "common_errors": {
+              "n": 0,
+              "bias": null,
+              "mae": null,
+              "max_abs_error": null
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 2,
+            "raw_support_differs": 1
+          },
+          "C": {
+            "common_errors": {
+              "n": 0,
+              "bias": null,
+              "mae": null,
+              "max_abs_error": null
+            },
+            "within_15_percent": 0,
+            "primary_errors_missing": 0,
+            "geometry_changes": 0,
+            "joint_model_and_representation_changes": 0,
+            "geometry_missing": 1,
+            "raw_support_differs": 1
+          }
+        }
+      }
+    }
+  },
+  "timings": [
+    {
+      "trial": 0,
+      "order": [
+        "A",
+        "C"
+      ],
+      "stage": "cold",
+      "seconds": {
+        "A": 10.537561197001196,
+        "C": 1.2368481180019444
+      },
+      "attempts": {
+        "A": 18,
+        "C": 4
+      },
+      "A_to_C_fraction_saved": 0.882624822301964
+    }
+  ],
+  "normalization_mode": "common_unit_chord",
+  "provenance": {
+    "xfoil_sha256": "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd",
+    "xfoil_source_sha256": "5c0250643f52ce0e75d7338ae2504ce7907f2d49a30f921826717b8ac12ebe40",
+    "input_setup_s": 0.016837408998981118,
+    "affinities": [
+      10
+    ],
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "python": "3.12.14",
+    "packages": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0"
+    },
+    "measured_input_sha256": {
+      "MH45.LFT": "5aae274f7ac10a3bb174270ebc2f76ec3a862e3c46a5d30cd613438558c367b3",
+      "MH45.DRG": "37dda91233cfd15acca342bcf9ecf2957b4a7c3d59dff263ca177100fc2a744f",
+      "mh45-as-built.dat": "288b6bfe500406ec4ed81fae4b438e0f40abc30fc4861cee38ca2ab8b1e7a738",
+      "mh45-nominal.dat": "38ce3aae09afa6478de9584cba1a7124e3031e324f2f521630c11795580c1612"
+    },
+    "installed_strip_sha256": null,
+    "installation_sha256": null
+  }
+}
