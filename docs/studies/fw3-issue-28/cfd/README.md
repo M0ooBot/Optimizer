@@ -261,6 +261,42 @@ forces. [Scaled case](fx63137-alpha-4.json),
 [true-scale finer case](true-scale-fx63137-alpha-4.json),
 [held-out errors](fx63137-holdout-score.json)
 
+### Same-grid Reynolds comparison
+
+The Re 80,000 replay copies the 1,004,018-cell true-scale Re 100,000
+mesh with matching topology hashes and restarts from uniform fields.
+The Re 80,000 and 100,000 setup files differ only in speed. Both use the
+same density and viscosity, incident angle 4°, nominal quarter-chord
+moment reference, 0.03161284 m² area, 0.0889 m chord, patch types and
+turbulence dictionaries. In CAD coordinates `(span-left, up, forward)`,
+the freestream vectors are `(0, +0.962365, −13.762462)` and
+`(0, +1.202956, −17.203078)` m/s. Their up/downstream ratios give 4°.
+The inlet `nuTilda/nu` stays at 3. This is the model's viscosity variable
+ratio; it does not specify the tunnel's turbulence intensity.
+[Re 80k raw observation rows](../tunnel/ananda-indexed-80k.csv),
+[Re 100k raw observation rows](fx63137-ananda-holdout.csv)
+
+The tabulated airfoil's leading-point to trailing-edge midpoint line
+tilts 0.138° relative to its tabulated x axis. The CFD uses the tabulated
+axes and the nominal quarter chord. The reported tunnel angle can carry
+a datum or correction uncertainty. An incidence shift of 0.138° alone
+is small compared with the equivalent errors from the measured local lift
+slopes. Freestream Mach is approximately 0.040 and 0.050. The conventional
+linear compressibility factor changes the lift-curve slope by 0.081% and
+0.126% at those Mach numbers. Such corrections are much smaller than
+the measured discrepancies. [NASA compressibility relation](https://ntrs.nasa.gov/api/citations/20230003601/downloads/NASA%20TP-20220000355%20appxA.pdf#page=99)
+
+Ananda and colleagues identify a change in the measured separation and
+transition behavior around Re 90,000. The steady SA wall-function cases
+lack a model for natural transition and provide limited near-wall
+resolution. Eddy-viscosity closures can change their behavior as Re
+changes without reproducing the physical transition. Convergence and
+force closure verify the computed equations and reduction. The present
+tests cannot identify a unique cause among closure, wall treatment,
+boundary conditions, geometry details and numerical resolution.
+[Ananda et al., Figure 9 and discussion](https://m-selig.ae.illinois.edu/pubs/AnandaSukumarSelig-2012-AIAA-2012-3026.pdf#page=10),
+[Rumsey and Spalart, AIAA 2008-4403](https://turbmodels.larc.nasa.gov/Papers/aiaa2008-4403lowRe.pdf#page=2)
+
 ## Full neutral pitch and next model
 
 The finned neutral B19 grid ran at 12 m/s with 729,729 cells at 3.39444°
@@ -275,8 +311,10 @@ deflected geometry. [Frozen cruise state](../baseline/manifest.json)
 | --- | ---: | ---: | ---: | ---: |
 | [Finned neutral SA, 3.39444°](b19-finned-12ms-a3.39444.json) | .114665 | .029424 | +.021564 | +.13673 |
 | [Finned neutral SA, 5.89444°](b19-finned-12ms-a5.89444.json) | .333968 | .034643 | +.004850 | +.03075 |
-| [Coarser SA, 5.89444°](coarse-b19-finned-12ms-a5.89444.json) | .302850 | .037874 | +.010906 | +.06915 |
 | [Finned neutral SA, 8.39444°](b19-finned-12ms-a8.39444.json) | .550994 | .046490 | −.012514 | −.07935 |
+| [Coarser SA, 3.39444°](coarse-b19-finned-12ms-a3.39444.json) | .085671 | .033138 | +.027436 | +.17397 |
+| [Coarser SA, 5.89444°](coarse-b19-finned-12ms-a5.89444.json) | .302850 | .037874 | +.010906 | +.06915 |
+| [Coarser SA, 8.39444°](coarse-b19-finned-12ms-a8.39444.json) | .516326 | .050420 | −.005942 | −.03768 |
 | Finned neutral AVL, 3.39444° | .070435 | .002117 induced | +.040400 | +.25617 |
 | Finned neutral AVL, 5.89444° | .301891 | .006258 induced | +.028615 | +.18145 |
 | Finned neutral AVL, 8.39444° | .533695 | .015466 induced | +.015923 | +.10096 |
@@ -285,8 +323,10 @@ deflected geometry. [Frozen cruise state](../baseline/manifest.json)
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 3.39444° | 7.19e−6 | +3.52e−5 | +1.79e−8 | −1.78e−6 | 58.39 / 214.76 |
 | 5.89444° | 8.23e−6 | +1.13e−4 | +2.61e−7 | −6.05e−6 | 58.67 / 225.52 |
-| Coarser 5.89444° | 1.03e−6 | +4.88e−6 | −9.26e−9 | −2.11e−7 | 116.96 / 387.04 |
 | 8.39444° | 8.47e−6 | +2.27e−4 | +1.35e−6 | −1.23e−5 | 58.53 / 239.47 |
+| Coarser 3.39444° | 3.00e−7 | +1.11e−6 | −3.68e−9 | −4.39e−8 | 117.04 / 381.03 |
+| Coarser 5.89444° | 1.03e−6 | +4.88e−6 | −9.26e−9 | −2.11e−7 | 116.96 / 387.04 |
+| Coarser 8.39444° | 1.40e−6 | +8.67e−6 | +2.66e−8 | −3.80e−7 | 115.93 / 387.59 |
 
 At the forward CG of 306.494 mm, SA gives a body-normal secant neutral
 point 329.263 mm aft and 7.822% MAC static margin, versus 321.990 mm and
@@ -313,7 +353,11 @@ change. They test sensitivity to the neutral moment intercept.
 The CFD loads here use neutral elevons; comparing trimmed operation
 requires the deflected geometry and a coupled lift and moment solution.
 The 588,775-cell grid uses the same STL, background domain and wake
-with surface and feature levels one lower. At the shared attitude it
+with surface and feature levels one lower. Its pitch slope is
+−0.006676 CM/° and its neutral point is 329.055 mm aft (7.750% MAC
+static margin). This differs from the saved-grid neutral point by
+0.209 mm, or 0.072% MAC, while the difference from AVL persists.
+At the shared attitude the coarser grid
 gives neutral CM +0.010906, corresponding to +3.03° of AVL command by the
 same local calculation. The grid dependence is about one degree of
 equivalent command, and both grids still exceed the 2° review threshold.

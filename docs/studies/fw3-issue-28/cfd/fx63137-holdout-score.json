@@ -34,6 +34,7 @@
       "reynolds": 100000.00521822575,
       "base_cell_m": 0.03377924,
       "cells": 666724,
+      "point_grid_sha256": "e2c391d4328a2be1d3daaed52529fab66ef21968d43031b9b30a500b83d20735",
       "branches": {
         "up": {
           "CL": {
@@ -105,6 +106,7 @@
       "reynolds": 100000.0,
       "base_cell_m": 0.033,
       "cells": 1004018,
+      "point_grid_sha256": "6af60d2b6fb01b9ed7745186fbec4ef3eb3dd8cff85f9c45126171766fa95497",
       "branches": {
         "up": {
           "CL": {
