@@ -45,7 +45,7 @@ Every request reached geometry within 10 s and provisional loads within 60 s. Th
 
 ## Reproduce and replay
 
-Use a clean Git archive of the measured commit and the [verified B19 inputs](../m0/fixtures.md). Use the pinned VSM installation and source verification from the [VSM component report](vsm.md), plus stock AVL 3.52 with SHA-256 `fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a`. The bundle includes the exact benchmark and helper, protocol, mission and trace manifest. The manifest binds the source file, fixture, dependency and solver identities.
+Use a clean Git archive of the measured commit and the [verified B19 inputs](../m0/fixtures.md). Use the pinned VSM installation and source verification from the [VSM component report](vsm.md), plus stock AVL 3.52 with SHA-256 `fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a`. The bundle includes the exact benchmark and helper, protocol, mission and trace manifest. The measured revision predates the benchmark harness and frozen protocol. Before running, copy `tools/fw_m2_accumulated_benchmark.py` and `docs/studies/fw-integration/m2/accumulated-protocol.md` into the archived source tree from the release checkout or extracted evidence bundle, keeping their relative paths. The manifest binds the source file, fixture, dependency and solver identities.
 
 ```sh
 uv sync --frozen --all-extras

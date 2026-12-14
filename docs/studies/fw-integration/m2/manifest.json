@@ -1,0 +1,289 @@
+{
+  "schema": "fw-m2-release-v1",
+  "scope": "Opt-in B19 direct aerodynamic references, component controls and paired timing evidence",
+  "starting_revision": "c39fdf29f8279d7d9eeeb65528e42c3b8e242c1c",
+  "handoff_specification_revision": "fccb9b84d32e45bee0e5318217a2b679cd5ce513",
+  "source_identities": {
+    "stock_avl_3_52_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "experimental_avl_sha256": "8db53ade16485d17d084da084bf15ad07f2747cbf1e301df7bfebb4c351c8b17",
+    "upstream_vsm_commit": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f"
+  },
+  "studies": {
+    "refresh": {
+      "report": "docs/studies/fw-integration/m2/refresh.md",
+      "instructions": "Reproduce and replay",
+      "entry_points": [
+        "tools/fw_m2_refresh_replay.py"
+      ],
+      "source": {
+        "optimizer_revision": "c39fdf29f8279d7d9eeeb65528e42c3b8e242c1c"
+      }
+    },
+    "avl": {
+      "report": "docs/studies/fw-integration/m2/avl.md",
+      "instructions": "Direct and paired offline verification",
+      "entry_points": [
+        "tools/fw_m2_avl_verify.py stock",
+        "tools/fw_m2_avl_verify.py preflight",
+        "tools/fw_m2_avl_verify.py pairs"
+      ],
+      "source": {
+        "paired_optimizer_source": "c39fdf29f8279d7d9eeeb65528e42c3b8e242c1c+local-package-hashes"
+      }
+    },
+    "profile": {
+      "report": "docs/studies/fw-integration/m2/profile.md",
+      "instructions": "Profile calculation and historical replay",
+      "entry_points": [
+        "tools/fw_m2_profile_replay.py"
+      ],
+      "source": {
+        "historical_study_revision": "a78b47fbd62a3b83396267892227eb41eb526409"
+      }
+    },
+    "vsm": {
+      "report": "docs/studies/fw-integration/m2/vsm.md",
+      "instructions": "Cost and replay",
+      "entry_points": [
+        "tools/fw_m2_vsm_replay.py"
+      ],
+      "source": {
+        "source_record": "solver and input_bindings in vsm-reference.json.gz"
+      }
+    },
+    "wing_peak": {
+      "report": "docs/studies/fw-integration/m2/wing-peak.md",
+      "instructions": "Offline replay of native fixed-polar control",
+      "entry_points": [
+        "-m pytest -q tests/test_fw_m2_wing_peak.py"
+      ],
+      "source": {
+        "source_record": "solver and polar in wing-peak-reference.json.gz"
+      }
+    },
+    "accumulated_initial": {
+      "report": "docs/studies/fw-integration/m2/accumulated.md",
+      "instructions": "Reproduce and replay",
+      "entry_points": [
+        "tools/fw_m2_accumulated_replay.py verify"
+      ],
+      "source": {
+        "optimizer_revision": "9b95875c79dab277daeb6aa4ade9e1be19733103"
+      }
+    },
+    "accumulated_repeat": {
+      "report": "docs/studies/fw-integration/m2/accumulated-repeat.md",
+      "instructions": "Offline audit and reproduction",
+      "entry_points": [
+        "tools/fw_m2_accumulated_audit.py verify"
+      ],
+      "source": {
+        "optimizer_revision": "e7e2b061bba323207ed048b5e377830ce7226530"
+      }
+    },
+    "client": {
+      "report": "docs/studies/fw-integration/m2/client.md",
+      "instructions": "Client and offline readers",
+      "entry_points": [
+        "-m planeopt.fw_successor_client replay"
+      ],
+      "source": {
+        "linux_validation_revision": "940c79dc"
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/studies/fw-integration/m0/plan-b19.json",
+      "encoding": "lf",
+      "bytes": 22190,
+      "sha256": "6b30eb251df49c324a8d347178616dcf743378c135107160d801a93b55e68eea"
+    },
+    {
+      "path": "docs/studies/fw-integration/m1/benchmark-protocol.md",
+      "encoding": "lf",
+      "bytes": 3104,
+      "sha256": "d576d2e16940fa734aab0a45f1a94e968fd9b11fa75e639f7648f891c0ee2ecf"
+    },
+    {
+      "path": "docs/studies/fw-integration/m1/benchmark-replay.json",
+      "encoding": "lf",
+      "bytes": 8105,
+      "sha256": "436bdcf63fc0d536bb7cce502b8b96c52a102b1f8405471db1e30e63c9906837"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/accumulated-evidence.tar.gz",
+      "encoding": "binary",
+      "bytes": 4867149,
+      "sha256": "0a96a47aae9901a934463737ef54c8df3f01c50ba2c349350b57714b52a0a58c"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/accumulated-protocol.md",
+      "encoding": "lf",
+      "bytes": 1516,
+      "sha256": "624078ffe6298ccaea5da5b9535fd88a4a936c409832d1f140336a851f0e9c29"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/accumulated-repeat-audit.json",
+      "encoding": "lf",
+      "bytes": 101618,
+      "sha256": "96ef1c064134f2348ca69823b95245b95c80f139a9aa7db1d2316bcddae98356"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/accumulated-repeat-evidence.tar.gz",
+      "encoding": "binary",
+      "bytes": 6652848,
+      "sha256": "306fa521229cdf3892c4593582cf2c83952c32ce258333419bc04792d3f9980f"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/accumulated-repeat-protocol.md",
+      "encoding": "lf",
+      "bytes": 1633,
+      "sha256": "cd3162644a5ebf3e8ede630fd751a0687d7660ffd9c805f4eed9d48f0c5750d8"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/accumulated-replay.json",
+      "encoding": "lf",
+      "bytes": 9299,
+      "sha256": "6669e471660572812fbd4cb1e9b05c5cd824cc1d750d4ca73ad4ee6abbd2918e"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/avl-benchmark-evidence-manifest.json.gz",
+      "encoding": "binary",
+      "bytes": 153835,
+      "sha256": "d4bd24571cf72f20d341823a9381e13c0b5dbdd3bc4a407c78bb84e2ee72e2e5"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/avl-benchmark-evidence.tar.gz",
+      "encoding": "binary",
+      "bytes": 4893212,
+      "sha256": "7e48af791680b75df30ff8bb15cd6d57380831ee875ba93fa505a12de189df2f"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/avl-benchmark-replay.json",
+      "encoding": "lf",
+      "bytes": 5127,
+      "sha256": "cef1c3ed31270d9c998dbee388e70d9063a98470bc8a11d82e50519dc89891b3"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/avl-evidence-manifest.json.gz",
+      "encoding": "binary",
+      "bytes": 179869,
+      "sha256": "e3c8e18553a89f4317f9e02a2e5d5efc2b7948145053c6f98d93c517b6778fce"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/avl-evidence.tar.gz",
+      "encoding": "binary",
+      "bytes": 11452419,
+      "sha256": "8049a7e626ce70a49aad25f52b572b34b3e08f01aae619cff94f274ea12a2932"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/avl-protocol.md",
+      "encoding": "lf",
+      "bytes": 7076,
+      "sha256": "51cfa40954e9c7ba442bb7c39948dd5ad215c6b7bf3e3942d6e20c9d381d9fd6"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/profile-inboard-reference.json.gz",
+      "encoding": "binary",
+      "bytes": 101210,
+      "sha256": "97095b98d9446a4af33e6a365c0d06d0df88ebdb64e46ed8085be8d4d392d360"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/profile-protocol.md",
+      "encoding": "lf",
+      "bytes": 3466,
+      "sha256": "6d4ad81a3d51732482f9b521d6794998d641b7f82c467b8e7606f9ef55fbdbd0"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/profile-replay.json.gz",
+      "encoding": "binary",
+      "bytes": 101295,
+      "sha256": "acdf92013dd73b6824fae921fb282e84368403f801b131cc212c2670a196ecc9"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/refresh-evidence.tar.gz",
+      "encoding": "binary",
+      "bytes": 3536042,
+      "sha256": "2e843487d7c673f237e89241b96e802dd6738cd53f6bbf8f990ac6bdfbfb5fa8"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/refresh-replay.json",
+      "encoding": "lf",
+      "bytes": 17748,
+      "sha256": "bfea402f01778ec9f7be955fc447740260e6d8fac81f738427c70743f9e7fe10"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-archive-parity.json",
+      "encoding": "lf",
+      "bytes": 4226,
+      "sha256": "418c36678942fc246f8e7a66ab4f6c8cbb186b98270ed95cda9e1f4f1e87a722"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-fine-peak-controls.json",
+      "encoding": "lf",
+      "bytes": 1029,
+      "sha256": "3f75a1e0244e4744e522f8b1e3c22cc40eea914e46e549a7e8812f92225f37ce"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-fine-reference.json.gz",
+      "encoding": "binary",
+      "bytes": 942049,
+      "sha256": "8fe334c22441c12943f08319df8fa2d739d2b73c04391299ad2db0d664018d20"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-peak-controls.json",
+      "encoding": "lf",
+      "bytes": 1148,
+      "sha256": "4e4a68cdf5c63809b4a1e04fe9ecdb382c7686d8b10de616e68896c77bc79459"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-pilot.json.gz",
+      "encoding": "binary",
+      "bytes": 452200,
+      "sha256": "6faca8a5de55fc4d8403a1a051ab419cc01bbc2592106ee237c80168ac49bb2a"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-protocol.json",
+      "encoding": "lf",
+      "bytes": 1923,
+      "sha256": "bcc706b723660907869fc8b8c993dd777a5e131255d8af71b1852f574278a677"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-reference.json.gz",
+      "encoding": "binary",
+      "bytes": 1679202,
+      "sha256": "9f0595f2451efe48c94ef0d55e990899d98817de609f2bf9336ab0e57eeb30fc"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-soft-peak-controls.json",
+      "encoding": "lf",
+      "bytes": 950,
+      "sha256": "2169bac20a70c43ecbc8266e269858c737034e1bfcfe3724d09ff143439f2267"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/vsm-soft-reference.json.gz",
+      "encoding": "binary",
+      "bytes": 801502,
+      "sha256": "77df09c74edce7637e142ba8932bf91825d9ef8f03b4bc2aed22a00c1cb8bad9"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/wing-peak-mesh-order-attempt.json.gz",
+      "encoding": "binary",
+      "bytes": 244165,
+      "sha256": "7b757d4f207efe0d4983bc0f1e2549509727692aa1c26e1d1d3620931c63a4c7"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/wing-peak-protocol.json",
+      "encoding": "lf",
+      "bytes": 932,
+      "sha256": "e63d22b409e7ac3f0bab929d9d0d39dd5daa27233fd2fd428996187f76171cbb"
+    },
+    {
+      "path": "docs/studies/fw-integration/m2/wing-peak-reference.json.gz",
+      "encoding": "binary",
+      "bytes": 300591,
+      "sha256": "b9498d427686430c5017d69abcf8127153242b32f8c68e5aefbbf196a460bb8f"
+    }
+  ]
+}
