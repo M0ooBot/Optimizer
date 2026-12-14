@@ -25,7 +25,7 @@ from scipy.optimize import brentq, least_squares, root
 
 from . import geometry
 from .atmosphere import Atmosphere, STANDARD_ATMOSPHERE
-from .mvp_runtime import active_runtime, reserved_case_worker, stage
+from .mvp_runtime import active_runtime, check_work_deadline, record_solver_call, reserved_case_worker, stage
 from .reference import NEURALFOIL_MODEL_SIZE, moment_reference
 
 EXCRESCENCE = 1.08  # saddle, hatch lips, wires, hinge gaps (section 3.1)
@@ -135,6 +135,7 @@ def _lifting_line_model(
     airplane, V, alpha, *, spanwise_resolution=None, xyz_ref=None,
     atmosphere=STANDARD_ATMOSPHERE, vortex_core_radius=LL_VORTEX_CORE_RADIUS,
 ):
+    check_work_deadline()
     mesh = {} if spanwise_resolution is None else {"spanwise_resolution": spanwise_resolution}
     panels = _panel_count(airplane, spanwise_resolution if spanwise_resolution is not None else 4)
     runtime = active_runtime()
@@ -162,6 +163,11 @@ def _lifting_line_model(
     )
 
 
+def _run_ll_model(lattice):
+    record_solver_call("lifting_line")
+    return lattice.run()
+
+
 def _run_ll(
     airplane, V, alpha, deflection, x_cg, control_name="ruddervator",
     spanwise_resolution=None, *, z_cg=0.0, y_cg=0.0,
@@ -169,10 +175,11 @@ def _run_ll(
     vortex_core_radius=LL_VORTEX_CORE_RADIUS,
 ):
     plane = with_control_deflection(airplane, control_name, float(deflection))
-    return _lifting_line_model(
+    lattice = _lifting_line_model(
         plane, V, alpha, spanwise_resolution=spanwise_resolution, atmosphere=atmosphere,
         xyz_ref=moment_reference(x_cg, z_cg, y_cg=y_cg), vortex_core_radius=vortex_core_radius,
-    ).run()
+    )
+    return _run_ll_model(lattice)
 
 #: Resolution the champion's drag is re-checked at, and how far the in-loop
 #: answer may sit from it. The NLP runs LiftingLine at AeroSandbox's default 4
@@ -1143,8 +1150,9 @@ def critical_stall_speed(
 class _SectionFoilPolars:
     """Group equal section inputs for AeroSandbox's public vector polar call."""
 
-    def __init__(self, foils, controls):
+    def __init__(self, foils, controls, *, evaluate=None):
         self.count = len(foils)
+        self.evaluate = evaluate
         groups = {}
         for index, (foil, surfaces) in enumerate(zip(foils, controls, strict=True)):
             if type(foil) is asb.Airfoil and all(
@@ -1188,8 +1196,12 @@ class _SectionFoilPolars:
                 else:
                     alpha = angles[rows].ravel()
                     re, m = np.repeat(reynolds[rows], width), np.repeat(mach[rows], width)
-                polar = foil.get_aero_from_neuralfoil(alpha=alpha, Re=re, mach=m, control_surfaces=surfaces,
-                                                      model_size=NEURALFOIL_MODEL_SIZE)
+                if self.evaluate is None:
+                    polar = foil.get_aero_from_neuralfoil(alpha=alpha, Re=re, mach=m, control_surfaces=surfaces,
+                                                          model_size=NEURALFOIL_MODEL_SIZE)
+                else:
+                    polar = self.evaluate(foil, alpha=alpha, Re=re, mach=m, control_surfaces=surfaces,
+                                          model_size=NEURALFOIL_MODEL_SIZE)
                 coefficients = np.asarray(polar["CL"]).reshape(len(rows), width)
                 for same_query, coefficient in zip(destinations, coefficients, strict=True):
                     values[same_query] = coefficient
@@ -1210,14 +1222,15 @@ class _SectionLoadSample:
     strengths: np.ndarray
     areas: np.ndarray
 
-    def check_attached_flow(self, probe, atmosphere, speed):
+    def check_attached_flow(self, probe, atmosphere, speed, *, evaluate=None):
         incidence = np.degrees(np.arcsin(np.clip(self.normals @ self.freestream_direction, -1., 1.)))
         projection = -self.forward_directions @ self.freestream_direction
         reynolds = atmosphere.reynolds(speed, self.chords * projection)
         mach = self.mach * projection
         angles = np.column_stack([np.broadcast_to(probe, (len(incidence), len(probe))),
                                   incidence[:, None] + [-1., 0., 1.]])
-        lift = _SectionFoilPolars(self.foils, self.control_surfaces).lift(angles, reynolds, mach)
+        polars = _SectionFoilPolars(self.foils, self.control_surfaces, evaluate=evaluate)
+        lift = polars.lift(angles, reynolds, mach)
         polar = lift[:, :len(probe)]
         attached = (np.isfinite(lift).all(axis=1) & (np.diff(lift[:, -3:], axis=1) > 0).all(axis=1)
                     & (probe[polar.argmin(axis=1)] + 1 < incidence)
@@ -1246,7 +1259,7 @@ def _lifting_line_section_load(airplane, speed, atmosphere, spanwise_resolution)
         )
         for alpha in _STALL_LOAD_ALPHA_SAMPLES
     ]
-    aircraft_cl = [float(lattice.run()["CL"]) for lattice in mesh]
+    aircraft_cl = [float(_run_ll_model(lattice)["CL"]) for lattice in mesh]
     if not np.isfinite(aircraft_cl).all() or aircraft_cl[1] - aircraft_cl[0] <= 1e-6:
         raise ValueError("The attached-flow lifting-line samples have no positive aircraft lift slope")
 
@@ -1320,7 +1333,7 @@ def _prepare_stall_loading(
     )
 
 
-def _stall_from_loading(loading: _StallLoading):
+def _stall_from_loading(loading: _StallLoading, *, evaluate=None):
     """Solve the unchanged stall bracket and retain evidence for every strip."""
     atmosphere = loading.atmosphere
     speed_at_unit_cl = loading.speed_at_unit_cl
@@ -1332,7 +1345,7 @@ def _stall_from_loading(loading: _StallLoading):
     probe = np.arange(-25., 26.)
     with stage("attached_flow_polars", speed_ms=float(loading.sample_speed), strips=loading.spanwise_resolution):
         for sample in loading.samples:
-            sample.check_attached_flow(probe, atmosphere, loading.sample_speed)
+            sample.check_attached_flow(probe, atmosphere, loading.sample_speed, evaluate=evaluate)
     panels = loading.main_panels
     sample_lo, sample_hi = (sample.section_lift(panels) for sample in loading.samples)
     cl_lo, cl_hi = loading.aircraft_cl
@@ -1346,7 +1359,7 @@ def _stall_from_loading(loading: _StallLoading):
     chord_normal_fraction = -first.forward_directions[panels] @ first.freestream_direction
     chord_normal_chords = first.chords[panels] * chord_normal_fraction
     foils = first.foils[panels]
-    polars = _SectionFoilPolars(foils, first.control_surfaces[panels])
+    polars = _SectionFoilPolars(foils, first.control_surfaces[panels], evaluate=evaluate)
     alphas = np.arange(-20., 24.01, .25)
     sound_speed = float(atmosphere.asb().speed_of_sound())
 

@@ -1,7 +1,5 @@
 """Local MCP access to immutable candidate evaluations and matched comparisons."""
 
-from __future__ import annotations
-
 import argparse
 import base64
 import io
@@ -16,7 +14,7 @@ from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
 from threading import Event
-from time import time
+from time import perf_counter, time
 from typing import Any, Literal
 from tempfile import TemporaryDirectory, gettempdir
 from uuid import uuid4
@@ -101,13 +99,13 @@ def remove_abandoned_snapshots():
             shutil.rmtree(folder, ignore_errors=True)
 
 
-def save_run(design, record, prefix, html=None, inputs=None, check=lambda: None):
+def save_run(design, record, prefix, html=None, inputs=None, check=lambda: None, *, run_id=None):
     """Save a complete run folder at once. `check` raises if the run must not be published."""
     runs = design / "runs"
     if runs.resolve().parent != design.resolve():
         raise ValueError("Run directory leaves the design folder")
     runs.mkdir(exist_ok=True)
-    run_id = prefix + "-" + uuid4().hex
+    run_id = run_id or prefix + "-" + uuid4().hex
     record = {**record, "run_id": run_id, "created_at": datetime.now(timezone.utc).isoformat()}
     if html is not None:
         record["html"] = str(runs / run_id / "comparison.html")
@@ -440,7 +438,7 @@ def comparison_summary(record, result_path):
     return summary
 
 
-def snapshot_inputs(design, revision, catalog, destination, light_revision=None):
+def snapshot_inputs(design, revision, catalog, destination, light_revision=None, *, recheck=None):
     """Freeze the bytes before evaluation so reported inputs can be replayed.
 
     A full flying-wing export also needs the light revision it finalises, and the
@@ -510,27 +508,34 @@ def snapshot_inputs(design, revision, catalog, destination, light_revision=None)
     parts.mkdir()
     for path in catalog.glob("*.json"):
         (parts / path.name).write_bytes(read(catalog, path.name))
-    for path, original in observed.items():
-        if stamp(path) != original:
-            raise ValueError(f"Evaluation input changed during snapshot: {path.name}")
+    def verify(phase):
+        for path, original in observed.items():
+            if stamp(path) != original:
+                raise ValueError(f"Evaluation input changed {phase}: {path.name}")
+
+    verify("during snapshot")
+    if recheck is not None:
+        recheck(lambda: verify("after snapshot"))
     return local, parts
 
 
-async def run_in_thread(work, stop=lambda: None):
+async def run_in_thread(work, stop=lambda: None, *, mark_cancelled=lambda: None):
     """Run a tool's work in a thread, so that the server keeps answering its client.
 
-    When the request is cancelled or the client disconnects, `stop` is called
-    until the work has ended. The cancellation is passed on only then, so
-    nothing the work started is left behind. A request that is cancelled before
-    its work starts never starts it.
+    On cancellation, `mark_cancelled` signals the work before the stop thread
+    starts. It must be nonblocking and safe to call more than once. The stop
+    thread calls `stop` until the work ends. Cancellation waits for that cleanup,
+    and work that was cancelled before it could start never runs.
     """
     import anyio
 
     await anyio.lowlevel.checkpoint_if_cancelled()
 
-    outcome, ended = Future(), Event()
+    started, outcome, ended = Future(), Future(), Event()
 
     def run():
+        if not started.set_running_or_notify_cancel():
+            return
         try:
             outcome.set_result(work())
         except EvaluationCancelled:
@@ -541,27 +546,35 @@ async def run_in_thread(work, stop=lambda: None):
             ended.set()
 
     def stop_until_ended():
-        while not ended.is_set():
-            stop()
-            ended.wait(.1)
+        try:
+            while not ended.is_set():
+                stop()
+                ended.wait(.1)
+        finally:
+            ended.wait()
 
     async def stop_when_cancelled():
         try:
             await anyio.sleep_forever()
         finally:
-            with anyio.CancelScope(shield=True):
-                await anyio.to_thread.run_sync(stop_until_ended)
+            if not started.cancel() and not ended.is_set():
+                mark_cancelled()
+                with anyio.CancelScope(shield=True):
+                    # Stopping must work even if the work thread holds the last default token.
+                    await anyio.to_thread.run_sync(stop_until_ended, limiter=anyio.CapacityLimiter(1))
 
     async with anyio.create_task_group() as tasks:
         tasks.start_soon(stop_when_cancelled)
-        # A cancelled call still waits here for the thread to end. Without the shield a
-        # cancellation could also keep the thread from starting, and nothing would end the wait.
         try:
-            with anyio.CancelScope(shield=True):
-                await anyio.to_thread.run_sync(run)
+            await anyio.to_thread.run_sync(run, abandon_on_cancel=True)
+        except anyio.get_cancelled_exc_class():
+            mark_cancelled()
+            raise
         finally:
-            ended.set()
-        tasks.cancel_scope.cancel()
+            # Cancel work that has yet to start. Otherwise the stop task waits for
+            # the actual thread to finish before the task group can exit.
+            started.cancel()
+            tasks.cancel_scope.cancel()
     await anyio.lowlevel.checkpoint_if_cancelled()
     return outcome.result()
 
@@ -569,7 +582,9 @@ async def run_in_thread(work, stop=lambda: None):
 def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None):
     import anyio
     from mcp.server.fastmcp import FastMCP
+    from pydantic import BaseModel, ConfigDict, StrictBool, StrictFloat, StrictInt
     from .mvp_evaluate import evaluate
+    from .mvp_screen_service import development_record, run_screen_request, validate_selections
 
     if os.environ.get(PROPS_DIR_ENV):
         # The model digest in each record covers the shipped tables only.
@@ -582,6 +597,15 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
     mcp = FastMCP("Aircraft design studies")
     settings = compute or ComputeSettings()
     evaluating, comparing = anyio.Lock(), anyio.Lock()
+
+    class ScreenCompute(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        mode: Literal["all", "custom"] = "all"
+        cpu_limit: StrictInt | None = None
+        use_accelerators: StrictBool = True
+
+        def to_settings(self):
+            return ComputeSettings(**self.model_dump())
 
     def design_path(name):
         design = child(root, name)
@@ -675,6 +699,69 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         async with comparing:
             saved = await run_in_thread(lambda: compare(design, evaluation_ids, check), cancelled.set)
         return comparison_summary(saved, design / "runs" / saved["run_id"] / "result.json")
+
+    @mcp.tool()
+    async def screen_candidate_cg(design_folder: str, candidate_revision: str,
+                                  compute: ScreenCompute | None = None,
+                                  time_limit_s: StrictInt | StrictFloat | None = None,
+                                  check_stall: StrictBool = False) -> dict[str, Any]:
+        """Sample every installed CG at warm expected power-off cruise on a finned hand-launch light export.
+
+        Set check_stall=true to calculate the matching prerequisite before interpreting the grid.
+        The default leaves all station evidence conditional. time_limit_s is an optional total request
+        budget, including the wait for the shared evaluation lock. The reply links to the saved evidence.
+        """
+        started = perf_counter()
+        return await run_screen_request(design_path(design_folder), candidate_revision, catalog_dir, evaluating,
+                                        compute.to_settings() if compute is not None else settings,
+                                        kind="cg_screen", time_limit_s=time_limit_s,
+                                        started=started, check_stall=check_stall)
+
+    @mcp.tool()
+    async def screen_design(design_folder: str, candidate_revision: str, compute: ScreenCompute | None = None,
+                            time_limit_s: StrictInt | StrictFloat | None = None,
+                            compare_to: str | None = None) -> dict[str, Any]:
+        """Screen the initial development cases for a finned hand-launch light export.
+
+        Optionally display a saved development run from the same design alongside this one. Use the reply's
+        investigation IDs to select additional work. time_limit_s includes the wait for the evaluation lock.
+        """
+        started = perf_counter()
+        design = design_path(design_folder)
+        comparison = development_record(design, compare_to) if compare_to is not None else None
+        return await run_screen_request(design, candidate_revision, catalog_dir, evaluating,
+                                        compute.to_settings() if compute is not None else settings,
+                                        kind="development_screen", time_limit_s=time_limit_s,
+                                        started=started, comparison=comparison)
+
+    @mcp.tool()
+    async def get_evaluation(design_folder: str, run_id: str) -> dict[str, Any]:
+        """Read a saved development screen or investigation, including its evidence and parent links."""
+        return await run_in_thread(lambda: development_record(design_path(design_folder), run_id))
+
+    @mcp.tool()
+    async def list_investigations(design_folder: str, run_id: str) -> dict[str, Any]:
+        """Read the concrete follow-up IDs, case selections, dependencies and estimated work from a saved run."""
+        record = await run_in_thread(lambda: development_record(design_path(design_folder), run_id))
+        return {key: record[key] for key in ("run_id", "revision", "investigations", "result")}
+
+    @mcp.tool()
+    async def investigate(design_folder: str, run_id: str, requests: list[Any],
+                          compute: ScreenCompute | None = None,
+                          time_limit_s: StrictInt | StrictFloat | None = None) -> dict[str, Any]:
+        """Run the selected follow-ups from one saved development run against its current input bindings.
+
+        Each request supplies an id and a nonempty cases list from list_investigations. The child includes the
+        results of the selected cases and cites earlier contributing records. time_limit_s covers queue time.
+        """
+        started = perf_counter()
+        design = design_path(design_folder)
+        parent = development_record(design, run_id)
+        selected = validate_selections(parent["investigations"], requests)
+        return await run_screen_request(design, parent["revision"], catalog_dir, evaluating,
+                                        compute.to_settings() if compute is not None else settings,
+                                        kind="development_investigation", time_limit_s=time_limit_s,
+                                        started=started, parent=parent, requests=selected, requested=requests)
 
     return mcp
 

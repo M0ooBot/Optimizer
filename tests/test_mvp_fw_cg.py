@@ -101,6 +101,19 @@ def _station_study(cls=_StationStudy):
     return study, mass_pairs
 
 
+def test_station_capture_keeps_ordered_workbook_aliases_and_early_error():
+    study, mass_pairs = _station_study(_LateLaunchGap)
+    with mvp_fw_study.capture_cg_station_states() as trace:
+        study.station_checks(.109, mass_pairs)
+        with pytest.raises(ValueError, match="power off unavailable"):
+            study.station_checks(.111, mass_pairs)
+    actual = [state for state in trace[0]["states"] if state["key"][:2] == ("cold", "cruise")]
+    assert actual[0]["aliases"] == [("fore", "low"), ("aft", "low")]
+    assert actual[0]["key"][4] == pytest.approx((.109, 0., -.001))
+    assert actual[0]["rows"]["static_margin_window"]["evidence_resolved"]
+    assert trace[1]["states"][-1]["error"] == "launch power off unavailable aft of 110 mm"
+
+
 def test_shared_coarse_batch_yields_a_passing_station_before_a_later_failure(monkeypatch):
     monkeypatch.setattr(mvp_fw_study, "_case_worker_memory", lambda *args: 1)
     study, mass_pairs = _station_study(_LateLaunchPowerGap)

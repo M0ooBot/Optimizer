@@ -17,9 +17,13 @@ import aerosandbox as asb
 import numpy as np
 
 from .mvp_controls import (
-    AVL_CHORDWISE_PANELS, AVL_TIMEOUT_SECONDS, ControlSolveError, _CardAVL, _solver_surface, avl_strip_counts, run_avl,
+    AVL_CHORDWISE_PANELS, AVL_TIMEOUT_SECONDS, ControlSolveError, _CardAVL, _solver_surface, avl_strip_counts,
+    avl_work_directory, run_avl,
 )
-from .mvp_runtime import active_runtime, infrastructure_failure, stage
+from .mvp_runtime import (
+    WorkDeadlineExceeded, active_runtime, check_work_deadline, infrastructure_failure, record_solver_call,
+    solver_timeout, stage,
+)
 
 
 # Set to 0 to run every AVL state in a fresh subprocess, as AeroSandbox does.
@@ -94,6 +98,7 @@ class _AVLSession:
     """
 
     def __init__(self, executable, lattice):
+        check_work_deadline()
         self.key = executable, lattice
         self.directory = tempfile.TemporaryDirectory(prefix="fw-avl-session-")
         self.states = count()
@@ -101,6 +106,7 @@ class _AVLSession:
         self.process = None
         try:
             Path(self.directory.name, "airplane.avl").write_text(lattice, encoding="utf-8")
+            check_work_deadline()
             # The same text-mode pipe as AeroSandbox's fresh run, so line endings match.
             self.process = subprocess.Popen(
                 [executable, "airplane.avl"], cwd=self.directory.name, stdin=subprocess.PIPE,
@@ -130,7 +136,8 @@ class _AVLSession:
         output, marker = (Path(self.directory.name, f"state{state}.{suffix}") for suffix in ("st", "ready"))
         if output.exists() or marker.exists():
             raise RuntimeError("AVL session output names must be new")
-        deadline = perf_counter() + timeout
+        effective_timeout, deadline_limited = solver_timeout(timeout)
+        deadline = perf_counter() + effective_timeout
         # EXEC sets prescribed alpha, beta and rates before iterating. When
         # both states prescribe the same pitch and roll, retaining those
         # controls saves the Newton step that would move them from zero.
@@ -140,13 +147,20 @@ class _AVLSession:
         try:
             initialize = [] if retain_controls else ["i"]
             # ST only writes a solved state. S always writes the run cases.
+            record_solver_call("avl_session")
             self._send([*keystrokes, *initialize, "x", f"st {output.name}", "s", marker.name])
         except OSError:
             return None
         while not marker.exists():
-            if self.process.poll() is not None or perf_counter() > deadline:
+            if self.process.poll() is not None:
                 return None
-            sleep(_SESSION_POLL_SECONDS)
+            remaining = deadline - perf_counter()
+            if remaining <= 0.:
+                if deadline_limited:
+                    raise WorkDeadlineExceeded
+                return None
+            sleep(min(_SESSION_POLL_SECONDS, remaining))
+        check_work_deadline()
         if not output.exists():
             # A fresh run confirms the unsolved state and gives its error message.
             return None
@@ -159,14 +173,26 @@ class _AVLSession:
 
     def close(self):
         process, self.process = self.process, None
-        if process is not None:
-            try:
-                # Leave OPER and quit. AVL also exits at the end of its input.
-                process.communicate("\nquit\n", timeout=5)
-            except (OSError, ValueError, subprocess.SubprocessError):
-                process.kill()
-                process.wait()
-        self.directory.cleanup()
+        runtime = active_runtime()
+        deadline = runtime.deadline if runtime is not None else None
+        try:
+            if process is not None:
+                try:
+                    # Leave OPER and quit. AVL also exits at the end of its input.
+                    timeout = 5. if deadline is None else min(5., deadline.remaining_work())
+                    if timeout:
+                        process.communicate("\nquit\n", timeout=timeout)
+                    else:
+                        process.kill()
+                        process.wait(timeout=5.)
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    process.kill()
+                    process.wait(timeout=5.)
+            self.directory.cleanup()
+        except (OSError, subprocess.SubprocessError) as error:
+            if runtime is not None and runtime.screening:
+                raise infrastructure_failure(f"Could not clean up the AVL session: {error}") from error
+            raise
 
 
 class _Sessions:
@@ -269,6 +295,7 @@ class _ElevonAVL(_CardAVL):
 
     def run(self, run_command=None):
         """Run this state in the task's AVL session, or in a fresh subprocess."""
+        check_work_deadline()
         sessions = _SESSIONS.get()
         if sessions is None or self.lattice_writer is None:
             return super().run(run_command)
@@ -285,6 +312,7 @@ class _ElevonAVL(_CardAVL):
         if output is None:
             # A fresh run decides the result of a state the session could not finish. It also tells
             # a state without a solution from an AVL that was killed or hung, which fails the evaluation.
+            check_work_deadline()
             return super().run(run_command)
         return self._results(output)
 
@@ -483,8 +511,7 @@ class FlyingWingAVL:
         # physical tensor's off-diagonal entries, ordered xy, xz, yz.
         row = (mass, *avl.xyz_ref, inertia[0][0], inertia[1][1], inertia[2][2],
                -inertia[0][1], -inertia[0][2], -inertia[1][2])
-        with tempfile.TemporaryDirectory() as directory:
-            directory = Path(directory)
+        with avl_work_directory() as directory:
             avl.write_avl(directory / "airplane.avl")
             (directory / "airplane.mass").write_text(
                 "Lunit = 1.0 m\nMunit = 1.0 kg\nTunit = 1.0 s\ng = 9.81\n"

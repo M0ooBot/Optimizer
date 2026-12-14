@@ -1,7 +1,7 @@
 """Per-evaluation CPU budget and nested performance measurements."""
 
 from collections import Counter, OrderedDict, defaultdict
-from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
@@ -10,22 +10,26 @@ from dataclasses import dataclass, field
 from functools import partial
 from heapq import heapify, heappop, heappush
 from itertools import count
+import math
 from multiprocessing import get_context, parent_process, resource_tracker
 import os
 import pickle
 import platform
 from pathlib import Path
 from shutil import rmtree, which
+import signal
 import subprocess
 import sys
 import tempfile
 from threading import Condition, Event, Lock, Thread
-from time import perf_counter
+from time import perf_counter, sleep
 from traceback import format_exception
 from uuid import uuid4
 
 import psutil
 from threadpoolctl import threadpool_info, threadpool_limits
+
+from .mvp_worker_scope import WORKER_EXIT_SECONDS, isolate_worker_tree, screen_process_context
 
 
 class EvaluationCancelled(BaseException):
@@ -43,6 +47,56 @@ class InfrastructureFailure(Exception):
     through `infrastructure_failure`, so that the evaluation also refuses to
     save a result if some handler does swallow it.
     """
+
+
+class WorkDeadlineExceeded(BaseException):
+    """The caller's numerical work budget ended during a task."""
+
+
+@dataclass(frozen=True)
+class WorkDeadline:
+    started_at: float
+    deadline: float
+    cleanup_allowance_s: float
+
+    @classmethod
+    def from_time_limit(cls, time_limit_s, *, started_at=None):
+        if time_limit_s is None:
+            return None
+        if (type(time_limit_s) not in (int, float) or time_limit_s <= 0
+                or time_limit_s > sys.float_info.max or not math.isfinite(time_limit_s)):
+            raise ValueError("time_limit_s must be a finite positive number of seconds")
+        started_at = perf_counter() if started_at is None else started_at
+        deadline = started_at + time_limit_s
+        if not math.isfinite(deadline):
+            raise ValueError("time_limit_s is too large to form a monotonic deadline")
+        # Save time for stopping workers and publishing the completed evidence.
+        # Short requests reserve a proportional share of their total budget.
+        return cls(started_at, deadline, min(2., time_limit_s * .2))
+
+    @property
+    def cutoff(self):
+        return self.deadline - self.cleanup_allowance_s
+
+    def remaining_work(self):
+        return max(0., self.cutoff - perf_counter())
+
+    def expired(self):
+        return self.remaining_work() == 0.
+
+
+@dataclass(frozen=True)
+class TaskResult:
+    status: str
+    value: object = None
+    error: Exception | None = None
+    reason: str | None = None
+
+
+def _memory_unavailable(required, budget):
+    reason = (f"The case needs about {required / 1024**2:.0f} MiB of worker memory and "
+              f"{budget / 1024**2:.0f} MiB is available after the system reserve")
+    return TaskResult("unstarted", error=ValueError(reason), reason=reason)
 
 
 _RUN = ContextVar("evaluation_runtime", default=None)
@@ -63,8 +117,6 @@ FOREGROUND = 0
 BACKGROUND = 1
 # Marks a process batch whose tasks take no shared worker state.
 _UNSHARED = object()
-# A killed process normally exits at once. The wait ends as soon as it has.
-_KILLED_EXIT_SECONDS = 5
 _SHUT_DOWN = "The evaluation's case workers have shut down"
 MEMORY_ADVICE = ("The likely cause is that the machine ran out of memory. "
                  "Evaluate again with a lower cpu_limit in custom compute mode.")
@@ -114,6 +166,45 @@ def reserved_case_worker():
     return _CASE_ALLOCATION.get()
 
 
+def check_work_deadline(deadline=None):
+    """Check cancellation and the inherited work cutoff at a numerical entry point."""
+    runtime = active_runtime()
+    if runtime is not None:
+        runtime.check()
+        if deadline is None:
+            deadline = runtime.deadline
+    if deadline is not None and deadline.expired():
+        raise WorkDeadlineExceeded
+
+
+def solver_timeout(normal_timeout):
+    """Return the solver's wall-time limit and whether the caller's cutoff wins."""
+    check_work_deadline()
+    runtime = active_runtime()
+    if runtime is not None and runtime.deadline is not None:
+        remaining = runtime.deadline.remaining_work()
+        if not remaining:
+            raise WorkDeadlineExceeded
+        if remaining < normal_timeout:
+            return remaining, True
+    return normal_timeout, False
+
+
+def record_solver_call(name):
+    """Count actual calls, including a call whose worker is interrupted before returning."""
+    check_work_deadline()
+    runtime = active_runtime()
+    if runtime is not None and runtime.screening:
+        if runtime._solver_call_path is None:
+            runtime.solver_calls[name] += 1
+        else:
+            try:
+                with runtime._solver_call_path.open("ab", buffering=0) as ledger:
+                    ledger.write(f"{name}\n".encode("ascii"))
+            except OSError as error:
+                raise infrastructure_failure(f"Could not record a solver invocation: {error}") from error
+
+
 @dataclass
 class _Span:
     labels: dict
@@ -133,8 +224,10 @@ def _covered(intervals, start, end):
 
 
 class EvaluationRuntime:
-    def __init__(self, settings):
+    def __init__(self, settings, *, deadline=None, screening=False):
         self.settings = settings
+        self.deadline = deadline
+        self.screening = screening or deadline is not None
         try:
             cpus = len(psutil.Process().cpu_affinity())
         except (AttributeError, NotImplementedError, psutil.Error):
@@ -143,6 +236,8 @@ class EvaluationRuntime:
         self.lock = Lock()
         self.counts = defaultdict(lambda: [0, 0., 0.])
         self.cache_hits = defaultdict(int)
+        self.solver_calls = Counter()
+        self._solver_call_path = None
         self.peak_workers = 1
         # The spawned-worker memory budget and the case task reservations it admitted.
         self.worker_memory_budget = None
@@ -151,8 +246,12 @@ class EvaluationRuntime:
         self.native_pools = []
         self.wall_start = perf_counter()
         self._scheduler = None
+        self._tasks = {}
+        self._task_results = {}
+        self._in_place_tasks = []
+        self._task_sequence = count()
         self._closed = False
-        self._cancelled = False
+        self._cancelled = Event()
         self._failure = None
         self._other_processes = _child_processes()
         self._killed = {}
@@ -190,6 +289,10 @@ class EvaluationRuntime:
                     else:
                         os.environ[name] = value
 
+    def mark_cancelled(self):
+        """Let runtime checks see cancellation immediately, including during shutdown."""
+        self._cancelled.set()
+
     def cancel(self):
         """Stop the evaluation from another thread. Call again until the evaluation has ended.
 
@@ -199,15 +302,18 @@ class EvaluationRuntime:
         Another thread may start one more process before it gets there, so a single
         call is not enough.
         """
+        self.mark_cancelled()
         with self.lock:
-            self._cancelled = True
             scheduler = self._scheduler
+        if isinstance(scheduler, _ScreenScheduler):
+            scheduler.interrupt()
+            return
         if scheduler is not None:
             scheduler.stop()
         self._killed.update((child.pid, child) for child in _kill_children(keep=self._other_processes))
 
     def check_cancelled(self):
-        if self._cancelled:
+        if self._cancelled.is_set():
             raise EvaluationCancelled
 
     def fail(self, reason):
@@ -216,7 +322,7 @@ class EvaluationRuntime:
         Cancelling kills the same processes, so a cancelled evaluation has no failure.
         """
         with self.lock:
-            if not self._cancelled and self._failure is None:
+            if not self._cancelled.is_set() and self._failure is None:
                 self._failure = reason
 
     def check(self):
@@ -263,6 +369,134 @@ class EvaluationRuntime:
         reserve = max(_WORKER_MEMORY_RESERVE, 15 * memory.total // 100)
         return max(0, memory.available - reserve)
 
+    def submit_tasks(self, fn, tasks, *, worker_memory_bytes, shared=_UNSHARED, priority=FOREGROUND):
+        """Schedule dependency-ready screen tasks identified by stable, unique IDs.
+
+        Each task is `(id, value)` and runs `fn(value)` or `fn(shared, value)`.
+        A task's ID is unique within the request. Consumers decide dependencies
+        and deliberate skips, and use `wait_tasks` to read completed results.
+        """
+        self.check()
+        if not self.screening:
+            raise RuntimeError("Independent tasks require a screening runtime")
+        if type(worker_memory_bytes) is not int or worker_memory_bytes < 1:
+            raise ValueError("A task's worker memory reservation must be a positive integer")
+        tasks = list(tasks)
+        ids = tuple(task_id for task_id, _ in tasks)
+        if len(set(ids)) != len(ids) or any(task_id in self._tasks for task_id in ids):
+            raise ValueError("Screen task IDs must be unique within the request")
+        if not ids:
+            return ids
+        if self.deadline is not None and self.deadline.expired():
+            for task_id in ids:
+                self._tasks[task_id] = Future()
+                self._tasks[task_id].cancel()
+            return ids
+        if self._closed:
+            raise RuntimeError(_SHUT_DOWN)
+        if self.cpu_limit == 1 and self.deadline is None:
+            if self.worker_memory_budget is None:
+                self.worker_memory_budget = self.available_worker_memory()
+            call = fn if shared is _UNSHARED else partial(fn, shared)
+            for task_id, value in tasks:
+                future = self._tasks[task_id] = Future()
+                if worker_memory_bytes > self.worker_memory_budget:
+                    future.set_result(_memory_unavailable(worker_memory_bytes, self.worker_memory_budget))
+                else:
+                    heappush(self._in_place_tasks, (priority, next(self._task_sequence), future, call,
+                                                   value, worker_memory_bytes))
+            return ids
+
+        scheduler = self._process_scheduler()
+        parent = _FRAME.get()
+        labels = {**(parent.labels if parent else {}), "worker_backend": "spawned_processes"}
+        state = (None if shared is _UNSHARED else
+                 _SharedState(uuid4().hex, pickle.dumps(shared, pickle.HIGHEST_PROTOCOL)))
+        payloads = [pickle.dumps((fn, value, labels), pickle.HIGHEST_PROTOCOL) for _, value in tasks]
+        for rank, (task_id, payload) in enumerate(zip(ids, payloads)):
+            self._tasks[task_id] = scheduler.submit((_process_case, payload, state),
+                                                   memory=worker_memory_bytes, priority=priority, rank=rank)
+        return ids
+
+    def wait_tasks(self, task_ids):
+        """Return settled requested IDs, including later completions when an earlier task is pending.
+
+        Pass the outstanding IDs on each call. At the cutoff the scheduler
+        stops and reaps children, then returns the frozen completed set and the
+        requested interrupted or unstarted entries. Work can expire during
+        worker startup before the task begins. Ordinary worker exceptions
+        are completed outcomes. Infrastructure failures and cancellation raise.
+        """
+        self.check()
+        pending = {task_id: self._tasks[task_id] for task_id in task_ids}
+        if not pending:
+            return {}
+        if self._in_place_tasks and not any(future.done() for future in pending.values()):
+            self._run_in_place_tasks(set(pending.values()))
+        if self.deadline is not None and self.deadline.expired():
+            self._interrupt_screen_tasks()
+        while not any(future.done() for future in pending.values()):
+            self.check()
+            timeout = None if self.deadline is None else min(60., self.deadline.remaining_work())
+            if timeout == 0.:
+                self._interrupt_screen_tasks()
+                break
+            wait(pending.values(), timeout=timeout, return_when=FIRST_COMPLETED)
+        self.check()
+        for task_id, future in pending.items():
+            if future.done() and task_id not in self._task_results:
+                self._task_results[task_id] = self._task_result(future)
+        return {task_id: self._task_results[task_id] for task_id in pending if task_id in self._task_results}
+
+    def skip_tasks(self, task_ids, *, reason):
+        """Mark still queued tasks as deliberately unnecessary, leaving admitted work alone."""
+        self.check()
+        skipped = []
+        for task_id in task_ids:
+            future = self._tasks[task_id]
+            if not future.done() and future.cancel():
+                self._task_results[task_id] = TaskResult("skipped", reason=reason)
+                skipped.append(task_id)
+        return tuple(skipped)
+
+    def _run_in_place_tasks(self, requested):
+        while self._in_place_tasks:
+            self.check()
+            _, _, future, call, value, memory = heappop(self._in_place_tasks)
+            if not future.set_running_or_notify_cancel():
+                continue
+            self._record_reservation(memory, memory, 1)
+            try:
+                result = TaskResult("completed", call(value))
+            except Exception as error:
+                if isinstance(error, InfrastructureFailure):
+                    self.fail(str(error))
+                result = TaskResult("completed", error=error)
+            future.set_result(result)
+            if future in requested:
+                return
+
+    def _interrupt_screen_tasks(self):
+        if self._scheduler is not None:
+            self._scheduler.close(cutoff=True)
+
+    def _task_result(self, future):
+        if future.cancelled():
+            return TaskResult("unstarted")
+        try:
+            result = future.result()
+        except WorkDeadlineExceeded:
+            return TaskResult("interrupted")
+        if isinstance(result, TaskResult):
+            return result
+        value, failed, stages, hits, _ = result
+        if failed and isinstance(value.exception, WorkDeadlineExceeded):
+            self._merge_process_case(stages, hits, "interrupted")
+            return TaskResult("interrupted")
+        self._merge_process_case(stages, hits, "failed" if failed else None)
+        outcome = TaskResult("completed", error=value.error()) if failed else TaskResult("completed", value)
+        return outcome
+
     def submit(self, fn, values, *, worker_memory_bytes, shared=_UNSHARED, order=None, priority=FOREGROUND,
                name=None, speculative=False):
         """Start independent tasks in the evaluation's spawned workers and return their batch.
@@ -275,6 +509,8 @@ class EvaluationRuntime:
         task. A speculative batch's results are read one at a time with
         `take`, and the tasks nobody read are counted apart when it closes.
         """
+        if self.screening:
+            raise RuntimeError("Screening runtimes require submit_tasks for case work")
         call = fn if shared is _UNSHARED else partial(fn, shared)
         values = list(values)
         order = list(range(len(values))) if order is None else list(order)
@@ -302,7 +538,7 @@ class EvaluationRuntime:
             if self._closed:
                 raise RuntimeError(_SHUT_DOWN)
             if self._scheduler is None:
-                self._scheduler = _ProcessScheduler(self)
+                self._scheduler = _ScreenScheduler(self) if self.screening else _ProcessScheduler(self)
             return self._scheduler
 
     def _shutdown(self):
@@ -310,6 +546,9 @@ class EvaluationRuntime:
         with self.lock:
             self._closed = True
             scheduler, self._scheduler = self._scheduler, None
+        for _, _, future, _, _, _ in self._in_place_tasks:
+            future.cancel()
+        self._in_place_tasks.clear()
         if scheduler is not None:
             scheduler.close()
 
@@ -323,6 +562,12 @@ class EvaluationRuntime:
             for key, hit_count in hits.items():
                 self.cache_hits[key] += hit_count
 
+    def _record_reservation(self, memory, reserved, workers):
+        self.peak_workers = max(self.peak_workers, workers)
+        self.peak_reserved_memory = max(self.peak_reserved_memory, reserved)
+        low, high = self.task_reservations or (memory, memory)
+        self.task_reservations = min(low, memory), max(high, memory)
+
     def _worker_memory_report(self):
         """Describe the memory limit on concurrent case tasks, or None when no task was spawned."""
         if self.worker_memory_budget is None:
@@ -330,8 +575,8 @@ class EvaluationRuntime:
         return dict(
             basis=("A case task starts beside running ones only while its reservation, theirs and "
                    "idle_worker_bytes for each idle worker fit within the budget. The budget is the "
-                   "host's available memory less max(1 GiB, 15% of its total) when the evaluation "
-                   "first spawned case tasks."),
+                   "host's available memory less max(1 GiB, 15% of its total) when the runtime "
+                   "first admitted case tasks."),
             budget_bytes=self.worker_memory_budget, idle_worker_bytes=_IDLE_WORKER_BYTES,
             task_reservation_bytes=(dict(zip(("min", "max"), self.task_reservations))
                                     if self.task_reservations else None),
@@ -339,7 +584,7 @@ class EvaluationRuntime:
         )
 
     def report(self):
-        accelerator_models = _nvidia_accelerator_models()
+        accelerator_models = [] if self.screening else _nvidia_accelerator_models()
         return dict(
             setting={"mode": self.settings.mode, "cpu_limit": self.settings.cpu_limit,
                      "use_accelerators": self.settings.use_accelerators},
@@ -348,7 +593,8 @@ class EvaluationRuntime:
             native_pools=self.native_pools, child_solver_threads=1,
             accelerator_model=accelerator_models[0] if accelerator_models else None,
             detected_accelerator_models=accelerator_models, accelerated_stages=[],
-            accelerator_reason=("Disabled by compute setting" if not self.settings.use_accelerators else
+            accelerator_reason=("Development screening uses CPU only" if self.screening else
+                                "Disabled by compute setting" if not self.settings.use_accelerators else
                                 "Current evaluation backends use the CPU"),
             machine={"platform": platform.platform()},
             wall_seconds=perf_counter() - self.wall_start,
@@ -361,6 +607,7 @@ class EvaluationRuntime:
                 for (name, labels), (calls, inclusive, exclusive) in self.counts.items()
             ],
             cache_hits=dict(self.cache_hits),
+            **({"solver_calls": dict(self.solver_calls)} if self.screening else {}),
         )
 
 
@@ -386,6 +633,7 @@ class _InPlaceBatch:
         return stage(self.name) if self.name else nullcontext()
 
     def _run(self, index):
+        check_work_deadline()
         try:
             self.outcomes[index] = self.call(self.values_in[index]), None
         except Exception as error:
@@ -611,11 +859,14 @@ class _ProcessScheduler:
         # With spawn the pool starts a worker only when no started worker is
         # idle, so `started` counts the workers that hold memory.
         # The workers keep their temporary files here, so that none outlive a killed worker.
-        self.directory = tempfile.TemporaryDirectory(prefix="planeopt-", ignore_cleanup_errors=True)
-        self.pool = ProcessPoolExecutor(max_workers=self.slots, mp_context=get_context("spawn"),
-                                        initializer=_initialize_process_runtime, initargs=(self.directory.name,))
+        self.directory = tempfile.TemporaryDirectory(prefix="planeopt-", ignore_cleanup_errors=not runtime.screening)
+        self.pool = self._new_pool()
         self.dispatcher = Thread(target=self._dispatch, name="case-dispatch", daemon=True)
         self.dispatcher.start()
+
+    def _new_pool(self):
+        return ProcessPoolExecutor(max_workers=self.slots, mp_context=get_context("spawn"),
+                                   initializer=_initialize_process_runtime, initargs=(self.directory.name,))
 
     def submit(self, call, *, memory, priority, rank):
         job = _Job((priority, rank, next(self.sequence)), memory, call)
@@ -658,7 +909,8 @@ class _ProcessScheduler:
         while True:
             with self.condition:
                 while not self.closed and (job := self._next_job()) is None:
-                    self.condition.wait()
+                    if not self.closed:
+                        self.condition.wait()
                 if self.closed:
                     return
                 if not job.future.set_running_or_notify_cancel():
@@ -667,17 +919,16 @@ class _ProcessScheduler:
                 self.started = max(self.started, self.running)
                 self.reserved += job.memory
                 self.reservations[job.memory] += 1
-                runtime = self.runtime
-                runtime.peak_workers = max(runtime.peak_workers, self.running)
-                runtime.peak_reserved_memory = max(runtime.peak_reserved_memory, self.reserved)
-                low, high = runtime.task_reservations or (job.memory, job.memory)
-                runtime.task_reservations = min(low, job.memory), max(high, job.memory)
-            try:
-                submitted = self.pool.submit(*job.call)
-            except Exception as error:
-                self._finish(job, error=self._worker_failure(error))
-            else:
-                submitted.add_done_callback(partial(self._done, job))
+                self.runtime._record_reservation(job.memory, self.reserved, self.running)
+            self._submit_job(job)
+
+    def _submit_job(self, job):
+        try:
+            submitted = self.pool.submit(*job.call)
+        except Exception as error:
+            self._finish(job, error=self._worker_failure(error))
+        else:
+            submitted.add_done_callback(partial(self._done, job))
 
     def _worker_failure(self, error):
         """Fail the evaluation for an error outside the task, which returns its own errors as results."""
@@ -725,8 +976,250 @@ class _ProcessScheduler:
         self.dispatcher.join()
         self.pool.shutdown(wait=True, cancel_futures=True)
         # Windows cannot remove a folder that a killed AVL process still works in.
-        psutil.wait_procs(list(self.runtime._killed.values()), timeout=_KILLED_EXIT_SECONDS)
+        psutil.wait_procs(list(self.runtime._killed.values()), timeout=WORKER_EXIT_SECONDS)
         self.directory.cleanup()
+
+
+class _ScreenScheduler(_ProcessScheduler):
+    """Stop and verify worker cleanup before making a cutoff's partial evidence available."""
+
+    def __init__(self, runtime):
+        self.deadline = runtime.deadline
+        self._stop_cutoff_watch = Event()
+        self._cutoff_watch = None
+        self._interrupt_lock = Lock()
+        self._close_lock = Lock()
+        self._interrupting = False
+        self._interrupted_at_cutoff = False
+        self._stop_requested = set()
+        self._reaped = False
+        self._descendants = []
+        super().__init__(runtime)
+        if self.deadline is not None:
+            self._cutoff_watch = Thread(target=self._watch_cutoff, name="case-cutoff", daemon=True)
+            self._cutoff_watch.start()
+
+    def _new_pool(self):
+        return ProcessPoolExecutor(max_workers=self.slots, mp_context=screen_process_context(),
+                                   initializer=_initialize_screen_process,
+                                   initargs=(self.directory.name, self.deadline))
+
+    def _expired(self):
+        return self.deadline is not None and self.deadline.expired()
+
+    def submit(self, call, *, memory, priority, rank):
+        with self.condition:
+            if self._expired():
+                future = Future()
+                future.cancel()
+                return future
+            if memory > self.budget:
+                future = Future()
+                future.set_result(_memory_unavailable(memory, self.budget))
+                return future
+            return super().submit(call, memory=memory, priority=priority, rank=rank)
+
+    def _fits(self, job):
+        idle = max(self.started, self.running + 1) - self.running - 1
+        return (self.running < self.slots
+                and self.reserved + job.memory + idle * _IDLE_WORKER_BYTES <= self.budget)
+
+    def _next_job(self):
+        if self._expired():
+            return None
+        while self.pending and self.pending[0].future.cancelled():
+            heappop(self.pending).future.set_running_or_notify_cancel()
+        if self.pending and not self.running and not self._fits(self.pending[0]):
+            # A large case can fit once idle interpreters release their memory.
+            # No worker has a live task while the pool is replaced.
+            try:
+                self._close_pool()
+                self.pool = self._new_pool()
+            except Exception as error:
+                self.runtime.fail(f"Could not replace idle case workers: {error}")
+                self.stop()
+                return None
+            self.started = 0
+        return super()._next_job()
+
+    def _submit_job(self, job):
+        if self._expired():
+            self._finish(job, result=TaskResult("unstarted"))
+        else:
+            if self.deadline is not None:
+                job.call = (*job.call, self._work_marker(job))
+            super()._submit_job(job)
+
+    def _work_marker(self, job):
+        return Path(self.directory.name, f"case-start-{job.key[2]}")
+
+    def _deadline_outcome(self, job):
+        return TaskResult("interrupted" if self._work_marker(job).is_file() else "unstarted")
+
+    def _finish(self, job, *, result=None, error=None):
+        finished = perf_counter()
+        if isinstance(result, tuple):
+            value, failed, stages, hits, _ = result
+            if failed and isinstance(value.exception, InfrastructureFailure):
+                self.runtime.fail(str(value.exception))
+            if (self.deadline is not None and (finished >= self.deadline.cutoff
+                    or failed and isinstance(value.exception, WorkDeadlineExceeded))):
+                result = self._deadline_outcome(job)
+                self.runtime._merge_process_case(stages, hits, result.status)
+        elif isinstance(error, WorkDeadlineExceeded):
+            result, error = self._deadline_outcome(job), None
+        super()._finish(job, result=result, error=error)
+
+    def _worker_failure(self, error):
+        if self._stop_requested and isinstance(error, BrokenProcessPool):
+            if self._interrupted_at_cutoff:
+                return WorkDeadlineExceeded()
+            return RuntimeError(_SHUT_DOWN)
+        return super()._worker_failure(error)
+
+    def _watch_cutoff(self):
+        while not self._stop_cutoff_watch.is_set():
+            remaining = self.deadline.remaining_work()
+            if not remaining:
+                self.interrupt(cutoff=True)
+                return
+            self._stop_cutoff_watch.wait(min(60., remaining))
+
+    def interrupt(self, *, cutoff=False):
+        with self._interrupt_lock:
+            if self._interrupting or self._reaped:
+                return
+            self.stop()
+            self.dispatcher.join()
+            # The executor owns and reaps the worker handles. Python 3.12 and
+            # 3.13 have no public API to enumerate or terminate those workers.
+            workers = list((self.pool._processes or {}).values())
+            if self.pool._broken or any(worker.exitcode not in (None, 0) for worker in workers):
+                self.runtime.fail(_WORKER_DIED)
+            self._interrupted_at_cutoff = cutoff
+            self._interrupting = True
+            for worker in workers:
+                if os.name == "nt":
+                    self._remember_worker_descendants(worker.pid)
+                self._stop_live_worker(worker)
+
+    def _stop_live_worker(self, worker):
+        if os.name == "posix":
+            try:
+                if worker.stop_if_running(self._stop_requested):
+                    return
+            except (OSError, psutil.Error) as error:
+                self.runtime.fail(f"Could not stop case worker {worker.pid}: {error}")
+                return
+            if not self._stop_requested or worker.exitcode not in (None, -signal.SIGTERM):
+                self.runtime.fail(_WORKER_DIED)
+            return
+
+        # Recheck immediately before sending our signal. A worker might have
+        # died while its subprocesses were being enumerated. The process
+        # handle identifies the original worker even if its PID is reused.
+        try:
+            alive = psutil.Process(worker.pid).status() not in (psutil.STATUS_ZOMBIE, psutil.STATUS_DEAD)
+        except psutil.NoSuchProcess:
+            alive = False
+        except psutil.Error as error:
+            self.runtime.fail(f"Could not inspect case worker {worker.pid} before stopping it: {error}")
+            alive = True
+        if not alive or worker.exitcode is not None:
+            if not self._stop_requested or worker.exitcode not in (None, -signal.SIGTERM):
+                self.runtime.fail(_WORKER_DIED)
+            return
+        self._stop_requested.add(worker.pid)
+        try:
+            worker.kill()
+        except ProcessLookupError:
+            self._stop_requested.discard(worker.pid)
+            if not self._stop_requested or worker.exitcode != -signal.SIGTERM:
+                self.runtime.fail(_WORKER_DIED)
+        except OSError as error:
+            self._stop_requested.discard(worker.pid)
+            self.runtime.fail(f"Could not stop case worker {worker.pid}: {error}")
+
+    def _remember_worker_descendants(self, pid):
+        try:
+            self._descendants.extend(psutil.Process(pid).children(recursive=True))
+        except psutil.NoSuchProcess:
+            pass
+        except psutil.Error as error:
+            self.runtime.fail(f"Could not inspect solvers of case worker {pid}: {error}")
+
+    def _close_pool(self):
+        workers = list((self.pool._processes or {}).values())
+        if os.name == "nt":
+            for worker in workers:
+                self._remember_worker_descendants(worker.pid)
+        try:
+            self.pool.shutdown(wait=True, cancel_futures=True)
+        finally:
+            if os.name == "nt":
+                self._confirm_descendants_stopped()
+        if os.name == "posix":
+            for worker in workers:
+                if worker.cleanup_error is not None:
+                    raise InfrastructureFailure(f"Could not clean up case worker {worker.pid}: {worker.cleanup_error}")
+        if any(worker.is_alive() for worker in workers):
+            raise InfrastructureFailure("Could not confirm that all case workers exited")
+        if not self._interrupting:
+            if self.pool._broken or any(worker.exitcode != 0 for worker in workers):
+                raise InfrastructureFailure(_WORKER_DIED)
+            return
+        # The executor sends SIGTERM to its remaining workers after the first
+        # dies. Accept those exits only after confirming a worker we stopped
+        # exited with the expected code.
+        stop_code = -signal.SIGKILL if os.name == "posix" else -signal.SIGTERM
+        stopped = {worker.pid for worker in workers
+                   if worker.pid in self._stop_requested and worker.exitcode == stop_code}
+        if workers and (not stopped or any(worker.pid not in stopped and worker.exitcode != -signal.SIGTERM
+                                           for worker in workers)):
+            raise InfrastructureFailure(_WORKER_DIED)
+
+    def _confirm_descendants_stopped(self):
+        until = perf_counter() + WORKER_EXIT_SECONDS
+        remaining = set(self._descendants)
+        while remaining:
+            for child in tuple(remaining):
+                try:
+                    if child.is_running() and child.status() != psutil.STATUS_ZOMBIE:
+                        continue
+                except psutil.NoSuchProcess:
+                    pass
+                remaining.remove(child)
+            if remaining and perf_counter() >= until:
+                raise InfrastructureFailure("Could not confirm that all case solvers exited")
+            if remaining:
+                sleep(.01)
+        self._descendants.clear()
+
+    def close(self, *, cutoff=False):
+        with self._close_lock:
+            if self._reaped:
+                return
+            self._stop_cutoff_watch.set()
+            if self._cutoff_watch is not None:
+                self._cutoff_watch.join()
+            if cutoff or self.running:
+                self.interrupt(cutoff=cutoff or self._expired())
+            else:
+                self.stop()
+                self.dispatcher.join()
+            with self._interrupt_lock:
+                try:
+                    try:
+                        self._close_pool()
+                        for ledger in Path(self.directory.name).glob("case-calls-*"):
+                            self.runtime.solver_calls.update(ledger.read_text(encoding="ascii").splitlines())
+                    finally:
+                        self.directory.cleanup()
+                except (OSError, psutil.Error, InfrastructureFailure) as error:
+                    self.runtime.fail(f"Case worker cleanup failed: {error}")
+                    self.runtime.check()
+                finally:
+                    self._reaped = True
 
 
 def stage(name, **labels):
@@ -779,6 +1272,14 @@ def _initialize_process_runtime(directory):
     _PROCESS_RUNTIME = EvaluationRuntime(ComputeSettings("custom", 1, False))
 
 
+def _initialize_screen_process(directory, deadline):
+    isolate_worker_tree()
+    _initialize_process_runtime(directory)
+    _PROCESS_RUNTIME.screening = True
+    _PROCESS_RUNTIME.deadline = deadline
+    _PROCESS_RUNTIME._solver_call_path = Path(directory, f"case-calls-{os.getpid()}")
+
+
 def watch_parent(directory=None):
     """Make this pool worker end once the process that started it is gone, and remove its directory."""
     Thread(target=_exit_with_parent, args=(directory,), name="parent-watch", daemon=True).start()
@@ -794,7 +1295,7 @@ def _exit_with_parent(directory):
     """
     parent_process().join()
     try:
-        psutil.wait_procs(_kill_children(), timeout=_KILLED_EXIT_SECONDS)
+        psutil.wait_procs(_kill_children(), timeout=WORKER_EXIT_SECONDS)
         if directory is not None:
             rmtree(directory, ignore_errors=True)
     finally:
@@ -855,7 +1356,7 @@ def _return_freed_memory():
         _MALLOC_TRIM(0)
 
 
-def _process_case(payload, state=None):
+def _process_case(payload, state=None, entered=None):
     runtime = _PROCESS_RUNTIME
     # The worker serves every batch of one evaluation. Solver preparation in the
     # shared state is reused across a batch's tasks here. Each task returns only
@@ -871,9 +1372,18 @@ def _process_case(payload, state=None):
     start = perf_counter()
     try:
         with runtime.scope(limit_native=False):
-            result = fn(value) if state is None else fn(_shared(state), value)
+            check_work_deadline()
+            arguments = (value,) if state is None else (_shared(state), value)
+            if entered is not None:
+                check_work_deadline()
+                try:
+                    entered.touch()
+                except OSError as error:
+                    raise infrastructure_failure(f"Could not record case worker startup: {error}") from error
+            result = fn(*arguments)
+            check_work_deadline()
         failed = False
-    except Exception as error:
+    except (Exception, WorkDeadlineExceeded) as error:
         # Return the failure with the case's timings, which the parent keeps.
         result, failed = _CaseFailure(error, "".join(format_exception(error))), True
     if runtime._failure is not None and not (failed and isinstance(result.exception, InfrastructureFailure)):

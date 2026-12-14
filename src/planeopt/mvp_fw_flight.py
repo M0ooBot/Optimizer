@@ -79,7 +79,7 @@ def _ll_root(load, guess, bounds):
 def _ll(airplane, speed, atmosphere, cg, alpha, pitch, strips=WING_LL_STRIPS, *, ruled=False):
     with stage("lifting_line", speed_ms=speed, strips=strips), np.errstate(divide="ignore", invalid="ignore"):
         if ruled:
-            result = _ruled_ll_model(airplane, speed, atmosphere, cg, alpha, pitch, strips).run()
+            result = aero._run_ll_model(_ruled_ll_model(airplane, speed, atmosphere, cg, alpha, pitch, strips))
         else:
             result = aero._run_ll(
                 airplane, speed, alpha, pitch, cg[0], "elevon", strips,
@@ -175,10 +175,11 @@ def ll_elevon_roll(airplane, atmosphere, sample, travel, *, strips=WING_LL_STRIP
         configured = _ll_elevon_airplane(airplane, pitch, roll)
         with (stage("lifting_line", speed_ms=speed, strips=strips, basis="bare_wing_roll"),
               np.errstate(divide="ignore", invalid="ignore")):
-            result = aero._lifting_line_model(
+            lattice = aero._lifting_line_model(
                 configured, speed, alpha, atmosphere=atmosphere,
                 spanwise_resolution=strips, xyz_ref=cg,
-            ).run()
+            )
+            result = aero._run_ll_model(lattice)
         if (not np.isfinite([result[key] for key in ("Cl", "CL", "CD", "Cm")]).all()
                 or result["CD"] <= 0 or result["CL"] > aero.MVP_LL_RELIABLE_CL):
             raise ValueError("Bare-wing LL roll coefficients are outside the reliable range")
