@@ -168,6 +168,117 @@ def verify_b19():
     return "B19 published strip forces, central shares and LL/AVL/CFD closure"
 
 
+def section_force_window(archive, case, restart, final, run):
+    setup = run["setup"]
+    alpha = math.radians(setup["alpha_deg"])
+    sin_alpha, cos_alpha = math.sin(alpha), math.cos(alpha)
+    q_area = 0.5 * setup["density_kg_m3"] * setup["speed_m_s"] ** 2 * run["span_m"] * run["chord_m"]
+    data = {}
+    with archive.extractfile(f"{case}/postProcessing/aircraftLoads/{restart}/forces.dat") as stream:
+        for line in stream.read().decode("ascii").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            step, _, py, pz, _, vy, vz = line.replace("(", " ").replace(")", " ").split()[:7]
+            step = int(step)
+            if final - 100 < step <= final:
+                py, pz, vy, vz = map(float, (py, pz, vy, vz))
+                cl = ((py + vy) * cos_alpha + (pz + vz) * sin_alpha) / q_area
+                pressure = (py * sin_alpha - pz * cos_alpha) / q_area
+                viscous = (vy * sin_alpha - vz * cos_alpha) / q_area
+                data[step] = (cl, pressure + viscous, pressure, viscous)
+    require(sorted(data) == list(range(final - 99, final + 1)), f"{case} force history is incomplete")
+    return [statistics.fmean(values) for values in zip(*data.values())]
+
+
+def verify_mh45_cfd():
+    observations = rows("sections/mh45-observations.csv")
+    anchor = one(observations, source_run="JG00116.DAT", source_sample="6")
+    final = read_json("cfd_section/result.json")
+    extension = read_json("cfd_section/sa-fine-4500-result.json")
+    require(all(check["verdict"] == "inconclusive" for check in final["comparison"]["SpalartAllmaras"].values()),
+            "MH45 common 3600-step grid comparison must retain its inconclusive verdict")
+    require(extension["comparison"]["SpalartAllmaras"]["verdict"] == "one grid available",
+            "MH45 4500-step continuation only ran on the fine grid")
+    fine3600 = final["runs"]["sa-kulfan-fine-3600"]
+    fine4500 = extension["runs"]["sa-kulfan-fine-4500"]
+    require(fine3600["poly_mesh_sha256"] == fine4500["poly_mesh_sha256"], "Fine MH45 continuation changed meshes")
+
+    for archive_name, case, run, restart, iteration, log_index, cd in (
+        ("mh45-cases", "sa-kulfan-coarse-3600", final["runs"]["sa-kulfan-coarse-3600"],
+         2700, 3600, 2, 0.016262964),
+        ("mh45-cases", "sa-kulfan-fine-3600", fine3600, 2700, 3600, 2, 0.015848251),
+        ("mh45-fine-4500", "sa-kulfan-fine-4500", fine4500, 3600, 4500, 3, 0.016273419),
+    ):
+        with tarfile.open(STUDY / f"cfd_section/{archive_name}.tar.gz") as archive:
+            with archive.extractfile(f"{case}/run.json") as stream:
+                archived_run = json.load(stream)
+            require(archived_run["setup"] == run["setup"] and archived_run["restart_iteration"] == restart,
+                    f"{case} reduced and archived run conditions differ")
+            check_tar_members(archive, {f"{case}/mh45-c-grid-input.dat": run["mesh_input_sha256_lf"]})
+            mean_cl, mean_cd, pressure, viscous = section_force_window(archive, case, restart, iteration, run)
+            with archive.extractfile(f"{case}/log.foamRun.{log_index}") as stream:
+                recent_log = stream.read().decode("ascii", errors="replace")
+        residual = []
+        step = 0
+        for line in recent_log.splitlines():
+            if match := re.match(r"^Time = (\d+)", line):
+                step = int(match[1])
+            if iteration - 100 < step <= iteration:
+                if match := re.search(r"Solving for p, Initial residual = ([^, ]+)", line):
+                    residual.append(float(match[1]))
+        require(residual, f"{case} archive lacks final-window pressure residuals")
+        peak = max(residual)
+        near(peak, run["max_initial_residual_by_field"]["p"], 1e-10, f"{case} peak pressure residual")
+        gates_pass = peak <= 1e-4 and run["max_normalized_boundary_flux_imbalance"] <= 1e-5
+        require(run["residual_and_mass_gates_pass"] == gates_pass,
+                f"{case} pressure/mass screen changed")
+        require(run["tunnel_row"] == anchor, f"{case} changed the physical MH45 comparison row")
+        for expected, observed, label in (
+            (run["cl"]["mean"], mean_cl, "mean Cl"), (run["cd"]["mean"], mean_cd, "mean Cd"),
+            (run["cd_pressure"], pressure, "pressure Cd"), (run["cd_viscous"], viscous, "viscous Cd"),
+            (run["fixed_incidence_cd_error"], mean_cd - float(anchor["observed_cd"]), "signed measured drag error"),
+            (cd, mean_cd, "archived Cd anchor"),
+        ):
+            near(observed, expected, 1e-8, f"{case} {label}")
+    return "measured MH45 row and archived 3600- and 4500-step SA force and pressure windows"
+
+
+def verify_cfd_pitch():
+    score = read_json("cfd/comparison.json")
+    for prefix, label, cells, expected_np, expected_cmd in (
+        ("", "direct", 729729, 0.329263401, 4.061063567),
+        ("coarse-", "coarse", 588775, 0.329054724, 3.026211998),
+    ):
+        key = f"finned_b19_{prefix.replace('-', '_')}neutral_pitch_secant"
+        secant = score[key]
+        case = f"{prefix}b19-finned-12ms-a5.89444"
+        low, midpoint, high = (read_json(f"cfd/{prefix}b19-finned-12ms-a{angle}.json")
+                               for angle in ("3.39444", "5.89444", "8.39444"))
+        offset = read_json(f"cfd/b19-finned-neutral-command-equivalent-{label}.json")
+        require(secant["cases"] == [low["case"], high["case"]] and offset["cfd_source"]["case"] == case,
+                f"{label} neutral pitch case provenance")
+        points = "constant/polyMesh/points"
+        require(len({run["input_sha256"][points] for run in (low, midpoint, high)}) == 1,
+                f"{label} pitch angles use different point grids")
+        for run in (low, midpoint, high):
+            require(run["mesh_quality"]["cells"] == cells, f"{label} pitch mesh cell count")
+        a, b = low["terminal"], high["terminal"]
+        reference = midpoint["terminal"]["moment_reference_m"]
+        require(a["moment_reference_m"] == b["moment_reference_m"] == reference,
+                f"{label} neutral pitch reference mismatch")
+        dx = (b["nose_up_pitch_nm"] - a["nose_up_pitch_nm"]) / (b["force_xyz_n"][1] - a["force_xyz_n"][1])
+        np_aft = -reference[2] - dx
+        near(np_aft, expected_np, 1e-8, f"{label} neutral point anchor")
+        near(secant["neutral_point_body_normal_force_aft_m"], np_aft, 1e-10, f"{label} neutral point secant")
+        near(offset["cfd_neutral_cm"], midpoint["terminal"]["cm"], 1e-10, f"{label} direct midpoint Cm")
+        delta = midpoint["terminal"]["cm"] - offset["avl_neutral_cm"]
+        equivalent = delta / offset["native_avl_Cmd01_per_degree"]
+        near(equivalent, expected_cmd, 1e-7, f"{label} equivalent command anchor")
+        near(offset["avl_command_equivalent_to_neutral_cfd_offset_deg"], equivalent, 1e-10,
+             f"{label} fixed-state equivalent command")
+    return "two-grid B19 neutral pitch secants and direct midpoint offsets"
+
+
 def verify_fx():
     measured = rows("tunnel/ananda-indexed-80k.csv") + rows("cfd/fx63137-ananda-holdout.csv")
     reference = rows("tunnel/ananda-4deg-numeric-crosscheck.csv")
@@ -188,19 +299,30 @@ def verify_fx():
                 near(match["thesis"], expected[key], 1e-10, f"{run} {branch} {key} at 4 degrees")
                 near(match["paper_vector"], expected[key], tolerance, f"{run} {branch} {key} vector check")
 
-    score = read_json("cfd/fx63137-holdout-score.json")
-    require(score["run"] == "0434aj", "FX CFD 100k anchor must use the corresponding thesis run")
-    for case, cells, chord, expected in (
-        ("fx63137-alpha-4", 666724, 0.0762, (0.793177555, 0.081651324, -0.177988856)),
-        ("true-scale-fx63137-alpha-4", 1004018, 0.0889, (0.774650105, 0.079235264, -0.172631853)),
-    ):
+    high = read_json("cfd/fx63137-holdout-score.json")
+    low_path = "cfd/fx63137-re80-holdout-score.json"
+    low = read_json(low_path) if (STUDY / low_path).is_file() else None
+    require(high["run"] == "0434aj", "FX Re 100k CFD anchors must use the matching thesis run")
+    specs = [
+        (high, "fx63137-alpha-4", 666724, 0.0762, 100000),
+        (high, "true-scale-fx63137-alpha-4", 1004018, 0.0889, 100000),
+    ]
+    if low is not None:
+        require(low["run"] == "0433aj", "FX Re 80k CFD anchor must use the matching thesis run")
+        specs.append((low, "true-scale-re80-fx63137-alpha-4", 1004018, 0.0889, 80000))
+    cases = {}
+    for score, case, cells, chord, reynolds in specs:
         solve = read_json(f"cfd/{case}.json")
+        conditions = solve["conditions"]
         record = one(score["cfd_comparisons"], case=case)
         require(solve["mesh_quality"]["cells"] == record["cells"] == cells, f"{case} mesh cell count")
+        near(conditions["alpha_deg"], 4.0, 1e-10, f"{case} incidence")
         near(solve["reference"]["chord_m"], chord, 1e-9, f"{case} reference chord")
-        for key, target in zip(errors, expected):
+        case_re = conditions["speed_m_s"] * chord / conditions["kinematic_viscosity_m2_s"]
+        near(case_re, reynolds, 0.01, f"{case} Reynolds number")
+        near(record["reynolds"], case_re, 1e-8, f"{case} scored Reynolds number")
+        for key in errors:
             predicted = solve["terminal"][key.lower()]
-            near(predicted, target, 1e-8, f"{case} terminal {key}")
             for branch in ("up", "down"):
                 actual = record["branches"][branch][key]
                 observed = coefficients[score["run"], branch][key]
@@ -208,7 +330,32 @@ def verify_fx():
                 near(actual["cfd"], predicted, 1e-10, f"{case} {branch} predicted {key}")
                 near(actual["signed_cfd_minus_experiment"], predicted - observed, 1e-10,
                      f"{case} {branch} signed error in {key}")
-    return "independent FX branch interpolation and the scaled and true-scale CFD anchors"
+        cases[case] = solve, record
+
+    if low is None:
+        return "independent FX branch interpolation and scaled and true-scale CFD anchors"
+
+    low_case, low_record = cases["true-scale-re80-fx63137-alpha-4"]
+    high_case, high_record = cases["true-scale-fx63137-alpha-4"]
+    points = "constant/polyMesh/points"
+    require(low_case["input_sha256"][points] == high_case["input_sha256"][points]
+            == low_record["point_grid_sha256"] == high_record["point_grid_sha256"], "FX Re sweep uses different grids")
+    for key in ("alpha_deg", "density_kg_m3", "kinematic_viscosity_m2_s", "mesh"):
+        require(low_case["conditions"][key] == high_case["conditions"][key], f"FX Re sweep changed {key}")
+    require(low_case["terminal"]["moment_reference_m"] == high_case["terminal"]["moment_reference_m"],
+            "FX Re sweep changed the pitch reference")
+    changes = low["same_grid_reynolds_change"]["branches"]
+    for branch in ("up", "down"):
+        values = changes[branch]
+        for key in errors:
+            for source, field in (("experiment", "experimental_change"), ("cfd", "cfd_change")):
+                lo = low_record["branches"][branch][key][source]
+                hi = high_record["branches"][branch][key][source]
+                near(values[key][field], hi - lo, 1e-10, f"FX same-grid {branch} {key} {field}")
+        cl_change = values["CL"]
+        fraction = cl_change["cfd_change"] / cl_change["experimental_change"]
+        near(values["fraction_measured_lift_change"], fraction, 1e-10, f"FX same-grid {branch} lift fraction")
+    return "independent FX branch interpolation, CFD anchors and same-grid Reynolds comparison"
 
 
 def quarter_chord_datum(stations):
@@ -402,7 +549,8 @@ def verify_links():
 
 def main():
     try:
-        for verify in (verify_hashes, verify_b19, verify_fx, verify_naca, verify_scores_and_refusals, verify_links):
+        for verify in (verify_hashes, verify_b19, verify_mh45_cfd, verify_cfd_pitch,
+                       verify_fx, verify_naca, verify_scores_and_refusals, verify_links):
             print("Verified", verify())
     except (ValueError, OSError, KeyError, tarfile.TarError) as error:
         print(f"Evidence verification failed: {error}", file=sys.stderr)

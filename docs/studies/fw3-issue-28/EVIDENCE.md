@@ -8,7 +8,7 @@ Run from the repository root with Python 3.11 or newer.
 python -m tools.aero29.verify_evidence
 ```
 
-This offline check uses the standard library. It checks the [SHA-256 inventory](evidence.sha256), original input manifests, published B19 strip totals and central shares, the independently measured FX branches and CFD anchors, the swept TN 2284 loading and corrected pitch scores, selected solve and refusal records, and local links and anchors. It also checks that the HTML matches the report builder. Review numerical changes against their source evidence before updating the inventory or regression targets. The command verifies the saved evidence without launching a solver or fetching data. The B19 strip references are numerical LL, AVL and OpenFOAM results. The MH45, FX and TN 2284 observations are physical measurements.
+This offline check uses the standard library. It checks the [SHA-256 inventory](evidence.sha256), original input manifests, published B19 strip totals and central shares, the measured FX comparison, the swept TN 2284 loading and corrected pitch scores, the archived MH45 SA force windows, the two-grid B19 neutral pitch results, selected solve and refusal records, and local links and anchors. It also checks that the HTML matches the report builder. Review numerical changes against their source evidence before updating the inventory or regression targets. The command verifies the saved evidence without launching a solver or fetching data. The B19 strip references are numerical LL, AVL and OpenFOAM results. The MH45, FX and TN 2284 observations are physical measurements.
 
 ## Numerical replay by probe
 
@@ -18,7 +18,7 @@ This offline check uses the standard library. It checks the [SHA-256 inventory](
 | P01 · Physical MH45 contours and polar sweeps | [Source provenance](sections/mh45-provenance.json) · [Section commands](sections/README.md#replay) |
 | P02, P05 · Physical FX and TN 2284 comparisons | [Reference observations, calibration and commands](tunnel/README.md#replay-and-sources) · [Blind NACA predictions](tunnel/naca-predictions.csv) |
 | P04, P06 · Alternative solvers, centre geometry and matched lift | [Case scorecard](adapters/scorecard.csv) · [Adapter commands](adapters/README.md#replay) · [True-scale FX and common-grid flow5 commands](adapters/followup/README.md#replay) · [LL and AVL geometry commands](baseline/geometry.md) |
-| P07 · OpenFOAM SA loading and sensitivity | [Reintegration and pitch comparisons](cfd/comparison.json) · [OpenFOAM case commands](cfd/README.md#replay) · [Clean MH45 CFD section protocol](cfd_section/protocol.md) |
+| P07 · OpenFOAM SA loading and sensitivity | [Reintegration and pitch comparisons](cfd/comparison.json) · [OpenFOAM wing commands](cfd/README.md#replay) · [Clean MH45 section commands](cfd_section/README.md#replay) · [3,600-step archive](cfd_section/mh45-cases.tar.gz) · [4,500-step fine extension](cfd_section/mh45-fine-4500.tar.gz) |
 | P08 · Wing first-section limit and launch sensitivity | [Original fit check](baseline/w7-native-fit-check.json) · [Thresholds and W7 commands](baseline/W7.md) |
 | P09 · Cruise drag, power, neutral pitch and screen timing | [Cruise result and power budget](cruise/b19-cruise.json) · [Cruise and screen timing commands](cruise/README.md#replay) |
 | H01, P10 · C4 and C5 decisions and paired sweep | [Decision log](decision-log.csv) · [Historical replay commands](history/README.md#repeat) |
