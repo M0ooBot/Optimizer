@@ -73,7 +73,7 @@ def native_probes(folder):
         expected = ET.parse(folder / "probe.xml")
         alpha_range = np.fromstring(expected.findtext("./foil_analysis/OpPoint_Range/Alpha"), sep=",")
         target = np.arange(alpha_range[0], alpha_range[1] + 0.01, alpha_range[2])
-        missed = [round(a, 6) for a in target if np.min(abs(np.asarray(points)-a)) >= 1e-4]
+        missed = [round(a, 6) for a in target if not points or np.min(abs(np.asarray(points)-a)) >= 1e-4]
         coverage.append(dict(foil=foil_path.parent.name, polar=foil_path.stem,
                              expected=len(target), returned=len(points), missed=missed))
     cases, strips = [], []
@@ -100,7 +100,7 @@ def native_probes(folder):
         requested = ET.parse(folder / "probe.xml").findtext("./Plane_analysis/Plane_Analysis_Data/T12_Range")
         first, last, step = np.fromstring(requested, sep=",")
         for alpha in np.arange(first, last + 0.001, step):
-            key = f"flow5-{variant}-{name}-n{len(edges)//2}-c{folder.name.split('-c')[-1]}-v{speed:g}-a{alpha:g}"
+            key = f"flow5-{variant}-{name}-n{len(edges)//2}-c{folder.name.split('-c')[-1]}-v{speed:g}-a{alpha:g}-{folder.name.split('-')[0]}"
             case = dict(id=key, solver="flow5", geometry=name, configuration=variant,
                         alpha_deg=alpha, speed_ms=speed, area_m2=area, cref_m=mac,
                         half_panels=len(edges)//2, native_xfoil_polars=len(foil_paths),

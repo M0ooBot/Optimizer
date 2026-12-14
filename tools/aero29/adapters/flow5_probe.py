@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
 
+import aerosandbox as asb
 import numpy as np
 
 from common import B19_KEY, MASS, NU, RHO, SPEED, b19_geometry, control_geometry, span_nodes
@@ -137,6 +138,8 @@ def prepare(geometry, folder, nspan, nchord, variants, xfoil, speed, reference, 
     n_shapes = 2 if geometry.name == "control" else min(11, nspan + 1)
     plane, foils = section_schema(geometry, nspan, nchord, n_shapes)
     for foil_name, profile in foils.items():
+        if len(profile) > 151:
+            profile = asb.Airfoil(foil_name, coordinates=profile).repanel(n_points_per_side=76).coordinates
         np.savetxt(folder / "foils" / f"{foil_name}.dat", profile,
                    fmt="%.9f", header=foil_name, comments="")
     plane_xml = folder / "plane.xml"
