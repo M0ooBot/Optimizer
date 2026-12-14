@@ -463,3 +463,30 @@ def test_clean_worker_exit_with_late_marker_saves_deadline_but_missing_marker_fa
         with pytest.raises(RuntimeError, match="omitted its completed case"):
             run(case, time_limit_s=12)
         assert_nothing_published(case)
+
+
+def test_draining_worker_does_not_classify_worker_itself_as_solver_descendant(monkeypatch):
+    import psutil
+
+    from planeopt import fw_successor_worker as protocol
+
+    class SelfProcess:
+        pid = 123
+        returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def kill(self):
+            # The worker exits independently while the supervisor is draining.
+            self.returncode = 0
+
+    class Parent:
+        def children(self, recursive):
+            assert recursive
+            return [worker] if worker.returncode is None else []
+
+    worker = SelfProcess()
+    monkeypatch.setattr(psutil, "Process", lambda: Parent())
+    assert protocol._drain(worker) is False
+    assert worker.returncode == 0

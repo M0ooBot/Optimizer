@@ -72,7 +72,7 @@ def _drain(process):
         children = psutil.Process().children(recursive=True)
         if not children:
             return found_descendants
-        found_descendants = True
+        found_descendants |= any(child.pid != process.pid for child in children)
         for child in reversed(children):
             with suppress(psutil.NoSuchProcess):
                 child.kill()
