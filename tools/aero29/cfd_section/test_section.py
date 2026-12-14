@@ -77,3 +77,36 @@ def test_wall_units_can_start_writing_at_the_terminal_iteration(tmp_path):
     assert wall_y_plus_snapshot(tmp_path, 2700) == [0.2, 1.4, 0.4]
     with pytest.raises(ValueError, match="one terminal section"):
         wall_y_plus_snapshot(tmp_path, 1801)
+
+
+def test_second_continuation_restarts_from_its_predecessor(tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    from tools.aero29.cfd_section.run import continue_case
+
+    source, output = tmp_path / "predecessor", tmp_path / "continuation"
+    for name in ("2700", "system", "constant", "0", "postProcessing", "initial-system-1800"):
+        (source / name).mkdir(parents=True)
+    (source / "run.json").write_text(json.dumps({"model": "SpalartAllmaras", "relaxation": "stronger",
+                                                 "setup": {"stopping": {"iteration_limit": 2700}}}))
+    segments = [{"start": 0, "log": "log.foamRun.0"}, {"start": 1800, "log": "log.foamRun.1"}]
+    (source / "run-segments.json").write_text(json.dumps(segments))
+    for segment in segments:
+        (source / segment["log"]).write_text("Build  : 14-test\n")
+    for name in ("mh45-c-grid-input.dat", "log.checkMesh"):
+        (source / name).touch()
+    (source / "system/controlDict").write_text("startTime 1800;\nendTime 2700;\nwriteInterval 2700;\n")
+    (source / "system/functions").write_text("writeTimes (2700);\n")
+
+    def simulate(case, command):
+        assert command == "foamRun"
+        assert (case / "system/controlDict").read_text() == "startTime 2700;\nendTime 3600;\nwriteInterval 3600;\n"
+        assert (case / "system/functions").read_text() == "writeTimes (3600);\n"
+        (case / "log.foamRun").write_text("Build  : 14-test\n")
+
+    continue_case(SimpleNamespace(run_tool=simulate), source, output, 3600, "keep")
+    assert (output / "initial-system-2700/controlDict").read_text().startswith("startTime 1800;")
+    assert json.loads((output / "run-segments.json").read_text()) == [
+        *segments, {"start": 2700, "log": "log.foamRun.2"}]
+    assert json.loads((output / "run.json").read_text())["relaxation"] == "stronger"

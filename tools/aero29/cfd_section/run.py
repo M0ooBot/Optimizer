@@ -199,7 +199,7 @@ def continue_case(base, source, case, final, relaxation):
     # Preserve the predecessor dictionaries for the native evidence archive.
     shutil.copytree(source / "system", case / f"initial-system-{last}")
     for name, old, new in (
-            ("controlDict", "startTime 0;", f"startTime {last};"),
+            ("controlDict", f"startTime {previous[-1]['start']};", f"startTime {last};"),
             ("controlDict", f"endTime {last};", f"endTime {final};"),
             ("controlDict", f"writeInterval {last};", f"writeInterval {final};"),
             ("functions", f"writeTimes ({last});", f"writeTimes ({final});")):
@@ -222,7 +222,7 @@ def continue_case(base, source, case, final, relaxation):
     if any(foam_build(case / segment["log"]) != build for segment in segments[:-1]):
         raise ValueError("Continuation used a different OpenFOAM build")
     stop.update(iteration_limit=final, checkpoint_interval=final)
-    applied_relaxation = run.get("relaxation", "original") if relaxation == "original" else relaxation
+    applied_relaxation = run.get("relaxation", "original") if relaxation == "keep" else relaxation
     run.update(restart_iteration=last, relaxation=applied_relaxation, restart_cfd_source_sha256_lf=CFD_SOURCES,
                foam_build=build, restart_solve_seconds=round(time.monotonic() - started, 2))
     (case / "run.json").write_text(json.dumps(run, indent=2) + "\n", encoding="ascii")
@@ -239,7 +239,7 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--mesh-only", action="store_true")
     action.add_argument("--continue-sa", type=Path, help="Completed initial SA case on the same geometry and grid")
-    parser.add_argument("--relaxation", choices=("original", "stronger"), default="original")
+    parser.add_argument("--relaxation", choices=("keep", "stronger"), default="keep")
     parser.add_argument("--geometry", choices=("raw", "kulfan"), default="kulfan")
     args = parser.parse_args()
     if args.iterations < 200:
