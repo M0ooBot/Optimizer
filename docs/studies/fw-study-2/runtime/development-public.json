@@ -1,0 +1,472 @@
+{
+  "suite": {
+    "event": "suite",
+    "utc": "2026-12-14T09:31:12.592382+00:00",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "request": {
+      "design_folder": "flying-wing-1",
+      "candidate_revision": "b19",
+      "compute": {
+        "mode": "custom",
+        "cpu_limit": 8,
+        "use_accelerators": false
+      }
+    },
+    "avl": "/home/m0obot/fw0-avl-build/AVL3.52rel09032025/bin/avl",
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "module": "planeopt.mvp_server",
+    "versions": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "mcp": "1.30.0",
+      "cadquery": "2.8.0",
+      "psutil": "7.2.2",
+      "threadpoolctl": "3.8.0"
+    },
+    "python": "3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]"
+  },
+  "startup_s": 9.091434832997038,
+  "trials": [
+    {
+      "trial": 1,
+      "process_state": "cold",
+      "round_trip_s": 251.75248547799856,
+      "server_timing": {
+        "validation_s": 0.00029832199652446434,
+        "time_limit_s": null,
+        "queue_s": 6.860499706817791e-05,
+        "snapshot_s": 3.3675712349941023,
+        "work_s": 244.65509916000155,
+        "cleanup_s": 0.8894990859989775,
+        "record_assembly_s": 0.024252887000329792,
+        "elapsed_s": 251.66905794999911,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 2.7310406010001316,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 0,
+      "first_aerodynamic_progress": null,
+      "first_public_useful_s": 251.75248547799856,
+      "first_guarded_trim_progress": null,
+      "first_observed_w7": null,
+      "parity_changes": [],
+      "raw_sha256": "36a44d012d585e90c45b9cafce8fbdff9753947b1c6c7de65cd180021d50f4ab",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 25,
+      "unique_progressive_trim_tasks": 0,
+      "task_state_counts": {
+        "completed": 25
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 2,
+        "development_identical_cg_trim": 1,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 244.65440185799525,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 135.55371498000022,
+          "evidence_elapsed_s": 135.67643850599416
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 38.605950361001305,
+          "evidence_elapsed_s": 174.31464115499693
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 70.23642891599593,
+          "evidence_elapsed_s": 244.5622616069959
+        },
+        {
+          "id": "cruise/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 0.081372039996495,
+          "evidence_elapsed_s": 244.6474212759931
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 17524349338,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 15486371840
+      },
+      "native_threads": 1,
+      "sample_count": 231,
+      "peak_summed_rss_mib": 14526.421875,
+      "lowest_available_ram_mib": 6901.17578125,
+      "peak_system_gpu_used_mib": 2986,
+      "peak_system_gpu_utilization_percent": 7
+    },
+    {
+      "trial": 2,
+      "process_state": "warm",
+      "round_trip_s": 315.25191314399854,
+      "server_timing": {
+        "validation_s": 0.0005362219962989911,
+        "time_limit_s": null,
+        "queue_s": 0.00012735900236293674,
+        "snapshot_s": 4.501708347997919,
+        "work_s": 305.64393768199807,
+        "cleanup_s": 0.9792733330032206,
+        "record_assembly_s": 0.00215116699837381,
+        "elapsed_s": 315.19177332300023,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 4.061453130998416,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 0,
+      "first_aerodynamic_progress": null,
+      "first_public_useful_s": 315.25191314399854,
+      "first_guarded_trim_progress": null,
+      "first_observed_w7": null,
+      "parity_changes": [],
+      "raw_sha256": "1eb8d9460e33e3e2979220d4de22099025d5e849b9b4570a4c091cd5fd6ff0bc",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 25,
+      "unique_progressive_trim_tasks": 0,
+      "task_state_counts": {
+        "completed": 25
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "avl_fresh": 5,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 9,
+        "development_identical_cg_trim": 1,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 305.6419502889985,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 186.8792142339953,
+          "evidence_elapsed_s": 187.37595651999436
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 40.65673576300469,
+          "evidence_elapsed_s": 228.12988499899802
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 77.38390366399835,
+          "evidence_elapsed_s": 305.53047379599593
+        },
+        {
+          "id": "cruise/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 0.08830999500059988,
+          "evidence_elapsed_s": 305.6333607609995
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 12578900378,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 12486400000
+      },
+      "native_threads": 1,
+      "sample_count": 283,
+      "peak_summed_rss_mib": 11560.85546875,
+      "lowest_available_ram_mib": 2970.56640625,
+      "peak_system_gpu_used_mib": 2991,
+      "peak_system_gpu_utilization_percent": 11
+    },
+    {
+      "trial": 3,
+      "process_state": "warm",
+      "round_trip_s": 257.39740188200085,
+      "server_timing": {
+        "validation_s": 0.0009968080048565753,
+        "time_limit_s": null,
+        "queue_s": 0.00011590399662964046,
+        "snapshot_s": 4.161749610997504,
+        "work_s": 249.51399571000366,
+        "cleanup_s": 0.39238458199542947,
+        "record_assembly_s": 0.0005994960010866635,
+        "elapsed_s": 257.3510536600006,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 3.277207876999455,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 0,
+      "first_aerodynamic_progress": null,
+      "first_public_useful_s": 257.39740188200085,
+      "first_guarded_trim_progress": null,
+      "first_observed_w7": null,
+      "parity_changes": [],
+      "raw_sha256": "4fa6b0b0e6aa68ed919e76d9a2e7feb6583c20f2282abaab185b4254abb8061b",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 25,
+      "unique_progressive_trim_tasks": 0,
+      "task_state_counts": {
+        "completed": 25
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 5,
+        "development_identical_cg_trim": 1,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 249.5125337999998,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 140.628265774998,
+          "evidence_elapsed_s": 140.69478397599596
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 35.949658101999376,
+          "evidence_elapsed_s": 176.6571249549961
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 72.82835608800087,
+          "evidence_elapsed_s": 249.49481458399532
+        },
+        {
+          "id": "cruise/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 0.01314314400224248,
+          "evidence_elapsed_s": 249.51071615699766
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 11283319194,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 11254849536
+      },
+      "native_threads": 1,
+      "sample_count": 240,
+      "peak_summed_rss_mib": 8780.09765625,
+      "lowest_available_ram_mib": 6735.41796875,
+      "peak_system_gpu_used_mib": 2924,
+      "peak_system_gpu_utilization_percent": 9
+    },
+    {
+      "trial": 4,
+      "process_state": "warm",
+      "round_trip_s": 243.85233662199607,
+      "server_timing": {
+        "validation_s": 0.0003625329991336912,
+        "time_limit_s": null,
+        "queue_s": 0.0003135599981760606,
+        "snapshot_s": 3.603450167000119,
+        "work_s": 235.98186736799835,
+        "cleanup_s": 0.6174173809995409,
+        "record_assembly_s": 0.0007748800053377636,
+        "elapsed_s": 243.82691836599406,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 3.619673190994945,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 0,
+      "first_aerodynamic_progress": null,
+      "first_public_useful_s": 243.85233662199607,
+      "first_guarded_trim_progress": null,
+      "first_observed_w7": null,
+      "parity_changes": [],
+      "raw_sha256": "776688be4068a8ddca31ec191a8ad26db513fc496bb0d70e9321fa9c17b87e85",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 9
+      },
+      "final_guard": {
+        "state": "valid",
+        "reason_code": "cruise_above_stall",
+        "stall_speed_ms": 9.054025123122674,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 25,
+      "unique_progressive_trim_tasks": 0,
+      "task_state_counts": {
+        "completed": 25
+      },
+      "task_refusal_reasons": {},
+      "solver_attempts": {
+        "avl_session": 14,
+        "lifting_line": 5
+      },
+      "cache_hits": {
+        "avl_lattice": 3,
+        "development_identical_cg_trim": 1,
+        "trim_power_off_seed": 1,
+        "avl_session_state": 1,
+        "avl_stationary_state": 1
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 235.9811238120019,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "completed",
+          "elapsed_s": 127.85789202200249,
+          "evidence_elapsed_s": 128.72542320300272
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/off",
+          "state": "completed",
+          "elapsed_s": 37.29499072899489,
+          "evidence_elapsed_s": 166.0297653009984
+        },
+        {
+          "id": "trim/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 69.92481653800496,
+          "evidence_elapsed_s": 235.95957997400546
+        },
+        {
+          "id": "cruise/warm/cruise/pack_forward/on",
+          "state": "completed",
+          "elapsed_s": 0.012919663000502624,
+          "evidence_elapsed_s": 235.97922553600074
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 13246175642,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 5791776768
+        },
+        "peak_reserved_bytes": 13181079552
+      },
+      "native_threads": 1,
+      "sample_count": 226,
+      "peak_summed_rss_mib": 12841.9140625,
+      "lowest_available_ram_mib": 4843.4453125,
+      "peak_system_gpu_used_mib": 2914,
+      "peak_system_gpu_utilization_percent": 5
+    }
+  ],
+  "warm_matched_wall": {
+    "count": 3,
+    "median_s": 257.39740188200085,
+    "min_s": 243.85233662199607,
+    "max_s": 315.25191314399854
+  },
+  "events_sha256": "74924710861435c39cfbcada5b349330ae58d06e86a18f11efef5830fda1c906",
+  "memory_sha256": "49d70decca672fd5230f0fcd08dfdc6196dac8c0f31570cb975470ab54eec6d8"
+}

@@ -100,4 +100,3 @@ if __name__ == "__main__":
     parser.add_argument("openblas", type=lambda value: Path(value).resolve(strict=True))
     args = parser.parse_args()
     build(args.source, args.output, args.openblas)
-

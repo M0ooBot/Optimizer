@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from math import isclose
 from pathlib import Path
+import re
 from statistics import median
 import json
 
@@ -62,6 +63,7 @@ def duration_overlap(start, finish, intervals):
 def replay_suite(folder):
     rows = records(folder / "trials.jsonl")
     memory = records(folder / "memory.jsonl")
+    sections = rows[0].get("polar_sections", SECTION_FILES)
     tests = [row for row in rows if row["event"] == "trial"]
     baseline = tests[0]
     trial_reports = []
@@ -82,9 +84,12 @@ def replay_suite(folder):
         if avl["process_status"] or avl["factorization_count"] != 1 or len(avl["matrix_preparations"]) != 1:
             issues.append("Incorrect return status or matrix setup count")
         if [(case["foil"], case["reynolds"]) for case in polars["cases"]] != [
-            (section, reynolds) for section in SECTION_FILES for reynolds in POLAR_REYNOLDS
+            (section, reynolds) for section in sections for reynolds in POLAR_REYNOLDS
         ] or any([angle["alpha_deg"] for angle in case["rows"]] != list(POLAR_ANGLES) for case in polars["cases"]):
             issues.append("Incomplete XFOIL roster")
+        if any(case["positive_pass"] != "ok" or case["negative_pass"] != "ok"
+               for case in polars["cases"]):
+            issues.append("Independent XFOIL sweep failed")
         operations = avl["products"]
         if not operations or any(op["gpu"] != gpu or (op["uploaded_bytes"] > 0) != gpu
                                  or (op["downloaded_bytes"] > 0) != gpu for op in operations):
@@ -94,6 +99,9 @@ def replay_suite(folder):
         if len(operations) - len(ALPHAS) != avl["native_iteration_rows"]:
             issues.append("Product count differs from initial products plus Newton iterations")
         first_lift = avl["native_lift_receipts"][0] if avl["native_lift_receipts"] else None
+        xfoil_logs = sorted((folder / row["name"] / "polars").glob("*/*.log"))
+        polar_iterations = sum(len(re.findall(r"(?m)^\s*\d+\s+rms:", path.read_text(errors="replace")))
+                               for path in xfoil_logs)
         trial_reports.append(dict(
             name=row["name"], backend=row["backend"], process_state=row["process_state"], issues=issues,
             parity_changes=changes, round_trip_s=row["wall_s"], avl_s=avl["end_s"] - avl["start_s"],
@@ -103,7 +111,8 @@ def replay_suite(folder):
             critical_worker="AVL" if avl["end_s"] > polars["end_s"] else "XFOIL",
             avl_attempts=len(native), avl_newton_iterations=avl["native_iteration_rows"],
             avl_factorizations=avl["factorization_count"], velocity_products=len(operations) * 2,
-            xfoil_processes=len(polars["cases"]) * 2, xfoil_alpha_attempts=63,
+            xfoil_processes=len(xfoil_logs), xfoil_alpha_attempts=len(polars["cases"]) * (len(POLAR_ANGLES) + 1),
+            xfoil_viscous_iteration_rows=polar_iterations,
             polar_convergence=Counter(angle["status"] for case in polars["cases"] for angle in case["rows"]),
             device_matrix_upload_bytes=sum(op["uploaded_bytes"] for op in avl["matrix_preparations"]),
             device_rhs_upload_bytes=sum(op["uploaded_bytes"] for op in operations),
@@ -137,8 +146,16 @@ def recovery(folder):
         changes = []
         mode = row["backend"]
         generation = [item["generation"] for item in row.get("matrix_preparations", ())]
+        compare(0, row["process_status"], "return_status", changes)
+        if mode in {"cpu", "gpu"}:
+            expected_generations = [2, 4, 6] if name.endswith("-aba") else [2]
+            compare(expected_generations, generation, "matrix_generations", changes)
+            compare(list(range(1, expected_generations[-1] + 1)),
+                    [item["generation"] for item in row["matrix_writes"]], "matrix_write_order", changes)
+            product_generations = [item["generation"] for item in row["products"]]
+            compare(expected_generations, list(dict.fromkeys(product_generations)), "product_generations", changes)
+            compare(sorted(product_generations), product_generations, "product_order", changes)
         if name.endswith("-aba"):
-            compare([2, 4, 6], generation, "matrix_generations", changes)
             dimensions = [item["vortices"] for item in row["matrix_preparations"]]
             if len(set(dimensions)) != 1:
                 changes.append(dict(path="same_size_required", observed=dimensions))
@@ -167,8 +184,12 @@ def recovery(folder):
 
 
 def comparable_development(record):
-    category = [{key: value for key, value in category.items() if key != "first_evidence_elapsed_s"}
-                for category in record["categories"]]
+    category = []
+    for group in record["categories"]:
+        fixed = {key: value for key, value in group.items() if key != "first_evidence_elapsed_s"}
+        fixed["evidence"] = [{key: value for key, value in item.items() if key != "source_run_id"}
+                             for item in group["evidence"]]
+        category.append(fixed)
     grid = dict(record["cg_screen"])
     grid.pop("source_run_id")
     grid["stall_guard"] = {key: value for key, value in grid["stall_guard"].items()
@@ -178,6 +199,19 @@ def comparable_development(record):
     return dict(categories=category, cg_screen=grid, tasks=tasks,
                 **{key: record[key] for key in ("revision", "status", "stall_day_outcomes", "coverage_complete",
                                                "input_hashes", "snapshot_hashes", "provenance", "investigations")})
+
+
+def comparable_control(record):
+    evidence = comparable_development(record)
+    conditions = {"warm/cruise/pack_forward/off", "warm/cruise/pack_forward/on", "warm/expected"}
+    common = []
+    for category in evidence.pop("categories"):
+        if category["id"] in {"stall", "static_margin", "pitch_trim", "cg"}:
+            common.extend(row for row in category["evidence"] if row["case_id"] in conditions | {"all"})
+    evidence["categories"] = common
+    evidence["tasks"] = {key: row for key, row in evidence["tasks"].items()
+                         if key.startswith(("cg.", "trim/warm/cruise/pack_forward/"))}
+    return evidence
 
 
 def critical_chain(tasks):
@@ -209,7 +243,23 @@ def development_run(folder, baseline=None):
         if baseline is None:
             baseline = evidence
         differences = []
-        compare(comparable_development(baseline), comparable_development(evidence), "development", differences)
+        direct = rows[0].get("tool") == "investigate"
+        projection = comparable_control if direct else comparable_development
+        compare(projection(baseline), projection(evidence), "development", differences)
+        attempts = evidence["runtime"]["solver_calls"]
+        current_tasks = {task["id"]: task for task in evidence["tasks"]}
+        proof = None
+        if direct:
+            binding = evidence["cg_screen"]["stall_guard"]
+            proof = dict(
+                parent_matches=evidence["parent_id"] == baseline["run_id"],
+                guard_from_this_request=binding["source_run_id"] == evidence["run_id"],
+                new_native_evaluations=attempts.get("lifting_line", 0) > 0 and
+                attempts.get("avl_session", 0) + attempts.get("avl_fresh", 0) >= 10,
+                current_case_results=all(current_tasks.get(key, {}).get("elapsed_s") is not None
+                                         for key in ("cg.stall.warm.expected", "trim/warm/cruise/pack_forward/off",
+                                                     "trim/warm/cruise/pack_forward/on")),
+            )
         observations = []
         for row in rows:
             if row["event"] == "client_progress" and row["trial"] == number:
@@ -218,18 +268,23 @@ def development_run(folder, baseline=None):
         useful = [item for item in observations if item["payload"]["status"] in {"observed", "provisional", "guarded"}
                   and "value" in item["payload"] and not item["payload"]["task_id"].startswith("geometry/")]
         first = useful[0] if useful else None
+        candidate_receipts = {item["payload"]["task_id"]: item for item in useful}
+        first_guarded = next((item for item in observations if item["payload"]["status"] == "guarded" and
+                              (item["payload"]["task_id"] in candidate_receipts or "value" in item["payload"])), None)
+        first_w7 = next((item for item in useful if item["payload"]["task_id"] == "cg.stall.warm.expected"), None)
         guard = evidence["cg_screen"]["stall_guard"]
         additional = [task for task in evidence["tasks"] if task["id"].startswith("fixed_speed/")]
         trial_reports.append(dict(
             trial=number, process_state=final["process_state"], round_trip_s=final["wall_s"],
             server_timing=final["reply"]["timing"], progress_event_count=len(observations),
             first_aerodynamic_progress=first, first_public_useful_s=first["client_elapsed_s"] if first else final["wall_s"],
+            first_guarded_trim_progress=first_guarded, first_observed_w7=first_w7,
             parity_changes=differences, raw_sha256=digest(raw), grid=evidence["cg_screen"]["grid_counts"],
             final_guard={key: guard[key] for key in ("state", "reason_code", "stall_speed_ms", "cruise_speed_ms")},
             task_plan_size=len(evidence["tasks"]), unique_progressive_trim_tasks=len(additional),
             task_state_counts=Counter(task["state"] for task in evidence["tasks"]),
             task_refusal_reasons={task["id"]: task["reason"] for task in evidence["tasks"] if task["reason"]},
-            solver_attempts=evidence["runtime"]["solver_calls"], cache_hits=evidence["runtime"]["cache_hits"],
+            solver_attempts=attempts, cache_hits=evidence["runtime"]["cache_hits"], direct_current_work=proof,
             numerical_elapsed_s=evidence["numerical_elapsed_s"], critical_chain=critical_chain(evidence["tasks"]),
             worker_memory=evidence["runtime"]["worker_memory"], native_threads=evidence["runtime"]["child_solver_threads"],
             **summarize_samples(memory, start, end),
@@ -259,4 +314,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

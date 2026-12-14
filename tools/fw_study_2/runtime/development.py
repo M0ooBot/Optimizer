@@ -62,17 +62,28 @@ def package_versions():
     return {name: importlib.metadata.version(name) for name in names}
 
 
+def common_control(run_id):
+    return dict(design_folder="flying-wing-1", run_id=run_id, requests=[
+        dict(id="stall", cases=["warm/expected"]),
+        dict(id="trim", cases=["warm/cruise/pack_forward/off", "warm/cruise/pack_forward/on"]),
+        dict(id="cg_grid", cases=["all"]),
+    ])
+
+
 async def run(args):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
 
     command = "tools.fw_study_2.runtime.progressive_server" if args.progressive else "planeopt.mvp_server"
+    tool = "investigate" if args.direct_parent else "screen_design"
     resolved = shutil.which("avl")
     if resolved is None:
         raise ValueError("Stock AVL must be available on the subprocess PATH")
     avl = Path(resolved).resolve(strict=True)
-    request = dict(design_folder="flying-wing-1", candidate_revision="b19",
-                   compute=dict(mode="custom", cpu_limit=args.cpu_limit, use_accelerators=False))
+    request = common_control(args.direct_parent) if args.direct_parent else dict(
+        design_folder="flying-wing-1", candidate_revision="b19"
+    )
+    request["compute"] = dict(mode="custom", cpu_limit=args.cpu_limit, use_accelerators=False)
     parameters = StdioServerParameters(command=sys.executable, args=[
         "-m", command, "--designs-root", str(args.inputs / "designs"), "--catalog", str(args.inputs / "catalog"),
     ], env=dict(os.environ))
@@ -80,7 +91,7 @@ async def run(args):
     with (args.output / "events.jsonl").open("x", encoding="utf-8") as stream:
         record(stream, event="suite", utc=utc_now(), platform=platform.platform(),
                cpu_affinity=psutil.Process().cpu_affinity(), request=request, avl=str(avl), avl_sha256=digest(avl),
-               module=command, versions=package_versions(), python=sys.version)
+               module=command, tool=tool, versions=package_versions(), python=sys.version)
         stop = Event()
         sampler = Thread(target=monitor, args=(args.output / "memory.jsonl", stop), daemon=True)
         sampler.start()
@@ -100,7 +111,7 @@ async def run(args):
 
                         started = perf_counter()
                         record(stream, event="client_submit", trial=trial, utc=utc_now(), monotonic_s=started)
-                        result = await session.call_tool("screen_design", request, progress_callback=progress)
+                        result = await session.call_tool(tool, request, progress_callback=progress)
                         finished = perf_counter()
                         if result.isError or result.structuredContent is None:
                             record(stream, event="client_error", trial=trial, utc=utc_now(),
@@ -128,6 +139,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpu-limit", type=int, default=8)
     parser.add_argument("--repeats", type=int, default=4)
     parser.add_argument("--start-trial", type=int, default=1)
-    parser.add_argument("--progressive", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--progressive", action="store_true")
+    mode.add_argument("--direct-parent", help="Time the scoped common direct control with this saved B19 parent")
     asyncio.run(run(parser.parse_args()))
-

@@ -1,0 +1,1819 @@
+{
+  "suite": {
+    "event": "suite",
+    "utc": "2026-12-14T09:35:48.307040+00:00",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu_affinity": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "request": {
+      "design_folder": "flying-wing-1",
+      "candidate_revision": "b19",
+      "compute": {
+        "mode": "custom",
+        "cpu_limit": 8,
+        "use_accelerators": false
+      }
+    },
+    "avl": "/home/m0obot/fw0-avl-build/AVL3.52rel09032025/bin/avl",
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "module": "tools.fw_study_2.runtime.progressive_server",
+    "versions": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "mcp": "1.30.0",
+      "cadquery": "2.8.0",
+      "psutil": "7.2.2",
+      "threadpoolctl": "3.8.0"
+    },
+    "python": "3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]"
+  },
+  "startup_s": 8.117375194000488,
+  "trials": [
+    {
+      "trial": 1,
+      "process_state": "cold",
+      "round_trip_s": 468.6636325950021,
+      "server_timing": {
+        "validation_s": 0.00030022000282770023,
+        "time_limit_s": null,
+        "queue_s": 0.0001284569952986203,
+        "snapshot_s": 6.83456314799696,
+        "work_s": 457.1311009830024,
+        "cleanup_s": 0.4310576650022995,
+        "record_assembly_s": 0.02083611299894983,
+        "elapsed_s": 468.60037767399626,
+        "soft_goal_s": 60.0,
+        "work_cutoff_s": null,
+        "cleanup_publication_allowance_s": null,
+        "deadline_overrun_s": null,
+        "publication_s": 4.180178809998324,
+        "soft_goal_met": false
+      },
+      "progress_event_count": 20,
+      "first_aerodynamic_progress": {
+        "client_elapsed_s": 143.55206964800163,
+        "payload": {
+          "task_id": "cg.station.1",
+          "status": "provisional",
+          "method": "stock direct full-geometry AVL CG sample",
+          "server_monotonic_s": 41098.304827655,
+          "server_utc": "2026-12-14T09:38:19.993272+00:00",
+          "condition": {
+            "day": "warm",
+            "mass_level": "expected",
+            "phase": "cruise",
+            "power": "off"
+          },
+          "value": {
+            "speed_ms": 12,
+            "mass_kg": 0.9191957731673265,
+            "cg_xyz_m": [
+              0.30692504161975787,
+              1.97713686571081e-20,
+              0.007493010164351341
+            ],
+            "aircraft_cl": 0.41383,
+            "alpha_deg": 5.86195,
+            "deflection_deg": 4.99872,
+            "static_margin": 0.052561347452865066
+          }
+        }
+      },
+      "first_public_useful_s": 143.55206964800163,
+      "first_guarded_trim_progress": null,
+      "first_observed_w7": null,
+      "parity_changes": [
+        {
+          "path": "development.categories[1].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[1].coverage_counts.direct",
+          "a": 2,
+          "b": 0
+        },
+        {
+          "path": "development.categories[1].coverage_counts.screened",
+          "a": 2,
+          "b": 0
+        },
+        {
+          "path": "development.categories[1].evidence[0]",
+          "only_a": [
+            "detail"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[1].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[1].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[1].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[1].evidence[0].margin",
+          "a": -0.01595492430388091,
+          "b": null
+        },
+        {
+          "path": "development.categories[1].evidence[0].row",
+          "only_a": [
+            "best_margin",
+            "expected_margin",
+            "model_band",
+            "provisional_status",
+            "required_range",
+            "sample_resolved",
+            "static_margin",
+            "units",
+            "worst_margin"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[1].evidence[0].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[1].evidence[0].row.margin",
+          "a": -0.01595492430388091,
+          "b": null
+        },
+        {
+          "path": "development.categories[1].evidence[0].row.reason",
+          "a": "AVL static margin +5.40% MAC with \u00b13% MAC model band",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[1].evidence[0].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[1].evidence[0].units",
+          "a": "MAC",
+          "b": null
+        },
+        {
+          "path": "development.categories[1].evidence[1]",
+          "only_a": [
+            "detail"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[1].evidence[1].condition",
+          "only_a": [
+            "motor_forces_xyz_n"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[1].evidence[1].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[1].evidence[1].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[1].evidence[1].margin",
+          "a": -0.016220738128276888,
+          "b": null
+        },
+        {
+          "path": "development.categories[1].evidence[1].row",
+          "only_a": [
+            "best_margin",
+            "expected_margin",
+            "model_band",
+            "provisional_status",
+            "required_range",
+            "sample_resolved",
+            "static_margin",
+            "units",
+            "worst_margin"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[1].evidence[1].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[1].evidence[1].row.margin",
+          "a": -0.016220738128276888,
+          "b": null
+        },
+        {
+          "path": "development.categories[1].evidence[1].row.reason",
+          "a": "AVL static margin +5.38% MAC with \u00b13% MAC model band",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[1].evidence[1].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[1].evidence[1].units",
+          "a": "MAC",
+          "b": null
+        },
+        {
+          "path": "development.categories[1].missing_prerequisites",
+          "a": [
+            "Missing launch pitch evidence",
+            "Missing aft installation pitch evidence",
+            "Missing fast flight pitch evidence",
+            "Missing cold atmosphere pitch evidence"
+          ],
+          "b": [
+            "Missing launch pitch evidence",
+            "Missing aft installation pitch evidence",
+            "Missing fast flight pitch evidence",
+            "Missing cold atmosphere pitch evidence",
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[2].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[2].coverage_counts.direct",
+          "a": 2,
+          "b": 0
+        },
+        {
+          "path": "development.categories[2].coverage_counts.screened",
+          "a": 2,
+          "b": 0
+        },
+        {
+          "path": "development.categories[2].evidence[0]",
+          "only_a": [
+            "detail"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[2].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[2].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[2].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[2].evidence[0].margin",
+          "a": -0.20089333333333403,
+          "b": null
+        },
+        {
+          "path": "development.categories[2].evidence[0].row",
+          "only_a": [
+            "best_margin",
+            "deflection_deg",
+            "expected_margin",
+            "model_band_deg",
+            "provisional_status",
+            "required_range_deg",
+            "sample_resolved",
+            "units",
+            "worst_margin"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[2].evidence[0].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[2].evidence[0].row.margin",
+          "a": -0.20089333333333403,
+          "b": null
+        },
+        {
+          "path": "development.categories[2].evidence[0].row.reason",
+          "a": "AVL symmetric elevon +4.87\u00b0 with \u00b12\u00b0 model band",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[2].evidence[0].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[2].evidence[0].units",
+          "a": "deg",
+          "b": null
+        },
+        {
+          "path": "development.categories[2].evidence[1]",
+          "only_a": [
+            "detail"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[2].evidence[1].condition",
+          "only_a": [
+            "motor_forces_xyz_n"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[2].evidence[1].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[2].evidence[1].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[2].evidence[1].margin",
+          "a": -0.07840484661438651,
+          "b": null
+        },
+        {
+          "path": "development.categories[2].evidence[1].row",
+          "only_a": [
+            "best_margin",
+            "deflection_deg",
+            "expected_margin",
+            "model_band_deg",
+            "provisional_status",
+            "required_range_deg",
+            "sample_resolved",
+            "units",
+            "worst_margin"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[2].evidence[1].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[2].evidence[1].row.margin",
+          "a": -0.07840484661438651,
+          "b": null
+        },
+        {
+          "path": "development.categories[2].evidence[1].row.reason",
+          "a": "AVL symmetric elevon +4.75\u00b0 with \u00b12\u00b0 model band",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[2].evidence[1].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[2].evidence[1].units",
+          "a": "deg",
+          "b": null
+        },
+        {
+          "path": "development.categories[2].missing_prerequisites",
+          "a": [
+            "Missing launch pitch evidence",
+            "Missing aft installation pitch evidence",
+            "Missing fast flight pitch evidence",
+            "Missing cold atmosphere pitch evidence",
+            "Missing full-throttle change pitch evidence"
+          ],
+          "b": [
+            "Missing launch pitch evidence",
+            "Missing aft installation pitch evidence",
+            "Missing fast flight pitch evidence",
+            "Missing cold atmosphere pitch evidence",
+            "Missing full-throttle change pitch evidence",
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[3].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[3].coverage_counts.direct",
+          "a": 3,
+          "b": 0
+        },
+        {
+          "path": "development.categories[3].coverage_counts.screened",
+          "a": 3,
+          "b": 0
+        },
+        {
+          "path": "development.categories[3].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n",
+            "speed_ms"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[3].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[3].evidence[0].margin",
+          "a": 13.132439999999999,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[0].row",
+          "only_a": [
+            "limiting_local_sample",
+            "value"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[3].evidence[0].row.margin",
+          "a": 13.132439999999999,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[0].row.pitch_deg",
+          "a": 4.86756,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[0].row.reason",
+          "a": "Local differential travel across both pitch-band edges",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[3].evidence[0].row.signed_available_deg",
+          "a": 13.132439999999999,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[0].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[3].evidence[1].condition",
+          "only_a": [
+            "motor_forces_xyz_n",
+            "speed_ms"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[3].evidence[1].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[3].evidence[1].margin",
+          "a": 13.254928486718947,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[1].row",
+          "only_a": [
+            "value"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[3].evidence[1].row.margin",
+          "a": 13.254928486718947,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[1].row.pitch_deg",
+          "a": 4.745071513281053,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[1].row.reason",
+          "a": "Local differential travel across both pitch-band edges",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[3].evidence[1].row.signed_available_deg",
+          "a": 13.254928486718947,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[1].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[3].evidence[2].condition",
+          "only_a": [
+            "motor_forces_xyz_n",
+            "speed_ms"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[3].evidence[2].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[3].evidence[2].margin",
+          "a": 14.20379,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[2].row",
+          "only_a": [
+            "value"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[3].evidence[2].row.margin",
+          "a": 14.20379,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[2].row.pitch_deg",
+          "a": 3.79621,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[2].row.reason",
+          "a": "Local differential travel across both pitch-band edges",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[3].evidence[2].row.signed_available_deg",
+          "a": 14.20379,
+          "b": null
+        },
+        {
+          "path": "development.categories[3].evidence[2].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[3].missing_prerequisites",
+          "a": [
+            "The complete nominal W4 roster is required for a common command"
+          ],
+          "b": [
+            "The complete nominal W4 roster is required for a common command",
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[4].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[4].coverage_counts.direct",
+          "a": 2,
+          "b": 0
+        },
+        {
+          "path": "development.categories[4].coverage_counts.screened",
+          "a": 2,
+          "b": 0
+        },
+        {
+          "path": "development.categories[4].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n",
+            "speed_ms"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[4].evidence[0].condition.matched_lift_coefficient",
+          "a": 0.50482,
+          "b": null
+        },
+        {
+          "path": "development.categories[4].evidence[0].condition.pitch_deg",
+          "a": 3.79621,
+          "b": null
+        },
+        {
+          "path": "development.categories[4].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[4].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[4].evidence[0].row",
+          "only_a": [
+            "alpha_deg",
+            "differential_command_deg",
+            "helix",
+            "matched_lift_coefficient",
+            "pitch_deg",
+            "roll_derivative_per_deg",
+            "rolling_moment_coefficient",
+            "rolling_moment_nm",
+            "units"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[4].evidence[0].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[4].evidence[0].row.reason",
+          "a": "Local zero-command roll response at matched launch lift",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[4].evidence[0].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[4].evidence[0].units",
+          "a": "1/deg",
+          "b": null
+        },
+        {
+          "path": "development.categories[4].evidence[1].condition",
+          "only_a": [
+            "motor_forces_xyz_n",
+            "speed_ms"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[4].evidence[1].condition.matched_lift_coefficient",
+          "a": 0.50482,
+          "b": null
+        },
+        {
+          "path": "development.categories[4].evidence[1].condition.pitch_deg",
+          "a": 3.79621,
+          "b": null
+        },
+        {
+          "path": "development.categories[4].evidence[1].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[4].evidence[1].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[4].evidence[1].row",
+          "only_a": [
+            "alpha_deg",
+            "differential_command_deg",
+            "helix",
+            "matched_lift_coefficient",
+            "pitch_deg",
+            "roll_derivative_per_deg",
+            "rolling_moment_coefficient",
+            "rolling_moment_nm",
+            "units"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[4].evidence[1].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[4].evidence[1].row.reason",
+          "a": "Local zero-command roll response at matched launch lift",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[4].evidence[1].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[4].evidence[1].units",
+          "a": "1/deg",
+          "b": null
+        },
+        {
+          "path": "development.categories[4].missing_prerequisites",
+          "a": [
+            "Full authority requires the common W4 command and all six direct settings"
+          ],
+          "b": [
+            "Full authority requires the common W4 command and all six direct settings",
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[5].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[5].coverage_counts.direct",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[5].coverage_counts.screened",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[5].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n",
+            "trim_basis"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[5].evidence[0].condition.power_mode",
+          "a": "on",
+          "b": null
+        },
+        {
+          "path": "development.categories[5].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[5].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[5].evidence[0].margin",
+          "a": -0.02214625,
+          "b": null
+        },
+        {
+          "path": "development.categories[5].evidence[0].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[5].evidence[0].row",
+          "only_a": [
+            "Cl_beta_band_per_rad",
+            "Cl_beta_per_rad",
+            "Cn_beta_band_per_rad",
+            "Cn_beta_min_per_rad",
+            "Cn_beta_per_rad",
+            "avl_band",
+            "band_failures",
+            "best_margin",
+            "expected_margin",
+            "expected_status",
+            "nominal_failures",
+            "solver",
+            "trim_basis",
+            "units",
+            "worst_margin",
+            "worst_status"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[5].evidence[0].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[5].evidence[0].row.margin",
+          "a": -0.02214625,
+          "b": null
+        },
+        {
+          "path": "development.categories[5].evidence[0].row.reason",
+          "a": "AVL Cn_beta +0.0238/rad (minimum 0.0400/rad), Cl_beta -0.1619/rad (must be negative). Cruise limit missed by Cn_beta",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[5].evidence[0].row.status",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[5].evidence[0].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[5].evidence[0].units",
+          "a": "1/rad",
+          "b": null
+        },
+        {
+          "path": "development.categories[5].missing_prerequisites",
+          "a": [],
+          "b": [
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[5].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[6].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[6].coverage_counts.direct",
+          "a": 3,
+          "b": 0
+        },
+        {
+          "path": "development.categories[6].coverage_counts.screened",
+          "a": 3,
+          "b": 0
+        },
+        {
+          "path": "development.categories[6].evidence[0]",
+          "only_a": [
+            "detail"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[6].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[6].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[6].evidence[0].margin",
+          "a": -1.054025123122674,
+          "b": null
+        },
+        {
+          "path": "development.categories[6].evidence[0].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[6].evidence[0].row",
+          "only_a": [
+            "limit",
+            "units",
+            "value"
+          ],
+          "only_b": [
+            "evidence_resolved"
+          ]
+        },
+        {
+          "path": "development.categories[6].evidence[0].row.margin",
+          "a": -1.054025123122674,
+          "b": null
+        },
+        {
+          "path": "development.categories[6].evidence[0].row.reason",
+          "a": "First-section stall speed 9.05 m/s; maximum 8 m/s",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[6].evidence[0].row.status",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[6].evidence[0].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[6].evidence[0].units",
+          "a": "m/s",
+          "b": null
+        },
+        {
+          "path": "development.categories[6].evidence[1].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[6].evidence[1].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[6].evidence[1].margin",
+          "a": -0.05264945006056054,
+          "b": null
+        },
+        {
+          "path": "development.categories[6].evidence[1].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[6].evidence[1].row",
+          "only_a": [
+            "critical_semispan_fraction",
+            "elevon_lift_fraction_margin",
+            "elevon_section_lift_fraction",
+            "semispan_margin",
+            "units"
+          ],
+          "only_b": [
+            "evidence_resolved"
+          ]
+        },
+        {
+          "path": "development.categories[6].evidence[1].row.margin",
+          "a": -0.05264945006056054,
+          "b": null
+        },
+        {
+          "path": "development.categories[6].evidence[1].row.reason",
+          "a": "First stall location and elevon section loading for the selected mass",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[6].evidence[1].row.status",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[6].evidence[1].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[6].evidence[1].units",
+          "a": "ratio",
+          "b": null
+        },
+        {
+          "path": "development.categories[6].evidence[2].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[6].evidence[2].row",
+          "only_a": [
+            "station",
+            "units",
+            "value"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[6].evidence[2].row.reason",
+          "a": "First-section speed for the selected atmosphere and mass",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[6].evidence[2].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[6].evidence[2].units",
+          "a": "m/s",
+          "b": null
+        },
+        {
+          "path": "development.categories[6].missing_prerequisites",
+          "a": [
+            "Low and high mass cases are required for the uncertainty band",
+            "Cold-day W7 is unrequested",
+            "P1 eligibility and ranking are unassessed"
+          ],
+          "b": [
+            "Low and high mass cases are required for the uncertainty band",
+            "Cold-day W7 is unrequested",
+            "P1 eligibility and ranking are unassessed",
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[6].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[9].coverage",
+          "a": "screened",
+          "b": "partial"
+        },
+        {
+          "path": "development.categories[9].coverage_counts.direct",
+          "a": 2,
+          "b": 1
+        },
+        {
+          "path": "development.categories[9].coverage_counts.screened",
+          "a": 2,
+          "b": 1
+        },
+        {
+          "path": "development.categories[9].evidence[1].condition",
+          "only_a": [
+            "speed_ms"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[9].evidence[1].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[9].evidence[1].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[9].evidence[1].margin",
+          "a": -0.8648301477472078,
+          "b": null
+        },
+        {
+          "path": "development.categories[9].evidence[1].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[9].evidence[1].row",
+          "only_a": [
+            "limit",
+            "speed_ms",
+            "units",
+            "value"
+          ],
+          "only_b": [
+            "evidence_resolved"
+          ]
+        },
+        {
+          "path": "development.categories[9].evidence[1].row.margin",
+          "a": -0.8648301477472078,
+          "b": null
+        },
+        {
+          "path": "development.categories[9].evidence[1].row.reason",
+          "a": "Launch speed 10.9 m/s; maximum 10 m/s",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[9].evidence[1].row.status",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[9].evidence[1].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[9].evidence[1].units",
+          "a": "m/s",
+          "b": null
+        },
+        {
+          "path": "development.categories[9].evidence[2].condition",
+          "only_a": [
+            "speed_ms"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[9].missing_prerequisites",
+          "a": [
+            "Overall hand launch requires designer approval"
+          ],
+          "b": [
+            "Overall hand launch requires designer approval",
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[10].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[10].coverage_counts.direct",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[10].coverage_counts.screened",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[10].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[10].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[10].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[10].evidence[0].margin",
+          "a": 2471.3095079711534,
+          "b": null
+        },
+        {
+          "path": "development.categories[10].evidence[0].outcome",
+          "a": "pass",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[10].evidence[0].row",
+          "only_a": [
+            "duration_s",
+            "limit",
+            "power",
+            "reserve_energy_wh",
+            "units",
+            "value"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[10].evidence[0].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[10].evidence[0].row.margin",
+          "a": 2471.3095079711534,
+          "b": null
+        },
+        {
+          "path": "development.categories[10].evidence[0].row.reason",
+          "a": "Estimated cruise endurance 2.95e+03 s; minimum 480 s",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[10].evidence[0].row.status",
+          "a": "pass",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[10].evidence[0].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[10].evidence[0].units",
+          "a": "s",
+          "b": null
+        },
+        {
+          "path": "development.categories[10].missing_prerequisites",
+          "a": [],
+          "b": [
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[10].outcome",
+          "a": "pass",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[11].coverage",
+          "a": "partial",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[11].coverage_counts.direct",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[11].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[11].evidence[0].condition.stall_mass_levels",
+          "a": [
+            "expected"
+          ],
+          "b": []
+        },
+        {
+          "path": "development.categories[11].evidence[0].coverage",
+          "a": "partial",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[11].evidence[0].row",
+          "only_a": [
+            "cruise_cl",
+            "expected_fraction",
+            "expected_margin",
+            "fractions",
+            "limit",
+            "units",
+            "value"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[11].evidence[0].row.missing_mass_levels",
+          "a": [
+            "low",
+            "high"
+          ],
+          "b": [
+            "low",
+            "expected",
+            "high"
+          ]
+        },
+        {
+          "path": "development.categories[11].evidence[0].row.reason",
+          "a": "The low and high W7 mass roster is required for the cruise lift band",
+          "b": "Steady powered cruise and matching expected W7 are required"
+        },
+        {
+          "path": "development.categories[11].evidence[0].state",
+          "a": "direct",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.categories[11].evidence[0].units",
+          "a": "ratio",
+          "b": null
+        },
+        {
+          "path": "development.categories[11].missing_prerequisites[0]",
+          "a": "The low and high W7 mass roster is required for the cruise lift band",
+          "b": "Steady powered cruise and matching expected W7 are required"
+        },
+        {
+          "path": "development.categories[12].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[12].coverage_counts.direct",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[12].coverage_counts.screened",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[12].evidence[0].condition",
+          "only_a": [
+            "motor_forces_xyz_n",
+            "trim_basis"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[12].evidence[0].condition.power_mode",
+          "a": "on",
+          "b": null
+        },
+        {
+          "path": "development.categories[12].evidence[0].coverage",
+          "a": "screened",
+          "b": "unassessed"
+        },
+        {
+          "path": "development.categories[12].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[12].evidence[0].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[12].evidence[0].row",
+          "only_a": [
+            "Cl_beta_over_Cn_beta",
+            "alpha_deg",
+            "apparent_inertia_per_density",
+            "apparent_mass_per_density",
+            "area_m2",
+            "avl_band",
+            "chord_m",
+            "density_kg_m3",
+            "derivatives",
+            "dutch_roll_damping_min",
+            "dutch_roll_damping_rate_reference_per_s",
+            "dutch_roll_frequency_reference_rad_s",
+            "expected",
+            "expected_status",
+            "inertia_asymmetry",
+            "inertia_kg_m2",
+            "limiting_margins",
+            "mass_kg",
+            "roll_time_constant_reference_s",
+            "sensitivity",
+            "solver",
+            "span_m",
+            "speed_m_s",
+            "spiral_time_to_double_min_s",
+            "trim_basis",
+            "worst_status"
+          ],
+          "only_b": []
+        },
+        {
+          "path": "development.categories[12].evidence[0].row.evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[12].evidence[0].row.reason",
+          "a": "AVL cruise modes miss: Dutch roll damping",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[12].evidence[0].row.status",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[12].evidence[0].state",
+          "a": "direct",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.categories[12].missing_prerequisites",
+          "a": [],
+          "b": [
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.categories[12].outcome",
+          "a": "fail",
+          "b": "open"
+        },
+        {
+          "path": "development.categories[13].coverage",
+          "a": "screened",
+          "b": "partial"
+        },
+        {
+          "path": "development.categories[13].coverage_counts.direct",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[13].coverage_counts.screened",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "path": "development.categories[13].evidence[0].coverage",
+          "a": "screened",
+          "b": "partial"
+        },
+        {
+          "path": "development.categories[13].evidence[0].evidence_resolved",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.categories[13].evidence[0].row.reason",
+          "a": "No passing point and some points remain open",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.categories[13].evidence[0].row.reason_code",
+          "a": "unresolved_points",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.categories[13].evidence[0].state",
+          "a": "direct",
+          "b": "conditional"
+        },
+        {
+          "path": "development.categories[13].missing_prerequisites",
+          "a": [],
+          "b": [
+            "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+          ]
+        },
+        {
+          "path": "development.cg_screen.conditional",
+          "a": null,
+          "b": {
+            "failures": [],
+            "blocked": [],
+            "survivor": [],
+            "unresolved": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "ranking": [],
+            "conditional_station_mm": null
+          }
+        },
+        {
+          "path": "development.cg_screen.grid[0].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[0].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[1].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[1].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[2].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[2].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[3].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[3].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[4].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[4].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[5].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[5].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[6].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[6].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[7].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[7].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid[8].admissible",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.cg_screen.grid[8].guard_reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.grid_counts.unresolved",
+          "a": 9,
+          "b": 0
+        },
+        {
+          "path": "development.cg_screen.reason",
+          "a": "No passing point and some points remain open",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.cg_screen.reason_code",
+          "a": "unresolved_points",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.stall_guard.reason",
+          "a": "Declared cruise is above the warm expected first-section stall speed",
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.cg_screen.stall_guard.reason_code",
+          "a": "cruise_above_stall",
+          "b": "stall_unstarted"
+        },
+        {
+          "path": "development.cg_screen.stall_guard.stall_speed_ms",
+          "a": 9.054025123122674,
+          "b": null
+        },
+        {
+          "path": "development.cg_screen.stall_guard.state",
+          "a": "valid",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.coverage_complete",
+          "a": true,
+          "b": false
+        },
+        {
+          "path": "development.stall_day_outcomes.warm.state",
+          "a": "scoped",
+          "b": "unavailable"
+        },
+        {
+          "path": "development.stall_day_outcomes.warm.unavailable",
+          "only_a": [],
+          "only_b": [
+            "expected"
+          ]
+        },
+        {
+          "path": "development.status",
+          "a": "completed",
+          "b": "inconclusive"
+        },
+        {
+          "path": "development.tasks.cg.stall.warm.expected.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.cg.stall.warm.expected.state",
+          "a": "completed",
+          "b": "unstarted"
+        },
+        {
+          "path": "development.tasks.roll-probe/warm/launch/pack_forward/off/-1.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.roll-probe/warm/launch/pack_forward/off/-1.state",
+          "a": "completed",
+          "b": "skipped"
+        },
+        {
+          "path": "development.tasks.roll-probe/warm/launch/pack_forward/off/1.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.roll-probe/warm/launch/pack_forward/off/1.state",
+          "a": "completed",
+          "b": "skipped"
+        },
+        {
+          "path": "development.tasks.trim/warm/cruise/pack_forward/off.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.trim/warm/cruise/pack_forward/off.state",
+          "a": "completed",
+          "b": "skipped"
+        },
+        {
+          "path": "development.tasks.trim/warm/cruise/pack_forward/on.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.trim/warm/cruise/pack_forward/on.state",
+          "a": "completed",
+          "b": "skipped"
+        },
+        {
+          "path": "development.tasks.trim/warm/launch/pack_forward/off.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.trim/warm/launch/pack_forward/off.state",
+          "a": "completed",
+          "b": "skipped"
+        },
+        {
+          "path": "development.tasks.w4-local/warm/cruise/pack_forward/off.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.w4-local/warm/cruise/pack_forward/off.state",
+          "a": "completed",
+          "b": "skipped"
+        },
+        {
+          "path": "development.tasks.w4-local/warm/cruise/pack_forward/on.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.w4-local/warm/cruise/pack_forward/on.state",
+          "a": "completed",
+          "b": "skipped"
+        },
+        {
+          "path": "development.tasks.w4-local/warm/launch/pack_forward/off.reason",
+          "a": null,
+          "b": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve"
+        },
+        {
+          "path": "development.tasks.w4-local/warm/launch/pack_forward/off.state",
+          "a": "completed",
+          "b": "skipped"
+        }
+      ],
+      "raw_sha256": "61272052617a0f6331b35f014ed98ad5c769d41ef7c7f4ee3d837c01c85bf256",
+      "grid": {
+        "planned": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "unstarted": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "survivor": 0,
+        "unresolved": 0
+      },
+      "final_guard": {
+        "state": "unavailable",
+        "reason_code": "stall_unstarted",
+        "stall_speed_ms": null,
+        "cruise_speed_ms": 12
+      },
+      "task_plan_size": 27,
+      "unique_progressive_trim_tasks": 2,
+      "task_state_counts": {
+        "unstarted": 2,
+        "completed": 17,
+        "skipped": 8
+      },
+      "task_refusal_reasons": {
+        "cg.stall.warm.expected": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "trim/warm/cruise/pack_forward/off": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "trim/warm/cruise/pack_forward/on": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "trim/warm/launch/pack_forward/off": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "roll-probe/warm/launch/pack_forward/off/-1": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "roll-probe/warm/launch/pack_forward/off/1": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "w4-local/warm/cruise/pack_forward/off": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "w4-local/warm/cruise/pack_forward/on": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "w4-local/warm/launch/pack_forward/off": "The case needs about 5523 MiB of worker memory and 2122 MiB is available after the system reserve",
+        "fixed_speed/trim/warm/cruise/pack_forward/on": "The case needs about 3035 MiB of worker memory and 2122 MiB is available after the system reserve"
+      },
+      "solver_attempts": {
+        "avl_session": 10,
+        "avl_fresh": 1
+      },
+      "cache_hits": {
+        "avl_lattice": 8
+      },
+      "direct_current_work": null,
+      "numerical_elapsed_s": 457.12989283100615,
+      "critical_chain": [
+        {
+          "id": "cg.stall.warm.expected",
+          "state": "unstarted",
+          "elapsed_s": 0.16816558899881784,
+          "evidence_elapsed_s": 0.36498757600202225
+        },
+        {
+          "id": "cg.station.8",
+          "state": "completed",
+          "elapsed_s": 456.7975439280053,
+          "evidence_elapsed_s": 457.1205694080054
+        }
+      ],
+      "worker_memory": {
+        "basis": "A case task starts beside running ones only while its reservation, theirs and idle_worker_bytes for each idle worker fit within the budget. The budget is the host's available memory less max(1 GiB, 15% of its total) when the runtime first admitted case tasks.",
+        "budget_bytes": 2224884122,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 1231550464,
+          "max": 1768421376
+        },
+        "peak_reserved_bytes": 1768421376
+      },
+      "native_threads": 1,
+      "sample_count": 425,
+      "peak_summed_rss_mib": 1684.375,
+      "lowest_available_ram_mib": 2970.56640625,
+      "peak_system_gpu_used_mib": 2991,
+      "peak_system_gpu_utilization_percent": 9
+    }
+  ],
+  "warm_matched_wall": null,
+  "events_sha256": "a881ad2d7b860eb7880b3b0f8c708720f3de8b142ff9a78f2c7019b6e3415e2f",
+  "memory_sha256": "b508ed8c75f7b4e8322ab3958e0c9a31e5df6062cb03690882f528e3f15730b4"
+}

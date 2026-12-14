@@ -194,4 +194,3 @@ void study2_velsum_(const int *max_vortex, const int *vortices, const int *rhs_c
             cache.is_gpu, cache.generation, count, start, upload_end, product_end, now(),
             cache.is_gpu ? rhs_bytes : 0, cache.is_gpu ? 2 * result_bytes : 0);
 }
-

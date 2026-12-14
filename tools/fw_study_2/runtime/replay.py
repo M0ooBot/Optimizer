@@ -16,9 +16,11 @@ from .development import digest, monitor, record, utc_now
 
 ARCHIVE_SHA256 = "ccfa2516fb2f7260a30f7f2fc0b43a3ebfe3d1535b9e9166ba70687d481f9f11"
 XFOIL_SHA256 = "36627bb10154fb3f96151890dd33ac688dec9631386c0e00c9b8463e580c4cb5"
+XFOIL_REPLAY_RECOVERY_SHA256 = "28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd"
 PREFIX = "full_exported-avl-pitch4.8676/"
 ALPHAS = (0, 2, 4, 6, 8, 10)
 SECTION_FILES = ("wing.avl.af3", "wing.avl.af80", "wing.avl.af130")
+EXTENDED_SECTION_FILES = (*SECTION_FILES, "wing.avl.af45", "wing.avl.af185")
 POLAR_REYNOLDS = (75_000, 150_000, 300_000)
 POLAR_ANGLES = (-2, 0, 2, 4, 6, 8)
 MACH = .035
@@ -195,17 +197,17 @@ def load_stability(file):
     return derivatives
 
 
-def section_polars(executable, decks, output):
+def section_polars(executable, decks, output, sections=SECTION_FILES):
     from types import SimpleNamespace
 
     import numpy as np
     from tools.aero29.sections.solvers import Case, xfoil
 
-    if digest(executable) != XFOIL_SHA256:
-        raise ValueError("XFOIL binary differs from the preregistered build")
+    if digest(executable) not in {XFOIL_SHA256, XFOIL_REPLAY_RECOVERY_SHA256}:
+        raise ValueError("XFOIL binary differs from either preregistered build")
     start = perf_counter()
     cases = []
-    for section in SECTION_FILES:
+    for section in sections:
         foil = SimpleNamespace(coordinates=np.loadtxt(decks / section, skiprows=1))
         for reynolds in POLAR_REYNOLDS:
             case = Case("B19", f"{section}-{reynolds}", section, reynolds, MACH)
@@ -221,7 +223,7 @@ def write(destination, data):
         record(stream, **data)
 
 
-def suite(avl, xfoil, decks, output):
+def suite(avl, xfoil, decks, output, sections=SECTION_FILES):
     output.mkdir()
     stop = Event()
     sampler = Thread(target=monitor, args=(output / "memory.jsonl", stop, .20), daemon=True)
@@ -230,7 +232,7 @@ def suite(avl, xfoil, decks, output):
     # Only the AVL subprocess overrides this to the same four CPUs in both modes.
     startup = dict(utc=utc_now(), avl_sha256=digest(avl), xfoil_sha256=digest(xfoil),
                    roster_sha256=digest(decks / "manifest.json"), affinity=sorted(os.sched_getaffinity(0)),
-                   avl_blas_threads=4, polar_worker_count=1, python_math_threads=1)
+                   polar_sections=sections, avl_blas_threads=4, polar_worker_count=1, python_math_threads=1)
     try:
         with (output / "trials.jsonl").open("x", encoding="utf-8") as stream:
             record(stream, event="suite", **startup)
@@ -244,7 +246,7 @@ def suite(avl, xfoil, decks, output):
                         submitted_at = utc_now()
                         avl_future = executor.submit(avl_replay, avl, backend, decks, trial / "avl",
                                                      (("A", "A", ALPHAS),))
-                        polar_future = executor.submit(section_polars, xfoil, decks, trial / "polars")
+                        polar_future = executor.submit(section_polars, xfoil, decks, trial / "polars", sections)
                         avl_result = avl_future.result()
                         polar_result = polar_future.result()
                         write(trial / "result.json", dict(avl=avl_result, polars=polar_result))
@@ -290,15 +292,17 @@ def main():
         for argument in ("avl", participant, "decks"):
             run_parser.add_argument(argument, type=lambda value: Path(value).resolve(strict=True))
         run_parser.add_argument("output", type=lambda value: Path(value).resolve())
+        if name == "suite":
+            run_parser.add_argument("--extended-polars", action="store_true")
     args = parser.parse_args()
     if args.action == "prepare":
         prepare(args.archive, args.decks)
     elif args.action == "suite":
-        suite(args.avl, args.xfoil, args.decks, args.output)
+        suite(args.avl, args.xfoil, args.decks, args.output,
+              EXTENDED_SECTION_FILES if args.extended_polars else SECTION_FILES)
     else:
         recovery(args.avl, args.stock, args.decks, args.output)
 
 
 if __name__ == "__main__":
     main()
-

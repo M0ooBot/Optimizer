@@ -42,4 +42,3 @@ The recovered nine-polar case produced 54 supported observations in both modes a
 ### Scoped direct control
 
 Run one separate stock-client `investigate` request attached to the cold public B19 parent in the isolated earlier input directory. Explicit selections are warm expected original W7, warm expected forward cruise OFF and ON trims, and the complete existing warm grid. Include queue, bound inputs, all underlying direct calculations, native fallbacks, cleanup and atomic publication. Use CPUs 0–7 with the same CPU budget as the public/progressive requests and both input/solver hash bindings equal to the parent. This supplemental scoped control has different output coverage from either full development screen and a single timing sample. Extra stages (packaging, roll, launch speed and cruise category summaries) remain identified by their actual measured tasks in the development request. Full verification remains separate.
-

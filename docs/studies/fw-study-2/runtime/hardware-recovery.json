@@ -1,0 +1,125 @@
+{
+  "replays": {
+    "stock-a": {
+      "changes": [],
+      "matrix_generations": [],
+      "states": [
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 5.196976186001848
+    },
+    "stock-b": {
+      "changes": [],
+      "matrix_generations": [],
+      "states": [
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 5.114459670003271
+    },
+    "cpu-fresh-a": {
+      "changes": [],
+      "matrix_generations": [
+        2
+      ],
+      "states": [
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 0.7660269410043838
+    },
+    "cpu-fresh-b": {
+      "changes": [],
+      "matrix_generations": [
+        2
+      ],
+      "states": [
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 0.7730314979999093
+    },
+    "cpu-aba": {
+      "changes": [],
+      "matrix_generations": [
+        2,
+        4,
+        6
+      ],
+      "states": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 1.8273295199978747
+    },
+    "cpu-failed": {
+      "changes": [],
+      "matrix_generations": [
+        2
+      ],
+      "states": [
+        "ok",
+        "unavailable",
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 0.9962430279992986
+    },
+    "gpu-fresh-a": {
+      "changes": [],
+      "matrix_generations": [
+        2
+      ],
+      "states": [
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 1.7909256459970493
+    },
+    "gpu-fresh-b": {
+      "changes": [],
+      "matrix_generations": [
+        2
+      ],
+      "states": [
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 1.2333271359966602
+    },
+    "gpu-aba": {
+      "changes": [],
+      "matrix_generations": [
+        2,
+        4,
+        6
+      ],
+      "states": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 2.259549814996717
+    },
+    "gpu-failed": {
+      "changes": [],
+      "matrix_generations": [
+        2
+      ],
+      "states": [
+        "ok",
+        "unavailable",
+        "ok"
+      ],
+      "process_status": 0,
+      "elapsed_s": 1.3213256130038644
+    }
+  },
+  "real_geometry_change": true,
+  "stock_a_cl": 0.2302720989678154,
+  "stock_b_cl": 0.2591965392096132
+}
