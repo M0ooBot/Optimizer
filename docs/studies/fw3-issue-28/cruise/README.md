@@ -43,7 +43,7 @@ The nominal 12 m/s state has normal residual −0.000428 N and pitch residual +0
 | 16 | Finned AVL + NeuralFoil streamwise | 8.973 | 0.15859 | 0.38157 | 0.13158 | 0.67174 |
 | 16 | Finned AVL + NeuralFoil perpendicular | 8.973 | 0.15859 | 0.29885 | 0.07312 | 0.53057 |
 
-At 12 m/s the perpendicular convention lacks a lift-matched increasing polar branch on 42 strips at the shared powered state and 44 strips at the power-off seed of its retrim. The shared powered refusals span 60.16–97.66 mm on each half, where the projected section CL is 1.24–1.42. At the 16 m/s powered state, the lowest projected section Reynolds number is about 23,300. For the streamwise alternative, about 15.4% of strip area at 12 m/s and 23.7% at 16 m/s sit outside the clean MH45 drag-test Reynolds range. The main uncertainty concerns the swept and deflected section polars, transition, and viscous junction and installation drag. [Cruise scorecard](b19-cruise.json)
+At 12 m/s the perpendicular convention lacks a lift-matched increasing polar branch on 42 strips at the shared powered state and 44 strips at the power-off seed of its retrim. The shared powered refusals span 60.16–97.66 mm on each half, where the projected section CL is 1.24–1.42. At the 16 m/s powered state, the lowest projected section Reynolds number is about 23,300. For the streamwise alternative, about 15.4% of strip area at 12 m/s and 23.7% at 16 m/s sit outside the clean MH45 drag-test Reynolds range. The stock MH45 benchmark gives a NeuralFoil mean matched-lift drag bias of −0.00092 and MAE of 0.00169 across 32 clean-section observations with joint solver coverage. Those sectional scores establish the scale of the stock polar comparison. The installed uncertainties include the swept and deflected section polars, transition, and viscous junction and installation drag. [Cruise scorecard](b19-cruise.json) · [MH45 measurements and B19 section sensitivities](../sections/README.md)
 
 The predeclared ±0.005 CD corresponds to ±0.109 N at 12 m/s and ±0.194 N at 16 m/s, or ±1.31 and ±3.10 aerodynamic watts respectively. Propagated through the installed power model at the production trim attitude, the 12 m/s interval is 15.52–19.34 electrical W and 44.28–55.19 min. At 16 m/s it is 24.07–32.79 electrical W and 26.06–35.55 min. All evaluated powered rows and those sensitivity endpoints clear the eight-minute design target under the model assumptions. The propeller operating point uses the catalog's wind-tunnel table and a 14.31456 Wh usable pack budget. [Sensitivity rows](b19-cruise.json) · [W11 target](../../../PLAN-FLYING-WING.md)
 
@@ -83,6 +83,8 @@ The fresh full-wing AVL centre state at 12 m/s and 5.89444° with neutral elevon
 | 3.39444° | 1.53425 | 0.070435 | +0.25617 | +0.040400 |
 | 5.89444° | 6.57594 | 0.301891 | +0.18145 | +0.028615 |
 | 8.39444° | 11.62520 | 0.533695 | +0.10096 | +0.015923 |
+
+The full neutral CFD pair at the same angles and CG gives a body-normal secant neutral point at 329.263 mm aft and a 7.822% MAC static margin. The neutral point is 7.273 mm or 2.50% MAC aft of the equivalent AVL secant, within the provisional review band. Its moment slope is −0.006816 per degree. At 8.39444° its Cm is −0.01251 while the AVL value is +0.01592. The pair uses a fully turbulent SA model on one finned grid. It provides a neutral-surface numerical comparison. Deflected trim and absolute pitching moment still require independent evidence. Retain AVL's pitch authority. [CFD force and moment secant](../cfd/comparison.json)
 
 ## Replay
 
