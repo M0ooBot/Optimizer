@@ -37,9 +37,9 @@ def install_doubles():
             "strip_id", "surface", "leading_edge_xyz_m", "edge_start_xyz_m", "edge_end_xyz_m", "area_m2", "chord_m",
             "span_width_m", "cl_local", "cl_normal", "cd_local", "force_body_n", "force_wind_n",
         ), 1)
-        strip.update(surface="wing right", leading_edge_xyz_m=[0., .1, 0.])
+        strip.update(surface="wing right", leading_edge_xyz_m=[0., .1, 0.], force_body_n=[0., 0., 0.])
         totals = dict(lift_n=9., force_body_n=[0., 0., -9.], force_wind_n=[0., 0., -9.],
-                      trefftz_induced_drag_n=1., coefficients={"CDff": .01})
+                      trefftz_induced_drag_n=1., coefficients={"CDff": .01}, moment_body_about_cg_nm=[0., 0., 0.])
         loads = dict(condition=prepared.geometry["condition"], state={"cg_xyz_m": [0., 0., 0.]}, support="direct",
                      axes={"method": 1}, totals=totals, closure={"tolerance_n": 1.},
                      solver=prepared.bindings["solver"], strips=[strip])
@@ -64,7 +64,7 @@ def install_doubles():
             source_sha256={name: sha256(b"native").hexdigest() for name in m2.AVL_REFERENCE_SOURCES},
             counts=result.counts, force=dict(body_n=[0., 0., -9.], wind_n=[0., 0., -9.], closure=result.loads["closure"]),
             moment=dict(strips=moments, body_about_reference_nm=zeros, body_about_cg_nm=zeros,
-                        strip_sum_body_about_reference_nm=zeros, strip_residual_body_nm=zeros, tolerance_nm=.01),
+                        strip_sum_body_about_reference_nm=zeros, strip_residual_body_nm=zeros, tolerance_nm=1.),
             reference=dict(dimensions=dict(area_m2=1., span_m=1., chord_m=1.), point_geometry_m=zeros,
                            actual_cg_geometry_m=zeros),
             mesh=dict(lattice_sha256={"airplane.avl": sha256(b"native").hexdigest()},
@@ -81,11 +81,11 @@ def install_doubles():
                     coverage=dict(total_strips=1, supported_strips=0, missing_strip_ids=[1], complete=False,
                                   total_area_m2=1., supported_area_m2=0., area_fraction=0.),
                     drag_budget=dict(supports_dependent_power=False, profile_drag_n=None, total_drag_n=None,
-                                     known_profile_drag_n=0., trefftz_induced_drag_n=1.,
+                                     known_profile_drag_n=0., trefftz_induced_drag_n=1., tip_blend_and_fin_profile_drag_n=None,
                                      omissions=["installation"], reasons=["missing section support"]),
                     source_sha256={name: sha256(b"native").hexdigest() for name in m2.PROFILE_REFERENCE_SOURCES},
                     strips=[dict(strip_id=1, section_cd=None, profile_drag_n=None, reason="support",
-                                 surface="wing right", leading_edge_xyz_m=[0., .1, 0.], area_m2=1.,
+                                 surface="wing right", region="tip_blend_or_fin", leading_edge_xyz_m=[0., .1, 0.], area_m2=1.,
                                  chord_m=1., target_cl=1., mach=.04, reynolds=8e4)],
                     timing_s={"total": .01})
 
@@ -107,13 +107,21 @@ def install_doubles():
                     evidence["moment"]["strips"][0]["quarter_chord_xyz_m"] = [0.]
                 if method == "avl" and mode == "missing_avl_force":
                     evidence["force"].pop("body_n")
-                if method == "profile" and mode == "bad_total":
+                if method == "avl" and mode == "missing_derivative":
+                    evidence["stability"]["coefficients"].pop("CLa")
+                if method == "avl" and mode == "fabricated_moments":
+                    for key in ("body_about_reference_nm", "body_about_cg_nm", "strip_sum_body_about_reference_nm"):
+                        evidence["moment"][key] = [0., 2., 0.]
+                if method == "profile" and mode == "partial_tip":
+                    evidence["drag_budget"]["tip_blend_and_fin_profile_drag_n"] = 0.
+                if method == "profile" and mode in {"bad_total", "bad_tip"}:
                     row = evidence["strips"][0]
                     row.update(section_cd=.1, profile_drag_n=.5)
                     evidence["status"] = "complete"
                     evidence["coverage"].update(supported_strips=1, missing_strip_ids=[], complete=True)
                     evidence["drag_budget"].update(supports_dependent_power=True, known_profile_drag_n=.5,
-                                                   profile_drag_n=.5, total_drag_n=2.)
+                                                   profile_drag_n=.5, total_drag_n=2. if mode == "bad_total" else 1.5,
+                                                   tip_blend_and_fin_profile_drag_n=.5 if mode == "bad_total" else .4)
                 if method == "profile" and mode == "bad_digest":
                     evidence["source_sha256"]["strips.txt"] = "1" * 64
                 if method == "profile" and mode == "bad_profile_geometry":
@@ -157,6 +165,10 @@ def injected(case, monkeypatch):
     ("bad_moments", "Inconsistent M2 avl reference evidence"),
     ("missing_avl_force", "Malformed M2 avl reference evidence"),
     ("bad_total", "Inconsistent M2 profile reference evidence"),
+    ("missing_derivative", "Inconsistent M2 avl reference evidence"),
+    ("fabricated_moments", "Inconsistent M2 avl reference evidence"),
+    ("bad_tip", "Inconsistent M2 profile reference evidence"),
+    ("partial_tip", "Inconsistent M2 profile reference evidence"),
     ("bad_digest", "Inconsistent M2 profile reference evidence"),
     ("bad_profile_geometry", "Inconsistent M2 profile reference evidence"),
 ])

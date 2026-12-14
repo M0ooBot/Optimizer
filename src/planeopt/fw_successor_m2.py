@@ -188,7 +188,7 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
         require([row["strip_id"] for row in rows] == native_ids)
         for row, bound in zip(rows, native, strict=True):
             require(type(row["strip_id"]) is int and isinstance(row["surface"], str) and bool(row["surface"])
-                    and _vector(row["leading_edge_xyz_m"]))
+                    and row["region"] in {"wing", "tip_blend_or_fin"} and _vector(row["leading_edge_xyz_m"]))
             require(all(_number(row[key]) and row[key] > 0 for key in ("area_m2", "chord_m", "mach", "reynolds"))
                     and _number(row["target_cl"]))
             require(all(row[key] == bound[key] for key in ("surface", "leading_edge_xyz_m", "area_m2", "chord_m"))
@@ -212,8 +212,13 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
             require(_number(induced) and induced >= 0 and isclose(induced, native_induced, abs_tol=1e-10))
         else:
             require(induced is None)
-        require(profile_drag is None if not complete else _number(profile_drag) and profile_drag >= 0
-                and isclose(profile_drag, known, abs_tol=1e-10))
+        tip_drag = budget["tip_blend_and_fin_profile_drag_n"]
+        if complete:
+            tip_sum = fsum(row["profile_drag_n"] for row in rows if row["region"] == "tip_blend_or_fin")
+            require(_number(profile_drag) and profile_drag >= 0 and isclose(profile_drag, known, abs_tol=1e-10)
+                    and _number(tip_drag) and tip_drag >= 0 and isclose(tip_drag, tip_sum, abs_tol=1e-10))
+        else:
+            require(profile_drag is tip_drag is None)
         total = budget["total_drag_n"]
         if status == "complete":
             require(complete and induced is not None and _number(total) and total >= 0
@@ -225,6 +230,11 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
 
 
 def _validate_avl(evidence, loads, native_ids, require):
+    from .fw_successor_avl import transfer_body_moment
+
+    def matches(actual, expected):
+        return _vector(actual) and all(isclose(a, b, abs_tol=1e-11) for a, b in zip(actual, expected, strict=True))
+
     require(evidence["support"] == loads["support"] and evidence["axes"] == loads["axes"])
     force, reference, moment, mesh, stability, induced = (
         evidence[key] for key in ("force", "reference", "moment", "mesh", "stability", "induced_drag")
@@ -237,15 +247,31 @@ def _validate_avl(evidence, loads, native_ids, require):
     require(all(_number(dimensions[key]) and dimensions[key] > 0 for key in ("area_m2", "span_m", "chord_m"))
             and _vector(reference["point_geometry_m"]) and _vector(reference["actual_cg_geometry_m"])
             and reference["actual_cg_geometry_m"] == loads["state"]["cg_xyz_m"])
-    require(all(_vector(moment[key]) for key in ("body_about_reference_nm", "body_about_cg_nm",
-                                                "strip_sum_body_about_reference_nm", "strip_residual_body_nm"))
-            and _number(moment["tolerance_nm"]) and moment["tolerance_nm"] > 0
-            and all(abs(value) <= moment["tolerance_nm"] for value in moment["strip_residual_body_nm"]))
+    cg = loads["state"]["cg_xyz_m"]
+    native_reference = totals.get("reference_xyz_m", cg)
+    native_moment = totals.get("moment_body_about_reference_nm", totals.get("moment_body_about_cg_nm"))
+    require(reference["point_geometry_m"] == native_reference and _vector(native_moment))
+    require(matches(moment["body_about_reference_nm"], native_moment)
+            and matches(moment["body_about_cg_nm"], transfer_body_moment(
+                native_moment, force["body_n"], native_reference, cg
+            )))
     moments = moment["strips"]
     require([row["strip_id"] for row in moments] == native_ids)
-    require(all(type(row["strip_id"]) is int and all(_vector(row[key]) for key in (
-        "quarter_chord_xyz_m", "moment_body_about_quarter_chord_nm", "moment_body_about_reference_nm",
-    )) for row in moments))
+    for row, strip in zip(moments, loads["strips"], strict=True):
+        require(type(row["strip_id"]) is int and _vector(row["quarter_chord_xyz_m"])
+                and _vector(row["moment_body_about_quarter_chord_nm"]))
+        require(matches(row["moment_body_about_reference_nm"], transfer_body_moment(
+            row["moment_body_about_quarter_chord_nm"], strip["force_body_n"], row["quarter_chord_xyz_m"],
+            native_reference,
+        )))
+    strip_sum = [fsum(row["moment_body_about_reference_nm"][axis] for row in moments) for axis in range(3)]
+    residual = [summed - direct for summed, direct in zip(strip_sum, native_moment, strict=True)]
+    tolerance = loads["closure"]["tolerance_n"] * max(dimensions["span_m"], dimensions["chord_m"])
+    require(matches(moment["strip_sum_body_about_reference_nm"], strip_sum)
+            and matches(moment["strip_residual_body_nm"], residual)
+            and _number(moment["tolerance_nm"]) and tolerance > 0
+            and isclose(moment["tolerance_nm"], tolerance, abs_tol=1e-12)
+            and all(abs(value) <= tolerance for value in residual))
     surfaces = mesh["surfaces"]
     require(bool(surfaces) and all(isinstance(row["name"], str) and bool(row["name"])
                                    and type(row["chordwise_panels"]) is int and row["chordwise_panels"] > 0
