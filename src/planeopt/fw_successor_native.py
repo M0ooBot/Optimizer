@@ -29,6 +29,9 @@ class PreparedNative:
     geometry: dict
     bindings: dict
     avl: object
+    vsm_airplane: object = None
+    vsm_geometry: object = None
+    full_airplane: object = None
 
 
 @dataclass(frozen=True)
@@ -162,7 +165,8 @@ def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=Non
                   versions={name: version(name) for name in ("aerosandbox", "numpy", "scipy")})
     bindings = dict(engine=ENGINE, policy=POLICY, revision=revision, input_hashes=bound.hashes,
                     model_sha256=fingerprint._package_digest().hex(), solver=solver, fins=fins)
-    return PreparedNative(geometry, bindings, analysis)
+    return PreparedNative(geometry, bindings, analysis, bound.candidate.bare_airplane,
+                          bound.candidate.fw_geometry, bound.candidate.airplane)
 
 
 class NativeCutoff(TimeoutError):
@@ -187,7 +191,7 @@ def run_native(prepared, work_dir, *, cutoff=None, on_invocation=None, on_before
         return _run(prepared, Path(folder), cutoff, on_invocation, on_before_invocation)
 
 
-def _run(prepared, directory, cutoff, on_invocation, on_before_invocation):
+def _run(prepared, directory, cutoff, on_invocation, on_before_invocation, *, fixed_state=None):
     geometry, avl = prepared.geometry, prepared.avl
     condition = geometry["condition"]
     q = .5 * condition["density_kg_m3"] * condition["speed_ms"] ** 2
@@ -197,7 +201,8 @@ def _run(prepared, directory, cutoff, on_invocation, on_before_invocation):
     content = avl.write_avl(lattice)
     lattice.write_text(content.replace(str(directory) + "/", "").replace(str(directory) + chr(92), ""),
                        encoding="utf-8")
-    commands = [*avl._default_keystroke_file_contents(), f"a c {target_cl:.12g}", "d1 pm 0",
+    trim_commands = [f"a c {target_cl:.12g}", "d1 pm 0"] if fixed_state is None else []
+    commands = [*avl._default_keystroke_file_contents(), *trim_commands,
                 "x", "ft totals.txt", "fsb body.txt", "st stability.txt", "mrf", "fs strips.txt",
                 "cpom", "", "quit", ""]
     deck = "\n".join(commands).encode("ascii")
@@ -247,7 +252,7 @@ def _run(prepared, directory, cutoff, on_invocation, on_before_invocation):
     if not banner:
         raise ValueError("Missing or invalid AVL version banner")
     iterations = re.findall(r"^\s*(\d+)\s+(?:[+-]?\d\.\d+E[+-]\d+\s+){6}[+-]?\d\.\d+E[+-]\d+\s*$", logs, re.M)
-    loads = _loads(prepared, artifacts, q, weight, target_cl)
+    loads = _loads(prepared, artifacts, q, weight, target_cl, fixed_state=fixed_state)
     _budget(cutoff)
     loads["solver"] = dict(loads["solver"], avl_version=banner[1],
                            cdcl_warning_count=logs.count("* CDCL: input CL data out of order"))
@@ -268,7 +273,7 @@ def _totals(raw):
     if "Standard axis orientation" not in raw:
         raise ValueError("Unexpected AVL total force axes")
     keys = ("Alpha", "Beta", "Mach", "pb/2V", "qc/2V", "rb/2V", "pitch", "roll",
-            "CLtot", "CDtot", "CYtot", "CXtot", "CZtot", "Cltot", "Cmtot", "Cntot", "CDff",
+            "CLtot", "CDtot", "CYtot", "CXtot", "CZtot", "Cltot", "Cmtot", "Cntot", "CDvis", "CDind", "CDff",
             "Sref", "Cref", "Bref", "Xref", "Yref", "Zref")
     coefficients = {}
     for key in keys:
@@ -296,10 +301,13 @@ def _validate_stability(raw, coefficients, counts):
     keys = [f"{coefficient}{variable}" for coefficient in ("CL", "CY", "CD", "Cl", "Cm", "Cn")
             for variable in ("a", "b", "p", "q", "r", "d01", "d02")]
     keys.extend(("CDffd01", "CDffd02", "ed01", "ed02", "Xnp"))
+    values = {}
     for key in keys:
         match = re.search(rf"(?<!\S){key}\s*=\s*(\S+)", derivatives)
         if not match or not isfinite(float(match[1])):
             raise ValueError(f"Missing or nonfinite AVL stability derivative or value {key}")
+        values[key] = float(match[1])
+    return values
 
 
 def _native_strips(raw):
@@ -313,6 +321,9 @@ def _native_strips(raw):
         surface, chordwise, count, first = map(int, _numbers(lines[index + 2], 4))
         if count <= 0 or chordwise <= 0 or surface != len(surfaces) + 1:
             raise ValueError("Invalid surface or strip counts in AVL STRP")
+        fields = "j, Xle, Yle, Zle, Chord, Area, c_cl, ai, cl_perp, cl, cd, cdv, cm_c/4, cm_LE, C.P.x/c"
+        if lines[index + 7].strip() != fields:
+            raise ValueError("Unexpected AVL STRP field order")
         rows = [_numbers(line, 15) for line in lines[index + 8:index + 8 + count]]
         if [row[0] for row in rows] != list(range(first, first + count)):
             raise ValueError("Incomplete or unordered AVL STRP")
@@ -369,7 +380,15 @@ def _native_boundaries(raw):
     return surfaces
 
 
-def _loads(prepared, artifacts, q, weight, target_cl):
+def _moment_evidence(moment_body, rotation, reference_xyz, fixed_state):
+    moment_wind = (rotation @ moment_body).tolist()
+    if fixed_state is None:
+        return dict(moment_body_about_cg_nm=moment_body.tolist(), moment_wind_about_cg_nm=moment_wind)
+    return dict(moment_body_about_reference_nm=moment_body.tolist(), moment_wind_about_reference_nm=moment_wind,
+                reference_xyz_m=reference_xyz)
+
+
+def _loads(prepared, artifacts, q, weight, target_cl, *, fixed_state=None):
     def raw(name):
         return artifacts[name].decode("ascii")
 
@@ -378,17 +397,20 @@ def _loads(prepared, artifacts, q, weight, target_cl):
     counts = _total_counts(totals)
     _validate_stability(raw("stability.txt"), coeff, counts)
     validity = _validity_gap({"alpha": coeff["Alpha"], "pitch": coeff["pitch"]}, cl=target_cl, cm=0.)
-    if validity:
+    if validity and fixed_state is None:
         raise ValueError(validity)
     target = dict(CLtot=target_cl, Cmtot=0., roll=0., Beta=0., Mach=0.)
+    if fixed_state is not None:
+        target = dict(fixed_state, Beta=0., Mach=0.)
     target.update({key: 0. for key in ("pb/2V", "qc/2V", "rb/2V")})
     if any(abs(coeff[key] - value) > .0001 for key, value in target.items()):
-        raise ValueError("AVL did not reach the requested power-off trim")
+        raise ValueError("AVL did not reach the requested attached-flow state")
 
     geometry = prepared.geometry
     ref = geometry["reference_dimensions"]
     area, span, chord = ref["area_m2"], ref["span_m"], ref["chord_m"]
-    inputs = (area, chord, span, *geometry["mass"]["cg_xyz_m"])
+    reference_xyz = geometry["mass"]["cg_xyz_m"] if fixed_state is None else list(prepared.avl.xyz_ref)
+    inputs = (area, chord, span, *reference_xyz)
     native_ref = dict(zip(("Sref", "Cref", "Bref", "Xref", "Yref", "Zref"), inputs, strict=True))
     if any(abs(coeff[key] - value) > 0.00005 * max(1., abs(value)) for key, value in native_ref.items()):
         raise ValueError("AVL reference geometry or CG does not match the requested case")
@@ -430,7 +452,7 @@ def _loads(prepared, artifacts, q, weight, target_cl):
             rows.append(dict(strip_id=station, surface=name, leading_edge_xyz_m=[x, y, z],
                              edge_start_xyz_m=start.tolist(), edge_end_xyz_m=end.tolist(),
                              area_m2=strip_area, chord_m=strip_chord, span_width_m=width,
-                             cl_local=row[10], cl_normal=row[9], cd_local=row[11],
+                             cl_local=row[9], cl_normal=row[8], cd_local=row[10],
                              force_body_n=strip_force.tolist(), force_wind_n=(rotation @ strip_force).tolist()))
     if body or [row["strip_id"] for row in rows] != list(range(1, len(rows) + 1)):
         raise ValueError("Unexpected or missing strip IDs")
@@ -443,7 +465,7 @@ def _loads(prepared, artifacts, q, weight, target_cl):
     if any(abs(component) > tolerance for residual in errors.values() for component in residual):
         raise ValueError(f"AVL strip and total force closure failed at {tolerance:g} N: {errors}")
     return dict(
-        method="direct AVL native cruise trim", support="direct attached-flow model",
+        method="direct AVL native cruise trim" if fixed_state is None else "direct AVL native fixed command", support="direct attached-flow model",
         condition=geometry["condition"], solver=prepared.bindings["solver"],
         axes=dict(geometry=["aft", "right", "up"], body=["forward", "right", "down"],
                   wind=["along velocity", "right at zero sideslip", "down normal to velocity"],
@@ -452,8 +474,7 @@ def _loads(prepared, artifacts, q, weight, target_cl):
         state=dict(alpha_deg=coeff["Alpha"], pitch_deg=coeff["pitch"], roll_deg=coeff["roll"],
                    cg_xyz_m=geometry["mass"]["cg_xyz_m"], target_cl=target_cl, q_pa=q, weight_n=weight),
         totals=dict(force_body_n=force_body.tolist(), force_wind_n=force_wind.tolist(),
-                    moment_body_about_cg_nm=moment_body.tolist(),
-                    moment_wind_about_cg_nm=(rotation @ moment_body).tolist(),
+                    **_moment_evidence(moment_body, rotation, reference_xyz, fixed_state),
                     lift_n=-float(force_wind[2]), drag_n=-float(force_wind[0]),
                     trefftz_induced_drag_n=q_area * coeff["CDff"], coefficients=coeff),
         closure=dict(**errors, tolerance_n=tolerance, strip_force_body_n=summed_body.tolist(),
