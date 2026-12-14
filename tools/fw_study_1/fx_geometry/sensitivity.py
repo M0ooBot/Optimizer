@@ -149,10 +149,13 @@ def run_variant(job):
 def reduce(out, names, avl_out=None):
     observed=pd.read_csv(MEASUREMENTS)
     names=[name for name in names if name!="historical-six-sevenths"]
-    predictions=score.read_predictions([path for name in names for path in sorted((out/name).glob("*.csv"))]).copy()
-    avl = (pd.concat([pd.read_csv(avl_out/f"{name}-avl.csv") for name in names],ignore_index=True)
-           if avl_out else pd.read_csv(NATIVE).query("solver=='AVL'").assign(configuration="baseline"))
-    predictions=pd.concat([predictions,avl],ignore_index=True)
+    inputs = [path for name in names for path in sorted((out/name).glob("*.csv"))]
+    if avl_out:
+        inputs.extend(avl_out/f"{name}-avl.csv" for name in names)
+    predictions = score.read_predictions(inputs)
+    if not avl_out:
+        archived_avl = pd.read_csv(NATIVE).query("solver=='AVL'").assign(configuration="baseline")
+        predictions = pd.concat([predictions,archived_avl],ignore_index=True)
     points,_=score.points_and_peaks(observed,predictions)
     peaks=peak_comparisons(observed,predictions)
     peaks.to_csv(out/"geom-peaks.csv",index=False)
