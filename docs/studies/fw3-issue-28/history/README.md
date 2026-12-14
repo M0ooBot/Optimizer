@@ -229,7 +229,7 @@ meets the lift settling criterion but misses the last-80 residual
 criterion and has no second grid. Its 0.0165 N net difference is on
 the scale of combined force drift. The small area with reversed
 projected wall traction cannot locate physical first separation.
-[Historical 6° continuation and matched-lift evidence](../cfd/README.md#historical-and-measured-checks)
+[C4 6°](../cfd/c4-alpha-6.json), [C4 shear 6°](../cfd/c4-sweep-only-alpha-6.json), [Historical 6° comparison](../cfd/README.md#historical-and-measured-checks)
 
 The dimensional lift redistribution is small, and the SA runs use a
 fully turbulent model without boundary-layer mesh layers. The C4 pair
@@ -239,6 +239,33 @@ authority. It leaves the stall rationale for C5 unresolved and gives no
 basis to reverse the design. Keep the independent designer span limit.
 The [decision log](../decision-log.csv) retains the separate trim and
 estimator-bias decisions.
+
+## Launch trim and speed basis
+
+The [native stock AVL replay](launch-trim.json) uses each historical
+finned export, archived pack-forward CG and mass, no power, and a
+level-lift target at zero pitch moment. It reproduces the archived angles
+and elevon commands to their printed precision before changing speeds.
+
+| Warm power-off comparison | Speed, m/s | Symmetric elevon, deg |
+| --- | ---: | ---: |
+| C4 at its archived launch speed | 9.179 | −4.014 |
+| C5 at C4's speed | 9.179 | −6.791 |
+| C5 at its archived launch speed | 9.628 | −5.777 |
+
+With speed held fixed, C5 requires 2.78° more nose-up command than C4.
+C5's higher archived launch speed recovers 1.01° of that difference.
+The shared-speed C5 command exceeds the nominal 6.7° W3 reference by
+0.09°. This isolated power-off result does not establish the complete
+±2° W3 band, powered launch or flight clearance. For cold C5, changing
+speed from the historical estimator's assumed 9.90 to the saved
+9.110 m/s increases the required nose-up command by 1.57°, from −4.617°
+to −6.186°. The original estimator at 9.90 m/s gave −4.41° at CL 0.46,
+while the exact model's load target there is 0.434. Holding speed
+accounts for much of the apparent estimator discrepancy. Independent
+pitch and elevon authority remain unverified, and using alternative W7
+fits to propagate speed into powered climb and the full CG interval
+stays open. [W3 and W10 criteria](../../../PLAN-FLYING-WING.md)
 
 ## Repeat
 
@@ -283,6 +310,8 @@ export PYTHONPATH="$PWD/src:$PWD"
     --avl ~/.local/bin/avl --alphas 0 4 --match-cl .20 .25 \
     --models finned --cases c4 c4-sweep-only c5 \
     --output "$scratch/finned" --summary "$results/finned-matrix.json"
+"$py" -m tools.aero29.history.launch_trim --c4 "$c4" --c5 "$c5" \
+    --avl ~/.local/bin/avl --output "$results/launch-trim.json"
 "$py" -m unittest tools.aero29.history.test_history
 ~~~
 

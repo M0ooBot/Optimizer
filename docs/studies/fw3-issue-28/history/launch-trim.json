@@ -1,0 +1,133 @@
+{
+  "avl_binary_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "power_state": "off",
+  "basis": "archived CG and mass, target level lift and zero pitch moment",
+  "results": {
+    "c4": {
+      "warm": {
+        "atmosphere": {
+          "input": "pressure_temperature",
+          "density_altitude_m": null,
+          "pressure_pa": 99535.95631091257,
+          "temperature_k": 293.15,
+          "density_kg_m3": 1.1828451563007547,
+          "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+        },
+        "archived_alpha_deg": 4.06686,
+        "archived_deflection_deg": -4.01425,
+        "states": {
+          "saved_launch_basis": {
+            "speed_ms": 9.179163359227031,
+            "cg_xyz_m": [
+              0.18036526445045903,
+              2.016507464970455e-20,
+              0.0003793806966396749
+            ],
+            "mass_kg": 0.9012492547163965,
+            "target_cl": 0.5285588831514809,
+            "solved_cl": 0.52856,
+            "cm": 0.0,
+            "alpha_deg": 4.06686,
+            "deflection_deg": -4.01425,
+            "chordwise": 12.0,
+            "strip_count": 358.0
+          }
+        }
+      }
+    },
+    "c5": {
+      "warm": {
+        "atmosphere": {
+          "input": "pressure_temperature",
+          "density_altitude_m": null,
+          "pressure_pa": 99535.95631091257,
+          "temperature_k": 293.15,
+          "density_kg_m3": 1.1828451563007547,
+          "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+        },
+        "archived_alpha_deg": 3.83861,
+        "archived_deflection_deg": -5.77715,
+        "states": {
+          "saved_launch_basis": {
+            "speed_ms": 9.628079756245505,
+            "cg_xyz_m": [
+              0.18899322716497266,
+              1.9867444028841737e-20,
+              0.0018228759883224845
+            ],
+            "mass_kg": 0.9147507083932752,
+            "target_cl": 0.4929066567130042,
+            "solved_cl": 0.49291,
+            "cm": 0.0,
+            "alpha_deg": 3.83861,
+            "deflection_deg": -5.77715,
+            "chordwise": 12.0,
+            "strip_count": 396.0
+          },
+          "original_c4_warm_launch_speed": {
+            "speed_ms": 9.179163359227031,
+            "cg_xyz_m": [
+              0.18899322716497266,
+              1.9867444028841737e-20,
+              0.0018228759883224845
+            ],
+            "mass_kg": 0.9147507083932752,
+            "target_cl": 0.5422978015356306,
+            "solved_cl": 0.5423,
+            "cm": -0.0,
+            "alpha_deg": 4.67525,
+            "deflection_deg": -6.79105,
+            "chordwise": 12.0,
+            "strip_count": 396.0
+          }
+        }
+      },
+      "cold": {
+        "atmosphere": {
+          "input": "pressure_temperature",
+          "density_altitude_m": null,
+          "pressure_pa": 99535.95631091257,
+          "temperature_k": 273.15,
+          "density_kg_m3": 1.2694528924384634,
+          "dynamic_viscosity_pa_s": 1.716079266245527e-05
+        },
+        "archived_alpha_deg": 4.17771,
+        "archived_deflection_deg": -6.18553,
+        "states": {
+          "saved_launch_basis": {
+            "speed_ms": 9.110079146332593,
+            "cg_xyz_m": [
+              0.18899322716497266,
+              1.9867444028841737e-20,
+              0.0018228759883224845
+            ],
+            "mass_kg": 0.9147507083932752,
+            "target_cl": 0.5129925380812997,
+            "solved_cl": 0.51299,
+            "cm": 0.0,
+            "alpha_deg": 4.17771,
+            "deflection_deg": -6.18553,
+            "chordwise": 12.0,
+            "strip_count": 396.0
+          },
+          "estimator_c5_cold_assumed_speed": {
+            "speed_ms": 9.9,
+            "cg_xyz_m": [
+              0.18899322716497266,
+              1.9867444028841737e-20,
+              0.0018228759883224845
+            ],
+            "mass_kg": 0.9147507083932752,
+            "target_cl": 0.43439514112682703,
+            "solved_cl": 0.4344,
+            "cm": -0.0,
+            "alpha_deg": 2.85923,
+            "deflection_deg": -4.61713,
+            "chordwise": 12.0,
+            "strip_count": 396.0
+          }
+        }
+      }
+    }
+  }
+}
