@@ -1,12 +1,12 @@
 # Study 2 | Integration and performance
 
-Experimental plan · 14 December 2026 · Start after reviewing [Study 1](FW_STUDY_1_STALL_BRIEF.md)
+Experimental plan · 14 December 2026 · Start after reviewing [Study 1](FW_STUDY_1_STALL_BRIEF.md) and [Study 1B](FW_STUDY_1B_STALL_METHODS.md)
 
 **Decision.** Which parts of the [proposed architecture](../FW_SOLVER_ARCHITECTURE.md) preserve the required evidence while delivering useful results within 60 seconds and routine completion within 3–5 minutes? Keep experiments separate from production. Do not change an aircraft requirement as a consequence of timing results.
 
 ## Establish comparable workloads
 
-1. Record the Study 1 disposition of each low-speed quantity. Use supported methods within their validated range. Keep unresolved questions visible. If the nonlinear model remains unqualified, continue the independent integration tests and retain the original W7 comparison.
+1. Record the Study 1 disposition of each low-speed quantity and the Study 1B evidence for each design variable. Keep directional guidance separate from absolute limits. Use supported methods within their validated range. Keep unresolved questions visible. If the nonlinear model remains unqualified, continue the independent integration tests and retain the original W7 comparison.
 2. Freeze versions, settings, resource mode, input manifests, direct reference methods, cases and tolerances before each comparison. Start with the [existing fixtures](../FW_RUNTIME_FIXTURES.md), [screen results](../FW_SCREEN_RESULTS.md) and frozen B19 archive identified in Study 1. Cover all six fixture roles in [the regression suite](../FW_SOLVER_ARCHITECTURE.md#8-measure-performance-from-the-first-working-component). State what a positive control actually verifies. Record unfilled roles as gaps.
 3. Time the current public development request, direct calculations over the proposed cases and the proposed progressive request separately. Report both the common subset and the additional work. Keep full verification separate. A shorter screen cannot establish equal verification time.
 4. Run the [early CPU and GPU comparison](FW_STUDY_2_RUNTIME.md) once the optimized CPU baseline is available. Continue the CPU experiments if an accelerator build is unavailable.

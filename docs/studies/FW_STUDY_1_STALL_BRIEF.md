@@ -1,8 +1,8 @@
 # Study 1 | Can we trust the low-speed calculations?
 
-Experimental benchmark brief · 14 December 2026 · Ready for a separate run
+Experimental benchmark brief · 14 December 2026 · Completed
 
-This is the first validation study for the [flying-wing solver architecture](../FW_SOLVER_ARCHITECTURE.md). Keep integration work in [Study 2](FW_STUDY_2_INTEGRATION.md).
+This is the first validation study for the [flying-wing solver architecture](../FW_SOLVER_ARCHITECTURE.md). The [completed report](https://github.com/M0ooBot/Optimizer/blob/e5315509e90fca25a7b00b40b761a79d5dc65e8e/docs/studies/fw-study-1/README.md) leads to [Study 1B](FW_STUDY_1B_STALL_METHODS.md) before [Study 2](FW_STUDY_2_INTEGRATION.md).
 
 ## Decision to make
 

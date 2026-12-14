@@ -1,6 +1,6 @@
 # Study 2 | Early CPU and GPU concurrency benchmark
 
-Planning note for the integration study. Run after Study 1. Keep the production optimizer unchanged during this experiment.
+Planning note for the [integration study](FW_STUDY_2_INTEGRATION.md). Run after review of Study 1 and [Study 1B](FW_STUDY_1B_STALL_METHODS.md). Keep the production optimizer unchanged during this experiment.
 
 ## Question
 

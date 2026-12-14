@@ -14,7 +14,11 @@ The [agent-led aircraft design studies draft](docs/AIRCRAFT_DESIGN_STUDIES.md) d
 
 The [fixed-candidate MVP guide](docs/MVP_USAGE.md) covers the SAE and flying-wing workbooks, geometry evidence, MCP evaluations and side-by-side comparisons.
 
-The [flying-wing solver architecture](docs/FW_SOLVER_ARCHITECTURE.md) describes the planned progressive solve, performance targets and two validation studies.
+The [flying-wing solver architecture](docs/FW_SOLVER_ARCHITECTURE.md) describes the planned progressive solve, performance targets and validation studies. [Study 1B](docs/studies/FW_STUDY_1B_STALL_METHODS.md) compares three methods for assessing stall resistance.
+
+Start successor development with the [phased implementation specification](docs/FW_SOLVER_IMPLEMENTATION.md). It defines the first handoff, correctness checks and runtime benchmarks for each milestone.
+
+The [results and diagnostics specification](docs/FW_RESULTS_AND_DIAGNOSTICS.md) describes how Plane UI and design agents will inspect the same saved solver evidence.
 
 ## Quick start
 
