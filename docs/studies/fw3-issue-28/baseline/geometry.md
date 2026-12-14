@@ -1,0 +1,27 @@
+# B19 centre geometry and loading
+
+The LL centre trough appears when the curved centre planform is restored. With the outer wing held fixed, changing from a constant-chord centre continuation to the exported chord and sweep reduced LL's share within ±150 mm from 43.67% to 23.46% at 4°. The AVL share moved from 52.70% to 51.77%. At common CL 0.20 the corresponding changes were 44.10% to 19.41% in LL and 47.21% to 46.01% in AVL. The planform change also increases area from 0.22338 to 0.25577 m². The centre planform probe couples chord, area and sweep. [Scorecard](p06-scorecard.json) · [Matched neutral loads](b19-neutral-matched-lift.json)
+
+![Neutral geometry and span-loading comparison](b19-neutral-geometry-loads.png)
+
+| Cumulative geometry | LL within ±150 mm at 4° | AVL within ±150 mm at 4° | LL within ±150 mm at CL 0.20 | AVL within ±150 mm at CL 0.20 |
+|---|---:|---:|---:|---:|
+| Constant chord and sweep inboard continuation | 43.67% | 52.70% | 44.10% | 47.21% |
+| Exported centre chord and sweep | 23.46% | 51.77% | 19.41% | 46.01% |
+| Exported centre airfoil sections | 23.49% | 51.79% | 19.38% | 46.03% |
+| Exported bare wing with incidence restored | 25.20% | 52.96% | 20.58% | 47.82% |
+| Exported full wing with blends and fins | 23.36% | 55.37% | 17.97% | 44.78% |
+
+All 100 planned LL/AVL states solved at 0°, 2°, 4°, 6° and 8°, with neutral controls and with the saved +4.86756° symmetric command. Angle, speed and flow were fixed at the issue conditions, with moment reported at the saved forward CG. Each bare geometry kept the same outer section stations and profiles. The constant centre extends the panel-joint chord, chordwise position, incidence and profile back to the centreline. The next shape restores the centre planform while keeping joint-equal incidence and profiles. Restoring the exact exported airfoils changes centre thickness and camber together. The last bare step restores the exported incidence field. The fins extend the geometry and contribute to whole-aircraft force while the reference area and MAC stay those of the main wing. The variants are aerodynamic probes. The archived model remains uncut and mass is excluded from these force-coefficient sweeps. [Raw geometry and strip forces](p06-raw.tar.gz)
+
+At the cruise command and matched CL 0.20, the same centre planform change moves LL's ±150 mm share from 34.18% to 15.66%, with AVL at 37.55% and 37.47%. Restoring the profiles contributes less than 0.04 percentage points to either solver's neutral central share at 4°. Changing the incidence or adding the fins modifies loading and trim moments and leaves the main centre-load discrepancy in place. The stronger sensitivity to the central planform in LL persists through control and lift matching. The solver comparison leaves the physical source of that sensitivity open. [Matched loads with cruise elevon command](b19-cruise-command-matched-lift.json)
+
+![Geometry series with saved elevon command](b19-cruise-command-geometry-loads.png)
+
+Each figure includes the secant strip-force slope versus aircraft CL across the five angles, along with raw 4° strips and the normalized distributions at CL 0.20. The interpolation uses neighboring monotonic states and divides by the corresponding total. These sweeps use LL4 and 6 AVL chordwise panels with the production span allocation. The [baseline](README.md) gives the separate LL8/16 and AVL12 audit. Full-geometry AVL strip integration uses FSB vectors so the output closes to the total in global wind axes. Reported W7 and mesh refinement cover separate experiments.
+
+Run from the checkout root using the [pinned environment](README.md).
+
+```bash
+python -m tools.aero29.baseline.geometry_sweep --avl /path/to/avl --out /path/to/new-p06
+```

@@ -1,8 +1,8 @@
 """Replay the issue 28 lifting-line and AVL baseline and rectangular control."""
 
 import argparse
+import subprocess
 import csv
-import math
 import os
 from pathlib import Path
 import traceback
@@ -15,7 +15,7 @@ import aerosandbox as asb
 from planeopt.atmosphere import Atmosphere
 from planeopt.mvp_candidate import read_candidate
 
-from .freeze import BUNDLE, MANIFEST, STUDY, unpack, write_json
+from .freeze import MANIFEST, STUDY, unpack, write_json
 from .solvers import bin_force, run_avl, run_ll, write_strips
 import json
 import numpy as np
@@ -62,7 +62,7 @@ def replay(candidate, atmosphere, speed, avl, output):
             for result in solve():
                 angle = float(result.summary["alpha_deg"])
                 rows.append(_record(output, f"{key}-alpha{angle:g}", result))
-        except (OSError, ValueError, RuntimeError, KeyError) as error:
+        except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError) as error:
             message = str(error)
             rows.append(dict(case=key, status="failed", reason=message, traceback=traceback.format_exc()))
             print(key, "failed", message, flush=True)

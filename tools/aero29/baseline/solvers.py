@@ -167,7 +167,10 @@ def run_avl(candidate, plane, atmosphere, speed, alphas, pitch, xyz_ref, avl_pat
     start = time.perf_counter()
     analysis = _avl_analysis(candidate, plane, speed, atmosphere, alphas[0], pitch, xyz_ref, avl_path)
     edges, tangents = _avl_geometry(analysis, chordwise, spanwise)
-    analysis.write_avl(directory / "wing.avl")
+    deck = directory / "wing.avl"
+    content = analysis.write_avl(deck)
+    # Retain a deck whose airfoil references also work after unpacking.
+    deck.write_text(content.replace(deck.as_posix() + ".af", deck.name + ".af"))
 
     initial = analysis._default_keystroke_file_contents()
     if candidate is None:

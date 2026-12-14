@@ -1,0 +1,542 @@
+[
+  {
+    "solver": "LL",
+    "geometry": "constant_centre",
+    "alpha_deg": 0.0,
+    "CL": -0.06922070548533961,
+    "total_lift_N": -0.8514941713420258,
+    "inner_50_share": 0.035831978982522876,
+    "inner_150_share": 0.1073099269810968
+  },
+  {
+    "solver": "LL",
+    "geometry": "constant_centre",
+    "alpha_deg": 2.0,
+    "CL": 0.07244790877419591,
+    "total_lift_N": 0.8911924779531734,
+    "inner_50_share": 0.22258101919130732,
+    "inner_150_share": 0.6183461197403072
+  },
+  {
+    "solver": "LL",
+    "geometry": "constant_centre",
+    "alpha_deg": 4.0,
+    "CL": 0.208881460059754,
+    "total_lift_N": 2.5694818406605564,
+    "inner_50_share": 0.15603639479778972,
+    "inner_150_share": 0.43666586629694387
+  },
+  {
+    "solver": "LL",
+    "geometry": "constant_centre",
+    "alpha_deg": 6.0,
+    "CL": 0.33464450877651025,
+    "total_lift_N": 4.116511767641021,
+    "inner_50_share": 0.14112414392950634,
+    "inner_150_share": 0.39571053930538835
+  },
+  {
+    "solver": "LL",
+    "geometry": "constant_centre",
+    "alpha_deg": 8.0,
+    "CL": 0.4549699740191306,
+    "total_lift_N": 5.596653173304796,
+    "inner_50_share": 0.13588325175525331,
+    "inner_150_share": 0.3813593824518931
+  },
+  {
+    "solver": "LL",
+    "geometry": "constant_centre",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.4602296823523866,
+    "inner_50_share": 0.15760557210806853,
+    "inner_150_share": 0.4409500370173786
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 0.0,
+    "CL": -0.05196994585039784,
+    "total_lift_N": -0.7319839629935472,
+    "inner_50_share": 0.0072945216974612745,
+    "inner_150_share": 0.022629369763395843
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 2.0,
+    "CL": 0.025969425476003935,
+    "total_lift_N": 0.36577299948149605,
+    "inner_50_share": 0.09539631102809601,
+    "inner_150_share": 0.4682712058084218
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 4.0,
+    "CL": 0.10494964101408767,
+    "total_lift_N": 1.478189997838028,
+    "inner_50_share": 0.0526017951096054,
+    "inner_150_share": 0.2346022661445034
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 6.0,
+    "CL": 0.17928835134378507,
+    "total_lift_N": 2.525232531759481,
+    "inner_50_share": 0.04462009537229341,
+    "inner_150_share": 0.19862835109761526
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 8.0,
+    "CL": 0.24860668274472508,
+    "total_lift_N": 3.5015642576577806,
+    "inner_50_share": 0.04171043823003523,
+    "inner_150_share": 0.18648121543128982
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.8169510320470876,
+    "inner_50_share": 0.04353943011247785,
+    "inner_150_share": 0.19411682727227664
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 0.0,
+    "CL": -0.05173826204997287,
+    "total_lift_N": -0.7287207533899687,
+    "inner_50_share": 0.007070193076060271,
+    "inner_150_share": 0.02064388962838635
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 2.0,
+    "CL": 0.026672450700962344,
+    "total_lift_N": 0.37567493764650467,
+    "inner_50_share": 0.09672123753838088,
+    "inner_150_share": 0.4693709213092406
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 4.0,
+    "CL": 0.10506988218155498,
+    "total_lift_N": 1.479883565241986,
+    "inner_50_share": 0.052706899455466125,
+    "inner_150_share": 0.23488696836931544
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 6.0,
+    "CL": 0.17915549591145555,
+    "total_lift_N": 2.5233612955234124,
+    "inner_50_share": 0.044502349561011595,
+    "inner_150_share": 0.19837178446135978
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 8.0,
+    "CL": 0.24830451285345162,
+    "total_lift_N": 3.497308268722399,
+    "inner_50_share": 0.04157815681257126,
+    "inner_150_share": 0.186084902418772
+  },
+  {
+    "solver": "LL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.8169510320470876,
+    "inner_50_share": 0.04340797454478617,
+    "inner_150_share": 0.19377343616783888
+  },
+  {
+    "solver": "LL",
+    "geometry": "bare_exported",
+    "alpha_deg": 0.0,
+    "CL": -0.04275574229187529,
+    "total_lift_N": -0.602203355286818,
+    "inner_50_share": -0.017386292902272685,
+    "inner_150_share": -0.07817111687295948
+  },
+  {
+    "solver": "LL",
+    "geometry": "bare_exported",
+    "alpha_deg": 2.0,
+    "CL": 0.03565632877643547,
+    "total_lift_N": 0.5022099880712322,
+    "inner_50_share": 0.10952326781452407,
+    "inner_150_share": 0.47754017815352623
+  },
+  {
+    "solver": "LL",
+    "geometry": "bare_exported",
+    "alpha_deg": 4.0,
+    "CL": 0.11248755297403708,
+    "total_lift_N": 1.5843575201322435,
+    "inner_50_share": 0.058322067256408955,
+    "inner_150_share": 0.25203061024415285
+  },
+  {
+    "solver": "LL",
+    "geometry": "bare_exported",
+    "alpha_deg": 6.0,
+    "CL": 0.1863962866059473,
+    "total_lift_N": 2.6253425432502664,
+    "inner_50_share": 0.04800333342410335,
+    "inner_150_share": 0.2096966858056008
+  },
+  {
+    "solver": "LL",
+    "geometry": "bare_exported",
+    "alpha_deg": 8.0,
+    "CL": 0.2551857581345999,
+    "total_lift_N": 3.594224109617868,
+    "inner_50_share": 0.044202067573888996,
+    "inner_150_share": 0.19422433472405354
+  },
+  {
+    "solver": "LL",
+    "geometry": "bare_exported",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.8169472590410507,
+    "inner_50_share": 0.047044175361597274,
+    "inner_150_share": 0.20579260993441337
+  },
+  {
+    "solver": "LL",
+    "geometry": "full_exported",
+    "alpha_deg": 0.0,
+    "CL": -0.10160378282273247,
+    "total_lift_N": -1.4310624876534919,
+    "inner_50_share": -0.006357998558792562,
+    "inner_150_share": -0.02788999687526804
+  },
+  {
+    "solver": "LL",
+    "geometry": "full_exported",
+    "alpha_deg": 2.0,
+    "CL": 0.010497378463139643,
+    "total_lift_N": 0.14785280744428886,
+    "inner_50_share": 0.3681600283086353,
+    "inner_150_share": 1.6019220331511628
+  },
+  {
+    "solver": "LL",
+    "geometry": "full_exported",
+    "alpha_deg": 4.0,
+    "CL": 0.12168587601310055,
+    "total_lift_N": 1.7139134744955633,
+    "inner_50_share": 0.054035852408152556,
+    "inner_150_share": 0.2336232107942767
+  },
+  {
+    "solver": "LL",
+    "geometry": "full_exported",
+    "alpha_deg": 6.0,
+    "CL": 0.2370768710176657,
+    "total_lift_N": 3.33916520997621,
+    "inner_50_share": 0.0380719830989326,
+    "inner_150_share": 0.16660554782016984
+  },
+  {
+    "solver": "LL",
+    "geometry": "full_exported",
+    "alpha_deg": 8.0,
+    "CL": 0.34311571172882216,
+    "total_lift_N": 4.832694318442123,
+    "inner_50_share": 0.033259253714104105,
+    "inner_150_share": 0.1464761776521255
+  },
+  {
+    "solver": "LL",
+    "geometry": "full_exported",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.8169472590410507,
+    "inner_50_share": 0.041192880552590995,
+    "inner_150_share": 0.1797073372218927
+  },
+  {
+    "solver": "AVL",
+    "geometry": "constant_centre",
+    "alpha_deg": 0.0,
+    "CL": -0.1412806670338788,
+    "total_lift_N": -1.7379144528964645,
+    "inner_50_share": 0.07909607870258574,
+    "inner_150_share": 0.24432835487013277
+  },
+  {
+    "solver": "AVL",
+    "geometry": "constant_centre",
+    "alpha_deg": 2.0,
+    "CL": -0.00718708088231918,
+    "total_lift_N": -0.08840934858074513,
+    "inner_50_share": null,
+    "inner_150_share": null
+  },
+  {
+    "solver": "AVL",
+    "geometry": "constant_centre",
+    "alpha_deg": 4.0,
+    "CL": 0.1268374438118606,
+    "total_lift_N": 1.5602462204982124,
+    "inner_50_share": 0.18166857830748692,
+    "inner_150_share": 0.5270288547608516
+  },
+  {
+    "solver": "AVL",
+    "geometry": "constant_centre",
+    "alpha_deg": 6.0,
+    "CL": 0.2603328159322028,
+    "total_lift_N": 3.202392605233928,
+    "inner_50_share": 0.15379427746595212,
+    "inner_150_share": 0.4500486775078913
+  },
+  {
+    "solver": "AVL",
+    "geometry": "constant_centre",
+    "alpha_deg": 8.0,
+    "CL": 0.3928436934757861,
+    "total_lift_N": 4.832428576070358,
+    "inner_50_share": 0.14479102327218604,
+    "inner_150_share": 0.4250498217394521
+  },
+  {
+    "solver": "AVL",
+    "geometry": "constant_centre",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.4602296823523866,
+    "inner_50_share": 0.16178357975537166,
+    "inner_150_share": 0.4721126535646675
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 0.0,
+    "CL": -0.1272340376441025,
+    "total_lift_N": -1.7920602682653624,
+    "inner_50_share": 0.08767221285236101,
+    "inner_150_share": 0.2582976902888835
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 2.0,
+    "CL": -0.00537806357543574,
+    "total_lift_N": -0.07574870869619278,
+    "inner_50_share": null,
+    "inner_150_share": null
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 4.0,
+    "CL": 0.1163930188491578,
+    "total_lift_N": 1.6393671728510557,
+    "inner_50_share": 0.1745121537057962,
+    "inner_150_share": 0.5176617819676097
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 6.0,
+    "CL": 0.2376283595020515,
+    "total_lift_N": 3.346937262714801,
+    "inner_50_share": 0.15010920666853594,
+    "inner_150_share": 0.447422637114816
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": 8.0,
+    "CL": 0.3578820770066266,
+    "total_lift_N": 5.04068143087486,
+    "inner_50_share": 0.14121284985923788,
+    "inner_150_share": 0.4239447769242992
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_planform",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.816951032047087,
+    "inner_50_share": 0.15451704098505178,
+    "inner_150_share": 0.4601097323485248
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 0.0,
+    "CL": -0.1269617866522551,
+    "total_lift_N": -1.7882256797030607,
+    "inner_50_share": 0.08725869767477588,
+    "inner_150_share": 0.2574451198828917
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 2.0,
+    "CL": -0.005161967840902913,
+    "total_lift_N": -0.07270505318412668,
+    "inner_50_share": null,
+    "inner_150_share": null
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 4.0,
+    "CL": 0.1165524852744842,
+    "total_lift_N": 1.641613218408056,
+    "inner_50_share": 0.1747163583599544,
+    "inner_150_share": 0.5179359812608751
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 6.0,
+    "CL": 0.2377310790574013,
+    "total_lift_N": 3.3483840425020714,
+    "inner_50_share": 0.15021321458327577,
+    "inner_150_share": 0.44757748335101044
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": 8.0,
+    "CL": 0.3579282879249717,
+    "total_lift_N": 5.041332300345481,
+    "inner_50_share": 0.1412788946153442,
+    "inner_150_share": 0.4240347946370376
+  },
+  {
+    "solver": "AVL",
+    "geometry": "exported_centre_sections",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.8169510320470876,
+    "inner_50_share": 0.15465939077068871,
+    "inner_150_share": 0.4603442646603837
+  },
+  {
+    "solver": "AVL",
+    "geometry": "bare_exported",
+    "alpha_deg": 0.0,
+    "CL": -0.1118814103640208,
+    "total_lift_N": -1.5758201613128768,
+    "inner_50_share": 0.06560355816708589,
+    "inner_150_share": 0.2083435721363893
+  },
+  {
+    "solver": "AVL",
+    "geometry": "bare_exported",
+    "alpha_deg": 2.0,
+    "CL": 0.00990257222451728,
+    "total_lift_N": 0.13947511842654994,
+    "inner_50_share": null,
+    "inner_150_share": null
+  },
+  {
+    "solver": "AVL",
+    "geometry": "bare_exported",
+    "alpha_deg": 4.0,
+    "CL": 0.1315581561842602,
+    "total_lift_N": 1.852961937338731,
+    "inner_50_share": 0.1827523384045401,
+    "inner_150_share": 0.5295766319227506
+  },
+  {
+    "solver": "AVL",
+    "geometry": "bare_exported",
+    "alpha_deg": 6.0,
+    "CL": 0.252635284605936,
+    "total_lift_N": 3.558301362538735,
+    "inner_50_share": 0.15558407871877755,
+    "inner_150_share": 0.45759684389098587
+  },
+  {
+    "solver": "AVL",
+    "geometry": "bare_exported",
+    "alpha_deg": 8.0,
+    "CL": 0.3726891869212605,
+    "total_lift_N": 5.249228917860412,
+    "inner_50_share": 0.14501603003137356,
+    "inner_150_share": 0.43154753585683864
+  },
+  {
+    "solver": "AVL",
+    "geometry": "bare_exported",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.8169472590410507,
+    "inner_50_share": 0.16335306698478028,
+    "inner_150_share": 0.4781800588291586
+  },
+  {
+    "solver": "AVL",
+    "geometry": "full_exported",
+    "alpha_deg": 0.0,
+    "CL": -0.2430021739090896,
+    "total_lift_N": -3.422621538671133,
+    "inner_50_share": 0.044048788645926366,
+    "inner_150_share": 0.13938584002697105
+  },
+  {
+    "solver": "AVL",
+    "geometry": "full_exported",
+    "alpha_deg": 2.0,
+    "CL": -0.06012329137623756,
+    "total_lift_N": -0.8468207042340941,
+    "inner_50_share": -0.1100884759210929,
+    "inner_150_share": -0.2914019106937335
+  },
+  {
+    "solver": "AVL",
+    "geometry": "full_exported",
+    "alpha_deg": 4.0,
+    "CL": 0.1241587342243228,
+    "total_lift_N": 1.7487430302960618,
+    "inner_50_share": 0.1915613364935991,
+    "inner_150_share": 0.5537183437435431
+  },
+  {
+    "solver": "AVL",
+    "geometry": "full_exported",
+    "alpha_deg": 6.0,
+    "CL": 0.3092836148898729,
+    "total_lift_N": 4.356178156151676,
+    "inner_50_share": 0.13122073490555305,
+    "inner_150_share": 0.38648471997781153
+  },
+  {
+    "solver": "AVL",
+    "geometry": "full_exported",
+    "alpha_deg": 8.0,
+    "CL": 0.4946791439050907,
+    "total_lift_N": 6.967425292641093,
+    "inner_50_share": 0.11485502194711833,
+    "inner_150_share": 0.34283819224976464
+  },
+  {
+    "solver": "AVL",
+    "geometry": "full_exported",
+    "alpha_deg": null,
+    "CL": 0.2,
+    "total_lift_N": 2.8169472590410507,
+    "inner_50_share": 0.15333371001416476,
+    "inner_150_share": 0.44777070093142496
+  }
+]
