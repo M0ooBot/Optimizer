@@ -251,7 +251,7 @@ class EvaluationRuntime:
         self._in_place_tasks = []
         self._task_sequence = count()
         self._closed = False
-        self._cancelled = False
+        self._cancelled = Event()
         self._failure = None
         self._other_processes = _child_processes()
         self._killed = {}
@@ -289,6 +289,10 @@ class EvaluationRuntime:
                     else:
                         os.environ[name] = value
 
+    def mark_cancelled(self):
+        """Let runtime checks see cancellation immediately, including during shutdown."""
+        self._cancelled.set()
+
     def cancel(self):
         """Stop the evaluation from another thread. Call again until the evaluation has ended.
 
@@ -298,8 +302,8 @@ class EvaluationRuntime:
         Another thread may start one more process before it gets there, so a single
         call is not enough.
         """
+        self.mark_cancelled()
         with self.lock:
-            self._cancelled = True
             scheduler = self._scheduler
         if isinstance(scheduler, _ScreenScheduler):
             scheduler.interrupt()
@@ -309,7 +313,7 @@ class EvaluationRuntime:
         self._killed.update((child.pid, child) for child in _kill_children(keep=self._other_processes))
 
     def check_cancelled(self):
-        if self._cancelled:
+        if self._cancelled.is_set():
             raise EvaluationCancelled
 
     def fail(self, reason):
@@ -318,7 +322,7 @@ class EvaluationRuntime:
         Cancelling kills the same processes, so a cancelled evaluation has no failure.
         """
         with self.lock:
-            if not self._cancelled and self._failure is None:
+            if not self._cancelled.is_set() and self._failure is None:
                 self._failure = reason
 
     def check(self):

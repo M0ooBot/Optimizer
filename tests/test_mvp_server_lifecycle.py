@@ -376,23 +376,87 @@ def test_cancelled_call_ends_even_when_its_work_never_started():
             scope.cancel()
             await run_in_thread(lambda: started.append("pre-cancelled"))
         assert scope.cancelled_caught
-        # A cancellation that lands after the first checkpoint still waits for the work it started.
+        # A running call can be stopped even while it holds the only default thread token.
+        limiter = anyio.to_thread.current_default_thread_limiter()
+        limiter.total_tokens = 1
+        entered, stopped = Event(), Event()
+
+        def work():
+            started.append("running")
+            entered.set()
+            assert stopped.wait(5.)
+
         async with anyio.create_task_group() as tasks:
-            stopped = Event()
-
-            def work():
-                started.append("running")
-                assert stopped.wait(30)
-
             tasks.start_soon(run_in_thread, work, stopped.set)
-            await anyio.lowlevel.checkpoint()
+            assert await asyncio.to_thread(entered.wait, 5.)
             tasks.cancel_scope.cancel()
+        assert stopped.is_set()
 
     # A shielded wait ignores any timeout, so a regression is bounded from outside the event loop.
     runner = Thread(target=lambda: ended.append(asyncio.run(exercise())), daemon=True)
     runner.start()
     runner.join(30)
     assert ended == [None] and started == ["running"]
+
+
+def test_direct_cancellation_does_not_start_work_waiting_for_a_thread_token():
+    anyio = pytest.importorskip("anyio")
+    entered, release = Event(), Event()
+    ran = []
+
+    def hold_only_token():
+        entered.set()
+        assert release.wait(5.)
+
+    async def exercise():
+        limiter = anyio.to_thread.current_default_thread_limiter()
+        limiter.total_tokens = 1
+        holding = asyncio.create_task(anyio.to_thread.run_sync(hold_only_token))
+        try:
+            assert await asyncio.to_thread(entered.wait, 5.)
+            waiting = asyncio.create_task(run_in_thread(lambda: ran.append(True)))
+            with anyio.fail_after(2.):
+                while limiter.statistics().tasks_waiting != 1:
+                    await anyio.sleep(.01)
+            waiting.cancel()
+            assert (await asyncio.wait([waiting], timeout=2.))[0] == {waiting}
+            with pytest.raises(asyncio.CancelledError):
+                await waiting
+        finally:
+            release.set()
+            await holding
+
+    asyncio.run(exercise())
+    assert not ran
+
+
+def test_a_stop_callback_failure_still_waits_for_the_work_to_end():
+    pytest.importorskip("anyio")
+    running, release, stop_failed = Event(), Event(), Event()
+
+    def work():
+        running.set()
+        assert release.wait(5.)
+
+    def stop():
+        stop_failed.set()
+        raise OSError("Test stop callback failed")
+
+    async def exercise():
+        call = asyncio.create_task(run_in_thread(work, stop))
+        try:
+            assert await asyncio.to_thread(running.wait, 5.)
+            call.cancel()
+            assert await asyncio.to_thread(stop_failed.wait, 2.)
+            assert (await asyncio.wait([call], timeout=.05))[1] == {call}
+        finally:
+            release.set()
+            with pytest.raises(ExceptionGroup) as errors:
+                await call
+            error, = errors.value.exceptions
+            assert isinstance(error, OSError) and str(error) == "Test stop callback failed"
+
+    asyncio.run(exercise())
 
 
 # Evaluations that wait to be cancelled or return at once, so that many cancellations can be timed.

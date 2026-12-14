@@ -1,6 +1,7 @@
 """The screen service shares the evaluation queue and publishes immutable attributed evidence."""
 
 import asyncio
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import shutil
@@ -319,6 +320,76 @@ def test_cutoff_during_parent_validation_publishes_follow_up(flying_wing_service
         assert [task["state"] for task in record["tasks"]] == ["unstarted"]
 
     asyncio.run(exercise())
+
+
+def test_cancelled_late_screen_keeps_queue_locked_until_cleanup(
+        flying_wing_service, clock, flight_doubles, monkeypatch):
+    design, service = flying_wing_service
+    calls, _ = flight_doubles
+    at_cutoff, release_bindings = Event(), Event()
+    stopping, release_stop = Event(), Event()
+    cleaning, release_cleanup, snapshot_closed = Event(), Event(), Event()
+    prepare = screening.prepare_flying_wing_screen
+    cancel, shutdown = EvaluationRuntime.cancel, EvaluationRuntime._shutdown
+    input_snapshot = screening.input_snapshot
+
+    def held_bindings(*args):
+        prepared = prepare(*args)
+        clock.now = .95
+        at_cutoff.set()
+        assert release_bindings.wait(5.)
+        return prepared
+
+    def held_stop(runtime):
+        stopping.set()
+        assert release_stop.wait(5.)
+        cancel(runtime)
+
+    def held_cleanup(runtime):
+        cleaning.set()
+        assert release_cleanup.wait(5.)
+        shutdown(runtime)
+
+    @contextmanager
+    def observe_snapshot():
+        try:
+            with input_snapshot() as snapshot:
+                yield snapshot
+        finally:
+            snapshot_closed.set()
+
+    monkeypatch.setattr(screening, "prepare_flying_wing_screen", held_bindings)
+    monkeypatch.setattr(screening, "input_snapshot", observe_snapshot)
+    monkeypatch.setattr(EvaluationRuntime, "cancel", held_stop)
+    monkeypatch.setattr(EvaluationRuntime, "_shutdown", held_cleanup)
+
+    async def exercise():
+        options = {"candidate_revision": EXAMPLE.name}
+        running = asyncio.create_task(_call(service, design, "screen_design", time_limit_s=1., **options))
+        try:
+            assert await asyncio.to_thread(at_cutoff.wait, 5.)
+            running.cancel()
+            assert await asyncio.to_thread(stopping.wait, 2.)
+            release_bindings.set()
+            assert await asyncio.to_thread(cleaning.wait, 2.)
+            running.cancel()
+            assert not running.done()
+            queued = await _call(service, design, "screen_candidate_cg", time_limit_s=.1, **options)
+            assert queued["reason_code"] == "deadline_before_snapshot" and queued["phase"] == "queue"
+            assert queued["run_id"] is None
+            assert not running.done()
+            release_cleanup.set()
+            assert await asyncio.to_thread(snapshot_closed.wait, 2.)
+            assert not (design / "runs").exists()
+        finally:
+            release_bindings.set()
+            release_cleanup.set()
+            release_stop.set()
+            with pytest.raises(asyncio.CancelledError):
+                await running
+
+    asyncio.run(exercise())
+    assert not calls and not (design / "runs").exists()
 
 
 def test_partial_cg_is_published_after_cleanup_in_original_order(design, service, monkeypatch):

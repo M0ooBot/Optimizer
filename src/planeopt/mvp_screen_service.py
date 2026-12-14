@@ -184,7 +184,7 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                 work_complete(saved) and response["timing"]["elapsed_s"] <= SOFT_GOAL_S)
             return response
 
-        return await run_in_thread(work, runtime.cancel)
+        return await run_in_thread(work, runtime.cancel, mark_cancelled=runtime.mark_cancelled)
     finally:
         evaluating.release()
 

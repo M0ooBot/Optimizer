@@ -519,21 +519,23 @@ def snapshot_inputs(design, revision, catalog, destination, light_revision=None,
     return local, parts
 
 
-async def run_in_thread(work, stop=lambda: None):
+async def run_in_thread(work, stop=lambda: None, *, mark_cancelled=lambda: None):
     """Run a tool's work in a thread, so that the server keeps answering its client.
 
-    When the request is cancelled or the client disconnects, `stop` is called
-    until the work has ended. The cancellation is passed on only then, so
-    nothing the work started is left behind. A request that is cancelled before
-    its work starts never starts it.
+    On cancellation, `mark_cancelled` signals the work before the stop thread
+    starts. It must be nonblocking and safe to call more than once. The stop
+    thread calls `stop` until the work ends. Cancellation waits for that cleanup,
+    and work that was cancelled before it could start never runs.
     """
     import anyio
 
     await anyio.lowlevel.checkpoint_if_cancelled()
 
-    outcome, ended = Future(), Event()
+    started, outcome, ended = Future(), Future(), Event()
 
     def run():
+        if not started.set_running_or_notify_cancel():
+            return
         try:
             outcome.set_result(work())
         except EvaluationCancelled:
@@ -544,27 +546,35 @@ async def run_in_thread(work, stop=lambda: None):
             ended.set()
 
     def stop_until_ended():
-        while not ended.is_set():
-            stop()
-            ended.wait(.1)
+        try:
+            while not ended.is_set():
+                stop()
+                ended.wait(.1)
+        finally:
+            ended.wait()
 
     async def stop_when_cancelled():
         try:
             await anyio.sleep_forever()
         finally:
-            with anyio.CancelScope(shield=True):
-                await anyio.to_thread.run_sync(stop_until_ended)
+            if not started.cancel() and not ended.is_set():
+                mark_cancelled()
+                with anyio.CancelScope(shield=True):
+                    # Stopping must work even if the work thread holds the last default token.
+                    await anyio.to_thread.run_sync(stop_until_ended, limiter=anyio.CapacityLimiter(1))
 
     async with anyio.create_task_group() as tasks:
         tasks.start_soon(stop_when_cancelled)
-        # A cancelled call still waits here for the thread to end. Without the shield a
-        # cancellation could also keep the thread from starting, and nothing would end the wait.
         try:
-            with anyio.CancelScope(shield=True):
-                await anyio.to_thread.run_sync(run)
+            await anyio.to_thread.run_sync(run, abandon_on_cancel=True)
+        except anyio.get_cancelled_exc_class():
+            mark_cancelled()
+            raise
         finally:
-            ended.set()
-        tasks.cancel_scope.cancel()
+            # Cancel work that has yet to start. Otherwise the stop task waits for
+            # the actual thread to finish before the task group can exit.
+            started.cancel()
+            tasks.cancel_scope.cancel()
     await anyio.lowlevel.checkpoint_if_cancelled()
     return outcome.result()
 
