@@ -1,0 +1,452 @@
+{
+  "method": "B",
+  "stock": true,
+  "fit_CL": [
+    -0.1087689704977379,
+    0.1340364314965987
+  ],
+  "fit_alpha_deg": [
+    0.0,
+    4.0
+  ],
+  "solve_states": 5,
+  "calls": [
+    {
+      "speed_ms": 9.649435416203673,
+      "angles": [
+        0.0,
+        4.0,
+        2.0,
+        6.0,
+        8.0
+      ],
+      "status": "ok",
+      "directory": "native-avl-0000",
+      "wall_s": 84.39859230800357
+    }
+  ],
+  "fitted": [
+    {
+      "case": "bare-neutral-cl",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 8.198247147553298,
+      "lift_coefficient_at_first_limit": 0.8866286653790698,
+      "critical_y_m": 0.13984375,
+      "critical_eta": 0.2952109834904363,
+      "peaks": [
+        {
+          "y_m": 0.13984375,
+          "utilization": 0.9999999964444577
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5542456651624201
+        },
+        {
+          "y_m": 0.4711405882635494,
+          "utilization": 0.1472857071207365
+        }
+      ],
+      "hinge_mid_utilization": 0.7567219578995213,
+      "hinge_mid_reserve": 0.24327804210047865,
+      "launch_speed_m_s": 9.837896577063956,
+      "strip_file": "bare-neutral-cl-factor0.9.csv",
+      "evaluation_status": "model_sensitivity_only",
+      "decision_status": "insufficient_evidence",
+      "launch_approval_status": "not_assessed",
+      "cg_approval_status": "not_assessed",
+      "numerical_threshold_checks": {
+        "first_limit_m_s_le_8": false,
+        "first_station_semispan_fraction_le_0_60": true,
+        "elevon_mid_utilization_le_0_90": true,
+        "launch_model_m_s_le_10": true,
+        "cruise_12_m_s_above_model_first_limit": true
+      },
+      "load_coverage": {
+        "fit_angles_deg": [
+          0.0,
+          4.0
+        ],
+        "fit_CL": [
+          -0.1087689704977379,
+          0.1340364314965987
+        ],
+        "fit_speed_m_s": 9.649435416203673,
+        "tested_angles_deg": [
+          0.0,
+          2.0,
+          4.0,
+          6.0,
+          8.0
+        ],
+        "tested_CL_bounds": [
+          -0.1087689704977379,
+          0.3746040730553165
+        ],
+        "tested_speed_m_s_bounds": [
+          9.649435416203673,
+          9.649435416203673
+        ],
+        "root_CL_status": "outside_tested_band",
+        "root_speed_status": "outside_tested_band",
+        "root_speed_delta_from_fit_m_s": -1.451188268650375
+      },
+      "section_polar_basis": "native_AVL_FS_cl_with_streamwise_Re_and_Mach"
+    },
+    {
+      "case": "bare-neutral-cl",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 7.746380985045856,
+      "lift_coefficient_at_first_limit": 0.9930842081258453,
+      "critical_y_m": 0.13984375,
+      "critical_eta": 0.2952109834904363,
+      "peaks": [
+        {
+          "y_m": 0.13984375,
+          "utilization": 1.0000005419042541
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5571411786972426
+        },
+        {
+          "y_m": 0.4711405882635494,
+          "utilization": 0.15181137875275064
+        }
+      ],
+      "hinge_mid_utilization": 0.767758298964176,
+      "hinge_mid_reserve": 0.23224170103582398,
+      "launch_speed_m_s": 9.295657182055027,
+      "strip_file": "bare-neutral-cl-factor1.csv",
+      "evaluation_status": "model_sensitivity_only",
+      "decision_status": "insufficient_evidence",
+      "launch_approval_status": "not_assessed",
+      "cg_approval_status": "not_assessed",
+      "numerical_threshold_checks": {
+        "first_limit_m_s_le_8": true,
+        "first_station_semispan_fraction_le_0_60": true,
+        "elevon_mid_utilization_le_0_90": true,
+        "launch_model_m_s_le_10": true,
+        "cruise_12_m_s_above_model_first_limit": true
+      },
+      "load_coverage": {
+        "fit_angles_deg": [
+          0.0,
+          4.0
+        ],
+        "fit_CL": [
+          -0.1087689704977379,
+          0.1340364314965987
+        ],
+        "fit_speed_m_s": 9.649435416203673,
+        "tested_angles_deg": [
+          0.0,
+          2.0,
+          4.0,
+          6.0,
+          8.0
+        ],
+        "tested_CL_bounds": [
+          -0.1087689704977379,
+          0.3746040730553165
+        ],
+        "tested_speed_m_s_bounds": [
+          9.649435416203673,
+          9.649435416203673
+        ],
+        "root_CL_status": "outside_tested_band",
+        "root_speed_status": "outside_tested_band",
+        "root_speed_delta_from_fit_m_s": -1.903054431157817
+      },
+      "section_polar_basis": "native_AVL_FS_cl_with_streamwise_Re_and_Mach"
+    },
+    {
+      "case": "bare-neutral-cl",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 7.360957148795323,
+      "lift_coefficient_at_first_limit": 1.0998037657446096,
+      "critical_y_m": 0.14140625,
+      "critical_eta": 0.29850943023334625,
+      "peaks": [
+        {
+          "y_m": 0.14140625,
+          "utilization": 0.9999999986478982
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.5596019586064375
+        },
+        {
+          "y_m": 0.4711405882635494,
+          "utilization": 0.15562372302294245
+        }
+      ],
+      "hinge_mid_utilization": 0.777139297448916,
+      "hinge_mid_reserve": 0.22286070255108403,
+      "launch_speed_m_s": 8.833148578554386,
+      "strip_file": "bare-neutral-cl-factor1.1.csv",
+      "evaluation_status": "model_sensitivity_only",
+      "decision_status": "insufficient_evidence",
+      "launch_approval_status": "not_assessed",
+      "cg_approval_status": "not_assessed",
+      "numerical_threshold_checks": {
+        "first_limit_m_s_le_8": true,
+        "first_station_semispan_fraction_le_0_60": true,
+        "elevon_mid_utilization_le_0_90": true,
+        "launch_model_m_s_le_10": true,
+        "cruise_12_m_s_above_model_first_limit": true
+      },
+      "load_coverage": {
+        "fit_angles_deg": [
+          0.0,
+          4.0
+        ],
+        "fit_CL": [
+          -0.1087689704977379,
+          0.1340364314965987
+        ],
+        "fit_speed_m_s": 9.649435416203673,
+        "tested_angles_deg": [
+          0.0,
+          2.0,
+          4.0,
+          6.0,
+          8.0
+        ],
+        "tested_CL_bounds": [
+          -0.1087689704977379,
+          0.3746040730553165
+        ],
+        "tested_speed_m_s_bounds": [
+          9.649435416203673,
+          9.649435416203673
+        ],
+        "root_CL_status": "outside_tested_band",
+        "root_speed_status": "outside_tested_band",
+        "root_speed_delta_from_fit_m_s": -2.28847826740835
+      },
+      "section_polar_basis": "native_AVL_FS_cl_with_streamwise_Re_and_Mach"
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "factor_scale": 0.9,
+      "section_factor": 0.9,
+      "v_stall_m_s": 16.343528724629333,
+      "lift_coefficient_at_first_limit": 0.22309617282717423,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 0.9999999444016114
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.1537431798753618
+        },
+        {
+          "y_m": 0.4711405882635494,
+          "utilization": 0.015123414395553328
+        }
+      ],
+      "hinge_mid_utilization": 0.1599001866176913,
+      "hinge_mid_reserve": 0.8400998133823088,
+      "launch_speed_m_s": 19.6122344695552,
+      "strip_file": "bare-neutral-cl_norm-factor0.9.csv",
+      "evaluation_status": "model_sensitivity_only",
+      "decision_status": "insufficient_evidence",
+      "launch_approval_status": "not_assessed",
+      "cg_approval_status": "not_assessed",
+      "numerical_threshold_checks": {
+        "first_limit_m_s_le_8": false,
+        "first_station_semispan_fraction_le_0_60": true,
+        "elevon_mid_utilization_le_0_90": true,
+        "launch_model_m_s_le_10": false,
+        "cruise_12_m_s_above_model_first_limit": false
+      },
+      "load_coverage": {
+        "fit_angles_deg": [
+          0.0,
+          4.0
+        ],
+        "fit_CL": [
+          -0.1087689704977379,
+          0.1340364314965987
+        ],
+        "fit_speed_m_s": 9.649435416203673,
+        "tested_angles_deg": [
+          0.0,
+          2.0,
+          4.0,
+          6.0,
+          8.0
+        ],
+        "tested_CL_bounds": [
+          -0.1087689704977379,
+          0.3746040730553165
+        ],
+        "tested_speed_m_s_bounds": [
+          9.649435416203673,
+          9.649435416203673
+        ],
+        "root_CL_status": "within_tested_band",
+        "root_speed_status": "outside_tested_band",
+        "root_speed_delta_from_fit_m_s": 6.694093308425661
+      },
+      "section_polar_basis": "native_AVL_FS_cl_norm_with_approximate_geometric_quarter_chord_Re_and_Mach"
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "factor_scale": 1.0,
+      "section_factor": 1.0,
+      "v_stall_m_s": 15.475751150852956,
+      "lift_coefficient_at_first_limit": 0.24881714702255522,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 0.9999999986572902
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.15205161418925
+        },
+        {
+          "y_m": 0.4711405882635494,
+          "utilization": 0.018743601424338858
+        }
+      ],
+      "hinge_mid_utilization": 0.16753162333880922,
+      "hinge_mid_reserve": 0.8324683766611908,
+      "launch_speed_m_s": 18.570901381023546,
+      "strip_file": "bare-neutral-cl_norm-factor1.csv",
+      "evaluation_status": "model_sensitivity_only",
+      "decision_status": "insufficient_evidence",
+      "launch_approval_status": "not_assessed",
+      "cg_approval_status": "not_assessed",
+      "numerical_threshold_checks": {
+        "first_limit_m_s_le_8": false,
+        "first_station_semispan_fraction_le_0_60": true,
+        "elevon_mid_utilization_le_0_90": true,
+        "launch_model_m_s_le_10": false,
+        "cruise_12_m_s_above_model_first_limit": false
+      },
+      "load_coverage": {
+        "fit_angles_deg": [
+          0.0,
+          4.0
+        ],
+        "fit_CL": [
+          -0.1087689704977379,
+          0.1340364314965987
+        ],
+        "fit_speed_m_s": 9.649435416203673,
+        "tested_angles_deg": [
+          0.0,
+          2.0,
+          4.0,
+          6.0,
+          8.0
+        ],
+        "tested_CL_bounds": [
+          -0.1087689704977379,
+          0.3746040730553165
+        ],
+        "tested_speed_m_s_bounds": [
+          9.649435416203673,
+          9.649435416203673
+        ],
+        "root_CL_status": "within_tested_band",
+        "root_speed_status": "outside_tested_band",
+        "root_speed_delta_from_fit_m_s": 5.826315734649283
+      },
+      "section_polar_basis": "native_AVL_FS_cl_norm_with_approximate_geometric_quarter_chord_Re_and_Mach"
+    },
+    {
+      "case": "bare-neutral-cl_norm",
+      "factor_scale": 1.1,
+      "section_factor": 1.1,
+      "v_stall_m_s": 14.774858030708543,
+      "lift_coefficient_at_first_limit": 0.2729839718955336,
+      "critical_y_m": 0.07890624999999998,
+      "critical_eta": 0.16657156051695007,
+      "peaks": [
+        {
+          "y_m": 0.07890624999999998,
+          "utilization": 1.0000000012802484
+        },
+        {
+          "y_m": 0.000390625,
+          "utilization": 0.14995105610534026
+        },
+        {
+          "y_m": 0.4711405882635494,
+          "utilization": 0.021421474211390755
+        }
+      ],
+      "hinge_mid_utilization": 0.17246185073718973,
+      "hinge_mid_reserve": 0.8275381492628102,
+      "launch_speed_m_s": 17.72982963685025,
+      "strip_file": "bare-neutral-cl_norm-factor1.1.csv",
+      "evaluation_status": "model_sensitivity_only",
+      "decision_status": "insufficient_evidence",
+      "launch_approval_status": "not_assessed",
+      "cg_approval_status": "not_assessed",
+      "numerical_threshold_checks": {
+        "first_limit_m_s_le_8": false,
+        "first_station_semispan_fraction_le_0_60": true,
+        "elevon_mid_utilization_le_0_90": true,
+        "launch_model_m_s_le_10": false,
+        "cruise_12_m_s_above_model_first_limit": false
+      },
+      "load_coverage": {
+        "fit_angles_deg": [
+          0.0,
+          4.0
+        ],
+        "fit_CL": [
+          -0.1087689704977379,
+          0.1340364314965987
+        ],
+        "fit_speed_m_s": 9.649435416203673,
+        "tested_angles_deg": [
+          0.0,
+          2.0,
+          4.0,
+          6.0,
+          8.0
+        ],
+        "tested_CL_bounds": [
+          -0.1087689704977379,
+          0.3746040730553165
+        ],
+        "tested_speed_m_s_bounds": [
+          9.649435416203673,
+          9.649435416203673
+        ],
+        "root_CL_status": "within_tested_band",
+        "root_speed_status": "outside_tested_band",
+        "root_speed_delta_from_fit_m_s": 5.1254226145048705
+      },
+      "section_polar_basis": "native_AVL_FS_cl_norm_with_approximate_geometric_quarter_chord_Re_and_Mach"
+    }
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "sampled_peak_rss_bytes": 1479880704,
+  "cold_run_since_input_preparation_elapsed_s": 110.35191892000148,
+  "decision_eligible": false
+}

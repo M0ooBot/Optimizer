@@ -35,3 +35,11 @@ The dark point uses the stated dimensions. The blue stroke uses the printed aspe
 The two meshes give similar lift distributions across the wing. The gaps beneath them matter. Each cross marks a place where the calculation could not establish a section peak. A cross at zero carries no numerical margin. The inboard gap includes the neighbourhood of the original warning around 83 mm. The shaded region covers the elevon and the dashed line marks the start of the outer 40% of the wing.
 
 [VSM replay and input definitions](https://github.com/M0ooBot/Optimizer/tree/codex/fw-study-1b/docs/studies/fw-study-1b/vsm)
+
+## 05 · What happens when we ask the fitted models to produce the load?
+
+![LL16 and AVL direct lift at 8 metres per second, with their spanwise section margins at eight degrees](attached/b19-direct-and-margin.png)
+
+The horizontal dotted line is weight. The highest sampled lifting-line point is well below it. AVL reaches it near 17.76° but lacks independent evidence that the flow remains attached. On the right the two models put the smallest local margins at different span stations at the same angle. Their local flow conventions differ. The two wings also carry different total lift at this angle.
+
+[Lifting-line probes](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/attached/A-attempts.csv) · [AVL probes](https://github.com/M0ooBot/Optimizer/blob/codex/fw-study-1b/docs/studies/fw-study-1b/attached/B-attempts.csv)

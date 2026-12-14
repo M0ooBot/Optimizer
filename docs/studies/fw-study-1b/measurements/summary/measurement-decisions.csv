@@ -1,0 +1,28 @@
+method,specimen,observable,factor,reynolds,branch,attempted,supported,metric,disposition,physical_scope
+B,FX 63-137,attached CL by incidence,benchmark,100000,down,5,5,0.281025766706256,diagnostic only,retrospective True-size FX only
+B,FX 63-137,attached CL by incidence,benchmark,100000,up,5,5,0.2791287760059896,diagnostic only,retrospective True-size FX only
+B,FX 63-137,attached CL by incidence,benchmark,80000,down,5,5,0.4695762077430257,diagnostic only,retrospective True-size FX only
+B,FX 63-137,attached CL by incidence,benchmark,80000,up,5,5,0.4683547979870858,diagnostic only,retrospective True-size FX only
+A,FX 63-137,attached CL by incidence,benchmark,100000,down,5,5,0.08797465891447266,diagnostic only,retrospective True-size FX only
+A,FX 63-137,attached CL by incidence,benchmark,100000,up,5,5,0.08607766821420623,diagnostic only,retrospective True-size FX only
+A,FX 63-137,attached CL by incidence,benchmark,80000,down,5,5,0.22430577792811396,diagnostic only,retrospective True-size FX only
+A,FX 63-137,attached CL by incidence,benchmark,80000,up,5,5,0.223084368172174,diagnostic only,retrospective True-size FX only
+C,FX 63-137,attached CL by incidence,benchmark,100000,down,5,5,0.01396579863660068,eligible for Study 2 comparison,retrospective True-size FX only
+C,FX 63-137,attached CL by incidence,benchmark,100000,up,5,5,0.01815333541048314,eligible for Study 2 comparison,retrospective True-size FX only
+C,FX 63-137,attached CL by incidence,benchmark,80000,down,5,5,0.11212669741828574,diagnostic only,retrospective True-size FX only
+C,FX 63-137,attached CL by incidence,benchmark,80000,up,5,5,0.11090649581146073,diagnostic only,retrospective True-size FX only
+A,FX 63-137,bounded global lift peak,benchmark,80000,up,1,0,,unresolved,retrospective True-size FX only
+B,FX 63-137,bounded global lift peak,benchmark,80000,up,1,0,,unresolved,retrospective True-size FX only
+C,FX 63-137,bounded global lift peak,benchmark,80000,up,1,0,,unresolved,retrospective True-size FX only
+A,FX 63-137,bounded global lift peak,benchmark,80000,down,1,0,,unresolved,retrospective True-size FX only
+B,FX 63-137,bounded global lift peak,benchmark,80000,down,1,0,,unresolved,retrospective True-size FX only
+C,FX 63-137,bounded global lift peak,benchmark,80000,down,1,0,,unresolved,retrospective True-size FX only
+A,FX 63-137,bounded global lift peak,benchmark,100000,up,1,1,-0.29882432604243436,diagnostic only,retrospective True-size FX only
+B,FX 63-137,bounded global lift peak,benchmark,100000,up,1,0,,unresolved,retrospective True-size FX only
+C,FX 63-137,bounded global lift peak,benchmark,100000,up,1,0,,unresolved,retrospective True-size FX only
+A,FX 63-137,bounded global lift peak,benchmark,100000,down,1,1,-0.2448527936299758,diagnostic only,retrospective True-size FX only
+B,FX 63-137,bounded global lift peak,benchmark,100000,down,1,0,,unresolved,retrospective True-size FX only
+C,FX 63-137,bounded global lift peak,benchmark,100000,down,1,0,,unresolved,retrospective True-size FX only
+A,S8036,taper effect on attached lift,taper,100000 and 150000,single published corrected series,40,2,0.5,diagnostic only,one retrospective family with unresolved total uncertainty
+B,S8036,taper effect on attached lift,taper,100000 and 150000,single published corrected series,40,2,0.5,diagnostic only,one retrospective family with unresolved total uncertainty
+C,S8036,taper effect on attached lift,taper,100000 and 150000,single published corrected series,40,5,0.4,diagnostic only,one retrospective family with unresolved total uncertainty

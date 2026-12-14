@@ -1,0 +1,30 @@
+{
+  "method": "A",
+  "stock": true,
+  "preparation_s": 99.94572419099859,
+  "polar_root_wall_s": 66.20010554899636,
+  "fit_CL": [
+    -0.03814062878535656,
+    0.11106905679214585
+  ],
+  "fit_alpha_deg": [
+    0.0,
+    4.0
+  ],
+  "root_speed_ms": 9.054025123122674,
+  "critical_station_m": 0.08436749425015752,
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "sampled_peak_rss_bytes": 5110194176,
+  "cold_run_since_input_preparation_elapsed_s": 167.4157485340038,
+  "decision_eligible": false
+}

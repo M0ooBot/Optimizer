@@ -53,7 +53,7 @@ def reduce(nominal, drawing_native, drawing_vsm, out):
                                           disposition=("spans_central_observation" if low<=0<=high else "covers_part"
                                                        if abs(drawing_error)<abs(nominal_error) else "no_reduction")
                                           if score else "unresolved",
-                                          failure=after.get("reason","" if draw_ok else "drawing_prediction_unavailable")))
+                                          failure=after.get("reason") or ("" if draw_ok else "drawing_prediction_unavailable")))
     lookup={tuple(row[k] for k in keys):row for row in residuals}
     for method in METHODS:
         for re in REYNOLDS:

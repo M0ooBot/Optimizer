@@ -324,6 +324,40 @@ def fx_replay(out):
     write_csv(out/"fx-peak-gates.csv",out_rows)
 
 
+def measurement_decisions(out, taper_scores):
+    """Keep force predictions, directional reliability and stall outcomes distinct."""
+    rows=[]
+    names={"LL":"A","AVL":"B","VSM":"C"}
+    for score in csv_rows(out/"fx-recomputed-scores.csv"):
+        if score["quantity"]!="CL" or score["phase"]!="attached" or score["comparison"]!="fixed alpha" or (
+            score["reference_branch"] not in {"up","down"}
+        ):
+            continue
+        mae=finite(score["mae"])
+        complete=score["complete"]=="True"
+        eligible=names[score["solver"]]=="C" and complete and mae is not None and mae<=.05
+        rows.append(dict(method=names[score["solver"]],specimen="FX 63-137",observable="attached CL by incidence",
+                         factor="benchmark",reynolds=score["reynolds"],branch=score["reference_branch"],
+                         attempted=score["attempted"],supported=score["paired"],metric=mae,
+                         disposition="eligible for Study 2 comparison" if eligible else "diagnostic only" if mae is not None else "unresolved",
+                         physical_scope="retrospective True-size FX only"))
+    for peak in csv_rows(out/"fx-peak-gates.csv"):
+        bounded=peak["bounded_pair"]=="True"
+        rows.append(dict(method=names[peak["solver"]],specimen="FX 63-137",observable="bounded global lift peak",
+                         factor="benchmark",reynolds=peak["reynolds"],branch=peak["reference_branch"],
+                         attempted=1,supported=int(bounded),metric=peak["CL_relative_error"],
+                         disposition="diagnostic only" if bounded else "unresolved",physical_scope="retrospective True-size FX only"))
+    for score in taper_scores:
+        if score["scope"]!="individual":
+            continue
+        rows.append(dict(method=names[score["solver"]],specimen="S8036",observable="taper effect on attached lift",
+                         factor="taper",reynolds="100000 and 150000",branch="single published corrected series",
+                         attempted=score["opportunities"],supported=score["paired_apparent_calls"],
+                         metric=score["conditional_agreement"],disposition="diagnostic only",
+                         physical_scope="one retrospective family with unresolved total uncertainty"))
+    write_csv(out/"measurement-decisions.csv",rows)
+
+
 def plot(rows, out):
     import os
     os.environ.setdefault("MPLBACKEND","Agg")
@@ -362,6 +396,7 @@ def reduce(native, out, *, plots=False):
                         ("s8036-matched-lift-directions",equal_lift_directions(cases,measured))):
         write_csv(out/f"{label}.csv",table)
     fx_replay(out)
+    measurement_decisions(out,direction_scores(references))
     if plots:
         plot(references,out)
 
