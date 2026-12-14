@@ -14,6 +14,22 @@
       "case": "fx63137-alpha-4",
       "chord_m": 0.0762,
       "span_m": 0.3048,
+      "reference_area_m2": 0.02322576,
+      "moment_reference_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity_xyz_m_s": [
+        0.0,
+        1.4034491897416,
+        -20.070258470747394
+      ],
+      "alpha_deg": 4.0,
+      "speed_of_sound_assumed_m_s": 343.2,
+      "mach_for_scale_check": 0.05862257574707384,
+      "inlet_nu_tilde_over_nu": 3.0,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
       "scale_relative_to_test": 0.8571428571428571,
       "reynolds": 100000.00521822575,
       "base_cell_m": 0.03377924,
@@ -37,7 +53,9 @@
             "illustrative_re90k_a5_abs_uncertainty_scale": 0.0065853479999999995,
             "cfd": -0.17798885579475418,
             "signed_cfd_minus_experiment": -0.03544885579475418
-          }
+          },
+          "local_measured_cl_per_degree": 0.06639999999999997,
+          "local_linear_alpha_equivalent_of_cfd_lift_excess_deg": 1.2414692023846698
         },
         "down": {
           "CL": {
@@ -57,7 +75,9 @@
             "illustrative_re90k_a5_abs_uncertainty_scale": 0.006956693333333333,
             "cfd": -0.17798885579475418,
             "signed_cfd_minus_experiment": -0.027411078016976398
-          }
+          },
+          "local_measured_cl_per_degree": 0.06481481481481477,
+          "local_linear_alpha_equivalent_of_cfd_lift_excess_deg": 1.2027394205915647
         }
       }
     },
@@ -65,6 +85,22 @@
       "case": "true-scale-fx63137-alpha-4",
       "chord_m": 0.0889,
       "span_m": 0.3556,
+      "reference_area_m2": 0.03161284,
+      "moment_reference_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity_xyz_m_s": [
+        0.0,
+        1.202956385576963,
+        -17.203077791516616
+      ],
+      "alpha_deg": 4.0,
+      "speed_of_sound_assumed_m_s": 343.2,
+      "mach_for_scale_check": 0.05024791944687056,
+      "inlet_nu_tilde_over_nu": 3.0,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
       "scale_relative_to_test": 1.0,
       "reynolds": 100000.0,
       "base_cell_m": 0.033,
@@ -88,7 +124,9 @@
             "illustrative_re90k_a5_abs_uncertainty_scale": 0.0065853479999999995,
             "cfd": -0.17263185252272095,
             "signed_cfd_minus_experiment": -0.030091852522720952
-          }
+          },
+          "local_measured_cl_per_degree": 0.06639999999999997,
+          "local_linear_alpha_equivalent_of_cfd_lift_excess_deg": 0.9624413390238973
         },
         "down": {
           "CL": {
@@ -108,7 +146,9 @@
             "illustrative_re90k_a5_abs_uncertainty_scale": 0.006956693333333333,
             "cfd": -0.17263185252272095,
             "signed_cfd_minus_experiment": -0.02205407474494317
-          }
+          },
+          "local_measured_cl_per_degree": 0.06481481481481477,
+          "local_linear_alpha_equivalent_of_cfd_lift_excess_deg": 0.9168873329154544
         }
       }
     }

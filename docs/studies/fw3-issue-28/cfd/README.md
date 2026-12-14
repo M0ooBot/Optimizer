@@ -275,6 +275,7 @@ deflected geometry. [Frozen cruise state](../baseline/manifest.json)
 | --- | ---: | ---: | ---: | ---: |
 | [Finned neutral SA, 3.39444°](b19-finned-12ms-a3.39444.json) | .114665 | .029424 | +.021564 | +.13673 |
 | [Finned neutral SA, 5.89444°](b19-finned-12ms-a5.89444.json) | .333968 | .034643 | +.004850 | +.03075 |
+| [Coarser SA, 5.89444°](coarse-b19-finned-12ms-a5.89444.json) | .302850 | .037874 | +.010906 | +.06915 |
 | [Finned neutral SA, 8.39444°](b19-finned-12ms-a8.39444.json) | .550994 | .046490 | −.012514 | −.07935 |
 | Finned neutral AVL, 3.39444° | .070435 | .002117 induced | +.040400 | +.25617 |
 | Finned neutral AVL, 5.89444° | .301891 | .006258 induced | +.028615 | +.18145 |
@@ -284,6 +285,7 @@ deflected geometry. [Frozen cruise state](../baseline/manifest.json)
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 3.39444° | 7.19e−6 | +3.52e−5 | +1.79e−8 | −1.78e−6 | 58.39 / 214.76 |
 | 5.89444° | 8.23e−6 | +1.13e−4 | +2.61e−7 | −6.05e−6 | 58.67 / 225.52 |
+| Coarser 5.89444° | 1.03e−6 | +4.88e−6 | −9.26e−9 | −2.11e−7 | 116.96 / 387.04 |
 | 8.39444° | 8.47e−6 | +2.27e−4 | +1.35e−6 | −1.23e−5 | 58.53 / 239.47 |
 
 At the forward CG of 306.494 mm, SA gives a body-normal secant neutral
@@ -310,9 +312,13 @@ Both calculations use AVL's control derivative and allow lift to
 change. They test sensitivity to the neutral moment intercept.
 The CFD loads here use neutral elevons; comparing trimmed operation
 requires the deflected geometry and a coupled lift and moment solution.
-The coarser comparison uses the same surface and measures this offset
-at the same centre angle before repeating the two pitch endpoints.
+The 588,775-cell grid uses the same STL, background domain and wake
+with surface and feature levels one lower. At the shared attitude it
+gives neutral CM +0.010906, corresponding to +3.03° of AVL command by the
+same local calculation. The grid dependence is about one degree of
+equivalent command, and both grids still exceed the 2° review threshold.
 [Direct equivalent command calculation](b19-finned-neutral-command-equivalent-direct.json),
+[coarser grid equivalent command](b19-finned-neutral-command-equivalent-coarse.json),
 [endpoint interpolation check](b19-finned-neutral-command-equivalent.json)
 
 The bare SA grids at the issue speed give secant neutral points of
