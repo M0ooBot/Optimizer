@@ -69,6 +69,8 @@ bare grid, with the same viscosity, relaxation and numerics.
 | C5 fine 5° | 1.11e−4 | 0.01371 | +0.00690 | 27.49 | 98.81 |
 | C4 coarse 5° | 5.51e−5 | 0.00132 | +0.00064 | 45.39 | 179.89 |
 | C4 sweep-only coarse 5° | 5.19e−5 | 0.00120 | +0.00058 | 45.40 | 180.66 |
+| C4 fine 5°, step 800 | 4.88e−6 | 0.000631 | +0.000316 | 26.17 | 99.41 |
+| C4 sweep-only fine 5°, step 800 | 4.84e−6 | 0.000607 | +0.000304 | 26.25 | 100.20 |
 
 The force histories pair the same numerical iteration's forces, moments,
 outer/outlet mass fluxes and worst initial residual per equation. The
@@ -122,13 +124,13 @@ and miss the maximum initial residual criterion over the last 80 iterations.
 The first C4 solution was reconstructed after retrying the postprocessor.
 [Fixed-angle LL and AVL records](historical-ll-avl-5-6.json)
 
-| 5° C4 sweep-only change | Coarse pair, levels 4 / 5 | Fine pair, levels 5 / 6 |
-| --- | ---: | ---: |
-| Aircraft lift, N | −0.04704 | +0.00294 |
-| Lift gained within ±150 mm, N | +0.02856 | +0.02893 |
-| Lift share within ±150 mm, percentage points | +0.6071 | +0.3605 |
-| Lift share inside 60% semispan, percentage points | +0.7287 | +0.3856 |
-| Nose-up pitch at common CG, N·m | +0.11899 | +0.10835 |
+| 5° C4 sweep-only change | Coarse, step 500 | Fine, step 500 | Fine, step 800 |
+| --- | ---: | ---: | ---: |
+| Aircraft lift, N | −0.04704 | +0.00294 | +0.00248 |
+| Lift gained within ±150 mm, N | +0.02856 | +0.02893 | +0.02918 |
+| Lift share within ±150 mm, percentage points | +0.6071 | +0.3605 | +0.3657 |
+| Lift share inside 60% semispan, percentage points | +0.7287 | +0.3856 | +0.3912 |
+| Nose-up pitch at common CG, N·m | +0.11899 | +0.10835 | +0.10864 |
 
 The [568,274-cell original](coarse-c4-alpha-5.json) and
 [567,538-cell sweep-only](coarse-c4-sweep-only-alpha-5.json) share the fine
@@ -137,8 +139,13 @@ force gain persists across both grids. The outer force loss and the net
 lift difference are mesh-sensitive. For original C4, lift changes by
 −0.3263 N on the finer grid while the ±150 mm share changes by only
 +0.050 percentage point. Both coarse cases satisfy the residual and
-settling checks at 500 steps. The continuation of the fine pair addresses
-their residual and force drift separately from the grid comparison.
+settling checks at 500 steps. Restarting the
+[original](continued-c4-alpha-5.json) and [sweep-only](continued-c4-sweep-only-alpha-5.json)
+at step 500 on their existing fine grids reduced their final-window
+residuals below 4.9 × 10⁻⁶ by step 800. The paired centre gain, moment
+change and negligible net lift change persisted. The coarse-to-fine
+difference in the net-lift response remains larger than the change
+caused by continuing the fine pair.
 
 The complete C5 redesign increases lift by 0.1336 N and shifts 2.828
 percentage points of lift out of the inner 60% relative to C4. LL4 and

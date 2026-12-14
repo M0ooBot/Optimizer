@@ -36,6 +36,16 @@
       "delta_nose_up_pitch_nm": 0.11898798489887685,
       "delta_centre_150mm_lift_n": 0.028563973908297235,
       "delta_inner_60pct_share_points": 0.728731995278431
+    },
+    {
+      "original": "continued-c4-alpha-5",
+      "swept": "continued-c4-sweep-only-alpha-5",
+      "delta_lift_n": 0.00248062359703205,
+      "delta_cd": 0.0006185480472287938,
+      "delta_cm": 0.022930306301626922,
+      "delta_nose_up_pitch_nm": 0.10863720211454853,
+      "delta_centre_150mm_lift_n": 0.029184189218453227,
+      "delta_inner_60pct_share_points": 0.39118680102513403
     }
   ],
   "matched_cl_c4_sweep_pair": null,
@@ -114,5 +124,6 @@
     "neutral_point_body_normal_force_aft_m": 0.32926340070234444,
     "neutral_point_cl_projection_aft_m": 0.32922910802836963,
     "static_margin_body_normal_force": 0.07821947501621236
-  }
+  },
+  "finned_b19_coarse_neutral_pitch_secant": null
 }
