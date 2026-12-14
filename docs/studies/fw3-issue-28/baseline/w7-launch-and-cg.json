@@ -10,7 +10,16 @@
       0.007493010164351341
     ],
     "launch_mass_kg": 0.9191957731673265,
-    "climb_check": {
+    "evaluation_status": "production_model_baseline",
+    "decision_status": "still_open",
+    "launch_approval_status": "not_assessed",
+    "cg_approval_status": "not_assessed",
+    "numerical_threshold_checks": {
+      "launch_model_speed_within_screen_ceiling": false,
+      "declared_cruise_above_model_first_limit": true,
+      "declared_cruise_m_s": 12
+    },
+    "model_launch_screens": {
       "launch_speed": {
         "value": 10.864830147747208,
         "status": "fail",
@@ -494,7 +503,7 @@
         "limit": 1.5
       }
     },
-    "cruise_stall_prerequisite": "above_stall",
+    "model_cruise_grid_effect": "would_retain_saved_classifications",
     "grid_saved_counts": {
       "planned": 9,
       "completed": 9,
@@ -505,8 +514,7 @@
       "survivor": 0,
       "unresolved": 9
     },
-    "proposed_grid_station": null,
-    "reason": "The W7 prerequisite remains open to evaluation at the same cruise speed. Reuse the nine archived grid classifications under the unchanged trim model."
+    "cg_feasibility_status": "unresolved"
   },
   {
     "case": "bare-neutral-cl",
@@ -519,7 +527,16 @@
       0.007493010164351341
     ],
     "launch_mass_kg": 0.9191957731673265,
-    "climb_check": {
+    "evaluation_status": "model_sensitivity_only",
+    "decision_status": "insufficient_evidence",
+    "launch_approval_status": "not_assessed",
+    "cg_approval_status": "not_assessed",
+    "numerical_threshold_checks": {
+      "launch_model_speed_within_screen_ceiling": true,
+      "declared_cruise_above_model_first_limit": true,
+      "declared_cruise_m_s": 12
+    },
+    "model_launch_screens": {
       "launch_speed": {
         "value": 9.272242265585627,
         "status": "pass",
@@ -1003,7 +1020,7 @@
         "limit": 1.5
       }
     },
-    "cruise_stall_prerequisite": "above_stall",
+    "model_cruise_grid_effect": "would_retain_saved_classifications",
     "grid_saved_counts": {
       "planned": 9,
       "completed": 9,
@@ -1014,8 +1031,36 @@
       "survivor": 0,
       "unresolved": 9
     },
-    "proposed_grid_station": null,
-    "reason": "The W7 prerequisite remains open to evaluation at the same cruise speed. Reuse the nine archived grid classifications under the unchanged trim model."
+    "cg_feasibility_status": "unresolved",
+    "source_load_coverage": {
+      "fit_angles_deg": [
+        0.0,
+        4.0
+      ],
+      "fit_CL": [
+        -0.1104719634801625,
+        0.1333069021489276
+      ],
+      "fit_speed_m_s": 9.649435416203673,
+      "tested_angles_deg": [
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "tested_CL_bounds": [
+        -0.1104719634801625,
+        0.3748234200439173
+      ],
+      "tested_speed_m_s_bounds": [
+        9.649435416203673,
+        9.649435416203673
+      ],
+      "root_CL_status": "outside_tested_band",
+      "root_speed_status": "outside_tested_band",
+      "root_speed_delta_from_fit_m_s": -1.922566861548983
+    }
   },
   {
     "case": "bare-neutral-cl_norm",
@@ -1028,8 +1073,17 @@
       0.007493010164351341
     ],
     "launch_mass_kg": 0.9191957731673265,
-    "climb_check": null,
-    "cruise_stall_prerequisite": "blocked",
+    "evaluation_status": "model_sensitivity_only",
+    "decision_status": "insufficient_evidence",
+    "launch_approval_status": "not_assessed",
+    "cg_approval_status": "not_assessed",
+    "numerical_threshold_checks": {
+      "launch_model_speed_within_screen_ceiling": false,
+      "declared_cruise_above_model_first_limit": false,
+      "declared_cruise_m_s": 12
+    },
+    "model_launch_screens": null,
+    "model_cruise_grid_effect": "would_skip_grid_under_assumed_limit",
     "grid_saved_counts": {
       "planned": 9,
       "completed": 9,
@@ -1040,7 +1094,35 @@
       "survivor": 0,
       "unresolved": 9
     },
-    "proposed_grid_station": null,
-    "reason": "The adjusted W7 estimate puts the declared cruise speed at or below stall. The same-request prerequisite invalidates the cruise CG grid."
+    "cg_feasibility_status": "unresolved",
+    "source_load_coverage": {
+      "fit_angles_deg": [
+        0.0,
+        4.0
+      ],
+      "fit_CL": [
+        -0.1104719634801625,
+        0.1333069021489276
+      ],
+      "fit_speed_m_s": 9.649435416203673,
+      "tested_angles_deg": [
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "tested_CL_bounds": [
+        -0.1104719634801625,
+        0.3748234200439173
+      ],
+      "tested_speed_m_s_bounds": [
+        9.649435416203673,
+        9.649435416203673
+      ],
+      "root_CL_status": "within_tested_band",
+      "root_speed_status": "outside_tested_band",
+      "root_speed_delta_from_fit_m_s": 5.811083408559041
+    }
   }
 ]

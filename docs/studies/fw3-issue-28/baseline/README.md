@@ -32,6 +32,27 @@ At 4°, LL8 gives CL 0.1117907537 and LL16 gives 0.1110690568. Reducing the LL16
 
 The flat rectangular AR 4 control ran for both solvers with the same flow and a 0.25 m² reference area. Each closed integrated panel/strip lift against its total, and the reflected forces agreed to within roundoff. The control exercises the adapter and conventions. It does not establish B19's thick centre-section aerodynamics. [Rectangular and B19 cases](p03-scorecard.json)
 
+## Same-export source provenance
+
+The issue revision `d641fc2f` and PR #29 head `e78b661f` have the same Git `src` tree (`2cb669a5e95b2bd171f82d34206b3801ce41481c`). The reproduced 4° LL trough therefore uses the issue solver code. The first flying-wing W7 revision tested, `b618c06e`, accepts the exact B19 bundle and reproduces CL 0.11106905679214585, total lift 1.56437837547455 N and the 23.86% share inside ±150 mm at 4°, with the same AeroSandbox and NeuralFoil versions. The intermediate `db513e98` rejects the same bundle because its light-export schema classifies the manifest as containing full CAD artifacts. The trough is present by `b618c06e`, the earliest affected revision tested. Its onset before that revision remains unresolved. [Revision evidence](b19-revision-provenance.json)
+
+To run the same-hash B19 4° numerical snapshot on `b618c06e`, first unpack the frozen inputs with the normal checkout active. Then stage that revision’s source and pass its source directory first in `PYTHONPATH`. Use the pinned solver packages and one BLAS thread. Run the Git commands from a shell where the checkout is accessible to Git.
+
+```bash
+export PYTHONPATH=src:.
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m tools.aero29.baseline.freeze unpack runs/b19-issue28-frozen
+mkdir -p runs/b19-b618c06e
+git archive b618c06e src | tar -x -C runs/b19-b618c06e
+PYTHONPATH=runs/b19-b618c06e/src:. python -m tools.aero29.baseline.revision_replay \
+  --source runs/b19-b618c06e/src --revision "$(git rev-parse b618c06e)" \
+  --source-tree "$(git rev-parse b618c06e:src)" --solve-4deg \
+  --bundle runs/b19-issue28-frozen/inputs/designs/flying-wing-1/geometry/b19 \
+  --out runs/b19-b618c06e/b19-4deg.json
+```
+
+Omit `--solve-4deg` for the geometry-only check. The numerical command reports lift coefficient, total and central shares, and force closure. Compare it with the issue replay before varying solver-package versions.
+
 ## Follow-up probes
 
 - [Geometry isolation and matched-lift sweeps](geometry.md)

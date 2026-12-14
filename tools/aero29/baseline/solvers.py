@@ -125,8 +125,9 @@ def _avl_strips(legacy, precise, body, edges, tangents, speed, alpha, atmosphere
     alpha_r = np.radians(alpha)
     wind_direction = [np.cos(alpha_r), 0., np.sin(alpha_r)]
     v_perp_ratio = np.sqrt(1 - (tangents @ wind_direction)**2)
-    # The span axis in AVL 3.52 is at one quarter chord by default. Its effective
-    # section uses perpendicular freestream and chord, with the same strip area.
+    # The geometric quarter-chord tangent approximates the local direction.
+    # AVL's native axis interpolates the first and last bound-vortex directions.
+    # Use raw FS cl_norm, and use the geometric projection only for polar inputs.
     chord = precise[:, 4]
     chord_perp = chord * np.sqrt(1 - tangents[:, 0]**2)
     q = .5 * atmosphere.rho * speed**2
@@ -213,6 +214,7 @@ def run_avl(candidate, plane, atmosphere, speed, alphas, pitch, xyz_ref, avl_pat
             legacy_strip_lift_N=float(strips["legacy_lift_N"].sum()),
             strip_count=len(edges), chordwise_count=chordwise, nominal_spanwise_per_half=spanwise,
             legacy_fs_actual=capture_legacy,
+            perpendicular_polar_basis="approximate geometric quarter-chord tangent",
             batch_elapsed_s=elapsed, batch_angles=len(alphas),
         )
         runs.append(_checked_run(summary, strips, tolerance=.001))

@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "first_numerically_tested_affected_revision": "b618c06e38890983a8b26a23c1d3fae1ccb57f07",
+  "issue_and_pr_have_identical_src": true,
+  "onset_status": "unknown",
+  "compatible_prior_revisions_run_numerically": [
+    "b618c06e38890983a8b26a23c1d3fae1ccb57f07"
+  ],
+  "expected_issue_CL_4deg": 0.1110690568,
+  "reproduced_LL_CL_4deg": 0.11106905679214585,
+  "reproduced_LL_centre_150_lift_share": 0.2385847648830381,
+  "geometry_probes": [
+    {
+      "optimizer_revision": "b618c06e38890983a8b26a23c1d3fae1ccb57f07",
+      "source_tree_git_object": "9d588bdcacf8ba78146c4a7ad951c3a78be60651",
+      "b19_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+      "packages": {
+        "aerosandbox": "4.2.10",
+        "neuralfoil": "0.3.3",
+        "numpy": "2.4.6",
+        "scipy": "1.18.0"
+      },
+      "mode": "geometry_only",
+      "ll_4deg": null,
+      "loaded_aero_py_sha256": "224d80a30c1cdd0117c03db9377a8a9f28a49c9d3aa0b7dae2d0ed1125f78eca",
+      "geometry_status": "accepted_exact_bundle",
+      "main_sections_per_half": 143,
+      "s_ref_m2": 0.25576847416923915,
+      "c_ref_m": 0.291101177674866,
+      "b_ref_m": 1.294000000134966
+    },
+    {
+      "optimizer_revision": "db513e984852095a5a3ed67ed5e7066a5fd48636",
+      "source_tree_git_object": "894c3a610df31ae5c80c7404544bca60e3477fcc",
+      "b19_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+      "packages": {
+        "aerosandbox": "4.2.10",
+        "neuralfoil": "0.3.3",
+        "numpy": "2.4.6",
+        "scipy": "1.18.0"
+      },
+      "mode": "geometry_only",
+      "ll_4deg": null,
+      "loaded_aero_py_sha256": "313ce3105ba3433adae995a08f16c5d20123025bacdaf622d9feacb5304c8ae2",
+      "geometry_status": "bundle_not_accepted",
+      "reason": "ValueError: Light flying-wing candidate advertises full CAD artifacts"
+    },
+    {
+      "optimizer_revision": "d641fc2f190df79a18016d8b3f9ee35e6eea97d5",
+      "source_tree_git_object": "2cb669a5e95b2bd171f82d34206b3801ce41481c",
+      "b19_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+      "packages": {
+        "aerosandbox": "4.2.10",
+        "neuralfoil": "0.3.3",
+        "numpy": "2.4.6",
+        "scipy": "1.18.0"
+      },
+      "mode": "geometry_only",
+      "ll_4deg": null,
+      "loaded_aero_py_sha256": "6914d4bbb331cb78d2d33ecc92cad4643d132c530fa810b67208614214d7a4c4",
+      "geometry_status": "accepted_exact_bundle",
+      "main_sections_per_half": 143,
+      "s_ref_m2": 0.25576847416923915,
+      "c_ref_m": 0.291101177674866,
+      "b_ref_m": 1.294000000134966
+    },
+    {
+      "optimizer_revision": "e78b661fcf339ef2c486aaa89ddc5be80f7e4e34",
+      "source_tree_git_object": "2cb669a5e95b2bd171f82d34206b3801ce41481c",
+      "b19_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+      "packages": {
+        "aerosandbox": "4.2.10",
+        "neuralfoil": "0.3.3",
+        "numpy": "2.4.6",
+        "scipy": "1.18.0"
+      },
+      "mode": "geometry_only",
+      "ll_4deg": null,
+      "loaded_aero_py_sha256": "6914d4bbb331cb78d2d33ecc92cad4643d132c530fa810b67208614214d7a4c4",
+      "geometry_status": "accepted_exact_bundle",
+      "main_sections_per_half": 143,
+      "s_ref_m2": 0.25576847416923915,
+      "c_ref_m": 0.291101177674866,
+      "b_ref_m": 1.294000000134966
+    }
+  ],
+  "numerical_probes": [
+    {
+      "optimizer_revision": "b618c06e38890983a8b26a23c1d3fae1ccb57f07",
+      "source_tree_git_object": "9d588bdcacf8ba78146c4a7ad951c3a78be60651",
+      "b19_sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+      "packages": {
+        "aerosandbox": "4.2.10",
+        "neuralfoil": "0.3.3",
+        "numpy": "2.4.6",
+        "scipy": "1.18.0"
+      },
+      "mode": "geometry_and_LL_4deg",
+      "ll_4deg": {
+        "angle_deg": 4.0,
+        "CL": 0.11106905679214585,
+        "lift_N": 1.56437837547455,
+        "closure_N": 4.440892098500626e-16,
+        "centre_50_lift_share": 0.057688004888044556,
+        "centre_150_lift_share": 0.23858476245730947
+      },
+      "loaded_aero_py_sha256": "224d80a30c1cdd0117c03db9377a8a9f28a49c9d3aa0b7dae2d0ed1125f78eca",
+      "geometry_status": "accepted_exact_bundle",
+      "main_sections_per_half": 143,
+      "s_ref_m2": 0.25576847416923915,
+      "c_ref_m": 0.291101177674866,
+      "b_ref_m": 1.294000000134966
+    }
+  ]
+}

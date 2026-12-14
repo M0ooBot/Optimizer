@@ -95,11 +95,52 @@ def first_limit(stations, cl_samples, strip_cl, re_length_m, mach_projection, po
             lift_coefficient_at_first_limit=aircraft_cl, critical_y_m=peak_y, critical_eta=eta,
             peaks=_section_peaks(stations, ratio), hinge_mid_utilization=hinge_utilization,
             hinge_mid_reserve=1 - hinge_utilization, launch_speed_m_s=1.2 * speed,
-            speed_le_8=speed <= 8, first_eta_le_60_percent=eta <= .6,
-            elevon_mid_le_90_percent=hinge_utilization <= .9,
-            launch_speed_le_10=1.2 * speed <= 10, cruise_stall_guard=12 > speed, strip_file=path.name,
+            strip_file=path.name,
         ))
     return results, basic, slope
+
+
+def with_prediction_evidence(row, run_summaries):
+    """Label the model threshold arithmetic separately from evidence for a decision."""
+    speed = row["v_stall_m_s"]
+    root_cl = row["lift_coefficient_at_first_limit"]
+    fit_speeds = [sample["speed_m_s"] for sample in run_summaries[:2]]
+    fit_cls = [sample["CL"] for sample in run_summaries[:2]]
+    tested_cls = [sample["CL"] for sample in run_summaries]
+    tested_speeds = [sample["speed_m_s"] for sample in run_summaries]
+    cl_inside = min(tested_cls) <= root_cl <= max(tested_cls)
+    speed_inside = min(tested_speeds) <= speed <= max(tested_speeds)
+    return dict(
+        row, evaluation_status="model_sensitivity_only", decision_status="insufficient_evidence",
+        launch_approval_status="not_assessed", cg_approval_status="not_assessed",
+        numerical_threshold_checks={
+            "first_limit_m_s_le_8": speed <= 8.,
+            "first_station_semispan_fraction_le_0_60": row["critical_eta"] <= .6,
+            "elevon_mid_utilization_le_0_90": row["hinge_mid_utilization"] <= .9,
+            "launch_model_m_s_le_10": row["launch_speed_m_s"] <= 10.,
+            "cruise_12_m_s_above_model_first_limit": 12. > speed,
+        },
+        load_coverage={
+            "fit_angles_deg": [sample["alpha_deg"] for sample in run_summaries[:2]],
+            "fit_CL": fit_cls,
+            "fit_speed_m_s": fit_speeds[0],
+            "tested_angles_deg": sorted(sample["alpha_deg"] for sample in run_summaries),
+            "tested_CL_bounds": [min(tested_cls), max(tested_cls)],
+            "tested_speed_m_s_bounds": [min(tested_speeds), max(tested_speeds)],
+            "root_CL_status": "within_tested_band" if cl_inside else "outside_tested_band",
+            "root_speed_status": "within_tested_band" if speed_inside else "outside_tested_band",
+            "root_speed_delta_from_fit_m_s": speed - fit_speeds[0],
+        },
+        section_polar_basis=(
+            "native_AVL_FS_cl_norm_with_approximate_geometric_quarter_chord_Re_and_Mach"
+            if row["case"].endswith("-cl_norm") else "native_AVL_FS_cl_with_streamwise_Re_and_Mach"
+        ),
+    )
+
+
+def experimental_results(predictions, holdout):
+    return dict(schema_version=2, scope="W7 model sensitivity and threshold arithmetic",
+                predictions=predictions, holdout=holdout)
 
 
 def _take_p03(p03, solver, alpha):
@@ -119,6 +160,7 @@ def check_production_load_fit(baseline, frozen):
     if not np.allclose(np.array(frozen["stations_y"])[order], strip_lo["y_m"], rtol=0., atol=1e-11):
         raise ValueError("Frozen W7 strips do not match the rebuilt LL mesh")
     return {
+        "evidence_version": "P08-v1-load-fit-only",
         "saved_first_limit_m_s": frozen["v_stall_ms"],
         "saved_first_y_m": frozen["critical_y"],
         "saved_first_eta": frozen["critical_semispan_fraction"],
@@ -194,7 +236,8 @@ def evaluate_avl(name, candidate, plane, air, run_states, *, mass_kg, factor, hi
             y, (CL0, CL4), (s0[key], s4[key]), re_length, mach_projection, polar, air, mass_kg,
             plane.s_ref, factor, hinge_mid, tip, case=f"{name}-{key}", out=output,
         )
-        section_results.extend(limits)
+        summaries = [run.summary for run in run_states]
+        section_results.extend(with_prediction_evidence(row, summaries) for row in limits)
         for state, measured in zip(run_states[2:], samples[2:], strict=True):
             predicted = basic + slope * state.summary["CL"]
             error = predicted - measured[key]
@@ -206,7 +249,7 @@ def evaluate_avl(name, candidate, plane, air, run_states, *, mass_kg, factor, hi
                 strip_signed_bias=float(np.average(error, weights=widths)),
                 scope="Prediction of an excluded native AVL state; physical separation is unresolved.",
             ))
-        write_json(output / "w7-experimental.json", dict(predictions=section_results, holdout=holdout_results))
+        write_json(output / "w7-experimental.json", experimental_results(section_results, holdout_results))
 
 
 def plot_utilization(output, frozen, records):
@@ -251,6 +294,7 @@ def main(args):
     cg = manifest["cruise_reference"]["forward_grid_power_off"]["cg_xyz_m"]
     pitch = manifest["cruise_reference"]["forward_grid_power_off"]["deflection_deg"]
     native = check_production_load_fit(args.p03, frozen)
+    native["evidence_version"] = "P08-v2-load-fit-and-three-peak-polar-checks"
     native["fresh_peak_polars_at_saved_root"] = check_production_peak_polars(candidate, args.p03, air, frozen)
     write_json(out / "w7-native-fit-check.json", native)
     if args.native_check_only:
