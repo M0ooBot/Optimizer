@@ -25,6 +25,7 @@
     "cg-estimate": 64,
     "roll-estimate": 64,
     "roll-direct": 768,
+    "control-travel": 64,
     "vsm": 1536,
     "flow5": 384,
     "variations": 128,

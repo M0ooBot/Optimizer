@@ -1,0 +1,784 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "id": "study2",
+      "revision": "a78b47fbd62a3b83396267892227eb41eb526409",
+      "paths": [],
+      "sha256": {
+        "docs/studies/fw-study-2/evidence.sha256": {
+          "lf": true,
+          "sha256": "57cfeb4a89277b092addcae9148b850a3089530c2f45c0659032281daca9ad96"
+        },
+        "docs/studies/fw3-issue-28/baseline/manifest.json": {
+          "lf": true,
+          "sha256": "f72f7528f79ed9d74cb8191b169170450d70f8268ae8df625877ba6116f1ff21"
+        },
+        "docs/studies/fw3-issue-28/baseline/b19-frozen.tar.gz": {
+          "lf": false,
+          "sha256": "170576000436dcd8c06dc44837729d69726936da0dc85816e167ea2d6520e4e8"
+        },
+        "docs/studies/fw3-issue-28/adapters/flow5-raw.zip": {
+          "lf": false,
+          "sha256": "bd3238733f9769fbd92164ec418fd68a2874e7c64392fe35dd6486d0a7b698f4"
+        },
+        "uv.lock": {
+          "lf": true,
+          "sha256": "281e5aa2f62e46d6d296067eba7838eadb625a756b12794fe64f94be39656f02"
+        },
+        "tools/data/fw3-runtime/compact/geometry/fw-runtime-compact/candidate.json": {
+          "lf": true,
+          "sha256": "b6db3d4541bcc8e87758f5350043d98b55bdc8727bea582e2e2a7a95b9a70f24"
+        },
+        "tools/data/fw3-runtime/compact/geometry/fw-runtime-compact/definition.json": {
+          "lf": true,
+          "sha256": "544ef05edd01a05de59f1fbdd1a6d6ee35d45d30102099854516b633fe0e25de"
+        },
+        "tools/data/fw3-runtime/compact/geometry/fw-runtime-compact/sections.json": {
+          "lf": true,
+          "sha256": "d8e695bf02e8df2d55952d582372cbffc60ec6e101f81a5973d1c0fc54fb787d"
+        },
+        "tools/data/fw3-runtime/compact/intent.yaml": {
+          "lf": true,
+          "sha256": "d90842adfbd93b114326572345cf0b84cbcf73f9cd40ba967861f2fef45dfdd7"
+        },
+        "tools/data/fw3-runtime/compact/workbook.xlsx": {
+          "lf": false,
+          "sha256": "f4854db82e78084c85cb2b638fbeb6005420da952a168bdfc7d6dcb6a6e3bcbd"
+        },
+        "tools/data/fw3-runtime/compact-aero-cg/geometry/fw-runtime-compact/candidate.json": {
+          "lf": true,
+          "sha256": "b6db3d4541bcc8e87758f5350043d98b55bdc8727bea582e2e2a7a95b9a70f24"
+        },
+        "tools/data/fw3-runtime/compact-aero-cg/geometry/fw-runtime-compact/definition.json": {
+          "lf": true,
+          "sha256": "544ef05edd01a05de59f1fbdd1a6d6ee35d45d30102099854516b633fe0e25de"
+        },
+        "tools/data/fw3-runtime/compact-aero-cg/geometry/fw-runtime-compact/sections.json": {
+          "lf": true,
+          "sha256": "d8e695bf02e8df2d55952d582372cbffc60ec6e101f81a5973d1c0fc54fb787d"
+        },
+        "tools/data/fw3-runtime/compact-aero-cg/intent.yaml": {
+          "lf": true,
+          "sha256": "d90842adfbd93b114326572345cf0b84cbcf73f9cd40ba967861f2fef45dfdd7"
+        },
+        "tools/data/fw3-runtime/compact-aero-cg/workbook.xlsx": {
+          "lf": false,
+          "sha256": "a5e21807b323e11ec667749db47e74c4197b29f8280d17852f67149a598f2419"
+        }
+      }
+    },
+    {
+      "id": "replays",
+      "revision": "ebb06107a669c36bc08b62bbef50b6932f694f51",
+      "paths": [
+        "docs/studies/fw-drag-b",
+        "docs/studies/fw-launch-b",
+        "docs/studies/fw-flow-b"
+      ],
+      "sha256": {
+        "docs/studies/fw-drag-b/README.md": {
+          "lf": true,
+          "sha256": "0145431c3e18ba9245cc98244af1d2be3d8ef0b9b2b6467b806049ab5a62ee2d"
+        },
+        "docs/studies/fw-drag-b/replay.py": {
+          "lf": true,
+          "sha256": "f4271972ca2ece9d0de82e574875d1648040c9e00b5b289e34342ff29340aa9e"
+        },
+        "docs/studies/fw-drag-b/results.json": {
+          "lf": true,
+          "sha256": "c70ba32252c0411d7547e857eb71d12cc9ecc16e82ab77eda110d4f08193bbc7"
+        },
+        "docs/studies/fw-launch-b/README.md": {
+          "lf": true,
+          "sha256": "0e9263c141fe3ea015003154a88e7eeab3b7d2e338911a587030f49396fe371f"
+        },
+        "docs/studies/fw-launch-b/combined.json": {
+          "lf": true,
+          "sha256": "1e6e5d231d17a08198fa29d31df2d9841e3f96162c9a870a1e2a1964ce39c0bb"
+        },
+        "docs/studies/fw-launch-b/extra_roll.py": {
+          "lf": true,
+          "sha256": "70c68e979926438aa698f64401b33c84fdea406ceda65197a3e145995c8dedb6"
+        },
+        "docs/studies/fw-launch-b/gaps.json": {
+          "lf": true,
+          "sha256": "580b541c0801443266e0e9076fe1c63b506433ac976c11477e31c4f8ffbb6fc7"
+        },
+        "docs/studies/fw-launch-b/inspect_gaps.py": {
+          "lf": true,
+          "sha256": "755efca084dae57d2be07a95e96f6a4e9cb3c27cf3fbed442ba9c054420afc25"
+        },
+        "docs/studies/fw-launch-b/loading.png": {
+          "lf": false,
+          "sha256": "9206d69fdbec2b97049b9f0021a71618aafed70c1f9b12b2def65151305b59bc"
+        },
+        "docs/studies/fw-launch-b/loading.py": {
+          "lf": true,
+          "sha256": "ce90c901012021fc0da390ff338e53df4a488f0c6a943d961eed3e6e11a420ab"
+        },
+        "docs/studies/fw-launch-b/parallel.py": {
+          "lf": true,
+          "sha256": "59ec7015405f8f1475a7b927bc75ba2204e17bfecf201ac9ad4d770f1675a780"
+        },
+        "docs/studies/fw-launch-b/replay.py": {
+          "lf": true,
+          "sha256": "549be13af3cb4228da3d03db372d704694671a3a8ddf82565df928f3f38fbd83"
+        },
+        "docs/studies/fw-launch-b/roll-screen.csv": {
+          "lf": true,
+          "sha256": "41e366bd1acb293f707b16ab9ed3daef97b90eefad267502bb5003b0ab460c14"
+        },
+        "docs/studies/fw-launch-b/roll-trims.zip": {
+          "lf": false,
+          "sha256": "cda638b0b4dc0c3a0aa6ff5fa67ed9d60ad3c35784f7e2fae3da5222fadd002e"
+        },
+        "docs/studies/fw-launch-b/roll_screen.py": {
+          "lf": true,
+          "sha256": "871bdcd2d129a1dea1c98dfdf53f03fcc5f009cb8e54f217bf815ad7b2a5f08e"
+        },
+        "docs/studies/fw-launch-b/strip-loads.csv": {
+          "lf": true,
+          "sha256": "c31b8a4f83a2b3c79393ca608304119ea9c9a55412242abf7602430d6bf21873"
+        },
+        "docs/studies/fw-launch-b/verify.py": {
+          "lf": true,
+          "sha256": "694256ae6d9fda8cff03c4402fed9f689ba60d5371d95e657854fa9f6fba06c0"
+        },
+        "docs/studies/fw-launch-b/window-results.json": {
+          "lf": true,
+          "sha256": "9c7ca767529b2408e299338cf21455e5c503c1ebefbb3c2a7a99b21641f0dc5d"
+        },
+        "docs/studies/fw-launch-b/window-roll.json": {
+          "lf": true,
+          "sha256": "5901647898a079f7d3b2c7afac4dfe64e11c273af1fe9a6e3873bd95aaf79df0"
+        },
+        "docs/studies/fw-launch-b/window_check.py": {
+          "lf": true,
+          "sha256": "22aa03009b05ceb924f596157f668305bbb1579a53dea98ce88053b237cc0f3e"
+        },
+        "docs/studies/fw-flow-b/README.md": {
+          "lf": true,
+          "sha256": "c32495336dbb40edb7ee17a81a3347ea7596c410cc7027bb9de7796fd02d41f6"
+        },
+        "docs/studies/fw-flow-b/audit.py": {
+          "lf": true,
+          "sha256": "7a53cb20c561e6b8d5cda90e2046eff1ac5efb549a80b0a3b640b354148d62d3"
+        },
+        "docs/studies/fw-flow-b/build.sh": {
+          "lf": true,
+          "sha256": "af4692639eced49cc642805f91be86a0bc4c81e4c5b776f4c5d877ee953531f5"
+        },
+        "docs/studies/fw-flow-b/loading.csv": {
+          "lf": true,
+          "sha256": "d9aab9419ea9e24b09263723f5f2ea613d2ca2edb18c8b9c9a162a2a4e63758f"
+        },
+        "docs/studies/fw-flow-b/loading.png": {
+          "lf": false,
+          "sha256": "c71677bc1b59091ed92c49cbf287386e671c849db0caa0655985e9430fcc95ca"
+        },
+        "docs/studies/fw-flow-b/mesh.inc": {
+          "lf": true,
+          "sha256": "512e5890c9fbcb37dbe98ec14eee8ae4dda4a70d2a53461796ee7da592a73811"
+        },
+        "docs/studies/fw-flow-b/native.tar.gz": {
+          "lf": false,
+          "sha256": "74e697225ca5f56cd14b9ff1843f386abe5c01de3d84c24885f4a1277dc06659"
+        },
+        "docs/studies/fw-flow-b/results.json": {
+          "lf": true,
+          "sha256": "a959cd9376f9151d615700f6507fd49b97df1b508886324e7f029049681da0f2"
+        },
+        "docs/studies/fw-flow-b/run.py": {
+          "lf": true,
+          "sha256": "85a685afd82350a35cadd6afb6c64b7b791bd2bd35e6b09f5e73953eef91f58d"
+        },
+        "docs/studies/fw-flow-b/sensitivity.py": {
+          "lf": true,
+          "sha256": "a0d35d669d7ec4b8ead6a908e73d66eaa3b2bec80b0840ad0568904511f6baaa"
+        },
+        "docs/studies/fw-flow-b/verify.py": {
+          "lf": true,
+          "sha256": "e61b162a4bb66742e2d8df54f32b9ea8dcc81c3dfc764d270662c498fda94b7c"
+        }
+      }
+    },
+    {
+      "id": "b06",
+      "revision": "0cc24c4a122885c07a5ffc4e9c1c4145e2b3c5ae",
+      "paths": [
+        "designs/fw1-b/flying-wing-1/geometry/b06",
+        "designs/fw1-b/flying-wing-1/intent.yaml",
+        "designs/fw1-b/flying-wing-1/workbook.xlsx",
+        "data/catalog/aero-naut-camcarbon-10x8-folding.json",
+        "data/catalog/aero-naut-camcarbon-11x6-folding.json",
+        "data/catalog/aero-naut-camcarbon-8x4-folding.json",
+        "data/catalog/aero-naut-camcarbon-9x6-folding.json",
+        "data/catalog/aero-naut-camcarbon-z-10x6-folding.json",
+        "data/catalog/aero-naut-camcarbon-z-9x5-folding.json",
+        "data/catalog/apc-10x5e.json",
+        "data/catalog/apc-8x4e.json",
+        "data/catalog/apc-9x6e.json",
+        "data/catalog/cnhl-3000.json",
+        "data/catalog/cobra-2808-30.json",
+        "data/catalog/cobra-2814-16.json",
+        "data/catalog/cobra-2814-20.json",
+        "data/catalog/gens-ace-2200.json",
+        "data/catalog/kde2315xf-965.json",
+        "data/catalog/modalai-m0184.json",
+        "data/catalog/radiomaster-er4.json",
+        "data/catalog/sg90.json",
+        "data/catalog/skywalker-20-mini.json",
+        "data/catalog/skywalker-30-mini.json",
+        "data/catalog/skywalker-40.json",
+        "data/catalog/tattu-funfly-1300.json",
+        "data/catalog/tmotor-mn2806-evo-650.json"
+      ],
+      "sha256": {
+        "designs/fw1-b/flying-wing-1/geometry/b06/analysis.json": {
+          "lf": true,
+          "sha256": "b2d313d046c66a486d14643ac1d5f83c695cfbf9cf74c1b0cb736d14a1a8bbea"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/candidate.json": {
+          "lf": true,
+          "sha256": "a27f20f31ffdd8af9959c35631270acd795d107455a33374903351dfe0a6773d"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/controls.json": {
+          "lf": true,
+          "sha256": "6550136009606bcc768f42ed4c1bcccee0b5e797750afc4ec0bee0c664de7530"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/definition.json": {
+          "lf": true,
+          "sha256": "520e70b0e349ded74c07576ca160af95733d9b1d4f02a7f8981cb158c3f07ddf"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left.airfoils.json": {
+          "lf": true,
+          "sha256": "eb3b28f13168ca16348863e249520773c6e7d140544e88b104ae7475ab93975f"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s01.sldcrv": {
+          "lf": true,
+          "sha256": "06ae12ed02bfe9e3d3e35450826bcc0b5eeafe89deb592de74873c8b4ac9e135"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s01_te.sldcrv": {
+          "lf": true,
+          "sha256": "6b1c13f80aa2632be21b5858e6ad7229735cd7835ebc71408580133a51230f32"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s02.sldcrv": {
+          "lf": true,
+          "sha256": "7cffea123acc0b153effb9b84c751babf2074a6956352119a1ab55caf6c3dbe0"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s02_te.sldcrv": {
+          "lf": true,
+          "sha256": "482836dbf2ae8c94f25f489c7a7c6f2c851d2f4c23b74878954c7add1d52efd8"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s03.sldcrv": {
+          "lf": true,
+          "sha256": "e93afa1904ed7a900b03015015ab8c70476e82902cb09fecba73cd9ff57c2458"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s03_te.sldcrv": {
+          "lf": true,
+          "sha256": "71c3c073fcc6c72ee14a04edc0466ee1620ac028b6fcb1ed342516c0b888a178"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s04.sldcrv": {
+          "lf": true,
+          "sha256": "a183b1fcfe5c7fc9ffeb91dda2a9a345252bfabec81d57427d104e5c23162b34"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s04_te.sldcrv": {
+          "lf": true,
+          "sha256": "6652bc3ab8079fb272a74f03ffffba633902b9d6459be39aea1b2c17c99ac749"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s05.sldcrv": {
+          "lf": true,
+          "sha256": "ed1f561a343017804d24a01e2badbd6c472eae867e13365dd11977b1d0cb5570"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s05_te.sldcrv": {
+          "lf": true,
+          "sha256": "a27cb7e784a0e11f7bcc50577d939d9018672940d24f319bc2be38d1405b96e3"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s06.sldcrv": {
+          "lf": true,
+          "sha256": "9e8f8561f4bafbd18f448b38ba319f3da573bf5ac3f1e0687bdb72ce6c7c126d"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s06_te.sldcrv": {
+          "lf": true,
+          "sha256": "330f650e99c5d1ecc11a4ca4fda1fe2676bb29566469e1647a79b3d1f0167e85"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s07.sldcrv": {
+          "lf": true,
+          "sha256": "e9b8b24e9283906782a42d7eb367f1cb21bb57816270dfcaeb8b5bdcb2e34a83"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s07_te.sldcrv": {
+          "lf": true,
+          "sha256": "94928e649757f2272008787b3d5ed65c17c02d9f3457335f52f5c4fc0d80e93f"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s08.sldcrv": {
+          "lf": true,
+          "sha256": "3e18000709c7b46384434c315a368509f0fb21268e9bcf1e7badf9df9b03a317"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s08_te.sldcrv": {
+          "lf": true,
+          "sha256": "ee2155b95146ed5e3dfc22cf4cf0c92bdee456962966382f2d6df4c2c43f9511"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s09.sldcrv": {
+          "lf": true,
+          "sha256": "7011cf1dd5fb385449a69aa1fc2986ad3875400e3a210b6d95cf9904cec16166"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s09_te.sldcrv": {
+          "lf": true,
+          "sha256": "de5712efa0ea1b85be92d3dd16daa38cb65cee33b1a3f3c05c1f81e168614646"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s10.sldcrv": {
+          "lf": true,
+          "sha256": "92d777e9501311f25d42781a66946c5f10b93e4c1dade208ba002330c59dbced"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s10_te.sldcrv": {
+          "lf": true,
+          "sha256": "13495a4a2c2bc5277fd44c8e5c75c99f42ec7063c65130753b5bb2a9ede95cb4"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s11.sldcrv": {
+          "lf": true,
+          "sha256": "4506293b8cc609a4c8161e7cf0df5257d776990b6cf605eebd3b23fdd1b7542d"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s11_te.sldcrv": {
+          "lf": true,
+          "sha256": "12a9b3f96482990fb5812e61953216fb56ae149446a3ca6480a3b6ba38156e14"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s12.sldcrv": {
+          "lf": true,
+          "sha256": "93e43d9f87dbd084d37d08e72fff808e6ddf886586fbe4d9c7a023b0d7072886"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s12_te.sldcrv": {
+          "lf": true,
+          "sha256": "a6004687c9fe6986656f537b33d685fdc167622dd7346d121843f57095155ae9"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s13.sldcrv": {
+          "lf": true,
+          "sha256": "1241b3d30c4b090d10740e181f49a1cd62e97dc1ab352706de07592bcf8d8ce2"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s13_te.sldcrv": {
+          "lf": true,
+          "sha256": "6d24197665a5df1ddf03121bc6010164a32536923eb9c50d8d37c8cd7cd46c3a"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s14.sldcrv": {
+          "lf": true,
+          "sha256": "72167fcd5f589ec75d0b157fd28435453d62554724bc72e4770124172992de0f"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s14_te.sldcrv": {
+          "lf": true,
+          "sha256": "cfc27981966de5d219159eead2d53c299246def3f51114888a291f01f88e59b3"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s15.sldcrv": {
+          "lf": true,
+          "sha256": "5a71a9e9a065ce5f3fc71b2f634823977b763f5b008311ef1f4afa9b9c8fbde1"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s15_te.sldcrv": {
+          "lf": true,
+          "sha256": "6b741d793612f03aa9418c974ed9e1b92cb87c3808fbd8b038e64ea8a8d7bbb9"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s16.sldcrv": {
+          "lf": true,
+          "sha256": "c8a21177941c674afe47cd247ad3d96fc24d64fde1fd52dda7a9adc95b4cd455"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_left_s16_te.sldcrv": {
+          "lf": true,
+          "sha256": "13c8fe2e4492a2a0ba95dcece23530bdb02053c29da3aecbcf6d0e8ff50b13af"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right.airfoils.json": {
+          "lf": true,
+          "sha256": "5957f27aeb08bb283648f8f6a8078c73e64632e2a89d86b7911008092f3ab078"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s01.sldcrv": {
+          "lf": true,
+          "sha256": "9bd71c4be8c6aa2f03ae424b7969a9ac9d40e1a7af8ea3b23b2fc45a183b5e56"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s01_te.sldcrv": {
+          "lf": true,
+          "sha256": "d963dea7d65abceb852ae96d24a286c35caf87dda31edc4f5bb04120c0ab90b6"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s02.sldcrv": {
+          "lf": true,
+          "sha256": "bd3ea71ae26fe33b6b0dec3dbca188c18f121e721709ab99dc67c4f8f5bade00"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s02_te.sldcrv": {
+          "lf": true,
+          "sha256": "8f38270cc408eac0ef839dd4aa2af5eb752b0d6f12b8b988697b9062b0791183"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s03.sldcrv": {
+          "lf": true,
+          "sha256": "b76d4cff04c262296c49bd494df7ee37c38de69ebe1ad22ceaf389430d5f3982"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s03_te.sldcrv": {
+          "lf": true,
+          "sha256": "1a8e309e8a2e20a0da2cae8a9dbd49f4b8033a9c15d0e1f4beb57d4a72ac3bbd"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s04.sldcrv": {
+          "lf": true,
+          "sha256": "ea5ddee5c74fb30f1093b7534e812e523755f85db3fbfc8c8784684287f4d0f6"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s04_te.sldcrv": {
+          "lf": true,
+          "sha256": "7664f7cadae2f09de14faccb91e9c17b2fa7c63a54a7c10330f8514c91dcf04e"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s05.sldcrv": {
+          "lf": true,
+          "sha256": "c7b55bcc4910063f13dc3e48c84a740154a3b1031fecde9b4844304239075dba"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s05_te.sldcrv": {
+          "lf": true,
+          "sha256": "ce1b5e566aaeed20996a3f652ff2a433a953bd0d9c8363678017b6f813e96c63"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s06.sldcrv": {
+          "lf": true,
+          "sha256": "ec9bb114ae5f05320711c9826cc1befbb504cabf84212ac28c44782ee5e9efb0"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s06_te.sldcrv": {
+          "lf": true,
+          "sha256": "e7fd6aca487198fd8259dd83890a65d43bd8193094b43bbff097c5df789170c6"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s07.sldcrv": {
+          "lf": true,
+          "sha256": "b32d68a72cfdc033e21b3018f8dd695b16be08988a4351c93110442863ff3650"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s07_te.sldcrv": {
+          "lf": true,
+          "sha256": "4c77a31850b100a6ba8f91b4209b01558f78092168af50d0812e03a633ffcb0b"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s08.sldcrv": {
+          "lf": true,
+          "sha256": "3af37b40bcbd8064c6b029f4fc8bab03c2f0295ed1c2da10f9a17d54fb5efe32"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s08_te.sldcrv": {
+          "lf": true,
+          "sha256": "e6ad30d32321eb04b626d33037f48c6df13af41dac39efc02647e44fdb770d36"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s09.sldcrv": {
+          "lf": true,
+          "sha256": "5c330439974e695e8cf197f9bef513c64eb4622f800846bb9d57a47b8733cffd"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s09_te.sldcrv": {
+          "lf": true,
+          "sha256": "3d3e8fa108dcc61e2e5d94ddef59642042a224f39f187f8b25f28c26c736ec2d"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s10.sldcrv": {
+          "lf": true,
+          "sha256": "2a595b2c543aa030518924043178c940e2138d4b0d757f59c5999f71146b47c6"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s10_te.sldcrv": {
+          "lf": true,
+          "sha256": "d270e28456097e2103c17a08cd5270fdfdabb38600f86d457248fcaf6cd8d1b0"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s11.sldcrv": {
+          "lf": true,
+          "sha256": "7d2ef71e545aadc72fb7886f02cb7d892ba66aebdc45820aafefe9df8552cab2"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s11_te.sldcrv": {
+          "lf": true,
+          "sha256": "29ff06ff79a9458c759c4e6cedacd174076342d30960d43002ed80f84aef1cec"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s12.sldcrv": {
+          "lf": true,
+          "sha256": "ece3af4f42db19e88d106de4cddb8f891126464f49880b7a43bb4422af1389ef"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s12_te.sldcrv": {
+          "lf": true,
+          "sha256": "889822b9b3ff3f1a075d0cf1baca4068f046dc487a9dfc9bd92e18c87d6f7570"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s13.sldcrv": {
+          "lf": true,
+          "sha256": "bdd75cf6acd4eee559cabacd299318679b73401435b117ba23174de04cad1d00"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s13_te.sldcrv": {
+          "lf": true,
+          "sha256": "23ff7407bab1369a8601f201eef48b1cca431cefa9af2d306dcb20b398b3c039"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s14.sldcrv": {
+          "lf": true,
+          "sha256": "41206e53991d68c17b5f7a025f8552fe23ed12139b1b03724188b6cc6296c643"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s14_te.sldcrv": {
+          "lf": true,
+          "sha256": "d4793f3bf5c570df97a891bfee8d5c007bf0324576333e2e0ca7bb3242466703"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s15.sldcrv": {
+          "lf": true,
+          "sha256": "8185ca7a926110988d29460d1984840ccd33e56478e01f46884dc42b92752840"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s15_te.sldcrv": {
+          "lf": true,
+          "sha256": "c2fdff33029747e0089304a3c24fd197b64d736649377eda69e54f01631e8f91"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s16.sldcrv": {
+          "lf": true,
+          "sha256": "ecccc98e87b3bd5e6e9148f6a98787a10170873d7a24ecacf671fbd4c54252d9"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/outer_panel_right_s16_te.sldcrv": {
+          "lf": true,
+          "sha256": "b9eb4cfe4cd75f0c579225c16d4a11ac37fbc4ede491e33b5bb92461cf59e6e8"
+        },
+        "designs/fw1-b/flying-wing-1/geometry/b06/sections.json": {
+          "lf": true,
+          "sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db"
+        },
+        "designs/fw1-b/flying-wing-1/intent.yaml": {
+          "lf": true,
+          "sha256": "fc1603c81c385b1bfd8ace2db43019c677d11a01bcfe9f5ae083cba9a2960401"
+        },
+        "designs/fw1-b/flying-wing-1/workbook.xlsx": {
+          "lf": false,
+          "sha256": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+        },
+        "data/catalog/aero-naut-camcarbon-10x8-folding.json": {
+          "lf": true,
+          "sha256": "59a4b8784f3453e34cd464f65afa42aa65a3ab138279f192c4aea372ad31ed49"
+        },
+        "data/catalog/aero-naut-camcarbon-11x6-folding.json": {
+          "lf": true,
+          "sha256": "933c9d1010cfe1f48d81ffa9a68e27cfe357078253b32d6e098f6f8bd9e84fc5"
+        },
+        "data/catalog/aero-naut-camcarbon-8x4-folding.json": {
+          "lf": true,
+          "sha256": "0aa1fcdccc7eb4033ff17a94dfb18cdfd2c74d4802813291ee4000faa2e7e502"
+        },
+        "data/catalog/aero-naut-camcarbon-9x6-folding.json": {
+          "lf": true,
+          "sha256": "6e7784aeef1225a46a20afba094fc7f469e31a575381e75b51ae9a2e28a2683e"
+        },
+        "data/catalog/aero-naut-camcarbon-z-10x6-folding.json": {
+          "lf": true,
+          "sha256": "4d09fcf386bf9a6fcb25d8ae62f817ae43b10d39a808b740a6ebab3055cf2f6f"
+        },
+        "data/catalog/aero-naut-camcarbon-z-9x5-folding.json": {
+          "lf": true,
+          "sha256": "2cfbb654210c3a90253879b527af4a0bf088e8538714decf9253a586441b1ec5"
+        },
+        "data/catalog/apc-10x5e.json": {
+          "lf": true,
+          "sha256": "e0b9e24800869c6ba898702480cfaa58fcafefe206c272ea5b5f4ca658216c4d"
+        },
+        "data/catalog/apc-8x4e.json": {
+          "lf": true,
+          "sha256": "6bcb165d1fcec52cbfa4f49d5afdf1987bd1e7a93a5717ee204bc96601011d77"
+        },
+        "data/catalog/apc-9x6e.json": {
+          "lf": true,
+          "sha256": "3a51908b16fe9ae27f4e3a43280544595f06fe1a359be8dc8ebf908c7729c5a9"
+        },
+        "data/catalog/cnhl-3000.json": {
+          "lf": true,
+          "sha256": "eb64fe24f04a6cc697279dfb9b8fe6c78326fad4986348c7151ea81041c466e0"
+        },
+        "data/catalog/cobra-2808-30.json": {
+          "lf": true,
+          "sha256": "f120277fbe02f844d224b007034f8025e83b1e73ae9f0a0e50d6517ca254b8e2"
+        },
+        "data/catalog/cobra-2814-16.json": {
+          "lf": true,
+          "sha256": "80bd67fbfb0ce2609db961960945398bca22be3360f17eaf216ff04d5f375e02"
+        },
+        "data/catalog/cobra-2814-20.json": {
+          "lf": true,
+          "sha256": "a23434aabf8399794cb5ad645437c1675b1104208ad43144ea9d41deca87deb3"
+        },
+        "data/catalog/gens-ace-2200.json": {
+          "lf": true,
+          "sha256": "988cbd2d670e7e48af24111de7eaa527c72455b4ab3359391d911153531044c8"
+        },
+        "data/catalog/kde2315xf-965.json": {
+          "lf": true,
+          "sha256": "b451b1955501687fa678097265ec3d716c0a38e618dac608df0b87522c3735ac"
+        },
+        "data/catalog/modalai-m0184.json": {
+          "lf": true,
+          "sha256": "17a60d94befee322456b2eac6b68f5a9936d98b56885541babbce7a28b237ef3"
+        },
+        "data/catalog/radiomaster-er4.json": {
+          "lf": true,
+          "sha256": "6c660963dc7fec251fb84d50439ddd80c862d86e81a61f60c91de0858a5530b1"
+        },
+        "data/catalog/sg90.json": {
+          "lf": true,
+          "sha256": "c3eef96773c68150e44d61a609e6f541757eaf600ce046d7f9d0220acd7d5483"
+        },
+        "data/catalog/skywalker-20-mini.json": {
+          "lf": true,
+          "sha256": "236f462da49c77a3b57abd74a0e67e8628a015e18f169abf439b6f87c161b0b8"
+        },
+        "data/catalog/skywalker-30-mini.json": {
+          "lf": true,
+          "sha256": "5529e425837d743d634b4a8cc6fb3b8342b932c7f92fe43a9e24bda9ca284870"
+        },
+        "data/catalog/skywalker-40.json": {
+          "lf": true,
+          "sha256": "3c5a9399986bd9760b9633a7932c7743ff59465cb95ef914a921efb4016582d4"
+        },
+        "data/catalog/tattu-funfly-1300.json": {
+          "lf": true,
+          "sha256": "f6720c00c123c2fc4c694040c80a7fc7c42352cdd6a79503fd070a2c9ea8b9bc"
+        },
+        "data/catalog/tmotor-mn2806-evo-650.json": {
+          "lf": true,
+          "sha256": "5b10c666a71eb01812c7cadf1236bdb2dc933089e8314c76cf954fc3a9c84b0e"
+        }
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "rectangle",
+      "kind": "archived",
+      "requirement": "Numerical signs and force closure",
+      "expected": "AR4 neutral NACA 0012. Positive numerical reference, scoped to the archived case.",
+      "source": "study2:docs/studies/fw3-issue-28/adapters/flow5-raw.zip!f5-control/plane.xml"
+    },
+    {
+      "id": "b06",
+      "kind": "archived",
+      "requirement": "Prior CG screen and complete station accounting",
+      "expected": "17 raw blocked observations in each retained trial. Run disposition inconclusive without guard and blocked with guard. Full flight verification unestablished.",
+      "source": "b06:designs/fw1-b/flying-wing-1/geometry/b06",
+      "evidence": "study2:docs/studies/fw-study-2/controls/b06-audit.json"
+    },
+    {
+      "id": "b19",
+      "kind": "archived",
+      "requirement": "Exact installed baseline plus bare geometry for retirement checks",
+      "expected": "Nine unresolved CG stations. Uncut geometry. W9 open. Archive speeds and outcomes are historical evidence only.",
+      "source": "study2:docs/studies/fw3-issue-28/baseline/manifest.json"
+    },
+    {
+      "id": "known-feasible",
+      "kind": "archived",
+      "requirement": "Keep positively verified numerical CG samples",
+      "expected": "Compact indices 0\u20134 pass the sampled full CG matrix; aircraft feasibility unestablished and W8/W9 open.",
+      "source": "study2:docs/studies/fw-study-2/controls/compact-parity.json",
+      "geometry": "study2:tools/data/fw3-runtime/compact"
+    },
+    {
+      "id": "known-infeasible",
+      "kind": "archived",
+      "requirement": "Retained screen results can fail later requirements",
+      "expected": "Aerodynamic-end indices 2, 3 and 30 retained by the screen fail deeper checks; 26 of 33 pass full CG verification.",
+      "source": "study2:docs/studies/fw-study-2/controls/aero-parity.json",
+      "geometry": "study2:tools/data/fw3-runtime/compact-aero-cg"
+    },
+    {
+      "id": "numerical-challenge",
+      "kind": "archived",
+      "requirement": "Sparse section-polar support and path dependence",
+      "expected": "B19 unrepanelled thick native XFOIL has sparse support. VSM 4 degree histories differ (about 2.413 and 2.329 N). Preserve native failures and history.",
+      "source": "study2:docs/studies/fw-study-2/flow/protocol.md",
+      "evidence": "study2:docs/studies/fw-study-2/flow/vsm-path-comparison.json"
+    },
+    {
+      "id": "unequal-meshes",
+      "kind": "archived",
+      "requirement": "Physical-span overlap and independent closure",
+      "expected": "Both flow5 grids and native AVL strip widths retained. Compare matched physical span and keep pitch discrepancy separate.",
+      "source": "replays:docs/studies/fw-flow-b/native.tar.gz",
+      "mesh_half_span_by_chord": [
+        [
+          36,
+          6
+        ],
+        [
+          48,
+          8
+        ]
+      ]
+    },
+    {
+      "id": "asymmetric-controls",
+      "kind": "synthetic",
+      "requirement": "Evaluate both signed roll commands and all three pitch settings",
+      "expected": "Under the synthetic left/right travel limits, +/-2 degree pitch offsets govern opposite signs; no aircraft verdict.",
+      "inputs": {
+        "left_abs_limit_deg": 6.0,
+        "right_abs_limit_deg": 11.0,
+        "pitch_offsets_deg": [
+          -2.0,
+          0.0,
+          2.0
+        ],
+        "roll_signs": [
+          -1,
+          1
+        ],
+        "roll_command_magnitude_deg": 4.25,
+        "mixer": "left=pitch+roll; right=pitch-roll"
+      },
+      "expected_single_side_exceedance": [
+        {
+          "pitch_deg": -2.0,
+          "roll_sign": -1
+        },
+        {
+          "pitch_deg": 2.0,
+          "roll_sign": 1
+        }
+      ]
+    },
+    {
+      "id": "near-limit-cg",
+      "kind": "synthetic with archived companion",
+      "requirement": "Do not interpolate away near-limit or unresolved evaluation points",
+      "expected": "CG narrow region is missed by five original stations. Report unresolved interval. Synthetic margins perturb an arbitrary +0.05 deg reserve to either side of zero.",
+      "source": "study2:docs/studies/fw-study-2/trim/interval-challenges.json#narrow",
+      "inputs": {
+        "near_limit_cg_normalized": [
+          0.555,
+          0.563,
+          0.571
+        ],
+        "remaining_travel_margin_deg": [
+          -0.05,
+          0.05,
+          -0.05
+        ]
+      }
+    },
+    {
+      "id": "disconnected-cg",
+      "kind": "archived synthetic",
+      "requirement": "Preserve separated feasible intervals",
+      "expected": "Two disjoint truth regions in the frozen function. Coarse or missing support remains unresolved, with no invented bridge.",
+      "source": "study2:docs/studies/fw-study-2/trim/interval-challenges.json#disconnected",
+      "truth_intervals_normalized": [
+        [
+          0.185,
+          0.245
+        ],
+        [
+          0.721,
+          0.789
+        ]
+      ]
+    },
+    {
+      "id": "changed-speed",
+      "kind": "synthetic mission",
+      "requirement": "Dispatch from mission declaration without legacy stall estimate",
+      "expected": "One airborne launch speed at 9 m/s, cruise at 13 m/s, fast flight at 17 m/s and low-speed diagnostics at 9 m/s.",
+      "source": "plan-b19.json",
+      "planner_variant": "changed-speed",
+      "overrides": {
+        "launch_speeds_ms": [
+          9.0
+        ],
+        "cruise_speed_ms": 13.0,
+        "fast_speed_ms": 17.0,
+        "diagnostic_speed_ms": 9.0
+      }
+    },
+    {
+      "id": "no-airborne-launch",
+      "kind": "synthetic mission",
+      "requirement": "Omit airborne launch trims and roll work",
+      "expected": "No airborne launch trim or roll dispatch. Static thrust, cruise, fast flight and low-speed diagnostics remain applicable.",
+      "source": "plan-b19.json",
+      "planner_variant": "no-launch",
+      "overrides": {
+        "launch_speeds_ms": []
+      }
+    }
+  ]
+}

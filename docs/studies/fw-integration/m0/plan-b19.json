@@ -807,6 +807,16 @@
     "pack_forward",
     "pack_aft"
   ],
+  "signed_control_stops_deg": {
+    "left": [
+      -20,
+      20
+    ],
+    "right": [
+      -20,
+      20
+    ]
+  },
   "static": true,
   "launch": [
     {
