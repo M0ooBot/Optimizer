@@ -26,10 +26,10 @@
     "physical_validation": "unavailable_for_B19"
   },
   "timing": {
-    "import_seconds": 2.270064399999683,
-    "preparation_seconds": 2.7560260000027483,
-    "elapsed_since_preparation_start_seconds": 62.74099060000299,
-    "peak_rss_bytes": 338542592
+    "import_seconds": 2.394928699999582,
+    "preparation_seconds": 2.7131931999974768,
+    "elapsed_since_preparation_start_seconds": 62.63427769999544,
+    "peak_rss_bytes": 337772544
   },
   "curves": [
     {
@@ -87,6 +87,7 @@
         "cl": 0.5563363732625155,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": {
@@ -171,6 +172,7 @@
         "cl": 0.5696380540296473,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": {
@@ -255,6 +257,7 @@
         "cl": 0.5642221971528644,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": {
@@ -374,6 +377,7 @@
         "cl": 0.5696380547472052,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": {
@@ -458,6 +462,7 @@
         "cl": 0.558542772011331,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": null
@@ -517,6 +522,7 @@
         "cl": 0.558542772011331,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": {
@@ -601,6 +607,7 @@
         "cl": 0.5554496169008345,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": null
@@ -665,6 +672,7 @@
         "cl": 0.5687684470822852,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": null
@@ -729,6 +737,7 @@
         "cl": 0.5636476491894793,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": null
@@ -833,6 +842,7 @@
         "cl": 0.5687684520899535,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": null
@@ -892,6 +902,7 @@
         "cl": 0.5576017896885476,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": null
@@ -951,6 +962,7 @@
         "cl": 0.5576017896885476,
         "alpha_deg": 14.0,
         "final_polar_screen_passes": false,
+        "tied_largest_sample": false,
         "supported_adjacent_flanks": false
       },
       "first_upward_crossing": null

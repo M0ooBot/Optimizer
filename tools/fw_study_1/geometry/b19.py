@@ -411,7 +411,8 @@ def geometry_plots(output, raw, line, sources):
     fig.savefig(output / "b19-planform.png", dpi=160)
     plt.close(fig)
 
-    fig, axs = plt.subplots(2, 3, figsize=(12, 6), constrained_layout=True, sharex="row")
+    fig, axs = plt.subplots(2, 3, figsize=(12, 5.2), constrained_layout=True, sharex="row",
+                            gridspec_kw={"height_ratios": [1, 2]})
     section_names = {"frozen_bare": "Frozen", "vsm_bare_kulfan": "NeuralFoil Kulfan",
                      "avl_p03_bare": "AVL input", "f5centre-coarse-n144-c4": "flow5 XML/DAT"}
     for y, col in zip((0, 85, 350), axs.T, strict=True):
@@ -434,7 +435,7 @@ def geometry_plots(output, raw, line, sources):
             axis.grid(alpha=.25)
     axs[0, 0].set_ylabel("z/c")
     axs[1, 0].set_ylabel("Surface z/c difference")
-    axs[0, 0].legend(fontsize="x-small", loc="upper right")
+    fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="outside upper center", ncols=4, fontsize=9)
     fig.savefig(output / "b19-contours.png", dpi=170)
     plt.close(fig)
 

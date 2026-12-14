@@ -20,6 +20,22 @@ At 35% of the published semispan the nominal oblique slice raises +45° camber b
 
 ![TN 2284 planform and quarter-chord overlays and nominal oblique section profiles](geometry-overlays.png)
 
+## G05–G06 · Loading and pitch
+
+The original AVL and LL lift and pitch slopes replayed to archived precision. All 190 states returned. The root-filler probe moves one collinear station to the drawn seam without increasing the count. First it runs a grid-only control, then removes the triangular filler on that same grid. This keeps the numerical effect of moving the station visible. Removing the documented filler is an exploratory representation change. All coefficient references stay fixed and the pitch translation is tracked as its own case.
+
+| +45° case | AVL dCm/dCL residual | LL dCm/dCL residual | AVL / LL common span-load MAE |
+|---|---:|---:|---:|
+| Blind datum | −0.01217 | −0.18228 | 0.05123 / 0.17597 |
+| Corrected datum | +0.01480 | −0.15523 | 0.05123 / 0.17597 |
+| Tip and oblique geometry | +0.01526 | −0.15691 | 0.05128 / 0.17591 |
+| Filler grid control | +0.01523 | −0.17875 | 0.05121 / 0.21521 |
+| Filler omitted | −0.02021 | −0.18591 | 0.04792 / 0.24423 |
+
+The +45° datum translation changes pitch slope by +0.02697 for AVL and +0.02705 for LL before any geometry change. The tip and oblique variants change the corrected slope by at most about 0.00054 for AVL and 0.00169 for LL, below the archived ±0.004 extraction estimate for slope. Their +45° lift-slope changes stay within 0.00006 per degree against the ±0.0005 per degree extraction estimate. Those variants leave the larger original errors unexplained. At +45°, removing the filler changes pitch slope −0.03544 for AVL and −0.00716 for LL on their matching root mesh. The mesh change before removal moves LL −0.02352. At +35° and +45° the AVL exploratory filler range crosses the measured pitch slope, but the source explicitly describes the installed filler. The overlap supplies no basis to prefer the absent filler as a reconstruction. The report supplies no experimental repeatability bound for these points. [Per-point measurement, changes and signed residuals](residuals.csv) · [Residual intervals by variant family](residual-ranges.csv) · [Matched span-load scores](loading-score.json) · [All states](states.csv) · [Native solver files](native-raw.tar.gz) · [Timings and failure coverage](metadata.json)
+
+The 0°, +35° and +45° common span sets have five, six and seven stations. AVL has the smaller weighted load error on the original and tested geometry variants at each sweep. That ordering applies to these higher-Re cases. The original +45° predictions remain the sealed result. Replays after the original registration are retrospective.
+
 ## Replay
 
 Use Python 3.12 with pinned AeroSandbox 4.2.10 and the VSM checkout at a2a91cb02c05cef4c0201dfe2a666eba8e941f0f on the Python path. The official PDF is the input for the transcribed [Figure 2 dimensions](https://ntrs.nasa.gov/api/citations/19930082940/downloads/19930082940.pdf#page=14). Run from the checkout root. No aerodynamic states are evaluated.
@@ -30,3 +46,12 @@ PYTHONPATH="src:.:${vsm_checkout}/src" MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 \
 ```
 
 The [locked protocol](PROTOCOL.md) fixes the no-tuning comparison and preserves the original +45° blind predictions. Loading and pitching moment here describe the higher-Re case.
+
+With the original AVL 3.52 binary (SHA-256 `fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a`), replay the G05–G06 variants. The retained batch took 251.5 s at one worker, including all native output and archive preparation.
+
+```bash
+PYTHONPATH="src:.:${vsm_checkout}/src" OPENBLAS_NUM_THREADS=1 \
+  python -m tools.fw_study_1.naca.sensitivity --avl "$avl" --out "$sensitivity_dir"
+PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 \
+  python -m tools.fw_study_1.naca.reduce "$sensitivity_dir"
+```

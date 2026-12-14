@@ -1,6 +1,7 @@
 """Independent B19 continuation and symmetric control sensitivity (experiment 3)."""
 
 from argparse import ArgumentParser
+from math import isclose
 from pathlib import Path
 from time import perf_counter
 
@@ -25,16 +26,18 @@ def sampled_peak(samples):
     if not candidates:
         return None
     index, row = max(candidates, key=lambda item: item[1]["lift_n"])
+    tied = any(i != index and isclose(s["lift_n"], row["lift_n"], rel_tol=1e-9, abs_tol=1e-10)
+               for i, s in candidates)
     flank_indexes = (index - 1, index + 1)
     has_bracket = 0 <= flank_indexes[0] and flank_indexes[1] < len(samples)
     # A sampled maximum requires a lower supported neighbor on both sides.
-    has_bracket = (has_bracket and row["final_polar_screen_passes"] and all(
+    has_bracket = (has_bracket and not tied and row["final_polar_screen_passes"] and all(
         samples[i]["final_polar_screen_passes"] and samples[i]["lift_n"] < row["lift_n"]
         for i in flank_indexes
     ))
     return dict(largest_sampled_lift_n=row["lift_n"], cl=row["cl"], alpha_deg=row["alpha_deg"],
                 final_polar_screen_passes=row["final_polar_screen_passes"],
-                supported_adjacent_flanks=has_bracket)
+                tied_largest_sample=tied, supported_adjacent_flanks=has_bracket)
 
 
 def curve_summary(curve):

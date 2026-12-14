@@ -19,6 +19,23 @@ The nose estimates use three fixed fitting windows and their range is an estimat
 
 ![MH45 CMM and nominal contours with XFOIL and NeuralFoil representations](contour-overlays.png)
 
+## G05–G06 · Attached-lift sensitivity
+
+The archived raw, CADD, common-fit and NeuralFoil cases reproduce all five measured-angle predictions to their saved precision at both Reynolds numbers. The nose-only XFOIL variant loses one of those samples at Re 102,100. The table scores on the four or five points common to every variant. The coefficients below are signed biases against the measured ascending branch.
+
+| XFOIL contour and paneling | Re 102,100 (4/5) | Re 203,700 (5/5) |
+|---|---:|---:|
+| Raw, 160 nodes | +0.21848 | +0.19550 |
+| Raw, 240 nodes | +0.31505 | +0.23778 |
+| Local CADD, 160 nodes | +0.20400 | +0.18580 |
+| Fitted nose only | +0.19410 | +0.18036 |
+| Fitted trailing edge only | +0.04108 | +0.01026 |
+| Fitted nose and trailing edge | +0.04100 | +0.01008 |
+| Full fitted contour, 160 nodes | +0.04100 | +0.00996 |
+| Full fitted contour, 240 nodes | +0.04125 | +0.01008 |
+
+The aft-region replacement reduces the raw bias by 0.17740 and 0.18524 Cl, nearly the entire full-fit effect in this experiment. Its residuals span +0.03210 to +0.04890 Cl at the lower Re and −0.02450 to +0.02200 Cl at the higher Re. The latter range spans zero across different angles. Each point's change and the nominal 1.5% lift and 0.08° measurement estimates are saved separately. On the same shared measurements, NeuralFoil's full-fit MAE is 0.04407 and 0.01964, compared with the aft-region XFOIL MAE of 0.04108 and 0.02006. The raw solver ranking is sensitive to contour choice. The imposed aft shape and open fitted TE gap differ from the measured endpoints, so these runs cannot isolate a physical discrepancy from XFOIL's reaction to its input. The targeted comparison gives no separate drag or peak result. [Signed residuals and uncertainty per point](geometry-residuals.csv) · [Paired scores, replay deltas and timings](geometry-sensitivity.json) · [Native files](geometry-sensitivity-raw.tar.gz)
+
 ## Replay
 
 Use Python 3.12 with AeroSandbox 4.2.10, NumPy 2.4.6, SciPy 1.18.0, Matplotlib 3.11.1 and Poppler 26.01.0. The SHA-verified source PDF is the official [UIUC Volume 1 report](https://m-selig.ae.illinois.edu/uiuc_lsat/Low-Speed-Airfoil-Data-V1.pdf). Run from the checkout root with the project's dependencies importable. No flow solution is started.
@@ -29,3 +46,10 @@ PYTHONPATH=src:. MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 \
 ```
 
 The [locked protocol](PROTOCOL.md) specifies the local shape and panel-density variants separately from physical tolerance.
+
+With the pinned XFOIL executable, replay the G05–G06 cases and regenerate the residuals and native archive in a fresh destination.
+
+```bash
+PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 \
+  python -m tools.fw_study_1.mh45.sensitivity --xfoil "$xfoil" --out "$sensitivity_dir"
+```

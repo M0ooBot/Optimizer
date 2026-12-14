@@ -168,12 +168,13 @@ def load_tables(directory):
     return run, tables, gaps
 
 
-def record_strip(alpha, flow_source, polar_source, flown, tested, strips, i):
+def record_strip(alpha, flow_source, polar_source, flown, tested, strips, force_angle, i):
     y, reynolds, effective, qc_angle = (float(strips[key][i]) for key in
                                       ("y", "re", "alpha_section_deg", "alpha_quarter_chord_deg"))
     used_re = float(flown.used_re[i])
     point, state = tested.sample(y, reynolds, effective)
     table_point, table_state = tested.sample(y, used_re, effective)
+    force_point, force_state = tested.sample(y, used_re, force_angle[i])
     _, qc_state = tested.sample(y, used_re, qc_angle)
     neural_conf = None
     if polar_source == "NeuralFoil":
@@ -181,11 +182,13 @@ def record_strip(alpha, flow_source, polar_source, flown, tested, strips, i):
     base = dict(incidence_deg=float(alpha), flow_source=flow_source, polar_source=polar_source,
                 y_m=y, edge_low_m=float(strips["edge_lo"][i]), edge_high_m=float(strips["edge_hi"][i]),
                 effective_alpha_deg=effective, quarter_chord_alpha_deg=qc_angle, reynolds=reynolds,
+                force_kernel_effective_alpha_deg=float(force_angle[i]),
                 solver_table_re=used_re, below_original_re_floor=bool(reynolds < ARCHIVE_RE_FLOOR),
                 flow_cl=float(strips["cl_section"][i]), flow_lift_n=float(strips["lift_n"][i]),
                 flow_drag_n=float(strips["drag_n"][i]), gamma=float(strips["gamma"][i]),
                 chord_eff_m=float(strips["chord_eff_m"][i]), speed_eff_ms=float(strips["speed_eff_ms"][i]),
                 final_effective_coverage=state, solver_effective_coverage=table_state,
+                force_kernel_effective_coverage=force_state, force_kernel_table_cd=force_point.get("cd"),
                 solver_quarter_chord_angle_coverage=qc_state,
                 original_confidence_floor_passes=(neural_conf >= CONFIDENCE_SCREEN if neural_conf is not None else None),
                 re_corrected_cl=point.get("cl"), re_corrected_cd=point.get("cd"), re_corrected_cm=point.get("cm"),
@@ -212,6 +215,9 @@ def state_summary(rows):
         strips=len(rows),
         supported_effective_strips=sum(row["final_effective_coverage"] == "ok" for row in rows),
         within_used_table_strips=sum(row["solver_effective_coverage"] == "ok" for row in rows),
+        within_actual_force_kernel_table_strips=sum(row["force_kernel_effective_coverage"] == "ok" for row in rows),
+        max_force_alpha_delta_deg=max(abs(row["force_kernel_effective_alpha_deg"]-row["effective_alpha_deg"])
+                                      for row in rows),
         within_quarter_angle_table_strips=sum(row["solver_quarter_chord_angle_coverage"] == "ok" for row in rows),
         strips_below_original_re_floor=sum(row["below_original_re_floor"] for row in rows),
         original_confidence_pass_strips=sum(row["original_confidence_floor_passes"] is True for row in rows),
@@ -254,6 +260,7 @@ def crossings(states, source):
             qualified = all(state["final_polar_state_supported"] and
                             state["polar_checks"][source]["supported_effective_strips"] == 2*HALF_PANELS and
                             state["polar_checks"][source]["within_used_table_strips"] == 2*HALF_PANELS and
+                            state["polar_checks"][source]["within_actual_force_kernel_table_strips"] == 2*HALF_PANELS and
                             state["polar_checks"][source]["bracketed_diagnostic_peaks"] == 2*HALF_PANELS and
                             state["polar_checks"][source]["complete_diagnostic_windows"] == 2*HALF_PANELS and
                             (source != "NeuralFoil" or
@@ -278,18 +285,28 @@ def run(directory, output):
         for source, table in tables.items():
             start = perf_counter()
             probe = VsmProbe(geometry, table, HALF_PANELS, (0, 0, 0))
+            force_inputs = {}
+            gamma_loop = probe.solver.gamma_loop
+
+            def capture_force_inputs(*args, **kwargs):
+                outcome = gamma_loop(*args, **kwargs)
+                force_inputs["effective_deg"] = np.rad2deg(np.ravel(outcome[2]))
+                return outcome
+
+            probe.solver.gamma_loop = capture_force_inputs
             wing[source] = []
             for alpha in WING_INCIDENCES:
                 table.used_re = None
                 solved, strips = probe.solve(float(alpha), SPEED)
                 checks, rows = {}, {}
                 for model, lookup in tables.items():
-                    rows[model] = [record_strip(alpha, source, model, table, lookup, strips, i)
+                    rows[model] = [record_strip(alpha, source, model, table, lookup, strips, force_inputs["effective_deg"], i)
                                    for i in range(2*HALF_PANELS)]
                     checks[model] = state_summary(rows[model])
                     all_strips.extend(rows[model])
                 own = checks[source]
-                native_supported = own["supported_effective_strips"] == own["within_used_table_strips"] == 2*HALF_PANELS
+                native_supported = (own["supported_effective_strips"] == own["within_used_table_strips"] ==
+                                    own["within_actual_force_kernel_table_strips"] == 2*HALF_PANELS)
                 wing[source].append(dict(
                     incidence_deg=float(alpha), **solved, polar_checks=checks,
                     paired_section_difference=paired_summary(rows["NeuralFoil"], rows["XFOIL"])

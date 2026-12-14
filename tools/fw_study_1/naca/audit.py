@@ -377,6 +377,7 @@ def plot(output, results):
             y, le, te = coordinates.T
             entry, = ax.plot(y, le, label=name)
             ax.plot(y, te, color=entry.get_color())
+            ax.plot([y[-1], y[-1]], [le[-1], te[-1]], color=entry.get_color())
             ax.plot(y, .75*le+.25*te, linestyle=":", color=entry.get_color(), alpha=.8)
         ax.axvline(reference["nasa_area_equivalent_span_m"]/2, color=".35", ls="--", lw=1.1, label="Published semispan")
         ax.set(xlabel="Distance from floor (m)", ylabel="Distance aft (m)", title=f"{case} planform")
@@ -385,8 +386,8 @@ def plot(output, results):
         for name in ("drawing oblique slice", "adapter cosine approximation", "AVL AFIL", "VSM NeuralFoil fit"):
             if name in visual:
                 axes[1, i].plot(*visual[name].T, label=name)
-        axes[1, i].set(xlabel="x/c", ylabel="z/c", title="Section at 35% reference semispan")
-        axes[1, i].set_aspect("equal", adjustable="datalim")
+        axes[1, i].set(xlabel="x/c", ylabel="z/c", title="Section at 35% reference semispan",
+                       xlim=(-.025, 1.025), ylim=(-.057, .079))
         axes[1, i].grid(alpha=.23)
     axes[0, 0].legend(fontsize=7.5)
     axes[1, 0].legend(fontsize=7.5)

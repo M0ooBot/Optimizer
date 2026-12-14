@@ -18,7 +18,7 @@ COLOR = {"NeuralFoil": "#126e82", "XFOIL": "#bb5b2f"}
 
 
 def numeric(rows, key):
-    return np.array([float(row[key]) if row.get(key) else np.nan for row in rows])
+    return np.array([float(row[key]) if row.get(key) not in (None, "") else np.nan for row in rows])
 
 
 def read_rows(path):
@@ -68,6 +68,9 @@ def plot_wing(directory, output):
         ax[0, 1].plot(station, use, color=color, label=solver)
         ax[0, 1].scatter(station[unbounded], use[unbounded], edgecolors=color, facecolors="none", zorder=3, s=27)
         ax[1, 0].plot(station, wide, color=color, label=solver)
+        unbounded_wide = np.array([row["wide_peak_bracketed"] == "False" for row in qualified])
+        ax[1, 0].scatter(station[unbounded_wide], wide[unbounded_wide], edgecolors=color,
+                         facecolors="none", zorder=3, s=27)
         if solver == "NeuralFoil":
             ax[1, 1].plot(station, numeric(qualified, "confidence"), color=color)
     ax[0, 0].set(title="Fixed-incidence coupled VSM", xlabel="Body incidence (°)", ylabel="Lift (N)")
@@ -76,10 +79,11 @@ def plot_wing(directory, output):
     ax[1, 1].set(title="NeuralFoil confidence at the same states", xlabel="Span station (mm)", ylabel="Analysis confidence")
     for a in (ax[0, 1], ax[1, 0]):
         a.axhline(1, color=".4", lw=1, ls="--")
+        a.scatter([], [], edgecolors=".35", facecolors="none", s=27, label="Sampled peak unbounded")
     ax[1, 1].axhline(.5, color=".4", lw=1, ls="--", label="Original confidence floor")
     for a in ax.flat:
         a.grid(alpha=.22)
-    for a in (ax[0, 0], ax[0, 1], ax[1, 1]):
+    for a in ax.flat:
         a.legend(fontsize=7.5)
     fig.suptitle("Bare B19 at 8 m/s · span profiles compare both polars on the NeuralFoil flow at 6.25°", fontsize=12.5)
     fig.savefig(output / "b19-source-substitution.png", dpi=180)

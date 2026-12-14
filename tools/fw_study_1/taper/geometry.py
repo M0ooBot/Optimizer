@@ -206,7 +206,7 @@ def visual(output, contour, fit, drawing_contour):
     axis.plot(drawing_contour[:, 0], drawing_contour[:, 1], "--", label="Fig. 2 raster")
     axis.plot(drawing_contour[:, 0], drawing_contour[:, 2], "--", color=axis.lines[-1].get_color())
     axis.set(xlabel="x/c", ylabel="z/c", title="Nominal S8036 contour", aspect="equal")
-    axis.legend(fontsize="small", loc="lower center")
+    axis.legend(fontsize="small", loc="upper center", bbox_to_anchor=(0.5, -0.55), ncols=3)
     axis.grid(alpha=.2)
     fig.savefig(output / "s8036-geometry.png", dpi=170)
     plt.close(fig)
