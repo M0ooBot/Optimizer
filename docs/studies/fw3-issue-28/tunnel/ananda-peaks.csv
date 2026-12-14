@@ -1,0 +1,9 @@
+case,solver,branch,alpha_deg,CL,endpoint
+Ananda-80000,tunnel,up,23.32,0.92114,
+Ananda-80000,tunnel,down,24.111,0.91642,
+Ananda-80000,LL,single,11.0,1.1017024978301455,False
+Ananda-80000,AVL,single,23.0,2.035892619662182,True
+Ananda-100000,tunnel,up,18.456,1.5786,
+Ananda-100000,tunnel,down,15.197,1.52581,
+Ananda-100000,LL,single,10.0,1.10568687665056,False
+Ananda-100000,AVL,single,23.0,2.035892619662182,True
