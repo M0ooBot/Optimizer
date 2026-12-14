@@ -399,6 +399,9 @@ def evaluation_summary(record, result_path):
     """Return the verdicts an agent acts on. Per-state evidence stays in result.json."""
     summary = {k: record[k] for k in SUMMARY_FIELDS if k in record}
     summary["result"] = str(result_path)
+    from .fw_successor_stability_view import cruise_stability_overview
+    if stability := cruise_stability_overview(record):
+        summary["cruise_stability"] = stability
     if cross_check := cross_check_note(record):
         summary["pitch_cross_check"] = cross_check
     if "runtime" in record:
@@ -424,6 +427,26 @@ def evaluation_summary(record, result_path):
                 "section_piece_screen", "segments_per_half", "projected_span_m", "projected_span_basis",
             )})
     return summary
+
+
+def mission_stability_summary(design, run_id):
+    """Read mission stability for a result stored under the owning design."""
+    from .fw_successor_stability_view import cruise_stability_overview, read_saved_mission
+
+    runs = design / "runs"
+    if runs.resolve().parent != design.resolve():
+        raise ValueError("Run directory leaves the design folder")
+    run = child(runs, run_id)
+    for name in ("result.json", "result.json.gz"):
+        path = run / name
+        if not path.is_file():
+            continue
+        if path.resolve().parent != run.resolve():
+            raise ValueError(f"Result leaves its owning run {run_id}")
+        overview = cruise_stability_overview(read_saved_mission(path))
+        if overview:
+            return dict(run_id=run_id, result=str(path), cruise_stability=overview)
+    raise ValueError(f"No readable cruise stability summary for {run_id}")
 
 
 def comparison_summary(record, result_path):
@@ -738,6 +761,11 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
     async def get_evaluation(design_folder: str, run_id: str) -> dict[str, Any]:
         """Read a saved development screen or investigation, including its evidence and parent links."""
         return await run_in_thread(lambda: development_record(design_path(design_folder), run_id))
+
+    @mcp.tool()
+    async def get_mission_stability(design_folder: str, run_id: str) -> dict[str, Any]:
+        """Read compact W6 and W12 mission model outcomes and governing evidence links."""
+        return await run_in_thread(lambda: mission_stability_summary(design_path(design_folder), run_id))
 
     @mcp.tool()
     async def list_investigations(design_folder: str, run_id: str) -> dict[str, Any]:

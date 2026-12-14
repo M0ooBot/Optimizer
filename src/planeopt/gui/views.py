@@ -6,11 +6,14 @@ so browsing is instant and works on runs produced by any earlier version.
 
 from __future__ import annotations
 
+from html import escape
+import json
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
+    QDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -22,10 +25,14 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QTableWidget,
     QTableWidgetItem,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
 
+from ..fw_successor_stability_view import (
+    cruise_stability_overview, read_cruise_stability_evidence, read_saved_mission,
+)
 from . import fonts, runindex
 from .runindex import RunSummary
 
@@ -288,6 +295,75 @@ class DetailView(QScrollArea):
         self._layout.addWidget(label)
         self._layout.addStretch(1)
 
+    def show_mission_result(self, path: Path) -> None:
+        self._clear()
+        try:
+            saved = read_saved_mission(path)
+            overview = cruise_stability_overview(saved)
+        except (OSError, ValueError, EOFError):
+            self.show_placeholder("The mission result could not be read.")
+            return
+        if not overview:
+            self.show_placeholder("This run has no cruise stability summary.")
+            return
+        self._add_cruise_stability(saved, overview)
+        self._layout.addStretch(1)
+
+    def _add_cruise_stability(self, saved, overview) -> None:
+        self._layout.addWidget(_section("Cruise stability model results"))
+        titles = {"W6": "Directional stability and dihedral effect", "W12": "Lateral dynamics"}
+        for requirement, summary in overview.items():
+            title = QLabel(f"{requirement} · {titles[requirement]} · {summary['assessment']}")
+            self._layout.addWidget(_fixed_height(title))
+            for day, row in [("All days", summary), *summary["by_day"].items()]:
+                counts = row["counts"]
+                line = (
+                    f"{day} · {counts['applicable']} applicable · {counts['pass']} pass · "
+                    f"{counts['marginal']} marginal · {counts['fail']} fail · "
+                    f"{counts['unresolved']} unresolved · {counts['conditional']} conditional"
+                )
+                label = QLabel(line)
+                label.setWordWrap(True)
+                self._layout.addWidget(label)
+                governing = row["governing"]
+                if governing is None:
+                    continue
+                band = governing["uncertainty_band"]
+                band_text = f" · model band {band[0]:.5g} to {band[1]:.5g}" if band else ""
+                details = (
+                    f"{governing['case_id']} · {governing['day']} · {governing['mass_case']} mass "
+                    f"{_fmt(governing['mass_kg'], '.4g', ' kg')} · "
+                    f"{governing['placement']} · {governing['power_state']}<br>"
+                    f"{governing['quantity']} · {_fmt(governing['value'], '.5g')} "
+                    f"{governing['units'] or ''} · limit {_fmt(governing['limit'], '.5g')} · "
+                    f"margin {_fmt(governing['margin'], '+.5g')}{band_text}"
+                )
+                links = " · ".join(
+                    f'<a href="{escape(pointer, quote=True)}">{escape(name)}</a>'
+                    for name, pointer in governing["evidence_links"].items()
+                )
+                detail = QLabel(f"{escape(details).replace('&lt;br&gt;', '<br>')}<br>{links}")
+                detail.setTextFormat(Qt.RichText)
+                detail.setWordWrap(True)
+                detail.linkActivated.connect(lambda pointer: self._show_stability_evidence(saved, pointer))
+                self._layout.addWidget(detail)
+
+    def _show_stability_evidence(self, saved, pointer) -> None:
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Saved cruise stability evidence")
+        layout = QVBoxLayout(dialog)
+        view = QTextEdit(dialog)
+        view.setReadOnly(True)
+        try:
+            value = read_cruise_stability_evidence(saved, pointer)
+        except (KeyError, TypeError):
+            view.setPlainText("This saved record does not contain the selected evidence.")
+        else:
+            view.setPlainText(json.dumps(value, indent=2))
+        layout.addWidget(view)
+        dialog.resize(720, 480)
+        dialog.exec()
+
     def show_run(self, summary: RunSummary) -> None:
         self._clear()
         if summary.error:
@@ -328,6 +404,8 @@ class DetailView(QScrollArea):
         masses = runindex.mapping(data.get("masses"))
         geometry = runindex.mapping(data.get("geometry"))
 
+        if overview := cruise_stability_overview(data):
+            self._add_cruise_stability(data, overview)
         self._layout.addWidget(_section("flight point"))
         grid = MetricGrid()
         grid.add("cruise speed", _fmt(summary.v_ms, ".2f", " m/s"))

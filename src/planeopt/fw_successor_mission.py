@@ -7,6 +7,7 @@ from math import isclose, isfinite
 from time import perf_counter
 
 from .fw_successor_mission_roll import ROLL_CALL_LIMIT, coefficients, solve_roll
+from .fw_successor_stability import summarize_cruise_stability
 from .mvp_fw_checks import full_roll_travel, mixing_travel_check, pitch_trim_check, static_margin_check
 from .mvp_fw_lateral import lateral_directional, lateral_modes
 from .mvp_fw_screen import _normalized_margin
@@ -432,8 +433,11 @@ def _report(mission, roster, records, quantities, guards):
 
     w3 = required_checks("W3", [row for row in roster if row["w4_nominal"]])
     w2 = required_checks("W2", [row for row in roster if row["w4_nominal"] and row["phase"] == "cruise"])
+    cruise_stability = summarize_cruise_stability(
+        dict(row, checks=records.get(row["id"], {}).get("checks", {})) for row in roster
+    )
     return dict(
-        evidence_level="direct development reference",
+        evidence_level="direct development reference", cruise_stability=cruise_stability,
         installation=mission.get("installation"), requirements={
             "W2": w2, "W3": w3, "W4": common, "W5": dict(assessment="unresolved" if roll else "inapplicable",
                                       primary_matrix_assessment=local_roll, tested_settings=len([
