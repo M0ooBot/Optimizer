@@ -1,0 +1,124 @@
+{
+  "run": "0433aj",
+  "re_experiment": 80001.7,
+  "test_chord_m": 0.0889,
+  "test_span_m": 0.3556,
+  "illustrative_uncertainty_reference": "Thesis \u00a73.9.2 worked example, Re 90,000 at 5 deg.",
+  "illustrative_relative_uncertainty": {
+    "CL": 0.0333,
+    "CD": 0.0272,
+    "CM": 0.0462
+  },
+  "cfd_comparisons": [
+    {
+      "case": "true-scale-re80-fx63137-alpha-4",
+      "chord_m": 0.0889,
+      "span_m": 0.3556,
+      "reference_area_m2": 0.03161284,
+      "moment_reference_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity_xyz_m_s": [
+        0.0,
+        0.9623651084615704,
+        -13.762462233213293
+      ],
+      "alpha_deg": 4.0,
+      "speed_of_sound_assumed_m_s": 343.2,
+      "mach_for_scale_check": 0.040198335557496453,
+      "inlet_nu_tilde_over_nu": 3.0,
+      "kinematic_viscosity_m2_s": 1.5330881413253555e-05,
+      "scale_relative_to_test": 1.0,
+      "reynolds": 80000.0,
+      "base_cell_m": 0.033,
+      "cells": 1004018,
+      "point_grid_sha256": "6af60d2b6fb01b9ed7745186fbec4ef3eb3dd8cff85f9c45126171766fa95497",
+      "branches": {
+        "up": {
+          "CL": {
+            "experiment": 0.5350515463917526,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.017817216494845363,
+            "cfd": 0.7527086728734562,
+            "signed_cfd_minus_experiment": 0.21765712648170366
+          },
+          "CD": {
+            "experiment": 0.0855123711340206,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.0023259364948453602,
+            "cfd": 0.07854207584421596,
+            "signed_cfd_minus_experiment": -0.00697029528980464
+          },
+          "CM": {
+            "experiment": -0.13421340206185567,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.006200659175257732,
+            "cfd": -0.16626881545912328,
+            "signed_cfd_minus_experiment": -0.03205541339726761
+          },
+          "local_measured_cl_per_degree": 0.030927835051546414,
+          "local_linear_alpha_equivalent_of_cfd_lift_excess_deg": 7.037580422908413
+        },
+        "down": {
+          "CL": {
+            "experiment": 0.529795918367347,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.017642204081632657,
+            "cfd": 0.7527086728734562,
+            "signed_cfd_minus_experiment": 0.22291275450610926
+          },
+          "CD": {
+            "experiment": 0.08496122448979593,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.002310945306122449,
+            "cfd": 0.07854207584421596,
+            "signed_cfd_minus_experiment": -0.006419148645579964
+          },
+          "CM": {
+            "experiment": -0.13393673469387754,
+            "illustrative_re90k_a5_abs_uncertainty_scale": 0.006187877142857142,
+            "cfd": -0.16626881545912328,
+            "signed_cfd_minus_experiment": -0.03233208076524574
+          },
+          "local_measured_cl_per_degree": 0.03979591836734686,
+          "local_linear_alpha_equivalent_of_cfd_lift_excess_deg": 5.601397420922757
+        }
+      }
+    }
+  ],
+  "same_grid_reynolds_change": {
+    "reynolds_low_high": [
+      80000.0,
+      100000.0
+    ],
+    "branches": {
+      "up": {
+        "CL": {
+          "experimental_change": 0.17569245360824748,
+          "cfd_change": 0.02194143203773058
+        },
+        "CD": {
+          "experimental_change": -0.006393171134020603,
+          "cfd_change": 0.0006931881806289952
+        },
+        "CM": {
+          "experimental_change": -0.008326597938144331,
+          "cfd_change": -0.006363037063597671
+        },
+        "fraction_measured_lift_change": 0.12488545516391257
+      },
+      "down": {
+        "CL": {
+          "experimental_change": 0.18542630385487524,
+          "cfd_change": 0.02194143203773058
+        },
+        "CD": {
+          "experimental_change": -0.007161224489795934,
+          "cfd_change": 0.0006931881806289952
+        },
+        "CM": {
+          "experimental_change": -0.016641043083900242,
+          "cfd_change": -0.006363037063597671
+        },
+        "fraction_measured_lift_change": 0.11832966295279845
+      }
+    }
+  }
+}

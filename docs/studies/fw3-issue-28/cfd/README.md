@@ -276,12 +276,43 @@ ratio; it does not specify the tunnel's turbulence intensity.
 [Re 80k raw observation rows](../tunnel/ananda-indexed-80k.csv),
 [Re 100k raw observation rows](fx63137-ananda-holdout.csv)
 
+| Same-grid case at 4° | CL | CD | Quarter-chord CM |
+| --- | ---: | ---: | ---: |
+| Re 80,000 SA | 0.752709 | 0.078542 | −0.166269 |
+| Re 80,001.7 measured, ascending | 0.535052 | 0.085512 | −0.134213 |
+| Re 80,001.7 measured, descending | 0.529796 | 0.084961 | −0.133937 |
+| Re 100,000 SA | 0.774650 | 0.079235 | −0.172632 |
+| Re 100,001.3 measured, ascending | 0.710744 | 0.079119 | −0.142540 |
+| Re 100,001.3 measured, descending | 0.715222 | 0.077800 | −0.150578 |
+
+The measured lift increase across the two Reynolds numbers is +0.17569
+ascending and +0.18543 descending. The otherwise matched SA setup gives
++0.02194, or 11.8–12.5% of the observed increase. Measured CD falls by
+0.00639–0.00716 while SA gives an increase of 0.00069. The Re 80k SA lift
+overprediction is 40.7–42.1%, against 8.3–9.0% at Re 100k on the same mesh.
+This compares two endpoints across the measured critical region and
+leaves its onset Reynolds number unresolved.
+
+| SA replay | Lift, N | Drag, N | Pitch, N·m | Last-80 max initial residual | Last-80 lift drift, N | Max relative mass-flux error | Median / max y+ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Re 80k | 2.67855 | 0.27950 | −0.05260 | 3.16e−5 | +.001039 | 8.22e−10 | 15.28 / 47.23 |
+| Re 100k | 4.30723 | 0.44057 | −0.08533 | 3.53e−5 | +.001813 | 9.41e−10 | 18.52 / 57.34 |
+
+The retained pressure and shear agree with the native force log within
+4.39 × 10⁻¹³ N per component at Re 80k and 9.93 × 10⁻¹³ N at Re 100k.
+The quarter-chord pitching moments close within 1.52 × 10⁻¹⁰ and
+2.44 × 10⁻¹⁰ N·m respectively. [Re 80k case](true-scale-re80-fx63137-alpha-4.json),
+[same-grid comparison and signed errors](fx63137-re80-holdout-score.json)
+
 The tabulated airfoil's leading-point to trailing-edge midpoint line
 tilts 0.138° relative to its tabulated x axis. The CFD uses the tabulated
 axes and the nominal quarter chord. The reported tunnel angle can carry
 a datum or correction uncertainty. An incidence shift of 0.138° alone
-is small compared with the equivalent errors from the measured local lift
-slopes. Freestream Mach is approximately 0.040 and 0.050. The conventional
+is small compared with the incidence scales inferred by dividing the lift
+error by each branch's local measured lift slope. Those scales are
+5.60–7.04° at Re 80k and 0.92–0.96° at Re 100k. They indicate the size
+of a hypothetical angle explanation, with the larger Re 80k shifts well
+outside the source brackets. They are not angle corrections. Freestream Mach is approximately 0.040 and 0.050. The conventional
 linear compressibility factor changes the lift-curve slope by 0.081% and
 0.126% at those Mach numbers. Such corrections are much smaller than
 the measured discrepancies. [NASA compressibility relation](https://ntrs.nasa.gov/api/citations/20230003601/downloads/NASA%20TP-20220000355%20appxA.pdf#page=99)
@@ -291,9 +322,12 @@ transition behavior around Re 90,000. The steady SA wall-function cases
 lack a model for natural transition and provide limited near-wall
 resolution. Eddy-viscosity closures can change their behavior as Re
 changes without reproducing the physical transition. Convergence and
-force closure verify the computed equations and reduction. The present
-tests cannot identify a unique cause among closure, wall treatment,
-boundary conditions, geometry details and numerical resolution.
+force closure verify the computed equations and reduction. The much weaker same-grid lift response points to the chosen low-Re
+flow model and setup as the leading explanation. The present tests
+cannot identify a unique cause among closure, wall treatment,
+boundary conditions, geometry details and numerical resolution. An
+implementation comparison would require the same turbulence model,
+mesh and boundary conditions in another verified solver.
 [Ananda et al., Figure 9 and discussion](https://m-selig.ae.illinois.edu/pubs/AnandaSukumarSelig-2012-AIAA-2012-3026.pdf#page=10),
 [Rumsey and Spalart, AIAA 2008-4403](https://turbmodels.larc.nasa.gov/Papers/aiaa2008-4403lowRe.pdf#page=2)
 
@@ -433,9 +467,16 @@ bash tools/aero29/cfd/run-followup-sa.sh "$h" "$shear" "$cfd" "$a" "$s" "$d/fx63
 bash tools/aero29/cfd/reduce-b19-sa.sh "$a" "$s/b19-issue28-sa-0-8" "$s/yplus-retained" "$d" "$s/b19-issue28-sa-12/alpha-12"
 bash tools/aero29/cfd/reduce-finned-pitch.sh "$s/b19-issue28-full-sa-12" "$d"
 bash tools/aero29/cfd/run-reference-true-scale-sa.sh "$d/fx63137-ananda-coordinates.csv" "$cfd" "$s/reference-sa-true-scale"
+bash tools/aero29/cfd/replay-reference-reynolds-sa.sh \
+    "$s/reference-sa-true-scale/fx63137-alpha-4" "$s/reference-sa-true-scale-re80" 80000
+"$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/reference-sa-true-scale-re80/fx63137-alpha-4 \
+    --name-prefix true-scale-re80- --output "$d"
 "$PYTHON" tools/aero29/cfd/reduce-new-sa.py "$s"/reference-sa-true-scale/fx63137-alpha-4 --name-prefix true-scale- --output "$d"
 "$PYTHON" tools/aero29/cfd/ananda_holdout_score.py "$d/fx63137-ananda-holdout.csv" \
     "$d/fx63137-alpha-4.json" "$d/true-scale-fx63137-alpha-4.json" --output "$d/fx63137-holdout-score.json"
+"$PYTHON" tools/aero29/cfd/ananda_holdout_score.py "$d/../tunnel/ananda-indexed-80k.csv" \
+    "$d/true-scale-re80-fx63137-alpha-4.json" --compare-higher-re "$d/fx63137-holdout-score.json" \
+    --output "$d/fx63137-re80-holdout-score.json"
 
 b19=~/fw1-b/iteration19/flying-wing-1/runs/development_screen-a2f7ff2f38ca418da9bb273e6b6df495
 "$PYTHON" -m tools.aero29.history.loading --c4 "$h/evaluation-d1e95959b4c04e938044dffe99e0a22b" \

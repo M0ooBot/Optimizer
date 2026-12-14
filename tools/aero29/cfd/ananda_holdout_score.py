@@ -24,6 +24,7 @@ def main():
     parser.add_argument("measurements", type=Path)
     parser.add_argument("cases", type=Path, nargs="+")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--compare-higher-re", type=Path, help="Existing score for the true-scale higher-Re case")
     args = parser.parse_args()
     with args.measurements.open(newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -50,6 +51,7 @@ def main():
             "kinematic_viscosity_m2_s": conditions["kinematic_viscosity_m2_s"],
             "scale_relative_to_test": chord / TEST_CHORD_M, "reynolds": re_cfd,
             "base_cell_m": conditions["mesh"]["base_cell_m"], "cells": case["mesh_quality"]["cells"],
+            "point_grid_sha256": case["input_sha256"]["constant/polyMesh/points"],
             "branches": {},
         }
         for branch in ("up", "down"):
@@ -83,6 +85,26 @@ def main():
         "illustrative_relative_uncertainty": ILLUSTRATIVE_RE90K_A5_RELATIVE_UNCERTAINTY,
         "cfd_comparisons": checks,
     }
+    if args.compare_higher_re:
+        high = json.loads(args.compare_higher_re.read_text())
+        first = next(case for case in output["cfd_comparisons"] if case["scale_relative_to_test"] == 1.)
+        second = next(case for case in high["cfd_comparisons"] if case["scale_relative_to_test"] == 1.)
+        if first["point_grid_sha256"] != second["point_grid_sha256"] or not first["reynolds"] < second["reynolds"]:
+            raise ValueError("Expected the same true-scale mesh with the lower Reynolds number scored first")
+        changes = {}
+        for branch in ("up", "down"):
+            low_values, high_values = first["branches"][branch], second["branches"][branch]
+            changes[branch] = {
+                field: {"experimental_change": high_values[field]["experiment"] - low_values[field]["experiment"],
+                        "cfd_change": high_values[field]["cfd"] - low_values[field]["cfd"]}
+                for field in FIELDS
+            }
+            changes[branch]["fraction_measured_lift_change"] = (
+                changes[branch]["CL"]["cfd_change"] / changes[branch]["CL"]["experimental_change"]
+            )
+        output["same_grid_reynolds_change"] = {
+            "reynolds_low_high": [first["reynolds"], second["reynolds"]], "branches": changes,
+        }
     args.output.write_text(json.dumps(output, indent=2, allow_nan=False) + "\n")
 
 
