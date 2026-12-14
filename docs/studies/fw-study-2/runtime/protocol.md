@@ -29,3 +29,8 @@ Use upstream AVL 3.52 with NITMAX 20, gfortran 16, OpenBLAS 0.3.32 and the instr
 
 Before the matched progressive request the stock baseline block ran on CPU 0–7 and an exploratory run shared the host on CPU 8–15. The latter deliberately retains memory or coverage refusals as observations and cannot establish comparative speed. Use the original affinity 0–7 for matched progressive comparisons and for the early CPU/GPU block when available. Keep workers and settings identical across backend pairs.
 
+
+### Independent-worker recovery
+
+The initial CPU/GPU block used the staged Ubuntu XFOIL binary `36627bb1…` and retained its unsuccessful polar paths. Native logs showed a floating-point trap following the first viscous convergence in both arms. Exclude that block from the coupled comparison. Rerun the same A geometry, case roster, angle ordering, numerical settings and CPU/GPU work with the source-built XFOIL 6.99 already bound for the measured drag study (SHA-256 `28cb7ffa81ba30fe372d6f6a83f35a0c95df0b9ea119d4ba22d55d5f4da042bd`). Only the independent CPU binary changes. This is a fresh cold/three-warm block on WSL CPUs 8–15, while matched progressive development occupies 0–7. Separate one-thread trim and installed drag tasks also used CPUs 8 and 10. The public/progressive development comparison stays matched at CPUs 0–7. The successful hardware replay, if any, must show supported branch results for every requested XFOIL sweep and no CPU-side substitution for the GPU products. The original matrix and fixed-state recovery comparisons used CPUs 0–7.
+
