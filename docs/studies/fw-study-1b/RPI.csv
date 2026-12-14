@@ -1,0 +1,6 @@
+specimen_id,branch,last_clear_deg,first_reversed_deg,eta_min,eta_max,location_note,uncertainty,eligibility
+rpi_1_0,published_sequence,16,18,0.333333,0.666667,midspan per text and Figure 2,2 deg spacing and coarse third only,retrospective interval only
+rpi_1_30,published_sequence,16,18,0,1,similar angle per text but first station unresolved,2 deg spacing and uncalibrated location,retrospective approximate interval only
+rpi_0269_0,published_sequence,14,16,0.333333,0.666667,midspan at onset per text then evolves,2 deg spacing and coarse third only,retrospective interval only
+rpi_0269_30,published_sequence,,14,0.666667,1,near tip already in low-angle frames,unknown lower bound and coarse third only,left censored
+rpi_0269_35p8,published_sequence,,14,0.666667,1,near tip already in low-angle frames,unknown lower bound and coarse third only,left censored

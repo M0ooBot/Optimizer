@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "variants": ["base", "sweep_fwd", "sweep_aft", "twist_less", "twist_more", "taper_less", "taper_more", "foil_mh45", "foil_s8036"],
+  "methods": ["A", "B", "C"],
+  "speed_schedule_ms": [11.5, 10.5, 9.6494354162, 9.0, 8.0, 7.0],
+  "matched_control_speed_ms": 8.0,
+  "demands": {"cl_0.05": 0.05, "cl_0.10": 0.10, "weight": null},
+  "folded_regular_bins": 20,
+  "extra_semispan_edges": [0.6],
+  "numerical_closure_n": 0.001,
+  "match_force_abs_n": 0.01,
+  "comparison_bands": {
+    "cl": 0.02,
+    "alpha_deg": 0.5,
+    "regional_lift_share": 0.02,
+    "local_utilization": 0.03,
+    "section_reserve": 0.03,
+    "station_fraction": 0.05,
+    "conditional_limit_speed_ms": 0.2,
+    "observed_onset_alpha_deg": 1.0
+  },
+  "s8036_numerical_screen": {"angles_deg": [0, 2, 4, 6, 8], "reference_taper": 1.0, "tapers": [0.2, 0.4, 0.6, 0.8, 1.0], "reynolds_mean_chord": [100000, 150000]},
+  "physical_claims": {"B19": "unobserved", "S8036_total_uncertainty": "unresolved", "S8036_experimental_families": 1}
+}

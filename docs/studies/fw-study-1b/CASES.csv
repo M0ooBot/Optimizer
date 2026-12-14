@@ -1,0 +1,10 @@
+case_id,factor,reference,change,primary_speed_ms,reference_control
+base,none,B19,unchanged,8,bare neutral
+sweep_fwd,sweep,base,quarter chord x minus 25t mm,8,bare neutral
+sweep_aft,sweep,base,quarter chord x plus 25t mm,8,bare neutral
+twist_less,twist,base,local nose-up twist plus 2t deg,8,bare neutral
+twist_more,twist,base,local nose-up twist minus 2t deg,8,bare neutral
+taper_less,taper,base,chord plus 15(3t^2-kt) mm,8,bare neutral
+taper_more,taper,base,chord minus 15(3t^2-kt) mm,8,bare neutral
+foil_mh45,airfoil,base,UIUC Vol 1 C Fox MH45 measured midspan blended outboard,8,bare neutral
+foil_s8036,airfoil,base,UIUC S8036 16 percent nominal blended outboard,8,bare neutral
