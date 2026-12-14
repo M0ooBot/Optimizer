@@ -1,0 +1,33 @@
+{
+  "AeroSandbox": "4.2.10",
+  "NeuralFoil": "0.3.3",
+  "numpy": "2.4.6",
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "foil_path": "docs/studies/fw3-issue-28/tunnel/n64212.dat",
+  "foil_sha256": "cf48ed01f45e2d1d6c5d67a511dd44fefcede3f011c4d5925411165fed3ee0c5",
+  "atmosphere": {
+    "input": "density_altitude",
+    "density_altitude_m": 0.0,
+    "pressure_pa": 101325.0,
+    "temperature_k": 288.15,
+    "density_kg_m3": 1.2249991558877122,
+    "dynamic_viscosity_pa_s": 1.789380278077583e-05
+  },
+  "alpha_deg": [
+    -4.0,
+    -2.0,
+    0.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0
+  ],
+  "slope_alpha_min_deg": -2.0,
+  "slope_alpha_max_deg": 6.0,
+  "mach_avl": 0.0,
+  "solver_adapter_sha256": "8018ccc042b09d93543e7418af5e44194c297c9ee1b989fa65e86cca376802ad"
+}
