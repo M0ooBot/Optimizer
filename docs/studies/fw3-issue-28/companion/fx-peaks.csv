@@ -1,0 +1,41 @@
+solver,configuration,reynolds,reference_branch,model_branch,attempted,valid,model_peak_alpha_deg,model_peak_CL,bracketed,tunnel_grid_peak_alpha_deg,tunnel_grid_peak_CL,tunnel_grid_peak_endpoint
+LL,native,80000,up,independent,13,13,10.0,1.0985381695352896,True,20.0,0.90961,True
+LL,native,80000,down,independent,13,13,10.0,1.0985381695352896,True,20.0,0.9129388571428572,True
+LL,native,100000,up,independent,13,13,10.0,1.10524258271554,True,18.0,1.576270574929312,False
+LL,native,100000,down,independent,13,13,10.0,1.10524258271554,True,14.0,1.4636120923076923,False
+AVL,inviscid,80000,up,independent,13,13,20.0,1.902422052616776,False,20.0,0.90961,True
+AVL,inviscid,80000,down,independent,13,13,20.0,1.902422052616776,False,20.0,0.9129388571428572,True
+AVL,inviscid,100000,up,independent,13,13,20.0,1.902422052616776,False,18.0,1.576270574929312,False
+AVL,inviscid,100000,down,independent,13,13,20.0,1.902422052616776,False,14.0,1.4636120923076923,False
+VSM,rib,80000,up,up,13,13,20.0,1.536362516855674,False,20.0,0.90961,True
+VSM,rib,80000,down,down,13,8,10.0,1.0428057187704358,False,20.0,0.9129388571428572,True
+VSM,rib,100000,up,up,13,13,20.0,1.5391014985900762,False,18.0,1.576270574929312,False
+VSM,rib,100000,down,down,13,7,8.0,0.9747999002440256,False,14.0,1.4636120923076923,False
+MachUpX,linear,80000,up,independent,13,6,8.0,1.1671169115326825,False,20.0,0.90961,True
+MachUpX,linear,80000,down,independent,13,6,8.0,1.1671169115326825,False,20.0,0.9129388571428572,True
+MachUpX,linear,100000,up,independent,13,4,8.0,1.2646565659433866,False,18.0,1.576270574929312,False
+MachUpX,linear,100000,down,independent,13,4,8.0,1.2646565659433866,False,14.0,1.4636120923076923,False
+MachUpX,nonlinear (cold start),80000,up,independent,13,8,10.0,1.1890360935035975,False,20.0,0.90961,True
+MachUpX,nonlinear (cold start),80000,down,independent,13,8,10.0,1.1890360935035975,False,20.0,0.9129388571428572,True
+MachUpX,nonlinear (cold start),100000,up,independent,13,8,12.0,1.389621671211199,False,18.0,1.576270574929312,False
+MachUpX,nonlinear (cold start),100000,down,independent,13,8,12.0,1.389621671211199,False,14.0,1.4636120923076923,False
+MachUpX,nonlinear,80000,up,up,13,12,18.0,1.609434276034695,False,20.0,0.90961,True
+MachUpX,nonlinear,80000,down,down,13,7,8.0,1.035752333658511,False,20.0,0.9129388571428572,True
+MachUpX,nonlinear,100000,up,up,13,12,18.0,1.608113720680477,False,18.0,1.576270574929312,False
+MachUpX,nonlinear,100000,down,down,13,7,8.0,1.1046061281162158,False,14.0,1.4636120923076923,False
+flow5,thick-xfoil,80000,up,independent,13,13,20.0,1.7075,False,20.0,0.90961,True
+flow5,thick-xfoil,80000,down,independent,13,13,20.0,1.7075,False,20.0,0.9129388571428572,True
+flow5,thick-xfoil,100000,up,independent,13,13,20.0,1.7075,False,18.0,1.576270574929312,False
+flow5,thick-xfoil,100000,down,independent,13,13,20.0,1.7075,False,14.0,1.4636120923076923,False
+flow5,thin-inviscid,80000,up,independent,13,13,20.0,1.6653,False,20.0,0.90961,True
+flow5,thin-inviscid,80000,down,independent,13,13,20.0,1.6653,False,20.0,0.9129388571428572,True
+flow5,thin-inviscid,100000,up,independent,13,13,20.0,1.6653,False,18.0,1.576270574929312,False
+flow5,thin-inviscid,100000,down,independent,13,13,20.0,1.6653,False,14.0,1.4636120923076923,False
+AVL+NF,streamwise,80000,up,independent,13,13,20.0,1.902422052616776,False,20.0,0.90961,True
+AVL+NF,streamwise,80000,down,independent,13,13,20.0,1.902422052616776,False,20.0,0.9129388571428572,True
+AVL+NF,streamwise,100000,up,independent,13,13,20.0,1.902422052616776,False,18.0,1.576270574929312,False
+AVL+NF,streamwise,100000,down,independent,13,13,20.0,1.902422052616776,False,14.0,1.4636120923076923,False
+AVL+NF,perpendicular,80000,up,independent,13,13,20.0,1.902422052616776,False,20.0,0.90961,True
+AVL+NF,perpendicular,80000,down,independent,13,13,20.0,1.902422052616776,False,20.0,0.9129388571428572,True
+AVL+NF,perpendicular,100000,up,independent,13,13,20.0,1.902422052616776,False,18.0,1.576270574929312,False
+AVL+NF,perpendicular,100000,down,independent,13,13,20.0,1.902422052616776,False,14.0,1.4636120923076923,False

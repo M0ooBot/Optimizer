@@ -1,0 +1,49 @@
+case,solver,configuration,model_branch,angles_available,grid_deg,primary_grid_angles,comparison,quantity,tunnel_reported_slope,prediction,AVL_same_interval,error,AVL_error
+TN2284-00,VSM,rib,up,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.06425487639892646,0.0641118570287792,0.004714876398926461,0.004571857028779193
+TN2284-00,VSM,rib,up,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,-0.007808309838394251,0.04367440251236939,-0.032048309838394254,0.01943440251236939
+TN2284-00,VSM,rib,down,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.06425470521586396,0.0641118570287792,0.004714705215863958,0.004571857028779193
+TN2284-00,VSM,rib,down,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,-0.007808317311741435,0.04367440251236939,-0.03204831731174144,0.01943440251236939
+TN2284-00,MachUpX,linear,independent,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.07594594684948686,0.06395645546857746,0.016405946849486854,0.004416455468577461
+TN2284-00,MachUpX,linear,independent,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,-0.007014328457144674,0.04408672669483978,-0.031254328457144674,0.01984672669483978
+TN2284-00,MachUpX,nonlinear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.07317718218780919,0.0641118570287792,0.01363718218780919,0.004571857028779193
+TN2284-00,MachUpX,nonlinear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,-0.007766276263235737,0.04367440251236939,-0.03200627626323574,0.01943440251236939
+TN2284-00,MachUpX,nonlinear,up,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.07317718218780916,0.0641118570287792,0.013637182187809162,0.004571857028779193
+TN2284-00,MachUpX,nonlinear,up,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,-0.007766276263235745,0.04367440251236939,-0.032006276263235746,0.01943440251236939
+TN2284-00,MachUpX,nonlinear,down,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.0730745984904315,0.0641118570287792,0.013534598490431503,0.004571857028779193
+TN2284-00,MachUpX,nonlinear,down,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,-0.0077362164452023496,0.04367440251236939,-0.03197621644520235,0.01943440251236939
+TN2284-00,flow5,thin-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.06377044999999998,0.0637325886153541,0.004230449999999976,0.004192588615354091
+TN2284-00,flow5,thin-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,-0.014077060489109222,0.04448312057846215,-0.038317060489109225,0.020243120578462146
+TN2284-00,flow5,thick-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05954,0.0644824,0.0637325886153541,0.004942399999999993,0.004192588615354091
+TN2284-00,flow5,thick-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCm_dCL,0.02424,0.011326994100307427,0.04448312057846215,-0.012913005899692574,0.020243120578462146
+TN2284-35,VSM,rib,up,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.0591088768841452,0.05994849549510548,0.0061288768841452,0.0069684954951054826
+TN2284-35,VSM,rib,up,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.013560897632557484,0.013191134933985632,-0.007650897632557484,0.01910113493398563
+TN2284-35,VSM,rib,down,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.059108847646120975,0.05994849549510548,0.006128847646120976,0.0069684954951054826
+TN2284-35,VSM,rib,down,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.013560763933203296,0.013191134933985632,-0.0076507639332032955,0.01910113493398563
+TN2284-35,MachUpX,linear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.06588819459856779,0.06007498063450758,0.01290819459856779,0.007094980634507579
+TN2284-35,MachUpX,linear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.03310576796996683,0.012877007981859619,-0.02719576796996683,0.01878700798185962
+TN2284-35,MachUpX,nonlinear,independent,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.06512135043594228,0.05994849549510548,0.012141350435942277,0.0069684954951054826
+TN2284-35,MachUpX,nonlinear,independent,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.031718492616527615,0.013191134933985632,-0.025808492616527616,0.01910113493398563
+TN2284-35,MachUpX,nonlinear,up,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.06512135043594183,0.05994849549510548,0.012141350435941833,0.0069684954951054826
+TN2284-35,MachUpX,nonlinear,up,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.03171849261652709,0.013191134933985632,-0.02580849261652709,0.01910113493398563
+TN2284-35,MachUpX,nonlinear,down,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.06512135043594097,0.05994849549510548,0.012141350435940973,0.0069684954951054826
+TN2284-35,MachUpX,nonlinear,down,4,-2 0 2 4,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.03171849261652369,0.013191134933985632,-0.02580849261652369,0.01910113493398563
+TN2284-35,flow5,thin-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.05949254999999998,0.059759221840600285,0.006512549999999978,0.006779221840600286
+TN2284-35,flow5,thin-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.0320565537125282,0.013500510760874107,-0.0261465537125282,0.019410510760874106
+TN2284-35,flow5,thick-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.05298,0.060211049999999974,0.059759221840600285,0.007231049999999975,0.006779221840600286
+TN2284-35,flow5,thick-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.00591,-0.02159143055258764,0.013500510760874107,-0.01568143055258764,0.019410510760874106
+TN2284-45,VSM,rib,up,0,,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,,,,
+TN2284-45,VSM,rib,up,0,,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,,,,
+TN2284-45,VSM,rib,down,0,,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,,,,
+TN2284-45,VSM,rib,down,0,,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,,,,
+TN2284-45,MachUpX,linear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,0.06070642113560026,0.05620228995043899,0.010006421135600255,0.005502289950438985
+TN2284-45,MachUpX,linear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,-0.05956911640733277,-0.02841110461915535,-0.016929116407332773,0.014228895380844646
+TN2284-45,MachUpX,nonlinear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,0.05914953436672171,0.05620228995043899,0.00844953436672171,0.005502289950438985
+TN2284-45,MachUpX,nonlinear,independent,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,-0.06330679094494326,-0.02841110461915535,-0.020666790944943267,0.014228895380844646
+TN2284-45,MachUpX,nonlinear,up,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,0.059149534366721795,0.05620228995043899,0.008449534366721793,0.005502289950438985
+TN2284-45,MachUpX,nonlinear,up,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,-0.0633067909449436,-0.02841110461915535,-0.0206667909449436,0.014228895380844646
+TN2284-45,MachUpX,nonlinear,down,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,0.05914953436672245,0.05620228995043899,0.008449534366722446,0.005502289950438985
+TN2284-45,MachUpX,nonlinear,down,3,-2 0 2,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,-0.06330679094494714,-0.02841110461915535,-0.02066679094494714,0.014228895380844646
+TN2284-45,flow5,thin-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,0.055207599999999996,0.05593317925740838,0.0045075999999999936,0.005233179257408377
+TN2284-45,flow5,thin-inviscid,independent,5,-2 0 2 4 6,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,-0.06347876329757673,-0.027842743508092814,-0.020838763297576737,0.014797256491907183
+TN2284-45,flow5,thick-inviscid,independent,0,,5,diagnostic common contiguous interval through 0°,dCL_dalpha_per_deg,0.0507,,,,
+TN2284-45,flow5,thick-inviscid,independent,0,,5,diagnostic common contiguous interval through 0°,dCm_dCL,-0.04264,,,,

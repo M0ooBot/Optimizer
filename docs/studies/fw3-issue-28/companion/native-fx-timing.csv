@@ -1,0 +1,5 @@
+case,solver,configuration,reynolds,model_branch,CD_prediction_kind,speed_m_s,s_ref_m2,c_ref_m,b_ref_m,x_ref_m,elapsed_s,elapsed_basis,attempted,computed
+Ananda-80000,LL,native,80000,independent,total,13.552478634980877,0.03161284,0.0889,0.3556,0.022225,2.2317123569991963,whole angle sweep wall,13,13
+Ananda-80000,AVL,inviscid,80000,independent,induced,13.552478634980877,0.03161284,0.0889,0.3556,0.022225,21.5511748429999,whole angle sweep wall,13,13
+Ananda-100000,LL,native,100000,independent,total,16.940598293726097,0.03161284,0.0889,0.3556,0.022225,2.1926244600035716,whole angle sweep wall,13,13
+Ananda-100000,AVL,inviscid,100000,independent,induced,16.940598293726097,0.03161284,0.0889,0.3556,0.022225,21.85276643799807,whole angle sweep wall,13,13

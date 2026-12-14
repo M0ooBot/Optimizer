@@ -1,0 +1,36 @@
+{
+  "airfoil": "docs/studies/fw3-issue-28/cfd/fx63137-ananda-coordinates.csv",
+  "airfoil_sha256": "e35a8465e4d9e6ca0ea58363f025a2963118a11a0add128309765254208cc93f",
+  "atmosphere": {
+    "input": "pressure_temperature",
+    "density_altitude_m": null,
+    "pressure_pa": 101325.0,
+    "temperature_k": 293.15,
+    "density_kg_m3": 1.2041054298790526,
+    "dynamic_viscosity_pa_s": 1.8134058821488238e-05
+  },
+  "AeroSandbox": "4.2.10",
+  "NeuralFoil": "0.3.3",
+  "AVL_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "alpha_grid_deg": [
+    -4.0,
+    -2.0,
+    0.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0
+  ],
+  "LL_span_per_half": 32,
+  "AVL_span_per_half": 96,
+  "AVL_chordwise": 12,
+  "AVL_Mach": 0.0,
+  "timing": "Whole sweep from immediately before first solver call through extraction and row registration.",
+  "confidence": "The native LL adapter supplies no model-confidence screen. Outputs represent its raw configuration."
+}
