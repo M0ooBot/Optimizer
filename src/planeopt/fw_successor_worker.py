@@ -135,9 +135,9 @@ def _supervise(directory, parent_pid):
         with suppress(subprocess.TimeoutExpired):
             status = process.wait(timeout=.03)
     descendants = _drain(process)
-    if status not in (None, 0):
+    if process.returncode != 0 and not (status is None and process.returncode == -signal.SIGKILL):
         return 1
-    if descendants and status == 0:
+    if descendants and process.returncode == 0:
         report = read_message(directory, "error.json")
         if not report or report["type"] != "NativeCutoff":
             raise RuntimeError("Successor worker exited with unreaped solver descendants")

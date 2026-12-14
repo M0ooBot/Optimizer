@@ -410,3 +410,56 @@ def test_loads_become_complete_only_after_atomic_payload_publication(tmp_path, m
     protocol.publish_loads(tmp_path, payload)
     assert service._completed_loads(Reader(), cutoff=2.) is None
     assert service._completed_loads(Reader(), cutoff=3.1) == payload
+
+
+@pytest.mark.parametrize("has_completion", [False, True])
+def test_clean_worker_exit_with_late_marker_saves_deadline_but_missing_marker_fails(
+    case, monkeypatch, has_completion
+):
+    from planeopt import fw_successor_native as native
+
+    class FinishedWorker:
+        def __init__(self, directory):
+            self.directory = directory
+            self.process = self
+            self.dispatched = False
+            self.request = self.read("request")
+            prepared = native.prepare_native(
+                self.request["design"], self.request["revision"], catalog_dir=self.request["catalog"],
+            )
+            service.write_message(directory, "geometry.json", dict(
+                geometry=prepared.geometry, bindings=prepared.bindings, finished_at=perf_counter()
+            ))
+
+        def read(self, name):
+            return service.read_message(self.directory, name + ".json")
+
+        def sample(self):
+            pass
+
+        def dispatch(self):
+            self.dispatched = True
+            if has_completion:
+                service.write_message(self.directory, "loads.json", dict(loads={"value": 1}, counts={}))
+                service.write_message(self.directory, "completion.json", dict(available_at=self.request["cutoff"]))
+
+        def poll(self):
+            return 0 if self.dispatched else None
+
+        def finish(self, interrupt):
+            assert not interrupt
+            return 0
+
+        def report(self):
+            return {}
+
+    monkeypatch.setattr(service, "_Worker", FinishedWorker)
+    if has_completion:
+        record = run(case, time_limit_s=12)
+        assert record["reason_code"] == "deadline"
+        assert record["cases"][0]["status"] == "interrupted"
+        assert record["cases"][0]["loads"] is None
+    else:
+        with pytest.raises(RuntimeError, match="omitted its completed case"):
+            run(case, time_limit_s=12)
+        assert_nothing_published(case)

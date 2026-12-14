@@ -439,7 +439,11 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
             if outcome is not None:
                 emit("loads", loads=outcome["loads"], solver_counts=outcome["counts"])
         if outcome is None and stop_reason is None:
-            raise RuntimeError("Successor worker omitted its completed case")
+            completion = worker.read("completion")
+            if deadline and completion is not None and completion["available_at"] >= deadline.cutoff:
+                stop_reason = "deadline"
+            else:
+                raise RuntimeError("Successor worker omitted its completed case")
         counts = outcome["counts"] if outcome else _counts(dispatched, invocation is not None)
         if counts.get("lifting_line_attempts") != 0:
             raise RuntimeError("The experimental successor permits zero lifting-line attempts")
