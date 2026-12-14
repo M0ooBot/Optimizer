@@ -66,6 +66,7 @@
     "cold_order": ["baseline", "instrumented"],
     "warm_order": [["baseline", "instrumented"], ["instrumented", "baseline"], ["baseline", "instrumented"]],
     "workers": 8,
+    "linux_logical_cpus": [0, 1, 2, 3, 4, 5, 6, 7],
     "memory_budget_mib": 8192,
     "math_threads": 1,
     "process_mode": "fresh persistent local subprocess per arm, fresh mission JSON per request, no solver",

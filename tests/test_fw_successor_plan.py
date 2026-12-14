@@ -1,0 +1,112 @@
+"""Frozen M0 planner policy and work-accounting regressions."""
+
+from copy import deepcopy
+import json
+
+import pytest
+
+from planeopt.fw_successor_plan import build_plan
+from tools.fw_successor_plan import DEFAULTS, _variant
+
+
+@pytest.fixture
+def inputs():
+    return (json.loads((DEFAULTS / "plan-b19.json").read_bytes()),
+            json.loads((DEFAULTS / "plan-protocol.json").read_bytes()))
+
+
+def _rows(plan):
+    return {row["id"]: row for row in plan["rows"]}
+
+
+def test_b19_roster_and_compatible_forward_reuse(inputs):
+    plan = build_plan(*inputs)
+    rows = _rows(plan)
+    assert len([r for r in rows.values() if r["operation"] == "cg-estimate"]) == 9
+    assert [r["physical_condition"]["speed_m_s"] for r in rows.values()
+            if r["id"].startswith("launch.") and r["id"].endswith(".steady")] == [8, 10]
+    assert len([r for r in rows.values()
+                if r["id"].startswith("launch.") and r["operation"] in ("off", "powered")]) == 8
+    assert plan["shared_cases"] == [{"requested_case_id": "cruise.grid-0.off",
+                                     "satisfied_by": "cruise.pack_forward.off", "placement": "grid-0"}]
+    assert rows["cruise.pack_aft.off"]["physical_condition"]["placement"]["cg_xyz_m"][0] == 0.3105596737884891
+    assert rows["cruise.grid-8.off"]["physical_condition"]["placement"]["cg_xyz_m"][0] == 0.30994499710195594
+    assert rows["geometry"]["physical_condition"]["installation"]["W9"] == "open"
+    assert {r["physical_condition"]["mass_case"] for r in rows.values()
+            if r["id"].startswith("variation.")} == {"low", "expected", "high"}
+    assert {r["physical_condition"]["atmosphere"]["day"] for r in rows.values()
+            if r["id"].startswith("variation.")} == {"warm", "cold"}
+    assert rows["static"]["physical_condition"]["speed_m_s"] == 0
+    assert rows["fast.powered"]["physical_condition"]["speed_m_s"] == 16
+    assert rows["low-speed.vsm"]["physical_condition"]["speed_m_s"] == 8
+    assert rows["flow5.cruise"]["dependencies"] == ["cruise.pack_forward.powered", "cruise.pack_aft.powered"]
+    assert rows["flow5.climb"]["dependencies"] == ["launch.initial.steady", "launch.established.steady"]
+
+
+def test_finite_counters_include_all_simultaneous_branches(inputs):
+    plan = build_plan(*inputs)
+    nominal, maximum = plan["nominal_work"], plan["request_maximum"]
+    assert (nominal["roll_commands"], maximum["roll_commands"], maximum["roll_corrections"]) == (12, 24, 48)
+    assert (nominal["direct_cg_checks"], maximum["direct_cg_checks"]) == (2, 9)
+    assert (nominal["vsm_samples"], maximum["vsm_samples"]) == (9, 13)
+    assert maximum["powered_corrections"] == 18
+    assert maximum["local_trim_iterations"] == 486
+    assert maximum["retries"] == 8
+    assert maximum["native_invocations"] == 163
+    assert maximum["native_operating_points"] == 171
+    assert all(maximum[key] >= nominal[key] for key in nominal)
+    rows = _rows(plan)
+    flow = rows["flow5.cruise"]["nominal"]
+    assert (flow["task_dispatches"], flow["native_invocations"], flow["native_operating_points"]) == (1, 2, 6)
+    for row in rows.values():
+        assert set(row["dependencies"]) <= rows.keys()
+        assert row["method"] and row["support_needed"] and row["expected_outputs"]
+    assert plan["required_cases"] == sum(r["schedule"] != "refinement" for r in rows.values()) + 1
+    assert plan["resources"]["maximum_concurrent_memory_mib"] <= 8192
+
+
+@pytest.mark.parametrize(
+    ("variant", "launch_speeds", "roll_count", "cruise", "fast"),
+    [("changed-speed", {9}, 6, 13, 17), ("no-launch", set(), 0, 12, 16),
+     ("missing-speed", {10}, 6, 12, 16)],
+)
+def test_mission_changes_derive_conditions(inputs, variant, launch_speeds, roll_count, cruise, fast):
+    mission, protocol = inputs
+    plan = build_plan(_variant(deepcopy(mission), variant), protocol)
+    rows = _rows(plan)
+    assert {r["physical_condition"]["speed_m_s"] for r in rows.values()
+            if r["id"].endswith(".steady") and r["schedule"] != "gap"} == launch_speeds
+    assert plan["nominal_work"]["roll_commands"] == roll_count
+    assert rows["cruise.pack_forward.off"]["physical_condition"]["speed_m_s"] == cruise
+    assert rows["fast.off"]["physical_condition"]["speed_m_s"] == fast
+    if variant == "missing-speed":
+        assert rows["launch.initial.steady"]["schedule"] == "gap"
+        assert rows["launch.initial.steady"]["nominal"]["native_invocations"] == 0
+    if variant == "no-launch":
+        assert "flow5.climb" not in rows
+
+
+def test_legacy_stall_and_worker_count_do_not_change_work(inputs):
+    first = build_plan(*inputs, archived_stall_estimate=3)
+    second = build_plan(*inputs, workers=1, archived_stall_estimate=203)
+    assert first.pop("resources") != second.pop("resources")
+    assert first == second
+
+
+def test_inconsistent_limits_refused_before_timing(inputs):
+    mission, protocol = inputs
+    with pytest.raises(ValueError, match="cannot fit alone"):
+        build_plan(mission, protocol, memory_mib=100)
+    protocol["limits"]["max_cg_stations"] = 8
+    with pytest.raises(ValueError, match="nonempty, unique and within"):
+        build_plan(mission, protocol)
+
+
+def test_same_speed_distinct_launch_purposes_keep_named_rows(inputs):
+    mission, protocol = inputs
+    mission["launch"][0]["speed_m_s"] = mission["launch"][1]["speed_m_s"]
+    plan = build_plan(mission, protocol)
+    rows = _rows(plan)
+    assert rows["launch.initial.steady"]["physical_condition"]["purpose"] == "initial climb"
+    assert rows["launch.established.steady"]["physical_condition"]["purpose"] == "established climb"
+    assert plan["nominal_work"]["roll_commands"] == 12
