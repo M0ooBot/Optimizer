@@ -4,11 +4,13 @@ Follow the [M4 campaign conditions](../m4/campaign-protocol.md) and [frozen redu
 
 The experimental queue runs direct and combined settings. The phase-order control runs combined settings. Use a fresh service for each arm's cold request and retain each service for three warm requests. The cold and second warm rounds run queue direct, queue combined, then phase combined. The first and third warm rounds reverse that order. Each request creates isolated work, processes and evidence. Only eligible reuse within a request is part of the comparison.
 
+Use a shared 12,288 MiB request budget. The AVL reservation accounts for the measured stock native peak above 1,217,000 KiB per process and the accompanying Python context. Charge active reservations and sampled idle context memory to the same budget. The phase-order control uses the same worker pool and allowance as the ready queue.
+
 Run from the timed checkout using the frozen Python environment and suitable scratch storage.
 
 ```sh
 python -m tools.fw_m5_benchmark compare --inputs "$fixture" --avl "$avl" \
-  --flow5-worker "$flow5" --output "$campaign"
+  --flow5-worker "$flow5" --memory-mib 12288 --output "$campaign"
 ```
 
 Resume with the same command and `--resume`. The manifest freezes source, protocol, hardware and affinity, runtime, Python dependencies, fixture, solver binaries, worker resources and schedule. An interrupted sample keeps its original files under an interrupted label. When a warm service restarts, it completes a separate conditioning request outside the timing sample. Each valid request runs until committed delivery.

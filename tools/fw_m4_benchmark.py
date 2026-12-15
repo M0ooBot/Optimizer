@@ -518,7 +518,7 @@ def publish_provenance(args):
     if getattr(args, "scheduler", None) is not None:
         files.extend(sorted((ROOT / "tools").glob("fw_m5_*.py")))
         files.extend((STUDY / "m5/campaign-protocol.md", ROOT / "docs/FW_ROUTINE_EXECUTION.md",
-                      ROOT / "tools/fw_m4_results_review.py"))
+                      ROOT / "docs/FW_SOLVER_IMPLEMENTATION.md", ROOT / "tools/fw_m4_results_review.py"))
         stamp["scheduler"] = args.scheduler
     with gzip.open(args.output / "m4-source.tar.gz", "wb", compresslevel=1) as stream:
         with tar_open(fileobj=stream, mode="w|") as archive:
