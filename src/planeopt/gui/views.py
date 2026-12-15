@@ -10,7 +10,7 @@ from html import escape
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QRect, QSize, Qt, QUrl
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
     QDialog,
@@ -35,6 +35,7 @@ from ..fw_successor_stability_view import (
     cruise_stability_overview, read_cruise_stability_evidence, read_saved_mission,
 )
 from . import fonts, runindex
+from .installation import saved_installation_view
 from .runindex import RunSummary
 
 
@@ -267,6 +268,9 @@ class DetailView(QScrollArea):
         supported way to reconcile the two.
         """
         super().resizeEvent(event)
+        self._fit_body_height()
+
+    def _fit_body_height(self) -> None:
         body = self.widget()
         if body is None:
             return
@@ -274,7 +278,7 @@ class DetailView(QScrollArea):
         if layout is None or not layout.hasHeightForWidth():
             return
         needed = layout.heightForWidth(self.viewport().width())
-        if needed > 0 and needed != body.height():
+        if needed > 0 and needed != body.minimumHeight():
             body.setMinimumHeight(needed)
 
     def _clear(self) -> None:
@@ -287,6 +291,8 @@ class DetailView(QScrollArea):
                 # event loop gets around to it.
                 widget.setParent(None)
                 widget.deleteLater()
+        self._body.setMinimumHeight(0)
+        self.verticalScrollBar().setValue(0)
 
     def show_placeholder(self, text: str) -> None:
         self._clear()
@@ -305,14 +311,19 @@ class DetailView(QScrollArea):
         except (OSError, ValueError, EOFError):
             self.show_placeholder("The mission result could not be read.")
             return
-        if not overview and not flow5:
+        installation = saved_installation_view(saved)
+        if not overview and not flow5 and installation is None:
             self.show_placeholder("This run has no cruise stability summary.")
             return
+        if installation is not None:
+            self._layout.addWidget(_section("Proposed propulsion installation"))
+            self._layout.addWidget(installation)
         if overview:
             self._add_cruise_stability(saved, overview)
         if flow5:
             self._add_flow5(saved, flow5)
         self._layout.addStretch(1)
+        QTimer.singleShot(0, self._fit_body_height)
 
     def _add_flow5(self, saved, overview) -> None:
         self._layout.addWidget(_section("flow5 induced-drag comparison"))
@@ -474,6 +485,9 @@ class DetailView(QScrollArea):
         masses = runindex.mapping(data.get("masses"))
         geometry = runindex.mapping(data.get("geometry"))
 
+        if (installation := saved_installation_view(data)) is not None:
+            self._layout.addWidget(_section("Proposed propulsion installation"))
+            self._layout.addWidget(installation)
         if overview := cruise_stability_overview(data):
             self._add_cruise_stability(data, overview)
         if flow5 := flow5_overview(data):
@@ -613,6 +627,7 @@ class DetailView(QScrollArea):
                 self._layout.addWidget(label)
 
         self._layout.addStretch(1)
+        QTimer.singleShot(0, self._fit_body_height)
 
 
 def _open(path: Path) -> None:
