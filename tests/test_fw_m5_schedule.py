@@ -25,7 +25,7 @@ class Trim(Direct):
         return state
 
 
-def replay(mission, *, workers=5, memory=8192, delays=None, flow=True, real_pool=False, switches=()):
+def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=()):
     delays = delays or {}
     events, submissions = [], []
 
@@ -131,7 +131,7 @@ def test_opening_dependencies_and_independent_diagnostics(mission):
     assert merged["records"]["warm-expected.grid.grid-0.off"]["shared_from"] == forward
 
 
-@pytest.mark.parametrize(("workers", "memory"), [(1, 8192), (5, 1536)])
+@pytest.mark.parametrize(("workers", "memory"), [(1, 12288), (5, 1792)])
 def test_mission_variants_and_constrained_admission(mission, workers, memory):
     mission = deepcopy(mission)
     mission["launch"] = [mission["launch"][0] | {"speed_m_s": 9.}]

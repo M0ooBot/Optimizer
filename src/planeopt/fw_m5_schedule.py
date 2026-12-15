@@ -8,8 +8,8 @@ from .fw_successor_mission import _common, _state_key, _travel, build_roster, fu
 from .fw_successor_reduction import estimate_roll, roll_schedule
 
 
-# Admission reservations inherited from the M0 plan protocol.
-MEMORY_MIB = dict(static=64, off=768, powered=896, roll=768, vsm=1536, flow5=384)
+# The twelve-panel stock AVL process reaches 1.16 GiB RSS before Python overhead.
+MEMORY_MIB = dict(static=64, off=1792, powered=1792, roll=1792, vsm=1536, flow5=384)
 
 
 def case_memory(row, *, reused=False):
