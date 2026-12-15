@@ -26,7 +26,7 @@ def test_independent_priority_and_alias_replay_preserves_case_inventory():
     assert priority["first_aero_s"] == control["first_aero_s"]
     assert combined["provisional_cg_s"] < control["provisional_cg_s"]
     assert combined["native_case_executions"] == control["native_case_executions"]
-    assert combined["settled_cases"] == control["settled_cases"] == len(jobs)
+    assert combined["settled_tasks"] == control["settled_tasks"] == len(jobs)
 
 
 def test_replay_rejects_job_that_cannot_fit_with_blocked_descendants():

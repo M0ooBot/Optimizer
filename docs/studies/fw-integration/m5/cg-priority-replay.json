@@ -8,6 +8,13 @@
       "provisional_cg_s": 147.860807457997,
       "first_aero_s": 37.34141945600277
     },
+    "source_sha256": {
+      "result.json.gz": "c52e00d6415544b303697c888f8c525b11176d2f0b55973c2cbe2b5a9322628a",
+      "worker-trace.json": "10f0526a921f01b11cc7118e480e987650f1396d3c3130285db14b3f3b91dd74",
+      "client.json": "c865f26b4fd304c3211260f37452254aa3bdf1585cd90cabdfdc24f7f08733f5",
+      "client-events.jsonl": "6b717c2b4bf08325f882f78470e4738455155da4aaf1f605a01e2b8f96c1cbbd",
+      "provenance.json": "b8cf39a53ad43b871b1f3bf3dcdec9305a9dff85a7fb93d94010fdfcfba67c32"
+    },
     "simulated": {
       "control": {
         "comparable_cg_s": 1631.9872423861234,
@@ -57,7 +64,8 @@
           }
         },
         "worker_jobs": 150,
-        "settled_cases": 150,
+        "settled_tasks": 150,
+        "mission_cases": 147,
         "native_case_executions": {
           "dispatched": 130,
           "reused": 1,
@@ -127,7 +135,8 @@
           }
         },
         "worker_jobs": 149,
-        "settled_cases": 150,
+        "settled_tasks": 150,
+        "mission_cases": 147,
         "native_case_executions": {
           "dispatched": 130,
           "reused": 1,
@@ -197,7 +206,8 @@
           }
         },
         "worker_jobs": 150,
-        "settled_cases": 150,
+        "settled_tasks": 150,
+        "mission_cases": 147,
         "native_case_executions": {
           "dispatched": 130,
           "reused": 1,
@@ -267,7 +277,8 @@
           }
         },
         "worker_jobs": 149,
-        "settled_cases": 150,
+        "settled_tasks": 150,
+        "mission_cases": 147,
         "native_case_executions": {
           "dispatched": 130,
           "reused": 1,
@@ -299,5 +310,321 @@
     },
     "measured_preparation_s": 0.04159311900730245,
     "measured_post_work_and_delivery_s": 5.532927038002526
+  },
+  {
+    "label": "cold-queue-powered-roll",
+    "result_sha256": "5597e2f2e636daafe8446b0d6723c63f69e8e883929487c32667b46119c54d5c",
+    "observed": {
+      "full_receipt_s": 715.35995541999,
+      "comparable_cg_s": 668.390016705991,
+      "provisional_cg_s": 68.17161069100257,
+      "first_aero_s": 37.58126965601696
+    },
+    "source_sha256": {
+      "result.json.gz": "5597e2f2e636daafe8446b0d6723c63f69e8e883929487c32667b46119c54d5c",
+      "worker-trace.json": "899c17b246d85f4a78cffca9f05ce54a8402e1b605c653b1c269e7b5617dd08c",
+      "client.json": "9a3dae4c8ca2e627317cea3f5c38c339428372906f7abe8ac8900573e8ee0e53",
+      "client-events.jsonl": "719ad280783e48028d8fe8db5c2465f95c079aeb2b20348534a494276e1f02f4",
+      "provenance.json": "386a3dc1167bb75dd3b3d673a58afdb762a3ce15742f2c7516f97b1368075bca"
+    },
+    "simulated": {
+      "control": {
+        "comparable_cg_s": 667.298814895039,
+        "provisional_cg_s": 67.60575986898039,
+        "first_aero_s": 37.04605905801873,
+        "full_receipt_s": 713.4353160958563,
+        "opening": [
+          "warm-expected.cruise.pack_forward.off",
+          "warm-expected.cruise.pack_aft.off",
+          "warm-expected.launch.initial.off",
+          "warm-expected.launch.established.off",
+          "vsm"
+        ],
+        "max_promotion_streak_with_fitting_non_cg_ready": 5,
+        "max_ready_wait_by_phase": {
+          "static": {
+            "seconds": 148.76630049094092,
+            "case_id": "cold-high.static"
+          },
+          "cruise": {
+            "seconds": 601.4100620890094,
+            "case_id": "cold-high.cruise.pack_aft.off"
+          },
+          "launch": {
+            "seconds": 641.8669905309798,
+            "case_id": "cold-high.launch.established.off"
+          },
+          "fast": {
+            "seconds": 642.3782452818414,
+            "case_id": "cold-high.fast.off"
+          },
+          "grid": {
+            "seconds": 139.03354654397117,
+            "case_id": "warm-expected.grid.grid-7.off"
+          },
+          "roll": {
+            "seconds": 151.34847371996148,
+            "case_id": "warm-expected.launch.established.steady.roll.plus.high"
+          },
+          "sweep": {
+            "seconds": 0.0,
+            "case_id": "vsm"
+          },
+          "flow": {
+            "seconds": 553.8113276720105,
+            "case_id": "flow5.cruise"
+          }
+        },
+        "worker_jobs": 150,
+        "settled_tasks": 150,
+        "mission_cases": 147,
+        "native_case_executions": {
+          "dispatched": 94,
+          "reused": 1,
+          "declared-gap": 16,
+          "estimate-only": 36
+        },
+        "last_grid_s": 176.65392332800548,
+        "primary_launch_state_s": {
+          "warm-expected.launch.established.full": 64.80889351502992,
+          "warm-expected.launch.established.level": 67.58637294100481,
+          "warm-expected.launch.established.off": 37.055844099028036,
+          "warm-expected.launch.established.steady": 120.4681110700185,
+          "warm-expected.launch.initial.full": 92.18207704400993,
+          "warm-expected.launch.initial.level": 64.73905406601261,
+          "warm-expected.launch.initial.off": 37.056924366013845,
+          "warm-expected.launch.initial.steady": 148.29722130700247
+        },
+        "flow5_done_s": {
+          "flow5.climb": 662.1094540570339,
+          "flow5.cruise": 654.3484234980133
+        }
+      },
+      "immediate_alias": {
+        "comparable_cg_s": 667.298814895039,
+        "provisional_cg_s": 42.04959532502107,
+        "first_aero_s": 37.04605905801873,
+        "full_receipt_s": 713.4353160958563,
+        "opening": [
+          "warm-expected.cruise.pack_forward.off",
+          "warm-expected.cruise.pack_aft.off",
+          "warm-expected.launch.initial.off",
+          "warm-expected.launch.established.off",
+          "vsm"
+        ],
+        "max_promotion_streak_with_fitting_non_cg_ready": 5,
+        "max_ready_wait_by_phase": {
+          "static": {
+            "seconds": 148.76630049094092,
+            "case_id": "cold-high.static"
+          },
+          "cruise": {
+            "seconds": 601.4100620890094,
+            "case_id": "cold-high.cruise.pack_aft.off"
+          },
+          "launch": {
+            "seconds": 641.8669905309798,
+            "case_id": "cold-high.launch.established.off"
+          },
+          "fast": {
+            "seconds": 642.3782452818414,
+            "case_id": "cold-high.fast.off"
+          },
+          "grid": {
+            "seconds": 139.0141596159956,
+            "case_id": "warm-expected.grid.grid-7.off"
+          },
+          "roll": {
+            "seconds": 151.36786064793705,
+            "case_id": "warm-expected.launch.established.steady.roll.plus.high"
+          },
+          "sweep": {
+            "seconds": 0.0,
+            "case_id": "vsm"
+          },
+          "flow": {
+            "seconds": 553.791940744035,
+            "case_id": "flow5.cruise"
+          }
+        },
+        "worker_jobs": 149,
+        "settled_tasks": 150,
+        "mission_cases": 147,
+        "native_case_executions": {
+          "dispatched": 94,
+          "reused": 1,
+          "declared-gap": 16,
+          "estimate-only": 36
+        },
+        "last_grid_s": 176.6345364000299,
+        "primary_launch_state_s": {
+          "warm-expected.launch.established.full": 64.80889351502992,
+          "warm-expected.launch.established.level": 67.58637294100481,
+          "warm-expected.launch.established.off": 37.055844099028036,
+          "warm-expected.launch.established.steady": 120.4681110700185,
+          "warm-expected.launch.initial.full": 92.18207704400993,
+          "warm-expected.launch.initial.level": 64.73905406601261,
+          "warm-expected.launch.initial.off": 37.056924366013845,
+          "warm-expected.launch.initial.steady": 148.29722130700247
+        },
+        "flow5_done_s": {
+          "flow5.climb": 662.0900671290583,
+          "flow5.cruise": 654.3290365700377
+        }
+      },
+      "prioritize_cg": {
+        "comparable_cg_s": 309.34960353403585,
+        "provisional_cg_s": 64.75844099398819,
+        "first_aero_s": 37.04605905801873,
+        "full_receipt_s": 710.9495845169295,
+        "opening": [
+          "warm-expected.cruise.pack_forward.off",
+          "warm-expected.cruise.pack_aft.off",
+          "warm-expected.launch.initial.off",
+          "warm-expected.launch.established.off",
+          "vsm"
+        ],
+        "max_promotion_streak_with_fitting_non_cg_ready": 3,
+        "max_ready_wait_by_phase": {
+          "static": {
+            "seconds": 298.52321454603225,
+            "case_id": "cold-high.static"
+          },
+          "cruise": {
+            "seconds": 239.89797827697475,
+            "case_id": "cold-high.cruise.pack_aft.off"
+          },
+          "launch": {
+            "seconds": 634.7994773019745,
+            "case_id": "cold-high.launch.established.off"
+          },
+          "fast": {
+            "seconds": 639.8925137029146,
+            "case_id": "cold-high.fast.off"
+          },
+          "grid": {
+            "seconds": 129.60929329501232,
+            "case_id": "warm-expected.grid.grid-7.off"
+          },
+          "roll": {
+            "seconds": 151.583463549905,
+            "case_id": "warm-expected.launch.established.steady.roll.plus.high"
+          },
+          "sweep": {
+            "seconds": 0.0,
+            "case_id": "vsm"
+          },
+          "flow": {
+            "seconds": 547.6501541509933,
+            "case_id": "flow5.cruise"
+          }
+        },
+        "worker_jobs": 150,
+        "settled_tasks": 150,
+        "mission_cases": 147,
+        "native_case_executions": {
+          "dispatched": 94,
+          "reused": 1,
+          "declared-gap": 16,
+          "estimate-only": 36
+        },
+        "last_grid_s": 167.22967007904663,
+        "primary_launch_state_s": {
+          "warm-expected.launch.established.full": 64.80889351502992,
+          "warm-expected.launch.established.level": 67.58637294100481,
+          "warm-expected.launch.established.off": 37.055844099028036,
+          "warm-expected.launch.established.steady": 120.4681110700185,
+          "warm-expected.launch.initial.full": 92.18207704400993,
+          "warm-expected.launch.initial.level": 64.73905406601261,
+          "warm-expected.launch.initial.off": 37.056924366013845,
+          "warm-expected.launch.initial.steady": 148.29722130700247
+        },
+        "flow5_done_s": {
+          "flow5.climb": 655.9482805360167,
+          "flow5.cruise": 648.1872499769961
+        }
+      },
+      "combined": {
+        "comparable_cg_s": 309.34960353403585,
+        "provisional_cg_s": 42.04959532502107,
+        "first_aero_s": 37.04605905801873,
+        "full_receipt_s": 710.9495845169295,
+        "opening": [
+          "warm-expected.cruise.pack_forward.off",
+          "warm-expected.cruise.pack_aft.off",
+          "warm-expected.launch.initial.off",
+          "warm-expected.launch.established.off",
+          "vsm"
+        ],
+        "max_promotion_streak_with_fitting_non_cg_ready": 3,
+        "max_ready_wait_by_phase": {
+          "static": {
+            "seconds": 298.52321454603225,
+            "case_id": "cold-high.static"
+          },
+          "cruise": {
+            "seconds": 239.89797827697475,
+            "case_id": "cold-high.cruise.pack_aft.off"
+          },
+          "launch": {
+            "seconds": 634.7994773019745,
+            "case_id": "cold-high.launch.established.off"
+          },
+          "fast": {
+            "seconds": 639.8925137029146,
+            "case_id": "cold-high.fast.off"
+          },
+          "grid": {
+            "seconds": 129.60929329501232,
+            "case_id": "warm-expected.grid.grid-7.off"
+          },
+          "roll": {
+            "seconds": 151.60285047788057,
+            "case_id": "warm-expected.launch.established.steady.roll.plus.high"
+          },
+          "sweep": {
+            "seconds": 0.0,
+            "case_id": "vsm"
+          },
+          "flow": {
+            "seconds": 547.6501541509933,
+            "case_id": "flow5.cruise"
+          }
+        },
+        "worker_jobs": 149,
+        "settled_tasks": 150,
+        "mission_cases": 147,
+        "native_case_executions": {
+          "dispatched": 94,
+          "reused": 1,
+          "declared-gap": 16,
+          "estimate-only": 36
+        },
+        "last_grid_s": 167.22967007904663,
+        "primary_launch_state_s": {
+          "warm-expected.launch.established.full": 64.80889351502992,
+          "warm-expected.launch.established.level": 67.58637294100481,
+          "warm-expected.launch.established.off": 37.055844099028036,
+          "warm-expected.launch.established.steady": 120.4681110700185,
+          "warm-expected.launch.initial.full": 92.18207704400993,
+          "warm-expected.launch.initial.level": 64.73905406601261,
+          "warm-expected.launch.initial.off": 37.056924366013845,
+          "warm-expected.launch.initial.steady": 148.29722130700247
+        },
+        "flow5_done_s": {
+          "flow5.climb": 655.9482805360167,
+          "flow5.cruise": 648.1872499769961
+        }
+      }
+    },
+    "preserved_native_attempts": 106,
+    "control_residual_s": {
+      "full_receipt_s": -1.92463932413375,
+      "comparable_cg_s": -1.0912018109520432,
+      "provisional_cg_s": -0.5658508220221847,
+      "first_aero_s": -0.5352105979982298
+    },
+    "measured_preparation_s": 0.04643094801576808,
+    "measured_post_work_and_delivery_s": 2.9724349869939033
   }
 ]

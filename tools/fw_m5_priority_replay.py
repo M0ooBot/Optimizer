@@ -72,7 +72,7 @@ def simulate(jobs, *, workers, memory_mib, start, prioritize_cg, immediate_alias
                 first_aero_s=min(completed[key] for key, job in jobs.items() if job["aerodynamic"]),
                 full_receipt_s=max(completed.values()) + tail, opening=order[:5],
                 max_promotion_streak_with_fitting_non_cg_ready=max_streak_with_other_ready,
-                max_ready_wait_by_phase=waited, worker_jobs=len(order), settled_cases=len(completed),
+                max_ready_wait_by_phase=waited, worker_jobs=len(order), settled_tasks=len(completed), mission_cases=sum(job["execution"] is not None for job in jobs.values()),
                 native_case_executions=dict(Counter(job["execution"] for job in jobs.values() if job["execution"])),
                 last_grid_s=max(completed[key] for key, job in jobs.items() if job["phase"] == "grid"),
                 primary_launch_state_s={key: t for key, t in sorted(completed.items())
@@ -101,10 +101,13 @@ def build_jobs(result, pool, events):
         raise ValueError("Replay requires the complete frozen mission case inventory")
     native = {event["case_id"] for event in events
               if event["event"] == "case" and event["values"].get("lift_n") is not None}
-    expected_diags = {"vsm", "flow5.cruise", "flow5.climb"}
+    expected_diags = {"vsm"} if result["mission"].get("low_speed") is not None else set()
+    if result["flow5"]["enabled"]:
+        expected_diags.update(f"flow5.{phase}" for phase, item in result["flow5"]["selection"].items()
+                              if item["considered_cases"])
     extra = trace.keys() - rows.keys()
-    if not extra <= expected_diags:
-        raise ValueError("Unexpected scheduled diagnostic in frozen trace")
+    if extra != expected_diags:
+        raise ValueError("Scheduled diagnostics differ from the committed mission")
     pool_started = {event["job"]: event["at"] for event in pool["events"] if event["event"] == "pool_start"}
     jobs = {}
     for key in [*roster, *(diagnostic for diagnostic in ("vsm", "flow5.cruise", "flow5.climb")
@@ -136,16 +139,56 @@ def build_jobs(result, pool, events):
     return jobs
 
 
+def verify_sample_trace(result, pool, client, provenance, events):
+    from tools.fw_m5_runtime import verify_attempts
+
+    scheduler = result["scheduler"]
+    cleanup = [event for event in pool["events"] if event["event"] == "pool_cleanup"]
+    worker_slots = {event["slot_pid"] for event in pool["events"] if event["event"] == "pool_start"}
+    if (pool["settings"] != scheduler or provenance["scheduler"] != scheduler
+            or len(worker_slots) != provenance["workers"] or len(cleanup) != 1
+            or cleanup[0]["forced"] or cleanup[0]["interrupted"]
+            or pool["avl_attempts"] != result["avl_attempts"]):
+        raise ValueError("Worker resources, attempts or cleanup differ from committed settings")
+    verify_attempts(pool["avl_attempts"], result["evidence"], result["counts"])
+    receipt = client["receipt_s"]
+    times = [event["received_s"] for event in events]
+    if (not times or any(not isfinite(t) or t < 0 or t > receipt for t in times)
+            or any(left > right for left, right in zip(times, times[1:]))
+            or times[-1] != receipt or events[-1]["event"] != "result"
+            or events[-1]["sha256"] != client["result_sha256"]):
+        raise ValueError("Invalid committed client receipt timeline")
+    rows = result["mission_result"]["records"]
+    cases = {}
+    for event in events:
+        if event["event"] == "case":
+            key = event["case_id"]
+            if (key in cases or key not in rows or event["execution"] != rows[key]["execution"]
+                    or event["values"].get("lift_n") != rows[key]["state"].get("lift_n")):
+                raise ValueError(f"Client case differs from the committed observation: {key}")
+            cases[key] = event
+    if cases.keys() != rows.keys():
+        raise ValueError("Client case ledger differs from the committed mission")
+    milestones = {name: next(item["received_s"] for item in events if item["event"] == name)
+                  for name in ("provisional_cg_stability", "preliminary_cg_stability")}
+    milestones["aerodynamic"] = min(event["received_s"] for event in cases.values()
+                                    if event["values"].get("lift_n") is not None)
+    if any(client["first_s"][key] != value for key, value in milestones.items()):
+        raise ValueError("Client milestone summaries differ from received events")
+
 def replay(folder):
-    client = json.loads((folder / "client.json").read_bytes())
+    client_bytes = (folder / "client.json").read_bytes()
+    client = json.loads(client_bytes)
     result = json.loads(gzip.decompress(read_verified(folder / "result.json.gz", client["result_sha256"])))
     scheduler = result["scheduler"]
     if scheduler["mode"] != "queue" or scheduler.get("prioritize_cg"):
         raise ValueError("Use a committed original queue arm")
     pool = json.loads(read_verified(folder / "worker-trace.json", result["worker_trace_sha256"]))
-    events = [json.loads(line) for line in (folder / "client-events.jsonl").read_text(encoding="utf8").splitlines()]
-    if events[-1]["event"] != "result" or events[-1]["sha256"] != client["result_sha256"]:
-        raise ValueError("Client event log does not reach the committed sample")
+    event_bytes = (folder / "client-events.jsonl").read_bytes()
+    events = [json.loads(line) for line in event_bytes.splitlines()]
+    provenance_bytes = (folder / "provenance.json").read_bytes()
+    provenance = json.loads(provenance_bytes)
+    verify_sample_trace(result, pool, client, provenance, events)
     jobs = build_jobs(result, pool, events)
     trace = result["dependency_trace"]
     submitted = client["submitted_monotonic"]
@@ -153,7 +196,7 @@ def replay(folder):
     tail = client["receipt_s"] - (max(node["completed_at"] for node in trace.values()) - submitted)
     if min(start, tail) < 0:
         raise ValueError("Receipt clock does not bound frozen trace")
-    workers = json.loads((folder / "provenance.json").read_bytes())["workers"]
+    workers = provenance["workers"]
     arms = {}
     for name, priority, aliases in (("control", False, False), ("immediate_alias", False, True),
                                     ("prioritize_cg", True, False), ("combined", True, True)):
@@ -164,6 +207,11 @@ def replay(folder):
                     provisional_cg_s=client["first_s"]["provisional_cg_stability"],
                     first_aero_s=client["first_s"]["aerodynamic"])
     return dict(label=client["label"], result_sha256=client["result_sha256"], observed=observed,
+                source_sha256={"result.json.gz": client["result_sha256"],
+                               "worker-trace.json": result["worker_trace_sha256"],
+                               "client.json": sha256(client_bytes).hexdigest(),
+                               "client-events.jsonl": sha256(event_bytes).hexdigest(),
+                               "provenance.json": sha256(provenance_bytes).hexdigest()},
                 simulated=arms, preserved_native_attempts=result["counts"]["process_starts"],
                 control_residual_s={key: arms["control"][key]-value for key, value in observed.items()},
                 measured_preparation_s=start, measured_post_work_and_delivery_s=tail)
@@ -172,8 +220,12 @@ def replay(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folders", nargs="+", type=Path)
+    parser.add_argument("--verify", type=Path, metavar="SAVED_REPLAY")
     args = parser.parse_args()
-    print(json.dumps([replay(folder) for folder in args.folders], indent=2, allow_nan=False))
+    actual = [replay(folder) for folder in args.folders]
+    if args.verify is not None and actual != json.loads(args.verify.read_bytes()):
+        raise ValueError("Saved priority replay differs from the source samples")
+    print(json.dumps(actual, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
