@@ -234,6 +234,9 @@ def validate_sample(folder, *, expected=None):
         trace_path = folder / "worker-trace.json"
         if sha256(trace_path.read_bytes()).hexdigest() != result["worker_trace_sha256"]:
             raise ValueError(f"Worker trace differs from committed result: {folder}")
+        allowances = (folder / "request-allowances.json").read_bytes()
+        if sha256(allowances).hexdigest() != result["request_allowances_sha256"]:
+            raise ValueError(f"Request allowance differs from committed result: {folder}")
         trace = m4.read_json(trace_path)
         cleanup = [event for event in trace["events"] if event["event"] == "pool_cleanup"]
         if (trace["settings"] != result["scheduler"] or len(cleanup) != 1
