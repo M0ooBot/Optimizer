@@ -489,8 +489,25 @@ def verify_audit(store, document, hands, clients, python):
     replay["timing_targets"] = [client["targets"] for client in clients]
 
 
-    # The released audit retains original joins for independent source review.
-    # Compare it after temporarily substituting the explicitly mapped public joins.
+    # An estimate can refer to a seed visited later during publication. In
+    # that case its public record retains the original seed digest. Resolve
+    # both spellings against the original candidate case, before changing
+    # the archived case links.
+    for case_id, item in document["cases"].items():
+        estimate = item.get("estimate")
+        if not estimate or "source_observation_sha256" not in estimate:
+            continue
+        seed = document["cases"].get(estimate["source_case"])
+        original_seed = seed["candidate"]["observation_sha256"] if seed else None
+        if seed is None or estimate["source_observation_sha256"] != original_seed:
+            raise ValueError("Archived estimate source differs from its candidate observation")
+        public_seed = candidate["observations"].get(original_seed, original_seed)
+        estimate["source_observation_sha256"] = public_seed
+        replay_estimate = replay["cases"].get(case_id, {}).get("estimate")
+        if replay_estimate and replay_estimate.get("source_observation_sha256") == original_seed:
+            replay_estimate["source_observation_sha256"] = public_seed
+
+    # Compare the original audit after substituting mapped public joins.
     for index, side in enumerate(("direct", "candidate")):
         sample = hands[index]
         document[f"{side}_identity"] = sample["mission_identities"][1]

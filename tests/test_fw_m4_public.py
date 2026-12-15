@@ -452,3 +452,67 @@ def test_rejected_sample_discards_privately_staged_chunks(tmp_path, monkeypatch)
     assert not list(tmp_path.glob(".release-staging-*"))
     assert not (tmp_path / "release.publishing").exists()
     assert publication.publish(source, release, "single", None, sys.executable, tmp_path)["published"] == 1
+
+
+def test_audit_rebinds_candidate_estimate_source_without_ignoring_other_differences(monkeypatch):
+    from copy import deepcopy
+    from types import SimpleNamespace
+
+    from tools import fw_m4_public as publication
+
+    targets = {"complete": {"observed_s": 10}}
+    document = {
+        "direct_identity": "direct", "candidate_identity": "candidate",
+        "direct_path": "<local-path>", "candidate_path": "<local-path>",
+        "timing_targets": [targets, targets],
+        "cases": {
+            "variation": {
+                "direct": {"observation_sha256": "base", "dense_blob": "original-blob"},
+                "candidate": {"observation_sha256": "estimate", "dense_blob": None},
+                "estimate": {"source_case": "seed-case", "source_observation_sha256": "seed", "margin_n": 0.15},
+            },
+            "seed-case": {
+                "direct": {"observation_sha256": "base", "dense_blob": "original-blob"},
+                "candidate": {"observation_sha256": "seed", "dense_blob": None},
+                "estimate": None,
+            },
+        },
+    }
+    replay = {key: deepcopy(value) for key, value in document.items() if not key.endswith("_path")}
+    replay.update(direct_identity="public-direct", candidate_identity="public-candidate")
+    for row in replay["cases"].values():
+        row["direct"].update(observation_sha256="public-base", dense_blob="public-blob")
+        row["candidate"]["observation_sha256"] = "public-estimate"
+    replay["cases"]["seed-case"]["candidate"]["observation_sha256"] = "public-seed"
+    replay["cases"]["variation"]["estimate"]["source_observation_sha256"] = "public-seed"
+
+    payloads = {
+        "direct-result": gzip.compress(encoded({"vsm": {"blob": "vsm"}}), mtime=0),
+        "candidate-result": gzip.compress(encoded({"vsm": {"blob": "vsm"}}), mtime=0),
+        "vsm": b"{}",
+        "provenance": b"{}",
+    }
+    store = SimpleNamespace(fetch=payloads.__getitem__)
+    direct = {"mission_identities": ["direct", "public-direct"],
+              "files": {"result.json.gz": "direct-result", "provenance.json": "provenance"},
+              "observations": {"base": "public-base", "seed": "other-sample-seed"},
+              "changed_blobs": {"original-blob": "public-blob"}}
+    candidate = {"mission_identities": ["candidate", "public-candidate"],
+                 "files": {"result.json.gz": "candidate-result"},
+                 "observations": {"estimate": "public-estimate", "seed": "public-seed"},
+                 "changed_blobs": {}}
+    monkeypatch.setattr(publication, "source_members", lambda *_: {})
+    monkeypatch.setattr(publication, "frozen_python", lambda *_, **__: deepcopy(replay))
+    hands = (direct, candidate)
+    clients = ({"targets": targets}, {"targets": targets})
+    publication.verify_audit(store, deepcopy(document), hands, clients, "python")
+
+    # Older public results may retain the validated original seed digest.
+    replay["cases"]["variation"]["estimate"]["source_observation_sha256"] = "seed"
+    publication.verify_audit(store, deepcopy(document), hands, clients, "python")
+
+    for field, tampered in (("source_observation_sha256", "incorrect-seed"), ("margin_n", 0.16)):
+        altered = deepcopy(document)
+        altered["cases"]["variation"]["estimate"][field] = tampered
+        with pytest.raises(ValueError, match="Archived .* differs from"):
+            publication.verify_audit(store, altered, hands, clients, "python")
