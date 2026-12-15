@@ -25,7 +25,7 @@ class Trim(Direct):
         return state
 
 
-def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=(), alias_verifier=None):
+def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=(), alias_verifier=None, prioritize_cg=False):
     delays = delays or {}
     events, submissions = [], []
 
@@ -79,7 +79,7 @@ def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_poo
         result = run_ready_queue(mission, submit_case=submit_case, submit_sweep=submit_sweep,
                                  submit_flow=submit_flow, workers=workers, memory_mib=memory,
                                  switches=switches, emit=lambda **event: events.append(event), drain=lambda: None,
-                                 flow_enabled=flow, verify_alias=alias_verifier)
+                                 flow_enabled=flow, verify_alias=alias_verifier, prioritize_cg=prioritize_cg)
     return result, events, submissions
 
 
@@ -271,3 +271,15 @@ def test_offline_endpoint_replay_keeps_real_and_counterfactual_receipts_distinct
     events[2]["counts"] = {"operating_points": 1}
     with pytest.raises(ValueError, match="verified forward alias"):
         replay(events)
+
+
+def test_cg_priority_keeps_opening_and_verdicts(mission):
+    baseline, _, original_order = replay(mission)
+    selected, _, selected_order = replay(mission, prioritize_cg=True)
+    assert original_order[:5] == selected_order[:5]
+    assert selected_order.index("warm-high.cruise.pack_forward.off") < original_order.index(
+        "warm-high.cruise.pack_forward.off")
+    assert merge_mission_batches(mission, baseline["batches"])["report"] == merge_mission_batches(
+        mission, selected["batches"])["report"]
+    assert selected["evidence"].keys() == baseline["evidence"].keys()
+    assert selected["flow5"]["selection"] == baseline["flow5"]["selection"]

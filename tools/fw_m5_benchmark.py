@@ -106,6 +106,10 @@ def sample_options(args, folder, name):
     mode, switches = ARMS[name]
     scheduler = dict(mode=mode, cpu_slots=len(os.sched_getaffinity(0)),
                      memory_mib=args.memory_mib, retained=args.retained)
+    if getattr(args, "prioritize_cg", False):
+        if mode != "queue":
+            raise ValueError("CG priority applies only to ready queue arms")
+        scheduler["prioritize_cg"] = True
     return argparse.Namespace(**(vars(args) | dict(output=folder, label=folder.name,
                                                     switches=switches, scheduler=scheduler)))
 
@@ -317,6 +321,7 @@ def main():
             subparser.add_argument("--dry-run", action="store_true")
         elif name == "run":
             subparser.add_argument("--arm", choices=ARMS, default="queue-direct")
+            subparser.add_argument("--prioritize-cg", action="store_true")
     for name in ("analyze", "replay", "seal", "verify-archive"):
         commands.add_parser(name).add_argument("output", type=Path)
     args = parser.parse_args()

@@ -51,6 +51,18 @@ def _priority(row, endpoints, forward):
     return 11 if row["w4_nominal"] else 12
 
 
+def dispatch_key(priority, phase, ready_at, cg_streak, *, prioritize_cg=False):
+    """Protect opening work and alternate boosted work with the oldest waiting phase."""
+    if not prioritize_cg or priority <= 4:
+        return priority, 0.
+    if phase == "launch" and priority <= 6:
+        return 4.125, priority
+    if phase in ("cruise", "grid"):
+        return 4.5, priority
+    if cg_streak >= 3 and phase is not None:
+        return 4.25, ready_at
+    return priority, 0.
+
 def _observation(grid, cruise, records):
     def grid_outcome(key):
         row = records.get(key)
@@ -79,13 +91,14 @@ def _observation(grid, cruise, records):
 
 
 def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers, memory_mib,
-                    switches, emit, drain, flow_enabled=True, verify_alias=None):
+                    switches, emit, drain, flow_enabled=True, verify_alias=None, prioritize_cg=False):
     """Use bounded submission and consume completed batches before dispatching dependants."""
     if workers < 1 or memory_mib < 1:
         raise ValueError("Worker and memory budgets must be positive")
     if set(switches) - {"powered", "roll"}:
         raise ValueError("The M5 ready queue requires direct variation and grid coverage")
     roster = build_roster(mission)
+    phases = {row["id"]: row["phase"] for row in roster}
     grid = [row for row in roster if row["phase"] == "grid"]
     cruise = [row for row in roster if row["phase"] == "cruise"]
     endpoints = _grid_endpoints(grid)
@@ -103,6 +116,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     flow_parts, nodes, in_flight, trace = {}, {}, {}, {}
     local_case_events, aliases = [], {}
     active_memory = 0
+    cg_streak = 0
     previous_roll = None
     vsm = None
 
@@ -242,7 +256,13 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         ready = [(key, *job) for key, job in pending.items() if job[1] <= settled]
         for key, _, _, _, _ in ready:
             trace[key].setdefault("ready_at", perf_counter())
-        for key, kind, _, priority, cost in sorted(ready, key=lambda job: job[3]):
+        if not prioritize_cg:
+            ready.sort(key=lambda job: job[3])
+        while ready:
+            if prioritize_cg:
+                ready.sort(key=lambda job: dispatch_key(job[3], phases.get(job[0]), trace[job[0]]["ready_at"],
+                                                       cg_streak, prioritize_cg=True))
+            key, kind, _, priority, cost = ready.pop(0)
             if kind == "flow":
                 phase = key.removeprefix("flow5.")
                 if select_flow5(prior_evidence(), mission=mission)[phase]["selected"] is None:
@@ -266,6 +286,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             else:
                 future = submit_flow(phase, prior_evidence(), dict(evidence))
             trace[key]["submitted_at"] = submitted
+            if prioritize_cg and priority > 4:
+                cg_streak = cg_streak + 1 if phases.get(key) in ("cruise", "grid") else 0
             in_flight[future] = key
             active_memory += cost
             del pending[key]

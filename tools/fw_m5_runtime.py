@@ -217,7 +217,8 @@ class Runtime:
         return run_ready_queue(mission, submit_case=submit_case, submit_sweep=self.sweep, submit_flow=self.flow,
                                workers=self.args.workers, memory_mib=self.executor.memory_mib,
                                switches=self.args.switches, emit=emit, drain=drain, flow_enabled=self.args.flow5,
-                               verify_alias=partial(verify_exact_alias, fetch=fetch))
+                               verify_alias=partial(verify_exact_alias, fetch=fetch),
+                               prioritize_cg=self.config.get("prioritize_cg", False))
 
 
 def verify_exact_alias(source, paths, *, fetch):
