@@ -104,6 +104,7 @@ def test_opening_dependencies_and_independent_diagnostics(mission):
     complete = result["observations"]["preliminary_cg_stability"]
     assert complete["at"] > provisional["at"]
     assert all(row["status"] != "pending" for row in complete["grid"].values())
+    assert all(row["reasons"]["W6"] and row["reasons"]["W12"] for row in complete["cruise"].values())
     invalidations = [event for event in events if event["event"] == "provisional_roll_invalidated"]
     assert any(event["common_deg"] < event["previous_common_deg"] for event in invalidations)
     merged = merge_mission_batches(mission, result["batches"])

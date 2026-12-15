@@ -60,8 +60,16 @@ def _observation(grid, cruise, records):
         row = records.get(key)
         if row is None:
             return dict(status="pending")
-        return {check: row["checks"].get(check, {}).get("assessment", "unresolved")
-                for check in ("W6", "W12")}
+        results = {}
+        reasons = {}
+        for check in ("W6", "W12"):
+            evidence = row["checks"].get(check, {})
+            results[check] = evidence.get("assessment", "unresolved")
+            if results[check] == "unresolved":
+                reasons[check] = evidence.get("reason") or row["state"].get("gap") or "No direct assessment"
+        if reasons:
+            results["reasons"] = reasons
+        return results
 
     return dict(grid={row["id"]: grid_outcome(row["id"]) for row in grid},
                 cruise={row["id"]: cruise_outcome(row["id"]) for row in cruise})
