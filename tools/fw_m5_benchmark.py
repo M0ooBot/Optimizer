@@ -282,6 +282,19 @@ def cg_timings(events, records):
     return {key: observed.get(key) for key in ("provisional_cg_stability", "preliminary_cg_stability")}
 
 
+def replay(output):
+    validate_sample(output)
+    result = m4.read_result(output)
+    if result.get("scheduler") is not None:
+        from tools.fw_m5_runtime import verify_attempts
+
+        trace = m4.read_json(output / "worker-trace.json")
+        if trace["avl_attempts"] != result["avl_attempts"]:
+            raise ValueError("Worker trace and result AVL attempt records differ")
+        verify_attempts(trace["avl_attempts"], result["evidence"], result["counts"])
+    m4.replay(output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -323,8 +336,7 @@ def main():
 
         seal(args.output, schedule, verify=args.command == "verify-archive")
     else:
-        m4.replay(args.output)
-        validate_sample(args.output)
+        replay(args.output)
 
 
 if __name__ == "__main__":
