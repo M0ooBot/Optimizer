@@ -87,3 +87,71 @@ def review(paired, reports, vsm, *, scheduling):
         if any(report["scheduler_disagreements"].values()) or report["native_work_changes"]:
             report["qualifies"] = False
     return report
+
+
+def diagnostic_changes(pair):
+    from tools.fw_m4_benchmark_comparison import project
+
+    changes = {}
+    flow_fields = ("case_id", "status", "reason", "counts", "pitch_discrepancy", "axial_tolerance_crossed")
+    left, right = (pair["flow5"][name]["comparisons"] for name in ("direct", "candidate"))
+    for phase in sorted(left.keys() | right.keys()):
+        snapshots = [project(side[phase], flow_fields) if phase in side else None for side in (left, right)]
+        if snapshots[0] != snapshots[1]:
+            changes[f"flow5.{phase}"] = snapshots
+    vsm_fields = ("id", "operating_supported", "numerical_status", "failure_reason", "coverage")
+    sweeps = [pair["vsm"][name] for name in ("direct", "candidate")]
+    outcomes = [project(sweep, ("status", "condition", "counts", "events")) |
+                {"samples": [project(sample, vsm_fields) for sample in sweep["samples"]]} for sweep in sweeps]
+    if outcomes[0] != outcomes[1]:
+        changes["vsm"] = outcomes
+    return changes
+
+
+def diagnostic_numerical_changes(paired):
+    """Compare repeated measurements from the same method and physical case."""
+    flow_fields = ("lift_error_n", "incidence_delta_deg", "induced_drag_delta_n",
+                   "axial_residual_with_flow5_n", "hypothetical_pitch_residual_nm", "pitch_difference_nm")
+    vsm_fields = ("alpha_deg", "lift_n", "drag_n", "pitch_nm", "cl", "cd", "cm")
+    changes = {}
+    for kind, fields in (("flow5", flow_fields), ("vsm", vsm_fields)):
+        observed = [
+            paired[kind][side]["comparisons"] if kind == "flow5"
+            else {sample["id"]: sample for sample in paired[kind][side]["samples"]}
+            for side in ("direct", "candidate")
+        ]
+        for key in sorted(observed[0].keys() & observed[1].keys()):
+            left, right = (sample[key] for sample in observed)
+            delta = {field: [left.get(field), right.get(field)]
+                     for field in fields if left.get(field) != right.get(field)}
+            if delta:
+                changes[f"{kind}.{key}"] = delta
+    return changes
+
+
+def review_followup(paired, reports, vsm):
+    """Require the frozen reduction gates and parity of diagnostic outcomes."""
+    checked = []
+    missing = []
+    for side, result in zip(("control", "candidate"), reports, strict=True):
+        flow5 = result["flow5"]
+        comparisons = flow5["comparisons"]
+        missing.extend(dict(side=side, diagnostic=phase, case_id=row["case_id"],
+                            reason="Required flow5 pitch warning field is missing")
+                       for phase, row in comparisons.items() if "pitch_discrepancy" not in row)
+        checked.append(result | {"flow5": flow5 | {
+            "comparisons": {phase: {"pitch_discrepancy": False} | row
+                            for phase, row in comparisons.items()}
+        }})
+    report = review(paired, checked, vsm, scheduling=True)
+    changes = diagnostic_changes(paired)
+    numerical = diagnostic_numerical_changes(paired)
+    report["diagnostic_changes"] = changes
+    report["diagnostic_numerical_changes"] = numerical
+    report["disqualifiers"].extend(missing)
+    report["disqualifiers"].extend(dict(diagnostic=key, reason="Scheduling changed diagnostic outcomes")
+                                   for key in changes)
+    report["disqualifiers"].extend(dict(diagnostic=key, reason="Scheduling changed diagnostic measurements")
+                                   for key in numerical)
+    report["qualifies"] &= not (changes or numerical or missing)
+    return report

@@ -6,12 +6,14 @@ from tools.fw_m3_benchmark import read_json
 from tools.fw_m3_benchmark_evidence import atomic, encoded
 
 
-def archive_inventory(output, schedule):
-    from tools.fw_m5_benchmark import PAIRS, validate_sample
+def archive_inventory(output):
+    from tools.fw_m5_benchmark import comparison_order, comparison_pairs, validate_sample
+
+    manifest = read_json(output / "comparison.json")
 
     paths = [output / name for name in ("comparison.json", "samples.json", "comparison-timing.json")]
-    for round_name, arms in schedule():
-        paths.extend(output / f"audit-{round_name}-{kind}.json" for kind in PAIRS)
+    for round_name, arms in comparison_order(manifest):
+        paths.extend(output / f"audit-{round_name}-{kind}.json" for kind in comparison_pairs(manifest))
         for arm in arms:
             folder = output / f"{round_name}-{arm}"
             validate_sample(folder)
@@ -32,9 +34,9 @@ def archive_inventory(output, schedule):
     return dict(schema="fw-m5-evidence-inventory-v1", files=records)
 
 
-def seal(output, schedule, *, verify=False):
+def seal(output, *, verify=False):
     manifest_path = output / "archive.json"
-    inventory = archive_inventory(output, schedule)
+    inventory = archive_inventory(output)
     if verify:
         if read_json(manifest_path) != inventory:
             raise ValueError("Archived campaign evidence differs from its inventory")

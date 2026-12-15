@@ -294,10 +294,10 @@ def read_manifest(root):
 
 def audit_pairs(comparison):
     if comparison["schema"] == M5_SCHEMA:
-        from tools.fw_m5_benchmark import PAIRS
+        from tools.fw_m5_benchmark import comparison_pairs
 
         for round_name, _ in comparison["schedule"]:
-            for kind, (baseline, candidate) in PAIRS.items():
+            for kind, (baseline, candidate) in comparison_pairs(comparison).items():
                 yield f"audit-{round_name}-{kind}.json", f"{round_name}-{candidate}", f"{round_name}-{baseline}"
         return
     for round_name, order in comparison["schedule"]:
@@ -455,8 +455,10 @@ def check_binding(store, campaign, label, sample):
             or result["flow5"]["enabled"] != declared.get("flow5", True)):
         raise ValueError("Sample does not match the declared comparison arm")
     if m5:
-        scheduler = dict(mode=declared["mode"], cpu_slots=len(affinity),
-                         memory_mib=comparison["memory_mib"], retained=comparison["retained"])
+        from tools.fw_m5_benchmark import scheduler_settings
+
+        scheduler = scheduler_settings(declared, cpu_slots=len(affinity),
+                                       memory_mib=comparison["memory_mib"], retained=comparison["retained"])
         trace_key = sample["files"]["worker-trace.json"]
         trace = json.loads(store.fetch(trace_key))
         if (result["scheduler"] != scheduler or provenance["scheduler"] != scheduler
@@ -514,7 +516,7 @@ def qualified_client(store, sample, client):
     return qualified_receipt(result, client, events)
 
 
-def verify_audit(store, document, hands, clients, python, *, scheduling=None):
+def verify_audit(store, document, hands, clients, python, *, scheduling=None, followup=False):
     direct, candidate = hands
     if scheduling is not None:
         clients = [qualified_client(store, sample, client) for sample, client in zip(hands, clients, strict=True)]
@@ -532,14 +534,17 @@ def verify_audit(store, document, hands, clients, python, *, scheduling=None):
     program = (
         "import json, sys\n"
         "from tools.fw_m4_benchmark_comparison import audit\n"
-        "results, natives, scheduling = json.load(sys.stdin)\n"
+        "results, natives, scheduling, followup = json.load(sys.stdin)\n"
         "paired = audit(*results, native_vsm=natives)\n"
-        "if scheduling is not None:\n"
+        "if followup:\n"
+        "    from tools.fw_m5_gates import review_followup\n"
+        "    paired['review'] = review_followup(paired, results, natives)\n"
+        "elif scheduling is not None:\n"
         "    from tools.fw_m5_gates import review\n"
         "    paired['review'] = review(paired, results, natives, scheduling=scheduling)\n"
         "print(json.dumps(paired, allow_nan=False))\n"
     )
-    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling]).decode())
+    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling, followup]).decode())
     replay["timing_targets"] = [client["targets"] for client in clients]
 
 
@@ -639,7 +644,7 @@ def verify_release(store, complete, all_replays, python):
             from tools.fw_m5_benchmark import timing as m5_timing
 
             timing = m5_timing({label: qualified_client(store, sample, clients[label])
-                                for label, sample in samples.items()})
+                                for label, sample in samples.items()}, compare)
             if json.loads(store.fetch(snapshots["comparison-timing.json"]["public"])) != timing:
                 raise ValueError("Published M5 timing differs from archived receipts")
         elif "comparison-timing.json" in snapshots:
@@ -657,7 +662,8 @@ def verify_release(store, complete, all_replays, python):
             label, baseline = pairs[filename]
             verify_audit(store, document, (samples[baseline], samples[label]),
                          (clients[baseline], clients[label]), python if all_replays else None,
-                         scheduling=(filename.endswith("-scheduling.json") if compare["schema"] == M5_SCHEMA else None))
+                         scheduling=(not filename.endswith("-reductions.json") if compare["schema"] == M5_SCHEMA else None),
+                         followup=compare.get("experiment") == "cg-follow-up")
         summary[name] = dict(published=len(samples), scheduled=len(labels), conditioning=len(all_samples)-len(samples))
     if referenced != store.objects.keys():
         raise ValueError("Unaccounted publication object")

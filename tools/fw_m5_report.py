@@ -11,6 +11,7 @@ from pathlib import Path
 from tools import fw_m4_benchmark as m4
 from tools import fw_m5_benchmark as campaign
 from tools.fw_m3_benchmark_evidence import atomic, encoded
+from tools.fw_m5_gates import diagnostic_changes
 
 
 def pool_intervals(events):
@@ -208,28 +209,9 @@ def verify_provenance(folder, manifest, result):
     return stamp
 
 
-def diagnostic_changes(pair):
-    from tools.fw_m4_benchmark_comparison import project
-
-    changes = {}
-    flow_fields = ("case_id", "status", "reason", "counts", "pitch_discrepancy", "axial_tolerance_crossed")
-    left, right = (pair["flow5"][name]["comparisons"] for name in ("direct", "candidate"))
-    for phase in sorted(left.keys() | right.keys()):
-        snapshots = [project(side[phase], flow_fields) if phase in side else None for side in (left, right)]
-        if snapshots[0] != snapshots[1]:
-            changes[f"flow5.{phase}"] = snapshots
-    vsm_fields = ("id", "operating_supported", "numerical_status", "failure_reason", "coverage")
-    sweeps = [pair["vsm"][name] for name in ("direct", "candidate")]
-    outcomes = [project(sweep, ("status", "condition", "counts", "events")) |
-                {"samples": [project(sample, vsm_fields) for sample in sweep["samples"]]} for sweep in sweeps]
-    if outcomes[0] != outcomes[1]:
-        changes["vsm"] = outcomes
-    return changes
-
-
-def verified_pair(path, inputs, *, scheduling):
+def verified_pair(path, inputs, *, scheduling, followup=False):
     from tools.fw_m4_benchmark_comparison import audit
-    from tools.fw_m5_gates import review
+    from tools.fw_m5_gates import review, review_followup
 
     data = path.read_bytes() if path.exists() else None
     stored = json.loads(data) if data is not None else None
@@ -246,13 +228,14 @@ def verified_pair(path, inputs, *, scheduling):
         }} if gaps else result
         for result, gaps in zip(raw, missing, strict=True)
     ]
-    reproduced["review"] = review(reproduced, gate_inputs, sweeps, scheduling=scheduling)
+    reproduced["review"] = (review_followup(reproduced, raw, sweeps) if followup
+                            else review(reproduced, gate_inputs, sweeps, scheduling=scheduling))
     reproduced["timing_targets"] = [client["targets"] for client in clients]
     if stored is not None and encoded(reproduced) != encoded(stored):
         raise ValueError(f"Saved pair audit differs from committed observations: {path.name}")
     changes = diagnostic_changes(reproduced) if scheduling else {}
     summary = pair_summary(reproduced)
-    if changes or any(missing):
+    if (changes or any(missing)) and not followup:
         summary["qualifies"] = False
         summary["disqualifiers"] = [*summary["disqualifiers"],
                                     *({"diagnostic": key, "reason": "Scheduling changed diagnostic outcomes"}
@@ -305,20 +288,23 @@ def pair_summary(document):
                 review_items=review["review_items"], held_out=review["held_out"],
                 disagreements=document["disagreements"], frozen_outcomes=review["frozen_outcomes"],
                 native_work_changes=review.get("native_work_changes", {}),
+                diagnostic_numerical_changes=review.get("diagnostic_numerical_changes", {}),
                 stability=review["stability"], grid_decision_changes=review["grid_decision_changes"],
                 vsm_matches=document["vsm"]["outcomes_agree"], flow5_matches=document["flow5"]["outcomes_agree"])
 
 
-def recurring(output, round_name, loaded):
+def recurring(output, round_name, loaded, *, arms=None):
+    names = tuple(arms or campaign.ARMS)
+    baseline = "worker-alias" if "worker-alias" in names else "queue-direct"
     from tools import fw_m4_crosscheck as check
 
     frozen, _, pinned_source = check.load_m3(output)
     entry = check.build_entry(output)
     reference = check.inventory(frozen, frozen)
-    direct_run = loaded[f"{round_name}-queue-direct"][0]
+    direct_run = loaded[f"{round_name}-{baseline}"][0]
     direct = check.inventory(direct_run, frozen)
     arms = {}
-    for arm in campaign.ARMS:
+    for arm in names:
         result, source = loaded[f"{round_name}-{arm}"]
         current = check.inventory(result, frozen)
         review = check.arm_review(result, source, frozen, entry, current, reference)
@@ -327,7 +313,7 @@ def recurring(output, round_name, loaded):
         # evidence and the per-round reduction and scheduling audit files.
         del review["optimizer_cases"]
         review["current_direct_vs_m3"] = compact_comparison(review["current_direct_vs_m3"])
-        review["same_round_vs_queue_direct"] = compact_comparison(comparison)
+        review[f"same_round_vs_{baseline.replace('-', '_')}"] = compact_comparison(comparison)
         arms[arm] = review
     return dict(round=round_name, previous_review=entry, historical_optimizer=pinned_source,
                 arms=arms, open_findings=check.OPEN_FINDINGS, new_solver_calls=0)
@@ -345,9 +331,9 @@ def compact_comparison(comparison):
     return result
 
 
-def aggregate_resources(samples):
+def aggregate_resources(samples, arms=campaign.ARMS):
     result = {}
-    for arm in campaign.ARMS:
+    for arm in arms:
         warm = [samples[f"warm-{index}-{arm}"] for index in range(1, 4)]
         groups = {}
         for group in ("stages", "native_counts", "vsm_counts", "flow5_counts", "resources"):
@@ -360,10 +346,11 @@ def aggregate_resources(samples):
     return result
 
 
-def target_outcomes(samples):
+def target_outcomes(samples, manifest=None):
     return {arm: {target: dict(Counter(samples[f"{name}-{arm}"]["targets"][target]["status"]
-                                      for name, _ in campaign.schedule()))
-                  for target in samples[f"cold-{arm}"]["targets"]} for arm in campaign.ARMS}
+                                      for name, _ in campaign.comparison_order(manifest)))
+                  for target in samples[f"cold-{arm}"]["targets"]}
+            for arm in (manifest["arms"] if manifest else campaign.ARMS)}
 
 
 def report(root, output, round_name):
@@ -373,14 +360,14 @@ def report(root, output, round_name):
     if manifest["schema"] != "fw-m5-comparison-v1":
         raise ValueError("Expected a frozen M5 campaign")
     samples, loaded, pairs = {}, {}, {}
-    for name, order in campaign.schedule():
+    for name, order in campaign.comparison_order(manifest):
         round_data = {}
         for arm in order:
             label = f"{name}-{arm}"
             folder = root / label
             arm_spec = manifest["arms"][arm]
-            expected = argparse.Namespace(label=label, switches=arm_spec["switches"], scheduler=dict(
-                mode=arm_spec["mode"], cpu_slots=len(manifest["cpus"]), memory_mib=manifest["memory_mib"],
+            expected = argparse.Namespace(label=label, switches=arm_spec["switches"], scheduler=campaign.scheduler_settings(
+                arm_spec, cpu_slots=len(manifest["cpus"]), memory_mib=manifest["memory_mib"],
                 retained=manifest["retained"]))
             client = campaign.validate_sample(folder, expected=expected)
             result = m4.read_result(folder, client)
@@ -396,20 +383,21 @@ def report(root, output, round_name):
                                              source_hashes=stamp["source_sha256"],
                                              inputs_sha256=stamp["inputs_sha256"],
                                              avl_sha256=stamp["avl_sha256"])
-        for kind, arms in campaign.PAIRS.items():
+        for kind, arms in campaign.comparison_pairs(manifest).items():
             path = root / f"audit-{name}-{kind}.json"
             pairs[f"{name}-{kind}"] = verified_pair(path, [round_data[arm] for arm in arms],
-                                                      scheduling=kind == "scheduling")
+                                                      scheduling=kind != "reductions",
+                                                      followup=manifest.get("experiment") == campaign.FOLLOWUP)
     summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
-                   timing=campaign.timing(samples), warm_resources=aggregate_resources(samples),
-                   target_outcomes=target_outcomes(samples), samples=samples, paired_decisions=pairs,
-                   recurring_crosscheck=recurring(output, round_name, loaded), new_solver_calls=0)
+                   timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
+                   target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,
+                   recurring_crosscheck=recurring(output, round_name, loaded, arms=manifest["arms"]), new_solver_calls=0)
     atomic(output, encoded(summary))
     return summary
 
 
 def markdown(summary):
-    names = tuple(campaign.ARMS)
+    names = tuple(summary["warm_resources"])
     labels = dict(receipt="Committed receipt", aerodynamic="First aerodynamic observation",
                   provisional_cg_stability="Provisional CG and stability",
                   preliminary_cg_stability="Complete CG and stability",

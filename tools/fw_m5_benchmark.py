@@ -28,8 +28,42 @@ PAIRS = {
 }
 
 
-def schedule():
-    names = tuple(ARMS)
+FOLLOWUP = "cg-follow-up"
+FOLLOWUP_PROTOCOL = m4.STUDY / "m5/cg-follow-up-protocol.md"
+FOLLOWUP_SETTINGS = {
+    "worker-alias": {"immediate_alias": False, "prioritize_cg": False},
+    "immediate-alias": {"immediate_alias": True, "prioritize_cg": False},
+    "immediate-alias-promoted-cg": {"immediate_alias": True, "prioritize_cg": True},
+}
+FOLLOWUP_PAIRS = {
+    "alias-delivery": ("worker-alias", "immediate-alias"),
+    "cg-priority": ("immediate-alias", "immediate-alias-promoted-cg"),
+    "combined-follow-up": ("worker-alias", "immediate-alias-promoted-cg"),
+}
+
+
+def arm_declarations(followup=False):
+    if followup:
+        return {name: dict(mode="queue", switches=sorted(COMBINED), scheduler_options=options.copy())
+                for name, options in FOLLOWUP_SETTINGS.items()}
+    return {name: dict(mode=mode, switches=sorted(switches)) for name, (mode, switches) in ARMS.items()}
+
+
+def comparison_pairs(manifest=None):
+    return FOLLOWUP_PAIRS if manifest and manifest.get("experiment") == FOLLOWUP else PAIRS
+
+
+def comparison_order(manifest=None):
+    return schedule(FOLLOWUP_SETTINGS if manifest and manifest.get("experiment") == FOLLOWUP else ARMS)
+
+
+def scheduler_settings(arm, *, cpu_slots, memory_mib, retained):
+    return dict(mode=arm["mode"], cpu_slots=cpu_slots, memory_mib=memory_mib,
+                retained=retained, **arm.get("scheduler_options", {}))
+
+
+def schedule(arms=ARMS):
+    names = tuple(arms)
     for index, round_name in enumerate(("cold", "warm-1", "warm-2", "warm-3")):
         yield round_name, names if index % 2 == 0 else names[::-1]
 
@@ -84,6 +118,9 @@ def binding(args):
                  "fw_m4_results_review.py")), PROTOCOL,
              m4.ROOT / "docs/FW_ROUTINE_EXECUTION.md",
              m4.ROOT / "docs/FW_SOLVER_IMPLEMENTATION.md"]
+    followup = getattr(args, "cg_follow_up", False)
+    if followup:
+        files.append(FOLLOWUP_PROTOCOL)
     actual_inputs = {file.relative_to(args.inputs).as_posix(): sha256(file.read_bytes()).hexdigest()
                      for file in args.inputs.rglob("*") if file.is_file()}
     if actual_inputs != frozen["fixture_sha256"]:
@@ -91,27 +128,30 @@ def binding(args):
     frozen["source_protocol_sha256"].update({
         file.relative_to(m4.ROOT).as_posix(): sha256(file.read_bytes()).hexdigest() for file in files
     })
-    return dict(schema="fw-m5-comparison-v1", source=frozen,
+    manifest = dict(schema="fw-m5-comparison-v1", source=frozen,
                 fixture=str(args.inputs), mission_sha256=sha256(args.mission.read_bytes()).hexdigest(),
                 avl_sha256=sha256(args.avl.read_bytes()).hexdigest(),
                 flow5_sha256=sha256(args.flow5_worker.read_bytes()).hexdigest(),
                 cpus=sorted(os.sched_getaffinity(0)), workers=args.workers,
                 memory_mib=args.memory_mib, retained=args.retained,
-                arms={name: dict(mode=mode, switches=sorted(switches))
-                      for name, (mode, switches) in ARMS.items()},
-                schedule=[[round_name, list(order)] for round_name, order in schedule()])
+                arms=arm_declarations(followup),
+                schedule=[[round_name, list(order)] for round_name, order in schedule(
+                    FOLLOWUP_SETTINGS if followup else ARMS)])
+    if followup:
+        manifest["experiment"] = FOLLOWUP
+    return manifest
 
 
 def sample_options(args, folder, name):
-    mode, switches = ARMS[name]
-    scheduler = dict(mode=mode, cpu_slots=len(os.sched_getaffinity(0)),
-                     memory_mib=args.memory_mib, retained=args.retained)
+    arm = arm_declarations(getattr(args, "cg_follow_up", False))[name]
+    scheduler = scheduler_settings(arm, cpu_slots=len(os.sched_getaffinity(0)),
+                                   memory_mib=args.memory_mib, retained=args.retained)
     if getattr(args, "prioritize_cg", False):
-        if mode != "queue":
+        if arm["mode"] != "queue":
             raise ValueError("CG priority applies only to ready queue arms")
         scheduler["prioritize_cg"] = True
     return argparse.Namespace(**(vars(args) | dict(output=folder, label=folder.name,
-                                                    switches=switches, scheduler=scheduler)))
+                                                    switches=arm["switches"], scheduler=scheduler)))
 
 
 def unused_folder(output, prefix):
@@ -157,7 +197,7 @@ def compare(args):
         else:
             atomic(path, encoded(manifest))
         services, samples = {}, {}
-        for round_name, order in schedule():
+        for round_name, order in comparison_order(manifest):
             for name in order:
                 if binding(args) != manifest:
                     raise ValueError("Campaign inputs changed while the comparison was running")
@@ -171,39 +211,40 @@ def compare(args):
 def analyze(output):
     manifest = m4.read_json(output / "comparison.json")
     samples = {}
-    for round_name, order in schedule():
+    for round_name, order in comparison_order(manifest):
         for name in order:
             label = f"{round_name}-{name}"
             arm = manifest["arms"][name]
             expected = argparse.Namespace(label=label, switches=arm["switches"],
-                                          scheduler=dict(mode=arm["mode"], cpu_slots=len(manifest["cpus"]),
-                                                         memory_mib=manifest["memory_mib"],
-                                                         retained=manifest["retained"]))
+                                          scheduler=scheduler_settings(
+                                              arm, cpu_slots=len(manifest["cpus"]),
+                                              memory_mib=manifest["memory_mib"], retained=manifest["retained"]))
             samples[label] = validate_sample(output / label, expected=expected)
-        for kind, (direct, candidate) in PAIRS.items():
+        for kind, (direct, candidate) in comparison_pairs(manifest).items():
             write_audit(output, round_name, kind, direct, candidate)
-    atomic(output / "comparison-timing.json", encoded(timing(samples)))
+    atomic(output / "comparison-timing.json", encoded(timing(samples, manifest)))
 
 
 def write_audit(output, round_name, kind, direct, candidate):
     from tools.fw_m4_benchmark_comparison import audit
-    from tools.fw_m5_gates import review
+    from tools.fw_m5_gates import review, review_followup
 
     folders = [output / f"{round_name}-{name}" for name in (direct, candidate)]
     reports = [m4.read_result(folder) for folder in folders]
     vsm = [json.loads(m4.read_blob(folder, report["blob_index"], report["vsm"]["blob"]))
            for folder, report in zip(folders, reports, strict=True)]
     paired = audit(*reports, native_vsm=vsm)
-    paired["review"] = review(paired, reports, vsm, scheduling=kind == "scheduling")
+    paired["review"] = (review_followup(paired, reports, vsm) if kind in FOLLOWUP_PAIRS
+                        else review(paired, reports, vsm, scheduling=kind == "scheduling"))
     paired["timing_targets"] = [validate_sample(folder)["targets"] for folder in folders]
     atomic(output / f"audit-{round_name}-{kind}.json", encoded(paired))
 
 
-def timing(samples):
+def timing(samples, manifest=None):
     result = {}
     fields = ("receipt", "bound_geometry", "aerodynamic", "provisional_cg_stability",
               "preliminary_cg_stability", "preliminary_low_speed")
-    for name in ARMS:
+    for name in (manifest["arms"] if manifest else ARMS):
         arm = {}
         for key in fields:
             def observed(label):
@@ -215,13 +256,13 @@ def timing(samples):
         result[name] = arm
     result["sample_stages"] = {key: client["stages"] for key, client in samples.items()}
     result["paired_receipt"] = {}
-    for kind, (control, candidate) in PAIRS.items():
+    for kind, (control, candidate) in comparison_pairs(manifest).items():
         baseline = result[control]["receipt"]["warm"]["median_s"]
         comparison = result[candidate]["receipt"]["warm"]["median_s"]
         result["paired_receipt"][kind] = dict(
             control=control, candidate=candidate, warm_change_pct=100 * (comparison / baseline - 1),
             round_change_s={name: samples[f"{name}-{candidate}"]["receipt_s"] -
-                            samples[f"{name}-{control}"]["receipt_s"] for name, _ in schedule()})
+                            samples[f"{name}-{control}"]["receipt_s"] for name, _ in comparison_order(manifest)})
     return result
 
 
@@ -319,6 +360,8 @@ def main():
         if name == "compare":
             subparser.add_argument("--resume", action="store_true")
             subparser.add_argument("--dry-run", action="store_true")
+            subparser.add_argument("--cg-follow-up", action="store_true",
+                                   help="Compare worker alias, immediate alias and promoted CG on powered plus roll")
         elif name == "run":
             subparser.add_argument("--arm", choices=ARMS, default="queue-direct")
             subparser.add_argument("--prioritize-cg", action="store_true")
@@ -331,6 +374,9 @@ def main():
     elif args.command == "compare":
         if args.cpus != "0,1,2,3,4,5,6,7" or args.workers != 5 or not args.retained:
             parser.error("Frozen comparison requires CPUs 0–7, five workers and retained request workers")
+        if args.cg_follow_up and (args.memory_mib != 12288
+                                 or args.flow5_sha256 not in (None, m4.FLOW5_WORKER_SHA256)):
+            parser.error("CG follow-up requires the 12288 MiB request cap and the pinned flow5 worker")
         compare(args)
     elif args.command == "run":
         m4.configure(args)
@@ -342,7 +388,7 @@ def main():
     elif args.command in ("seal", "verify-archive"):
         from tools.fw_m5_archive import seal
 
-        seal(args.output, schedule, verify=args.command == "verify-archive")
+        seal(args.output, verify=args.command == "verify-archive")
     else:
         replay(args.output)
 

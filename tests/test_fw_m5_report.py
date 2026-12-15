@@ -141,3 +141,21 @@ def test_missing_pitch_uses_gate_finding_without_requiring_a_saved_audit(tmp_pat
     assert result["audit_sha256"] is None
     assert result["disqualifiers"][0]["case_id"] == "climb-case"
     assert "pitch_discrepancy" not in unresolved
+
+
+def test_followup_detects_changed_repeat_diagnostic_measurements():
+    from tools.fw_m5_gates import diagnostic_numerical_changes
+
+    diagnostic = {
+        "flow5": {
+            "direct": {"comparisons": {"cruise": {"pitch_difference_nm": -0.2}}},
+            "candidate": {"comparisons": {"cruise": {"pitch_difference_nm": -0.21}}},
+        },
+        "vsm": {
+            "direct": {"samples": [{"id": "point", "cl": 0.5}]},
+            "candidate": {"samples": [{"id": "point", "cl": 0.5}]},
+        },
+    }
+    assert diagnostic_numerical_changes(diagnostic) == {
+        "flow5.cruise": {"pitch_difference_nm": [-0.2, -0.21]},
+    }
