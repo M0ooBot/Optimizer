@@ -28,8 +28,10 @@ PAIRS = {
 }
 
 
-FOLLOWUP = "cg-follow-up"
-FOLLOWUP_PROTOCOL = m4.STUDY / "m5/cg-follow-up-protocol.md"
+THREE_ARM_FOLLOWUP = "cg-follow-up"
+FOLLOWUP = "cg-follow-up-v2"
+FOLLOWUP_PROTOCOL = m4.STUDY / "m5/cg-follow-up-v2-protocol.md"
+REQUEST_POWER_CACHE = "request-single-flight-v1"
 FOLLOWUP_SETTINGS = {
     "worker-alias": {"immediate_alias": False, "prioritize_cg": False},
     "immediate-alias": {"immediate_alias": True, "prioritize_cg": False},
@@ -44,17 +46,27 @@ FOLLOWUP_PAIRS = {
 
 def arm_declarations(followup=False):
     if followup:
-        return {name: dict(mode="queue", switches=sorted(COMBINED), scheduler_options=options.copy())
-                for name, options in FOLLOWUP_SETTINGS.items()}
+        arms = {"phase-powered-roll": dict(mode="phase", switches=sorted(COMBINED),
+                                         scheduler_options={"available_power_cache": REQUEST_POWER_CACHE})}
+        arms.update({name: dict(mode="queue", switches=sorted(COMBINED),
+                               scheduler_options=options | {"available_power_cache": REQUEST_POWER_CACHE})
+                     for name, options in FOLLOWUP_SETTINGS.items()})
+        return arms
     return {name: dict(mode=mode, switches=sorted(switches)) for name, (mode, switches) in ARMS.items()}
 
 
 def comparison_pairs(manifest=None):
-    return FOLLOWUP_PAIRS if manifest and manifest.get("experiment") == FOLLOWUP else PAIRS
+    experiment = manifest.get("experiment") if manifest else None
+    if experiment == FOLLOWUP:
+        return {"scheduler-recheck": ("phase-powered-roll", "worker-alias"), **FOLLOWUP_PAIRS}
+    return FOLLOWUP_PAIRS if experiment == THREE_ARM_FOLLOWUP else PAIRS
 
 
 def comparison_order(manifest=None):
-    return schedule(FOLLOWUP_SETTINGS if manifest and manifest.get("experiment") == FOLLOWUP else ARMS)
+    experiment = manifest.get("experiment") if manifest else None
+    if experiment == FOLLOWUP:
+        return schedule(arm_declarations(True))
+    return schedule(FOLLOWUP_SETTINGS if experiment == THREE_ARM_FOLLOWUP else ARMS)
 
 
 def scheduler_settings(arm, *, cpu_slots, memory_mib, retained):
@@ -134,11 +146,10 @@ def binding(args):
                 flow5_sha256=sha256(args.flow5_worker.read_bytes()).hexdigest(),
                 cpus=sorted(os.sched_getaffinity(0)), workers=args.workers,
                 memory_mib=args.memory_mib, retained=args.retained,
-                arms=arm_declarations(followup),
-                schedule=[[round_name, list(order)] for round_name, order in schedule(
-                    FOLLOWUP_SETTINGS if followup else ARMS)])
+                arms=arm_declarations(followup))
     if followup:
         manifest["experiment"] = FOLLOWUP
+    manifest["schedule"] = [[round_name, list(order)] for round_name, order in comparison_order(manifest)]
     return manifest
 
 
@@ -221,11 +232,11 @@ def analyze(output):
                                               memory_mib=manifest["memory_mib"], retained=manifest["retained"]))
             samples[label] = validate_sample(output / label, expected=expected)
         for kind, (direct, candidate) in comparison_pairs(manifest).items():
-            write_audit(output, round_name, kind, direct, candidate)
+            write_audit(output, round_name, kind, direct, candidate, experiment=manifest.get("experiment"))
     atomic(output / "comparison-timing.json", encoded(timing(samples, manifest)))
 
 
-def write_audit(output, round_name, kind, direct, candidate):
+def write_audit(output, round_name, kind, direct, candidate, *, experiment=None):
     from tools.fw_m4_benchmark_comparison import audit
     from tools.fw_m5_gates import review, review_followup
 
@@ -234,8 +245,10 @@ def write_audit(output, round_name, kind, direct, candidate):
     vsm = [json.loads(m4.read_blob(folder, report["blob_index"], report["vsm"]["blob"]))
            for folder, report in zip(folders, reports, strict=True)]
     paired = audit(*reports, native_vsm=vsm)
-    paired["review"] = (review_followup(paired, reports, vsm) if kind in FOLLOWUP_PAIRS
-                        else review(paired, reports, vsm, scheduling=kind == "scheduling"))
+    if experiment in (FOLLOWUP, THREE_ARM_FOLLOWUP):
+        paired["review"] = review_followup(paired, reports, vsm, strict_flow=experiment == FOLLOWUP)
+    else:
+        paired["review"] = review(paired, reports, vsm, scheduling=kind == "scheduling")
     paired["timing_targets"] = [validate_sample(folder)["targets"] for folder in folders]
     atomic(output / f"audit-{round_name}-{kind}.json", encoded(paired))
 
@@ -340,6 +353,10 @@ def replay(output):
         if trace["avl_attempts"] != result["avl_attempts"]:
             raise ValueError("Worker trace and result AVL attempt records differ")
         verify_attempts(trace["avl_attempts"], result["evidence"], result["counts"])
+        if result["scheduler"].get("available_power_cache"):
+            from tools.fw_m5_runtime import verify_power_calls
+
+            verify_power_calls(trace["power_events"], result["counts"])
     m4.replay(output)
 
 
@@ -361,7 +378,7 @@ def main():
             subparser.add_argument("--resume", action="store_true")
             subparser.add_argument("--dry-run", action="store_true")
             subparser.add_argument("--cg-follow-up", action="store_true",
-                                   help="Compare worker alias, immediate alias and promoted CG on powered plus roll")
+                                   help="Repeat phase versus queue and compare both CG improvements on powered plus roll")
         elif name == "run":
             subparser.add_argument("--arm", choices=ARMS, default="queue-direct")
             subparser.add_argument("--prioritize-cg", action="store_true")

@@ -209,7 +209,7 @@ def verify_provenance(folder, manifest, result):
     return stamp
 
 
-def verified_pair(path, inputs, *, scheduling, followup=False):
+def verified_pair(path, inputs, *, scheduling, experiment=None):
     from tools.fw_m4_benchmark_comparison import audit
     from tools.fw_m5_gates import review, review_followup
 
@@ -228,8 +228,9 @@ def verified_pair(path, inputs, *, scheduling, followup=False):
         }} if gaps else result
         for result, gaps in zip(raw, missing, strict=True)
     ]
-    reproduced["review"] = (review_followup(reproduced, raw, sweeps) if followup
-                            else review(reproduced, gate_inputs, sweeps, scheduling=scheduling))
+    followup = experiment in (campaign.FOLLOWUP, campaign.THREE_ARM_FOLLOWUP)
+    reproduced["review"] = (review_followup(reproduced, raw, sweeps, strict_flow=experiment == campaign.FOLLOWUP)
+                            if followup else review(reproduced, gate_inputs, sweeps, scheduling=scheduling))
     reproduced["timing_targets"] = [client["targets"] for client in clients]
     if stored is not None and encoded(reproduced) != encoded(stored):
         raise ValueError(f"Saved pair audit differs from committed observations: {path.name}")
@@ -289,6 +290,7 @@ def pair_summary(document):
                 disagreements=document["disagreements"], frozen_outcomes=review["frozen_outcomes"],
                 native_work_changes=review.get("native_work_changes", {}),
                 diagnostic_numerical_changes=review.get("diagnostic_numerical_changes", {}),
+                flow5_physical_parity_issues=review.get("flow5_physical_parity_issues", []),
                 stability=review["stability"], grid_decision_changes=review["grid_decision_changes"],
                 vsm_matches=document["vsm"]["outcomes_agree"], flow5_matches=document["flow5"]["outcomes_agree"])
 
@@ -387,7 +389,7 @@ def report(root, output, round_name):
             path = root / f"audit-{name}-{kind}.json"
             pairs[f"{name}-{kind}"] = verified_pair(path, [round_data[arm] for arm in arms],
                                                       scheduling=kind != "reductions",
-                                                      followup=manifest.get("experiment") == campaign.FOLLOWUP)
+                                                      experiment=manifest.get("experiment"))
     summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
                    timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
                    target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,

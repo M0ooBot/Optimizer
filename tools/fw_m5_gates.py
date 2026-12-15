@@ -129,7 +129,57 @@ def diagnostic_numerical_changes(paired):
     return changes
 
 
-def review_followup(paired, reports, vsm):
+def flow5_physical_parity(reports):
+    from pathlib import PurePosixPath
+
+    from planeopt.fw_successor_flow import select_flow5
+
+    def project_selection(value):
+        if isinstance(value, dict):
+            return {key: project_selection(item) for key, item in value.items() if key != "state_id"}
+        if isinstance(value, list):
+            return [project_selection(item) for item in value]
+        return value
+
+    captures = []
+    issues = []
+    for side, result in zip(("control", "candidate"), reports, strict=True):
+        flow = result["flow5"]
+        mission = result["mission_result"]
+        if flow["selection"] != select_flow5(mission, mission=result["mission"]):
+            issues.append(dict(side=side, reason="Flow5 selection does not reproduce from the committed case roster"))
+        comparisons = {}
+        for phase, row in flow["comparisons"].items():
+            selected = flow["selection"][phase]["selected"]
+            record = mission["records"].get(row["case_id"])
+            binding = row.get("binding")
+            matched = (selected and record and binding and
+                       selected["case_id"] == row["case_id"] == binding["case_id"] and
+                       selected["state_id"] == record["state"].get("state_id") == binding["state_id"] and
+                       binding["state_sha256"] == record["observation_hashes"]["full"])
+            if not matched:
+                issues.append(dict(side=side, diagnostic=phase, reason="Flow5 source observation does not bind"))
+            physical = {key: value for key, value in row.items()
+                        if key not in ("elapsed_s", "timings_s", "artifacts", "binding")}
+            physical["binding"] = {key: value for key, value in (binding or {}).items()
+                                   if key not in ("state_id", "state_sha256")}
+            physical["artifacts"] = {name: digest for name, digest in row["artifacts"].items()
+                                     if PurePosixPath(name).name not in ("worker.json", "worker.log")}
+            comparisons[phase] = physical
+        captures.append({"selection": project_selection(flow["selection"]), "comparisons": comparisons})
+    left, right = captures
+    if left["selection"] != right["selection"]:
+        issues.append(dict(reason="Flow5 physical selection or ordering changed"))
+    for phase in sorted(left["comparisons"].keys() | right["comparisons"].keys()):
+        first, second = (capture["comparisons"].get(phase, {}) for capture in captures)
+        changed = [key for key in sorted(first.keys() | second.keys()) if first.get(key) != second.get(key)]
+        if changed:
+            issues.append(dict(diagnostic=phase, changed_fields=changed,
+                               reason="Flow5 physical inputs, outputs, warnings or native evidence changed"))
+    return issues
+
+
+def review_followup(paired, reports, vsm, *, strict_flow=False):
     """Require the frozen reduction gates and parity of diagnostic outcomes."""
     checked = []
     missing = []
@@ -154,4 +204,9 @@ def review_followup(paired, reports, vsm):
     report["disqualifiers"].extend(dict(diagnostic=key, reason="Scheduling changed diagnostic measurements")
                                    for key in numerical)
     report["qualifies"] &= not (changes or numerical or missing)
+    if strict_flow:
+        issues = flow5_physical_parity(reports)
+        report["flow5_physical_parity_issues"] = issues
+        report["disqualifiers"].extend(issues)
+        report["qualifies"] &= not issues
     return report

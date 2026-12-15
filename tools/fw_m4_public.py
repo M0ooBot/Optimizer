@@ -516,7 +516,7 @@ def qualified_client(store, sample, client):
     return qualified_receipt(result, client, events)
 
 
-def verify_audit(store, document, hands, clients, python, *, scheduling=None, followup=False):
+def verify_audit(store, document, hands, clients, python, *, scheduling=None, experiment=None):
     direct, candidate = hands
     if scheduling is not None:
         clients = [qualified_client(store, sample, client) for sample, client in zip(hands, clients, strict=True)]
@@ -534,17 +534,18 @@ def verify_audit(store, document, hands, clients, python, *, scheduling=None, fo
     program = (
         "import json, sys\n"
         "from tools.fw_m4_benchmark_comparison import audit\n"
-        "results, natives, scheduling, followup = json.load(sys.stdin)\n"
+        "results, natives, scheduling, experiment = json.load(sys.stdin)\n"
         "paired = audit(*results, native_vsm=natives)\n"
-        "if followup:\n"
+        "if experiment in ('cg-follow-up', 'cg-follow-up-v2'):\n"
         "    from tools.fw_m5_gates import review_followup\n"
-        "    paired['review'] = review_followup(paired, results, natives)\n"
+        "    options = {'strict_flow': True} if experiment == 'cg-follow-up-v2' else {}\n"
+        "    paired['review'] = review_followup(paired, results, natives, **options)\n"
         "elif scheduling is not None:\n"
         "    from tools.fw_m5_gates import review\n"
         "    paired['review'] = review(paired, results, natives, scheduling=scheduling)\n"
         "print(json.dumps(paired, allow_nan=False))\n"
     )
-    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling, followup]).decode())
+    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling, experiment]).decode())
     replay["timing_targets"] = [client["targets"] for client in clients]
 
 
@@ -663,7 +664,7 @@ def verify_release(store, complete, all_replays, python):
             verify_audit(store, document, (samples[baseline], samples[label]),
                          (clients[baseline], clients[label]), python if all_replays else None,
                          scheduling=(not filename.endswith("-reductions.json") if compare["schema"] == M5_SCHEMA else None),
-                         followup=compare.get("experiment") == "cg-follow-up")
+                         experiment=compare.get("experiment"))
         summary[name] = dict(published=len(samples), scheduled=len(labels), conditioning=len(all_samples)-len(samples))
     if referenced != store.objects.keys():
         raise ValueError("Unaccounted publication object")

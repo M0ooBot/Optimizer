@@ -159,3 +159,28 @@ def test_followup_detects_changed_repeat_diagnostic_measurements():
     assert diagnostic_numerical_changes(diagnostic) == {
         "flow5.cruise": {"pitch_difference_nm": [-0.2, -0.21]},
     }
+
+
+def test_flow5_parity_validates_source_identity_and_only_normalizes_capture_local_fields(monkeypatch):
+    from planeopt import fw_successor_flow
+    from tools.fw_m5_gates import flow5_physical_parity
+
+    def result(state, digest):
+        selection = {"cruise": {"selected": {"case_id": "cruise", "state_id": state},
+                                "eligible": [{"case_id": "cruise", "state_id": state}, {"case_id": "other"}]}}
+        binding = dict(case_id="cruise", state_id=state, state_sha256=digest, speed_m_s=12.0)
+        flow = dict(selection=selection, comparisons={"cruise": dict(
+            binding=binding, case_id="cruise", pitch_discrepancy=True,
+            artifacts={"direct/worker.log": digest, "direct/native/result.csv": "same"})})
+        row = dict(state={"state_id": state}, observation_hashes={"full": digest})
+        return dict(flow5=flow, mission={}, mission_result={"records": {"cruise": row}, "selection": selection})
+
+    monkeypatch.setattr(fw_successor_flow, "select_flow5", lambda report, **_: report["selection"])
+    first, second = result(1, "original"), result(2, "public")
+    assert flow5_physical_parity([first, second]) == []
+    second["flow5"]["comparisons"]["cruise"]["binding"]["state_sha256"] = "unbound"
+    second["flow5"]["comparisons"]["cruise"]["artifacts"]["direct/native/result.csv"] = "different"
+    second["flow5"]["selection"]["cruise"]["eligible"].reverse()
+    issues = flow5_physical_parity([first, second])
+    assert len(issues) == 3
+    assert issues[-1]["changed_fields"] == ["artifacts"]

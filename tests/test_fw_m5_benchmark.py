@@ -65,14 +65,27 @@ def test_followup_fixes_all_non_scheduler_inputs_and_preserves_original_matrix()
     assert len(rounds) == 4
     assert rounds[0][1] == rounds[2][1] == tuple(reversed(rounds[1][1]))
     assert rounds[1][1] == rounds[3][1]
-    assert sum(len(row[1]) for row in rounds) == 12
+    assert sum(len(row[1]) for row in rounds) == 16
     modes = {name: m5.scheduler_settings(arm, cpu_slots=8, memory_mib=12288, retained=True)
              for name, arm in manifest["arms"].items()}
     assert all(arm["switches"] == ["powered", "roll"] for arm in manifest["arms"].values())
-    assert [mode["immediate_alias"] for mode in modes.values()] == [False, True, True]
-    assert [mode["prioritize_cg"] for mode in modes.values()] == [False, False, True]
-    assert list(audit_pairs(manifest))[:3] == [
+    assert [mode["immediate_alias"] for mode in modes.values() if mode["mode"] == "queue"] == [False, True, True]
+    assert [mode["prioritize_cg"] for mode in modes.values() if mode["mode"] == "queue"] == [False, False, True]
+    assert {mode["available_power_cache"] for mode in modes.values()} == {m5.REQUEST_POWER_CACHE}
+    assert list(audit_pairs(manifest))[:4] == [
+        ("audit-cold-scheduler-recheck.json", "cold-worker-alias", "cold-phase-powered-roll"),
         ("audit-cold-alias-delivery.json", "cold-immediate-alias", "cold-worker-alias"),
         ("audit-cold-cg-priority.json", "cold-immediate-alias-promoted-cg", "cold-immediate-alias"),
         ("audit-cold-combined-follow-up.json", "cold-immediate-alias-promoted-cg", "cold-worker-alias"),
     ]
+
+
+def test_historical_followup_manifest_keeps_the_three_arm_audits():
+    from tools import fw_m5_benchmark as m5
+    from tools.fw_m4_public import audit_pairs
+
+    manifest = {"schema": "fw-m5-comparison-v1", "experiment": m5.THREE_ARM_FOLLOWUP}
+    manifest["schedule"] = list(m5.comparison_order(manifest))
+    assert sum(len(arms) for _, arms in manifest["schedule"]) == 12
+    assert "phase-powered-roll" not in manifest["schedule"][0][1]
+    assert all("scheduler-recheck" not in name for name, _, _ in audit_pairs(manifest))
