@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 import subprocess
-from time import perf_counter
+from time import perf_counter, sleep
 
 import pytest
 
@@ -53,3 +53,71 @@ def test_worker_crash_invalidates_pending_work(tmp_path):
             one.result(timeout=5)
     assert two.done()
     assert not any(event.get("job") == "queued" and event["event"] == "pool_start" for event in pool.events)
+
+
+def block_until(path):
+    while not path.exists():
+        sleep(.01)
+    return os.getpid()
+
+
+@pytest.mark.parametrize(("budget", "concurrent"), [(128, False), (256, True)])
+def test_parallel_admission_distinguishes_memory_contention(tmp_path, budget, concurrent):
+    if len(os.sched_getaffinity(0)) < 2:
+        pytest.skip("requires two available CPUs")
+    latch = tmp_path / "latch"
+    with RequestPool({"block": block_until, "pid": os.getpid}, bool, (), workers=2, cpu_slots=2,
+                     memory_mib=budget, work_dir=tmp_path) as pool:
+        first = pool.submit("blocked", "block", latch, memory_mib=128)
+        second = pool.submit("independent", "pid", memory_mib=128)
+        try:
+            if concurrent:
+                assert second.result(timeout=3) > 0
+            else:
+                assert not second.done()
+        finally:
+            latch.touch()
+        assert first.result(timeout=3) > 0
+        assert second.result(timeout=3) > 0
+    starts = [event for event in pool.events if event["event"] == "pool_start"]
+    assert max(event["reserved_cpus"] for event in starts) == (2 if concurrent else 1)
+    assert max(event["reserved_memory_mib"] for event in starts) == budget
+
+
+def test_cancel_reaps_native_process_before_return(tmp_path):
+    marker = tmp_path / "native-pid"
+    pool = RequestPool({"hang": hang}, bool, (), workers=1, cpu_slots=1, memory_mib=128,
+                       work_dir=tmp_path)
+    pool.submit("native", "hang", marker, memory_mib=128)
+    try:
+        until = perf_counter() + 3.
+        while not marker.exists() and perf_counter() < until:
+            sleep(.01)
+        pid = int(marker.read_text())
+    finally:
+        pool.shutdown(cancel=True)
+    assert not Path(f"/proc/{pid}").exists()
+    assert pool.events[-1]["interrupted"]
+
+def test_idle_context_is_shed_without_double_charging_active_worker(tmp_path):
+    if len(os.sched_getaffinity(0)) < 2:
+        pytest.skip("requires two available CPUs")
+    latch = tmp_path / "latch"
+    with RequestPool({"block": block_until, "pid": os.getpid}, bool, (), workers=2, cpu_slots=2,
+                     memory_mib=512, work_dir=tmp_path) as pool:
+        first = pool.submit("first", "block", latch, memory_mib=128)
+        second = pool.submit("second", "block", latch, memory_mib=128)
+        until = perf_counter() + 3
+        while sum(event["event"] == "pool_start" for event in pool.events) < 2 and perf_counter() < until:
+            sleep(.01)
+        latch.touch()
+        initial = {first.result(timeout=3), second.result(timeout=3)}
+        assert len(initial) == 2
+        final = pool.submit("exclusive", "pid", memory_mib=512).result(timeout=3)
+        assert final in initial
+    resets = [event for event in pool.events if event["event"] == "pool_reset"]
+    assert len(resets) == 1
+    exclusive, = [event for event in pool.events
+                  if event["event"] == "pool_start" and event["job"] == "exclusive"]
+    assert exclusive["idle_memory_mib"] == 0
+    assert exclusive["total_accounted_memory_mib"] == 512

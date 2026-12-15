@@ -84,33 +84,70 @@ def _guard(service_pid):
         os._exit(0)
 
 
+def _context(connection, operations, initializer, args):
+    initializer(*args)
+    while (request := connection.recv()) is not None:
+        path, operation, values = request
+        _invoke(path, operations, None, (), operation, values)
+        connection.send(True)
+
+
 def _slot(connection, operations, initializer, args, retained, service_pid):
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     os.setsid()
     guardian, release = _guard(service_pid)
     connection.send(os.getpid())
-    ready = False
+    context = mp.get_context("fork")
+    worker = None
+    worker_pipe = None
+
+    def retire():
+        nonlocal worker, worker_pipe
+        if worker is None:
+            return
+        worker_pipe.send(None)
+        worker.join()
+        code = worker.exitcode
+        worker.close()
+        worker_pipe.close()
+        worker = worker_pipe = None
+        if code:
+            raise WorkerFailure(f"Retained worker exited with code {code}")
+
     while (request := connection.recv()) is not None:
+        if request == "reset":
+            retire()
+            connection.send(("reset", None))
+            continue
         path = request
         data = path.with_suffix(".request")
         with data.open("rb") as source:
             operation, values = pickle.load(source)
         data.unlink()
         if retained:
-            if not ready:
-                initializer(*args)
-                ready = True
-            _invoke(path, operations, None, (), operation, values)
+            if worker is None:
+                worker_pipe, child = context.Pipe()
+                worker = context.Process(target=_context, args=(child, operations, initializer, args))
+                worker.start()
+                child.close()
+            connection.send(("worker", worker.pid))
+            worker_pipe.send((path, operation, values))
+            while not worker_pipe.poll(.05):
+                if not worker.is_alive():
+                    raise WorkerFailure(f"Retained worker exited with code {worker.exitcode}")
+            worker_pipe.recv()
         else:
-            worker = mp.get_context("fork").Process(
-                target=_invoke, args=(path, operations, initializer, args, operation, values))
+            worker = context.Process(target=_invoke, args=(path, operations, initializer, args, operation, values))
             worker.start()
+            connection.send(("worker", worker.pid))
             worker.join()
-            exitcode = worker.exitcode
+            code = worker.exitcode
             worker.close()
-            if exitcode:
-                raise WorkerFailure(f"Fresh worker exited with code {exitcode}")
-        connection.send(True)
+            worker = None
+            if code:
+                raise WorkerFailure(f"Fresh worker exited with code {code}")
+        connection.send(("finish", None))
+    retire()
     os.write(release, b"x")
     os.close(release)
     os.waitpid(guardian, 0)
@@ -133,6 +170,9 @@ class RequestPool:
         self._jobs = {}
         self._waiting = []
         self._running = {}
+        self._resident = {}
+        self._resetting = set()
+        self._retained = retained
         self._slots = []
         self._serial = 0
         self._stop = False
@@ -181,28 +221,43 @@ class RequestPool:
             self._condition.notify()
             return job.future
 
-    def _admit(self):
-        running = [item[0] for item in self._running.values()]
-        memory = sum(job.memory_mib for job in running)
-        cpus = sum(job.cpus for job in running)
-        for index, (process, pipe) in enumerate(self._slots):
-            if index in self._running or not self._waiting:
-                continue
+    def _admit(self, usage):
+        memory = sum(max(job.memory_mib, usage.get(index, 0)) for index, (job, _) in self._running.items())
+        cpus = sum(job.cpus for job, _ in self._running.values())
+        idle = {index for index in range(len(self._slots)) if index not in self._running}
+        while idle - self._resetting and self._waiting:
             job = min(self._waiting, key=lambda item: (item.priority, item.submitted))
             if memory + job.memory_mib > self.memory_mib or cpus + job.cpus > self.cpu_slots:
+                break
+            # Prefer the most expensive resident context. Its memory now belongs
+            # to the active reservation rather than the idle headroom.
+            index = max(idle - self._resetting, key=lambda item: (usage.get(item, 0), -item))
+            claimed = max(job.memory_mib, usage.get(index, 0))
+            headroom = sum(usage.get(other, 0) for other in idle - {index})
+            if memory + claimed + headroom > self.memory_mib:
+                candidates = [other for other in idle - self._resetting
+                              if usage.get(other, 0) and (other != index or claimed > job.memory_mib)]
+                if candidates:
+                    reset = max(candidates, key=usage.get)
+                    self._slots[reset][1].send("reset")
+                    self._resetting.add(reset)
+                    self._event("pool_reset_requested", slot_pid=self._slots[reset][0].pid,
+                                resident_memory_mib=usage[reset], waiting_job=str(job.key))
                 break
             self._waiting.remove(job)
             if not job.future.set_running_or_notify_cancel():
                 del self._jobs[job.key]
                 continue
-            memory += job.memory_mib
+            idle.remove(index)
+            memory += claimed
             cpus += job.cpus
             self._serial += 1
             path = Path(self._directory.name) / str(self._serial)
             self._running[index] = job, path
+            process, pipe = self._slots[index]
             self._event("pool_start", job=str(job.key), slot_pid=process.pid,
-                        queue_wait_s=perf_counter()-job.submitted,
-                        reserved_memory_mib=memory, reserved_cpus=cpus)
+                        queue_wait_s=perf_counter()-job.submitted, idle_memory_mib=headroom,
+                        reserved_memory_mib=memory, reserved_cpus=cpus, total_accounted_memory_mib=memory+headroom)
             with path.with_suffix(".request").open("wb") as output:
                 pickle.dump((job.operation, job.args), output, protocol=pickle.HIGHEST_PROTOCOL)
             pipe.send(path)
@@ -211,34 +266,48 @@ class RequestPool:
         if self.cutoff is not None and perf_counter() >= self.cutoff:
             raise TimeoutError("Request worker deadline expired")
         total_rss = 0
-        idle_rss = 0
         for index, (process, pipe) in enumerate(self._slots):
             if not process.is_alive():
                 raise WorkerFailure(f"Worker slot {process.pid} exited with code {process.exitcode}")
             root = psutil.Process(process.pid)
-            slot_rss = 0
             for child in [root, *root.children(recursive=True)]:
                 with suppress(psutil.NoSuchProcess):
-                    slot_rss += child.memory_info().rss
-            total_rss += slot_rss
-            if index not in self._running:
-                idle_rss += slot_rss
-            if index not in self._running or not pipe.poll():
-                continue
-            pipe.recv()
-            job, path = self._running[index]
-            with path.open("rb") as source:
-                pid, passed, result = pickle.load(source)
-            path.unlink()
-            if not passed:
-                raise WorkerFailure(result)
-            del self._running[index]
-            del self._jobs[job.key]
-            self._event("pool_finish", job=str(job.key), slot_pid=process.pid, worker_pid=pid)
-            job.future.set_result(result)
+                    total_rss += child.memory_info().rss
+            while pipe.poll():
+                event, pid = pipe.recv()
+                if event == "worker":
+                    self._resident[index] = pid
+                    continue
+                if event == "reset":
+                    self._resetting.remove(index)
+                    self._resident.pop(index, None)
+                    self._event("pool_reset", slot_pid=process.pid, reason="idle memory pressure")
+                    continue
+                job, path = self._running[index]
+                with path.open("rb") as source:
+                    pid, passed, result = pickle.load(source)
+                path.unlink()
+                if not passed:
+                    raise WorkerFailure(result)
+                del self._running[index]
+                del self._jobs[job.key]
+                if not self._retained:
+                    self._resident.pop(index, None)
+                self._event("pool_finish", job=str(job.key), slot_pid=process.pid, worker_pid=pid)
+                job.future.set_result(result)
+        usage = {}
+        for index, pid in self._resident.items():
+            with suppress(psutil.NoSuchProcess):
+                worker = psutil.Process(pid)
+                rss = 0
+                for process in [worker, *worker.children(recursive=True)]:
+                    with suppress(psutil.NoSuchProcess):
+                        rss += process.memory_info().rss
+                usage[index] = (rss + 2**20-1)//2**20
+        idle_rss = sum(mib for index, mib in usage.items() if index not in self._running) * 2**20
         self.peak_rss_bytes = max(self.peak_rss_bytes, total_rss)
         self.peak_idle_rss_bytes = max(self.peak_idle_rss_bytes, idle_rss)
-        self._admit()
+        self._admit(usage)
 
     def _drive(self):
         with self._condition:
