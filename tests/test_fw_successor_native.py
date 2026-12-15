@@ -2,6 +2,7 @@
 
 from os import environ
 from pathlib import Path
+import sys
 from time import perf_counter
 
 import aerosandbox as asb
@@ -116,6 +117,7 @@ class TestProcess:
 
     def __init__(self, code=0):
         self.returncode = code
+        self.killed = False
 
     def __enter__(self):
         return self
@@ -130,9 +132,11 @@ class TestProcess:
         return self.returncode
 
     def kill(self):
-        self.returncode = -9
+        self.killed = True
 
     def wait(self):
+        if self.killed:
+            self.returncode = native._KILL_RETURNCODE
         return self.returncode
 
 
@@ -225,9 +229,39 @@ def test_exit_and_wait_timeout_classification(prepared, monkeypatch, returncode,
     if returncode is not None:
         assert "exited with code 42" in str(raised.value)
     else:
-        assert process.returncode == -9
+        assert process.returncode == native._KILL_RETURNCODE
     assert invocations == [1]
     assert list(work_dir.iterdir()) == []
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows termination status")
+@pytest.mark.parametrize(("already_exited", "error", "message"), [
+    (False, native.NativeCutoff, "Native cruise work cutoff expired"),
+    (True, RuntimeError, "AVL exited with code 1"),
+])
+def test_windows_timeout_reaps_process(prepared, monkeypatch, already_exited, error, message):
+    model, work_dir = prepared
+    events = []
+
+    class TimedOutProcess(TestProcess):
+        def communicate(self, _deck, *, timeout):
+            raise native.subprocess.TimeoutExpired("AVL", timeout)
+
+        def kill(self):
+            events.append("kill")
+            if already_exited:
+                self.returncode = 1
+
+        def wait(self):
+            events.append("wait")
+            self.returncode = 1
+            return self.returncode
+
+    process = TimedOutProcess(None)
+    monkeypatch.setattr(native.subprocess, "Popen", lambda *a, **k: process)
+    with pytest.raises(error, match=message):
+        native.run_native(model, work_dir, cutoff=perf_counter() + 1.)
+    assert events == ["kill", "wait"]
 
 
 def test_crash_between_timeout_poll_and_kill_stays_a_crash(prepared, monkeypatch):

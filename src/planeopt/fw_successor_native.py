@@ -6,8 +6,9 @@ from importlib.metadata import version
 from math import cos, isfinite, radians, sin
 from pathlib import Path
 import re
-from signal import SIGKILL
+import signal
 import subprocess
+import sys
 from time import perf_counter
 
 import numpy as np
@@ -22,6 +23,9 @@ from .mvp_fw_avl import FlyingWingAVL, _validity_gap, default_avl_command
 ENGINE = "fw-successor-m1"
 POLICY = "warm-forward-expected-power-off-v1"
 TIMEOUT_S = 120.
+# Windows Popen.kill() calls TerminateProcess with exit code 1.
+_WINDOWS = sys.platform == "win32"
+_KILL_RETURNCODE = 1 if _WINDOWS else -signal.SIGKILL
 
 
 @dataclass(frozen=True)
@@ -227,7 +231,9 @@ def _run(prepared, directory, cutoff, on_invocation, on_before_invocation, *, fi
             except subprocess.TimeoutExpired as error:
                 if process.poll() is None:
                     process.kill()
-                    if process.wait() == -SIGKILL:
+                    # Windows kill() sets returncode if the process already exited.
+                    terminated = not _WINDOWS or process.returncode is None
+                    if process.wait() == _KILL_RETURNCODE and terminated:
                         if caller_limited:
                             raise NativeCutoff("Native cruise work cutoff expired") from error
                         raise
