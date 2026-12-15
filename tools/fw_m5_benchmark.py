@@ -127,6 +127,9 @@ def compare(args):
     import fcntl
 
     m4.configure(args)
+    if args.dry_run:
+        print(encoded(binding(args)).decode())
+        return
     output = args.output
     output.mkdir(parents=True, exist_ok=args.resume)
     with (output / "comparison.lock").open("ab") as lock, ExitStack() as stack:
@@ -145,7 +148,8 @@ def compare(args):
                     raise ValueError("Campaign inputs changed while the comparison was running")
                 label = f"{round_name}-{name}"
                 samples[label] = sample(args, output / label, name, round_name, services, stack)
-                atomic(output / "samples.json", encoded(samples))
+                raw = {sample_label: m4.read_json(output / sample_label / "client.json") for sample_label in samples}
+                atomic(output / "samples.json", encoded(raw))
         analyze(output)
 
 
@@ -252,6 +256,7 @@ def main():
         subparser.add_argument("--flow5-sha256")
         if name == "compare":
             subparser.add_argument("--resume", action="store_true")
+            subparser.add_argument("--dry-run", action="store_true")
         elif name == "run":
             subparser.add_argument("--arm", choices=ARMS, default="queue-direct")
     for name in ("analyze", "replay", "seal", "verify-archive"):
