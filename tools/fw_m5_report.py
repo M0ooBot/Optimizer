@@ -1,0 +1,336 @@
+"""Summarize committed M5 timings and review saved optimizer and CFD evidence."""
+
+import argparse
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+
+from tools import fw_m4_benchmark as m4
+from tools import fw_m5_benchmark as campaign
+from tools.fw_m3_benchmark_evidence import atomic, encoded
+
+
+def pool_intervals(events):
+    """Join dispatch and result at the slot, even if a resident context was reset."""
+    pending = {}
+    intervals = {}
+    for event in events:
+        name = event["event"]
+        if name == "pool_start":
+            pending[event["slot_pid"]] = event
+        elif name == "pool_finish":
+            start = pending.pop(event["slot_pid"])
+            if start["job"] != event["job"]:
+                raise ValueError("Pool entry and settlement refer to different jobs")
+            intervals[event["job"]] = dict(started_at=start["at"], worker_finished_at=event["at"],
+                                            worker_pid=event["worker_pid"])
+    if pending:
+        raise ValueError("Committed sample has unsettled worker intervals")
+    return intervals
+
+
+def critical_path(nodes, *, submitted, committed, received):
+    """Walk the latest-settling observed predecessor, then account for each time gap."""
+    settled = {key: node for key, node in nodes.items() if "completed_at" in node}
+    path = []
+    if settled:
+        key = max(sorted(settled), key=lambda key: settled[key]["completed_at"])
+        seen = set()
+        while key is not None:
+            if key in seen:
+                raise ValueError("Critical path has cyclic dependencies")
+            seen.add(key)
+            node = settled[key]
+            path.append((key, node))
+            dependencies = node["dependencies"]
+            key = max(sorted(dependencies), key=lambda key: settled[key]["completed_at"]) if dependencies else None
+
+    cursor = submitted
+    stages = []
+    for key, node in reversed(path):
+        completed = node["completed_at"]
+        if completed < cursor:
+            raise ValueError(f"Dependency completion follows its consumer at {key}")
+        record = dict(job=key, kind=node["kind"], interval_source=node.get("interval_source"),
+                      completed_s=completed - submitted)
+        for field in ("case_ids", "worker_pid"):
+            if field in node:
+                record[field] = node[field]
+        # Independent work can overlap in the phase-order control. Clip measured
+        # milestones to the remaining causal interval to avoid double-counting.
+        for field, value in (
+            ("readiness_s", node.get("ready_at")),
+            ("dispatch_wait_s", node.get("submitted_at")),
+            ("slot_wait_s", node.get("started_at")),
+            ("work_s", node.get("worker_finished_at")),
+            ("result_transfer_s", completed if "worker_finished_at" in node else None),
+        ):
+            if value is not None:
+                finish = max(cursor, min(value, completed))
+                record[field] = finish - cursor
+                cursor = finish
+        if cursor != completed:
+            record["unattributed_s"] = completed - cursor
+            cursor = completed
+        stages.append(record)
+    tail = committed - cursor
+    delivery = received - committed
+    if tail < 0 or delivery < 0:
+        raise ValueError("Committed and received clocks conflict with observed work")
+    return dict(stages=stages, post_work_to_commit_s=tail, delivery_s=delivery,
+                elapsed_s=received - submitted)
+
+
+def queued_nodes(result, pool):
+    nodes = {}
+    for key, task in result["dependency_trace"].items():
+        node = task.copy()
+        if task["kind"] == "flow":
+            interval = pool.get(str(("flow5", key.removeprefix("flow5."))))
+            if interval:
+                node.update(interval, interval_source="pool dispatch to settlement")
+        elif "worker_finished_at" in node:
+            node["interval_source"] = "worker start to finish"
+        nodes[key] = node
+    return nodes
+
+
+def phase_nodes(result, pool):
+    nodes = {}
+    previous = None
+    for gate in result["critical_path"]["serial_wave_gates"]:
+        name = gate["wave"]
+        start = result["server_started"] + gate["start_s"]
+        completed = result["server_started"] + gate["end_s"]
+        started = start + gate["queue_and_preparation_s"]
+        nodes[name] = dict(kind="phase gate", dependencies=[previous] if previous else [],
+                           ready_at=start, submitted_at=start, started_at=started,
+                           worker_finished_at=started + gate["worker_s"], completed_at=completed,
+                           case_ids=gate["case_ids"], interval_source="latest phase worker start to finish")
+        previous = name
+    sweep = result["vsm"]
+    sweep_pool = pool.get("vsm", {})
+    nodes["vsm"] = dict(kind="sweep", dependencies=[], started_at=sweep["started"],
+                        worker_finished_at=sweep["finished"],
+                        completed_at=max(sweep["finished"], sweep_pool.get("worker_finished_at", 0)),
+                        interval_source="worker start to finish")
+    flow = pool.get(str(("flow5", None)))
+    if flow:
+        nodes["flow5"] = dict(flow, kind="flow", dependencies=[key for key in (previous, "vsm") if key],
+                              completed_at=flow["worker_finished_at"], interval_source="pool dispatch to settlement")
+    return nodes
+
+
+def timing_stats(values):
+    if not values:
+        return None
+    return dict(n=len(values), **m4.statistics(values))
+
+
+def trace_resources(trace):
+    starts = [event for event in trace["events"] if event["event"] == "pool_start"]
+    wait = [event["queue_wait_s"] for event in starts]
+    return dict(peak_worker_tree_rss_bytes=trace["peak_sampled_pool_rss_bytes"],
+                peak_idle_context_rss_bytes=trace["peak_sampled_idle_rss_bytes"],
+                peak_claimed_mib=max((event["total_accounted_memory_mib"] for event in starts), default=0),
+                peak_claimed_cpus=max((event["reserved_cpus"] for event in starts), default=0),
+                pool_queue_wait_s=timing_stats(wait),
+                pool_sum_queue_wait_s=sum(wait),
+                pool_events=dict(Counter(event["event"] for event in trace["events"])))
+
+
+def summarize_sample(folder, result, client):
+    trace = m4.read_json(folder / "worker-trace.json")
+    pools = pool_intervals(trace["events"])
+    nodes = queued_nodes(result, pools) if result["scheduler"]["mode"] == "queue" else phase_nodes(result, pools)
+    submitted = client["submitted_monotonic"]
+    chain = critical_path(nodes, submitted=submitted, committed=submitted + client["committed_s"],
+                          received=submitted + client["receipt_s"])
+    rows = result["mission_result"]["records"]
+    flow = result["flow5"]["comparisons"]
+    flow_time = {phase: sum(float(item.get("worker", 0)) for item in row["timings_s"].values()
+                            if isinstance(item, dict)) for phase, row in flow.items()}
+    occupied = sum(client["resources"]["worker_occupied_s"].values())
+    if flow_intervals := [value for job, value in pools.items() if job.startswith("('flow5',")]:
+        occupied += sum(item["worker_finished_at"] - item["started_at"] for item in flow_intervals)
+    sample = dict(result_sha256=client["result_sha256"], receipt_s=client["receipt_s"],
+                  first_s=client["first_s"], stages=client["stages"], targets=client["targets"],
+                  critical_path=chain, native_counts=result["counts"],
+                  vsm_counts=result["vsm"]["counts"], flow5_counts=result["flow5"]["counts"],
+                  flow5_native_worker_s=flow_time, phase_intervals=result["phase_intervals"],
+                  resources=client["resources"] | trace_resources(trace) |
+                  {"summed_worker_occupancy_including_flow_slots_s": occupied},
+                  pressure={"before": client["before_load"], "after": client["after_load"]},
+                  execution_counts=dict(Counter(row["execution"] for row in rows.values())),
+                  status_counts=dict(Counter(row["state"]["status"] for row in rows.values())))
+    return sample
+
+
+def pair_summary(document):
+    review = document["review"]
+    return dict(qualifies=review["qualifies"], disqualifiers=review["disqualifiers"],
+                review_items=review["review_items"], held_out=review["held_out"],
+                disagreements=document["disagreements"], frozen_outcomes=review["frozen_outcomes"],
+                native_work_changes=review.get("native_work_changes", {}),
+                stability=review["stability"], grid_decision_changes=review["grid_decision_changes"],
+                vsm_matches=document["vsm"]["outcomes_agree"], flow5_matches=document["flow5"]["outcomes_agree"])
+
+
+def recurring(output, round_name, loaded):
+    from tools import fw_m4_crosscheck as check
+
+    frozen, _, pinned_source = check.load_m3(output)
+    entry = check.build_entry(output)
+    reference = check.inventory(frozen, frozen)
+    direct_run = loaded[f"{round_name}-queue-direct"][0]
+    direct = check.inventory(direct_run, frozen)
+    arms = {}
+    for arm in campaign.ARMS:
+        result, source = loaded[f"{round_name}-{arm}"]
+        current = check.inventory(result, frozen)
+        review = check.arm_review(result, source, frozen, entry, current, reference)
+        comparison = check.comparison(direct_run, result, direct, current)
+        # Retain decisions and physical bindings. Case rows reside in the saved
+        # evidence and the per-round reduction and scheduling audit files.
+        del review["optimizer_cases"]
+        review["current_direct_vs_m3"] = compact_comparison(review["current_direct_vs_m3"])
+        review["same_round_vs_queue_direct"] = compact_comparison(comparison)
+        arms[arm] = review
+    return dict(round=round_name, previous_review=entry, historical_optimizer=pinned_source,
+                arms=arms, open_findings=check.OPEN_FINDINGS, new_solver_calls=0)
+
+
+def compact_comparison(comparison):
+    result = {key: value for key, value in comparison.items()
+              if key not in ("cases", "conditions", "optimizer_cases", "stability")}
+    result["stability"] = {req: {key: value for key, value in item.items() if key != "cases"}
+                           for req, item in comparison["stability"].items()}
+    result["numerical_discrepancies"] = {
+        key: {metric: item for metric, item in comparison["cases"][key]["bands"].items()
+              if item["status"] != "within"} for key in comparison["cases_with_band_issues"]
+    }
+    return result
+
+
+def aggregate_resources(samples):
+    result = {}
+    for arm in campaign.ARMS:
+        warm = [samples[f"warm-{index}-{arm}"] for index in range(1, 4)]
+        groups = {}
+        for group in ("stages", "native_counts", "vsm_counts", "flow5_counts", "resources"):
+            number_fields = {name for row in warm for name, value in row[group].items()
+                             if type(value) in (int, float)}
+            groups[group] = {name: timing_stats([row[group][name] for row in warm
+                                                  if type(row[group].get(name)) in (int, float)])
+                             for name in sorted(number_fields)}
+        result[arm] = groups
+    return result
+
+
+def target_outcomes(samples):
+    return {arm: {target: dict(Counter(samples[f"{name}-{arm}"]["targets"][target]["status"]
+                                      for name, _ in campaign.schedule()))
+                  for target in samples[f"cold-{arm}"]["targets"]} for arm in campaign.ARMS}
+
+
+def report(root, output, round_name):
+    manifest_path = root / "comparison.json"
+    manifest_bytes = manifest_path.read_bytes()
+    manifest = m4.read_json(manifest_path)
+    if manifest["schema"] != "fw-m5-comparison-v1":
+        raise ValueError("Expected a frozen M5 campaign")
+    samples, loaded, pairs = {}, {}, {}
+    for name, order in campaign.schedule():
+        for arm in order:
+            label = f"{name}-{arm}"
+            folder = root / label
+            arm_spec = manifest["arms"][arm]
+            expected = argparse.Namespace(label=label, switches=arm_spec["switches"], scheduler=dict(
+                mode=arm_spec["mode"], cpu_slots=len(manifest["cpus"]), memory_mib=manifest["memory_mib"],
+                retained=manifest["retained"]))
+            client = campaign.validate_sample(folder, expected=expected)
+            result = m4.read_result(folder, client)
+            samples[label] = summarize_sample(folder, result, client)
+            samples[label]["mission_identity"] = result["mission_result"]["identity"]
+            if name == round_name:
+                stamp = m4.read_json(folder / "provenance.json")
+                loaded[label] = result, dict(result_sha256=client["result_sha256"],
+                                             source_revision=stamp["source_revision"],
+                                             source_hashes=stamp["source_sha256"],
+                                             inputs_sha256=stamp["inputs_sha256"],
+                                             avl_sha256=stamp["avl_sha256"])
+        for kind, arms in campaign.PAIRS.items():
+            pair = m4.read_json(root / f"audit-{name}-{kind}.json")
+            bindings = [samples[f"{name}-{arm}"] for arm in arms]
+            if ([pair["direct_identity"], pair["candidate_identity"]]
+                    != [row["mission_identity"] for row in bindings]
+                    or pair["timing_targets"] != [row["targets"] for row in bindings]):
+                raise ValueError(f"Pair audit does not bind to the committed {name} {kind} samples")
+            pairs[f"{name}-{kind}"] = pair_summary(pair)
+    summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
+                   timing=campaign.timing(samples), warm_resources=aggregate_resources(samples),
+                   target_outcomes=target_outcomes(samples), samples=samples, paired_decisions=pairs,
+                   recurring_crosscheck=recurring(output, round_name, loaded), new_solver_calls=0)
+    atomic(output, encoded(summary))
+    return summary
+
+
+def markdown(summary):
+    names = tuple(campaign.ARMS)
+    labels = dict(receipt="Committed receipt", aerodynamic="First aerodynamic observation",
+                  provisional_cg_stability="Provisional CG and stability",
+                  preliminary_cg_stability="Complete CG and stability",
+                  preliminary_low_speed="Preliminary low speed", bound_geometry="Bound geometry")
+    rows = ["# M5 B19 campaign summary", "",
+            "Warm median and observed range in seconds, with the cold value in parentheses.", "",
+            "| Observation | " + " | ".join(names) + " |",
+            "|---|" + "---:|" * len(names)]
+    for key, label in labels.items():
+        cells = []
+        for arm in names:
+            item = summary["timing"][arm][key]
+            cold = f"{item['cold_s']:.2f}" if item["cold_s"] is not None else "unmeasured"
+            warm = item["warm"]
+            if warm is None:
+                cells.append(f"unmeasured ({cold})")
+            else:
+                bounds = f"{warm['min_s']:.2f}–{warm['max_s']:.2f}"
+                cells.append(f"{warm['median_s']:.2f} [{bounds}] ({cold})")
+        rows.append(f"| {label} | " + " | ".join(cells) + " |")
+    rows.extend(("", "## Paired decisions", ""))
+    for kind, item in summary["timing"]["paired_receipt"].items():
+        rounds = [decision for name, decision in summary["paired_decisions"].items() if name.endswith(f"-{kind}")]
+        passed = sum(decision["qualifies"] for decision in rounds)
+        rows.append(f"- {kind.capitalize()} changed the warm receipt median by "
+                    f"{item['warm_change_pct']:+.2f}%. {passed}/{len(rounds)} rounds met the paired gates.")
+    rows.extend(("", "## Observation targets", ""))
+    for arm, targets in summary["target_outcomes"].items():
+        outcomes = ", ".join(f"{key.replace('_', ' ')} {counts.get('met', 0)}/4 met"
+                             for key, counts in targets.items())
+        rows.append(f"- {arm} measured {outcomes}.")
+    rows.extend(("", "## Matched evidence", ""))
+    for arm, item in summary["recurring_crosscheck"]["arms"].items():
+        counts = item["counts"]
+        rows.append(f"- {arm} reviewed {counts['optimizer_reviewed']} optimizer records and "
+                    f"{counts['held_out_reviewed']} held-out cases. "
+                    f"{counts['finned_cfd_missing']} flight cases lack a finned CFD match.")
+    return "
+".join(rows) + "
+"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("campaign", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--crosscheck-round", choices=[name for name, _ in campaign.schedule()],
+                        default="warm-3")
+    parser.add_argument("--markdown", type=Path)
+    args = parser.parse_args()
+    summary = report(args.campaign, args.output, args.crosscheck_round)
+    if args.markdown is not None:
+        atomic(args.markdown, markdown(summary).encode())
+
+
+if __name__ == "__main__":
+    main()
