@@ -1,7 +1,9 @@
 """AVL 3.52 process and raw evidence capture for direct native states."""
 
+from contextvars import ContextVar
 from copy import copy, deepcopy
 from hashlib import sha256
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -10,6 +12,9 @@ from time import perf_counter, sleep
 
 from .fw_successor_native import NativeCutoff, NativeResult, _budget, _loads
 from .mvp_fw_avl import _SESSION_PREFIX
+
+
+ATTEMPT_TRACE = ContextVar("fw_m5_avl_attempt_trace", default=None)
 
 
 class DirectAVLSession:
@@ -34,6 +39,7 @@ class DirectAVLSession:
         self.process_starts = 0
         self.native_s = 0.
         self._files = {}
+        self._trace = None
 
     def close(self):
         child, self.process = self.process, None
@@ -43,6 +49,9 @@ class DirectAVLSession:
             except (OSError, subprocess.TimeoutExpired):
                 child.kill()
                 child.wait(timeout=5)
+            if self._trace is not None:
+                ATTEMPT_TRACE.get()(dict(self._trace, event='avl_reaped', returncode=child.returncode))
+                self._trace = None
         if self.log is not None:
             self.log.close()
             self.log = None
@@ -74,6 +83,8 @@ class DirectAVLSession:
         timeout = _budget(self.cutoff)
         start = perf_counter()
         fresh = self.process is None
+        if not fresh and ATTEMPT_TRACE.get() is not None:
+            raise RuntimeError('M5 requires a fresh stock AVL process for every operating point')
         counts = dict(native_invocations=1, operating_points=1, retries=0, lifting_line_attempts=0,
                       process_starts=int(fresh), requested_cases=1, scheduled_tasks=1)
         try:
@@ -106,6 +117,14 @@ class DirectAVLSession:
                          "cpom", "s", "done.run", "", ""])
             raw_deck = "\n".join(deck).encode("ascii")
             self.operating_points += 1
+            if (trace := ATTEMPT_TRACE.get()) is not None:
+                pid = self.process.pid
+                stat = Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()
+                self._trace = dict(event='avl_start', pid=pid, start_ticks=int(stat[19]),
+                                   worker_pid=os.getpid(), operating_point=self.operating_points,
+                                   command_sha256=sha256(raw_deck).hexdigest(),
+                                   lattice_sha256=sha256(self._files['airplane.avl']).hexdigest())
+                trace(self._trace)
             self.process.stdin.write(raw_deck)
             self.process.stdin.flush()
             deadline = start + timeout

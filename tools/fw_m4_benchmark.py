@@ -132,7 +132,7 @@ def init_m4_worker(args, mission, events):
                     installation=geometry["installation"]))
 
 
-def evaluate(args):
+def evaluate(args, *, runtime=None):
     from planeopt.fw_successor_mission import merge_mission_batches
 
     started = perf_counter()
@@ -146,12 +146,17 @@ def evaluate(args):
     loose = args.output / "blobs"
     fetch = partial(read_loose, loose)
     context = mp.get_context("fork")
-    queue = context.Queue()
+    queue = context.Queue() if runtime is None else None
     evidence, batches, intervals, jobs, case_events = {}, [], {}, [], []
     reservations = {}
-    with ProcessPoolExecutor(args.workers, mp_context=context, initializer=init_m4_worker,
-                             initargs=(args, mission, queue)) as pool:
+    executor = (ProcessPoolExecutor(args.workers, mp_context=context, initializer=init_m4_worker,
+                                    initargs=(args, mission, queue))
+                if runtime is None else runtime.pool(mission, rows))
+    with executor as pool:
         def drain():
+            if runtime is not None:
+                case_events.extend(event for event in runtime.drain() if event["event"] == "case")
+                return
             while True:
                 try:
                     event = queue.get_nowait()
@@ -161,7 +166,6 @@ def evaluate(args):
                     case_events.append(event)
                 emit(**event)
 
-        sweep = pool.submit(run_sweep)
 
         def collect(futures):
             remaining = set(futures)
@@ -190,32 +194,58 @@ def evaluate(args):
                                      {key: item["case"] for key, item in evidence.items()}, fetch)
                              if prior is not None else None)
                 reduction = build_reduction(args.switches, mission, prior=prior, read_case=read_case)
-                futures = [pool.submit(reduced_batch, group, prior, reduction) for group in groups]
+                futures = ([pool.submit(reduced_batch, group, prior, reduction) for group in groups]
+                           if runtime is None else [pool.case(group, prior, reduction) for group in groups])
             else:
-                futures = [pool.submit(run_batch, group, prior) for group in groups]
+                futures = ([pool.submit(run_batch, group, prior) for group in groups]
+                           if runtime is None else [pool.case(group, prior) for group in groups])
             for batch, paths, job in collect(futures):
                 batches.append(batch)
                 evidence.update(paths)
                 jobs.append(dict(job, wave=name, submitted=start, received=perf_counter()))
             intervals[name] = dict(started_s=start-started, finished_s=perf_counter()-started)
 
-        wave("warm_expected", [row for row in rows if row["primary"] and row["phase"] in PHASES])
-        wave("variations", [row for row in rows if not row["primary"] and row["phase"] in PHASES])
-        wave("grid", [row for row in rows if row["phase"] == "grid"])
-        observed = {key: row for batch in batches for key, row in batch["records"].items()}
-        emit("preliminary_cg_stability", at=perf_counter(),
-             grid={key: dict(status=row["state"]["status"], execution=row["execution"],
-                             W2=row["checks"].get("W2"))
-                   for key, row in observed.items() if row["phase"] == "grid"},
-             cruise={key: {check: row["checks"].get(check, {}).get("assessment", "unresolved")
-                           for check in ("W6", "W12")}
-                     for key, row in observed.items() if row["phase"] == "cruise"})
-        wave("roll", [row for row in rows if row["phase"] == "roll"])
-        vsm, = collect([sweep])
+        outcome = None
+        if runtime is not None and runtime.config["mode"] == "queue":
+            outcome = runtime.queue(mission, fetch, drain)
+            batches, evidence, jobs, vsm, flow5 = (outcome[key] for key in
+                                                   ("batches", "evidence", "jobs", "vsm", "flow5"))
+            final_prior = dict(identity_data=batches[0]["identity_data"],
+                               records={key: row for batch in batches for key, row in batch["records"].items()})
+            reservations["ready"] = reserve_wave("ready", rows, rows, mission, final_prior, args.switches)
+            if "roll" in args.switches:
+                roll = [row for row in rows if row["phase"] == "roll"]
+                reservations["ready"].update(reserve_wave("roll", rows, roll, mission, final_prior, args.switches))
+            atomic(args.output / "work-reservations.json", encoded(reservations))
+            flow5_s = sum(job["completed_at"]-job["submitted_at"] for job in outcome["trace"].values()
+                          if job["kind"] == "flow" and "submitted_at" in job)
+        else:
+            sweep = pool.submit(run_sweep) if runtime is None else pool.sweep()
+            wave("warm_expected", [row for row in rows if row["primary"] and row["phase"] in PHASES])
+            wave("variations", [row for row in rows if not row["primary"] and row["phase"] in PHASES])
+            wave("grid", [row for row in rows if row["phase"] == "grid"])
+            observed = {key: row for batch in batches for key, row in batch["records"].items()}
+            emit("preliminary_cg_stability", at=perf_counter(),
+                 grid={key: dict(status=row["state"]["status"], execution=row["execution"],
+                                 W2=row["checks"].get("W2"))
+                       for key, row in observed.items() if row["phase"] == "grid"},
+                 cruise={key: {check: row["checks"].get(check, {}).get("assessment", "unresolved")
+                               for check in ("W6", "W12")}
+                         for key, row in observed.items() if row["phase"] == "cruise"})
+            wave("roll", [row for row in rows if row["phase"] == "roll"])
+            vsm, = collect([sweep])
+            if runtime is not None:
+                prior = merge_mission_batches(mission, batches, require_complete=True)
+                flow5_start = perf_counter()
+                flow5, = collect([pool.flow(None, prior, evidence)])
+                flow5_s = perf_counter()-flow5_start
         drain()
         cleanup_start = perf_counter()
-    queue.close()
-    queue.join_thread()
+    if queue is not None:
+        queue.close()
+        queue.join_thread()
+    else:
+        shutil.rmtree(runtime.events.path)
     shutil.rmtree(args.output / "sessions")
     cleanup = perf_counter()-cleanup_start
     if not batches:
@@ -223,14 +253,19 @@ def evaluate(args):
     merged = merge_mission_batches(mission, batches, require_complete=True)
     all_counts = benchmark_inventory(mission, selected, merged, evidence)
     verify_limits(merged, vsm, reservations)
-    flow5_start = perf_counter()
-    flow5 = flow_check(args, mission, merged, evidence, fetch)
-    flow5_s = perf_counter()-flow5_start
+    if runtime is None:
+        flow5_start = perf_counter()
+        flow5 = flow_check(args, mission, merged, evidence, fetch)
+        flow5_s = perf_counter()-flow5_start
     emit("flow5", at=perf_counter(), counts=flow5["counts"], enabled=flow5["enabled"])
     verification_start = perf_counter()
     verify_flow5(flow5, args.output, sync=True)
     verify_evidence(merged["records"], evidence, vsm, fetch,
                     {path.name for path in loose.iterdir()})
+    if runtime is not None:
+        from tools.fw_m5_runtime import verify_attempts
+
+        verify_attempts(runtime.attempts, evidence, all_counts)
     verification = perf_counter()-verification_start
     partition_start = perf_counter()
     index = pack(loose, args.output)
@@ -252,8 +287,15 @@ def evaluate(args):
                   ) for phase in (*PHASES, "grid", "roll")
                       if (events := [e for e in case_events if e["phase"] == phase])},
                   server_started=started, full_routine_measured=args.flow5)
+    if runtime is not None:
+        result.update(scheduler=runtime.config, dependency_trace=outcome["trace"] if outcome else {},
+                      observations=outcome["observations"] if outcome else {},
+                      worker_trace_sha256=sha256((args.output / "worker-trace.json").read_bytes()).hexdigest(),
+                      avl_attempts=runtime.attempts)
     write = perf_counter()
     ready = gzip.compress(encoded(result), compresslevel=1, mtime=0)
+    if runtime is not None:
+        runtime.check_commit()
     atomic(args.output / "result.json.gz", ready)
     directory = os.open(args.output, os.O_DIRECTORY)
     try:
