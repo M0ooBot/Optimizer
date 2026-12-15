@@ -2,7 +2,10 @@
 
 import argparse
 from collections import Counter
+import gzip
 from hashlib import sha256
+import json
+from math import isfinite
 from pathlib import Path
 
 from tools import fw_m4_benchmark as m4
@@ -17,11 +20,13 @@ def pool_intervals(events):
     for event in events:
         name = event["event"]
         if name == "pool_start":
+            if event["slot_pid"] in pending:
+                raise ValueError("Pool slot started a second job before settling the first")
             pending[event["slot_pid"]] = event
         elif name == "pool_finish":
             start = pending.pop(event["slot_pid"])
-            if start["job"] != event["job"]:
-                raise ValueError("Pool entry and settlement refer to different jobs")
+            if start["job"] != event["job"] or event["at"] < start["at"]:
+                raise ValueError("Pool entry and settlement have inconsistent jobs or clocks")
             intervals[event["job"]] = dict(started_at=start["at"], worker_finished_at=event["at"],
                                             worker_pid=event["worker_pid"])
     if pending:
@@ -31,7 +36,18 @@ def pool_intervals(events):
 
 def critical_path(nodes, *, submitted, committed, received):
     """Walk the latest-settling observed predecessor, then account for each time gap."""
+    if not all(isfinite(value) for value in (submitted, committed, received)) or submitted > committed or committed > received:
+        raise ValueError("Submitted, committed and received clocks are inconsistent")
     settled = {key: node for key, node in nodes.items() if "completed_at" in node}
+    for key, node in settled.items():
+        clocks = [node[field] for field in ("ready_at", "submitted_at", "started_at", "worker_finished_at", "completed_at")
+                  if field in node]
+        if (not all(isfinite(value) for value in clocks) or not submitted <= clocks[0] <= clocks[-1] <= committed
+                or any(left > right + 1e-8 for left, right in zip(clocks, clocks[1:]))):
+            raise ValueError(f"Inconsistent observed timestamps at {key}")
+        if any(dep not in settled or settled[dep]["completed_at"] > clocks[-1]
+               for dep in node["dependencies"]):
+            raise ValueError(f"Invalid observed dependency at {key}")
     path = []
     if settled:
         key = max(sorted(settled), key=lambda key: settled[key]["completed_at"])
@@ -130,13 +146,128 @@ def timing_stats(values):
 def trace_resources(trace):
     starts = [event for event in trace["events"] if event["event"] == "pool_start"]
     wait = [event["queue_wait_s"] for event in starts]
+    host_waiting = {}
+    host_wait = []
+    for event in trace["events"]:
+        if event["event"] == "pool_wait_host_memory":
+            host_waiting[event["job"]] = event
+        elif event["event"] == "pool_start" and (before := host_waiting.pop(event["job"], None)):
+            host_wait.append(dict(job=event["job"], elapsed_s=event["at"]-before["at"],
+                                  available_mib=before["available_memory_mib"],
+                                  outstanding_mib=before["outstanding_memory_mib"],
+                                  requested_additional_mib=before["additional_memory_mib"]))
     return dict(peak_worker_tree_rss_bytes=trace["peak_sampled_pool_rss_bytes"],
                 peak_idle_context_rss_bytes=trace["peak_sampled_idle_rss_bytes"],
                 peak_claimed_mib=max((event["total_accounted_memory_mib"] for event in starts), default=0),
                 peak_claimed_cpus=max((event["reserved_cpus"] for event in starts), default=0),
                 pool_queue_wait_s=timing_stats(wait),
                 pool_sum_queue_wait_s=sum(wait),
+                host_memory_waits=host_wait,
                 pool_events=dict(Counter(event["event"] for event in trace["events"])))
+
+
+def scheduler_wait(nodes, records):
+    groups = {}
+    for key, node in nodes.items():
+        if "ready_at" not in node or "submitted_at" not in node:
+            continue
+        row = records.get(key)
+        phase = row["phase"] if row else node["kind"]
+        group = groups.setdefault((node["kind"], phase, node["priority"]), [])
+        group.append((node["submitted_at"] - node["ready_at"], key, "first_contention_at" in node))
+    summaries = []
+    for (kind, phase, priority), jobs in sorted(groups.items()):
+        maximum, case, _ = max(jobs)
+        summaries.append(dict(kind=kind, phase=phase, priority=priority, jobs=len(jobs),
+                              observed_contention_jobs=sum(contended for _, _, contended in jobs),
+                              max_wait_s=maximum, max_wait_job=case,
+                              summed_wait_s=sum(wait for wait, _, _ in jobs),
+                              wait_s=timing_stats([wait for wait, _, _ in jobs])))
+    return summaries
+
+
+def verify_provenance(folder, manifest, result):
+    stamp = m4.read_json(folder / "provenance.json")
+    source = manifest["source"]
+    expected = dict(source_revision=source["source_revision"], affinity=manifest["cpus"],
+                    workers=manifest["workers"], threads=source["threads"],
+                    inputs_sha256=source["fixture_sha256"], mission_sha256=manifest["mission_sha256"],
+                    avl_sha256=manifest["avl_sha256"], flow5_sha256=manifest["flow5_sha256"],
+                    flow5_runtime_sha256=source["flow5_runtime_sha256"],
+                    python=source["python"], kernel=source["kernel"], scheduler=result["scheduler"],
+                    switches=result["switches"])
+    changed = [key for key, value in expected.items() if stamp.get(key) != value]
+    hashes = source["source_protocol_sha256"]
+    changed.extend(key for key, value in hashes.items()
+                   if key != "pyproject.toml" and stamp["source_sha256"].get(key) != value)
+    patch = gzip.decompress((folder / "tracked.patch.gz").read_bytes())
+    if patch or stamp["source_status"] or stamp["tracked_patch_sha256"] != sha256(patch).hexdigest():
+        changed.append("working tree")
+    if changed:
+        raise ValueError(f"Sample provenance differs for {folder.name}: {', '.join(changed)}")
+    return stamp
+
+
+def diagnostic_changes(pair):
+    from tools.fw_m4_benchmark_comparison import project
+
+    changes = {}
+    flow_fields = ("case_id", "status", "reason", "counts", "pitch_discrepancy", "axial_tolerance_crossed")
+    left, right = (pair["flow5"][name]["comparisons"] for name in ("direct", "candidate"))
+    for phase in sorted(left.keys() | right.keys()):
+        snapshots = [project(side[phase], flow_fields) if phase in side else None for side in (left, right)]
+        if snapshots[0] != snapshots[1]:
+            changes[f"flow5.{phase}"] = snapshots
+    vsm_fields = ("id", "operating_supported", "numerical_status", "failure_reason", "coverage")
+    sweeps = [pair["vsm"][name] for name in ("direct", "candidate")]
+    outcomes = [project(sweep, ("status", "condition", "counts", "events")) |
+                {"samples": [project(sample, vsm_fields) for sample in sweep["samples"]]} for sweep in sweeps]
+    if outcomes[0] != outcomes[1]:
+        changes["vsm"] = outcomes
+    return changes
+
+
+def verified_pair(path, inputs, *, scheduling):
+    from tools.fw_m4_benchmark_comparison import audit
+    from tools.fw_m5_gates import review
+
+    data = path.read_bytes() if path.exists() else None
+    stored = json.loads(data) if data is not None else None
+    raw, sweeps, clients = zip(*inputs, strict=True)
+    reproduced = audit(*raw, native_vsm=sweeps)
+    missing = [{phase: row["case_id"] for phase, row in result["flow5"]["comparisons"].items()
+                if "pitch_discrepancy" not in row} for result in raw]
+    # The frozen analyzer assumes all compared states report a pitch warning.
+    # Keep physical evidence intact and interpret a missing warning as a failed gate.
+    gate_inputs = [
+        result | {"flow5": result["flow5"] | {
+            "comparisons": {phase: {"pitch_discrepancy": False} | row
+                            for phase, row in result["flow5"]["comparisons"].items()}
+        }} if gaps else result
+        for result, gaps in zip(raw, missing, strict=True)
+    ]
+    reproduced["review"] = review(reproduced, gate_inputs, sweeps, scheduling=scheduling)
+    reproduced["timing_targets"] = [client["targets"] for client in clients]
+    if stored is not None and encoded(reproduced) != encoded(stored):
+        raise ValueError(f"Saved pair audit differs from committed observations: {path.name}")
+    changes = diagnostic_changes(reproduced) if scheduling else {}
+    summary = pair_summary(reproduced)
+    if changes or any(missing):
+        summary["qualifies"] = False
+        summary["disqualifiers"] = [*summary["disqualifiers"],
+                                    *({"diagnostic": key, "reason": "Scheduling changed diagnostic outcomes"}
+                                      for key in changes),
+                                    *({"diagnostic": phase, "case_id": key, "side": side,
+                                       "reason": "Required flow5 pitch warning field is missing"}
+                                      for side, gaps in zip(("control", "candidate"), missing, strict=True)
+                                      for phase, key in gaps.items())]
+    return summary | {
+        "audit_sha256": sha256(data).hexdigest() if data is not None else None,
+        "reproduced_audit_sha256": sha256(encoded(reproduced)).hexdigest(),
+        "result_sha256": [client["result_sha256"] for client in clients],
+        "diagnostic_changes": changes,
+        "missing_flow5_pitch_warnings": missing,
+    }
 
 
 def summarize_sample(folder, result, client):
@@ -155,7 +286,9 @@ def summarize_sample(folder, result, client):
         occupied += sum(item["worker_finished_at"] - item["started_at"] for item in flow_intervals)
     sample = dict(result_sha256=client["result_sha256"], receipt_s=client["receipt_s"],
                   first_s=client["first_s"], stages=client["stages"], targets=client["targets"],
-                  critical_path=chain, native_counts=result["counts"],
+                  critical_path=chain,
+                  scheduler_pre_submit_wait=scheduler_wait(result["dependency_trace"], rows),
+                  native_counts=result["counts"],
                   vsm_counts=result["vsm"]["counts"], flow5_counts=result["flow5"]["counts"],
                   flow5_native_worker_s=flow_time, phase_intervals=result["phase_intervals"],
                   resources=client["resources"] | trace_resources(trace) |
@@ -241,6 +374,7 @@ def report(root, output, round_name):
         raise ValueError("Expected a frozen M5 campaign")
     samples, loaded, pairs = {}, {}, {}
     for name, order in campaign.schedule():
+        round_data = {}
         for arm in order:
             label = f"{name}-{arm}"
             folder = root / label
@@ -252,21 +386,20 @@ def report(root, output, round_name):
             result = m4.read_result(folder, client)
             samples[label] = summarize_sample(folder, result, client)
             samples[label]["mission_identity"] = result["mission_result"]["identity"]
+            stamp = verify_provenance(folder, manifest, result)
+            native = result["vsm"]["blob"]
+            sweep = json.loads(m4.read_blob(folder, result["blob_index"], native))
+            round_data[arm] = result, sweep, client
             if name == round_name:
-                stamp = m4.read_json(folder / "provenance.json")
                 loaded[label] = result, dict(result_sha256=client["result_sha256"],
                                              source_revision=stamp["source_revision"],
                                              source_hashes=stamp["source_sha256"],
                                              inputs_sha256=stamp["inputs_sha256"],
                                              avl_sha256=stamp["avl_sha256"])
         for kind, arms in campaign.PAIRS.items():
-            pair = m4.read_json(root / f"audit-{name}-{kind}.json")
-            bindings = [samples[f"{name}-{arm}"] for arm in arms]
-            if ([pair["direct_identity"], pair["candidate_identity"]]
-                    != [row["mission_identity"] for row in bindings]
-                    or pair["timing_targets"] != [row["targets"] for row in bindings]):
-                raise ValueError(f"Pair audit does not bind to the committed {name} {kind} samples")
-            pairs[f"{name}-{kind}"] = pair_summary(pair)
+            path = root / f"audit-{name}-{kind}.json"
+            pairs[f"{name}-{kind}"] = verified_pair(path, [round_data[arm] for arm in arms],
+                                                      scheduling=kind == "scheduling")
     summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
                    timing=campaign.timing(samples), warm_resources=aggregate_resources(samples),
                    target_outcomes=target_outcomes(samples), samples=samples, paired_decisions=pairs,
@@ -294,7 +427,7 @@ def markdown(summary):
             if warm is None:
                 cells.append(f"unmeasured ({cold})")
             else:
-                bounds = f"{warm['min_s']:.2f}–{warm['max_s']:.2f}"
+                bounds = f"{warm['min_s']:.2f}â€“{warm['max_s']:.2f}"
                 cells.append(f"{warm['median_s']:.2f} [{bounds}] ({cold})")
         rows.append(f"| {label} | " + " | ".join(cells) + " |")
     rows.extend(("", "## Paired decisions", ""))
@@ -314,9 +447,7 @@ def markdown(summary):
         rows.append(f"- {arm} reviewed {counts['optimizer_reviewed']} optimizer records and "
                     f"{counts['held_out_reviewed']} held-out cases. "
                     f"{counts['finned_cfd_missing']} flight cases lack a finned CFD match.")
-    return "
-".join(rows) + "
-"
+    return "\n".join(rows) + "\n"
 
 
 def main():

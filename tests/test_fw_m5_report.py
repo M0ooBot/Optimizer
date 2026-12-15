@@ -43,6 +43,101 @@ def test_matching_pool_slots_across_eviction_uses_numerical_worker_identity():
 
 
 def test_critical_path_rejects_missing_or_inconsistent_commit():
-    with pytest.raises(ValueError, match="Committed"):
+    with pytest.raises(ValueError, match="timestamps"):
         critical_path({"late": task([], 0, 0, 0, 3, 4)}, submitted=0, committed=3, received=4)
 
+
+
+def test_invalid_timestamp_in_noncritical_task_is_detected():
+    tasks = {"late": task([], 0, 0, 1, 2, 4), "bad": task([], 0, 2, 1, 2, 3)}
+    with pytest.raises(ValueError, match="timestamps at bad"):
+        critical_path(tasks, submitted=0, committed=5, received=6)
+
+
+def test_scheduler_wait_includes_noncritical_work_and_contention():
+    from tools.fw_m5_report import scheduler_wait
+
+    tasks = {
+        "main": dict(task([], 1, 2, 2, 15, 15), priority=1),
+        "waiting": dict(task([], 1, 8, 8, 9, 9), priority=5, first_contention_at=1),
+    }
+    records = {key: {"phase": "cruise"} for key in tasks}
+    assert critical_path(tasks, submitted=0, committed=16, received=17)["stages"][0]["job"] == "main"
+    waits = scheduler_wait(tasks, records)
+    assert waits[1]["max_wait_job"] == "waiting"
+    assert waits[1]["max_wait_s"] == 7
+    assert waits[1]["observed_contention_jobs"] == 1
+
+
+def test_pair_audit_rejects_stale_decision_even_with_same_receipt_targets(tmp_path, monkeypatch):
+    from tools import fw_m4_benchmark_comparison, fw_m5_gates
+    from tools.fw_m3_benchmark_evidence import encoded
+    from tools.fw_m5_report import verified_pair
+
+    monkeypatch.setattr(fw_m4_benchmark_comparison, "audit", lambda *_, **__: dict(decision="fail"))
+    monkeypatch.setattr(fw_m5_gates, "review", lambda *_, **__: dict(qualifies=False))
+    stale = tmp_path / "audit.json"
+    stale.write_bytes(encoded(dict(decision="pass", review={"qualifies": True}, timing_targets=[{}, {}])))
+    inputs = [({"flow5": {"comparisons": {}}}, {}, {"targets": {}, "result_sha256": str(index)})
+              for index in range(2)]
+    with pytest.raises(ValueError, match="Saved pair audit differs"):
+        verified_pair(stale, inputs, scheduling=False)
+
+
+def test_diagnostic_gate_detects_changed_warning_and_vsm_support():
+    from tools.fw_m5_report import diagnostic_changes
+
+    before = {"case_id": "cruise", "pitch_discrepancy": True}
+    after = {"case_id": "cruise", "pitch_discrepancy": False}
+    expected = {"samples": [{"id": "sweep:8", "operating_supported": True}]}
+    actual = {"samples": [{"id": "sweep:8", "operating_supported": False}]}
+    paired = {
+        "flow5": {"direct": {"comparisons": {"cruise": before}},
+                  "candidate": {"comparisons": {"cruise": after}}},
+        "vsm": {"direct": expected, "candidate": actual},
+    }
+    assert diagnostic_changes(paired) == {"flow5.cruise": [before, after], "vsm": [expected, actual]}
+
+
+def test_provenance_rejects_a_sample_with_stale_worker_settings(tmp_path):
+    import gzip
+    from hashlib import sha256
+    from tools.fw_m3_benchmark_evidence import encoded
+    from tools.fw_m5_report import verify_provenance
+
+    manifest = {
+        "source": dict(source_revision="pinned", threads={"OMP_NUM_THREADS": "1"}, fixture_sha256={},
+                       flow5_runtime_sha256={}, python="pinned", kernel="pinned", source_protocol_sha256={}),
+        "cpus": [0, 1], "workers": 2, "mission_sha256": "mission", "avl_sha256": "avl",
+        "flow5_sha256": "flow",
+    }
+    stamp = dict(manifest["source"], affinity=[0, 1], workers=1, inputs_sha256={},
+                 mission_sha256="mission", avl_sha256="avl", flow5_sha256="flow",
+                 source_sha256={}, scheduler={"mode": "queue"}, switches=[],
+                 source_status=[], tracked_patch_sha256=sha256(b"").hexdigest())
+    (tmp_path / "provenance.json").write_bytes(encoded(stamp))
+    (tmp_path / "tracked.patch.gz").write_bytes(gzip.compress(b""))
+    with pytest.raises(ValueError, match="workers"):
+        verify_provenance(tmp_path, manifest, dict(scheduler={"mode": "queue"}, switches=[]))
+
+
+def test_missing_pitch_uses_gate_finding_without_requiring_a_saved_audit(tmp_path, monkeypatch):
+    from tools import fw_m4_benchmark_comparison, fw_m5_gates, fw_m5_report
+
+    monkeypatch.setattr(fw_m4_benchmark_comparison, "audit", lambda *_, **__: {})
+
+    def fake_review(_, inputs, __, **_opts):
+        assert inputs[0]["flow5"]["comparisons"]["climb"]["pitch_discrepancy"] is False
+        return {"disqualifiers": [], "qualifies": True}
+
+    monkeypatch.setattr(fw_m5_gates, "review", fake_review)
+    monkeypatch.setattr(fw_m5_report, "pair_summary", lambda pair: pair["review"])
+    unresolved = dict(case_id="climb-case", status="unresolved")
+    raw = {"flow5": {"comparisons": {"climb": unresolved}}}
+    result = fw_m5_report.verified_pair(tmp_path / "missing-audit.json", [
+        (raw, {}, {"targets": {}, "result_sha256": str(index)}) for index in range(2)
+    ], scheduling=False)
+    assert result["qualifies"] is False
+    assert result["audit_sha256"] is None
+    assert result["disqualifiers"][0]["case_id"] == "climb-case"
+    assert "pitch_discrepancy" not in unresolved
