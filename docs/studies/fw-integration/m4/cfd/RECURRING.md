@@ -16,7 +16,7 @@ python -m tools.fw_m4_crosscheck "$M4_CAMPAIGN" "$LEDGER_DIR" \
     --checkpoint separate --round cold --date 2026-12-14
 
 python -m tools.fw_m4_crosscheck "$PUBLIC_RELEASE" "$LEDGER_DIR" \
-    --public-campaign separate --checkpoint separate --round cold --date 2026-12-14
+    --public-campaign single --checkpoint separate --round cold --date 2026-12-14
 
 python -m pytest -q tests/test_fw_m4_crosscheck.py
 ```
