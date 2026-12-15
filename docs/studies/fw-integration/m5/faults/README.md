@@ -23,12 +23,17 @@ python -m tools.fw_m5_deadline_smoke \
 | Reverse and delayed completion | Scheduler tests reverse real process or fake numerical completion order and compare the settled report and flow5 selection. |
 | CG and exact reuse | The native smoke changes the reference between forward and aft cruise, showing distinct stock processes and lattice hashes. The ready-queue test verifies an exact forward-grid alias uses the completed forward cruise evidence. |
 | Retry charging and session policy | VSM tests exercise retry and Reynolds-refresh charges under the same finite per-angle budget. The timed route enables no automatic AVL retry and rejects stock AVL process reuse whenever M5 attempt tracing is active. |
-| Same-size geometry and changed polar | The standalone native-control matrix below implements these qualification controls. Its full numerical run is pending. |
+| Same-size geometry and changed polar | The standalone native-control matrix below implements these qualification controls. All four layouts completed and agreed for each physical case. |
 
-The following optional matrix compares stock observations from fresh serial, retained reverse-order, retained concurrent and memory-constrained requests. It compares case digests after removing profile wall timings, checks fresh stock process identity for every operating point, and verifies that the same-size mesh change, different CG and different lookup policy independently alter their identified inputs.
+The standalone matrix compares stock observations from fresh serial, retained reverse-order, retained concurrent and memory-constrained requests. It compares case digests after removing profile wall timings, checks fresh stock process identity for every operating point, and verifies that the same-size mesh change, different CG and different lookup policy independently alter their identified inputs.
 
 ```bash
-python -m tools.fw_m5_native_controls \
+taskset -c 12-19 python -m tools.fw_m5_native_controls \
   --inputs /tmp/fw-m0-b19/inputs --avl "$HOME/.local/bin/avl" \
   --output "$TMPDIR/b19-native-controls.json"
 ```
+
+
+The run used an LF-normalized Git export of 8c3c5a06 for the solver and worker runtime. The standalone comparator used 8b4a874c, which removes elapsed times from the parity digest and records native time separately. The initial comparator attempt was cancelled after the wall-time field was identified. Its log digest and the accepted run bindings are in the [control provenance](b19-native-controls-provenance.json).
+
+All 16 observations used distinct stock AVL processes and matched their case-specific digest across worker layouts. Each case retained 380 strips and the same 1,140 CDCL warnings across layouts. The synthetic same-size geometry change altered the lattice fingerprint. The CG perturbation changed the moment reference and the baseline pitch moment from 0.09765 to 0.22282 N·m. The changed polar used the same lattice with a different lookup policy digest. The memory-constrained layout admitted one native worker at a time. The complete [native controls](b19-native-controls.json) include process identities, numerical summaries and admission events.
