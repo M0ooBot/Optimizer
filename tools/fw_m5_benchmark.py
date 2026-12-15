@@ -65,8 +65,15 @@ def service(args):
             if child.wait() != 0:
                 raise RuntimeError("M5 service failed to shut down")
         except BaseException:
-            with suppress(ProcessLookupError):
-                os.killpg(child.pid, signal.SIGKILL)
+            if child.poll() is None:
+                with suppress(ProcessLookupError):
+                    os.killpg(child.pid, signal.SIGTERM)
+                try:
+                    child.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    with suppress(ProcessLookupError):
+                        os.killpg(child.pid, signal.SIGKILL)
+                    child.wait()
             raise
 
 
@@ -208,6 +215,15 @@ def validate_sample(folder):
     result = m4.read_result(folder, client)
     if not result["full_routine_measured"] or any((folder / name).exists() for name in ("sessions", "blobs")):
         raise ValueError(f"Incomplete routine publication or scratch cleanup: {folder}")
+    if result.get("scheduler") is not None:
+        trace_path = folder / "worker-trace.json"
+        if sha256(trace_path.read_bytes()).hexdigest() != result["worker_trace_sha256"]:
+            raise ValueError(f"Worker trace differs from committed result: {folder}")
+        trace = m4.read_json(trace_path)
+        cleanup = [event for event in trace["events"] if event["event"] == "pool_cleanup"]
+        if (trace["settings"] != result["scheduler"] or len(cleanup) != 1
+                or cleanup[0]["interrupted"] or cleanup[0]["forced"]):
+            raise ValueError(f"Worker pool did not cleanly close before publication: {folder}")
     with (folder / "client-events.jsonl").open(encoding="utf8") as stream:
         events = [json.loads(line) for line in stream]
     if not events or events[-1]["event"] != "result" or events[-1]["sha256"] != client["result_sha256"]:
