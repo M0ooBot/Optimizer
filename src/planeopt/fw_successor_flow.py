@@ -266,9 +266,12 @@ def artifact_hashes(folder):
             for path in sorted(folder.rglob("*")) if path.is_file()}
 
 
-def run_flow5(mission_result, *, prepared, worker, output, enabled=True, read_case=None, mission=None):
+def run_flow5(mission_result, *, prepared, worker, output, enabled=True, read_case=None, mission=None,
+              phases=None):
     """Return separately published diagnostics and hash-indexed native files under output."""
     selected = select_flow5(mission_result, mission=mission)
+    if phases is not None:
+        selected = {phase: selected[phase] for phase in phases}
     result = dict(schema="fw-successor-flow5-v1", mission_identity=mission_result["identity"],
                   selection=selected, enabled=enabled, method="flow5 v7.58 thick inviscid triangles",
                   mesh=dict(half_span_strips=SPAN, chord_divisions=CHORD),
@@ -284,7 +287,7 @@ def run_flow5(mission_result, *, prepared, worker, output, enabled=True, read_ca
             or prepared.bindings["input_hashes"] != solver["input_hashes"]):
         raise ValueError("Flow5 geometry does not match mission evidence")
     output, worker = Path(output).resolve(), Path(worker).resolve()
-    output.mkdir()
+    output.mkdir(exist_ok=phases is not None)
     for phase, row in selected.items():
         if row["selected"] is None:
             continue
