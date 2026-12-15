@@ -9,6 +9,7 @@ import pytest
 from planeopt.fw_m5_schedule import run_ready_queue
 from planeopt.fw_successor_flow import run_flow5
 from planeopt.fw_successor_mission import build_roster, merge_mission_batches, run_mission
+from planeopt.fw_successor_reduction import build_reduction
 from test_fw_successor_mission import BINDING, Direct, mission  # noqa: F401
 
 
@@ -24,7 +25,7 @@ class Trim(Direct):
         return state
 
 
-def replay(mission, *, workers=5, memory=8192, delays=None, flow=True, real_pool=False):
+def replay(mission, *, workers=5, memory=8192, delays=None, flow=True, real_pool=False, switches=()):
     delays = delays or {}
     events, submissions = [], []
 
@@ -32,7 +33,8 @@ def replay(mission, *, workers=5, memory=8192, delays=None, flow=True, real_pool
         start = perf_counter()
         key, = scope
         sleep(delays.get(key, 0))
-        batch = run_mission(mission, Trim(), scope=scope, prior=prior, bindings=BINDING)
+        reduction = build_reduction(switches, mission, prior=prior) if switches else None
+        batch = run_mission(mission, Trim(), scope=scope, prior=prior, bindings=BINDING, reduction=reduction)
         return batch, {key: {}}, dict(scope=scope, started=start, finished=perf_counter())
 
     def sweep():
@@ -62,7 +64,7 @@ def replay(mission, *, workers=5, memory=8192, delays=None, flow=True, real_pool
             if real_pool:
                 return pool.submit(key, name, *args, memory_mib=64)
             return pool.submit(operations[name], *args)
-        def submit_case(scope, prior, evidence):
+        def submit_case(scope, prior, evidence, *, memory_mib):
             submissions.extend(scope)
             return submit(scope[0], "case", scope, prior)
 
@@ -76,7 +78,7 @@ def replay(mission, *, workers=5, memory=8192, delays=None, flow=True, real_pool
 
         result = run_ready_queue(mission, submit_case=submit_case, submit_sweep=submit_sweep,
                                  submit_flow=submit_flow, workers=workers, memory_mib=memory,
-                                 switches=(), emit=lambda **event: events.append(event), drain=lambda: None,
+                                 switches=switches, emit=lambda **event: events.append(event), drain=lambda: None,
                                  flow_enabled=flow)
     return result, events, submissions
 
@@ -173,3 +175,24 @@ def test_real_pool_request_preserves_report_and_flow_selection(mission):
     assert merge_mission_batches(mission, real["batches"])["report"] == (
         merge_mission_batches(mission, thread["batches"])["report"]
     )
+
+
+def test_coincident_endpoints_and_final_roll_authority(mission):
+    for placement in mission["primary"]["placements"]:
+        if placement["id"].startswith("grid-"):
+            placement["cg_xyz_m"] = mission["primary"]["placements"][0]["cg_xyz_m"]
+    delayed = "cold-expected.cruise.pack_aft.level"
+    result, events, _ = replay(mission, switches=("roll",), delays={delayed: .15})
+    assert result["trace"]["warm-expected.grid.grid-8.off"]["memory_mib"] == 64
+    provisional = result["observations"]["provisional_cg_stability"]
+    assert all(provisional["grid"][f"warm-expected.grid.grid-{index}.off"]["status"] != "pending"
+               for index in (0, 8))
+    roll_authority = [event for event in events if event["event"] == "provisional_roll"]
+    invalidations = [event for event in events if event["event"] == "provisional_roll_invalidated"]
+    assert roll_authority and all(event["estimates"] for event in roll_authority)
+    assert any(event["common_deg"] < event["previous_common_deg"] for event in invalidations)
+    records = merge_mission_batches(mission, result["batches"])["records"]
+    observed = {key for key, row in records.items() if row["phase"] == "roll" and row["execution"] == "dispatched"}
+    assert observed == set(roll_authority[-1]["direct_candidates"])
+    assert len(observed) == 12
+    assert all(result["trace"][key]["submitted_at"] > result["trace"][delayed]["completed_at"] for key in observed)

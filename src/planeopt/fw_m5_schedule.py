@@ -5,16 +5,16 @@ from time import perf_counter
 
 from .fw_successor_flow import PHASES, run_flow5, select_flow5
 from .fw_successor_mission import _common, _state_key, _travel, build_roster, full_day_guard
-from .fw_successor_reduction import estimate_roll
+from .fw_successor_reduction import estimate_roll, roll_schedule
 
 
 # Admission reservations inherited from the M0 plan protocol.
 MEMORY_MIB = dict(static=64, off=768, powered=896, roll=768, vsm=1536, flow5=384)
 
 
-def case_memory(row):
+def case_memory(row, *, reused=False):
     mode = row["mode"]
-    return 64 if row["dispatch_gap"] else MEMORY_MIB.get(mode, MEMORY_MIB["powered"])
+    return 64 if reused or row["dispatch_gap"] else MEMORY_MIB.get(mode, MEMORY_MIB["powered"])
 
 
 def _grid_endpoints(grid):
@@ -25,7 +25,8 @@ def _grid_endpoints(grid):
     valid = [row for row in grid if position(row) is not None]
     if len(valid) < 2:
         return [row["id"] for row in grid[:1] + grid[-1:]] if len(grid) > 1 else [row["id"] for row in grid]
-    return [min(valid, key=position)["id"], max(valid, key=position)["id"]]
+    ordered = sorted(valid, key=position)
+    return [ordered[0]["id"], ordered[-1]["id"]]
 
 
 def _priority(row, endpoints, forward):
@@ -81,6 +82,9 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     common_parents = {row["id"] for row in roster if row["w4_nominal"]
                       or row["primary"] and row["phase"] == "launch"}
     roll_rows = [row for row in roster if row["phase"] == "roll"]
+    roll_parents_by_speed = {}
+    for row in roll_rows:
+        roll_parents_by_speed.setdefault(row["condition"]["speed_m_s"], set()).add(row["parent"])
     flow_candidates = {phase: tuple(row["id"] for row in roster if row["primary"]
                                     and row["phase"] == kind and row["mode"] == mode)
                        for phase, kind, mode, _, _ in PHASES}
@@ -98,6 +102,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     for row in roster:
         key = row["id"]
         dependencies = set()
+        reused = False
         if not row["dispatch_gap"]:
             if row["seed"]:
                 dependencies.add(row["seed"])
@@ -107,7 +112,9 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 producer = producers.setdefault(_state_key(row), key)
                 if producer != key:
                     dependencies.add(producer)
-        add(key, "case", dependencies, _priority(row, endpoints, mission["forward"]), case_memory(row))
+                    reused = True
+        add(key, "case", dependencies, _priority(row, endpoints, mission["forward"]),
+            case_memory(row, reused=reused))
     if mission.get("low_speed") is not None:
         add("vsm", "sweep", (), 2, MEMORY_MIB["vsm"])
     for phase, candidates in flow_candidates.items():
@@ -146,18 +153,24 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         target = quantities.get("helix_angle", {}).get("wingtip_helix_min")
         estimates = {row["id"]: estimate_roll(row, records[row["parent"]]["state"], travel, band, target, cap)
                      for row in roll_rows if row["parent"] in records}
-        if previous_roll == (basis, estimates):
+        if not estimates:
+            return
+        ready_roll = [row for row in roll_rows if roll_parents_by_speed[row["condition"]["speed_m_s"]]
+                      <= records.keys()]
+        _, candidates = roll_schedule(ready_roll, records, travel, band, target, cap) if "roll" in switches else ({}, {})
+        if previous_roll == (basis, estimates, candidates):
             return
         if previous_roll is not None:
-            prior_basis, prior_estimates = previous_roll
+            prior_basis, prior_estimates, prior_candidates = previous_roll
             stale = [key for key in prior_estimates
                      if prior_basis != basis or prior_estimates[key] != estimates.get(key)]
-            if stale:
+            displaced = [key for key in prior_candidates if key not in candidates]
+            if stale or displaced:
                 emit(event="provisional_roll_invalidated", at=perf_counter(), case_ids=stale,
-                     previous_common_deg=prior_basis[0], common_deg=cap)
-        previous_roll = (basis, estimates)
+                     displaced_candidates=displaced, previous_common_deg=prior_basis[0], common_deg=cap)
+        previous_roll = (basis, estimates, candidates)
         emit(event="provisional_roll", at=perf_counter(), common_deg=cap, authority=authority,
-             status="provisional", estimates=estimates)
+             status="provisional", estimates=estimates, direct_candidates=list(candidates))
 
     while pending or in_flight:
         ready = [(key, *job) for key, job in pending.items() if job[1] <= settled]
@@ -181,7 +194,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 continue
             submitted = perf_counter()
             if kind == "case":
-                future = submit_case([key], prior_evidence(), dict(evidence))
+                future = submit_case([key], prior_evidence(), dict(evidence), memory_mib=cost)
             elif kind == "sweep":
                 future = submit_sweep()
             else:
