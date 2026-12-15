@@ -5,6 +5,7 @@ from functools import partial
 from hashlib import sha256
 import json
 import os
+import shutil
 import signal
 from time import perf_counter
 
@@ -47,6 +48,14 @@ def _init(args, mission, events, deadline):
     init_m4_worker(args, mission, events)
     evaluator = WORK["evaluator"]
     evaluator.cutoff = evaluator.session.cutoff = deadline
+    if args.scheduler.get("available_power_cache") is not None:
+        from planeopt.fw_m5_power_cache import AvailablePowerCache
+
+        def trace(event, **value):
+            events.put(dict(event=event, at=perf_counter(), worker_pid=os.getpid(),
+                            work=WORK.get("current_scope"), **value))
+
+        evaluator.available_power_cache = AvailablePowerCache(args.output / "available-power-cache", deadline, trace)
     ATTEMPT_TRACE.set(lambda value: events.put(dict(value, at=perf_counter(),
                                                    work=WORK.get("current_scope"))))
 
@@ -83,6 +92,31 @@ def verify_attempts(events, evidence, counts):
         raise ValueError("Stock AVL process trace differs from archived physical inputs")
 
 
+def verify_power_calls(events, counts):
+    calls = [event for event in events if event["event"] == "power_call"]
+    if len(calls) != counts.get("electrical_solves", 0):
+        raise ValueError("Electrical call trace disagrees with committed case counts")
+    started, settled = set(), {}
+    for event in sorted(events, key=lambda item: item["at"]):
+        kind = event["event"]
+        key = event.get("key")
+        if kind == "power_call" and event["mode"] == "available":
+            if key in started:
+                raise ValueError("Multiple owners computed the same available-power key")
+            started.add(key)
+        elif kind == "power_cache_result":
+            if key not in started or key in settled:
+                raise ValueError("Available-power cache result has no distinct counted owner")
+            settled[key] = event["outcome"], event["outcome_sha256"]
+        elif kind == "power_cache_hit":
+            if settled.get(key) != (event["outcome"], event["outcome_sha256"]):
+                raise ValueError("An available-power cache hit differs from its counted result")
+        elif kind != "power_call" or event["mode"] != "required":
+            raise ValueError("Invalid electrical call trace event")
+    if started != settled.keys():
+        raise ValueError("Available-power owner finished without a recorded result")
+
+
 def _binding(args):
     provenance = read_json(args.output / "provenance.json")
     live = {path: sha256((args.inputs / path).read_bytes()).hexdigest()
@@ -117,8 +151,14 @@ class Runtime:
         for setting in ("immediate_alias", "prioritize_cg"):
             if setting in self.config and type(self.config[setting]) is not bool:
                 raise ValueError(f"{setting} must be a boolean")
+        if "available_power_cache" in self.config:
+            from planeopt.fw_m5_power_cache import POLICY
+
+            if self.config["available_power_cache"] != POLICY:
+                raise ValueError("Unsupported available-power cache policy")
         self.binding = _binding(args)
         self.attempts = []
+        self.power_events = []
         limit = self.config.get("time_limit_s")
         if limit is not None and limit <= 0:
             raise ValueError("M5 time limit must be positive")
@@ -168,6 +208,9 @@ class Runtime:
         self.freeze_allowances(rows)
         self.rows = {row["id"]: row for row in rows}
         self.events = Events(args.output / "worker-events")
+        power_cache = args.output / "available-power-cache"
+        if config.get("available_power_cache"):
+            power_cache.mkdir()
         pool = RequestPool(dict(case=_case, sweep=run_sweep, flow=_flow), _init,
                            (args, mission, self.events, self.deadline), workers=args.workers,
                            cpu_slots=config["cpu_slots"], memory_mib=config["memory_mib"],
@@ -178,10 +221,14 @@ class Runtime:
                 yield self
         finally:
             self.drain()
-            atomic(args.output / "worker-trace.json", encoded(dict(events=pool.events,
-                   peak_sampled_pool_rss_bytes=pool.peak_rss_bytes,
-                   peak_sampled_idle_rss_bytes=pool.peak_idle_rss_bytes, settings=config,
-                   avl_attempts=self.attempts)))
+            trace = dict(events=pool.events, peak_sampled_pool_rss_bytes=pool.peak_rss_bytes,
+                         peak_sampled_idle_rss_bytes=pool.peak_idle_rss_bytes, settings=config,
+                         avl_attempts=self.attempts)
+            if config.get("available_power_cache"):
+                trace["power_events"] = self.power_events
+            atomic(args.output / "worker-trace.json", encoded(trace))
+            if config.get("available_power_cache"):
+                shutil.rmtree(power_cache)
 
     def drain(self):
         from tools.fw_m3_benchmark import emit
@@ -190,6 +237,9 @@ class Runtime:
         for event in events:
             if event["event"] in ("avl_start", "avl_reaped"):
                 self.attempts.append(event)
+            elif event["event"] in ("power_call", "power_cache_result", "power_cache_hit"):
+                self.power_events.append(event)
+                continue
             emit(**event)
         return events
 

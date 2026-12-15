@@ -264,9 +264,11 @@ def evaluate(args, *, runtime=None):
     verify_evidence(merged["records"], evidence, vsm, fetch,
                     {path.name for path in loose.iterdir()})
     if runtime is not None:
-        from tools.fw_m5_runtime import verify_attempts
+        from tools.fw_m5_runtime import verify_attempts, verify_power_calls
 
         verify_attempts(runtime.attempts, evidence, all_counts)
+        if runtime.config.get("available_power_cache"):
+            verify_power_calls(runtime.power_events, all_counts)
     verification = perf_counter()-verification_start
     partition_start = perf_counter()
     index = pack(loose, args.output)
@@ -521,7 +523,9 @@ def publish_provenance(args):
         files.extend(sorted((ROOT / "tools").glob("fw_m5_*.py")))
         files.extend((STUDY / "m5/campaign-protocol.md", ROOT / "docs/FW_ROUTINE_EXECUTION.md",
                       ROOT / "docs/FW_SOLVER_IMPLEMENTATION.md", ROOT / "tools/fw_m4_results_review.py"))
-        if "immediate_alias" in args.scheduler:
+        if args.scheduler.get("available_power_cache") == "request-single-flight-v1":
+            files.append(STUDY / "m5/cg-follow-up-v2-protocol.md")
+        elif "immediate_alias" in args.scheduler:
             files.append(STUDY / "m5/cg-follow-up-protocol.md")
         stamp["scheduler"] = args.scheduler
     with gzip.open(args.output / "m4-source.tar.gz", "wb", compresslevel=1) as stream:

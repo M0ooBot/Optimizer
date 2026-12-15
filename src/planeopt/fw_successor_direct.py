@@ -59,6 +59,7 @@ class DirectEvaluator:
         self.session = DirectAVLSession(prepared, chords, work_dir, cutoff)
         self.power_calls = 0
         self._available = {}
+        self.available_power_cache = None
         self._mass_at = None
 
     @classmethod
@@ -137,14 +138,23 @@ class DirectEvaluator:
         duration = condition.get("segment_duration_s")
         voltage = condition.get("open_circuit_v")
         key = speed, air.pressure_pa, air.temperature_k, auxiliary, duration, voltage
-        if required is None and key in self._available:
+        if required is None and self.available_power_cache is None and key in self._available:
             return self._available[key]
-        _budget(self.cutoff)
-        self.power_calls += 1
-        result = self.power.operating_point(speed, air, required_thrust_n=required,
-                                            auxiliary_power_w=auxiliary, segment_duration_s=duration,
-                                            open_circuit_v=voltage)
-        if required is None:
+        def solve():
+            _budget(self.cutoff)
+            self.power_calls += 1
+            return self.power.operating_point(speed, air, required_thrust_n=required,
+                                              auxiliary_power_w=auxiliary, segment_duration_s=duration,
+                                              open_circuit_v=voltage)
+
+        if self.available_power_cache is None:
+            result = solve()
+        elif required is None:
+            result = self.available_power_cache.lookup(key, solve)
+        else:
+            self.available_power_cache.trace("power_call", mode="required")
+            result = solve()
+        if required is None and self.available_power_cache is None:
             self._available[key] = result
         return result
 
