@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ("source.tar.gz", "m4-source.tar.gz")
 FILES = frozenset((*SOURCE, "tracked.patch.gz", "provenance.json", "client.json",
                    "client-events.jsonl", "result.json.gz", "work-reservations.json", "request.lock"))
+M5_SCHEMA = "fw-m5-comparison-v1"
 LABEL = re.compile("[a-z0-9][a-z0-9+-]*")
 
 
@@ -37,9 +38,11 @@ def archive_files(raw, result):
             for phase, item in result["flow5"]["comparisons"].items()
             for name, key in item["artifacts"].items()}
     zips = set(result["blob_index"].values())
-    if names != FILES | zips | flow.keys():
-        raise ValueError("Committed M4 sample file inventory differs")
-    return flow, zips
+    traces = {"worker-trace.json", "request-allowances.json"} if "scheduler" in result else set()
+    files = FILES | traces
+    if names != files | zips | flow.keys():
+        raise ValueError("Committed sample file inventory differs")
+    return flow, zips, files
 
 
 def source_members(read, provenance):
@@ -76,7 +79,8 @@ def full_replay(request, python):
     request = request.resolve()
     members = source_members(lambda name: child(request, name).read_bytes(),
                              read_json(request / "provenance.json"))
-    return frozen_python(members, python, ["-m", "tools.fw_m4_benchmark", "replay", str(request)])
+    module = "tools.fw_m5_benchmark" if "tools/fw_m5_benchmark.py" in members else "tools.fw_m4_benchmark"
+    return frozen_python(members, python, ["-m", module, "replay", str(request)])
 
 
 def check_receipts(result, client, events, reservations):
@@ -133,8 +137,8 @@ def capture_flow(raw, result, files, store, redaction):
 
 def capture(raw, store, python):
     original_result = read_result(raw)
-    flow, zips = archive_files(raw, original_result)
-    original = {name: file_digest(child(raw, name)) for name in FILES | zips | flow.keys()}
+    flow, zips, files = archive_files(raw, original_result)
+    original = {name: file_digest(child(raw, name)) for name in files | zips | flow.keys()}
     before = full_replay(raw, python)
     provenance = read_json(raw / "provenance.json")
     client = read_json(raw / "client.json")
@@ -145,6 +149,12 @@ def capture(raw, store, python):
     redaction = Redaction(provenance)
     for document in (original_result, client, events):
         redaction.observe(document)
+    trace = None
+    if "worker-trace.json" in files:
+        trace = read_json(raw / "worker-trace.json")
+        if original["worker-trace.json"] != original_result["worker_trace_sha256"]:
+            raise ValueError("Original worker trace digest differs")
+        redaction.observe(trace)
     for name, expected in flow.items():
         if name.endswith(".json"):
             data = child(raw, name).read_bytes()
@@ -175,6 +185,16 @@ def capture(raw, store, python):
     save("provenance.json", encoded(clean_provenance))
 
     public.update(capture_flow(raw, result, flow, store, redaction))
+    if trace is not None:
+        public_trace = rebind(redaction.value(trace), redaction.blobs)
+        save("worker-trace.json", encoded(public_trace))
+        result["avl_attempts"] = public_trace["avl_attempts"]
+        result["worker_trace_sha256"] = public["worker-trace.json"]
+        allowances = (raw / "request-allowances.json").read_bytes()
+        if digest(allowances) != result["request_allowances_sha256"]:
+            raise ValueError("M5 request allowance digest differs")
+        save("request-allowances.json", allowances)
+        events = rebind(events, redaction.blobs)
     save("result.json.gz", gzip.compress(encoded(result), mtime=0))
     client["result_sha256"] = events[-1]["sha256"] = public["result.json.gz"]
     save("client.json", encoded(redaction.value(client)))
@@ -273,6 +293,13 @@ def read_manifest(root):
 
 
 def audit_pairs(comparison):
+    if comparison["schema"] == M5_SCHEMA:
+        from tools.fw_m5_benchmark import PAIRS
+
+        for round_name, _ in comparison["schedule"]:
+            for kind, (baseline, candidate) in PAIRS.items():
+                yield f"audit-{round_name}-{kind}.json", f"{round_name}-{candidate}", f"{round_name}-{baseline}"
+        return
     for round_name, order in comparison["schedule"]:
         baseline = f"{round_name}-disabled"
         for arm in order:
@@ -296,10 +323,11 @@ def campaign_snapshot(source, campaign, store, checkout):
     redaction = Redaction()
     redaction.observe(original)
     clean = redaction.value(original)
-    if clean["binding"].get("host"):
-        clean["binding"]["host"] = "<timing-host>"
-    if clean["binding"].get("environment", {}).get("WSL_DISTRO_NAME"):
-        clean["binding"]["environment"]["WSL_DISTRO_NAME"] = "<wsl-distribution>"
+    binding = clean["source"] if original["schema"] == M5_SCHEMA else clean["binding"]
+    if binding.get("host"):
+        binding["host"] = "<timing-host>"
+    if binding.get("environment", {}).get("WSL_DISTRO_NAME"):
+        binding["environment"]["WSL_DISTRO_NAME"] = "<wsl-distribution>"
     objects = campaign["metadata"]
 
     def save(name, transformed, original_bytes):
@@ -327,7 +355,7 @@ def campaign_snapshot(source, campaign, store, checkout):
         data = (source / "comparison-timing.json").read_bytes()
         save("comparison-timing.json", json.loads(data), data)
 
-    bindings = original["binding"]["source_protocol_sha256"]
+    bindings = original.get("source", original.get("binding"))["source_protocol_sha256"]
     if "pyproject.toml" not in campaign["source"]:
         path = child(checkout, "pyproject.toml")
         raw = path.read_bytes()
@@ -362,7 +390,7 @@ def publish_locked(source, root, name, reference, python, checkout):
         if re.fullmatch(r"\d{5,}\.(?:zip|work)", path.name) and path.name not in committed:
             child(root, f"chunks/{path.name}").unlink()
     raw_manifest = read_json(source / "comparison.json")
-    if raw_manifest["schema"] != "fw-m4-native-comparison-v2":
+    if raw_manifest["schema"] not in ("fw-m4-native-comparison-v2", M5_SCHEMA):
         raise ValueError("Unsupported campaign source schema")
     labels = [safe_label(f"{round_name}-{arm}") for round_name, order in raw_manifest["schedule"] for arm in order]
     if not labels or len(labels) != len(set(labels)):
@@ -420,39 +448,51 @@ def check_binding(store, campaign, label, sample):
     if arm is None:
         raise ValueError("Sample or conditioning request lacks a scheduled comparison arm")
     declared = comparison["arms"][arm]
+    m5 = comparison["schema"] == M5_SCHEMA
+    binding = comparison["source"] if m5 else comparison["binding"]
+    affinity = comparison["cpus"] if m5 else sorted(map(int, comparison["cpus"].split(",")))
     if (result["switches"] != declared["switches"]
-            or result["flow5"]["enabled"] != declared["flow5"]):
+            or result["flow5"]["enabled"] != declared.get("flow5", True)):
         raise ValueError("Sample does not match the declared comparison arm")
+    if m5:
+        scheduler = dict(mode=declared["mode"], cpu_slots=len(affinity),
+                         memory_mib=comparison["memory_mib"], retained=comparison["retained"])
+        trace_key = sample["files"]["worker-trace.json"]
+        trace = json.loads(store.fetch(trace_key))
+        if (result["scheduler"] != scheduler or provenance["scheduler"] != scheduler
+                or trace["settings"] != scheduler or result["worker_trace_sha256"] != trace_key
+                or result["request_allowances_sha256"] != sample["files"]["request-allowances.json"]):
+            raise ValueError("M5 scheduler or worker trace binding differs")
     if (provenance["avl_sha256"] != comparison["avl_sha256"]
             or provenance["mission_sha256"] != comparison["mission_sha256"]
             or provenance["flow5_sha256"] != comparison["flow5_sha256"]
-            or provenance["source_revision"] != comparison["binding"]["source_revision"]
-            or provenance["inputs_sha256"] != comparison["binding"]["fixture_sha256"]
-            or provenance["threads"] != comparison["binding"]["threads"]
+            or provenance["source_revision"] != binding["source_revision"]
+            or provenance["inputs_sha256"] != binding["fixture_sha256"]
+            or provenance["threads"] != binding["threads"]
             or provenance["workers"] != comparison["workers"]
-            or provenance["affinity"] != sorted(map(int, comparison["cpus"].split(",")))):
+            or provenance["affinity"] != affinity):
         raise ValueError("Sample provenance does not match frozen campaign")
     events = [json.loads(line) for line in store.fetch(sample["files"]["client-events.jsonl"]).splitlines()]
     check_receipts(result, client, events, json.loads(store.fetch(sample["files"]["work-reservations.json"])))
-    expected_inputs = comparison["binding"]["flow5_runtime_sha256"]
+    expected_inputs = binding["flow5_runtime_sha256"]
     if (sorted(provenance["flow5_runtime_sha256"].values()) != sorted(expected_inputs.values())
-            or sorted(provenance["dependencies"]) != sorted(row[:2] for row in comparison["binding"]["dependency_records"])
-            or provenance["python"] != comparison["binding"]["python"]
-            or provenance["kernel"] != comparison["binding"]["kernel"]):
+            or sorted(provenance["dependencies"]) != sorted(row[:2] for row in binding["dependency_records"])
+            or provenance["python"] != binding["python"]
+            or provenance["kernel"] != binding["kernel"]):
         raise ValueError("Sample dependency bindings differ from frozen campaign")
     if (result["flow5"]["mission_identity"] != result["mission_result"]["identity"]
             or result["mission_result"]["identity"] != sample["mission_identities"][1]):
         raise ValueError("Public sample identity differs")
     for phase, observation in result["flow5"]["comparisons"].items():
-        binding = observation.get("binding")
-        if binding and binding["state_sha256"] != result["mission_result"]["records"][
+        flow_binding = observation.get("binding")
+        if flow_binding and flow_binding["state_sha256"] != result["mission_result"]["records"][
                 observation["case_id"]]["observation_hashes"]["full"]:
             raise ValueError("Flow5 public evidence is misbound to its AVL source")
         for name, key in observation["artifacts"].items():
             if sample["files"].get(f"flow5/{phase}/{name}") != key:
                 raise ValueError("Flow5 artifact digest differs from public evidence")
     members = source_members(lambda name: store.fetch(sample["files"][name]), provenance)
-    for name, expected in comparison["binding"]["source_protocol_sha256"].items():
+    for name, expected in binding["source_protocol_sha256"].items():
         if name in campaign["source"]:
             if campaign["source"][name]["original"] != expected:
                 raise ValueError("Campaign source file digest differs")
@@ -466,8 +506,18 @@ def check_binding(store, campaign, label, sample):
     return client
 
 
-def verify_audit(store, document, hands, clients, python):
+def qualified_client(store, sample, client):
+    from tools.fw_m5_benchmark import qualified_receipt
+
+    result = json.loads(gzip.decompress(store.fetch(sample["files"]["result.json.gz"])))
+    events = [json.loads(line) for line in store.fetch(sample["files"]["client-events.jsonl"]).splitlines()]
+    return qualified_receipt(result, client, events)
+
+
+def verify_audit(store, document, hands, clients, python, *, scheduling=None):
     direct, candidate = hands
+    if scheduling is not None:
+        clients = [qualified_client(store, sample, client) for sample, client in zip(hands, clients, strict=True)]
     if ([document["direct_identity"], document["candidate_identity"]] != [
             direct["mission_identities"][0], candidate["mission_identities"][0]]
             or document["timing_targets"] != [client["targets"] for client in clients]):
@@ -482,10 +532,14 @@ def verify_audit(store, document, hands, clients, python):
     program = (
         "import json, sys\n"
         "from tools.fw_m4_benchmark_comparison import audit\n"
-        "results, natives = json.load(sys.stdin)\n"
-        "print(json.dumps(audit(*results, native_vsm=natives), allow_nan=False))\n"
+        "results, natives, scheduling = json.load(sys.stdin)\n"
+        "paired = audit(*results, native_vsm=natives)\n"
+        "if scheduling is not None:\n"
+        "    from tools.fw_m5_gates import review\n"
+        "    paired['review'] = review(paired, results, natives, scheduling=scheduling)\n"
+        "print(json.dumps(paired, allow_nan=False))\n"
     )
-    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives]).decode())
+    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling]).decode())
     replay["timing_targets"] = [client["targets"] for client in clients]
 
 
@@ -519,7 +573,7 @@ def verify_audit(store, document, hands, clients, python):
             links["dense_blob"] = sample["changed_blobs"].get(old, old)
 
     for field in ("direct_path", "candidate_path"):
-        document.pop(field)
+        document.pop(field, None)
     if encoded(document) != encoded(replay):
         raise ValueError("Archived correctness audit differs from the frozen comparison replay")
 
@@ -581,7 +635,14 @@ def verify_release(store, complete, all_replays, python):
         if complete and (set(samples) != set(labels) or set(indexed) != set(labels)
                          or audits - snapshots.keys() or "comparison-timing.json" not in snapshots):
             raise ValueError("Campaign lacks scheduled samples or final derived comparisons")
-        if "comparison-timing.json" in snapshots:
+        if "comparison-timing.json" in snapshots and compare["schema"] == M5_SCHEMA:
+            from tools.fw_m5_benchmark import timing as m5_timing
+
+            timing = m5_timing({label: qualified_client(store, sample, clients[label])
+                                for label, sample in samples.items()})
+            if json.loads(store.fetch(snapshots["comparison-timing.json"]["public"])) != timing:
+                raise ValueError("Published M5 timing differs from archived receipts")
+        elif "comparison-timing.json" in snapshots:
             timing = {arm: dict(cold_s=clients[f"cold-{arm}"]["receipt_s"],
                                 warm=statistics([clients[f"warm-{n}-{arm}"]["receipt_s"] for n in range(1, 4)]))
                       for arm in compare["arms"]}
@@ -595,7 +656,8 @@ def verify_release(store, complete, all_replays, python):
             document = json.loads(store.fetch(snapshots[filename]["public"]))
             label, baseline = pairs[filename]
             verify_audit(store, document, (samples[baseline], samples[label]),
-                         (clients[baseline], clients[label]), python if all_replays else None)
+                         (clients[baseline], clients[label]), python if all_replays else None,
+                         scheduling=(filename.endswith("-scheduling.json") if compare["schema"] == M5_SCHEMA else None))
         summary[name] = dict(published=len(samples), scheduled=len(labels), conditioning=len(all_samples)-len(samples))
     if referenced != store.objects.keys():
         raise ValueError("Unaccounted publication object")
@@ -611,8 +673,8 @@ def verify_original(store, name, source):
         raw = child(source, label)
         expect = sample["original"]
         raw_result = read_result(raw)
-        flow, zips = archive_files(raw, raw_result)
-        if (set(expect) != FILES | zips | flow.keys()
+        flow, zips, files = archive_files(raw, raw_result)
+        if (set(expect) != files | zips | flow.keys()
                 or raw_result["blob_index"] != sample["original_blobs"]
                 or raw_result["mission_result"]["identity"] != sample["mission_identities"][0]):
             raise ValueError("Original sample inventory or identity differs")

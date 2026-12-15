@@ -516,3 +516,23 @@ def test_audit_rebinds_candidate_estimate_source_without_ignoring_other_differen
         altered["cases"]["variation"]["estimate"][field] = tampered
         with pytest.raises(ValueError, match="Archived .* differs from"):
             publication.verify_audit(store, altered, hands, clients, "python")
+
+
+def test_m5_schedule_has_two_distinct_published_pairs_and_requires_trace(tmp_path):
+    from tools.fw_m4_public import FILES, archive_files, audit_pairs
+
+    comparison = {"schema": "fw-m5-comparison-v1", "schedule": [
+        ["cold", ["queue-direct", "queue-powered-roll", "phase-powered-roll"]],
+    ]}
+    assert list(audit_pairs(comparison)) == [
+        ("audit-cold-reductions.json", "cold-queue-powered-roll", "cold-queue-direct"),
+        ("audit-cold-scheduling.json", "cold-queue-powered-roll", "cold-phase-powered-roll"),
+    ]
+    result = {"scheduler": {"mode": "queue"}, "flow5": {"comparisons": {}}, "blob_index": {}}
+    for name in FILES:
+        (tmp_path / name).touch()
+    with pytest.raises(ValueError, match="file inventory differs"):
+        archive_files(tmp_path, result)
+    (tmp_path / "worker-trace.json").touch()
+    (tmp_path / "request-allowances.json").touch()
+    assert archive_files(tmp_path, result)[2] == FILES | {"worker-trace.json", "request-allowances.json"}
