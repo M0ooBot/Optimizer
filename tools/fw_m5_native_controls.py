@@ -47,11 +47,17 @@ def _solve(label):
                      atmosphere={name: air[name] for name in ("pressure_pa", "temperature_k", "density_kg_m3")})
     state = evaluator.evaluate(condition, alpha_deg=5., elevator_deg=3., aileron_deg=-1.)
     observation = {name: state[name] for name in ("status", "gap", "loads", "avl", "profile")}
+    avl = observation["avl"]
+    counts = dict(avl["counts"])
+    elapsed = counts.pop("native_s")
+    observation["avl"] = dict(avl, counts=counts)
     if observation["profile"] is not None:
         observation["profile"] = {key: value for key, value in observation["profile"].items() if key != "timing_s"}
     return dict(observation_sha256=sha256(encoded(observation)).hexdigest(),
                 policy_sha256=evaluator.mission_bindings["profile"]["sha256"],
-                strips=len(observation["loads"]["strips"]), trace=list(_NATIVE_TRACE))
+                strips=len(observation["loads"]["strips"]), trace=list(_NATIVE_TRACE),
+                native_s=elapsed, totals=observation["loads"]["totals"],
+                cdcl_warning_count=observation["loads"]["solver"]["cdcl_warning_count"])
 
 
 def run(args):
