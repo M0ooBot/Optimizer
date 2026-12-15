@@ -294,9 +294,10 @@ def evaluate(args, *, runtime=None):
                       avl_attempts=runtime.attempts)
     write = perf_counter()
     ready = gzip.compress(encoded(result), compresslevel=1, mtime=0)
-    if runtime is not None:
-        runtime.check_commit()
-    atomic(args.output / "result.json.gz", ready)
+    if runtime is None:
+        atomic(args.output / "result.json.gz", ready)
+    else:
+        runtime.publish(args.output / "result.json.gz", ready)
     directory = os.open(args.output, os.O_DIRECTORY)
     try:
         os.fsync(directory)

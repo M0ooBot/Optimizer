@@ -127,9 +127,40 @@ class Runtime:
         if self.deadline is not None and perf_counter() >= self.deadline:
             raise TimeoutError("Routine request deadline expired")
 
+    def publish(self, path, payload):
+        staging = path.with_suffix(".pending")
+        try:
+            atomic(staging, payload)
+            self.check_commit()
+            staging.replace(path)
+        finally:
+            staging.unlink(missing_ok=True)
+
+    def freeze_allowances(self, rows):
+        from tools.fw_m4_benchmark import reserve_wave
+
+        # Reserve the complete direct roll roster up front. Eligibility can
+        # release work later, but cannot increase the original request bound.
+        by_case = reserve_wave("ready", rows, rows, None, None, self.args.switches)
+        budget = self.config["memory_mib"]
+        cannot_fit = {row["id"]: case_memory(row) for row in rows if case_memory(row) > budget}
+        if MEMORY_MIB["vsm"] > budget:
+            cannot_fit["vsm"] = MEMORY_MIB["vsm"]
+        if self.args.flow5 and MEMORY_MIB["flow5"] > budget:
+            cannot_fit["flow5"] = MEMORY_MIB["flow5"]
+        if cannot_fit:
+            raise ValueError(f"Required work cannot fit alone in {budget} MiB: {cannot_fit}")
+        atomic(self.args.output / "request-allowances.json", encoded(dict(
+            avl_points_by_case=by_case, avl_points=sum(by_case.values()), avl_automatic_retries=0,
+            vsm_states=13, vsm_native_calls=104, flow5_cases=2 if self.args.flow5 else 0,
+            flow5_invocations=4 if self.args.flow5 else 0, memory_mib=budget,
+            cpu_slots=self.config["cpu_slots"], math_threads=1,
+        )))
+
     @contextmanager
     def pool(self, mission, rows):
         args, config = self.args, self.config
+        self.freeze_allowances(rows)
         self.rows = {row["id"]: row for row in rows}
         self.events = Events(args.output / "worker-events")
         pool = RequestPool(dict(case=_case, sweep=run_sweep, flow=_flow), _init,
