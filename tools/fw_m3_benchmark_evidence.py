@@ -17,15 +17,16 @@ def encoded(value):
 
 
 def atomic(path, data):
-    with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-        temp = Path(stream.name)
-        try:
+    stream = NamedTemporaryFile(dir=path.parent, delete=False)
+    temp = Path(stream.name)
+    try:
+        with stream:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-            temp.replace(path)
-        finally:
-            temp.unlink(missing_ok=True)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 class BlobWriter:
