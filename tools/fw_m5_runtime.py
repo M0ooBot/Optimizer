@@ -216,8 +216,21 @@ class Runtime:
 
         return run_ready_queue(mission, submit_case=submit_case, submit_sweep=self.sweep, submit_flow=self.flow,
                                workers=self.args.workers, memory_mib=self.executor.memory_mib,
-                               switches=self.args.switches, emit=emit, drain=drain, flow_enabled=self.args.flow5)
+                               switches=self.args.switches, emit=emit, drain=drain, flow_enabled=self.args.flow5,
+                               verify_alias=partial(verify_exact_alias, fetch=fetch))
 
+
+def verify_exact_alias(source, paths, *, fetch):
+    from planeopt.fw_successor_mission import fingerprint
+    from tools.fw_m3_benchmark import sparse
+
+    if (not paths["case"] or paths["missing_native"]
+            or len(paths["attempts"]) != source["counts"].get("operating_points", 0)):
+        raise ValueError(f"Exact alias source has incomplete evidence: {source['id']}")
+    dense = json.loads(fetch(paths["case"]))
+    if (encoded(sparse(dense)) != encoded(source)
+            or fingerprint(dense["state"]) != source["observation_hashes"]["full"]):
+        raise ValueError(f"Exact alias source evidence differs: {source['id']}")
 
 def evaluate(args):
     from tools.fw_m4_benchmark import evaluate as evaluate_m4

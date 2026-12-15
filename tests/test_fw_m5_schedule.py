@@ -25,7 +25,7 @@ class Trim(Direct):
         return state
 
 
-def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=()):
+def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=(), alias_verifier=None):
     delays = delays or {}
     events, submissions = [], []
 
@@ -79,7 +79,7 @@ def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_poo
         result = run_ready_queue(mission, submit_case=submit_case, submit_sweep=submit_sweep,
                                  submit_flow=submit_flow, workers=workers, memory_mib=memory,
                                  switches=switches, emit=lambda **event: events.append(event), drain=lambda: None,
-                                 flow_enabled=flow)
+                                 flow_enabled=flow, verify_alias=alias_verifier)
     return result, events, submissions
 
 
@@ -184,7 +184,7 @@ def test_coincident_endpoints_and_final_roll_authority(mission):
             placement["cg_xyz_m"] = mission["primary"]["placements"][0]["cg_xyz_m"]
     delayed = "cold-expected.cruise.pack_aft.level"
     result, events, _ = replay(mission, switches=("roll",), delays={delayed: .15})
-    assert result["trace"]["warm-expected.grid.grid-8.off"]["memory_mib"] == 64
+    assert result["trace"]["warm-expected.grid.grid-8.off"]["memory_mib"] == 0
     provisional = result["observations"]["provisional_cg_stability"]
     assert all(provisional["grid"][f"warm-expected.grid.grid-{index}.off"]["status"] != "pending"
                for index in (0, 8))
@@ -197,3 +197,77 @@ def test_coincident_endpoints_and_final_roll_authority(mission):
     assert observed == set(roll_authority[-1]["direct_candidates"])
     assert len(observed) == 12
     assert all(result["trace"][key]["submitted_at"] > result["trace"][delayed]["completed_at"] for key in observed)
+
+
+def test_alias_publishes_with_other_workers_busy_and_uses_no_slot(mission):
+    forward = "warm-expected.cruise.pack_forward.off"
+    aft = "warm-expected.grid.grid-8.off"
+    alias = "warm-expected.grid.grid-0.off"
+    delayed = ["warm-expected.cruise.pack_aft.off", "warm-expected.launch.initial.off",
+               "warm-expected.launch.established.off"]
+    result, events, submissions = replay(mission, delays={forward: .12, **dict.fromkeys(delayed, .27)})
+    trace = result["trace"]
+    assert trace[alias]["kind"] == "alias"
+    assert trace[alias]["dependencies"] == [forward]
+    assert trace[alias]["shared_from"] == forward
+    assert "submitted_at" not in trace[alias]
+    assert alias not in submissions
+    assert all(alias not in job["scope"] for job in result["jobs"])
+    assert result["evidence"][alias] == dict(worker=None, case=None, attempts={}, missing_native=[])
+    event, = [event for event in events if event.get("case_id") == alias]
+    assert event["execution"] == "reused" and event["counts"] == {}
+    assert all(trace[key]["submitted_at"] < event["at"] < trace[key]["completed_at"] for key in delayed)
+    assert trace[alias]["completed_at"] < trace["warm-expected.cruise.pack_forward.level"]["submitted_at"]
+    assert result["observations"]["provisional_cg_stability"]["at"] >= max(event["at"], trace[aft]["completed_at"])
+    merged = merge_mission_batches(mission, result["batches"])
+    assert merged["records"][alias]["observation_hashes"] == merged["records"][forward]["observation_hashes"]
+
+
+def test_bad_source_does_not_forward(mission):
+    checked = []
+
+    def reject(source, paths):
+        checked.append(source["id"])
+        raise ValueError("Exact alias source evidence differs")
+
+    with pytest.raises(ValueError, match="Exact alias source evidence differs"):
+        replay(mission, alias_verifier=reject)
+    assert checked == ["warm-expected.cruise.pack_forward.off"]
+
+
+def test_runtime_alias_proof_rejects_altered_or_incomplete_evidence(mission):
+    from tools.fw_m3_benchmark import sparse
+    from tools.fw_m3_benchmark_evidence import encoded
+    from tools.fw_m5_runtime import verify_exact_alias
+
+    key = "warm-expected.cruise.pack_forward.off"
+    record = run_mission(mission, Trim(), scope=[key], bindings=BINDING)["records"][key]
+    expected = sparse(record)
+    paths = dict(case="proof", missing_native=[], attempts={"1": {}})
+    verify_exact_alias(expected, paths, fetch=lambda _: encoded(record))
+    with pytest.raises(ValueError, match="incomplete evidence"):
+        verify_exact_alias(expected, paths | {"attempts": {}}, fetch=lambda _: encoded(record))
+    altered = dict(record, state=dict(record["state"], loads={"strips": []}))
+    with pytest.raises(ValueError, match="source evidence differs"):
+        verify_exact_alias(expected, paths, fetch=lambda _: encoded(altered))
+
+
+def test_offline_endpoint_replay_keeps_real_and_counterfactual_receipts_distinct():
+    from tools.fw_m5_alias_replay import AFT_ENDPOINT, FORWARD_ALIAS, FORWARD_SOURCE, replay
+
+    events = [
+        dict(event="case", case_id=FORWARD_SOURCE, received_s=37.35, execution="dispatched"),
+        dict(event="case", case_id=AFT_ENDPOINT, received_s=44.59, execution="dispatched"),
+        dict(event="case", case_id=FORWARD_ALIAS, received_s=147.8607, execution="reused", counts={}),
+        dict(event="provisional_cg_stability", received_s=147.8608,
+             grid={key: dict(status="supported", W2={"assessment": "marginal"})
+                   for key in (AFT_ENDPOINT, FORWARD_ALIAS)},
+             cruise={FORWARD_SOURCE: dict(W6="fail", W12="fail")}),
+    ]
+    result = replay(events)
+    assert result["recorded_provisional_cg_receipt_s"] == 147.8608
+    assert result["immediate_alias_availability_proxy_s"] == 44.59
+    assert result["difference_from_proxy_s"] == pytest.approx(103.2708)
+    events[2]["counts"] = {"operating_points": 1}
+    with pytest.raises(ValueError, match="verified forward alias"):
+        replay(events)

@@ -2,10 +2,13 @@
 
 from concurrent.futures import FIRST_COMPLETED, wait
 from time import perf_counter
+from types import SimpleNamespace
 
 from .fw_successor_flow import PHASES, run_flow5, select_flow5
-from .fw_successor_mission import _common, _state_key, _travel, build_roster, full_day_guard
-from .fw_successor_reduction import estimate_roll, roll_schedule
+from .fw_successor_mission import (
+    _common, _state_key, _travel, build_roster, full_day_guard, run_mission,
+)
+from .fw_successor_reduction import build_reduction, estimate_roll, roll_schedule
 
 
 # The twelve-panel stock AVL process reaches 1.16 GiB RSS before Python overhead.
@@ -76,7 +79,7 @@ def _observation(grid, cruise, records):
 
 
 def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers, memory_mib,
-                    switches, emit, drain, flow_enabled=True):
+                    switches, emit, drain, flow_enabled=True, verify_alias=None):
     """Use bounded submission and consume completed batches before dispatching dependants."""
     if workers < 1 or memory_mib < 1:
         raise ValueError("Worker and memory budgets must be positive")
@@ -98,6 +101,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                        for phase, kind, mode, _, _ in PHASES}
     records, evidence, batches, jobs, observations = {}, {}, [], [], {}
     flow_parts, nodes, in_flight, trace = {}, {}, {}, {}
+    local_case_events, aliases = [], {}
     active_memory = 0
     previous_roll = None
     vsm = None
@@ -121,8 +125,13 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 if producer != key:
                     dependencies.add(producer)
                     reused = True
-        add(key, "case", dependencies, _priority(row, endpoints, mission["forward"]),
-            case_memory(row, reused=reused))
+                    # Cruise checks may depend on installed inertia and reserve energy.
+                    # The other phases assess shared state using declared inputs alone.
+                    if row["phase"] != "cruise":
+                        aliases[key] = producer
+                        dependencies = {producer}
+        add(key, "alias" if key in aliases else "case", dependencies,
+            _priority(row, endpoints, mission["forward"]), 0 if key in aliases else case_memory(row, reused=reused))
     if mission.get("low_speed") is not None:
         add("vsm", "sweep", (), 2, MEMORY_MIB["vsm"])
     for phase, candidates in flow_candidates.items():
@@ -180,6 +189,55 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         emit(event="provisional_roll", at=perf_counter(), common_deg=cap, authority=authority,
              status="provisional", estimates=estimates, direct_candidates=list(candidates))
 
+    def record_case(key, batch, paths):
+        if set(batch["records"]) != {key} or set(paths) != {key} or key in records:
+            raise ValueError(f"Unexpected or duplicate ready queue case result for {key}")
+        if batches and batch["identity"] != batches[0]["identity"]:
+            raise ValueError(f"Ready queue case result uses different bindings for {key}")
+        batches.append(batch)
+        records.update(batch["records"])
+        evidence.update(paths)
+        settled.add(key)
+
+    def forward_alias(key):
+        started = perf_counter()
+        producer = aliases[key]
+        prior = dict(identity=batches[0]["identity"], identity_data=batches[0]["identity_data"],
+                     records={producer: records[producer]})
+        source = records[producer]
+        if source["execution"] != "dispatched":
+            raise ValueError(f"Exact alias has no dispatched source: {key}")
+        if verify_alias is not None:
+            verify_alias(source, evidence[producer])
+        binding = prior["identity_data"]
+        evaluator = SimpleNamespace(mission_bindings=binding["solver"])
+        reduction = build_reduction(
+            switches, mission, prior=prior,
+            previous_roll_common_deg=binding.get("reduction", {}).get("previous_roll_common_deg"),
+        ) if switches else None
+        batch = run_mission(mission, evaluator, scope=[key], prior=prior, quantities=binding["quantities"],
+                            day_stall=binding["day_stall"], run_id=binding["run_id"], reduction=reduction)
+        row = batch["records"][key]
+        if row["execution"] != "reused" or row["shared_from"] != producer or row["counts"]:
+            raise ValueError(f"Exact alias did not reuse its source: {key}")
+        record_case(key, batch, {key: dict(worker=None, case=None, attempts={}, missing_native=[])})
+        del pending[key]
+        completed = perf_counter()
+        trace[key].update(ready_at=started, completed_at=completed, status="settled",
+                          shared_from=producer, interval_source="coordinator publication")
+        state = row["state"]
+        event = dict(event="case", at=completed, started=started, writes_s=0., case_id=key, phase=row["phase"],
+                     worker=None, status=state["status"], execution="reused", counts={},
+                     method="bound exact observation",
+                     values={name: state[name] for name in ("lift_n", "elevator_deg", "thrust_n",
+                                                            "electrical_power_w", "climb_rate_m_s") if name in state})
+        local_case_events.append(event)
+        emit(**event)
+        publish_observations(key)
+
+    aliases_by_producer = {}
+    for key, producer in aliases.items():
+        aliases_by_producer.setdefault(producer, []).append(key)
     while pending or in_flight:
         ready = [(key, *job) for key, job in pending.items() if job[1] <= settled]
         for key, _, _, _, _ in ready:
@@ -228,16 +286,12 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             trace[key].update(completed_at=received, status="settled")
             if kind == "case":
                 batch, paths, job = value
-                if set(batch["records"]) != {key} or set(paths) != {key} or key in records:
-                    raise ValueError(f"Unexpected or duplicate ready queue case result for {key}")
-                if batches and batch["identity"] != batches[0]["identity"]:
-                    raise ValueError(f"Ready queue case result uses different bindings for {key}")
-                batches.append(batch)
-                records.update(batch["records"])
-                evidence.update(paths)
+                record_case(key, batch, paths)
                 jobs.append(dict(job, wave="ready", submitted=trace[key]["submitted_at"], received=received))
                 trace[key].update(started_at=job["started"], worker_finished_at=job["finished"])
                 publish_observations(key)
+                for alias in aliases_by_producer.get(key, ()):
+                    forward_alias(alias)
             elif kind == "sweep":
                 vsm = value
                 trace[key].update(started_at=vsm["started"], worker_finished_at=vsm["finished"])
@@ -259,4 +313,4 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         for name, count in part["counts"].items():
             flow["counts"][name] += count
     return dict(batches=batches, evidence=evidence, jobs=jobs, vsm=vsm, flow5=flow,
-                trace=trace, observations=observations)
+                trace=trace, observations=observations, local_case_events=local_case_events)

@@ -208,6 +208,7 @@ def evaluate(args, *, runtime=None):
         outcome = None
         if runtime is not None and runtime.config["mode"] == "queue":
             outcome = runtime.queue(mission, fetch, drain)
+            case_events.extend(outcome["local_case_events"])
             batches, evidence, jobs, vsm, flow5 = (outcome[key] for key in
                                                    ("batches", "evidence", "jobs", "vsm", "flow5"))
             final_prior = dict(identity_data=batches[0]["identity_data"],
