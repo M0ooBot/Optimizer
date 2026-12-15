@@ -41,6 +41,8 @@ def frozen_outcomes(result, vsm):
     samples = vsm["samples"]
     if len(samples) != 9 or sum(bool(row["operating_supported"]) for row in samples) != 4:
         failures.append("Four supported VSM states out of nine must be preserved")
+    if vsm["events"]["wing"]["status"] != "unresolved":
+        failures.append("VSM peak was promoted without supported flanks")
     for req in ("W5", "W7", "P1", "W9", "W10"):
         if report["requirements"][req]["assessment"] != "unresolved":
             failures.append(f"{req} must remain open")
