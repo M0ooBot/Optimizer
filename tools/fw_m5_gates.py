@@ -1,0 +1,79 @@
+"""Review frozen B19 outcomes and preserve M5 pair disqualifiers."""
+
+from tools.fw_m4_benchmark_comparison import finite_number
+from tools.fw_m4_results_review import review as review_m4
+
+
+UNRESOLVED = {
+    "cold-high.launch.initial.level", "warm-expected.launch.initial.full",
+    "warm-expected.launch.initial.level", "warm-high.launch.initial.level",
+}
+FLOW5 = {"cruise": "warm-expected.cruise.pack_aft.level",
+         "climb": "warm-expected.launch.initial.steady"}
+SIGNED_GOVERNORS = {
+    (speed, sign): f"warm-expected.launch.{point}.off.roll.{direction}.{pitch}"
+    for speed, point, pitch in ((8, "initial", "low"), (10, "established", "nominal"))
+    for sign, direction in ((-1, "minus"), (1, "plus"))
+}
+
+
+def frozen_outcomes(result, vsm):
+    mission = result["mission_result"]
+    rows, report = mission["records"], mission["report"]
+    failures = []
+    for req in ("W6", "W12"):
+        stability = report["cruise_stability"][req]
+        failed = [key for key, row in stability["cases"].items() if row["assessment"] == "fail"]
+        if len(failed) != 24 or (stability["governing"] or {}).get("case_id") != "warm-high.cruise.pack_aft.off":
+            failures.append(f"{req} cruise failures or overall governor changed")
+    grid = report["grid"]
+    if grid["status"] != "inconclusive" or grid["counts"] != {"marginal": 9} or grid["proposed_station_m"] is not None:
+        failures.append("Nine marginal direct grid outcomes and the inconclusive proposal must be preserved")
+    unresolved = {key: row["state"].get("gap") for key, row in rows.items()
+                  if row["execution"] == "dispatched" and row["state"]["status"] != "supported"}
+    if set(unresolved) != UNRESOLVED or set(unresolved.values()) != {"Incomplete matched strip profile drag"}:
+        failures.append("Dispatched primary profile gaps changed")
+    flow = result["flow5"]["comparisons"]
+    if {phase: row["case_id"] for phase, row in flow.items()} != FLOW5 or not all(
+        row["pitch_discrepancy"] for row in flow.values()
+    ):
+        failures.append("Eligible flow5 case identity or pitch warning changed")
+    samples = vsm["samples"]
+    if len(samples) != 9 or sum(bool(row["operating_supported"]) for row in samples) != 4:
+        failures.append("Four supported VSM states out of nine must be preserved")
+    for req in ("W5", "W7", "P1", "W9", "W10"):
+        if report["requirements"][req]["assessment"] != "unresolved":
+            failures.append(f"{req} must remain open")
+    roll = {key: row for key, row in rows.items() if row["phase"] == "roll"}
+    combined = "roll" in result["switches"]
+    estimates = [key for key, row in roll.items()
+                 if row.get("reduction_estimate") or row["state"].get("reduction_estimate")]
+    estimate_only = [key for key, row in roll.items() if row["execution"] == "estimate-only"]
+    if len(roll) != 48 or (combined and (len(estimates) != 48 or len(estimate_only) != 36)):
+        failures.append("Roll estimate or direct-matrix coverage changed")
+    signed = {}
+    for (speed, sign), expected in SIGNED_GOVERNORS.items():
+        ranked = sorted((row["state"]["travel_margin_deg"], key) for key, row in roll.items()
+                        if row["condition"]["speed_m_s"] == speed and row["sign"] == sign
+                        and row["execution"] == "dispatched"
+                        and finite_number(row["state"].get("travel_margin_deg")))
+        signed[expected] = dict(governing=ranked[0] if ranked else None,
+                                observed=roll.get(expected, {}).get("execution") == "dispatched",
+                                rank=next((i for i, (_, key) in enumerate(ranked, 1) if key == expected), None))
+        if signed[expected]["rank"] != 1:
+            failures.append(f"Direct signed roll governor changed or missed for {expected}")
+    return dict(failures=failures, unresolved_dispatched=unresolved,
+                signed_roll_governors=signed, estimate_only=estimate_only)
+
+
+def review(paired, reports, vsm, *, scheduling):
+    report = review_m4(paired, *reports)
+    report["frozen_outcomes"] = [frozen_outcomes(result, sweep) for result, sweep in zip(reports, vsm, strict=True)]
+    report["qualifies"] = (not report["disqualifiers"]
+                           and not any(item["failures"] for item in report["frozen_outcomes"]))
+    if scheduling:
+        fields = ("applicability", "coverage", "decision")
+        report["scheduler_disagreements"] = {field: paired["disagreements"][field] for field in fields}
+        if any(report["scheduler_disagreements"].values()):
+            report["qualifies"] = False
+    return report

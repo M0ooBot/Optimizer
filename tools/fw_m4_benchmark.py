@@ -472,6 +472,10 @@ def publish_provenance(args):
     stamp = m3_provenance(args)
     files = [*sorted((ROOT / "tools").glob("fw_m4_bench*.py")), LEDGER,
              FROZEN_PROVENANCE, STUDY / "m4/reduction-protocol.md", CAMPAIGN_PROTOCOL, args.mission]
+    if getattr(args, "scheduler", None) is not None:
+        files.extend(sorted((ROOT / "tools").glob("fw_m5_*.py")))
+        files.extend((STUDY / "m5/campaign-protocol.md", ROOT / "docs/FW_ROUTINE_EXECUTION.md"))
+        stamp["scheduler"] = args.scheduler
     with gzip.open(args.output / "m4-source.tar.gz", "wb", compresslevel=1) as stream:
         with tar_open(fileobj=stream, mode="w|") as archive:
             for path in files:
@@ -505,9 +509,12 @@ def request(args, child, startup):
         pressure = system_load()
         with RequestSampler(child.pid) as sample:
             submitted = perf_counter()
-            print(json.dumps(dict(output=str(args.output), label=args.label,
-                                  flow5=args.flow5, switches=sorted(args.switches), chords=12,
-                                  polar="primary")), file=child.stdin, flush=True)
+            request_options = dict(output=str(args.output), label=args.label,
+                                   flow5=args.flow5, switches=sorted(args.switches),
+                                   chords=12, polar="primary")
+            if getattr(args, "scheduler", None) is not None:
+                request_options["scheduler"] = args.scheduler
+            print(json.dumps(request_options), file=child.stdin, flush=True)
             with (args.output / "client-events.jsonl").open("x", encoding="utf8") as log:
                 for line in child.stdout:
                     received = perf_counter()-submitted
