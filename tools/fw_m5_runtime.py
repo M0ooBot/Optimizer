@@ -8,7 +8,7 @@ import os
 import signal
 from time import perf_counter
 
-from planeopt.fw_m5_pool import RequestPool
+from planeopt.fw_m5_pool import RequestPool, memory_capacity_mib
 from planeopt.fw_m5_schedule import MEMORY_MIB, case_memory, run_ready_queue
 from planeopt.fw_successor_direct_avl import ATTEMPT_TRACE
 from planeopt.fw_successor_flow import run_flow5
@@ -142,7 +142,8 @@ class Runtime:
         # Reserve the complete direct roll roster up front. Eligibility can
         # release work later, but cannot increase the original request bound.
         by_case = reserve_wave("ready", rows, rows, None, None, self.args.switches)
-        budget = self.config["memory_mib"]
+        host_total, host_available = memory_capacity_mib()
+        budget = min(self.config["memory_mib"], host_total)
         cannot_fit = {row["id"]: case_memory(row) for row in rows if case_memory(row) > budget}
         if MEMORY_MIB["vsm"] > budget:
             cannot_fit["vsm"] = MEMORY_MIB["vsm"]
@@ -155,6 +156,7 @@ class Runtime:
             vsm_states=13, vsm_native_calls=104, flow5_cases=2 if self.args.flow5 else 0,
             flow5_invocations=4 if self.args.flow5 else 0, memory_mib=budget,
             cpu_slots=self.config["cpu_slots"], math_threads=1,
+            host_total_mib=host_total, initial_host_available_mib=host_available,
         )))
 
     @contextmanager
@@ -188,8 +190,8 @@ class Runtime:
             emit(**event)
         return events
 
-    def case(self, scope, prior, reduction=None):
-        cost = max(1, *(case_memory(self.rows[key]) for key in scope))
+    def case(self, scope, prior, reduction=None, *, memory_mib=None):
+        cost = memory_mib if memory_mib is not None else max(1, *(case_memory(self.rows[key]) for key in scope))
         return self.executor.submit(tuple(scope), "case", scope, prior, reduction, memory_mib=cost)
 
     def sweep(self):
@@ -204,16 +206,16 @@ class Runtime:
         from tools.fw_m4_benchmark import dense_case
         from tools.fw_m3_benchmark import emit
 
-        def submit_case(scope, prior, evidence):
+        def submit_case(scope, prior, evidence, *, memory_mib=None):
             reduction = None
             if self.args.switches:
                 read = (partial(dense_case, prior["records"],
                                 {key: item["case"] for key, item in evidence.items()}, fetch) if prior else None)
                 reduction = build_reduction(self.args.switches, mission, prior=prior, read_case=read)
-            return self.case(scope, prior, reduction)
+            return self.case(scope, prior, reduction, memory_mib=memory_mib)
 
         return run_ready_queue(mission, submit_case=submit_case, submit_sweep=self.sweep, submit_flow=self.flow,
-                               workers=self.args.workers, memory_mib=self.config["memory_mib"],
+                               workers=self.args.workers, memory_mib=self.executor.memory_mib,
                                switches=self.args.switches, emit=emit, drain=drain, flow_enabled=self.args.flow5)
 
 

@@ -291,6 +291,7 @@ def evaluate(args, *, runtime=None):
         result.update(scheduler=runtime.config, dependency_trace=outcome["trace"] if outcome else {},
                       observations=outcome["observations"] if outcome else {},
                       worker_trace_sha256=sha256((args.output / "worker-trace.json").read_bytes()).hexdigest(),
+                      request_allowances_sha256=sha256((args.output / "request-allowances.json").read_bytes()).hexdigest(),
                       avl_attempts=runtime.attempts)
     write = perf_counter()
     ready = gzip.compress(encoded(result), compresslevel=1, mtime=0)

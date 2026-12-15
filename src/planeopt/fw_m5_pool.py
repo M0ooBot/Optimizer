@@ -18,6 +18,24 @@ from traceback import format_exc
 import psutil
 
 
+def memory_capacity_mib():
+    """Bound host availability by the current Linux cgroup when it has a cap."""
+    memory = psutil.virtual_memory()
+    total, available = memory.total, memory.available
+    group = Path("/sys/fs/cgroup")
+    with suppress(OSError, ValueError, StopIteration):
+        relative = next(line.split("::", 1)[1] for line in Path("/proc/self/cgroup").read_text().splitlines()
+                        if line.startswith("0::"))
+        group = group / relative.lstrip("/")
+        limit_text = (group / "memory.max").read_text().strip()
+        if limit_text != "max":
+            limit = int(limit_text)
+            used = int((group / "memory.current").read_text())
+            total = min(total, limit)
+            available = min(available, max(0, limit-used))
+    return total // 2**20, available // 2**20
+
+
 class WorkerFailure(RuntimeError):
     """An infrastructure failure that invalidates publication."""
 
@@ -161,7 +179,9 @@ class RequestPool:
         if not (1 <= workers <= cpu_slots <= len(os.sched_getaffinity(0)) and memory_mib > 0):
             raise ValueError("Invalid request worker, CPU or memory capacity")
         self.cpu_slots = cpu_slots
-        self.memory_mib = memory_mib
+        self.host_total_mib, self.initial_available_mib = memory_capacity_mib()
+        self.memory_mib = min(memory_mib, self.host_total_mib)
+        self._physical_waiting = set()
         self.cutoff = cutoff
         self.events = []
         self.peak_rss_bytes = 0
@@ -225,6 +245,11 @@ class RequestPool:
         memory = sum(max(job.memory_mib, usage.get(index, 0)) for index, (job, _) in self._running.items())
         cpus = sum(job.cpus for job, _ in self._running.values())
         idle = {index for index in range(len(self._slots)) if index not in self._running}
+        if not self._waiting:
+            return
+        _, available = memory_capacity_mib()
+        outstanding = sum(max(0, job.memory_mib-usage.get(index, 0))
+                          for index, (job, _) in self._running.items())
         while idle - self._resetting and self._waiting:
             job = min(self._waiting, key=lambda item: (item.priority, item.submitted))
             if memory + job.memory_mib > self.memory_mib or cpus + job.cpus > self.cpu_slots:
@@ -244,12 +269,21 @@ class RequestPool:
                     self._event("pool_reset_requested", slot_pid=self._slots[reset][0].pid,
                                 resident_memory_mib=usage[reset], waiting_job=str(job.key))
                 break
+            new_claim = max(0, job.memory_mib-usage.get(index, 0))
+            if outstanding + new_claim > available:
+                if job.key not in self._physical_waiting:
+                    self._physical_waiting.add(job.key)
+                    self._event("pool_wait_host_memory", job=str(job.key), available_memory_mib=available,
+                                outstanding_memory_mib=outstanding, additional_memory_mib=new_claim)
+                break
+            self._physical_waiting.discard(job.key)
             self._waiting.remove(job)
             if not job.future.set_running_or_notify_cancel():
                 del self._jobs[job.key]
                 continue
             idle.remove(index)
             memory += claimed
+            outstanding += new_claim
             cpus += job.cpus
             self._serial += 1
             path = Path(self._directory.name) / str(self._serial)
@@ -257,7 +291,8 @@ class RequestPool:
             process, pipe = self._slots[index]
             self._event("pool_start", job=str(job.key), slot_pid=process.pid,
                         queue_wait_s=perf_counter()-job.submitted, idle_memory_mib=headroom,
-                        reserved_memory_mib=memory, reserved_cpus=cpus, total_accounted_memory_mib=memory+headroom)
+                        reserved_memory_mib=memory, reserved_cpus=cpus, total_accounted_memory_mib=memory+headroom,
+                        available_host_memory_mib=available, outstanding_host_memory_mib=outstanding)
             with path.with_suffix(".request").open("wb") as output:
                 pickle.dump((job.operation, job.args), output, protocol=pickle.HIGHEST_PROTOCOL)
             pipe.send(path)
