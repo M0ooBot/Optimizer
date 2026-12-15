@@ -74,6 +74,14 @@ def review(paired, reports, vsm, *, scheduling):
     if scheduling:
         fields = ("applicability", "coverage", "decision")
         report["scheduler_disagreements"] = {field: paired["disagreements"][field] for field in fields}
-        if any(report["scheduler_disagreements"].values()):
+        counters = ("direct_evaluations", "electrical_solves", "lifting_line_attempts",
+                    "native_invocations", "operating_points", "process_starts", "retries",
+                    "requested_cases", "scheduled_tasks", "trim_iterations")
+        counts = [{key: result["counts"].get(key, 0) for key in counters} |
+                  {"vsm": result["vsm"]["counts"], "flow5": result["flow5"]["counts"]}
+                  for result in reports]
+        report["native_work_changes"] = {key: [counts[0][key], counts[1][key]]
+                                         for key in counts[0] if counts[0][key] != counts[1][key]}
+        if any(report["scheduler_disagreements"].values()) or report["native_work_changes"]:
             report["qualifies"] = False
     return report

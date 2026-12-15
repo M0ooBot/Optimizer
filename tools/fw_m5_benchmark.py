@@ -79,7 +79,9 @@ def service(args):
 
 def binding(args):
     frozen = m4.campaign_binding(args)
-    files = [*sorted((m4.ROOT / "tools").glob("fw_m5_*.py")), PROTOCOL,
+    files = [*(m4.ROOT / "tools" / name for name in (
+                 "fw_m5_benchmark.py", "fw_m5_runtime.py", "fw_m5_gates.py", "fw_m5_archive.py",
+                 "fw_m4_results_review.py")), PROTOCOL,
              m4.ROOT / "docs/FW_ROUTINE_EXECUTION.md",
              m4.ROOT / "docs/FW_SOLVER_IMPLEMENTATION.md"]
     actual_inputs = {file.relative_to(args.inputs).as_posix(): sha256(file.read_bytes()).hexdigest()
@@ -116,18 +118,20 @@ def unused_folder(output, prefix):
 
 
 def sample(args, folder, name, round_name, services, stack):
+    options = sample_options(args, folder, name)
     if (folder / "client.json").exists():
-        return validate_sample(folder)
+        return validate_sample(folder, expected=options)
     if folder.exists():
         folder.rename(unused_folder(args.output, f"interrupted-{folder.name}"))
     if name not in services:
         services[name] = stack.enter_context(service(args))
         if round_name != "cold":
             recovery = unused_folder(args.output, f"recovery-{folder.name}")
-            m4.request(sample_options(args, recovery, name), *services[name])
-            validate_sample(recovery)
-    m4.request(sample_options(args, folder, name), *services[name])
-    return validate_sample(folder)
+            warm = sample_options(args, recovery, name)
+            m4.request(warm, *services[name])
+            validate_sample(recovery, expected=warm)
+    m4.request(options, *services[name])
+    return validate_sample(folder, expected=options)
 
 
 def compare(args):
@@ -161,11 +165,17 @@ def compare(args):
 
 
 def analyze(output):
+    manifest = m4.read_json(output / "comparison.json")
     samples = {}
     for round_name, order in schedule():
         for name in order:
             label = f"{round_name}-{name}"
-            samples[label] = validate_sample(output / label)
+            arm = manifest["arms"][name]
+            expected = argparse.Namespace(label=label, switches=arm["switches"],
+                                          scheduler=dict(mode=arm["mode"], cpu_slots=len(manifest["cpus"]),
+                                                         memory_mib=manifest["memory_mib"],
+                                                         retained=manifest["retained"]))
+            samples[label] = validate_sample(output / label, expected=expected)
         for kind, (direct, candidate) in PAIRS.items():
             write_audit(output, round_name, kind, direct, candidate)
     atomic(output / "comparison-timing.json", encoded(timing(samples)))
@@ -210,11 +220,15 @@ def timing(samples):
     return result
 
 
-def validate_sample(folder):
+def validate_sample(folder, *, expected=None):
     client = m4.read_json(folder / "client.json")
     result = m4.read_result(folder, client)
     if not result["full_routine_measured"] or any((folder / name).exists() for name in ("sessions", "blobs")):
         raise ValueError(f"Incomplete routine publication or scratch cleanup: {folder}")
+    if expected is not None and (client["label"] != expected.label
+                                 or result.get("scheduler") != expected.scheduler
+                                 or result["switches"] != sorted(expected.switches)):
+        raise ValueError(f"Sample does not match the frozen comparison arm: {folder}")
     if result.get("scheduler") is not None:
         trace_path = folder / "worker-trace.json"
         if sha256(trace_path.read_bytes()).hexdigest() != result["worker_trace_sha256"]:
