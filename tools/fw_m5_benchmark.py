@@ -209,6 +209,7 @@ def timing(samples):
             arm[key] = dict(cold_s=observed("cold"), warm_s=warm,
                             warm=m4.statistics(warm) if None not in warm else None)
         result[name] = arm
+    result["sample_stages"] = {key: client["stages"] for key, client in samples.items()}
     result["paired_receipt"] = {}
     for kind, (control, candidate) in PAIRS.items():
         baseline = result[control]["receipt"]["warm"]["median_s"]
@@ -242,9 +243,19 @@ def validate_sample(folder, *, expected=None):
         events = [json.loads(line) for line in stream]
     if not events or events[-1]["event"] != "result" or events[-1]["sha256"] != client["result_sha256"]:
         raise ValueError(f"Committed receipt is absent or mismatched: {folder}")
-    client["first_s"].update(cg_timings(events, result["mission_result"]["records"]))
-    client["targets"] = m4.observation_targets(client["first_s"], client["receipt_s"], True)
-    return client
+    return qualified_receipt(result, client, events)
+
+
+def qualified_receipt(result, client, events):
+    first = client["first_s"] | cg_timings(events, result["mission_result"]["records"])
+    stages = {key: client[key] for key in ("startup_s", "provenance_s", "committed_s",
+                                           "publication_s", "committed_reply_delivery_s")}
+    stages.update({key: result[key] for key in ("cleanup_s", "partition_s", "verification_s", "flow5_s")})
+    stages["summed_avl_native_s"] = result["counts"].get("native_s", 0)
+    stages["vsm_worker_s"] = result["vsm"]["timing_s"]
+    stages["avl_process_starts"] = result["counts"].get("process_starts", 0)
+    return dict(client, first_s=first, stages=stages,
+                targets=m4.observation_targets(first, client["receipt_s"], True))
 
 
 def cg_timings(events, records):
@@ -263,7 +274,8 @@ def cg_timings(events, records):
                 observed.setdefault(kind, event["received_s"])
         elif kind == "provisional_cg_stability":
             grid_rows = event["grid"]
-            if (len(endpoints) == 2 and endpoints <= grid_rows.keys() and event["cruise"]
+            if (len(endpoints) == 2 and endpoints <= grid_rows.keys()
+                    and any(row.get("W6") or row.get("W12") for row in event["cruise"].values())
                     and all(grid_rows[key].get("W2") and grid_rows[key].get("status") != "pending"
                             for key in endpoints)):
                 observed.setdefault(kind, event["received_s"])

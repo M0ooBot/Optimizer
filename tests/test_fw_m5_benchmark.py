@@ -23,3 +23,30 @@ def test_pending_grid_cannot_count_as_complete_cg():
     assert cg_timings(events, records) == {
         "provisional_cg_stability": 30, "preliminary_cg_stability": 120,
     }
+
+
+def test_rejects_committed_receipt_labeled_as_the_wrong_arm(tmp_path, monkeypatch):
+    from argparse import Namespace
+    import pytest
+    from tools import fw_m5_benchmark as benchmark
+
+    monkeypatch.setattr(benchmark.m4, "read_json", lambda _: {"label": "cold-queue-direct"})
+    monkeypatch.setattr(benchmark.m4, "read_result", lambda *_: {
+        "full_routine_measured": True, "scheduler": {"mode": "phase"}, "switches": [],
+    })
+    expected = Namespace(label="cold-queue-direct", scheduler={"mode": "queue"}, switches=[])
+    with pytest.raises(ValueError, match="frozen comparison arm"):
+        benchmark.validate_sample(tmp_path, expected=expected)
+
+
+def test_rejects_tampered_worker_trace_before_accepting_committed_sample(tmp_path, monkeypatch):
+    import pytest
+    from tools import fw_m5_benchmark as benchmark
+
+    (tmp_path / "worker-trace.json").write_text("{}")
+    monkeypatch.setattr(benchmark.m4, "read_json", lambda _: {"label": "cold-queue-direct"})
+    monkeypatch.setattr(benchmark.m4, "read_result", lambda *_: {
+        "full_routine_measured": True, "scheduler": {"mode": "queue"}, "worker_trace_sha256": "0" * 64,
+    })
+    with pytest.raises(ValueError, match="Worker trace differs"):
+        benchmark.validate_sample(tmp_path)
