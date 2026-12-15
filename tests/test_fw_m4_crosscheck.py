@@ -146,7 +146,7 @@ def test_public_store_uses_verified_receipts(campaign):
     from contextlib import ExitStack
 
     from tools.fw_m4_public import SCHEMA
-    from tools.fw_m4_public_store import Store, commit
+    from tools.fw_m4_public_store import Store
 
     path, _ = campaign
     root = path / "public"
@@ -173,8 +173,7 @@ def test_public_store_uses_verified_receipts(campaign):
                 files=files, original=original, source_changes={}, mission_identities=[identity, identity],
                 original_blobs=result["blob_index"], changed_blobs={})
         release["campaigns"]["separate"] = public
-        store.flush()
-        commit(root, release)
+        store.commit()
     result = review.build_review(root, "cold", "separate", path / "review", "2026-12-14",
                                  public_campaign="separate")
     arm = result["arms"]["roll"]
