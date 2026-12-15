@@ -114,6 +114,9 @@ class Runtime:
     def __init__(self, args):
         self.args = args
         self.config = args.scheduler
+        for setting in ("immediate_alias", "prioritize_cg"):
+            if setting in self.config and type(self.config[setting]) is not bool:
+                raise ValueError(f"{setting} must be a boolean")
         self.binding = _binding(args)
         self.attempts = []
         limit = self.config.get("time_limit_s")
@@ -218,6 +221,7 @@ class Runtime:
                                workers=self.args.workers, memory_mib=self.executor.memory_mib,
                                switches=self.args.switches, emit=emit, drain=drain, flow_enabled=self.args.flow5,
                                verify_alias=partial(verify_exact_alias, fetch=fetch),
+                               immediate_alias=self.config.get("immediate_alias", True),
                                prioritize_cg=self.config.get("prioritize_cg", False))
 
 

@@ -91,7 +91,7 @@ def _observation(grid, cruise, records):
 
 
 def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers, memory_mib,
-                    switches, emit, drain, flow_enabled=True, verify_alias=None, prioritize_cg=False):
+                    switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True, prioritize_cg=False):
     """Use bounded submission and consume completed batches before dispatching dependants."""
     if workers < 1 or memory_mib < 1:
         raise ValueError("Worker and memory budgets must be positive")
@@ -141,7 +141,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                     reused = True
                     # Cruise checks may depend on installed inertia and reserve energy.
                     # The other phases assess shared state using declared inputs alone.
-                    if row["phase"] != "cruise":
+                    if immediate_alias and row["phase"] != "cruise":
                         aliases[key] = producer
                         dependencies = {producer}
         add(key, "alias" if key in aliases else "case", dependencies,

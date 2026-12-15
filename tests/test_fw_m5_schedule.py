@@ -25,7 +25,8 @@ class Trim(Direct):
         return state
 
 
-def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=(), alias_verifier=None, prioritize_cg=False):
+def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=(), alias_verifier=None, immediate_alias=True,
+           prioritize_cg=False):
     delays = delays or {}
     events, submissions = [], []
 
@@ -79,7 +80,8 @@ def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_poo
         result = run_ready_queue(mission, submit_case=submit_case, submit_sweep=submit_sweep,
                                  submit_flow=submit_flow, workers=workers, memory_mib=memory,
                                  switches=switches, emit=lambda **event: events.append(event), drain=lambda: None,
-                                 flow_enabled=flow, verify_alias=alias_verifier, prioritize_cg=prioritize_cg)
+                                 flow_enabled=flow, verify_alias=alias_verifier, immediate_alias=immediate_alias,
+                                 prioritize_cg=prioritize_cg)
     return result, events, submissions
 
 
@@ -283,3 +285,46 @@ def test_cg_priority_keeps_opening_and_verdicts(mission):
         mission, selected["batches"])["report"]
     assert selected["evidence"].keys() == baseline["evidence"].keys()
     assert selected["flow5"]["selection"] == baseline["flow5"]["selection"]
+
+
+def test_followup_arms_hold_roster_and_results_while_isolating_alias_dispatch(mission):
+    results = []
+    for immediate_alias, prioritize_cg in ((False, False), (True, False), (True, True)):
+        result, _, submissions = replay(mission, switches=("roll",), immediate_alias=immediate_alias,
+                                        prioritize_cg=prioritize_cg)
+        key = "warm-expected.grid.grid-0.off"
+        trace = result["trace"][key]
+        assert trace["dependencies"] == ["warm-expected.cruise.pack_forward.off"]
+        assert trace["priority"] == 8
+        assert (key in submissions) is not immediate_alias
+        assert ("submitted_at" in trace) is not immediate_alias
+        assert trace["memory_mib"] == (0 if immediate_alias else 64)
+        assert result["evidence"].keys() == result["trace"].keys() - {"vsm", "flow5.cruise", "flow5.climb"}
+        merged = merge_mission_batches(mission, result["batches"])
+        assert merged["records"][key]["execution"] == "reused"
+        assert merged["records"][key]["counts"] == {}
+        assert merged["records"][key]["shared_from"] == "warm-expected.cruise.pack_forward.off"
+        results.append((merged["report"], result["flow5"]["selection"]))
+    assert results[0] == results[1] == results[2]
+
+
+@pytest.mark.parametrize(("config", "immediate_alias", "prioritize_cg"), [
+    ({}, True, False),
+    ({"immediate_alias": False, "prioritize_cg": False}, False, False),
+    ({"immediate_alias": True, "prioritize_cg": False}, True, False),
+    ({"immediate_alias": True, "prioritize_cg": True}, True, True),
+])
+def test_runtime_passes_bound_followup_flags(monkeypatch, config, immediate_alias, prioritize_cg):
+    from types import SimpleNamespace
+
+    from tools import fw_m5_runtime
+
+    runtime = fw_m5_runtime.Runtime.__new__(fw_m5_runtime.Runtime)
+    runtime.config = config
+    runtime.args = SimpleNamespace(workers=5, switches=("powered", "roll"), flow5=True)
+    runtime.executor = SimpleNamespace(memory_mib=12288)
+    monkeypatch.setattr(fw_m5_runtime, "run_ready_queue", lambda mission, **options: options)
+    options = runtime.queue({}, lambda key: b"", lambda: None)
+    assert options["immediate_alias"] is immediate_alias
+    assert options["prioritize_cg"] is prioritize_cg
+    assert options["switches"] == ("powered", "roll")
