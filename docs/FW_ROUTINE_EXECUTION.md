@@ -18,18 +18,18 @@ Build the work list from the [selected aircraft and mission](FW_SOLVER_ARCHITECT
 
 ## First minute on B19
 
-Test this opening order with one native math thread per heavy worker. These are scheduling priorities. Start each job as soon as its inputs and memory fit. Keep CPU headroom in balanced mode. A process per AVL session may hold its own copy of the lattice and factorization. Measure each copy.
+For the M5 comparison use the M4 control of five workers on eight logical CPUs, one math thread per library. The table lists ready jobs in priority order. Admit them as inputs, memory and workers become available. Keep CPU headroom in balanced mode. Measure each native process and its lattice separately.
 
 | First assignment | Why it starts early | What its output unlocks |
 |---|---|---|
 | 1. Forward cruise, power off | Likely first useful direct observation | Trim, static margin, strip loads, the identical grid point and initial powered-cruise estimate |
-| 2. Aft cruise, power off | Samples the other end of the installed range | Second stability and pitch estimate, aft powered seed |
+| 2. Aft cruise, power off | Covers the aft workbook placement | Second stability and pitch estimate, aft powered seed. Check the distinct aft grid endpoint separately. |
 | 3–4. Full thrust at 8 and 10 m/s on the 15° path | Starts both launch branches independently | Normal and pitch balance, then drag, axial excess and the appropriate steady-climb check |
-| 5–6. Power-off reference at 8 and 10 m/s | Independent of the full-thrust solution | Reference trim and powered-level seeds |
-| 7. Neutral VSM sweep | Independent nonlinear diagnostic | Supported low-speed curves and explicit gaps |
-| 8. Short CPU jobs | Propulsion, section preparation, result processing and scheduling | When free, admit the aft fast power-off point or next CG point |
+| 5. Neutral VSM sweep | Independent nonlinear diagnostic | Supported low-speed curves and explicit gaps |
+| 6. Aft grid endpoint | Direct checks can run alongside other phases | Early CG evidence and the complete grid. Share exact matches only. |
+| 7–8. Power-off references at 8 and 10 m/s | Independent of the full-thrust solution | Reference trim and powered-level seeds |
 
-Under memory pressure on B19, protect forward cruise and the two launch branches. Defer the remaining heavy jobs in readiness order. Do not reserve eight processes unconditionally. A slow sweep or a missing stall limit cannot block fixed-speed results.
+Queue the remaining grid stations independently of mass and day variations. Let short preparation and publication jobs run as soon as ready. Reserve early capacity for the aft grid endpoint when the first worker frees up. Avoid holding a worker idle for inputs. Under memory pressure on B19, protect forward cruise and the two launch branches. Defer the remaining heavy jobs in readiness order. Do not reserve eight processes unconditionally. A slow sweep or a missing stall limit cannot block fixed-speed results.
 
 ## When a worker finishes
 
@@ -43,7 +43,14 @@ The [current AVL adapter](../src/planeopt/mvp_fw_avl.py) scopes a session to a c
 
 ## As the first solutions return
 
-**Aim for a preliminary CG picture by 90 seconds.** Follow [Decision 3A](FW_SOLVER_ARCHITECTURE.md#decision-3a--estimate-the-grid-and-directly-check-selected-stations). Start both endpoint solves and estimate all installed stations as compatible data becomes available. Publish each supported result immediately. Queue direct checks of the provisional choice and decision-critical ambiguities. If the choice is an already solved endpoint at the same state, reuse that result. The middle station has no automatic priority.
+**Track two CG observations.** Start the clock at submission and timestamp both at client receipt. Preserve the [M4 measurement definition](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/campaign-protocol.md) for like-for-like timing.
+
+| Observation | Evidence required |
+|---|---|
+| First useful provisional CG update | Show the warm expected direct grid endpoints, their W2 results and available cruise W6/W12 evidence. Label unfinished stations and variations pending. Stream individual results earlier when possible. |
+| Comparable CG and stability result, target 90 s | Deliver all nine B19 grid outcomes and applicable cruise W6/W12 assessments, including explicit unsupported outcomes with reasons. Pending or merely queued work cannot count. Report the time for this evidence even if the provisional view arrived earlier. |
+
+Use the full direct grid in the M5 comparison. Keep the [selective grid experiment](FW_SOLVER_ARCHITECTURE.md#decision-3a--estimate-the-grid-and-directly-check-selected-stations) disabled. Do not promote a provisional result to a station proposal or a full-day assessment. Supersede stale observations when dependencies change.
 
 **Aim for a preliminary low-speed picture by 150 seconds.** Show available power-off and full-thrust results at the declared test points, along with the independent VSM sweep. Separate full-thrust excess from a steady climb. A missing strip blocks the affected drag total. It does not erase valid lift and pitch observations.
 
@@ -51,25 +58,25 @@ The [current AVL adapter](../src/planeopt/mvp_fw_avl.py) scopes a session to a c
 
 Use AVL Trefftz induced drag and NeuralFoil profile drag matched to actual strip demand through direct verification. Publish supported trim and power results immediately. Under [Decision 5B](FW_SOLVER_ARCHITECTURE.md#decision-5b--two-routine-flow5-checks), queue each selected flow5 point behind ready primary aerodynamic work once its phase selection is settled. Cruise and climb need not wait for each other. Attach the [diagnostic comparison](FW_SOLVER_ARCHITECTURE.md#decision-5a--selective-induced-drag-checks) and its residual separately when available.
 
-**Run control checks as the required trims arrive.** Update the provisional common travel limit with every relevant trim. Retain both signed estimates at each pitch setting. Directly test the most limiting predicted trim at each launch speed, both signs and all three pitch settings. If a later trim tightens the limit, reassess the previous commands against it. Flag displaced or untested cases. A local result cannot close W5.
+**Run control checks as the required trims arrive.** Update the provisional common travel limit with every relevant trim. Retain both signed estimates at each pitch setting. Once the eligible parents for that speed are known, directly test the most limiting predicted trim at each launch speed, both signs and all three pitch settings. If a later trim tightens the limit, reassess the previous commands against it. Flag displaced or untested cases. A local result cannot close W5.
 
 ## Work to count in the first benchmark
 
-This is a proposed nominal workload for B19. Derive counts from the actual mission roster for every request. The rows count different kinds of work. Log the resulting solver calls, internal iterations, new factorizations, refusals and retries separately.
+For M5, compare current direct with the opt-in powered and roll reductions on the same B19 roster. Keep variation and CG shortcuts off in both arms. Derive counts from the actual mission roster for every request. The rows count different kinds of work. Log the resulting solver calls, internal iterations, new factorizations, refusals and retries separately.
 
 | Work | Initial plan |
 |---|---|
 | Launch | Two speeds × four conditions, including the steady-climb follow-up. The primary trial used 30 direct AVL states for these eight cases. |
-| Cruise CG | Estimate all nine B19 stations. Directly check both endpoints, any distinct proposed station and decision-critical ambiguities. Count unique direct stations separately from native calls. Add unmatched required placements explicitly. |
+| Cruise CG | Account for all nine stations directly. Share the exact forward cruise match, schedule the other eight solves independently and retain the distinct aft workbook placement. |
 | Powered cruise and fast flight | Start with powered cruise at both endpoints and power-off and powered fast flight at the aft placement. List additional required placements separately. |
 | Induced drag | Check the highest-demand powered cruise and smallest-margin steady climb. Count selected points, bracket calls and direct matches separately. The [three-point B19 trial](studies/fw-flow-b/README.md) suggests about 15 seconds for two sequential fine-mesh brackets and matches. Its timer excluded a separate mesh replay. Capture mesh vectors in the direct call and time reconstruction, evidence storage and publication. Compare complete request times with and without the checks. |
 | Direct roll probes | Two speeds × one selected trim × three pitch settings × two signs gives 12 initial command checks. Count corrections separately. The [M3 direct reference](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/expanded/expanded-results.md#expanded-cold) used 96 fresh AVL starts for 48 settings. The earlier launch study used 136 calls. |
 | Low speed | One VSM sweep at 8 m/s to start. Freeze angles and refinement allowances before timing. The 15–30 second planning allowance has no stopping effect. |
-| Other days and masses | Recompute CG, inertia, section conditions, balance and margins using compatible evidence. Count estimates, direct checks and gaps separately. Retain limiting or ambiguous cases for direct checks. Include W6 and W12 in the [cruise summary](FW_RESULTS_AND_DIAGNOSTICS.md#cruise-stability-summary). |
+| Other days and masses | Preserve M4 direct variation coverage and declared gaps. Recompute CG, inertia, section conditions, balance and margins. Apply powered prediction only in the opt-in arm. Include W6 and W12 in the [cruise summary](FW_RESULTS_AND_DIAGNOSTICS.md#cruise-stability-summary). |
 
 Before running, freeze numerical tolerances, finite attempt and refinement budgets and the required case roster. Count planned and completed cases separately. Run direct and reduced versions in alternating order. Compare control margins, missed limiting conditions, coverage, time to first result, completion and memory. Include near-limit, asymmetric and failing fixtures. The first workload excludes automatic full verification and unrequested investigations.
 
-**CG benchmark.** Compare the selective run with direct retrims across the same complete grid, using identical speed and coverage rules. Freeze uncertainty thresholds before testing. Compare margins, changed proposals, missed governing stations, false exclusions, actual calls and elapsed time. Include a proposed endpoint, a changed interior choice, missing derivative support, all-ambiguous and fully blocked grids. On [Study 2 B19](https://github.com/M0ooBot/Optimizer/blob/a78b47fbd62a3b83396267892227eb41eb526409/docs/studies/fw-study-2/trim/README.md#feasible-cg-search) all nine original outcomes were unresolved. Keep that uncertainty visible even if estimates reproduce every label.
+**Separate CG experiment, if revisited.** Compare the selective run with direct retrims across the same complete grid, using identical speed and coverage rules. Freeze uncertainty thresholds before testing. Compare margins, changed proposals, missed governing stations, false exclusions, actual calls and elapsed time. Include a proposed endpoint, a changed interior choice, missing derivative support, all-ambiguous and fully blocked grids. On [Study 2 B19](https://github.com/M0ooBot/Optimizer/blob/a78b47fbd62a3b83396267892227eb41eb526409/docs/studies/fw-study-2/trim/README.md#feasible-cg-search) all nine original outcomes were unresolved. Keep that uncertainty visible even if estimates reproduce every label.
 
 **Powered-trim benchmark.** Compare local prediction against direct iteration with the same drag method, conditions, support rules and tolerances. Include a first-check success, a corrected case, an exhausted allowance, unsupported strip data and insufficient thrust. Verify that inner iterations dispatch no aerodynamic solves. Count direct checks and native calls separately and include seed preparation in elapsed time. Report changes in trim, residuals, electrical demand, coverage and time to final publication.
 

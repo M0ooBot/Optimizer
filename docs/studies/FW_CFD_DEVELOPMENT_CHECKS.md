@@ -1,6 +1,6 @@
 # OpenFOAM cross-checks during optimizer development
 
-**Start alongside M4 and repeat throughout development.** Use the [frozen M3 direct reference](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/README.md) at `ff8a8a5f`. Bind each comparison to the mission, geometry, solver settings and direct evidence. Use the archived centre trough to test the warning mechanism. Use current optimizer outputs to detect new errors.
+**Continue from the [M4 review ledger](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/LEDGER.md).** Keep optimizer development and the ongoing CFD workbench investigation independent. Use the [frozen M3 direct reference](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/README.md) at `ff8a8a5f`. Bind each comparison to the mission, geometry, solver settings and direct evidence. Use the archived centre trough to test the warning mechanism. Use current optimizer outputs to detect new errors.
 
 Use discrepancies to investigate assumptions and code. Agreement between simulations cannot validate the aircraft. Keep the existing [FW-4 acceptance review](../PLAN-FLYING-WING.md#8-fw-4-cfd-spot-check-cfd-repository) separate. The designer launches or approves new CFD solves in the CFD workbench. Routine optimizer requests, benchmark clocks, scores and requirement decisions stay independent of OpenFOAM.
 
@@ -19,7 +19,15 @@ Run the following checks even when no anomaly has been reported. Reuse saved res
 
 **Separate recurring comparisons from new solves.** At each checkpoint, compare the current revision on a covered reference case and seek matching CFD for the selected cases. An unchanged reference can reuse a verified result. Record which comparisons were reused. If a new geometry or condition is uncovered, retain the optimizer comparison and mark CFD coverage missing for that case. Never transfer a B19 result to another geometry.
 
-At each batch and milestone review, prioritize new CFD requests for uncovered geometry families, consequential disagreements and ordinary candidates outside the existing sample. Propose the smallest matched case that could change the decision. Include the expected cost and seek designer approval before launching it. A pending solve leaves the affected question open while unrelated work continues.
+At each batch and milestone review, check the CFD workbench’s current studies and queued cases first. Link a matching investigation to the existing finding. For an uncovered question that could change a decision, propose the smallest additional comparison with an expected cost. Keep new solves subject to designer approval. A pending solve leaves the affected question open while unrelated work continues.
+
+### M5 coordination with the CFD workbench
+
+Use one shared discrepancy register for both projects. Continue the M4 entries in `docs/studies/fw-integration/m5/cfd/LEDGER.md` on the M5 branch. Give each finding a stable ID and link the matching CFD study and optimizer cases in both directions when available. Keep the frozen M4 ledger intact. The workbench owns mesh, transition and validation changes. The optimizer owns matching, decision impact and regression tests. No fresh CFD solve is required for M5 completion.
+
+- **Pin both sides.** Record the optimizer revision and case hash, CFD study and run IDs, solver build, turbulence and transition configuration, geometry and mesh hashes, controls, operating conditions and numerical support. Retain previous comparisons when a method changes.
+- **On either project's update**, repeat affected reference comparisons with the other side held fixed. If both methods change, separate the two effects where evidence permits. Otherwise report the change as unattributed. Carry the finding forward if evidence is missing or physically incompatible.
+- **Start with the open M4 questions.** The [matched bare-wing replay](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/README.md) covers one condition on two grids. The [prepared finned cases](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/PREPARATION.md) still need compatible evidence for sideslip and actual deflected trim. Check the two flow5 pitch discrepancies separately from OpenFOAM. Reuse the independent W12 equation reconstruction when inputs match. It leaves physical rate derivatives and inertia unvalidated.
 
 ## 1. Prove the check can catch the old centre trough
 
