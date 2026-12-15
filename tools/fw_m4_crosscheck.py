@@ -589,6 +589,12 @@ def markdown(review, json_name):
     if review["arms"]:
         lines += [
             "", "## Optimizer changes", "",
+            "The table counts raw differences. Band issues include missing direct values, and decision "
+            "and requirement differences include estimate-only coverage changes in selective roll. "
+            "Use the paired comparison report for each arm to assess missed aircraft decisions, "
+            "governing cases and the impact of direct coverage. The campaign records those reports "
+            "as audit files by round and arm.",
+            "",
             "| Comparison | Changed / unverified states | Cases with band issues | Cases with changed decisions | Changed requirement summaries |",
             "| --- | ---: | ---: | ---: | --- |",
         ]

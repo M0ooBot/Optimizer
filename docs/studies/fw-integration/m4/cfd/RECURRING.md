@@ -21,6 +21,6 @@ python -m tools.fw_m4_crosscheck "$PUBLIC_RELEASE" "$LEDGER_DIR" \
 python -m pytest -q tests/test_fw_m4_crosscheck.py
 ```
 
-For the accepted combined configuration, use its standalone campaign and pass its name in `--public-campaign` when reading from a public release. The JSON records the relative public release path, campaign, sample label and content hashes. Retrieve the referenced native archive with the publication tool's `materialize` command. The Markdown lists reviewed and uncovered totals, pending arms, the bare comparison on both grids, case coverage and the owner, decision impact and next action for every open CFD or physical finding.
+For the accepted combined configuration, use its standalone campaign and pass its name in `--public-campaign` when reading from a public release. The JSON records the relative public release path, campaign, sample label and content hashes. In public mode, `campaign_sha256` identifies the campaign's nested `comparison.json` object in the release index. Retrieve the referenced native archive with the publication tool's `materialize` command. The Markdown lists reviewed and uncovered totals, pending arms, the bare comparison on both grids, case coverage and the owner, decision impact and next action for every open CFD or physical finding.
 
 [Entry ledger](LEDGER.md) · [OpenFOAM proposals and cost estimates](PREPARATION.md)
