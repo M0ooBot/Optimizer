@@ -1,4 +1,4 @@
-"""Compare public M7 results with sealed M5 arms or a separately screened shape."""
+"""Compare public M7 screens with historical arms, paired work, or a screened shape."""
 
 from argparse import ArgumentParser
 from collections import Counter
@@ -94,7 +94,7 @@ def load_m5(release, label):
 
 def load_m7(source):
     source = source.resolve(strict=True)
-    client = None
+    client, response = None, None
     if source.is_dir() and (source / "receipt.json").is_file():
         receipt = json.loads((source / "receipt.json").read_bytes())
         response_bytes = (source / "response.json").read_bytes()
@@ -118,7 +118,9 @@ def load_m7(source):
         from planeopt.fw_successor_routine_store import read_object
 
         vsm = json.loads(read_object(source.parent, key))
-    return dict(data=data, client=client, vsm=vsm, label=data["run_id"], digest=sha256(raw).hexdigest(), source=source)
+    return dict(data=data, client=client, response_timing=value(response, "timing"),
+                response_identity=pick(response, ("revision", "configuration", "status")) if response else None,
+                vsm=vsm, label=data["run_id"], digest=sha256(raw).hexdigest(), source=source)
 
 
 def native_info(state):
@@ -371,7 +373,14 @@ def governors(records):
     return result
 
 
-def observations(run):
+def reduction_switches(data):
+    if data.get("schema") != "fw-routine-result-v1":
+        return data.get("switches", [])
+    bound = value(data, "bindings", "experiment", "reductions")
+    return bound if bound is not None else value(data, "mission_result", "identity_data", "reduction", "switches") or []
+
+
+def observations(run, *, include_m7_reductions=True):
     data = run["data"]
     flow = data.get("flow5") or {}
     vsm = run["vsm"] or data.get("vsm") or {}
@@ -383,7 +392,8 @@ def observations(run):
     summary = data["mission_result"]["report"]
     return dict(
         label=run["label"], digest=run["digest"], revision=data["mission"]["revision"],
-        configuration=data.get("configuration"), reduction_switches=data.get("switches", []),
+        configuration=data.get("configuration"),
+        reduction_switches=reduction_switches(data) if include_m7_reductions else data.get("switches", []),
         bindings=data.get("bindings") or data["mission_result"]["identity_data"].get("solver"),
         timing=dict(client=run["client"], service=data.get("timing"), cleanup_s=data.get("cleanup_s"),
                     phase_intervals=data.get("phase_intervals"), publication_partition_s=data.get("partition_s"),
@@ -401,7 +411,7 @@ def reconcile(first, second, *, shape=False):
     left, right = case_index(first), case_index(second)
     pairs = [case_delta(row, right[key], (first, second), shape) for key, row in left.items() if key in right]
     counts = Counter(metric["status"] for case in pairs for metric in case["metrics"].values())
-    summaries = observations(first), observations(second)
+    summaries = [observations(arm, include_m7_reductions=not shape) for arm in (first, second)]
     mapping = {pair["first_id"]: pair["second_id"] for pair in pairs}
     reqs = summaries[0]["requirements"], summaries[1]["requirements"]
     requirements = {}
@@ -419,6 +429,210 @@ def reconcile(first, second, *, shape=False):
         second_only=sorted(right[key]["id"] for key in right.keys() - left.keys()),
         metric_status_counts=dict(counts), pairs=pairs, requirement_comparison=requirements,
         signed_roll_governors=[governors(index.values()) for index in (left, right)],
+    )
+
+
+
+def require_b19_screen(run, configuration=None):
+    data = run["data"]
+    if data.get("revision") != "b19" or value(data, "mission", "revision") != "b19":
+        raise ValueError("B19 comparison requires the B19 revision and mission")
+    if data.get("status") != "completed" or data.get("parent_run_id") is not None:
+        raise ValueError("B19 comparison requires a completed screen")
+    if run.get("response_identity") and run["response_identity"] != pick(data, ("revision", "configuration", "status")):
+        raise ValueError("The B19 client receipt and saved screen have different revision, method or status")
+    if configuration is not None and value(data, "configuration", "id") != configuration:
+        raise ValueError(f"Expected the {configuration} B19 screen")
+
+
+def case_evidence(data):
+    records = data["mission_result"]["records"]
+    result = {}
+    for case in data["cases"]:
+        key = case["case_id"]
+        record = records.get(key, {})
+        state, counts = record.get("state", {}), record.get("counts", {})
+        execution = record.get("execution")
+        if case["support"] in ("missing", "excluded"):
+            kind = case["support"]
+        elif execution in ("estimate-only", "reused"):
+            kind = execution
+        elif state.get("powered_prediction") is not None:
+            kind = "bounded-powered"
+        elif case["category"] in ("geometry", "vsm", "flow5", "static"):
+            kind = case["category"]
+        else:
+            kind = "direct" if execution == "dispatched" else execution or "missing"
+        result[key] = dict(kind=kind, support=case["support"], category=case["category"], execution=execution,
+                           reason=case.get("reason"), native_process_starts=counts.get("process_starts", 0) if record else None,
+                           native_operating_points=counts.get("operating_points", 0) if record else None,
+                           direct_evaluations=counts.get("direct_evaluations"), shared_from=record.get("shared_from"),
+                           estimate_observation_id=case.get("estimate_observation_id"),
+                           estimate_run_id=case.get("estimate_run_id"),
+                           estimate_parent_state_sha256=state.get("parent_state_sha256") if kind == "estimate-only" else None)
+    return result
+
+
+def estimate_ledger(run, cases):
+    data = run["data"]
+    terminals = {key: row["estimate_observation_id"] for key, row in cases.items() if row["kind"] == "estimate-only"}
+    reported = value(data, "work", "actual", "estimates_published")
+    method_count = value(data, "work", "method_counts", "selective_roll", "estimate_only")
+    result = dict(terminal=terminals, reported_publications=reported, reported_terminal=method_count,
+                  terminal_count_matches=(method_count == len(terminals) if method_count is not None else None))
+    trace = data.get("scheduler_evidence") or {}
+    path = run["source"].parent / "scheduler.json"
+    if trace.get("file") != path.name or not path.is_file() or path.resolve() != path:
+        return dict(result, trace_status="unavailable", reason="The bound scheduler evidence is unavailable")
+    raw = path.read_bytes()
+    if sha256(raw).hexdigest() != trace.get("sha256"):
+        return dict(result, trace_status="unavailable", reason="The scheduler evidence SHA-256 differs")
+    events = value(json.loads(raw), "events", "native_and_observations")
+    if not isinstance(events, list):
+        return dict(result, trace_status="unavailable", reason="The scheduler evidence has no observation stream")
+    published, active, retractions, errors = {}, set(), [], []
+    finalized, finalized_ids = {}, set()
+    for event in events:
+        name, identifier = event.get("event"), event.get("observation_id")
+        if name == "observation" and event.get("observation_kind") == "signed-roll-estimate":
+            if identifier in published or not identifier:
+                errors.append("Missing or repeated signed estimate observation ID")
+            published[identifier] = event
+            active.add(identifier)
+        elif name == "retraction" and identifier in published:
+            if identifier not in active or identifier in finalized_ids:
+                errors.append(f"Repeated or post-finalization signed estimate retraction: {identifier}")
+            active.discard(identifier)
+            retractions.append(dict(observation_id=identifier, reason=event.get("reason")))
+        elif name == "case_accounted" and (event.get("execution") == "estimate-only" or "estimate_observation_id" in event):
+            key, final_id = event.get("case_id"), event.get("estimate_observation_id")
+            if not isinstance(key, str) or not key:
+                errors.append("A signed estimate finalization has no case ID")
+                continue
+            if (event.get("execution") != "estimate-only" or final_id not in active or final_id in finalized_ids
+                    or published.get(final_id, {}).get("case_id") != key or key not in terminals):
+                errors.append(f"Invalid signed estimate finalization: {key}")
+            finalized.setdefault(key, []).append(final_id)
+            finalized_ids.add(final_id)
+    invalid = []
+    for key, identifier in terminals.items():
+        case = cases[key]
+        observation = published.get(identifier, {})
+        sources = observation.get("source_ids")
+        source_digest = observation.get("source_sha256")
+        parent = value(data, "mission_result", "records", key, "parent")
+        if (identifier not in active or finalized.get(key) != [identifier] or observation.get("case_id") != key
+                or not parent or sources != [parent]
+                or case["estimate_run_id"] != data["run_id"] or case["support"] != "estimated" or not source_digest
+                or case["native_process_starts"] != 0 or case["native_operating_points"] != 0
+                or case["direct_evaluations"] != 0 or source_digest != case["estimate_parent_state_sha256"]
+                or source_digest != value(data, "mission_result", "records", parent, "observation_hashes", "full")):
+            invalid.append(key)
+    return dict(result, trace_status="read", published_count=len(published), retractions=retractions,
+                accounted_observation_ids=finalized,
+                publication_count_matches=reported == len(published), invalid_terminal_cases=invalid,
+                unfinished_observation_ids=sorted(active - set(terminals.values()), key=str), issues=errors)
+
+
+def measured_change(first, second):
+    return dict(direct=first, reduced=second,
+                difference=second - first if all(map(finite, (first, second))) else None)
+
+
+def work_comparison(before, after, cases):
+    def ledger(run, evidence):
+        data = run["data"]
+        work = data.get("work") or {}
+        actual, bounds = work.get("actual", {}), work.get("bounds", {})
+        methods = work.get("method_counts", {})
+        values = dict(actual, avl_process_starts=value(methods, "avl", "native_attempts_started"),
+                      avl_process_reaps=value(methods, "avl", "native_attempts_reaped"),
+                      avl_operating_points=value(methods, "avl", "operating_points"),
+                      avl_trim_iterations=value(methods, "avl", "trim_iterations"),
+                      avl_electrical_solves=value(methods, "avl", "electrical_solves"),
+                      vsm_library_calls=value(methods, "vsm", "native_invocations"),
+                      flow5_process_starts=value(methods, "flow5", "process_starts"),
+                      flow5_attempted_operating_points=value(data, "flow5", "counts", "operating_points"),
+                      terminal_roll_estimates=sum(row["kind"] == "estimate-only" and row["category"] == "roll"
+                                                  for row in evidence.values()),
+                      dispatched_roll_settings=sum(row["execution"] == "dispatched" and row["category"] == "roll"
+                                                   for row in evidence.values()))
+        for key in ("direct_checks", "native_points", "electrical_lookups", "local_iterations"):
+            values[f"powered_prediction_{key}"] = (value(methods, "powered_prediction", key)
+                                                      if "powered" in reduction_switches(data) else 0)
+        ceiling_fields = {"native_processes_started": "native_processes_started",
+                          "native_operating_points_attempted": "max_native_operating_points",
+                          "native_retries_started": "native_retries_started", "vsm_library_calls": "vsm_native_invocations"}
+        within_ceiling = {key: (values[key] <= bounds[bound]
+                                if all(map(finite, (values.get(key), bounds.get(bound)))) else None)
+                          for key, bound in ceiling_fields.items()}
+        accounting = {"process_starts_reconcile_with_reaps": [actual.get("native_processes_started"),
+                                                               actual.get("native_processes_reaped")],
+                      "planned_cases_reconcile_with_accounted": [actual.get("logical_cases_planned"),
+                                                                 actual.get("logical_cases_accounted")]}
+        checks = {key: first == second if all(map(finite, (first, second))) else None
+                  for key, (first, second) in accounting.items()}
+        matched_methods = (values["avl_process_starts"], values["flow5_process_starts"], actual.get("native_processes_started"))
+        checks["avl_and_flow5_starts_match_process_total"] = (sum(matched_methods[:2]) == matched_methods[2]
+                                                             if all(map(finite, matched_methods)) else None)
+        return values, dict(within_published_ceiling=within_ceiling, **checks)
+
+    left, left_checks = ledger(before, cases[0])
+    right, right_checks = ledger(after, cases[1])
+    return dict(delta={key: measured_change(left.get(key), right.get(key)) for key in sorted(left.keys() | right.keys())},
+                direct_checks=left_checks, reduced_checks=right_checks)
+
+
+def client_timing(run):
+    data = run["data"]
+    saved = data.get("timing") or {}
+    targets = (("complete_cg", value(run["client"], "progress_received_s", "complete_cg_s"), "complete_cg_target_s"),
+               ("final_receipt", value(run["client"], "received_s"), "final_receipt_target_s"))
+    return {kind: dict(client_seconds=elapsed, target_seconds=saved.get(target),
+                       seconds_over_target=elapsed - saved[target]
+                       if all(map(finite, (elapsed, saved.get(target)))) else None)
+            for kind, elapsed, target in targets}
+
+
+def compare_b19_current(before, after):
+    require_b19_screen(before, "stock-direct-v1")
+    require_b19_screen(after, "stock-reduced-v1")
+    direct, reduced = before["data"], after["data"]
+    if (reduction_switches(direct) or reduction_switches(reduced) != ["powered", "roll"]
+            or value(reduced, "mission_result", "identity_data", "reduction", "switches") != ["powered", "roll"]):
+        raise ValueError("Current B19 pair does not bind the expected direct and reduced methods")
+    if any(not direct.get(key) or not equal(direct[key], reduced.get(key)) for key in ("input_hashes", "mission_declaration")):
+        raise ValueError("Current B19 pair requires the same bound inputs and mission declaration")
+    avl = value(direct, "bindings", "solver", "executable_sha256")
+    if not avl or any(value(arm, "bindings", "solver", "executable_sha256") != avl
+                      or value(arm, "solver_deployment", "avl", "sha256") != avl for arm in (direct, reduced)):
+        raise ValueError("Current B19 pair requires the same bound stock AVL executable")
+    result = reconcile(before, after)
+    evidence = case_evidence(direct), case_evidence(reduced)
+    for pair in result["pairs"]:
+        first, second = evidence[0][pair["first_id"]], evidence[1][pair["second_id"]]
+        pair["evidence_types"] = [first["kind"], second["kind"]]
+        pair["includes_estimate_only_evidence"] = any(row["kind"] == "estimate-only" for row in (first, second))
+    known = (("mission", ("bindings", "mission_sha256")), ("model_package", ("bindings", "model_sha256")),
+             ("diagnostic_methods", ("bindings", "methods")), ("plan_resources", ("plan_fingerprint_input", "resource_policy")))
+    binding_comparison = {label: equal(value(direct, *path), value(reduced, *path))
+                          if all(value(arm, *path) is not None for arm in (direct, reduced)) else None for label, path in known}
+    return dict(
+        **result, status="review_required", comparison_scope="one completed B19 pair", stock_avl_sha256=avl,
+        binding_comparison=binding_comparison,
+        evidence={label: dict(cases=rows, type_counts=dict(Counter(row["kind"] for row in rows.values())),
+                              estimates=estimate_ledger(arm, rows))
+                  for label, arm, rows in zip(("direct", "reduced"), (before, after), evidence)},
+        work_reconciliation=work_comparison(before, after, evidence),
+        cruise_stability={label: value(arm, "mission_result", "report", "cruise_stability")
+                          for label, arm in (("direct", direct), ("reduced", reduced))},
+        timing_observations={label: dict(client_targets=client_timing(arm), response_timing=arm.get("response_timing"))
+                             for label, arm in (("direct", before), ("reduced", after))},
+        unresolved_qualification=[
+            "Existing numerical tolerances describe deltas. Estimate-only evidence requires direct verification for authority.",
+            "Review changed support, governing cases, W6/W12, VSM and flow5 outcomes, and native evidence independently.",
+            "One B19 pair cannot establish the cold and alternating warm timing sample or second-wing performance.",
+        ],
     )
 
 
@@ -515,18 +729,25 @@ def main():
     b19.add_argument("current", type=Path, help="M7 client receipt directory or its committed result.json")
     b19.add_argument("output", type=Path)
     b19.add_argument("--m5-release", type=Path, default=M5_RELEASE)
+    current = commands.add_parser("b19-current", help="Compare the completed M7 stock direct and stock reduced screens")
+    current.add_argument("direct", type=Path)
+    current.add_argument("reduced", type=Path)
+    current.add_argument("output", type=Path)
     shape = commands.add_parser("shape")
     shape.add_argument("before", type=Path)
     shape.add_argument("after", type=Path)
     shape.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.mode == "b19":
-        direct, reduced = [load_m5(args.m5_release, label) for label in M5_ARMS.values()]
         current = load_m7(args.current)
+        require_b19_screen(current)
+        direct, reduced = [load_m5(args.m5_release, label) for label in M5_ARMS.values()]
         if direct["data"]["switches"] or reduced["data"]["switches"] != ["powered", "roll"]:
             raise ValueError("Baseline samples do not have the required direct and reduced workloads")
         result = dict(m7_to_m5_direct=reconcile(direct, current), m5_direct_to_reduced=reconcile(direct, reduced),
                       m7_to_m5_reduced=reconcile(reduced, current))
+    elif args.mode == "b19-current":
+        result = dict(m7_direct_to_reduced=compare_b19_current(load_m7(args.direct), load_m7(args.reduced)))
     else:
         before, after = load_m7(args.before), load_m7(args.after)
         if before["data"]["configuration"] != after["data"]["configuration"]:

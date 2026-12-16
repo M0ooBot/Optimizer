@@ -1,6 +1,6 @@
 # B06 versus b06m7 stock direct
 
-**Withdraw the preference for this washout change.** Increasing outer-panel washout from 2.5° to 3.5° lowered the modeled outer cruise load share in all four matched cases. The governing pitch command increased, two signed settings lost their usable travel interval, and the worst signed margins remained failures. The result supports the load-redistribution hypothesis and reverses the proposed trim direction in the observed screens. Retain both results for engineering review. [Sealed proposal](../B06-PROPOSAL.md), [B06 parent](parent.md), [case-by-case comparison](shape-comparison.json)
+**Withhold a design preference for b06m7.** Increasing outer-panel washout from 2.5° to 3.5° lowered the modeled outer cruise load share in all four matched cases. The governing pitch command increased, two signed settings lost their usable travel interval, and the worst signed margins remained failures. The result supports the load-redistribution hypothesis and reverses the proposed trim direction in the observed screens. Retain both results for engineering review. [Sealed proposal](../B06-PROPOSAL.md), [B06 parent](parent.md), [case-by-case comparison](shape-comparison.json)
 
 ## Matched evidence
 

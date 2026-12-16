@@ -15,3 +15,15 @@ PYTHONPATH=src:. python -B tools/fw_m7_compare.py b19 "$RUN/result.json" compari
 ```
 
 Expect `54c154c16288e9915b44bed2d53b7d6aa7ba4b5c7cec7f0156e7cfe507ac0c9d` for the result and `74a593ee5bb69f1e7e06847b06612d6c88c68153c293afbde6d03227e9a2d993` for the scheduler. Regeneration from the result alone excludes the separate client clock. Use the captured receipt for client delivery. See the [historical comparison](../../direct/b19-comparison.md) for case IDs, assumptions and warning details.
+
+
+## Compare the current direct and reduced screens
+
+Use completed B19 screens for both commands. Set `DIRECT` and `REDUCED` to the client capture directories on the capture host. A restored `result.json` works for either arm when the original absolute receipt path is unavailable.
+
+```sh
+PYTHONPATH=src:. python -B tools/fw_m7_compare.py b19 "$REDUCED" b19-reduced-history.json
+PYTHONPATH=src:. python -B tools/fw_m7_compare.py b19-current "$DIRECT" "$REDUCED" b19-current-pair.json
+```
+
+`b19` compares the supplied M7 screen against both sealed M5 arms. `b19-current` requires matching B19 input hashes, mission declarations and stock AVL executable digests. It reports each case’s evidence status, existing numerical tolerance results, the change in work by method, and terminal estimates and retractions from the bound scheduler. The work and numerical delta signs are reduced minus direct. A saved result alone can provide service times and work, while client delivery targets require the client receipt. The report retains package and resource binding differences and leaves the paired timing and qualification decisions open. [Performance trial rules](../../../../../FW_SOLVER_SPEED_TRIALS.md)
