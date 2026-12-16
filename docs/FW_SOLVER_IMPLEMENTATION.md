@@ -1,10 +1,19 @@
 # Flying-wing optimizer implementation specification
 
-Draft for the successor development solver · 15 December 2026
+Draft for the successor development solver · 16 December 2026
 
-**M5 remains open after two B19 timing campaigns.** Use `codex/fw-solver-m5` at `6d179cbd` as the baseline for the [M5 follow-up](#m5-follow-up-still-open) and M6. Carry this specification, the [results contract](FW_RESULTS_AND_DIAGNOSTICS.md) and the [CFD review schedule](studies/FW_CFD_DEVELOPMENT_CHECKS.md) from the planning workspace into both efforts. Keep the [original M5 handoff](#4-m5-implementation-handoff) for provenance. Measure each increment on the designer's machine before tuning the next one. Aim for the first useful aerodynamic observation within 60 seconds and a complete routine assessment in 180–300 seconds. Let valid work finish beyond five minutes.
+**Starting a session?** Use the [three-session master spec](FW_SOLVER_PARALLEL_PLAN.md) for the common starting commit, session prompts, order, file ownership and acceptance gates.
 
-The [architecture](FW_SOLVER_ARCHITECTURE.md) defines the engineering decisions. The [execution walkthrough](FW_ROUTINE_EXECUTION.md) defines the routine experiments. The [results contract](FW_RESULTS_AND_DIAGNOSTICS.md) defines what must survive every calculation. This document orders implementation and defines the evidence required to advance. Milestone numbers describe delivery order. At runtime independent calculations overlap.
+**Start the next implementation from [M6 at 6608412a](https://github.com/M0ooBot/Optimizer/tree/6608412a2b4af704bde5066227737d0f7b31fdac).** The M5 follow-up and M6 review are complete within their recorded scope. The [release decision](https://github.com/M0ooBot/Optimizer/blob/6608412a2b4af704bde5066227737d0f7b31fdac/docs/studies/fw-integration/m6/RELEASE.md) keeps the legacy default. The full routine still uses study tools. The faster private build missed both the 90 s complete CG and 300 s final reply targets. Treat the M0–M6 sections below as the historical implementation contract.
+
+| Next milestone | Deliverable |
+|---|---|
+| [M7 · Integrate the experimental solver](FW_SOLVER_INTEGRATION.md) | Run a real exported revision through the development service, inspect it and request follow-up work. |
+| [M8 · Evaluate unseen designs](FW_SOLVER_GENERALIZATION.md) | Independently test the implementation, decision accuracy and limits on new aircraft families. Begin test design before tuning. |
+| [M9 · Qualify performance changes](FW_SOLVER_SPEED_TRIALS.md) | Rebuild and test native changes, worker limits and scheduling individually. Measure the selected combination through the service. |
+| [M10 · Decide what to release](FW_SOLVER_INTEGRATION.md#m10--release-decision) | Review a frozen integrated build, list permitted uses and rehearse rollback. Changing the default requires explicit acceptance. |
+
+The [architecture](FW_SOLVER_ARCHITECTURE.md) defines the engineering decisions. The [execution walkthrough](FW_ROUTINE_EXECUTION.md) defines the routine experiments. The [results contract](FW_RESULTS_AND_DIAGNOSTICS.md) defines what must survive every calculation. M7 implementation, M8 test preparation and M9 public experiments can start together. Freeze the combined candidate before blind M8 scoring. M10 reviews the same build.
 
 ## 1. Scope and boundaries
 
@@ -159,7 +168,9 @@ Schedule ready primary work before lower-priority routine diagnostics. Stream pr
 
 **Exit evidence.** Report the paired results under §2, both CG milestones, full receipt, per-point AVL process identities, dependency timelines, resource peaks and fault traces. Compare eligible session preference on and off where applicable. Demonstrate no starvation, budget reset, hidden solver call, orphan worker or false completion. Include coverage changes, held-out results, open discrepancies and the next action for each missed target. Keep a change disabled if it loses a governing case, masks a failure or breaks the evidence contract.
 
-#### M5 follow-up still open
+#### M5 follow-up protocol
+
+The [completed follow-up](https://github.com/M0ooBot/Optimizer/blob/6608412a2b4af704bde5066227737d0f7b31fdac/docs/studies/fw-integration/m5-follow-up/README.md) records the outcomes and platform limits. The table below preserves the original assignment.
 
 Verify the sealed `docs/studies/fw-integration/m5/` inventory before and after the follow-up. Store new evidence in the sibling `docs/studies/fw-integration/m5-follow-up/` directory. Start M6 interface, review and compatibility work in parallel. Use the promoted five-worker queue, exact request-scoped power sharing, immediate verified matches, opt-in powered prediction and selective roll as the comparison configuration. Keep the direct and phase-order controls.
 
@@ -192,7 +203,7 @@ Exercise selected child investigations, invalid and stale requests, deduplicatio
 
 #### M6.4 · Performance and recovery
 
-Repeat the complete routine matrix on the target device with capture, publication and client delivery enabled. Include cold and warm trials, difficult fixtures, clean early stops and adverse resource conditions. Separate fault and partial trials from normal timing claims. Link results to the [open M5 work](#m5-follow-up-still-open). Report provisional CG separately from complete CG.
+Repeat the complete routine matrix on the target device with capture, publication and client delivery enabled. Include cold and warm trials, difficult fixtures, clean early stops and adverse resource conditions. Separate fault and partial trials from normal timing claims. Link results to the [M5 follow-up](#m5-follow-up-protocol). Report provisional CG separately from complete CG.
 
 #### M6.5 · Adoption review
 
@@ -212,4 +223,4 @@ Keep the VSM sweep and both eligible flow5 checks in the timed B19 request. Pres
 
 ## 5. Recurring cross-checks after M3
 
-Continue the [OpenFOAM review schedule](studies/FW_CFD_DEVELOPMENT_CHECKS.md#review-schedule) using the [M6 successor register](studies/FW_CFD_DEVELOPMENT_CHECKS.md#optimizer-closure-and-later-cfd-results) for the M5 follow-up and M6. Keep OpenFOAM outside routine dispatch, timing and scoring. Record any overlapping host load during benchmarks. Repeat affected comparisons when either method changes and carry open findings into each design batch.
+Continue the [OpenFOAM review schedule](studies/FW_CFD_DEVELOPMENT_CHECKS.md#review-schedule) with the [M7 register handoff](FW_SOLVER_INTEGRATION.md#handoff-and-ownership). Keep OpenFOAM outside routine dispatch, timing and scoring. Record any overlapping host load during benchmarks. Repeat affected comparisons when either method changes and carry open findings into each design batch.
