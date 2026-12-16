@@ -1,0 +1,37 @@
+# M9 client timing preparation
+
+The offline checker replays the public M7 contract example and provides a receipt logger for a future instrumented client. This study contains zero service invocations, zero numerical work and zero eligible service timing pairs. It leaves dispatch, the M7 client, service configurations and defaults untouched. [M7 contract at `f8bf5a8`](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md)
+
+## Reproduce the public example
+
+```powershell
+python -B docs/studies/fw-integration/m9/client/measure.py --example
+python -B -m unittest discover -s docs/studies/fw-integration/m9/client -p test_measure.py -v
+```
+
+The four files under `fixture/` match the LF bytes at the pinned M7 commit. The replay verifies their hashes and reconciles the declared roster, dispatch, one pending work reuse, one retry, three starts and reaps, two returned operating points, provisional CG retraction and terminal commitment. The test double supplies server elapsed times only. The replay leaves client timing and target misses unset and excludes the example from performance evidence. Tests also cover spoofed milestones, source mismatches, changed mission declarations, monotonic receipt regressions, partial and missing replies, invalid approvals and altered artifacts.
+
+## Capture from a real client
+
+Use `ReceiptLog` at the ordinary transport boundary after fetching the solver-free preview. Open the context immediately before submitting the real request. Route progress events to `received` as soon as the client receives them, deliver callbacks in order within the request, and call `response` immediately on receiving the structured committed result. Call `transport_failed` with the reason if transport ends without that result. Archive the actual request, preview, capture and structured result independently. Use a common `clock_id` only for attempts that share the same trusted monotonic clock domain, such as the same host boot and serialized client runner. Each capture is created exclusively and retains received events if the request ends early.
+
+```python
+with ReceiptLog(path, request, preview, kind="normal", delivery="ordinary", clock_id=clock_id) as log:
+    # In the instrumented client, submit with log.received as the progress callback.
+    # Call log.response(actual_result) on transport receipt, or log.transport_failed(reason).
+    ...
+```
+
+The logger records nanoseconds from `monotonic_ns()`. Offline timing subtracts the client submission timestamp from each client receipt. The final assessment clock includes the later of the matching committed event and the normal structured reply. Server elapsed times remain diagnostic. Geometry, aerodynamic, launch, low-speed and CG observations use their own receipt times and bound sources already accounted for when each observation arrived. The provisional CG receipt remains visible after the retraction, and complete CG requires settled grid and cruise rows. Only currently supported, unretracted applicable observations contribute to the other reported milestones. Publication, solver-time and queue subcomponents may overlap. The logger's synchronous append and flush are part of the captured path, so client instrumentation overhead remains a future measurement.
+
+## Audit a campaign
+
+Run `measure.py --campaign <manifest.json>` to inspect all attempts and recorded exclusions. Optional `--approval <reviewed-approval.json> --approval-sha256 <trusted-digest>` can qualify comparisons after review. Use an independently obtained digest from the approved M7 handoff. File presence, a self-authored approval or the local timestamps alone cannot establish service eligibility. No reviewed DIRECT capture is bundled here.
+
+The campaign manifest uses `fw-m9-client-campaign-v1`. It binds both arms by exact `configuration_fingerprint` and lists each workload with `design_folder`, `revision`, `starting_arm`, and `rounds` beginning with `cold`, followed by named warm pairs. `attempts` is the complete submission-ordered list. Each entry names its `id`, `workload`, `round`, `arm`, `started_utc_ns` and `artifacts` for `request`, `preview`, `capture`, and `result` when one arrived. Artifacts are relative paths with SHA-256 digests of the exact archived bytes. `exclusion_reason` preserves a documented contaminated or otherwise ineligible attempt. A workload may declare a reduced `required_milestones` set for applicable performance claims. Geometry, aerodynamics, complete CG and committed receipt are mandatory for this full-service analysis. A materialized partial result stays partial.
+
+A `pair_parity` artifact per round records the independent reviewer’s `decision`, `synthetic` flag and `result_sha256` array in baseline/candidate order. Those two result digests use canonical JSON. The analyzer checks the paired physical case order, conditions, dependencies, support, gaps and work counters. Producing or accepting the parity record remains independent work. The checker does not independently verify payload-level numerical equivalence, DOE or unchanged scientific decisions. Fuller gates, saved reader accessibility, export provenance and actual build identity belong in the referenced review evidence.
+
+Approval record schema `fw-m9-direct-timing-approval-v1` requires an `approved` decision, `handoff` of `DIRECT` or `CANDIDATE`, exact `handoff_commit`, `service_revision`, `service_package_sha256` and `manifest_sha256`. The manifest digest covers each artifact's bound bytes. The externally pinned approval must come from review of the actual release, native/ordinary workflow, public scope, host reservation and pressure, workload applicability, artifacts and independent parity evidence. The checker verifies the named digests and trace structure. It has no authority to clear host contamination, authenticate the service from untrusted captured JSON or issue a release decision.
+
+The report retains cold and warm attempts, incomplete or failed cases and reasons, relative and absolute changes, same-round ranges, median-versus-median percentages and target misses. For each workload it checks one usable cold pair and at least three usable alternating warm pairs. It reports the existing Stage 8 band rather than an adoption decision. Full service claims additionally require the declared distinct public wings and the M9 integrated fingerprint. [M9 timing rules](../../../../FW_SOLVER_SPEED_TRIALS.md#rules-for-every-timing-claim)
