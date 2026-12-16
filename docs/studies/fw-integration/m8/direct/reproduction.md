@@ -40,6 +40,37 @@ sha256sum "$SCRATCH/comparison.json"
 
 The client tar contains the preview and direct captures. Its original response references the absolute saved run on the public M7 staging tree. The saved index and VSM object are separate dependencies. The replay used that existing public run and checked the saved index against the published digest. The pinned reader checked the VSM object against its indexed digest. The captured preview and dispatch plan fingerprints agreed, and both captured request and response pairs matched their receipt hashes. A portable restore needs the saved result and addressable objects with verified reader bindings while preserving the original wire evidence.
 
+## Portable saved-result alternative
+
+Use the [pinned saved run](https://github.com/M0ooBot/Optimizer/tree/7f29f4d3c37d1e3da1f9d715fd4da1354e52b7f1/docs/studies/fw-integration/m7/workflow/b19) if the original operator path is unavailable. With the pinned comparison sources already staged, read only the result and the VSM curve object. From WSL on the Windows-linked M8 checkout:
+
+```sh
+cd "$M8"
+PYTHONPATH="$M8" python3 -B - "$SCRATCH" <<'PY'
+import json
+from pathlib import Path
+import runpy
+import sys
+
+audit = runpy.run_path("docs/studies/fw-integration/m8/direct/raw.py")
+archive = audit["Archive"](git="git.exe")
+target = Path(sys.argv[1]) / "restored"
+(target / "objects").mkdir(parents=True)
+raw = archive.read(f"{archive.root}/result.json")
+assert audit["digest"](raw) == audit["RESULT_SHA256"]
+(target / "result.json").write_bytes(raw)
+key = json.loads(raw)["vsm"]["blob"]
+(target / "objects" / key).write_bytes(archive.read(f"{archive.root}/objects/{key}"))
+PY
+env TMPDIR="$SCRATCH" PYTHONPATH="$SCRATCH:$SCRATCH/src" \
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    nice -n 12 python3 -B "$SCRATCH/tools/fw_m7_compare.py" b19 \
+    "$SCRATCH/restored/result.json" "$SCRATCH/comparison-portable.json" --m5-release "$M5"
+sha256sum "$SCRATCH/comparison-portable.json"
+```
+
+The portable result is 3,337,345 bytes and hashes to `5cd84ae3b4bc03b0e8d3237a74fdc6eb394a96db10c893e58185f65621ff601a`. It matches the published comparison after setting the M7 side’s `timing.client` to null and its `timing.measurement_scope` to `saved service counters` in the two M7 pairs. The original client receipt remains the source for delivery timings.
+
 ## What the replay establishes
 
 All three comparisons matched 147 logical mission roles and their operating inputs. M7 direct versus M5 direct reported 821 bounded values within tolerance, 1,095 values compared without a bound, and zero missing or out-of-tolerance values. Each comparison involving M5 reduced retained 36 missing values. The requirement assessments traversed in the published comparator were unchanged. Its summary comparison reads the general requirement map, while M7 publishes the governing W6 and W12 assessments under `cruise_stability`. The corresponding per-case metrics enter the comparison separately.
