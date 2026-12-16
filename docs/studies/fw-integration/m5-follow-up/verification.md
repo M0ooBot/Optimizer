@@ -39,6 +39,12 @@ python -m tools.fw_m5_host_telemetry rollup "$LOG" --samples "$CAMPAIGN/samples.
 
 A fresh checkout can use the [portable replay instructions](manifest.md) without private paths, installed solvers or new numerical work. The separate [isolated trial](native/velocity.md) and [bare B19 archive](cfd/bare.md) have their own verification steps. Use a checkout with historical Git objects for the archived CFD replay.
 
+## Portable release
+
+[Release index](release/release.json) SHA-256 `ffdbb153846739cc2ee0a46aaf8c759a104304810558ecffb4cce3f24fe6647c` binds 34 ZIP chunks. Publication included all 16 scheduled requests, with no replacement or conditioning requests. Original-byte verification matched all 16 private samples and complete solver-free replay passed for all 16. The original sealed M5 inventory passed before and after this campaign with 105 files.
+
+The first sibling inventory attempt failed on the comparison object. The checker hashed its gzip envelope. The public index addresses the original decompressed bytes. The corrected reader at `23e5e19e` joins the indexed fragments, decompresses them and verifies the payload hash before decoding the comparison. The 13 focused inventory tests on Windows include a split stream and a wrong-payload control. The release bytes and timing evidence were unchanged.
+
 ## Test runs
 
 Counts are per run. The suites overlap. The native regression runs took place outside the timed campaign.
