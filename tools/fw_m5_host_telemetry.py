@@ -148,7 +148,18 @@ def timestamp(value):
     return instant
 
 
-def rollup(rows, start, end):
+def utc_seconds(value):
+    return timestamp(value).timestamp()
+
+
+def rollup(rows, start, end, *, campaign_clock=False):
+    if campaign_clock:
+        endpoint, opening = "monotonic_s", "cpu_interval_start_monotonic_s"
+        convert = float
+    else:
+        endpoint, opening = "utc", "cpu_interval_start_utc"
+        convert = utc_seconds
+        start, end = start.timestamp(), end.timestamp()
     if start >= end:
         raise ValueError("The window end must follow its start")
     coverage = defaultdict(float)
@@ -160,7 +171,7 @@ def rollup(rows, start, end):
     for row in rows:
         if row["event"] != "sample":
             continue
-        at = timestamp(row["utc"])
+        at = convert(row[endpoint])
         if start <= at <= end:
             samples += 1
             sample_errors += bool(row.get("errors"))
@@ -169,8 +180,9 @@ def rollup(rows, start, end):
             for family, counts in row.get("competing_native", {}).items():
                 for field, count in counts.items():
                     peaks[family][field] = max(count, peaks[family].get(field, 0))
-        if begin := row.get("cpu_interval_start_utc"):
-            overlap = (min(end, at) - max(start, timestamp(begin))).total_seconds()
+        begin = row.get(opening)
+        if begin is not None:
+            overlap = min(end, at) - max(start, convert(begin))
             if overlap <= 0:
                 continue
             for cpu, fraction in row["cpu_active_fraction"].items():
@@ -180,6 +192,15 @@ def rollup(rows, start, end):
                 mean_cpu_active_fraction={cpu: total / coverage[cpu] for cpu, total in activity.items()},
                 minimum_sampled_available_ram_bytes=min(available, default=None),
                 max_sampled_competing_native=dict(peaks))
+
+
+def request_rollup(rows, client):
+    start = client["submitted_monotonic"]
+    return rollup(rows, start, start + client["receipt_s"], campaign_clock=True)
+
+
+def campaign_rollup(rows, samples):
+    return {label: request_rollup(rows, client) for label, client in sorted(samples.items())}
 
 
 def cpu_set(value):
@@ -204,16 +225,30 @@ def main():
     collect.add_argument("--ready-file", type=Path)
     report = modes.add_parser("rollup")
     report.add_argument("log", type=Path)
-    report.add_argument("--start", required=True, type=timestamp)
-    report.add_argument("--end", required=True, type=timestamp)
+    report.add_argument("--start", type=timestamp)
+    report.add_argument("--end", type=timestamp)
+    receipts = report.add_mutually_exclusive_group()
+    receipts.add_argument("--client", type=Path, help="Completed request client.json from the same host boot")
+    receipts.add_argument("--samples", type=Path, help="Campaign samples.json from the same host boot")
     args = parser.parse_args()
     if args.mode == "monitor":
         if args.pid < 1 or not .001 <= args.interval <= 3600:
             collect.error("PID must be positive and interval must be between .001 and 3,600 seconds")
         monitor(args.pid, args.output, args.cpus, args.interval, args.ready_file)
     else:
+        recipe = args.client or args.samples
+        if recipe is not None and (args.start is not None or args.end is not None):
+            report.error("Receipt-based and UTC windows cannot be combined")
+        if recipe is None and (args.start is None or args.end is None):
+            report.error("Provide --client, --samples, or both --start and --end")
         with args.log.open(encoding="utf-8") as stream:
-            print(json.dumps(rollup(map(json.loads, stream), args.start, args.end), indent=2, sort_keys=True))
+            rows = list(map(json.loads, stream))
+        if recipe is None:
+            result = rollup(rows, args.start, args.end)
+        else:
+            receipts = json.loads(recipe.read_text(encoding="utf-8"))
+            result = request_rollup(rows, receipts) if args.client else campaign_rollup(rows, receipts)
+        print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

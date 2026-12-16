@@ -38,7 +38,13 @@ def test_deadline_reaps_real_native_descendant(tmp_path, retained):
     with pytest.raises(TimeoutError, match="deadline expired"):
         with RequestPool({"hang": hang}, bool, (), workers=1, cpu_slots=1, memory_mib=128,
                          retained=retained, cutoff=start+1, work_dir=tmp_path) as pool:
-            pool.submit("native", "hang", marker, memory_mib=128).result(timeout=5)
+            active = pool.submit("native", "hang", marker, memory_mib=128)
+            queued = pool.submit("queued", "hang", tmp_path / "queued-pid", memory_mib=128)
+            active.result(timeout=5)
+    with pytest.raises(TimeoutError, match="deadline expired"):
+        queued.result()
+    assert not any(event["event"] == "pool_start" and event.get("job") == "queued" for event in pool.events)
+    assert not (tmp_path / "queued-pid").exists()
     assert not Path(f"/proc/{int(marker.read_text())}").exists()
     assert perf_counter() - start < 5
     assert pool.events[-1]["interrupted"]

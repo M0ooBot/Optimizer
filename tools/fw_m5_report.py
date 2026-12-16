@@ -209,7 +209,8 @@ def verify_provenance(folder, manifest, result, *, arm=None):
     return stamp
 
 
-def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=None):
+def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=None,
+                  native_audit_frozen=False):
     from tools.fw_m4_benchmark_comparison import audit
     from tools.fw_m5_gates import review, review_followup
 
@@ -237,12 +238,19 @@ def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=N
         def fetch_blob(index, digest):
             return m4.read_blob(native_folders[index], raw[index]["blob_index"], digest)
 
-        campaign.exact_native_pair(reproduced, raw, sweeps, fetch_blob)
+        if native_audit_frozen:
+            campaign.exact_native_pair(reproduced, raw, sweeps, fetch_blob)
     reproduced["timing_targets"] = [client["targets"] for client in clients]
     if stored is not None and encoded(reproduced) != encoded(stored):
         raise ValueError(f"Saved pair audit differs from committed observations: {path.name}")
     changes = diagnostic_changes(reproduced) if scheduling else {}
     summary = pair_summary(reproduced)
+    if native_folders is not None and not native_audit_frozen:
+        exact = {"review": {"qualifies": True, "disqualifiers": []}}
+        campaign.exact_native_pair(exact, raw, sweeps, fetch_blob)
+        summary["offline_exact_native_pair"] = exact["review"]["exact_native_pair"]
+        summary["qualifies"] &= exact["review"]["qualifies"]
+        summary["disqualifiers"] = [*summary["disqualifiers"], *exact["review"]["disqualifiers"]]
     if (changes or any(missing)) and not followup:
         summary["qualifies"] = False
         summary["disqualifiers"] = [*summary["disqualifiers"],
@@ -292,7 +300,8 @@ def summarize_sample(folder, result, client):
 
 def pair_summary(document):
     review = document["review"]
-    return dict(qualifies=review["qualifies"], disqualifiers=review["disqualifiers"],
+    exact = {"exact_native_pair": review["exact_native_pair"]} if "exact_native_pair" in review else {}
+    return dict(**exact, qualifies=review["qualifies"], disqualifiers=review["disqualifiers"],
                 review_items=review["review_items"], held_out=review["held_out"],
                 disagreements=document["disagreements"], frozen_outcomes=review["frozen_outcomes"],
                 native_work_changes=review.get("native_work_changes", {}),
@@ -304,7 +313,8 @@ def pair_summary(document):
 
 def recurring(output, round_name, loaded, *, arms=None):
     names = tuple(arms or campaign.ARMS)
-    baseline = "worker-alias" if "worker-alias" in names else "queue-direct"
+    baseline = ("promoted-stock" if campaign.PROMOTED_STOCK in names
+                else "worker-alias" if "worker-alias" in names else "queue-direct")
     from tools import fw_m4_crosscheck as check
 
     frozen, _, pinned_source = check.load_m3(output)
@@ -312,20 +322,21 @@ def recurring(output, round_name, loaded, *, arms=None):
     reference = check.inventory(frozen, frozen)
     direct_run = loaded[f"{round_name}-{baseline}"][0]
     direct = check.inventory(direct_run, frozen)
-    arms = {}
+    arm_reviews = {}
     for arm in names:
         result, source = loaded[f"{round_name}-{arm}"]
         current = check.inventory(result, frozen)
-        review = check.arm_review(result, source, frozen, entry, current, reference)
+        pin = (arms[arm]["avl_sha256"] if arm == campaign.NATIVE_AVL else None)
+        review = check.arm_review(result, source, frozen, entry, current, reference, candidate_avl_sha256=pin)
         comparison = check.comparison(direct_run, result, direct, current)
         # Retain decisions and physical bindings. Case rows reside in the saved
         # evidence and the per-round reduction and scheduling audit files.
         del review["optimizer_cases"]
         review["current_direct_vs_m3"] = compact_comparison(review["current_direct_vs_m3"])
         review[f"same_round_vs_{baseline.replace('-', '_')}"] = compact_comparison(comparison)
-        arms[arm] = review
+        arm_reviews[arm] = review
     return dict(round=round_name, previous_review=entry, historical_optimizer=pinned_source,
-                arms=arms, open_findings=check.OPEN_FINDINGS, new_solver_calls=0)
+                arms=arm_reviews, open_findings=check.OPEN_FINDINGS, new_solver_calls=0)
 
 
 def compact_comparison(comparison):
@@ -402,6 +413,7 @@ def report(root, output, round_name):
     if manifest["schema"] != "fw-m5-comparison-v1":
         raise ValueError("Expected a frozen M5 campaign")
     samples, loaded, pairs = {}, {}, {}
+    followup = manifest.get("experiment") == campaign.M5_FOLLOWUP
     for name, order in campaign.comparison_order(manifest):
         round_data = {}
         for arm in order:
@@ -414,12 +426,12 @@ def report(root, output, round_name):
             samples[label] = summarize_sample(folder, result, client)
             samples[label]["mission_identity"] = result["mission_result"]["identity"]
             stamp = verify_provenance(folder, manifest, result, arm=arm_spec)
-            if manifest.get("experiment") == campaign.M5_FOLLOWUP:
+            if followup:
                 samples[label].update(followup_sample(folder, result, client))
             native = result["vsm"]["blob"]
             sweep = json.loads(m4.read_blob(folder, result["blob_index"], native))
             round_data[arm] = result, sweep, client
-            if name == round_name:
+            if followup or name == round_name:
                 loaded[label] = result, dict(result_sha256=client["result_sha256"],
                                              source_revision=stamp["source_revision"],
                                              source_hashes=stamp["source_sha256"],
@@ -431,12 +443,18 @@ def report(root, output, round_name):
                                                       scheduling=kind != "reductions",
                                                       experiment=manifest.get("experiment"),
                                                       native_folders=[root / f"{name}-{arm}" for arm in arms]
-                                                      if kind == campaign.NATIVE_AVL else None)
+                                                      if followup else None,
+                                                      native_audit_frozen=kind == campaign.NATIVE_AVL)
+    recurring_output = output.parent if followup else output
     summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
                    timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
                    target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,
-                   recurring_crosscheck=recurring(output, round_name, loaded, arms=manifest["arms"]), new_solver_calls=0)
-    if manifest.get("experiment") == campaign.M5_FOLLOWUP:
+                   recurring_crosscheck=recurring(recurring_output, round_name, loaded, arms=manifest["arms"]), new_solver_calls=0)
+    if followup:
+        summary["recurring_other_rounds"] = {
+            name: recurring(recurring_output, name, loaded, arms=manifest["arms"])
+            for name, _ in campaign.comparison_order(manifest) if name != round_name
+        }
         fields = ("last_grid_case_s", "last_cruise_case_s", "first_launch_case_s",
                   "first_launch_loading_control_s", "distinct_pool_worker_processes")
         summary["followup_warm"] = {}

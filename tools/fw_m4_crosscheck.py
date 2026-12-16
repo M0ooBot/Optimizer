@@ -412,11 +412,19 @@ def dynamics_review(rows, entry):
     return output
 
 
-def arm_review(run, source, frozen, entry, current, reference):
+def arm_review(run, source, frozen, entry, current, reference, *, candidate_avl_sha256=None):
     identity = solver_identity(run)
     solver = identity["solver"]
+    comparison_identity = solver_identity(run, cross_revision=True)
+    historical_identity = solver_identity(frozen, cross_revision=True)
+    if candidate_avl_sha256 is not None:
+        executable = comparison_identity["solver"]["solver"]
+        if executable["executable_sha256"] != candidate_avl_sha256 or source["avl_sha256"] != candidate_avl_sha256:
+            raise ValueError("The recurring review candidate binary differs from its campaign pin")
+        # Keep the real candidate hash for the bare-evidence reuse check below.
+        executable["executable_sha256"] = historical_identity["solver"]["solver"]["executable_sha256"]
     if (not solver["fins"] or solver["chordwise_panels"] != 12 or solver["installation"]["model"] != "uncut"
-            or solver_identity(run, cross_revision=True) != solver_identity(frozen, cross_revision=True)):
+            or comparison_identity != historical_identity):
         raise ValueError("Mission solver, geometry, atmosphere or scoring-policy binding differs from frozen M3")
     rows, values, stability = current
     bare = bare_reuse(run, source, entry)

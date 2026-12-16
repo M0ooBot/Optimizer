@@ -70,8 +70,8 @@ def fingerprint(path, name):
     return dict(path=name, encoding="lf" if lf else "binary", bytes=size + len(carry), sha256=digest.hexdigest())
 
 
-def inventory(root):
-    study = checked_path(root, STUDY)
+def inventory(root, study_dir=STUDY):
+    study = checked_path(root, study_dir)
     artifacts = {}
     for path in sorted(study.rglob("*"), key=lambda item: item.relative_to(study).as_posix()):
         name = path.relative_to(study).as_posix()
@@ -80,7 +80,7 @@ def inventory(root):
         if linked(path):
             raise ValueError(f"Symlink or junction in M5 evidence: {name}")
         if path.is_file() and name != MANIFEST:
-            artifacts[name] = fingerprint(path, f"{STUDY}/{name}")
+            artifacts[name] = fingerprint(path, f"{study_dir}/{name}")
         elif not (path.is_file() or path.is_dir()):
             raise ValueError(f"Unsupported M5 filesystem entry: {name}")
     return artifacts
@@ -98,7 +98,7 @@ def read_json(path):
 
 def check_chunks(study, directory, release, artifacts, missing):
     chunks = release["chunks"]
-    prefix = f"{directory}/release/chunks/"
+    prefix = f"{directory}/release/chunks/" if directory else "release/chunks/"
     expected = {}
     for number, chunk in chunks.items():
         if not re.fullmatch(r"[0-9]{5,}", number):
@@ -139,13 +139,15 @@ def check_chunks(study, directory, release, artifacts, missing):
     return len(expected)
 
 
-def check_campaign(study, directory, arms, artifacts, missing):
+def check_campaign(study, directory, arms, artifacts, missing, *, pairs=None, campaign_name="m5"):
     labels = {f"{round_name}-{arm}" for round_name in ROUNDS for arm in arms}
-    report_name, release_name = (f"{directory}/{name}" for name in ("results.json", "release/release.json"))
-    missing.update({f"{directory}/results.md", report_name, release_name} - artifacts.keys())
+    prefix = f"{directory}/" if directory else ""
+    report_name, release_name = (f"{prefix}{name}" for name in ("results.json", "release/release.json"))
+    missing.update({f"{prefix}results.md", report_name, release_name} - artifacts.keys())
     report_digest = None
     report_samples = {}
-    pair_labels = {f"{round_name}-{pair}" for round_name in ROUNDS for pair in PAIRS[directory]}
+    pairs = PAIRS[directory] if pairs is None else pairs
+    pair_labels = {f"{round_name}-{pair}" for round_name in ROUNDS for pair in pairs}
     if report_name in artifacts:
         report = read_json(checked_path(study, report_name))
         if report["schema"] != "fw-m5-offline-report-v1" or report["new_solver_calls"] != 0:
@@ -155,27 +157,28 @@ def check_campaign(study, directory, arms, artifacts, missing):
         reports = set(report["paired_decisions"])
         if reports - pair_labels:
             raise ValueError(f"Unknown paired report in {directory}")
-        missing.update(f"{directory}/results.json pair {label}" for label in pair_labels - reports)
+        missing.update(f"{report_name} pair {label}" for label in pair_labels - reports)
         reported = set(report_samples)
         if reported - labels:
             raise ValueError(f"Unknown report sample in {directory}")
-        missing.update(f"{directory}/results.json sample {label}" for label in labels - reported)
+        missing.update(f"{report_name} sample {label}" for label in labels - reported)
     if release_name not in artifacts:
         return dict(expected_samples=len(labels), published_samples=0)
     release = read_json(checked_path(study, release_name))
-    if release["schema"] != "fw-m4-offline-publication-v1" or set(release["campaigns"]) != {"m5"}:
-        raise ValueError(f"Expected exactly the m5 campaign in {release_name}")
-    campaign = release["campaigns"]["m5"]
+    if release["schema"] != "fw-m4-offline-publication-v1" or set(release["campaigns"]) != {campaign_name}:
+        raise ValueError(f"Expected exactly the {campaign_name} campaign in {release_name}")
+    campaign = release["campaigns"][campaign_name]
     release_digest = digest_key(campaign["original"])
+    comparison = campaign["metadata"].get("comparison.json")
     if (report_digest is not None and release_digest != report_digest
-            or campaign["metadata"]["comparison.json"]["original"] != release_digest):
+            or comparison is not None and comparison["original"] != release_digest):
         raise ValueError(f"Report and release comparison binding differ in {directory}")
     if len(campaign["schedule"]) != len(labels) or set(campaign["schedule"]) != labels:
         raise ValueError(f"Frozen campaign schedule differs in {directory}")
     published = set(campaign["samples"])
     if published - labels:
         raise ValueError(f"Unknown published sample in {directory}")
-    missing.update(f"{directory}/release sample {label}" for label in labels - published)
+    missing.update(f"{prefix}release sample {label}" for label in labels - published)
     for label in sorted(published & report_samples.keys()):
         report_sample = report_samples[label]
         release_sample = campaign["samples"][label]
@@ -186,7 +189,7 @@ def check_campaign(study, directory, arms, artifacts, missing):
     required_metadata = {"comparison.json", "samples.json", "comparison-timing.json"} | {
         f"audit-{label}.json" for label in pair_labels
     }
-    missing.update(f"{directory}/release metadata {name}" for name in required_metadata - metadata.keys())
+    missing.update(f"{prefix}release metadata {name}" for name in required_metadata - metadata.keys())
     for entry in metadata.values():
         digest_key(entry["original"])
         if digest_key(entry["public"]) not in release["objects"]:
