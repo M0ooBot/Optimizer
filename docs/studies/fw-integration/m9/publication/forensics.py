@@ -219,7 +219,8 @@ def compare_flow_file(phase, name, left, right):
         item = dict(pointer=source.pointer(path), full=source.scalar(a), sink=source.scalar(b))
         (timing if len(path) == 1 and path[0] in source.FLOW_SECONDS else other).append(item)
     return dict(status="timings_only" if not other and timing else "contains_unexplained_fields_or_serialization",
-                timing_differences=timing, other_differences=other, normalized_worker_source_matches=True)
+                timing_differences=timing, other_differences=other,
+                returned_process_role_and_normalized_selection_match=True)
 
 
 def classify(full, sink):
