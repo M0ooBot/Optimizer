@@ -1,6 +1,6 @@
 # M9 client timing preparation
 
-The offline checker replays the public M7 contract example and provides a receipt logger for a future instrumented client. This study contains zero service invocations, zero numerical work and zero eligible service timing pairs. It leaves dispatch, the M7 client, service configurations and defaults untouched. [M7 contract at `f8bf5a8`](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md)
+The offline checker replays the M7 contract example, three installed public previews and the published B06 cutoff exchange. A receipt logger is available for a future instrumented client. This study ran zero service invocations and qualified zero service timing pairs. [M7 contract at `f8bf5a8`](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md)
 
 ## Reproduce the public example
 
@@ -10,6 +10,19 @@ python -B -m unittest discover -s docs/studies/fw-integration/m9/client -p test_
 ```
 
 The four files under `fixture/` match the LF bytes at the pinned M7 commit. The replay verifies their hashes and reconciles the declared roster, dispatch, one pending work reuse, one retry, three starts and reaps, two returned operating points, provisional CG retraction and terminal commitment. The test double supplies server elapsed times only. The replay leaves client timing and target misses unset and excludes the example from performance evidence. Tests also cover spoofed milestones, source mismatches, changed mission declarations, monotonic receipt regressions, partial and missing replies, invalid approvals and altered artifacts.
+
+## Replay the installed M7 captures
+
+The installed examples contain 151 logical rows on B19 and 159 each on B06 and B06M7. All three bind the public request, its speed declarations, the exact preview fingerprint preimage, bound cases and work limits. The B06 and B06M7 previews expose both excluded flow5 translations. The installed B06 cutoff additionally exercises real transport, partial readback and subprocess cleanup. [Published previews](https://github.com/M0ooBot/Optimizer/tree/a49bd9f1eb890b1a30881c4e9dd8e9421eb05a23/docs/studies/fw-integration/m7/workflow/previews) · [Published B06 cutoff](https://github.com/M0ooBot/Optimizer/tree/942c9bfbc16318fd45f870ec4e8e48169d8bacaf/docs/studies/fw-integration/m7/workflow/cutoff)
+
+```powershell
+python -B docs/studies/fw-integration/m9/client/public_m7.py --verify docs/studies/fw-integration/m9/client/public-m7-replay.json
+python -B -m unittest discover -s docs/studies/fw-integration/m9/client -p 'test_*.py' -v
+```
+
+The command loads exact bytes from pinned local Git objects and uses the original receipt hashes, recorded client-relative offsets and 252 progress events. It needs the two public M7 commits in the local repository. The checker issues no MCP requests. The cutoff reached geometry at 0.588 s, aerodynamics at 16.482 s, provisional CG at 30.907 s and launch at 33.216 s. It committed a partial result at a client receipt of 89.064 s. The separate 0.932 s server startup is retained. The VSM diagnostic arrived at 12.493 s with unresolved operating support and evidence for seven of nine requested states. The diagnostic receipt stays visible in history, with qualified low-speed and complete-CG times unset. The partial receipt has no full-delivery target miss or paired timing eligibility. [Machine-readable replay](public-m7-replay.json)
+
+The event ledger reconciles 34 AVL starts and reaps, 29 returned operating points and five cancellations. A logical case can perform several explicitly numbered operating points. Process identities bind each start and reap independently. The task-level AVL ledger's 20 completed invocations has a different scope. VSM's 15 native library calls retain their own method accounting. No flow5 process ran in the cutoff, so its multi-point accounting awaits a matching public execution trace.
 
 ## Capture from a real client
 
