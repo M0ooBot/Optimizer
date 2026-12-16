@@ -29,8 +29,13 @@ TERMINAL = {"committed", "not_started", "failed", "cancelled"}
 SUPPORT = {"direct", "estimated", "marginal", "unresolved", "excluded", "missing"}
 USABLE = {"direct", "estimated", "marginal"}
 PHASES = {"geometry": {"geometry"}, "aerodynamic": {"cg", "grid", "cruise", "launch", "fast", "roll"},
-          "launch": {"launch", "roll"}, "low_speed": {"low_speed", "low-speed", "launch", "roll"},
+          "launch": {"launch", "roll"}, "low_speed": {"low_speed", "low-speed", "vsm", "launch", "roll"},
           "provisional_cg": {"cg", "grid", "cruise"}, "complete_cg": {"cg", "grid", "cruise"}}
+WORK_BOUNDS = {"logical_cases_planned": "logical_cases", "logical_cases_accounted": "logical_cases",
+               "logical_cases_dispatched": "task_dispatches", "native_processes_started": "native_processes_started",
+               "native_operating_points_attempted": "max_native_operating_points",
+               "native_retries_started": "native_retries_started"}
+NATIVE_STATUS = {"returned", "retryable_failure", "failed", "cancelled", "timeout", "unresolved", "no_point"}
 
 
 def require(condition, message):
@@ -111,6 +116,24 @@ def logical_case(row):
     return {key: row[key] for key in ("case_id", "category", "operation", "condition", "depends_on")}
 
 
+def plan_preimage(preview):
+    preimage = preview.get("plan_fingerprint_input")
+    if preimage is not None:
+        encoded = json.dumps(preimage, sort_keys=True, allow_nan=False).encode()
+        require(hash_bytes(encoded) == preview["plan_fingerprint"]
+                and all(preimage[key] == preview[key] for key in ("configuration", "cases", "work_bounds"))
+                and all(preview["resources"].get(key) == value for key, value in preimage["resource_policy"].items()),
+                "Plan fingerprint preimage differs from its published plan")
+    return preimage
+
+
+def physical_point(event):
+    method = event["method"].lower()
+    ordinal = event.get("operating_point") if method == "avl" else None
+    require(ordinal is None or (type(ordinal) is int and ordinal > 0), "Invalid AVL operating point ordinal")
+    return method, event["work_id"], ordinal
+
+
 def launch_binding(declaration, roster):
     if declaration is None or "launch" not in declaration:
         return None, []
@@ -162,6 +185,7 @@ def validate_events(events, request, preview, result):
         require(declaration["schema"] == "fw-routine-declaration-v1" and declaration["revision"] == preview["revision"],
                 "Mission declaration revision differs from the frozen preview")
     plan = preview["plan_fingerprint"]
+    preimage = plan_preimage(preview)
     roster = cases_by_id(preview["cases"])
     visited, visiting = set(), set()
 
@@ -181,13 +205,18 @@ def validate_events(events, request, preview, result):
         for role in ("cruise", "fast", "low_speed"):
             declared = declaration.get(role)
             if declared and declared.get("speed_m_s") is not None:
-                related = [row for row in roster.values() if row["category"] in {role, role.replace("_", "-")}]
+                categories = {role, role.replace("_", "-")}
+                if role == "low_speed":
+                    categories.add("vsm")
+                related = [row for row in roster.values() if row["category"] in categories]
                 require(any(row["condition"].get("speed_m_s") == declared["speed_m_s"] for row in related),
                         f"Declared {role} speed has no matching preview case")
     launch_cases, unbound_launch = launch_binding(declaration, roster)
     counters = dict.fromkeys(COUNTERS, 0)
     dispatched, retried = set(), set()
     attempts, finished, reused, accounted, observations, retractions = {}, {}, {}, {}, {}, {}
+    work_points, eligible_observations, method_counts = set(), set(), {}
+    case_processes = {}
     plan_seen, terminal, server_time = False, None, 0
     for sequence, event in enumerate(events, 1):
         kind, elapsed = event["event"], event["elapsed_s"]
@@ -208,6 +237,8 @@ def validate_events(events, request, preview, result):
                     "Submission differs from expected request")
         elif kind == "plan_ready":
             require(not plan_seen and event["plan_fingerprint"] == plan, "Duplicate or changed plan_ready")
+            require(preimage is None or event.get("work_bounds") == preview["work_bounds"],
+                    "Published plan_ready bounds differ from the plan fingerprint")
             plan_seen = True
             delta["logical_cases_planned"] = len(roster)
         elif kind == "case_dispatched":
@@ -218,33 +249,56 @@ def validate_events(events, request, preview, result):
             attempt, work, method = (event[key] for key in ("attempt_id", "work_id", "method"))
             require(attempt and work and method and attempt not in attempts and case in dispatched
                     and case not in accounted, "Duplicate or unbound fresh native attempt")
+            point = physical_point(event)
             if "retry_of" in event:
                 parent = event["retry_of"]
                 require(parent in finished and finished[parent]["status"] == "retryable_failure" and parent not in retried
-                        and all(attempts[parent][key] == event[key] for key in ("work_id", "method", "case_id")),
+                        and physical_point(attempts[parent]) == point and attempts[parent]["case_id"] == case
+                        and all(attempts[parent].get(key) == event.get(key)
+                                for key in ("command_sha256", "lattice_sha256")),
                         "Retry did not follow a unique failed and reaped attempt at the same work")
                 retried.add(parent)
                 delta["native_retries_started"] = 1
             else:
-                require(not any(row["work_id"] == work for row in attempts.values()), "Duplicate physical work lacks a retry")
+                require(point not in work_points, "Duplicate physical work lacks a retry")
+                work_points.add(point)
             attempts[attempt] = event
             delta["native_processes_started"] = 1
-            if method == "AVL":
-                delta["native_operating_points_attempted"] = 1
-            else:
-                delta["native_operating_points_attempted"] = new["native_operating_points_attempted"] - counters["native_operating_points_attempted"]
+            case_processes[case] = case_processes.get(case, 0) + 1
+            if "max_native_invocations" in roster[case]:
+                require(case_processes[case] <= roster[case]["max_native_invocations"],
+                        "A logical case exceeded its planned native process bound")
+            points = event.get("operating_points", 1 if method.lower() == "avl" else None)
+            require(type(points) is int and points > 0 and (method.lower() != "avl" or points == 1),
+                    "Native process start lacks its operating point count")
+            delta["native_operating_points_attempted"] = points
+            method_work = method_counts.setdefault(method.lower(), dict(process_starts=0, process_reaps=0,
+                                                                       attempted_points=0, completed_points=0))
+            method_work["process_starts"] += 1
+            method_work["attempted_points"] += points
         elif kind == "native_finished":
             attempt = event["attempt_id"]
             require(attempt in attempts and attempt not in finished and event["status"]
                     and all(attempts[attempt][key] == event[key] for key in ("work_id", "method")),
                     "Unbound or repeated native process cleanup")
+            started = attempts[attempt]
+            require(all(key not in event or started.get(key) == event[key] for key in
+                        ("case_id", "operating_point", "command_sha256", "lattice_sha256", "pid", "start_ticks")),
+                    "Native process cleanup differs from start identity")
             finished[attempt] = event
             delta["native_processes_reaped"] = 1
-            if event["method"] == "AVL":
-                delta["native_operating_points_completed"] = int(event["status"] == "returned")
-            else:
-                for key in ("native_operating_points_attempted", "native_operating_points_completed"):
-                    delta[key] = new[key] - counters[key]
+            method = event["method"].lower()
+            attempted = started.get("operating_points", 1)
+            default = int(event["status"] == "returned") if method == "avl" else (
+                0 if event["status"] in {"cancelled", "timeout"} else None)
+            completed = event.get("operating_points_completed", default)
+            require(type(completed) is int and 0 <= completed <= attempted
+                    and (method != "avl" or (completed == default
+                         and event.get("point_returned", bool(completed)) is bool(completed))),
+                    "Native process cleanup lacks a valid returned point count")
+            delta["native_operating_points_completed"] = completed
+            method_counts[method]["process_reaps"] += 1
+            method_counts[method]["completed_points"] += completed
         elif kind == "native_reused":
             owner = event["source_id"]
             pair = (case, event["work_id"])
@@ -258,7 +312,8 @@ def validate_events(events, request, preview, result):
                     "Unbound, duplicate or unsupported case accounting")
             require(all(a in finished for a, source in attempts.items() if source["case_id"] == case),
                     "Case accounted before its native attempt reaped")
-            linked = {a for a, owner in attempts.items() if owner["case_id"] == case or (case, owner["work_id"]) in reused}
+            linked = {a for a, owner in attempts.items()
+                      if owner["case_id"] == case or reused.get((case, owner["work_id"])) == a}
             sources = set(event.get("source_ids", []))
             require(all(source in linked and source in finished and finished[source]["status"] == "returned"
                         for source in sources & attempts.keys()), "Case uses unfinished or unbound native evidence")
@@ -266,25 +321,35 @@ def validate_events(events, request, preview, result):
                 require(sources & linked, "Native-backed case has no bound attempt source")
             accounted[case] = event
             delta["logical_cases_accounted"] = 1
+            if preimage is not None and event["support"] == "estimated":
+                delta["estimates_published"] = 1
         elif kind == "observation":
             key, milestone, sources = (event[name] for name in ("observation_id", "milestone", "source_ids"))
             require(plan_seen and key and key not in observations and milestone in TARGETS.keys() - {"committed_receipt"}
                     and type(event["provisional"]) is bool and sources and len(set(sources)) == len(sources),
                     "Unbound or duplicate observation")
             require(set(sources) <= accounted.keys()
-                    and any(roster[case]["category"] in PHASES[milestone]
-                            and (milestone == "complete_cg" or accounted[case]["support"] in USABLE)
-                            for case in sources), "Observation lacks bound and applicable case evidence")
+                    and any(roster[case]["category"] in PHASES[milestone] for case in sources),
+                    "Observation lacks bound and applicable case evidence")
+            usable = any(roster[case]["category"] in PHASES[milestone] and accounted[case]["support"] in USABLE
+                         for case in sources)
+            diagnostic = milestone == "low_speed" and any(
+                roster[case]["category"] == "vsm" and accounted[case]["support"] == "unresolved"
+                and accounted[case].get("counts", {}).get("supported_states", 0) > 0 for case in sources)
+            require(usable or milestone == "complete_cg" or diagnostic,
+                    "Observation lacks bound and applicable case evidence")
             if milestone == "geometry":
-                require(not event["provisional"], "Bound geometry cannot be provisional")
+                require(usable and not event["provisional"], "Bound geometry cannot be unsupported or provisional")
             if milestone == "complete_cg":
                 cg = {k for k, row in roster.items() if row["category"] in PHASES[milestone]}
                 require(cg <= accounted.keys() and not event["provisional"],
                         "Complete CG is missing accounted grid or cruise evidence")
             if milestone == "provisional_cg":
                 require(event["provisional"], "Provisional CG must carry provisional support")
-            if event.get("support") == "estimated":
+            if preimage is None and event.get("support") == "estimated":
                 delta["estimates_published"] = 1
+            if milestone == "complete_cg" or (usable and event.get("support") in USABLE | {None}):
+                eligible_observations.add(key)
             observations[key] = event
         elif kind == "retraction":
             key = event["observation_id"]
@@ -320,21 +385,24 @@ def validate_events(events, request, preview, result):
         if terminal["status"] == "completed":
             require(accounted.keys() == roster.keys(), "Completed commit is missing planned cases")
     if result is not None:
-        reconcile_result(result, preview, terminal, counters, accounted)
+        reconcile_result(result, preview, terminal, counters, accounted, method_counts)
     return dict(terminal=terminal, counters=counters, accounted=accounted, observations=observations,
                 retractions=retractions, pending_replacements=replacements_pending,
                 pending_attempts=sorted(attempts.keys() - finished.keys()), plan=plan,
+                eligible_observations=eligible_observations, method_counts=method_counts,
                 declared_launch_cases=launch_cases, unbound_launch=unbound_launch,
-                unsupported_native_statuses=sorted({e["status"] for e in finished.values()}
-                                                    - {"returned", "retryable_failure", "failed", "cancelled", "timeout"}))
+                unsupported_native_methods=sorted(method_counts.keys() - {"avl", "flow5"}),
+                unsupported_native_statuses=sorted({e["status"] for e in finished.values()} - NATIVE_STATUS))
 
 
-def reconcile_result(result, preview, terminal, counters, accounted):
+def reconcile_result(result, preview, terminal, counters, accounted, method_counts):
     require(terminal is not None and terminal["event"] == "committed" and result["schema"] == "fw-routine-result-v1"
             and all(result[key] == terminal[key] for key in ("run_id", "status", "result"))
             and result["evidence"]["result"] == terminal["result"]
             and all(result[key] == preview[key] for key in ("engine", "configuration", "plan_fingerprint", "revision")),
             "Committed response differs from its event or frozen plan")
+    require(preview.get("plan_fingerprint_input") == result.get("plan_fingerprint_input"),
+            "Committed plan fingerprint preimage differs from preview")
     preview_rows, result_rows = (cases_by_id(document["cases"]) for document in (preview, result))
     require(list(preview_rows) == list(result_rows)
             and all(logical_case(preview_rows[k]) == logical_case(result_rows[k]) for k in preview_rows),
@@ -344,8 +412,20 @@ def reconcile_result(result, preview, terminal, counters, accounted):
             "Committed work ledger differs from client events")
     bounds, preview_bounds = result["work"]["bounds"], preview["work_bounds"]
     require(bounds == preview_bounds and bounds["logical_cases"] == len(result_rows)
-            and all(counters[k] <= limit for k, limit in bounds.items() if k in counters and type(limit) is int),
+            and all(type(bounds[name]) is int and counters[counter] <= bounds[name]
+                    for counter, name in WORK_BOUNDS.items() if name in bounds),
             "Committed work exceeds or differs from the frozen bounds")
+    native = result["work"].get("method_counts", {})
+    comparisons = (("avl", "native_attempts_started", "process_starts"), ("avl", "native_attempts_reaped", "process_reaps"),
+                   ("flow5", "process_starts", "process_starts"))
+    for method, reported, recorded in comparisons:
+        if reported in native.get(method, {}):
+            require(native[method][reported] == method_counts.get(method, {}).get(recorded, 0),
+                    f"Committed {method} {reported} differs from process events")
+    vsm_calls = native.get("vsm", {}).get("native_invocations")
+    if vsm_calls is not None and "vsm_native_invocations" in bounds:
+        require(type(vsm_calls) is int and 0 <= vsm_calls <= bounds["vsm_native_invocations"],
+                "VSM library calls exceed the diagnostic work bound")
     for key, row in result_rows.items():
         if key in accounted:
             event = accounted[key]
@@ -365,10 +445,40 @@ def reconcile_result(result, preview, terminal, counters, accounted):
             "Missing or inconsistent committed gap inventory")
 
 
-def attempt_report(records, request, preview, result=None, *, server_only=False):
+def client_envelope(records, receipt, request):
+    """Use receipt offsets retained by the M7 client without constructing a clock epoch."""
+    received = receipt["received_s"]
+    startup = receipt["startup_s"]
+    require(receipt["schema"] == "fw-routine-client-receipt-v1" and receipt["tool"] == request["name"]
+            and receipt["is_error"] is False and type(startup) in (int, float) and isfinite(startup)
+            and startup >= 0 and type(received) in (int, float) and isfinite(received) and received >= 0,
+            "Invalid M7 client receipt")
+    previous = 0.
+    offsets, first = {}, {}
+    for sequence, event in enumerate(records, 1):
+        at = event["received_s"]
+        require(type(at) in (int, float) and isfinite(at) and previous <= at <= received,
+                "Nonmonotonic M7 client receipts or receipt outside the response interval")
+        name = event["milestone"] if event["event"] == "observation" else event["event"]
+        offsets[sequence] = at
+        first.setdefault(name + "_s", at)
+        previous = at
+    require(first == receipt["progress_received_s"], "M7 receipt progress does not rebind to the event stream")
+    return offsets, received, startup
+
+
+def attempt_report(records, request, preview, result=None, *, server_only=False, client_receipt=None):
+    startup_elapsed = None
+    require(not (server_only and client_receipt is not None), "Request must use one receipt clock basis")
     if server_only:
         events, elapsed, response_elapsed = records, {}, None
         basis, delivery, capture_error = "server_only", None, None
+        clock_id = epoch = latest = None
+    elif client_receipt is not None:
+        require(result is not None, "Published client receipt requires its original response")
+        events = records
+        elapsed, response_elapsed, startup_elapsed = client_envelope(events, client_receipt, request)
+        basis, delivery, capture_error = "published_client_relative", "ordinary", None
         clock_id = epoch = latest = None
     else:
         header, *body = records
@@ -412,9 +522,11 @@ def attempt_report(records, request, preview, result=None, *, server_only=False)
         milestone = event["milestone"]
         received = elapsed.get(event["sequence"])
         event_time = dict(id=key, milestone=milestone, received_s=received, server_s=event["elapsed_s"],
-                          provisional=event["provisional"], sources=event["source_ids"], retraction=retracted)
+                          provisional=event["provisional"], sources=event["source_ids"], retraction=retracted,
+                          source_support={source: audit["accounted"][source]["support"] for source in event["source_ids"]},
+                          qualified_for_milestone=key in audit["eligible_observations"])
         history.append(event_time)
-        if (observations[milestone] is None and received is not None
+        if (key in audit["eligible_observations"] and observations[milestone] is None and received is not None
                 and (retracted is None or milestone == "provisional_cg")
                 and (milestone != "complete_cg" or not event["provisional"])):
             observations[milestone] = received
@@ -425,8 +537,10 @@ def attempt_report(records, request, preview, result=None, *, server_only=False)
                  or terminal.get("run_id") == "fw_successor-contract-example"
                  or any(gap.get("reason_code", "").startswith("example_") for gap in preview["gaps"]))
     reasons = []
-    if basis != "normal" or synthetic:
+    if basis in {"server_only", "synthetic"} or synthetic:
         reasons.append("synthetic_or_server_clock_only")
+    if basis == "published_client_relative":
+        reasons.append("published_receipt_outside_reviewed_timing_campaign")
     if delivery != "ordinary":
         reasons.append("ordinary_delivery_unverified")
     if state != "completed" or result is None or observations["committed_receipt"] is None:
@@ -437,6 +551,8 @@ def attempt_report(records, request, preview, result=None, *, server_only=False)
         reasons.append("no_observed_native_work")
     if audit["unsupported_native_statuses"]:
         reasons.append("unclassified_native_status")
+    if audit["unsupported_native_methods"]:
+        reasons.append("unclassified_native_method")
     if audit["unbound_launch"]:
         reasons.append("declared_launch_unbound_to_preview")
     plan_seen = next((elapsed.get(event["sequence"]) for event in events if event["event"] == "plan_ready"), None)
@@ -444,11 +560,15 @@ def attempt_report(records, request, preview, result=None, *, server_only=False)
                 terminal=terminal or None, transport_error=capture_error, plan_fingerprint=audit["plan"],
                 client_clock_id=clock_id, submission_ns=epoch, last_receipt_ns=latest,
                 unsupported_native_statuses=audit["unsupported_native_statuses"],
+                unsupported_native_methods=audit["unsupported_native_methods"],
                 declared_launch_cases=audit["declared_launch_cases"], unbound_launch=audit["unbound_launch"],
-                work=audit["counters"], accounted=list(audit["accounted"]), pending_attempts=audit["pending_attempts"],
+                work=audit["counters"], external_work_by_method=audit["method_counts"],
+                accounted=list(audit["accounted"]), pending_attempts=audit["pending_attempts"],
                 pending_replacements=audit["pending_replacements"], observations_s=observations,
                 observation_history=history, commit_event_s=commit_event_s, final_response_s=response_elapsed,
-                target_miss_s={k: max(0., observations[k] - target) if observations[k] is not None else None
+                server_startup_s=startup_elapsed,
+                target_miss_s={k: max(0., observations[k] - target)
+                               if observations[k] is not None and (k != "committed_receipt" or state == "completed") else None
                                for k, target in TARGETS.items() if target is not None})
 
 
