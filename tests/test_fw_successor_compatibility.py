@@ -180,4 +180,3 @@ def test_native_mcp_child_rebinds_and_compares_exact_saved_loads(case, monkeypat
         assert len(list((design / "runs").iterdir())) == 2
 
     asyncio.run(exercise())
-

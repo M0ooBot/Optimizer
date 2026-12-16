@@ -29,4 +29,3 @@ Use the project's Python environment with `PYTHONPATH=src`. For the native case,
 ```text
 python -m pytest -q tests/test_fw_successor_compatibility.py tests/test_fw_successor_client.py tests/test_mvp_screen_service.py tests/test_mvp_service.py
 ```
-
