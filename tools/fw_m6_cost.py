@@ -9,6 +9,7 @@ from hashlib import sha256
 from importlib.metadata import version
 import io
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import platform
@@ -248,13 +249,48 @@ def inspect_capture(design, run_id, guard, *, samples=5):
                 page=pages)
 
 
+def _bound_trace_telemetry(saved, result):
+    counts = saved["solver_counts"]
+    _require(_json(result.get("solver_counts")) == _json(counts), "Solver counts differ from saved index")
+    _require(all(type(counts.get(key)) is int and counts[key] == expected
+                 for key, expected in REQUIRED_COUNTS.items()), "Unexpected solver counts in saved index")
+    calls = counts["native_invocations"]
+    _require(type(saved.get("solver_call_count")) is int and saved["solver_call_count"] == calls
+             and type(result.get("solver_call_count")) is int and result["solver_call_count"] == calls,
+             "Solver call total differs from saved native invocation count")
+    _require(_json(result.get("runtime")) == _json(saved["runtime"]),
+             "Worker resource telemetry differs from saved index")
+
+    index, reply = saved["timing"], result["timing"]
+    _require(index["basis"] == "before_evidence_staging" and index["elapsed_s"] is None
+             and reply["basis"] == "committed_reply" and set(reply) == set(index) | {"publication_s"},
+             "Invalid saved or committed timing fields")
+    shared = set(index) - {"basis", "elapsed_s"}
+    for key in sorted(shared):
+        _require(_json(index[key]) == _json(reply[key]), f"Service timing {key} differs from saved index")
+
+    geometry, loads, precommit, staging = (index[key] for key in (
+        "geometry_ready_s", "loads_ready_s", "precommit_elapsed_s", "evidence_staging_s"
+    ))
+    publication, elapsed = reply["publication_s"], reply["elapsed_s"]
+    _require(all(type(value) in (int, float) and isfinite(value)
+                 for value in (geometry, loads, precommit, staging, publication, elapsed))
+             and 0 < geometry <= loads <= precommit <= elapsed
+             and 0 <= staging <= publication <= elapsed, "Invalid service timing order")
+    return counts, index, {
+        "saved_index_verified": sorted(shared),
+        "service_reply_only": ["basis", "elapsed_s", "publication_s"],
+        "client_trace_only": ["receipt_s", "events", "resources", "submitted_utc", "replied_utc",
+                              "system_before", "system_after"],
+    }
+
+
 def _trace_sample(trace_entry, campaign, guard, page_repeats):
     arm, label, result = (trace_entry[key] for key in ("capture", "label", "result"))
     run_id = result["run_id"]
     design = campaign / arm / "flying-wing-1"
     saved = store.read_successor_run(design, run_id)
-    counts = result["solver_counts"]
-    _require(all(counts.get(key) == expected for key, expected in REQUIRED_COUNTS.items()), "Unexpected solver counts")
+    counts, indexed_timing, timing_sources = _bound_trace_telemetry(saved, result)
     status = "completed" if arm == "on" else "inconclusive"
     _require(saved["status"] == result["status"] == status, "Unexpected arm status")
     saved_case, = saved["cases"]
@@ -275,20 +311,28 @@ def _trace_sample(trace_entry, campaign, guard, page_repeats):
     resources = trace_entry["resources"]
     metrics = dict(
         client_geometry_s=receipt.get("geometry"), client_first_aerodynamic_s=receipt.get("loads"),
-        committed_reply_s=receipt["result"], service_geometry_ready_s=service.get("geometry_ready_s"),
-        service_loads_ready_s=service.get("loads_ready_s"), staging_s=service.get("evidence_staging_s"),
+        committed_reply_s=receipt["result"], service_geometry_ready_s=indexed_timing["geometry_ready_s"],
+        service_loads_ready_s=indexed_timing["loads_ready_s"], staging_s=indexed_timing["evidence_staging_s"],
         publication_s=service.get("publication_s"), native_s=counts.get("native_s"),
         peak_tree_rss_bytes=resources["peak_sampled_tree_rss_bytes"], tree_cpu_s=resources["tree_cpu_s"],
         evidence_bytes=inspection["bytes"]["evidence_bytes"],
     )
+    _require(service["elapsed_s"] <= receipt["result"], "Result receipt precedes the service reply")
+    events = trace_entry["events"]
     if arm == "on":
-        _require([row["event"] for row in trace_entry["events"]] == ["geometry", "loads"]
-                 and trace_entry["events"][1]["strip_count"] == 380, "Unexpected provisional evidence")
-        loads = trace_entry["events"][1]["loads"]
+        _require([row["event"] for row in events] == ["geometry", "loads"]
+                 and events[1]["strip_count"] == 380, "Unexpected provisional evidence")
+        _require(set(receipt) == {"geometry", "loads", "result"}
+                 and 0 < receipt["geometry"] <= receipt["loads"] <= receipt["result"]
+                 and all(indexed_timing[row["event"] + "_ready_s"] <= row["elapsed_s"] <= row["received_s"]
+                         == receipt[row["event"]] and row["case_id"] == saved_case["case_id"] for row in events),
+                 "Invalid client progress receipts")
+        loads = events[1]["loads"]
         _require(values == {field: loads[field] for field in fields}, "Provisional and saved values differ")
+        _require(_json(events[1].get("solver_counts")) == _json(counts),
+                 "Provisional solver counts differ from saved index")
     else:
-        _require(metrics["client_geometry_s"] is metrics["client_first_aerodynamic_s"] is None,
-                 "Capture-off unexpectedly emitted live evidence")
+        _require(set(receipt) == {"result"} and not events, "Capture-off unexpectedly emitted live evidence")
     snapshot = saved["bindings"]["snapshot_hashes"]
     input_root = design / "runs" / run_id / "inputs"
     if arm == "off":
@@ -297,7 +341,8 @@ def _trace_sample(trace_entry, campaign, guard, page_repeats):
     return dict(label=label, capture=arm, status=status, metrics=metrics, aircraft=values, counts=counts,
                 input_manifest_sha256=_sha(_json(snapshot)),
                 submitted_utc=trace_entry["submitted_utc"], replied_utc=trace_entry["replied_utc"],
-                timing=service, resources=resources, worker_resources=result["runtime"], inspection=inspection,
+                timing=service, timing_sources=timing_sources, resources=resources,
+                worker_resources=saved["runtime"], inspection=inspection,
                 host_before=trace_entry["system_before"], host_after=trace_entry["system_after"])
 
 

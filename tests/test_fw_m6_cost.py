@@ -1,11 +1,14 @@
 """Offline invariants of the M6 capture/read cost probe."""
 
 from copy import deepcopy
+import gzip
+import json
 from pathlib import Path
+import tarfile
 
 import pytest
 
-from tools.fw_m6_cost import SolverGuard, summarize, synthetic
+from tools.fw_m6_cost import SolverGuard, _bound_trace_telemetry, _trace_sample, summarize, synthetic
 from tools.fw_successor_benchmark import ORDER
 
 
@@ -56,3 +59,46 @@ def test_offline_guard_records_and_blocks_process_launch():
         with pytest.raises(RuntimeError, match="process launch"):
             guard._audit("subprocess.Popen", (Path("avl"),))
     assert guard.solver_calls == ["avl"]
+
+
+@pytest.fixture(scope="module")
+def cold_off_index(tmp_path_factory):
+    artifact = Path(__file__).resolve().parents[1] / "docs/studies/fw-integration/m6/cost"
+    with gzip.open(artifact / "measurements.jsonl.gz", "rt", encoding="utf8") as trace:
+        row = next(entry for entry in map(json.loads, trace)
+                   if entry.get("label") == "cold" and entry.get("capture") == "off")
+    relative = f"off/flying-wing-1/runs/{row['result']['run_id']}/result.json"
+    with tarfile.open(artifact / "runs.tar.gz") as archive, archive.extractfile(relative) as source:
+        index_bytes = source.read()
+    folder = tmp_path_factory.mktemp("cold-off")
+    path = folder / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes(index_bytes)
+    return row, folder, json.loads(index_bytes)
+
+
+def test_trace_stage_provenance_distinguishes_index_from_receipts(cold_off_index):
+    row, _, index = cold_off_index
+    counts, timing, sources = _bound_trace_telemetry(index, row["result"])
+    assert counts["native_s"] == 35.34782303898828
+    assert timing["evidence_staging_s"] == 0.00730587198631838
+    assert timing["elapsed_s"] is None
+    assert "evidence_staging_s" in sources["saved_index_verified"]
+    assert "publication_s" in sources["service_reply_only"]
+    assert "receipt_s" in sources["client_trace_only"]
+
+
+@pytest.mark.parametrize("section,field,value,error", [
+    ("solver_counts", "native_s", 0, "Solver counts differ"),
+    ("solver_counts", "trim_iterations", 1, "Solver counts differ"),
+    ("solver_counts", "undeclared_counter", 1, "Solver counts differ"),
+    ("timing", "evidence_staging_s", 100, "evidence_staging_s differs"),
+    ("timing", "precommit_elapsed_s", 0, "precommit_elapsed_s differs"),
+    ("timing", "geometry_ready_s", 0, "geometry_ready_s differs"),
+])
+def test_trace_sample_refuses_telemetry_mutations(cold_off_index, section, field, value, error):
+    row, folder, _ = cold_off_index
+    tampered = deepcopy(row)
+    tampered["result"][section][field] = value
+    with pytest.raises(ValueError, match=error):
+        _trace_sample(tampered, folder, SolverGuard(), page_repeats=1)
