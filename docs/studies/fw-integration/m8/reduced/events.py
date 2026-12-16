@@ -258,7 +258,7 @@ def audit(captures, saved, scheduler, scheduler_hash):
                 check(type(event["pid"]) is int and type(event["start_ticks"]) is int
                       and type(event["worker_pid"]) is int and event["pid"] > 0 and event["start_ticks"] > 0
                       and attempt == f"avl:{event['pid']}:{event['start_ticks']}" and event["work_id"] == key
-                      and all(re.fullmatch("[0-9a-f]{64}", event.get(field, "")) for field in
+                      and all(isinstance(event.get(field), str) and re.fullmatch("[0-9a-f]{64}", event[field]) for field in
                               ("command_sha256", "lattice_sha256")) and points == 1,
                       f"AVL attempt identity {attempt}")
             else:
