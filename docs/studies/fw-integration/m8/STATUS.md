@@ -105,3 +105,9 @@ Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, SPLIT `3d6d3fd7a2c591cc150a
 **R fails exact-sign agreement on the nominated package.** Each of four pairs repeats the same 16 pitch crossings, duplicated as body Y. All 821 bounded magnitudes per pair and the checked decisions agree within scope. Retain D independently and keep R experimental. Eight target misses for complete CG and eight for final delivery. Zero qualifying warm pairs. The public 13-pair B19 scenario exceeds the 24-hour study budget before independent work. No change to thresholds, population or deployment.
 
 Await M9's notice after B06 before checking restricted original saved records against the promised public digest manifest. Keep local paths out of Git. Recheck full decisions, B06, CPU-only control, TIMED and protected capacity before a freeze decision. M9 retains the reservation. No M8 native or blind activity.
+
+## B19 portable handoff and staging · 2026-12-16 20:03 UTC
+
+Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa5d7cb1e445b33dde3f928593`, B19 evidence `8c98b81376702ca272269e0f08c739b7de87f012`. M9 handoff `e57503fb58c59ac4016fd079ab927daaf2b14554` and attribution `77bb2e602ccf020cb451c8ffaaf29927eaec6dbc`. M8 [handoff replay and commands](timed/handoff.md) at `4c9b672d48c9326f390885bb75f10b3078fbc1f4`. All four decompressed requests and previews matched M7 exactly. All eight attempts have consistent saved result and scheduler digests. All 48 timed tests passed.
+
+Staging accounts for 55.24–57.38% of reported delivery. The last case was still outstanding at 300 seconds in every attempt. No causal attribution, timing qualification or change to the [B19 decision](timed/README.md). Await M9's restricted local originals after B06 and verify decompressed bytes against the public manifest. No readback of active campaign storage and no blind work.
