@@ -169,7 +169,7 @@ def test_point_read_remains_backward_compatible_and_guarded_cli_authorizes_both_
     with pytest.raises(ValueError, match="allowlist"):
         _configured_paths(config, "tern", "t25", options)
     config["FW_REVIEW_RUNS"] = json.dumps({"tern": ["t24", "t25"]})
-    assert _configured_paths(config, "tern", "t25", options)[1] == _TERN
+    assert _configured_paths(config, "tern", "t25", options)[1] == _TERN.resolve()
 
 
 def test_mcp_operating_point_exposes_verified_parent_comparison(monkeypatch):
