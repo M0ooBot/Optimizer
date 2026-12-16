@@ -32,7 +32,7 @@ Without a claims feed, claim-adjusted headroom stays unknown. An optional `--unu
 }
 ```
 
-These files provide sampled resource evidence for a paired trial. Effective memory admission and any six-worker experiment require separate review. Tests construct synthetic procfs and sysfs directories on Windows and run without opening any live process.
+These files provide sampled resource evidence for a paired trial. Linux host available memory can exceed headroom inside a narrower workload cgroup. Effective memory admission and any six-worker experiment require separate review. Tests construct synthetic procfs and sysfs directories on Windows and run without opening any live process.
 
 ```powershell
 python -B -m unittest discover -s docs/studies/fw-integration/m9/resources -p 'test_*.py' -v

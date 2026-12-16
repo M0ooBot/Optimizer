@@ -1,0 +1,42 @@
+# Retained MCP transport for M9
+
+This study wrapper is prepared for a future reviewed M7 DIRECT stock deployment. It submits the ordinary `screen_design` MCP request over stdio, starts one isolated server for each arm per workload, submits each arm’s cold request on its first connection, and keeps both sessions for three alternating warm pairs. The next workload uses new servers and the opposite starting arm. There is one active request at a time. The wrapper and its tests have made zero live service requests.
+
+The wrapper allows the future reviewed DIRECT stock method, `avl-stock-3.52-v1`, on both arms. The request uses `stock-direct-v1`. Operator-side startup passes the pinned stock path and exact stock digest to the installed server. Requests carry no operator paths. The reserved `avl-velsum64-v1` method needs actual M7 registration and a new reviewed binding before it can enter this wrapper. Both arms have the same approved wheel, package model digest, and Flow5 deployment. A stock-only run cannot serve as the velocity comparison.
+
+## Operator plan
+
+Use a JSON file with schema `fw-m9-transport-plan-v1` and obtain its exact SHA-256 through the independent M7 review. Files use `{ "path": "...", "sha256": "..." }` bindings. Relative paths are resolved from the plan’s directory. Keep the capture and the staged designs in private, distinct output locations.
+
+| Field | Required material |
+| --- | --- |
+| `handoff` | `name` is `DIRECT`. `commit` is the reviewed full Git object ID. |
+| `arms.baseline` and `arms.candidate` | `method` is `avl-stock-3.52-v1`. `server_python`, `wheel` and `stock_executable` are file bindings. `package_model_sha256` is the expected installed model digest from M7. |
+| Optional `arms.*.flow5` | One regular `worker` file binding and exactly three `libraries` file bindings. Both arms use the same deployment. Include it for a preview that admits Flow5. |
+| `workloads` | An ordered list of unique `id` values, alternating `starting_arm`, and expected installed `input_hashes` from M7. Each `arms.baseline` and `arms.candidate` entry provides the frozen `request` and `preview` file bindings plus its staged `designs_root` and `catalog` directory. |
+| Optional `transport_timeout_s` | The MCP transport timeout defaults to 1,800 seconds. It must exceed 300 seconds so a valid request can miss the target and still finish. Requests omit a mission deadline. |
+
+Prepare the frozen previews separately so the first measured request starts on a fresh server. Each approved interpreter is invoked through its lexical venv entrypoint. A separate isolated Python probe identifies the package without importing Optimizer and checks that its installed `planeopt` file inventory and bytes match the wheel. Server startup uses isolated Python as well. Every committed or partial reply must match the frozen preview and the approved model, stock binary, and input hashes. The preview caps worker count at five, allowed CPU slots at eight, admitted memory at 12,288 MiB, and math threads at one.
+
+Run only in an authorized live service window, once the independent plan is available.
+
+```sh
+python3 -B docs/studies/fw-integration/m9/transport/persistent_mcp.py APPROVED_PLAN NEW_PRIVATE_OUTPUT \
+  --expected-plan-sha256 REVIEWED_PLAN_SHA256
+```
+
+## Captured evidence and limits
+
+Each attempt retains the pinned request and preview bytes, the original text of each MCP progress payload, the ordinary monotonic client frames, and the structured result received from MCP. The transport library decodes the structured reply, which is stored as canonical JSON. The unmodified progress text is available in `wire.jsonl`, including a rejected progress payload. `boundaries.jsonl` records the client PID, clock domain, and monotonic and UTC timestamps for campaign, server startup, submissions, responses, and cleanup. A sibling resource observer can align with those boundaries and follow the client’s process tree. It runs separately from the wrapper.
+
+The attempt clock starts immediately before `call_tool` and records progress at the callback and the structured result as soon as `call_tool` returns. Server initialization and cleanup have their own boundaries. A late callback is retained in the boundary stream for exclusion review. A transport error, mismatched structured reply, invalid progress, or unexplained status ends further submissions and closes the opened sessions. Planned slots skipped after the failure stay in the capture index. A valid committed partial result keeps its own raw evidence and receives no timing qualification. The capture index preserves a valid structured `not_started` reply under its own status. The current campaign auditor may report that response as an invalid capture because its result reconciliation expects a committed record.
+
+The capture index reports observations and does not issue a timing claim. Before using a capture, review the actual live packaging and handoff, stock identities, pristine public workloads, physical case parity, complete supported evidence, host reservation and pressure, affinity, and full-tree resources including the other idle server. The wrapper does not measure headroom, prove exclusive reservation, or generate independent parity or timing approval. [M9 service trial register](../service-trials.md) · [M9 client audit](../client/README.md)
+
+## Offline tests
+
+```powershell
+python -B -m unittest discover -s docs/studies/fw-integration/m9/transport -p 'test_*.py' -v
+```
+
+The tests use fake MCP sessions, mocked venv discovery, and local temporary files. They exercise retained lifetimes, serial order and rotation, wire payload preservation, partial and failed outcomes, rejection of unregistered binaries, and installed wheel identity checks without launching MCP or the numerical service.
