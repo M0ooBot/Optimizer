@@ -1,0 +1,11 @@
+{
+  "check": "saved",
+  "eligible_service_timing_pairs": 0,
+  "passed": true,
+  "received_result_sha256": "0761227168b3fffeca27bd3dd9b56ff7dd1c2472fe2022be448b533ccbe1d9c4",
+  "run_listed": true,
+  "saved_result_sha256": "7fe49fab3df31ae8ea1aca1cc803100e368488b1728039fc9a9964781cfdbdfe",
+  "saved_scheduler_sha256": "43687aeb33e64d74416f85b2f1e146da7898d0a13a1182988e0adfe334fec06f",
+  "schema": "fw-m9-nominal-pilot-check-v1",
+  "status": "completed"
+}

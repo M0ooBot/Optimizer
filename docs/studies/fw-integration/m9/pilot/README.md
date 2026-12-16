@@ -47,3 +47,21 @@ The [public storage archive](preview-storage.tar.gz) has SHA-256 `393949eacb9aad
 All three owners independently reduced local worktree duplication with Git sparse checkout. At 09:55:41 UTC the Windows volume backing Linux storage had 10,210,050,048 bytes free. This supersedes the provisional exFAT placement above. Use the original WSL filesystem for **all four** live development arms, including their public design trees, final publication, temporary data and private captures. This matches the M7 DIRECT filesystem and avoids confounding the cost of evidence publication with a Windows mount change. Keep the separate 9p copy for public backup and the 9p preflight as a distinct observation. Verify free physical space before each run. Stop and reassess placement if the approved arms no longer fit. Do not pool results across filesystems.
 
 Only this M9 worktree omits the local ZIP copies under M3, M4 and M6 as part of this storage change. The tracked evidence remains in Git. To repeat those milestones' full inventory checks from a sparse checkout, first make the historical files available from the cited commits. The M9 inventory still verifies independently.
+
+## One cold stock request · 09:59–10:29 UTC
+
+The corrected service accounted for all 151 entries. **Complete CG took 1,669.620 s and the structured response took 1,779.406 s.** The respective misses were 1,579.620 and 1,479.406 s. Geometry arrived at 0.776 s, the first aerodynamic evidence at 38.514 s, provisional CG at 44.719 s and physical launch at 75.122 s. No qualifying low-speed milestone was available. The response followed the committed progress event by 6.859 s. Server startup took 1.398 s separately.
+
+[Client, work and resource audit](live-01-report.json) · [Installed reader check](live-01-saved.json) · [Disk samples](live-01-disk.jsonl) · [Preflight](nominal-plan.json)
+
+The replay of all 854 events found 130 direct, five unresolved and 16 excluded entries. All 275 AVL processes and four flow5 processes finished, with 287 completed external points and 17 in-process VSM calls. The scheduler recorded 133 pool dispatches. The corrected reply had no invalid success reason codes. The published result and scheduler passed the installed reader and run-list checks. The supervisor exited successfully and no pilot worker remained. The complete transport and stored inputs, scratch-free published evidence and logs are preserved on the operator host. The [audit commands](AUDIT.md) use those originals.
+
+Sampled process-tree RSS reached 9,970.770 MiB and the lowest observed RSS headroom was 2,317.230 MiB. Whole-tree unused reservations were unavailable. The separate disk sampler started about 712 s after submission at a 20 s cadence. It observed at least 824,918,016 allocated bytes in scratch, 760,844,288 in the unpublished stage and 1,589,071,872 combined. A separate post-cleanup measurement found 812,847,104 allocated bytes for the final run, 12,947,456 for the client capture and 19,812,352 for the process samples. The disk observer missed the rename in its final sampling interval. Its zero retained-run reading cannot be used as the final size. These are lower bounds on transient peaks. The pilot has no comparison arm or CANDIDATE timing eligibility.
+
+The three [study controls](../study/README.md) each use a separate pristine copy and fresh preview. All three preview response files matched the nominal B19 response SHA-256. Keep the ordinary transport comparison separate from the two publication modes.
+
+| Order | Control | Plan SHA-256 |
+|---|---|---|
+| 1 | Ordinary API | `e797040cf2749abd8ab47305b6beb5a36889844aa3f8b79b8f640490472227a2` |
+| 2 | Full publication | `51dcceb1e52adccfa4914aae38dfd7c8bc10c662b173fc6d5391cf29a80850aa` |
+| 3 | Incomplete sink | `f452d80570b45b9b62911b8fafd61985e54413baa8c7707e77b5f426bcc86df9` |

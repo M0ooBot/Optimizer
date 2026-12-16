@@ -1,0 +1,188 @@
+{
+  "client": {
+    "case_gaps": 21,
+    "commit_event_s": 1772.547072707,
+    "evidence_exclusions": [],
+    "external_work_by_method": {
+      "avl": {
+        "attempted_points": 275,
+        "completed_points": 275,
+        "process_reaps": 275,
+        "process_starts": 275
+      },
+      "flow5": {
+        "attempted_points": 12,
+        "completed_points": 12,
+        "process_reaps": 4,
+        "process_starts": 4
+      }
+    },
+    "final_response_s": 1779.405592496,
+    "invalid_case_reason_codes": 0,
+    "observations_s": {
+      "aerodynamic": 38.513549531,
+      "committed_receipt": 1779.405592496,
+      "complete_cg": 1669.619531305,
+      "geometry": 0.776399463,
+      "launch": 75.121742639,
+      "low_speed": null,
+      "provisional_cg": 44.718620193
+    },
+    "protocol_event_counts": {
+      "case_dispatched": 134,
+      "native_finished": 279,
+      "native_started": 279,
+      "retraction": 1
+    },
+    "requirement_gaps": 9,
+    "response_after_commit_s": 6.858519788999956,
+    "server_startup_s": 1.397799319,
+    "status": "completed",
+    "support_counts": {
+      "direct": 130,
+      "excluded": 16,
+      "unresolved": 5
+    },
+    "target_miss_s": {
+      "aerodynamic": 0.0,
+      "committed_receipt": 1479.405592496,
+      "complete_cg": 1579.619531305,
+      "geometry": 0.0,
+      "low_speed": null
+    },
+    "vsm_library_calls": 17,
+    "warnings": 9,
+    "wire_events": 854,
+    "work": {
+      "estimates_published": 0,
+      "logical_cases_accounted": 151,
+      "logical_cases_dispatched": 134,
+      "logical_cases_planned": 151,
+      "native_operating_points_attempted": 287,
+      "native_operating_points_completed": 287,
+      "native_processes_reaped": 279,
+      "native_processes_started": 279,
+      "native_retries_started": 0,
+      "native_reuses": 1
+    }
+  },
+  "count_deltas_vs_m7_direct": {
+    "support_counts": {
+      "direct": 0,
+      "excluded": 0,
+      "unresolved": 0
+    },
+    "vsm_library_calls": 0,
+    "work": {
+      "estimates_published": 0,
+      "logical_cases_accounted": 0,
+      "logical_cases_dispatched": 0,
+      "logical_cases_planned": 0,
+      "native_operating_points_attempted": 0,
+      "native_operating_points_completed": 0,
+      "native_processes_reaped": 0,
+      "native_processes_started": 0,
+      "native_retries_started": 0,
+      "native_reuses": 0
+    }
+  },
+  "eligible_service_timing_pairs": 0,
+  "eligible_timing_claim": false,
+  "issues": [],
+  "nominal_limits": {
+    "cpu_slots": 8,
+    "math_threads_per_worker": 1,
+    "memory_mib": 12288,
+    "workers": 5
+  },
+  "nominal_plan_fingerprint": "4207a0c04bf336a9b07c06548d7c0ef45412073abe62295353622e43137346ea",
+  "original_sha256": {
+    "attempt": "28069d34ece060dbbf19b99c32270c893843c4c0fc324ba3a1eadc0a43771e8c",
+    "boundaries": "c14aaa1fe6d1fc99ed08e8242139ff31fa09dbb237bdd13900b26f6ea80e3087",
+    "capture": "3649139a939deefd1a0acb6a1b78f5820aca1d701a1413b9e32cbc32f7e80dbf",
+    "capture_index": "3600e13d2e6afe6a107687028258f524b2f12472ae7dfc3685117f6847ab41d3",
+    "m7_direct_reference": "4b88ef89edfa1791ed166a58a9c9291fe5676a8dbf31d3082edd8270becf4f41",
+    "operator_plan": "5e2a138678dbb1389c69be032080b336da213f8bacecdf52aa2a90c0db2f08d2",
+    "preview": "4135c3eeb5cdc0d4c5af0872d7b5cf347ac9d555934b155508494264833e45ba",
+    "request": "20cfdb2b44587ea941bbc96a1d801450c409de4253bb1470eca4c8de6dabe8b0",
+    "resource_samples": "8de8960a41b5ff7e1f58cc05f83a3f51b88fc5bef7f2032ee2096c594a6ab1d2",
+    "result": "0761227168b3fffeca27bd3dd9b56ff7dd1c2472fe2022be448b533ccbe1d9c4",
+    "scheduler": "43687aeb33e64d74416f85b2f1e146da7898d0a13a1182988e0adfe334fec06f",
+    "server_log": "e0b4dfb1a2929e81a028bcaa625eb071b31892612e7300372c4146b3104e168a",
+    "wire": "d7bfac2ab38d9b9f8e6da9af0f119af17534f679a8057c797ccd373a0047017f"
+  },
+  "reconciled": true,
+  "resources": {
+    "campaign": {
+      "complete_samples": 3558,
+      "earliest_sample_after_window_start_ns": 414254213,
+      "largest_start_gap_ns": 500584650,
+      "latest_sample_before_window_end_ns": 313674906,
+      "longest_sample_duration_ns": 55335468,
+      "minimum_claim_adjusted_headroom_mib": null,
+      "minimum_sampled_headroom_mib": 2317.23046875,
+      "minimum_sampled_host_available_mib": 10838.8203125,
+      "missed_scheduled_samples": 0,
+      "peak_known_rss_subtotal_mib": 9970.76953125,
+      "peak_psi_avg10_pct": {
+        "cpu": {
+          "full": 0.0,
+          "some": 0.32
+        },
+        "io": {
+          "full": 1.54,
+          "some": 1.54
+        },
+        "memory": {
+          "full": 0.0,
+          "some": 0.0
+        }
+      },
+      "peak_sampled_tree_rss_mib": 9970.76953125,
+      "sampled_process_rows_with_cpu_outside_0_7": 0,
+      "samples": 3562,
+      "samples_with_claim_adjusted_headroom": 0,
+      "unknown_affinity_samples": 1
+    },
+    "observer_cpu": 19,
+    "request": {
+      "complete_samples": 3555,
+      "earliest_sample_after_window_start_ns": 10132123,
+      "largest_start_gap_ns": 500584650,
+      "latest_sample_before_window_end_ns": 393953055,
+      "longest_sample_duration_ns": 55335468,
+      "minimum_claim_adjusted_headroom_mib": null,
+      "minimum_sampled_headroom_mib": 2317.23046875,
+      "minimum_sampled_host_available_mib": 10838.8203125,
+      "missed_scheduled_samples": 0,
+      "peak_known_rss_subtotal_mib": 9970.76953125,
+      "peak_psi_avg10_pct": {
+        "cpu": {
+          "full": 0.0,
+          "some": 0.32
+        },
+        "io": {
+          "full": 1.54,
+          "some": 1.54
+        },
+        "memory": {
+          "full": 0.0,
+          "some": 0.0
+        }
+      },
+      "peak_sampled_tree_rss_mib": 9970.76953125,
+      "sampled_process_rows_with_cpu_outside_0_7": 0,
+      "samples": 3559,
+      "samples_with_claim_adjusted_headroom": 0,
+      "unknown_affinity_samples": 1
+    },
+    "sampled_tree_cleanup_confirmed": true,
+    "stream_truncated": false
+  },
+  "scheduler": {
+    "pool_dispatch_delta_vs_m7_direct": 0,
+    "pool_dispatches": 133
+  },
+  "schema": "fw-m9-nominal-pilot-audit-v1",
+  "transport_cleanup_confirmed": true
+}

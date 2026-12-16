@@ -17,6 +17,36 @@
       "sha256": "00ffb08b84b74e67bdbd768aed41f93dbfc54b36e5db9508641317d26a964378"
     },
     {
+      "bytes": 4971,
+      "encoding": "text-lf",
+      "path": "candidate/README.md",
+      "sha256": "911dd2b4e3d467f404f44100d86596d20106e4a87c1c10b33e532def9b401684"
+    },
+    {
+      "bytes": 21344,
+      "encoding": "text-lf",
+      "path": "candidate/preflight.py",
+      "sha256": "1fb8ae554b9ebfc33223ab04c674f8fead610184d8fe39cbecb82fbb3fbdf924"
+    },
+    {
+      "bytes": 4794,
+      "encoding": "text-lf",
+      "path": "candidate/probe.py",
+      "sha256": "bc37f256fcfb992a3cc1d70cc70bf317a4f44bf31e1c50852eeaf8c4b40a45a3"
+    },
+    {
+      "bytes": 6121,
+      "encoding": "text-lf",
+      "path": "candidate/reference.py",
+      "sha256": "998ba6ac371e641a682a5dd0a497b09bff5dec2f2ae9490c5d5c8b10849e6e1f"
+    },
+    {
+      "bytes": 10605,
+      "encoding": "text-lf",
+      "path": "candidate/test_preflight.py",
+      "sha256": "e268e6001cd7d971ee0612af255d605230a42744c88550419467042aa09c8e4b"
+    },
+    {
       "bytes": 82,
       "encoding": "text-lf",
       "path": "client/.gitattributes",
@@ -53,10 +83,10 @@
       "sha256": "948a9ad38ad6b0b1608af24bfc11eeefd2fc6d93a825cab75a5164f629c5cb3d"
     },
     {
-      "bytes": 46806,
+      "bytes": 51674,
       "encoding": "text-lf",
       "path": "client/measure.py",
-      "sha256": "d2aedeb611eba9296345f11a21b12d82406cbef7891a5939bbbcfbccfbb7a427"
+      "sha256": "394704c2f446c2481b7931e32ad64f021a0a5193a6e61d182b558c21d5fa9c26"
     },
     {
       "bytes": 36371,
@@ -239,10 +269,10 @@
       "sha256": "162af3ff8b245de2be7b5eb41c8a624cf8bb5415f69106d243c521c487d8f3ed"
     },
     {
-      "bytes": 8411,
+      "bytes": 11085,
       "encoding": "text-lf",
       "path": "pilot/README.md",
-      "sha256": "02e786d6751bd66abfea5a0ee0ba2f6125dceb104860f81341b48052be4c807b"
+      "sha256": "ae6b5a3b9a6bbb2b10bb0bced09a0c7cf33edbc5d267e17304093833b073f008"
     },
     {
       "bytes": 21314,
@@ -255,6 +285,24 @@
       "encoding": "text-lf",
       "path": "pilot/check.py",
       "sha256": "ddbecf2c29b182bbd5eb37db01d2030e41a74d50303885d5fb441aff846923dd"
+    },
+    {
+      "bytes": 50578,
+      "encoding": "text-lf",
+      "path": "pilot/live-01-disk.jsonl",
+      "sha256": "ddf9243aa93375a3caf3225b248deb68a96e3700260f1795a398f7f5338003f3"
+    },
+    {
+      "bytes": 6107,
+      "encoding": "text-lf",
+      "path": "pilot/live-01-report.json",
+      "sha256": "043c55e4131d85943251fb8484f0f6ac46795b24d08516863d8e824d2787596f"
+    },
+    {
+      "bytes": 455,
+      "encoding": "text-lf",
+      "path": "pilot/live-01-saved.json",
+      "sha256": "b37605e2e572c664e7d522dd4d340a17943f18e901755c6de91003b06f6ff821"
     },
     {
       "bytes": 607,
@@ -365,10 +413,22 @@
       "sha256": "02c5c100bbef5c61196ce25d4352dd951df67dc68598e0d69f9c9e6cb1b4ee88"
     },
     {
+      "bytes": 7916,
+      "encoding": "text-lf",
+      "path": "resources/disk_usage.py",
+      "sha256": "a736f8c69ccf432635ab23e4f9c03de6e2ddeecd0b3cafe8ba108dabe0f8a6f7"
+    },
+    {
       "bytes": 19027,
       "encoding": "text-lf",
       "path": "resources/sample.py",
       "sha256": "b1f972e15e97c276c98fdc8da5930faf1da04cebea3ba3055621bc55ea36af77"
+    },
+    {
+      "bytes": 2704,
+      "encoding": "text-lf",
+      "path": "resources/test_disk_usage.py",
+      "sha256": "2ea35569b2f33eeb769253886d9b0403dc12cf9164a3d35922e4fdf3ec09525f"
     },
     {
       "bytes": 8634,
@@ -419,10 +479,10 @@
       "sha256": "e423d6933a4f56ef7e0cd2717d9b00e91891bca898cd778d99544be4f6d13968"
     },
     {
-      "bytes": 6380,
+      "bytes": 11326,
       "encoding": "text-lf",
       "path": "service-trials.md",
-      "sha256": "14a057861e91a27dd7f9b9f5941af7b34add42b94be951681aaad16ece35eb95"
+      "sha256": "5133a7d6cf30776085d11876ba78137df33e3cf978dbd79fcd1df7c1fbc917b6"
     },
     {
       "bytes": 6931,
@@ -449,10 +509,58 @@
       "sha256": "e779af557fd392a0ab2a540b9a61d4a63840180f819922c647c883fd3935570c"
     },
     {
+      "bytes": 6167,
+      "encoding": "text-lf",
+      "path": "timing/README.md",
+      "sha256": "238f1a0476ebdc90f3e7831b3542dd4e62f55ee0132366ee9cbfd748474e39c7"
+    },
+    {
+      "bytes": 33210,
+      "encoding": "text-lf",
+      "path": "timing/audit.py",
+      "sha256": "808b80051c752da5d9c41d981a3ab757be79e2ffddc0bfab6b345d4279d9b1fb"
+    },
+    {
+      "bytes": 26284,
+      "encoding": "text-lf",
+      "path": "timing/evidence.py",
+      "sha256": "cda6de11d8430a15a511d741e929aab8ee4bc1ffd326e8b1039b047cee40d69d"
+    },
+    {
+      "bytes": 5987,
+      "encoding": "text-lf",
+      "path": "timing/public_replay.py",
+      "sha256": "a93f53e3f4796b7080498a3fb7247d18b18ccb8546a0679cb2e18d122f249537"
+    },
+    {
+      "bytes": 25010,
+      "encoding": "text-lf",
+      "path": "timing/test_timing.py",
+      "sha256": "7f211cd3235367891ae7bf950c4264e498ffa70048d5379d77a327bc640bf91e"
+    },
+    {
+      "bytes": 5861,
+      "encoding": "text-lf",
+      "path": "transport/CANDIDATE.md",
+      "sha256": "e56e78f024b415e4a08336670ea855763d094ea204183c85052840b539c1c14a"
+    },
+    {
       "bytes": 11115,
       "encoding": "text-lf",
       "path": "transport/README.md",
       "sha256": "94a4658d10b2d60118aaba6d0d37db016b1737c4b67216b30afaca56e3d94bf6"
+    },
+    {
+      "bytes": 17369,
+      "encoding": "text-lf",
+      "path": "transport/candidate_mcp.py",
+      "sha256": "765a9b5821672a283731d9524b4a79a232f2cb9209817a54fd29a5597544473b"
+    },
+    {
+      "bytes": 6825,
+      "encoding": "text-lf",
+      "path": "transport/launch_candidate.py",
+      "sha256": "dc82e3c051766a309398cd8720ac043e8ef3a6e5f42a3bd24eb5f084a8d5f89b"
     },
     {
       "bytes": 10651,
@@ -477,6 +585,12 @@
       "encoding": "text-lf",
       "path": "transport/prepare_pilot.py",
       "sha256": "0177fda11926ef702cb050f7cbb96c975f366aac9820c1f3f5fec67b018fab6e"
+    },
+    {
+      "bytes": 16043,
+      "encoding": "text-lf",
+      "path": "transport/test_candidate_mcp.py",
+      "sha256": "f09b02e74f54db6b0f323393a9523d82943ef861e0b57fab8ea19f490bf7a560"
     },
     {
       "bytes": 4190,
