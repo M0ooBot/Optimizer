@@ -1,9 +1,11 @@
 """Write and verify the M6 evidence inventory without running any solvers."""
 
 import argparse
+from hashlib import sha256
 from pathlib import Path
 import re
 from stat import S_ISREG
+from zipfile import BadZipFile
 
 from tools import fw_m5_manifest as archive
 
@@ -13,7 +15,6 @@ STUDY = "docs/studies/fw-integration/m6"
 MANIFEST = archive.MANIFEST
 SCHEMA = "fw-m6-evidence-v1"
 PRESSURE_RELEASE = "performance/release/release.json"
-PRESSURE_CHUNKS = "performance/release/chunks/"
 PRESSURE_SCHEMA = "fw-m6-pressure-release-v1"
 SEALED_M5 = "docs/studies/fw-integration/m5/manifest.json"
 FOLLOWUP_M5 = "docs/studies/fw-integration/m5-follow-up"
@@ -57,6 +58,13 @@ SOURCE_PINS = (
 )
 
 
+def fingerprint(path, name, *, exact=False):
+    if not exact:
+        return archive.fingerprint(path, name)
+    data = path.read_bytes()
+    return dict(path=name, encoding="exact", bytes=len(data), sha256=sha256(data).hexdigest())
+
+
 def inventory(study):
     def fail(error):
         raise error
@@ -74,11 +82,15 @@ def inventory(study):
                 if not S_ISREG(path.stat().st_mode):
                     raise ValueError(f"Unsupported M6 filesystem entry: {name}")
                 if name != MANIFEST:
-                    artifacts[name] = archive.fingerprint(path, f"{STUDY}/{name}")
+                    # These JSON bytes are also hashed directly by the offline readers.
+                    exact = name == PRESSURE_RELEASE or (
+                        path.suffix == ".json" and name.startswith(("review/inputs/", "cfd/rehearsal/"))
+                    )
+                    artifacts[name] = fingerprint(path, f"{STUDY}/{name}", exact=exact)
     return dict(sorted(artifacts.items()))
 
 
-def pin(root, name, *, optional=False, schema=None, status=None):
+def pin(root, name, *, optional=False, schema=None, status=None, exact=False):
     path = archive.checked_path(root, name)
     if optional and not path.exists():
         return None
@@ -88,7 +100,7 @@ def pin(root, name, *, optional=False, schema=None, status=None):
         record = archive.read_json(path)
         if record.get("schema") != schema or (status and record.get("status") != status):
             raise ValueError(f"Unexpected evidence schema or status: {name}")
-    return archive.fingerprint(path, name)
+    return fingerprint(path, name, exact=exact)
 
 
 def check_pressure(root, study, artifacts):
@@ -98,21 +110,14 @@ def check_pressure(root, study, artifacts):
     }:
         raise ValueError("Invalid constrained request release index")
     if release["reference"] is not None:
-        if archive.digest_key(release["reference"]) != pin(root, M3_REFERENCE)["sha256"]:
+        if archive.digest_key(release["reference"]) != pin(root, M3_REFERENCE, exact=True)["sha256"]:
             raise ValueError("Constrained request reference digest differs")
 
-    chunks = release["chunks"]
-    expected = set()
-    for number, entry in chunks.items():
-        if not re.fullmatch(r"[0-9]{5,}", number):
-            raise ValueError(f"Invalid constrained request chunk number: {number}")
-        name = f"{PRESSURE_CHUNKS}{number}.zip"
-        expected.add(name)
-        if artifacts.get(name, {}).get("sha256") != archive.digest_key(entry["sha256"]):
-            raise ValueError(f"Missing or changed constrained request chunk: {name}")
-    actual = {name for name in artifacts if name.startswith(PRESSURE_CHUNKS)}
-    if not expected or actual != expected:
-        raise ValueError("Incomplete or unindexed constrained request chunks")
+    missing = set()
+    if not archive.check_chunks(study, "performance", release, artifacts, missing):
+        raise ValueError("Constrained request release has no chunks")
+    if missing:
+        raise ValueError("Missing constrained request chunks: " + ", ".join(sorted(missing)))
 
     files, report = release["sample"]["files"], release["report"]
     result = archive.digest_key(files["result.json.gz"])
@@ -183,7 +188,7 @@ def main():
             count = verify(ROOT, archive.read_json(path), ui_revision=args.ui_revision)
         action = "Wrote" if args.write else "Verified"
         print(f"{action} complete M6 evidence inventory ({count} files).")
-    except (AttributeError, OSError, ValueError, TypeError, KeyError) as error:
+    except (AttributeError, BadZipFile, OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(1, f"Invalid M6 evidence inventory: {error}\n")
 
 

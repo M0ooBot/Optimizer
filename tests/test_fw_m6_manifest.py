@@ -1,7 +1,9 @@
 """Exercise M6 release inventory checks with temporary repository fixtures."""
 
 from hashlib import sha256
+from io import BytesIO
 import json
+from zipfile import BadZipFile, ZipFile
 
 import pytest
 
@@ -9,6 +11,7 @@ from tools import fw_m6_manifest as inventory
 
 
 UI_REVISION = "f" * 40
+PRESSURE_CHUNKS = "performance/release/chunks"
 
 
 def write(path, content):
@@ -30,9 +33,12 @@ def complete(tmp_path):
     write(study / "review/.gitattributes", b"*.jsonl text eol=lf\r\n")
     write(study / "review/extra/archive.tar.gz", b"\x1f\x8b\r\n\x00")
     json_file(root / inventory.SEALED_M5, {"schema": inventory.archive.SCHEMA, "status": "complete"})
-    chunk = b"\x50\x4b\r\n\x00"
-    write(study / inventory.PRESSURE_CHUNKS / "00000.zip", chunk)
     result = "b" * 64
+    stream = BytesIO()
+    with ZipFile(stream, "w") as archive:
+        archive.writestr(f"{result}-0", b"compressed fixture\r\n")
+    chunk = stream.getvalue()
+    write(study / PRESSURE_CHUNKS / "00000.zip", chunk)
     json_file(study / inventory.PRESSURE_RELEASE, {
         "schema": inventory.PRESSURE_SCHEMA, "reference": None,
         "chunks": {"00000": {"sha256": sha256(chunk).hexdigest(), "members": [f"{result}-0"]}},
@@ -82,17 +88,64 @@ def test_build_and_verify_require_complete_release(complete, name):
 
 def test_pressure_release_requires_indexed_chunk_with_original_digest(complete):
     root, study = complete
-    chunk = study / inventory.PRESSURE_CHUNKS / "00000.zip"
+    chunk = study / PRESSURE_CHUNKS / "00000.zip"
     original = chunk.read_bytes()
     chunk.unlink()
-    with pytest.raises(ValueError, match="Missing or changed constrained request chunk"):
+    with pytest.raises(ValueError, match="Missing constrained request chunks"):
         inventory.build(root, ui_revision=UI_REVISION)
     write(chunk, original.replace(b"\r\n", b"\n"))
-    with pytest.raises(ValueError, match="Missing or changed constrained request chunk"):
+    with pytest.raises(ValueError, match="Chunk SHA-256 or size differs"):
         inventory.build(root, ui_revision=UI_REVISION)
     write(chunk, original)
     write(chunk.with_name("00001.zip"), original)
-    with pytest.raises(ValueError, match="unindexed constrained request chunks"):
+    with pytest.raises(ValueError, match="Unindexed chunk"):
+        inventory.build(root, ui_revision=UI_REVISION)
+
+
+@pytest.mark.parametrize("name", (
+    "review/inputs/tern/runs/t24/result.json",
+    "cfd/rehearsal/installation-w9.json",
+    inventory.PRESSURE_RELEASE,
+))
+def test_rejects_line_ending_changes_to_proof_bound_records(complete, name):
+    root, study = complete
+    proof = study / name
+    if not proof.exists():
+        json_file(proof, {"synthetic": True})
+    raw = proof.read_bytes()
+    recorded = inventory.build(root, ui_revision=UI_REVISION)
+    entry = next(item for item in recorded["artifacts"] if item["path"] == f"{inventory.STUDY}/{name}")
+    assert entry["encoding"] == "exact"
+    assert entry["sha256"] == sha256(raw).hexdigest()
+    write(proof, raw.replace(b"\n", b"\r\n"))
+    with pytest.raises(ValueError, match="M6 evidence inventory differs.*" + name):
+        inventory.verify(root, recorded)
+
+
+def test_pressure_reference_compares_exact_release_bytes(complete):
+    root, study = complete
+    reference = root / inventory.M3_REFERENCE
+    json_file(reference, {"schema": "reference-fixture"})
+    raw = reference.read_bytes()
+    release = study / inventory.PRESSURE_RELEASE
+    manifest = inventory.archive.read_json(release)
+    json_file(release, manifest | {"reference": sha256(raw).hexdigest()})
+
+    recorded = inventory.build(root, ui_revision=UI_REVISION)
+    write(reference, raw.replace(b"\n", b"\r\n"))
+    with pytest.raises(ValueError, match="Constrained request reference digest differs"):
+        inventory.verify(root, recorded)
+
+
+def test_pressure_rejects_non_zip_even_with_matching_digest(complete):
+    root, study = complete
+    contents = b"Not a ZIP"
+    write(study / PRESSURE_CHUNKS / "00000.zip", contents)
+    index = study / inventory.PRESSURE_RELEASE
+    release = inventory.archive.read_json(index)
+    release["chunks"]["00000"]["sha256"] = sha256(contents).hexdigest()
+    json_file(index, release)
+    with pytest.raises(BadZipFile):
         inventory.build(root, ui_revision=UI_REVISION)
 
 
