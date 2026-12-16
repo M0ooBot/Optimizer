@@ -1,4 +1,4 @@
-"""Replay the public M7 previews and B06 cutoff directly from pinned Git objects."""
+"""Replay public M7 previews, the B06 cutoff, and B19 DIRECT from pinned Git objects."""
 
 from argparse import ArgumentParser
 from collections import Counter
@@ -15,8 +15,12 @@ from measure import HERE, attempt_report, client_envelope, decode, hash_bytes, r
 PREVIEW_COMMIT = "a49bd9f1eb890b1a30881c4e9dd8e9421eb05a23"
 CUTOFF_COMMIT = "942c9bfbc16318fd45f870ec4e8e48169d8bacaf"
 SERVICE_COMMIT = "ee043e14f6efc4f5504986cc68c79e04c6f133ea"
+DIRECT_STATUS = "62585f505fa2db1a1b1e6f9934a394c79d6a56b3"
+DIRECT_COMMIT = "27ca95cee0d2f8f5aef95abc481d0092e4b7850f"
+CONTRACT = "f8bf5a88701dc2564e90684ebcd1bf7e626f5edd"
+CORRECTED_READER = "8d70dcd1dae579ee0488bf99043e5a02e33ca01b"
 ROOT = HERE.parents[4]
-WORKFLOW = "docs/studies/fw-integration/m7/workflow"
+M7 = "docs/studies/fw-integration/m7"
 PREVIEW_HASHES = {
     "b19": ("20cfdb2b44587ea941bbc96a1d801450c409de4253bb1470eca4c8de6dabe8b0",
             "d8a22a90b20e79729fd4fedfa6c449ca7e377d3df772cebe1ad2f3aa2afd91ce"),
@@ -30,29 +34,59 @@ EVENTS_SHA = "152c2727dc12816c90b21fcca9262578469058c2dce2d1b04bbe9a67206f31f7"
 ARCHIVED_PREVIEW = "direct-ee043e14/preview-b06"
 ARCHIVED_CUTOFF = "cutoff01"
 WIRE_FILES = ("request.json", "response.json", "events.jsonl", "receipt.json")
+DIRECT_SHA = "cc1e41905c3603c5c20b7355802ed2e35a076f97d467f57df2f03d53d5b89837"
+DIRECT_PREVIEW = "direct-ee043e14/preview-b19"
+DIRECT_SCREEN = "direct01-b19"
+DIRECT_FILES = {
+    f"{DIRECT_PREVIEW}/request.json": "42f50878df302a1c85a673c5ad754e37c8414db1f57668197623777e588b50e5",
+    f"{DIRECT_PREVIEW}/response.json": "4135c3eeb5cdc0d4c5af0872d7b5cf347ac9d555934b155508494264833e45ba",
+    f"{DIRECT_PREVIEW}/events.jsonl": "b24dc873277c0ef45296c36ab629d2a1ee7a02f2e93ef9da7934d02ffc62d8c8",
+    f"{DIRECT_PREVIEW}/receipt.json": "5e4dbd9c8f24352a8ce97fffa2b3932c47d15dd447dfee67f15ca1d15294b74d",
+    f"{DIRECT_SCREEN}/request.json": PREVIEW_HASHES["b19"][0],
+    f"{DIRECT_SCREEN}/response.json": "3a7c4ad2d733bd80b911d26c53eb48635900b196d0133b4b338063938471bd72",
+    f"{DIRECT_SCREEN}/events.jsonl": "836df6a193f5dea29a6e73ae7d6bdb3f4aede7866d5a6dbbe798101fa939d46f",
+    f"{DIRECT_SCREEN}/receipt.json": "1ca0be6ec2211b3985c46bf5e014361b22456ce252e7a9cd20ac9861b5d3c9fa",
+}
+SCHEMA_SHA = "f2006e13ab9bb5fc382c8ba0aef848cf772f1c34bfe20a01c6a332ec003b5099"
 
 
 def public_blob(commit, name, expected):
-    data = subprocess.check_output(["git", "show", f"{commit}:{WORKFLOW}/{name}"], cwd=ROOT, timeout=20)
+    data = subprocess.check_output(["git", "show", f"{commit}:{M7}/{name}"], cwd=ROOT, timeout=20)
     require(hash_bytes(data) == expected, f"Public M7 {name} differs from the pinned digest")
     return data
 
 
 def preview_pair(design):
     request_sha, preview_sha = PREVIEW_HASHES[design]
-    request = json.loads(public_blob(PREVIEW_COMMIT, f"requests/{design}-screen.json", request_sha))
-    preview = json.loads(gzip.decompress(public_blob(PREVIEW_COMMIT, f"previews/{design}.json.gz", preview_sha)))
+    request = json.loads(public_blob(PREVIEW_COMMIT, f"workflow/requests/{design}-screen.json", request_sha))
+    preview = json.loads(gzip.decompress(public_blob(PREVIEW_COMMIT, f"workflow/previews/{design}.json.gz", preview_sha)))
     return request, preview
 
 
-def cutoff_members():
-    bundle = public_blob(CUTOFF_COMMIT, "cutoff/client.tar.gz", ARCHIVE_SHA)
-    names = {f"{part}/{name}" for part in (ARCHIVED_PREVIEW, ARCHIVED_CUTOFF) for name in WIRE_FILES}
+def wire_members(bundle, names):
     with tarfile.open(fileobj=BytesIO(bundle), mode="r:gz") as archive:
         members = archive.getmembers()
         require(len(members) == len(names) and {member.name for member in members} == names
-                and all(member.isfile() for member in members), "Unexpected cutoff archive member inventory")
+                and all(member.isfile() for member in members), "Unexpected client archive member inventory")
         return {member.name: archive.extractfile(member).read() for member in members}
+
+
+def cutoff_members():
+    bundle = public_blob(CUTOFF_COMMIT, "workflow/cutoff/client.tar.gz", ARCHIVE_SHA)
+    names = {f"{part}/{name}" for part in (ARCHIVED_PREVIEW, ARCHIVED_CUTOFF) for name in WIRE_FILES}
+    return wire_members(bundle, names)
+
+
+def verify_direct_members(members):
+    require({name: hash_bytes(data) for name, data in members.items()} == DIRECT_FILES,
+            "B19 DIRECT archive member bytes differ from the pinned wire exchange")
+
+
+def direct_members():
+    bundle = public_blob(DIRECT_COMMIT, "direct/b19-client.tar.gz", DIRECT_SHA)
+    members = wire_members(bundle, set(DIRECT_FILES))
+    verify_direct_members(members)
+    return members
 
 
 def exchange(members, directory):
@@ -62,6 +96,19 @@ def exchange(members, directory):
             and receipt["response_sha256"] == hash_bytes(files["response.json"]),
             "M7 receipt hashes differ from the raw request or response")
     return request, response, decode(files["events.jsonl"]), receipt
+
+
+def matched_preview(members, preview_directory, request):
+    prior, preview, events, receipt = exchange(members, preview_directory)
+    frozen = ("design_folder", "engine", "configuration", "candidate_revision", "compute", "mission_declaration")
+    require(prior["arguments"].get("preview") is True and "time_limit_s" not in prior["arguments"]
+            and all(prior["arguments"][key] == request["arguments"][key] for key in frozen)
+            and [event["event"] for event in events] == ["submitted", "plan_ready"],
+            "Published preview and screen request bindings differ")
+    client_envelope(events, receipt, prior)
+    audit = validate_events(events, request, preview, None)
+    require(not audit["unbound_launch"], "Published preview launch roles are unbound")
+    return preview
 
 
 def public_report():
@@ -78,17 +125,10 @@ def public_report():
                                               if row["category"] in {"vsm", "flow5"} and row.get("gap")])
     members = cutoff_members()
     require(hash_bytes(members[f"{ARCHIVED_CUTOFF}/events.jsonl"]) == EVENTS_SHA, "Published cutoff event digest differs")
-    prior_request, preview, preview_events, preview_receipt = exchange(members, ARCHIVED_PREVIEW)
     request, result, events, receipt = exchange(members, ARCHIVED_CUTOFF)
-    require(prior_request["arguments"].get("preview") is True and request["arguments"].get("time_limit_s") == 90,
+    require(request["arguments"].get("time_limit_s") == 90,
             "Expected an unrestricted preview paired with a 90-second cutoff")
-    frozen_keys = ("design_folder", "engine", "configuration", "candidate_revision", "compute", "mission_declaration")
-    require(all(prior_request["arguments"][key] == request["arguments"][key] for key in frozen_keys)
-            and [event["event"] for event in preview_events] == ["submitted", "plan_ready"],
-            "Published preview and cutoff request bindings differ")
-    client_envelope(preview_events, preview_receipt, prior_request)
-    preview_check = validate_events(preview_events, request, preview, None)
-    require(not preview_check["unbound_launch"], "Cutoff preview launch roles are unbound")
+    preview = matched_preview(members, ARCHIVED_PREVIEW, request)
     cutoff = attempt_report(events, request, preview, result, client_receipt=receipt)
     require(cutoff["status"] == "partial" and not cutoff["pending_attempts"] and cutoff["exclusion_reasons"],
             "Expected a closed partial cutoff")
@@ -111,11 +151,155 @@ def public_report():
                 ), eligible_service_timing_pairs=0)
 
 
+def direct_reason_discrepancy(result):
+    schema = json.loads(public_blob(CONTRACT, "contract/schema-v1.json", SCHEMA_SHA))
+    definitions = schema["$defs"]
+    case_items = definitions["result"]["properties"]["cases"]["items"]
+    rule = definitions["case"]["properties"]["reason_code"]
+    require(case_items == {"$ref": "#/$defs/case"} and rule == {"type": "string", "minLength": 1}
+            and "reason_code" not in definitions["case"]["required"], "Unexpected pinned v1 case reason rule")
+    invalid = [row for row in result["cases"] if "reason_code" in row
+               and (not isinstance(row["reason_code"], str) or not row["reason_code"])]
+    require(len(invalid) == 130 and all(row["support"] == "direct" and row["reason_code"] is None
+                                       and "reason" in row and row["reason"] is None for row in invalid),
+            "B19 original wire reason fields differ from the documented 130 null success rows")
+    return dict(contract_commit=CONTRACT, schema_sha256=SCHEMA_SHA, scope="result/cases/*/reason_code",
+                strict_case_reason_code_check_passed=False, invalid_row_count=len(invalid),
+                retained_null_fields=[{key: row[key] for key in ("case_id", "reason_code", "reason")} for row in invalid])
+
+
+def direct_flow5(result, preview, events):
+    method = result["flow5"]
+    record_rows = {row["case_id"]: row for row in result["cases"]}
+    planned = {row["case_id"]: row for row in preview["cases"]}
+    accounted = {event["case_id"]: event for event in events if event["event"] == "case_accounted"}
+    external = [event for event in events if event.get("method") == "flow5" and event["event"] in {
+        "native_started", "native_finished"}]
+    require(method["enabled"] is True and set(method["comparisons"]) == set(method["selection"]) == {"cruise", "climb"}
+            and method["counts"] == {"cases": 2, "native_invocations": 4, "operating_points": 12, "retries": 0}
+            and len(external) == 8, "B19 DIRECT flow5 method accounting differs")
+    groups = {}
+    for phase, comparison in method["comparisons"].items():
+        diagnostic = f"flow5.{phase}"
+        source = method["selection"][phase]["selected"]["case_id"]
+        require(comparison["case_id"] == source and source in planned[diagnostic]["depends_on"]
+                and record_rows[source]["support"] == record_rows[diagnostic]["support"] == "direct"
+                and comparison["status"] == "compared"
+                and comparison["counts"] == accounted[diagnostic]["counts"] ==
+                {"native_invocations": 2, "operating_points": 6},
+                f"Flow5 diagnostic and selected physical source disagree for {phase}")
+        attempts = []
+        predecessor = max(accounted[key]["sequence"] for key in planned[diagnostic]["depends_on"])
+        for stage, points in (("bracket", 5), ("direct", 1)):
+            work = f"{diagnostic}.{stage}"
+            pair = [event for event in external if event["work_id"] == work]
+            require(len(pair) == 2 and [event["event"] for event in pair] == ["native_started", "native_finished"],
+                    f"Missing unique flow5 process pair for {work}")
+            start, finish = pair
+            require(all(event["case_id"] == diagnostic and event["source_case_id"] == source
+                        and event["operating_points"] == points for event in pair)
+                    and start["attempt_id"] == finish["attempt_id"] and start["pid"] == finish["pid"]
+                    and finish["status"] == "returned" and finish["returncode"] == 0
+                    and finish["operating_points_completed"] == points
+                    and predecessor < start["sequence"] < finish["sequence"] < accounted[diagnostic]["sequence"],
+                    f"Flow5 grouped points or source order changed for {work}")
+            predecessor = finish["sequence"]
+            attempts.append(dict(stage=stage, attempt_id=start["attempt_id"], start_sequence=start["sequence"],
+                                 reap_sequence=finish["sequence"], operating_points=points,
+                                 returned_points=finish["operating_points_completed"]))
+        groups[phase] = dict(diagnostic_case_id=diagnostic, source_case_id=source,
+                             selected=method["selection"][phase], status=comparison["status"], attempts=attempts,
+                             axial_tolerance_crossed=comparison["axial_tolerance_crossed"],
+                             pitch_discrepancy=comparison["pitch_discrepancy"])
+    return groups
+
+
+def direct_gaps(result, preview):
+    rows = {row["case_id"]: row for row in result["cases"]}
+    by_case = {gap["case_id"]: gap for gap in result["gaps"]}
+    require(by_case.keys() == {key for key, row in rows.items() if row["support"] in {"unresolved", "excluded", "missing"}}
+            and len(by_case) == len(result["gaps"])
+            and all(rows[key]["reason"] == gap["reason"] and rows[key]["reason_code"] == gap["reason_code"]
+                    for key, gap in by_case.items())
+            and all(by_case.get(gap["case_id"]) == gap and rows[gap["case_id"]]["support"] == "excluded"
+                    for gap in preview["gaps"])
+            and result["requirement_gaps"] == preview["requirement_gaps"] and not result["omissions"],
+            "B19 DIRECT genuine gaps no longer match the original case or requirement evidence")
+    return dict(case_gaps=result["gaps"], requirement_gaps=result["requirement_gaps"],
+                warnings=result["warnings"], omissions=result["omissions"])
+
+
+def direct_cg_retraction(audit, preview, events):
+    provisional, = (row for row in audit["observation_history"] if row["milestone"] == "provisional_cg")
+    complete, = (row for row in audit["observation_history"] if row["milestone"] == "complete_cg")
+    retraction, = (event for event in events if event["event"] == "retraction")
+    required = {row["case_id"]: row["category"] for row in preview["cases"] if row["category"] in {"grid", "cruise"}}
+    require(provisional["retraction"] == retraction and retraction["replacement_id"] == complete["id"]
+            and provisional["received_s"] < retraction["received_s"] <= complete["received_s"]
+            and set(complete["sources"]) == required.keys() and Counter(required.values()) == {"grid": 9, "cruise": 24}
+            and all(support == "direct" for support in complete["source_support"].values()),
+            "B19 DIRECT provisional CG retraction or complete 9-grid/24-cruise evidence differs")
+    return retraction
+
+
+def direct_report():
+    members = direct_members()
+    request, result, events, receipt = exchange(members, DIRECT_SCREEN)
+    preview = matched_preview(members, DIRECT_PREVIEW, request)
+    require(len(events) == 854 and "time_limit_s" not in request["arguments"]
+            and preview["resources"]["workers"] == 5 and result["configuration"]["id"] == "stock-direct-v1",
+            "Expected the uninterrupted B19 stock direct exchange")
+    audit = attempt_report(events, request, preview, result, client_receipt=receipt)
+    counts = result["work"]["method_counts"]
+    support_counts = dict(Counter(row["support"] for row in result["cases"]))
+    external = audit["external_work_by_method"]
+    require(audit["status"] == "completed" and len(audit["accounted"]) == 151 and not audit["pending_attempts"]
+            and support_counts == {"direct": 130, "unresolved": 5, "excluded": 16}
+            and audit["work"]["logical_cases_dispatched"] == 134 and audit["work"]["native_retries_started"] == 0
+            and audit["work"]["native_reuses"] == 1 and audit["work"]["estimates_published"] == 0
+            and external == {
+                "avl": {"process_starts": 275, "process_reaps": 275, "attempted_points": 275, "completed_points": 275},
+                "flow5": {"process_starts": 4, "process_reaps": 4, "attempted_points": 12, "completed_points": 12},
+            }
+            and all(counts["avl"][key] == 275 for key in ("process_starts", "native_invocations", "operating_points"))
+            and counts["avl"]["lifting_line_attempts"] == 0 and counts["logical_cases_reused"] == 1
+            and counts["logical_cases_accounted"] == 147, "B19 DIRECT work classification differs")
+    vsm_account, = (event for event in events if event["event"] == "case_accounted" and event["case_id"] == "low-speed.vsm")
+    vsm = result["vsm"]
+    require(vsm_account["support"] == "unresolved" and vsm_account["counts"] == vsm["counts"]
+            and vsm["counts"]["native_calls"] == counts["vsm"]["native_invocations"] == 17
+            and vsm["counts"]["supported_states"] == 4 and vsm["counts"]["requested_states"] == 9
+            and audit["observations_s"]["low_speed"] is None, "B19 DIRECT VSM diagnostic classification differs")
+    retraction = direct_cg_retraction(audit, preview, events)
+    reuse = [{key: event[key] for key in ("sequence", "case_id", "work_id", "source_id", "source_case_id")}
+             for event in events if event["event"] == "native_reused"]
+    require({row["case_id"]: row["source_case_id"] for row in reuse} == preview["aliases"],
+            "B19 DIRECT native reuse differs from the preview alias")
+    reason = direct_reason_discrepancy(result)
+    report_keys = ("status", "clock_basis", "plan_fingerprint", "exclusion_reasons", "work", "external_work_by_method",
+                   "observations_s", "observation_history", "commit_event_s", "final_response_s", "server_startup_s",
+                   "target_miss_s")
+    return dict(schema="fw-m9-public-b19-direct-replay-v1", direct_status_commit=DIRECT_STATUS,
+                direct_artifact_commit=DIRECT_COMMIT, source_service_commit=SERVICE_COMMIT,
+                corrected_reader_commit=CORRECTED_READER, archive_sha256=DIRECT_SHA, member_sha256=DIRECT_FILES,
+                configuration=result["configuration"], avl_executable_sha256=result["bindings"]["solver"]["executable_sha256"],
+                original_wire_case_schema=reason, event_count=len(events), support_counts=support_counts,
+                screen={key: audit[key] for key in report_keys},
+                server_timing=result["timing"],
+                response_minus_commit_event_s=audit["final_response_s"] - audit["commit_event_s"],
+                provisional_cg_retraction_s=retraction["received_s"],
+                source_method_counts=counts, flow5=direct_flow5(result, preview, events),
+                exact_reuses=reuse,
+                vsm=dict(status=vsm["status"], reason=vsm["reason"], counts=vsm["counts"], events=vsm["events"]),
+                **direct_gaps(result, preview), eligible_service_timing_pairs=0)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
+    parser.add_argument("--direct", action="store_true", help="Replay the complete published B19 DIRECT exchange")
     args = parser.parse_args()
-    report = public_report()
+    report = direct_report() if args.direct else public_report()
     if args.verify:
         require(json.loads(args.verify.read_bytes()) == report, "Saved M7 public replay differs")
         print(f"Verified {args.verify}")

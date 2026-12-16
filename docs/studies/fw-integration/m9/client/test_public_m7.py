@@ -4,7 +4,11 @@ from copy import deepcopy
 import unittest
 
 from measure import attempt_report, validate_events
-from public_m7 import ARCHIVED_CUTOFF, ARCHIVED_PREVIEW, cutoff_members, exchange, preview_pair, public_report
+from public_m7 import (
+    ARCHIVED_CUTOFF, ARCHIVED_PREVIEW, DIRECT_PREVIEW, DIRECT_SCREEN, cutoff_members, direct_cg_retraction,
+    direct_flow5, direct_gaps, direct_members, direct_reason_discrepancy, direct_report, exchange,
+    preview_pair, public_report, verify_direct_members,
+)
 
 
 class PublishedM7Tests(unittest.TestCase):
@@ -97,6 +101,101 @@ class PublishedM7Tests(unittest.TestCase):
         self.result["work"]["method_counts"]["vsm"]["native_invocations"] = 105
         with self.assertRaisesRegex(ValueError, "VSM library calls exceed"):
             self.audit()
+
+
+class PublishedDirectTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.members = direct_members()
+        _, cls.preview, _, _ = exchange(cls.members, DIRECT_PREVIEW)
+
+    def setUp(self):
+        self.request, self.result, self.events, self.receipt = exchange(self.members, DIRECT_SCREEN)
+
+    def audit(self):
+        return attempt_report(self.events, self.request, self.preview, self.result, client_receipt=self.receipt)
+
+    def test_genuine_direct_receipt_work_and_open_evidence(self):
+        report = direct_report()
+        screen = report["screen"]
+        self.assertEqual(report["event_count"], 854)
+        self.assertEqual(screen["status"], "completed")
+        self.assertEqual(screen["work"]["native_processes_started"], 279)
+        self.assertEqual(screen["work"]["native_processes_reaped"], 279)
+        self.assertEqual(screen["work"]["native_operating_points_completed"], 287)
+        self.assertEqual(report["source_method_counts"]["vsm"]["native_invocations"], 17)
+        self.assertEqual(report["support_counts"], {"direct": 130, "unresolved": 5, "excluded": 16})
+        self.assertEqual(len(report["case_gaps"]), 21)
+        self.assertEqual(len(report["requirement_gaps"]), 9)
+        self.assertEqual(report["original_wire_case_schema"]["invalid_row_count"], 130)
+        self.assertIsNone(screen["observations_s"]["low_speed"])
+        self.assertEqual(report["vsm"]["counts"]["supported_states"], 4)
+        self.assertEqual(screen["observations_s"]["provisional_cg"], 43.821958605985856)
+        self.assertEqual(report["provisional_cg_retraction_s"], 1706.6680328559887)
+        self.assertEqual(screen["observations_s"]["complete_cg"], 1706.6682224269898)
+        self.assertEqual(screen["commit_event_s"], 1837.0404708249844)
+        self.assertEqual(screen["final_response_s"], 1843.8694417180086)
+        self.assertAlmostEqual(report["response_minus_commit_event_s"], 6.828970893024234)
+        self.assertIn("published_receipt_outside_reviewed_timing_campaign", screen["exclusion_reasons"])
+        self.assertEqual(report["eligible_service_timing_pairs"], 0)
+
+    def test_all_wire_members_are_pinned_including_receipts(self):
+        altered = dict(self.members)
+        name = f"{DIRECT_PREVIEW}/receipt.json"
+        altered[name] += b"\n"
+        with self.assertRaisesRegex(ValueError, "member bytes differ"):
+            verify_direct_members(altered)
+        del altered[name]
+        with self.assertRaisesRegex(ValueError, "member bytes differ"):
+            verify_direct_members(altered)
+
+    def test_same_total_cannot_replace_real_flow5_grouping(self):
+        real_groups = direct_flow5(self.result, self.preview, self.events)
+        self.assertEqual({phase: [row["returned_points"] for row in group["attempts"]]
+                          for phase, group in real_groups.items()}, {"climb": [5, 1], "cruise": [5, 1]})
+        for event in self.events:
+            if event.get("work_id") not in {"flow5.cruise.bracket", "flow5.cruise.direct"}:
+                continue
+            count = 4 if event["work_id"].endswith("bracket") else 2
+            event["operating_points"] = count
+            if event["event"] == "native_finished":
+                event["operating_points_completed"] = count
+        with self.assertRaisesRegex(ValueError, "grouped points"):
+            direct_flow5(self.result, self.preview, self.events)
+
+    def test_flow5_events_bind_the_selected_physical_case(self):
+        for event in self.events:
+            if event.get("work_id") == "flow5.cruise.bracket":
+                event["source_case_id"] = "warm-expected.cruise.pack_forward.level"
+        with self.assertRaisesRegex(ValueError, "grouped points or source order"):
+            direct_flow5(self.result, self.preview, self.events)
+
+    def test_dropping_null_success_fields_is_not_the_original_wire_result(self):
+        discrepancy = direct_reason_discrepancy(self.result)
+        self.assertFalse(discrepancy["strict_case_reason_code_check_passed"])
+        self.assertTrue(all(row["reason_code"] is None and row["reason"] is None
+                            for row in discrepancy["retained_null_fields"]))
+        for row in self.result["cases"]:
+            if row.get("reason_code") is None:
+                row.pop("reason_code", None)
+        with self.assertRaisesRegex(ValueError, "130 null success rows"):
+            direct_reason_discrepancy(self.result)
+
+    def test_unresolved_case_gaps_and_retraction_require_original_evidence(self):
+        self.result["gaps"] = [gap for gap in self.result["gaps"] if gap["case_id"] != "low-speed.vsm"]
+        with self.assertRaisesRegex(ValueError, "genuine gaps"):
+            direct_gaps(self.result, self.preview)
+        _, self.result, _, _ = exchange(self.members, DIRECT_SCREEN)
+        retraction = next(event for event in self.events if event["event"] == "retraction")
+        retraction["replacement_id"] = "absent-complete-cg"
+        with self.assertRaisesRegex(ValueError, "promised observation replacement"):
+            self.audit()
+
+    def test_complete_cg_source_list_cannot_replace_a_grid_case(self):
+        complete = next(event for event in self.events if event.get("milestone") == "complete_cg")
+        complete["source_ids"][0] = "warm-expected.fast.off"
+        with self.assertRaisesRegex(ValueError, "complete 9-grid/24-cruise evidence"):
+            direct_cg_retraction(self.audit(), self.preview, self.events)
 
 
 if __name__ == "__main__":

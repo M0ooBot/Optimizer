@@ -1,6 +1,6 @@
 # M9 client timing preparation
 
-The offline checker replays the M7 contract example, three installed public previews and the published B06 cutoff exchange. A receipt logger is available for a future instrumented client. This study ran zero service invocations and qualified zero service timing pairs. [M7 contract at `f8bf5a8`](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md)
+The offline checker replays the M7 contract example, three installed public previews, the published B06 cutoff and the completed B19 DIRECT exchange. A receipt logger is available for an instrumented client. This study ran zero service invocations and qualified zero service timing pairs. [M7 contract at `f8bf5a8`](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md)
 
 ## Reproduce the public example
 
@@ -22,7 +22,19 @@ python -B -m unittest discover -s docs/studies/fw-integration/m9/client -p 'test
 
 The command loads exact bytes from pinned local Git objects and uses the original receipt hashes, recorded client-relative offsets and 252 progress events. It needs the two public M7 commits in the local repository. The checker issues no MCP requests. The cutoff reached geometry at 0.588 s, aerodynamics at 16.482 s, provisional CG at 30.907 s and launch at 33.216 s. It committed a partial result at a client receipt of 89.064 s. The separate 0.932 s server startup is retained. The VSM diagnostic arrived at 12.493 s with unresolved operating support and evidence for seven of nine requested states. The diagnostic receipt stays visible in history, with qualified low-speed and complete-CG times unset. The partial receipt has no full-delivery target miss or paired timing eligibility. [Machine-readable replay](public-m7-replay.json)
 
-The event ledger reconciles 34 AVL starts and reaps, 29 returned operating points and five cancellations. A logical case can perform several explicitly numbered operating points. Process identities bind each start and reap independently. The task-level AVL ledger's 20 completed invocations has a different scope. VSM's 15 native library calls retain their own method accounting. No flow5 process ran in the cutoff, so its multi-point accounting awaits a matching public execution trace.
+The cutoff event ledger reconciles 34 AVL starts and reaps, 29 returned operating points and five cancellations. A logical case can perform several explicitly numbered operating points. Process identities bind each start and reap independently. The task-level AVL ledger's 20 completed invocations has a different scope. VSM's 15 native library calls retain their own method accounting. Both B06 flow5 comparisons were excluded.
+
+## Replay the completed B19 DIRECT exchange
+
+The DIRECT replay reads the original installed client archive from the pinned M7 Git commit and verifies the raw digest of every member. The one B19 screen uses the stock opt-in configuration with five workers. All 854 events reconcile to 130 direct, 16 excluded and five unresolved cases. Of 279 process starts and reaps, 275 are one-point AVL processes. The four flow5 processes returned 12 points. Each selected physical cruise or climb source has one five-point bracket and one one-point direct calculation. The VSM diagnostic's 17 in-process calls remain separate. The exact reuse, case gaps, requirement gaps, warnings and unresolved VSM evidence are retained in the replay. [Published B19 DIRECT](https://github.com/M0ooBot/Optimizer/tree/27ca95cee0d2f8f5aef95abc481d0092e4b7850f/docs/studies/fw-integration/m7/direct) · [Machine-readable replay](public-m7-direct-replay.json)
+
+The provisional CG receipt at 43.822 s was retracted at 1,706.668 s, immediately before the complete CG receipt covering all nine grid and 24 cruise cases. The committed event arrived at 1,837.040 s and the structured response at 1,843.869 s. Their 6.829 s difference is a measured client receipt interval. Both the 90 s complete-CG target and the 300 s committed-delivery target were missed. One public DIRECT run supplies a functional observation and zero paired timing results.
+
+The wire archive predates the corrected reader. On 130 direct case rows it contains a present `reason_code` with a null value, while the pinned v1 case rule allows an omitted field or a nonempty string. The replay identifies each affected row, preserves its explicit null reason fields, and reports the strict case reason-code failure separately from the event and work reconciliation. The corrected reader behavior is documented in the M7 handoff. This audit uses the original bytes and the archived response, with no rewritten result.
+
+```powershell
+python -B docs/studies/fw-integration/m9/client/public_m7.py --direct --verify docs/studies/fw-integration/m9/client/public-m7-direct-replay.json
+```
 
 ## Capture from a real client
 
