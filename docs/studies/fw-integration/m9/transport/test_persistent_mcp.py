@@ -59,6 +59,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         self.wrong_progress_plan = False
         self.partial = False
         self.unknown_status = False
+        self.cleanup_error = False
 
     def bind(self, name, data):
         path = self.root / name
@@ -101,11 +102,14 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
             yield SimpleNamespace(call_tool=call_tool)
         finally:
             self.lifetimes.append(("stop", key))
+            if self.cleanup_error:
+                raise RuntimeError("synthetic cleanup failure")
 
-    async def campaign(self, *, pilot_only=False):
+    async def campaign(self, *, pilot_only=False, before_dispatch=None):
         path, digest = self.write_plan()
         self.output = self.root / "output"
-        return await wrapper.run_campaign(path, digest, self.output, pilot_only=pilot_only, server_factory=self.server)
+        return await wrapper.run_campaign(path, digest, self.output, pilot_only=pilot_only, server_factory=self.server,
+                                          before_dispatch=before_dispatch)
 
     def make_pilot(self):
         self.plan["purpose"] = wrapper.PILOT_PURPOSE
@@ -253,6 +257,28 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "requires five workers"):
             await self.campaign(pilot_only=True)
         self.assertEqual(self.lifetimes, [])
+
+    async def test_pilot_observer_refusal_writes_no_submission_and_closes_session(self):
+        self.make_pilot()
+
+        def expired_observer():
+            raise ValueError("observer exited")
+
+        result = await self.campaign(pilot_only=True, before_dispatch=expired_observer)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.lifetimes, [("start", ("first", "baseline")), ("stop", ("first", "baseline"))])
+        self.assertIsNone(result["attempts"][0]["started_utc_ns"])
+        self.assertIn("observer exited", result["attempts"][0]["failure"])
+        records = [json.loads(line)["event"] for line in (self.output / "boundaries.jsonl").read_bytes().splitlines()]
+        self.assertIn("dispatch_blocked", records)
+        self.assertNotIn("submission", records)
+
+    async def test_completed_pilot_with_cleanup_failure_is_explicitly_marked(self):
+        self.make_pilot()
+        self.cleanup_error = True
+        result = await self.campaign(pilot_only=True)
+        self.assertEqual(result["attempts"][0]["status"], "completed")
+        self.assertTrue(result["cleanup_failed"])
 
     def test_python_venv_invocation_keeps_lexical_entrypoint(self):
         target = self.root / "python"

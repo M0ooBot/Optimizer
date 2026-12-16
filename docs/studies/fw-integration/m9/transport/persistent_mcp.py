@@ -11,6 +11,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import sys
 from time import monotonic_ns, time_ns
 from uuid import uuid4
 from zipfile import ZipFile
@@ -257,7 +258,7 @@ def validate_response(result, preview, arm, workload):
 
 
 async def capture(session, output, request_raw, preview_raw, request, preview, arm, workload, clock_id, timeout,
-                  boundaries, label):
+                  boundaries, label, before_dispatch=None):
     output.mkdir()
     artifacts = {"request": save(output / "request.json", request_raw),
                  "preview": save(output / "preview.json", preview_raw)}
@@ -285,15 +286,17 @@ async def capture(session, output, request_raw, preview_raw, request, preview, a
             except (KeyError, TypeError, ValueError) as error:
                 wire_errors.append(f"{type(error).__name__}: {error}")
 
-        started_utc = time_ns()
-        started_ns = monotonic_ns()
-        envelope("submission", started_ns, schema=CAPTURE_SCHEMA, clock="monotonic_ns",
-                 clock_id=clock_id, kind="normal", delivery="ordinary",
-                 request_sha256=sha256(canonical(request)).hexdigest(), preview_sha256=sha256(canonical(preview)).hexdigest())
-        write_boundary(boundaries, "submission", observed_ns=started_ns, observed_utc_ns=started_utc, **label)
+        started_utc = None
         status, failure = "transport_failed", None
         try:
+            if before_dispatch is not None:
+                before_dispatch()
             require(session is not None, "MCP server did not initialize")
+            started_utc, started_ns = time_ns(), monotonic_ns()
+            envelope("submission", started_ns, schema=CAPTURE_SCHEMA, clock="monotonic_ns",
+                     clock_id=clock_id, kind="normal", delivery="ordinary",
+                     request_sha256=sha256(canonical(request)).hexdigest(), preview_sha256=sha256(canonical(preview)).hexdigest())
+            write_boundary(boundaries, "submission", observed_ns=started_ns, observed_utc_ns=started_utc, **label)
             reply = await session.call_tool(request["name"], arguments=request["arguments"],
                                             progress_callback=progress, read_timeout_seconds=timedelta(seconds=timeout))
             received_ns = monotonic_ns()
@@ -315,8 +318,9 @@ async def capture(session, output, request_raw, preview_raw, request, preview, a
             closed = True
             failure = f"{type(error).__name__}: {error}"
             received_ns, received_utc = monotonic_ns(), time_ns()
-            envelope("transport_failed", received_ns, reason=failure)
-        write_boundary(boundaries, "response" if failure is None else "transport_failure", observed_ns=received_ns,
+            envelope("dispatch_blocked" if started_utc is None else "transport_failed", received_ns, reason=failure)
+        boundary = "dispatch_blocked" if started_utc is None else "response" if failure is None else "transport_failure"
+        write_boundary(boundaries, boundary, observed_ns=received_ns,
                        observed_utc_ns=received_utc, **label, status=status)
     trace_path, wire_path = (output / f"{name}.jsonl" for name in ("capture", "wire"))
     artifacts["capture"] = {"path": trace_path.name, "sha256": digest(trace_path)}
@@ -353,14 +357,20 @@ async def installed_server(arm, slot, root, directory, cpu_slots):
                 yield session
 
 
-async def run_campaign(plan_path, expected_sha256, output, *, pilot_only=False, server_factory=installed_server):
+async def run_campaign(plan_path, expected_sha256, output, *, pilot_only=False, server_factory=installed_server,
+                       before_dispatch=None):
     raw, plan, root, designs = load_plan(plan_path, expected_sha256, pilot_only=pilot_only)
+    if pilot_only and server_factory is installed_server:
+        require(before_dispatch is not None and Path(sys.executable) == pinned_file(root, plan["arms"]["baseline"]["server_python"]),
+                "The live pilot needs the reviewed venv entrypoint and a validated resource observer")
+        before_dispatch()
     out = output.resolve()
     require(not any(out.is_relative_to(folder) for folder in designs), "Capture output must be outside staged design roots")
     out.mkdir()
     save(out / "operator-plan.json", raw)
     attempts, skipped, clock_id = [], [], uuid4().hex
     halted = None
+    cleanup_failed = False
     with (out / "boundaries.jsonl").open("xb") as boundaries:
         write_boundary(boundaries, "campaign_start", client_pid=os.getpid(), clock_id=clock_id)
         for workload in plan["workloads"]:
@@ -398,7 +408,8 @@ async def run_campaign(plan_path, expected_sha256, output, *, pilot_only=False, 
                         path = base / f"{round_name}-{arm_name}"
                         row = await capture(sessions[arm_name], path, request_raw, preview_raw, request, preview,
                                             arm, workload, clock_id,
-                                            plan.get("transport_timeout_s", DEFAULT_TRANSPORT_TIMEOUT_S), boundaries, label)
+                                            plan.get("transport_timeout_s", DEFAULT_TRANSPORT_TIMEOUT_S), boundaries, label,
+                                            before_dispatch=before_dispatch)
                         for record in (*row["artifacts"].values(), row["wire_capture"]):
                             record["path"] = (path / record["path"]).relative_to(out).as_posix()
                         attempts.append(label | row)
@@ -414,12 +425,14 @@ async def run_campaign(plan_path, expected_sha256, output, *, pilot_only=False, 
                     except Exception as error:
                         write_boundary(boundaries, "cleanup_failed", **identity, reason=str(error))
                         halted = "prior server cleanup failed"
+                        cleanup_failed = True
                     else:
                         write_boundary(boundaries, "cleanup_end", **identity)
         write_boundary(boundaries, "campaign_end", client_pid=os.getpid(), clock_id=clock_id)
     summary = {"schema": "fw-m9-transport-capture-v1", "plan_sha256": expected_sha256,
                "clock_id": clock_id, "attempts": attempts, "not_run": skipped,
-               "purpose": PILOT_PURPOSE if pilot_only else "stock-pair-preparation", "eligible_timing_claim": False}
+               "purpose": PILOT_PURPOSE if pilot_only else "stock-pair-preparation", "eligible_timing_claim": False,
+               "cleanup_failed": cleanup_failed}
     save(out / "capture-index.json", canonical(summary) + b"\n")
     return summary
 
@@ -430,8 +443,21 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--expected-plan-sha256", required=True)
     parser.add_argument("--pilot", action="store_true", help="One cold corrected stock DIRECT B19 request")
+    parser.add_argument("--pilot-gate-fd", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    asyncio.run(run_campaign(args.plan, args.expected_plan_sha256, args.output, pilot_only=args.pilot))
+    if args.pilot != (args.pilot_gate_fd is not None):
+        parser.error("Use launch_pilot.py to start the pilot with a validated observer")
+    if args.pilot:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from launch_pilot import launch_gate
+
+        with launch_gate(args.pilot_gate_fd) as observer_alive:
+            summary = asyncio.run(run_campaign(args.plan, args.expected_plan_sha256, args.output, pilot_only=True,
+                                               before_dispatch=observer_alive))
+        if summary["cleanup_failed"] or len(summary["attempts"]) != 1 or summary["attempts"][0]["status"] != "completed":
+            raise SystemExit("The pilot did not complete. Retained capture files remain available.")
+    else:
+        asyncio.run(run_campaign(args.plan, args.expected_plan_sha256, args.output))
 
 
 if __name__ == "__main__":

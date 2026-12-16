@@ -56,28 +56,15 @@ TMPDIR="$DISK_TMP" "$SERVER_PYTHON" -I -B "$study/prepare_pilot.py" --git git.ex
 
 Use `--git git.exe` for a Windows-linked worktree in WSL. Inspect the plan, solver and library pins, complete preview, authenticated B19 inputs and effective resources before obtaining its independently reviewed SHA-256. Confirm storage, process cleanup and the host reservation before submission.
 
-Start the observer as a sibling and bind it to the pilot launcher PID before the first request. The following gated launch holds the child until the observer has recorded an initial sample. `OBSERVER_CPU` is a logical CPU outside 0–7 and must be available under the host reservation. Keep the shell PID through `exec` so the observer retains the same root. The observer does not supply the unused-claims feed by default, so claim-adjusted headroom remains unknown.
+Run the guarded pilot launcher in the reviewed WSL environment. `OBSERVER_CPU` is a reserved logical CPU outside 0–7. `NEW_PRIVATE_OUTPUT` and `PRIVATE_RESOURCE_SAMPLES` must be fresh paths with existing parent directories. The launcher starts the pilot on CPUs 0–7 with the thread and temporary-directory settings above. It holds the pilot on a private socket and starts the resource observer as a sibling. It requires a flushed, complete initial sample with the expected root identity, exact pilot and observer affinity, and host available-memory reading. A failed observer or a 15-second startup timeout cancels before dispatch. The pilot rechecks the live observer's Linux process descriptor immediately before the tool call.
 
 ```sh
-mkfifo "$PILOT_GATE"
-(
-  IFS= read -r _ < "$PILOT_GATE"
-  exec taskset -c 0-7 env TMPDIR="$DISK_TMP" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-    MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 NUMBA_NUM_THREADS=1 \
-    "$SERVER_PYTHON" -I -B "$study/persistent_mcp.py" --pilot "$PILOT_PLAN" "$NEW_PRIVATE_OUTPUT" \
-    --expected-plan-sha256 "$REVIEWED_PLAN_SHA256"
-) &
-pilot_pid=$!
-taskset -c "$OBSERVER_CPU" "$SERVER_PYTHON" -I -B docs/studies/fw-integration/m9/resources/sample.py \
-  capture --root "$pilot_pid" --output "$PRIVATE_RESOURCE_SAMPLES" --interval 0.5 &
-observer_pid=$!
-# Release only after the observer has written its header and an initial sample.
-printf 'start\n' > "$PILOT_GATE"
-wait "$pilot_pid"
-wait "$observer_pid"
+TMPDIR="$DISK_TMP" "$SERVER_PYTHON" -I -B "$study/launch_pilot.py" "$PILOT_PLAN" "$NEW_PRIVATE_OUTPUT" \
+  --expected-plan-sha256 "$REVIEWED_PLAN_SHA256" --disk-tmp "$DISK_TMP" \
+  --observer-cpu "$OBSERVER_CPU" --samples "$PRIVATE_RESOURCE_SAMPLES"
 ```
 
-After teardown, verify that no worker survives. Keep full raw transport evidence with its installation paths private. Publish only a redacted or compact audit with provenance and the exact bindings, and keep the pilot separate from any later paired attempt.
+The launcher cancels an active pilot on observer failure, Ctrl-C or SIGTERM. Successful exit requires a completed pilot, clean MCP teardown and a terminal resource record confirming the tracked tree is gone. On abnormal exit it first interrupts the client, then attempts emergency cleanup of any sampled descendants whose live PID and start ticks still match. The MCP service starts its own process group, and a descendant can escape periodic sampling. Independently verify that the pilot service, guardian and native workers have all exited before releasing the reservation, including after emergency cleanup. The default observer has no unused-claims feed, so claim-adjusted headroom remains unknown. Keep full raw transport evidence with its installation paths private. Publish only a redacted or compact audit with provenance and the exact bindings, and keep the pilot separate from any later paired attempt.
 
 ## Offline tests
 
