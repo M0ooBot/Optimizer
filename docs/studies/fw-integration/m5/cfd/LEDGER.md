@@ -20,3 +20,13 @@ The [M5 replay](../entry.md) continues the [M4 ledger](../../m4/cfd/LEDGER.md). 
 | FW-FLOW-02 | Warm expected 8 m/s steady climb pitch residual −0.102029 N·m in M4 combined. | Optimizer team to keep the pitch warning separate from the axial balance and repeat selection from eligible climb rows. |
 
 Add each compatible study and run ID, reverse link, build and geometry hashes, controls, support and numerical method when evidence is published. Repeat affected comparisons on either method change, holding the other side fixed where possible. Record unattributed changes explicitly. These checks grant no verification credit. W7, P1, W9 and W10 remain open.
+
+## 2026-12-15 · Campaign close
+
+The [recurring checkpoint](CHECKPOINT.md) and [per-sample evidence](checkpoint.json) cover both completed campaigns. All 28 requests preserve the frozen decision gates. The separate Campaign 01 scheduling work-count gate passed one of four rounds. Campaign 02 passed all 16 scheduling, delivery and priority pair audits with a request-scoped electrical cache.
+
+- FW-CFD-01 carries forward the archived bare result. Neither timed roster supplies a currently bound bare comparison.
+- FW-CFD-02 through FW-CFD-08 carry forward the finned matching gaps and the parent comparison. FW-CFD-03 includes an independent W12 equation reconstruction. Physical rate derivatives and inertia remain open.
+- FW-FLOW-01 and FW-FLOW-02 reproduce their selected physical cases and warnings. Same-method pairs preserve physical outputs. Worker-local identifiers explain the unnormalized equality flag.
+
+The original entry and its reverse references remain available. No compatible new CFD run was identified in the inspected inventories. Keep all ten IDs open.
