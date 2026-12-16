@@ -1,0 +1,192 @@
+{
+  "synthetic": true,
+  "source_sha256": {
+    "release.json": "10118ad8d41cf15c643c35c034decde0771c54136d2fa4e8763492d5341dc6f8",
+    "installation-w9.json": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+  },
+  "evidence": {
+    "pending": {
+      "comparison_id": "synthetic-finned-cruise-steady-beta",
+      "status": "pending",
+      "reason": "Signed samples are awaiting publication."
+    },
+    "different-geometry": {
+      "comparison_id": "synthetic-finned-cruise-steady-beta",
+      "status": "complete",
+      "usable": true,
+      "fixed_condition": {
+        "revision": "rehearsal-finned-r1",
+        "geometry_sha256": "63903416f8baed00020d168f50a64c5b754bff8e2c35e01b9373fe58c2b7e29c",
+        "configuration": "uncut wing and two fins, power off",
+        "mass_kg": 0.92,
+        "center_of_gravity_m": [
+          0.31,
+          0.0,
+          0.01
+        ],
+        "reference_area_m2": 0.256,
+        "reference_span_m": 1.294,
+        "moment_reference_m": [
+          0.31,
+          0.0,
+          0.01
+        ],
+        "axes": {
+          "frame": "body",
+          "x": "forward",
+          "y": "starboard",
+          "z": "down",
+          "yaw": "right-hand positive about +z",
+          "beta": "positive lateral velocity in +y"
+        },
+        "atmosphere": {
+          "density_kg_m3": 1.183,
+          "dynamic_viscosity_pa_s": 1.81e-05,
+          "temperature_k": 293.15
+        },
+        "controls_deg": {
+          "elevon_left": 4.87,
+          "elevon_right": 4.87
+        },
+        "trim_basis": "fixed five-point-eight degree power-off trim, controls held through the sweep",
+        "operating_point": {
+          "case_id": "synthetic.warm.cruise.aft.off",
+          "speed_ms": 12.0,
+          "alpha_deg": 5.8,
+          "thrust_n": 0.0,
+          "p_rad_s": 0.0,
+          "q_rad_s": 0.0,
+          "r_rad_s": 0.0
+        }
+      },
+      "solver": {
+        "build": "synthetic-steady-cfd-build-1",
+        "turbulence": "synthetic fixed model"
+      },
+      "mesh_sha256": "88c53d9e990f289a5d233fd925115e1d18edb6e230b9fb80a7e8564a1945dd71",
+      "samples": [
+        {
+          "run_id": "synthetic-geometry-control-minus-2",
+          "beta_deg": -2.0,
+          "status": "usable",
+          "condition_sha256": "bf4b1d44dd3631bb80d619df416ff456660aff8334a17b568a5f7c9f9e1660a6",
+          "yaw_moment_nm": -0.11254667716117862
+        },
+        {
+          "run_id": "synthetic-geometry-control-plus-2",
+          "beta_deg": 2.0,
+          "status": "usable",
+          "condition_sha256": "bf4b1d44dd3631bb80d619df416ff456660aff8334a17b568a5f7c9f9e1660a6",
+          "yaw_moment_nm": 0.12383297414677862
+        }
+      ]
+    },
+    "matched": {
+      "comparison_id": "synthetic-finned-cruise-steady-beta",
+      "status": "complete",
+      "usable": true,
+      "fixed_condition": {
+        "revision": "rehearsal-finned-r1",
+        "geometry_sha256": "de46333088e1057708f6de01ab25e7676a915ebb6509be04153fa5bd0c94a127",
+        "configuration": "uncut wing and two fins, power off",
+        "mass_kg": 0.92,
+        "center_of_gravity_m": [
+          0.31,
+          0.0,
+          0.01
+        ],
+        "reference_area_m2": 0.256,
+        "reference_span_m": 1.294,
+        "moment_reference_m": [
+          0.31,
+          0.0,
+          0.01
+        ],
+        "axes": {
+          "frame": "body",
+          "x": "forward",
+          "y": "starboard",
+          "z": "down",
+          "yaw": "right-hand positive about +z",
+          "beta": "positive lateral velocity in +y"
+        },
+        "atmosphere": {
+          "density_kg_m3": 1.183,
+          "dynamic_viscosity_pa_s": 1.81e-05,
+          "temperature_k": 293.15
+        },
+        "controls_deg": {
+          "elevon_left": 4.87,
+          "elevon_right": 4.87
+        },
+        "trim_basis": "fixed five-point-eight degree power-off trim, controls held through the sweep",
+        "operating_point": {
+          "case_id": "synthetic.warm.cruise.aft.off",
+          "speed_ms": 12.0,
+          "alpha_deg": 5.8,
+          "thrust_n": 0.0,
+          "p_rad_s": 0.0,
+          "q_rad_s": 0.0,
+          "r_rad_s": 0.0
+        }
+      },
+      "solver": {
+        "build": "synthetic-steady-cfd-build-1",
+        "turbulence": "synthetic fixed model"
+      },
+      "mesh_sha256": "19c1084ec99fb8649e98fa27286bc6edce2a401cbb8c8dc5844714c848c1ad52",
+      "samples": [
+        {
+          "run_id": "synthetic-matched-minus-2",
+          "beta_deg": -2.0,
+          "status": "usable",
+          "condition_sha256": "70af39db378d1e52de1d2d828de23a7d5d2cef92cba47bcad39a1e6dc4c018d4",
+          "yaw_moment_nm": -0.04360261219635776
+        },
+        {
+          "run_id": "synthetic-matched-plus-2",
+          "beta_deg": 2.0,
+          "status": "usable",
+          "condition_sha256": "70af39db378d1e52de1d2d828de23a7d5d2cef92cba47bcad39a1e6dc4c018d4",
+          "yaw_moment_nm": 0.05488890918195777
+        }
+      ]
+    },
+    "failed-replacement": {
+      "comparison_id": "synthetic-finned-cruise-steady-beta",
+      "status": "failed",
+      "reason": "The replacement stopped before usable signed samples."
+    },
+    "pending-replacement": {
+      "comparison_id": "synthetic-finned-cruise-steady-beta",
+      "status": "pending",
+      "reason": "The second replacement awaits a bound mesh and signed samples."
+    }
+  },
+  "checkpoints": [
+    {
+      "reviewed_on": "2026-12-16",
+      "evidence_id": "pending"
+    },
+    {
+      "reviewed_on": "2027-01-07",
+      "evidence_id": "different-geometry"
+    },
+    {
+      "reviewed_on": "2027-01-09",
+      "evidence_id": "matched"
+    },
+    {
+      "reviewed_on": "2027-01-10",
+      "evidence_id": "matched"
+    },
+    {
+      "reviewed_on": "2027-01-11",
+      "evidence_id": "failed-replacement"
+    },
+    {
+      "reviewed_on": "2027-01-12",
+      "evidence_id": "pending-replacement"
+    }
+  ]
+}

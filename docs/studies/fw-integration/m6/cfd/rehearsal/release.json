@@ -1,0 +1,79 @@
+{
+  "synthetic": true,
+  "release_id": "synthetic-m6-release-01",
+  "released_on": "2026-12-16",
+  "comparison": {
+    "finding_id": "FW-CFD-02",
+    "comparison_id": "synthetic-finned-cruise-steady-beta",
+    "recorded_on": "2026-12-16",
+    "status": "pending",
+    "expected_beta_deg": [
+      -2.0,
+      2.0
+    ]
+  },
+  "fixed_condition": {
+    "revision": "rehearsal-finned-r1",
+    "geometry_sha256": "de46333088e1057708f6de01ab25e7676a915ebb6509be04153fa5bd0c94a127",
+    "configuration": "uncut wing and two fins, power off",
+    "mass_kg": 0.92,
+    "center_of_gravity_m": [
+      0.31,
+      0.0,
+      0.01
+    ],
+    "reference_area_m2": 0.256,
+    "reference_span_m": 1.294,
+    "moment_reference_m": [
+      0.31,
+      0.0,
+      0.01
+    ],
+    "axes": {
+      "frame": "body",
+      "x": "forward",
+      "y": "starboard",
+      "z": "down",
+      "yaw": "right-hand positive about +z",
+      "beta": "positive lateral velocity in +y"
+    },
+    "atmosphere": {
+      "density_kg_m3": 1.183,
+      "dynamic_viscosity_pa_s": 1.81e-05,
+      "temperature_k": 293.15
+    },
+    "controls_deg": {
+      "elevon_left": 4.87,
+      "elevon_right": 4.87
+    },
+    "trim_basis": "fixed five-point-eight degree power-off trim, controls held through the sweep",
+    "operating_point": {
+      "case_id": "synthetic.warm.cruise.aft.off",
+      "speed_ms": 12.0,
+      "alpha_deg": 5.8,
+      "thrust_n": 0.0,
+      "p_rad_s": 0.0,
+      "q_rad_s": 0.0,
+      "r_rad_s": 0.0
+    }
+  },
+  "modeled_W6": {
+    "evidence_id": "synthetic-az1-yaw",
+    "cn_beta_per_rad": 0.03,
+    "minimum_per_rad": 0.04,
+    "margin_per_rad": -0.01,
+    "saved_verdict": "fail",
+    "interpretation": "open"
+  },
+  "fin_recommendation": {
+    "recommendation_id": "synthetic-fin-area-experiment",
+    "status": "provisional",
+    "direction": "increase",
+    "experiment": "Test a 10% fin area increase at the same trim and controls."
+  },
+  "installation_reference": {
+    "key": "W9",
+    "file": "installation-w9.json",
+    "sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+  }
+}
