@@ -101,7 +101,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                     switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True,
                     prioritize_cg=False, earlier_cruise_parents=False, roster=None, opening=(), scope=None,
                     prior=None, routine=False, vsm_enabled=True, stopping=None, flow_phases=None,
-                    settle_gap=None):
+                    settle_gap=None, force_direct_cases=()):
     """Use bounded submission and consume completed batches before dispatching dependants."""
     if workers < 1 or memory_mib < 1:
         raise ValueError("Worker and memory budgets must be positive")
@@ -123,6 +123,11 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     common_parents = {row["id"] for row in roster if row["w4_nominal"]
                       or row["primary"] and row["phase"] == "launch"}
     roll_rows = [row for row in roster if row["phase"] == "roll"]
+    experimental_roll = None
+    if routine and "roll" in switches and prior is None:
+        from .fw_successor_optional import RollEstimateStream
+
+        experimental_roll = RollEstimateStream(roll_rows)
     roll_parents_by_speed = {}
     for row in roll_rows:
         roll_parents_by_speed.setdefault(row["condition"]["speed_m_s"], set()).add(row["parent"])
@@ -153,7 +158,10 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         dependencies = set()
         reused = False
         if not row["dispatch_gap"]:
-            if row["seed"] and not (routine and row["mode"] == "full" and "powered" not in switches):
+            full_direct = routine and row["mode"] == "full" and (
+                "powered" not in switches or key in force_direct_cases
+            )
+            if row["seed"] and not full_direct:
                 dependencies.add(row["seed"])
             if row["phase"] == "roll":
                 dependencies.update(common_parents)
@@ -211,7 +219,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 event = dict(event=name, at=perf_counter(), **_observation(grid, cruise, records))
                 observations[name] = event
                 emit(**event)
-        if (routine and "roll" not in switches) or not roll_rows or completed_key not in common_parents:
+        if (routine and experimental_roll is None) or not roll_rows or completed_key not in common_parents:
             return
         identity = batches[0]["identity_data"]
         quantities = identity["quantities"]
@@ -231,6 +239,10 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                       <= records.keys()]
         _, candidates = roll_schedule(ready_roll, records, travel, band, target, cap,
                                       signed=routine) if "roll" in switches else ({}, {})
+        if experimental_roll is not None:
+            experimental_roll.update(records=records, estimates=estimates, direct=candidates, common_deg=cap,
+                                     authority=authority, at=perf_counter(), emit=emit)
+            return
         if previous_roll == (basis, estimates, candidates):
             return
         if previous_roll is not None:
@@ -259,9 +271,17 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             if row["execution"] == "reused":
                 emit(event="native_reused", at=perf_counter(), case_id=key, work_id=row["shared_from"],
                      source_id=row["shared_from"])
+            final_estimate = None
+            if experimental_roll is not None and row["phase"] == "roll":
+                if row["execution"] == "estimate-only":
+                    final_estimate = experimental_roll.final_observation(key)
+                else:
+                    experimental_roll.retract(key, reason="Direct roll evidence superseded a provisional estimate",
+                                              at=perf_counter(), emit=emit, finalize=True)
             emit(event="case_accounted", at=perf_counter(), case_id=key, phase=row["phase"],
                  status=row["state"]["status"], execution=row["execution"], counts=row["counts"],
-                 reason=row["state"].get("gap"))
+                 reason=row["state"].get("gap"),
+                 **({"estimate_observation_id": final_estimate} if final_estimate is not None else {}))
             state = row["state"]
             scalars = {name: state[name] for name in ("lift_n", "elevator_deg", "thrust_n", "climb_rate_m_s")
                        if name in state}
@@ -311,6 +331,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     for key, producer in aliases.items():
         aliases_by_producer.setdefault(producer, []).append(key)
     while pending or in_flight:
+        settled_before = len(settled)
         if stopping is not None and stopping():
             stopped = True
         ready = [] if stopped else [(key, *job) for key, job in pending.items() if job[1] <= settled]
@@ -381,6 +402,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         if not in_flight:
             if stopped:
                 break
+            if pending and len(settled) > settled_before:
+                continue
             if pending:
                 raise RuntimeError(f"Unresolved ready-queue dependencies: {list(pending)}")
             break
@@ -429,6 +452,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             break
 
     drain()
+    if stopped and experimental_roll is not None:
+        experimental_roll.retract_unfinished(at=perf_counter(), emit=emit)
     final_evidence = prior_evidence() or dict(identity=None, records={})
     flow = run_flow5(final_evidence, prepared=None, worker=None, output=None, enabled=False, mission=mission,
                      roster=roster)

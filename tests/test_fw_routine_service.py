@@ -60,8 +60,13 @@ def test_investigation_expands_only_missing_prerequisites():
     assert bounds["native_processes_started"] == 6
     assert bounds["logical_cases"] == 2
     plan["cases"][1]["gap"] = "Unavailable prerequisite"
+    scope, bounds = service._investigation_scope(plan, ["powered"], previous)
+    assert scope == ["powered", "alias"]
+    assert bounds["native_processes_started"] == 4 and bounds["task_dispatches"] == 1
+    previous["alias"] = {"execution": "declared-gap", "dispatch_gap": "Unavailable prerequisite"}
+    assert service._investigation_scope(plan, ["powered"], previous)[0] == ["powered"]
     with pytest.raises(ValueError, match="Unavailable prerequisite"):
-        service._investigation_scope(plan, ["powered"], previous)
+        service._investigation_scope(plan, ["alias"], previous)
 
 
 def test_tied_atmosphere_labels_use_exact_routine_state_key():

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from time import sleep
 
-from .fw_successor_routine_bindings import check_binaries
+from .fw_successor_routine_bindings import CONFIGURATION, check_binaries
 from .fw_successor_worker import read_message, write_message
 
 
@@ -16,6 +16,14 @@ def compute(directory, request):
     from .fw_successor_runtime import run_routine
 
     native = request["native"]
+    experiment = request.get("experiment")
+    configuration = CONFIGURATION
+    if experiment is not None:
+        from .fw_successor_optional import optional_policy
+
+        configuration = experiment["configuration"]
+        if optional_policy(configuration).binding() != experiment:
+            raise ValueError("Bound routine experiment differs from its reviewed policy")
     check_binaries(native)
     flow = native.get("flow5")
     # Allow the reviewed libraries to take precedence over any operator-side
@@ -40,6 +48,6 @@ def compute(directory, request):
             cpu_slots=request["resources"]["cpu_slots"], memory_mib=request["resources"]["worker_memory_mib"],
             deadline=request["cutoff"], stopping=(directory / "stop-save").is_file, emit=emit,
             selected=request["selected"], prior=read_message(directory, "prior.json"),
-            options={"configuration": "stock-direct-v1", "avl_sha256": native["avl"]["sha256"]},
+            options={"configuration": configuration, "avl_sha256": native["avl"]["sha256"]},
         )
     write_message(directory, "routine-result.json", result)

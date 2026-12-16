@@ -1,6 +1,7 @@
 """Routine event envelope and reconciled accounting."""
 
 from copy import deepcopy
+import re
 from time import perf_counter
 
 
@@ -15,7 +16,7 @@ MILESTONES = {"geometry", "aerodynamic", "launch", "low_speed", "provisional_cg"
 
 
 class RoutineEvents:
-    def __init__(self, started, callback):
+    def __init__(self, started, callback, *, experiment_configuration=None, estimate_stream=False):
         self.started = started
         self.callback = callback
         self.sequence = 0
@@ -35,6 +36,10 @@ class RoutineEvents:
         self.milestones = {}
         self.last = None
         self.work_started = False
+        self.experiment_configuration = experiment_configuration
+        self.estimate_stream = estimate_stream
+        self.active_estimates = {}
+        self.estimate_ids = set()
 
     def emit(self, event, *, at=None, increments=None, **fields):
         self.elapsed = perf_counter() - self.started
@@ -47,6 +52,8 @@ class RoutineEvents:
             "schema": SCHEMA, "sequence": self.sequence, "event": event,
             "elapsed_s": self.elapsed, "counters": self.counters.copy(), **fields,
         }
+        if self.experiment_configuration is not None:
+            message["configuration"] = self.experiment_configuration
         self.last = event
         if self.callback:
             self.callback(deepcopy(message))
@@ -63,12 +70,22 @@ class RoutineEvents:
             sources = fields.pop("source_ids", None)
             if sources is None:
                 sources = [alias] if alias else self.returned_sources.get(case_id, [])
+            placement = fields.pop("estimate_observation_id", None)
+            estimate_increment = int(support == "estimated")
             receipt = {"support": support, "source_ids": sources}
+            if self.estimate_stream and support == "estimated":
+                estimate = self.active_estimates.pop(placement, None)
+                if estimate is None or estimate["case_id"] != case_id:
+                    raise RuntimeError(f"Estimated case has no live bound observation: {case_id}")
+                receipt.update(source_ids=estimate["source_ids"], estimate_observation_id=placement)
+                estimate_increment = 0
+            elif placement is not None:
+                raise RuntimeError(f"Unexpected estimate observation on settled case: {case_id}")
             if reason is not None:
                 receipt["reason_code"] = reason
             self.case_receipts[case_id] = receipt
             self.emit("case_accounted", at=at, increments={"logical_cases_accounted": 1,
-                                                          "estimates_published": int(support == "estimated")},
+                                                          "estimates_published": estimate_increment},
                       case_id=case_id, **receipt, **fields)
 
     def observe(self, *, observation_id, milestone, source_ids, provisional, at=None, **fields):
@@ -85,6 +102,29 @@ class RoutineEvents:
                   observation_id=observation_id, milestone=milestone, source_ids=source_ids,
                   provisional=provisional, **fields)
         self.milestones.setdefault(milestone + "_s", self.elapsed)
+
+    def _observe_estimate(self, row, at):
+        observation_id, case_id = row.get("observation_id"), row.get("case_id")
+        source_ids, source_digest = row.get("source_ids"), row.get("source_sha256")
+        planned = self.planned.get(case_id, {})
+        dependencies = planned.get("depends_on", ())
+        condition = planned.get("condition", {})
+        target, sign = condition.get("signed_helix_target"), row.get("sign")
+        if (not self.estimate_stream or self.scoped or row.get("provisional") is not True
+                or row.get("support") != "estimated" or "milestone" in row
+                or not isinstance(observation_id, str) or not observation_id or observation_id in self.estimate_ids
+                or planned.get("category") != "roll" or case_id in self.accounted
+                or any(active["case_id"] == case_id for active in self.active_estimates.values())
+                or not isinstance(source_ids, list) or len(source_ids) != 1
+                or not dependencies or source_ids[0] != dependencies[0] or source_ids[0] not in self.accounted
+                or any(row.get(key) != condition.get(key) for key in ("role", "pitch_setting", "speed_m_s"))
+                or type(sign) is not int or sign not in (-1, 1)
+                or (target is not None and target * sign <= 0)
+                or not isinstance(source_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", source_digest)):
+            raise RuntimeError(f"Invalid or unbound provisional signed roll estimate: {case_id}")
+        self.estimate_ids.add(observation_id)
+        self.active_estimates[observation_id] = {"case_id": case_id, "source_ids": list(source_ids)}
+        self.emit("observation", at=at, increments={"estimates_published": 1}, **row)
 
     def runtime(self, value):
         row = dict(value)
@@ -116,6 +156,9 @@ class RoutineEvents:
                           **{**row, "case_id": case, "source_id": source, "source_case_id": source_case,
                              "work_id": self.started_attempts[source]["work_id"]})
         elif event == "observation":
+            if row.get("observation_kind") == "signed-roll-estimate":
+                self._observe_estimate(row, at)
+                return
             milestone = row.pop("milestone", None)
             if self.scoped and milestone in ("provisional_cg", "complete_cg"):
                 return
@@ -124,8 +167,15 @@ class RoutineEvents:
             observation_id = row.pop("observation_id", None) or milestone
             self.observe(observation_id=observation_id, milestone=milestone,
                          source_ids=source_ids, provisional=provisional, at=at, **row)
-        elif event == "retraction" and row.get("observation_id") in self.observations:
-            self.emit(event, at=at, **row)
+        elif event == "retraction":
+            observation_id = row.get("observation_id")
+            if observation_id in self.estimate_ids:
+                estimate = self.active_estimates.pop(observation_id, None)
+                if estimate is None or estimate["case_id"] != case or not row.get("reason"):
+                    raise RuntimeError(f"Invalid signed roll estimate retraction: {observation_id}")
+                self.emit(event, at=at, **row)
+            elif observation_id in self.observations:
+                self.emit(event, at=at, **row)
 
     def _native(self, event, row, at, case):
         method = row.get("method", "AVL")

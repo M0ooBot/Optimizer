@@ -15,6 +15,12 @@ from .mvp_runtime import EvaluationRuntime
 ENGINE = "fw-successor-routine-v1"
 CONFIGURATION = "stock-direct-v1"
 STOCK_AVL_SHA256 = "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+STOCK_AVL_METHOD = "avl-stock-3.52-v1"
+KNOWN_NONSTOCK_AVL = {
+    "avl-velsum64-v1": "8ed4e54477d2a28cbcbb85b7a07ba660e1f950bdbcff127550a7df54bd7accab",
+}
+# The M5 follow-up retains a different historical private executable.
+_HISTORICAL_NONSTOCK_AVL = frozenset({"d447a86d1cfeda671a76523477fd2034b241d58393d36061deacf54ff455ebba"})
 FLOW5_LIBRARIES = {
     "libflow5-io-lib.so.1": "662e3509f0fd28200a15bf4c09b2316e2b045d63270c9cca72d4d8c23bca3b58",
     "libflow5-lib.so.1": "3d65efa4be4b4830cb6bd8df85d22e4d69a73ef2b7bf1e8d6bba64b5e0e8c5e0",
@@ -35,11 +41,15 @@ class RoutineUnavailable(ValueError):
         self.code = code
 
 
-def require_configuration(configuration):
+def require_configuration(configuration, operator=None):
     if configuration == CONFIGURATION:
-        return
+        return None
     if isinstance(configuration, str) and configuration in {"stock-powered-v1", "stock-roll-v1", "stock-reduced-v1"}:
-        raise ValueError(f"Routine configuration {configuration!r} is reserved and is not enabled")
+        if operator is None or configuration not in operator.experiments:
+            raise ValueError(f"Routine configuration {configuration!r} is reserved and is not enabled")
+        from .fw_successor_optional import optional_policy
+
+        return optional_policy(configuration)
     if configuration is None:
         raise ValueError(f"The routine requires explicit configuration {CONFIGURATION!r}")
     raise ValueError(f"Unknown routine configuration {configuration!r}")
@@ -53,10 +63,20 @@ class RoutineServerSettings:
     avl_sha256: str = STOCK_AVL_SHA256
     flow5_path: Path | None = None
     flow5_libraries: tuple[Path, ...] = ()
+    experiments: tuple[str, ...] = ()
 
     def __post_init__(self):
+        if type(self.experiments) is not tuple:
+            raise ValueError("Routine experiments must be an immutable tuple of approved configuration IDs")
+        if self.experiments:
+            from .fw_successor_optional import optional_policy
+
+            for name in self.experiments:
+                optional_policy(name)
         if not isinstance(self.avl_sha256, str) or not _DIGEST.fullmatch(self.avl_sha256):
             raise ValueError("A routine AVL build pin must be a lowercase SHA-256")
+        if self.avl_sha256 in KNOWN_NONSTOCK_AVL.values() or self.avl_sha256 in _HISTORICAL_NONSTOCK_AVL:
+            raise ValueError("A known nonstock AVL executable cannot be used by a stock routine")
         if self.avl_path is None and self.avl_sha256 != STOCK_AVL_SHA256:
             raise ValueError("An alternate reviewed stock AVL digest requires its operator path")
         if (self.flow5_path is None) != (not self.flow5_libraries):

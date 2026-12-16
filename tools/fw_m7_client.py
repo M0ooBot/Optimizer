@@ -39,6 +39,9 @@ async def submit(args):
     for library in args.flow5_lib:
         command.extend(("--routine-flow5-lib", str(library.absolute())))
 
+    for configuration in args.routine_experiment:
+        command.extend(("--routine-experiment", configuration))
+
     env = {name: os.environ[name] for name in ("TMPDIR", "TEMP", "TMP", "XDG_CACHE_HOME") if name in os.environ}
     env.update(dict(QT_QPA_PLATFORM="offscreen", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
                     MKL_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1", NUMBA_NUM_THREADS="1",
@@ -87,6 +90,7 @@ async def submit(args):
             "request_sha256": sha256(payload).hexdigest(), "startup_s": startup_s,
             "received_s": None, "failed_after_s": failed_at - (started if started is not None else launch_started),
             "progress_received_s": timings, "is_error": True, "failure": reason,
+            **({"routine_experiments": args.routine_experiment} if args.routine_experiment else {}),
         })
         print(output / "response.json")
         return 1
@@ -102,6 +106,7 @@ async def submit(args):
         "received_s": elapsed, "startup_s": startup_s, "progress_received_s": timings, "is_error": bool(result.isError),
         "server_python": str(args.server_python.absolute()), "source_roots": [str(path) for path in args.source],
         "dependency_roots": [str(path) for path in args.dependency_root],
+        **({"routine_experiments": args.routine_experiment} if args.routine_experiment else {}),
     })
     print(output / "response.json")
     return 1 if result.isError else 0
@@ -123,6 +128,8 @@ def main():
     parser.add_argument("--avl-sha256")
     parser.add_argument("--flow5", type=Path)
     parser.add_argument("--flow5-lib", type=Path, action="append", default=[])
+    parser.add_argument("--routine-experiment", action="append", default=[], metavar="ID",
+                        help="Pass an approved named experimental configuration to the server (repeatable)")
     args = parser.parse_args()
     if not isfinite(args.client_timeout_s) or args.client_timeout_s <= 0:
         parser.error("--client-timeout-s must be finite and positive")

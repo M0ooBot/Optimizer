@@ -925,12 +925,15 @@ def main():
     parser.add_argument("--routine-flow5", type=Path, help="Qualified flow5 worker")
     parser.add_argument("--routine-flow5-lib", type=Path, action="append", default=[],
                         help="One exact qualified flow5 library path (repeat for each library)")
+    parser.add_argument("--routine-experiment", action="append", default=[], metavar="ID",
+                        help="Enable an approved named experimental routine configuration (repeatable)")
     args = parser.parse_args()
     from .fw_successor_routine_bindings import RoutineServerSettings, STOCK_AVL_SHA256
     try:
         compute = ComputeSettings(args.compute_mode, args.cpu_limit, not args.no_accelerators)
         routine_settings = RoutineServerSettings(args.routine_avl, args.routine_avl_sha256 or STOCK_AVL_SHA256,
-                                                 args.routine_flow5, tuple(args.routine_flow5_lib))
+                                                 args.routine_flow5, tuple(args.routine_flow5_lib),
+                                                 experiments=tuple(args.routine_experiment))
     except ValueError as error:
         parser.error(str(error))
 

@@ -11,12 +11,13 @@ from uuid import uuid4
 from . import fingerprint
 from .fw_successor_mission import fingerprint as identity
 from .fw_successor_routine_bindings import (
-    ENGINE, POLICY, RoutineServerSettings, RoutineUnavailable, check_binaries, model_bindings,
+    ENGINE, POLICY, STOCK_AVL_METHOD, RoutineServerSettings, RoutineUnavailable, check_binaries, model_bindings,
     native_bindings, require_configuration, resource_limits,
 )
 from .fw_successor_routine_events import RoutineEvents
 from .fw_successor_routine_report import (
-    READ_TOOLS, comparison_view, investigations, margins_for, public_record, routine_cases, warnings_for,
+    READ_TOOLS, comparison_view, investigation_scope as _investigation_scope, investigations, margins_for,
+    public_record, routine_cases, warnings_for,
 )
 from .fw_successor_routine_store import RUN_PREFIX, materialize_prior, read_parent, save_routine_run
 from .fw_successor_service import _CommitHandoff, _Worker, _capture_snapshot, _run_to_commit
@@ -46,10 +47,13 @@ def _not_started(events, revision, configuration, phases, deadline, code, messag
     )
 
 
-def _configuration(config_id, operator, native, models):
+def _configuration(config_id, operator, native, models, experiment=None):
     flow = native.get("flow5")
     binding = {
-        "policy": POLICY, "stock_avl_sha256": operator.avl_sha256, "profile": models["profile"],
+        "policy": POLICY if experiment is None else {
+            **POLICY, **experiment.binding(), "native_method": STOCK_AVL_METHOD,
+        },
+        "stock_avl_sha256": operator.avl_sha256, "profile": models["profile"],
         "flow5": {
             "worker_sha256": flow["worker"]["sha256"],
             "libraries": {name: library["sha256"] for name, library in flow["libraries"].items()},
@@ -67,36 +71,6 @@ def _parent_request(design, parent_run_id, configuration, requests):
     return parent, route, digest, selected
 
 
-def _investigation_scope(plan, selected, previous):
-    """Include only the selected cases and prerequisites without supported parent evidence."""
-    by_id = {row["case_id"]: row for row in plan["cases"]}
-    scope = dict.fromkeys(selected)
-    for case_id in selected:
-        if case_id not in by_id:
-            raise ValueError(f"Routine case {case_id!r} is outside the rebound mission")
-    pending = list(selected)
-    for key in pending:
-        case = by_id[key]
-        if case.get("gap"):
-            raise ValueError(f"Routine case {key!r} cannot run: {case['gap']}")
-        for dependency in case["depends_on"]:
-            if dependency in scope or previous.get(dependency, {}).get("state", {}).get("status") == "supported":
-                continue
-            if dependency not in by_id:
-                raise ValueError(f"Routine case {key!r} has an unbound prerequisite {dependency!r}")
-            scope[dependency] = None
-            pending.append(dependency)
-    rows = [row for row in plan["cases"] if row["case_id"] in scope]
-    limits = plan["work_bounds"]
-    attempt_bound = sum(row["max_native_invocations"] or
-                        (limits["trim_states_per_case"] if row.get("alias_of") else 0) for row in rows)
-    return list(scope), {
-        "logical_cases": len(rows), "task_dispatches": len(rows),
-        "native_processes_started": attempt_bound, "max_native_operating_points": attempt_bound,
-        "native_retries_started": 0, "trim_states_per_case": limits["trim_states_per_case"],
-    }
-
-
 async def run_routine_request(design, revision, catalog_dir, evaluating, compute=None, *,
                               configuration, preview=False, declaration=None, time_limit_s=None,
                               comparison=None, started=None, parent_run_id=None, requests=None,
@@ -105,10 +79,14 @@ async def run_routine_request(design, revision, catalog_dir, evaluating, compute
     import anyio
 
     started = perf_counter() if started is None else started
-    events = RoutineEvents(started, event)
     phases = {}
     deadline = WorkDeadline.from_time_limit(time_limit_s, started_at=started)
-    require_configuration(configuration)
+    server_settings = server_settings or RoutineServerSettings()
+    experiment = require_configuration(configuration, server_settings)
+    events = RoutineEvents(
+        started, event, experiment_configuration=experiment.configuration if experiment is not None else None,
+        estimate_stream=experiment is not None and "roll" in experiment.switches,
+    )
     if type(preview) is not bool:
         raise ValueError("Routine preview must be a boolean")
     if preview and (comparison is not None or parent_run_id is not None):
@@ -120,7 +98,6 @@ async def run_routine_request(design, revision, catalog_dir, evaluating, compute
     if not parent_run_id and not isinstance(revision, str):
         raise ValueError("Routine screen requires an authenticated candidate revision ID")
     design, catalog_dir = Path(design).resolve(), Path(catalog_dir).resolve()
-    server_settings = server_settings or RoutineServerSettings()
     server_compute = server_compute or ComputeSettings()
     compute = compute or server_compute
     declaration = deepcopy(declaration)
@@ -144,7 +121,7 @@ async def run_routine_request(design, revision, catalog_dir, evaluating, compute
             lambda: _run_bound(
                 design, revision, catalog_dir, compute, server_settings, server_compute, configuration,
                 deadline, phases, handoff, stopping, events, preview, declaration, comparison,
-                parent_run_id, requests,
+                parent_run_id, requests, experiment,
             ), handoff,
         )
     except anyio.get_cancelled_exc_class():
@@ -171,7 +148,7 @@ def _check_cancellation(handoff):
 
 def _run_bound(design, revision, catalog_dir, compute, operator, server_compute, configuration,
                deadline, phases, handoff, stopping, events, preview_only, declaration, comparison,
-               parent_run_id, requests):
+               parent_run_id, requests, experiment=None):
     from .fw_successor_routine_plan import plan_routine
     from .mvp_evaluate import _read_bound_inputs
 
@@ -195,12 +172,16 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
         local, catalog, hashes, check_source = _capture_snapshot(design, revision, catalog_dir, snapshot)
         bound = _read_bound_inputs(local, revision, None, None, catalog, "auto")
         models = model_bindings()
-        method = _configuration(configuration, operator, native, models)
+        method = _configuration(configuration, operator, native, models, experiment)
         plan = plan_routine(
             bound, revision, declaration=declaration, workers=resources["workers"],
             memory_mib=resources["worker_memory_mib"], flow5_available=native["flow5"] is not None,
             vsm_available=models["vsm"]["status"] == "available",
         )
+        if experiment is not None:
+            from .fw_successor_optional import plan_optional
+
+            plan = plan_optional(plan, experiment)
         geometry_case = {
             "case_id": "geometry", "category": "geometry", "operation": "geometry", "depends_on": [],
             "condition": {"model": "uncut", "reference": plan.mission["reference"]}, "max_native_invocations": 0,
@@ -244,6 +225,8 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
             "solver": {"method": "stock AVL direct", "executable_sha256": native["avl"]["sha256"],
                        "versions": models["versions"]},
         }
+        if experiment is not None:
+            bindings["experiment"] = experiment.binding()
         if parent and (parent["bindings"] != bindings or parent["configuration"] != method
                        or parent["solver_deployment"] != native):
             raise ValueError("Routine parent bindings are stale. Screen the authenticated revision again")
@@ -287,6 +270,7 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
             "design": str(local), "catalog": str(catalog), "run_id": run_id, "native": native,
             "mission": plan.mission, "roster": plan.roster, "opening": public_plan["opening"],
             "resources": resources, "cutoff": deadline.cutoff if deadline else None, "selected": scope,
+            **({"experiment": experiment.binding()} if experiment is not None else {}),
         }})
         runtime, process_metrics = _execute(directory, events, handoff, stopping, deadline, phases)
         status = "partial" if runtime["status"] in ("partial", "stopped") else "completed"
@@ -300,12 +284,17 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
                 events.account(key, case["support"], reason=case["reason"])
             if key in events.case_receipts:
                 case.update(events.case_receipts[key])
+                if "estimate_observation_id" in case:
+                    case["estimate_run_id"] = run_id
             elif key in parent_cases and key not in runtime.get("invalidated", {}):
                 previous = parent_cases[key]
-                case.update({field: previous[field] for field in ("support", "reason", "reason_code", "source_ids")
+                case.update({field: previous[field] for field in ("support", "reason", "reason_code", "source_ids",
+                                                                 "estimate_observation_id", "estimate_run_id")
                              if previous.get(field) is not None})
             elif case["support"] in ("missing", "unresolved") and not case.get("reason_code"):
                 case["reason_code"] = f"case_{case['support']}"
+        if events.active_estimates:
+            raise RuntimeError("The routine stopped with estimates that were neither finalized nor retracted")
         if events.counters["logical_cases_accounted"] != bounds["logical_cases"]:
             raise RuntimeError("The routine scheduler did not reconcile its declared case count")
         if (events.counters["native_processes_started"] > bounds["native_processes_started"]
@@ -331,7 +320,7 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
                      for case in cases if case["support"] in ("missing", "unresolved", "excluded")],
             "requirement_gaps": public_plan["requirement_gaps"],
             "warnings": warnings_for(plan.mission, report, cases), "margins": margins_for(current, plan.mission),
-            "investigations": investigations(cases, current),
+            "investigations": investigations(public_plan, cases, current),
             "evidence": {"result": result_path, "read_tools": list(READ_TOOLS)},
             "timing": _elapsed(started, {**phases, **events.milestones}, deadline),
             "work": {"bounds": bounds, "actual": events.counters.copy(),

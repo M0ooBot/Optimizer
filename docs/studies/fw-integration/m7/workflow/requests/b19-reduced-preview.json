@@ -1,0 +1,38 @@
+{
+  "name": "screen_design",
+  "arguments": {
+    "design_folder": "flying-wing-1",
+    "candidate_revision": "b19",
+    "engine": "fw-successor-routine-v1",
+    "configuration": "stock-reduced-v1",
+    "compute": {
+      "mode": "custom",
+      "cpu_limit": 8,
+      "use_accelerators": false
+    },
+    "mission_declaration": {
+      "schema": "fw-routine-declaration-v1",
+      "revision": "b19",
+      "launch": [
+        {
+          "id": "initial",
+          "speed_m_s": 8,
+          "source": "FW_ROUTINE_EXECUTION.md",
+          "rationale": "Initial climb test condition"
+        },
+        {
+          "id": "established",
+          "speed_m_s": 10,
+          "source": "FW_ROUTINE_EXECUTION.md",
+          "rationale": "Established climb test condition"
+        }
+      ],
+      "low_speed": {
+        "speed_m_s": 8,
+        "source": "FW_ROUTINE_EXECUTION.md",
+        "rationale": "Independent bare neutral VSM diagnostic"
+      }
+    },
+    "preview": true
+  }
+}

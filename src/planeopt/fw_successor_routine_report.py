@@ -81,7 +81,52 @@ def routine_cases(planned, runtime, *, partial):
     return result
 
 
-def investigations(cases, observed):
+def _direct_dependencies(case):
+    return case.get("direct_recheck_depends_on", case["depends_on"])
+
+
+def investigation_scope(plan, selected, previous):
+    """Price a direct child and its unsettled prerequisites from the bound plan."""
+    by_id = {row["case_id"]: row for row in plan["cases"]}
+    scope = dict.fromkeys(selected)
+    for key in scope:
+        if key not in by_id:
+            raise ValueError(f"Routine case {key!r} is outside the rebound mission")
+        if gap := by_id[key].get("gap"):
+            raise ValueError(f"Routine case {key!r} cannot run: {gap}")
+    pending = list(scope)
+    for key in pending:
+        for dependency in _direct_dependencies(by_id[key]):
+            if dependency in scope:
+                continue
+            if dependency not in by_id:
+                raise ValueError(f"Routine case {key!r} has an unbound prerequisite {dependency!r}")
+            prior = previous.get(dependency, {})
+            if by_id[dependency].get("gap"):
+                settled = (prior.get("execution") == "declared-gap"
+                           and prior.get("dispatch_gap") == by_id[dependency]["gap"])
+            else:
+                settled = (prior.get("execution") not in ("declared-gap", "estimate-only")
+                           and prior.get("state", {}).get("status") == "supported")
+            if not settled:
+                scope[dependency] = None
+                pending.append(dependency)
+    limits = plan["work_bounds"]
+    attempts = dispatches = 0
+    for key in scope:
+        row = by_id[key]
+        if not row.get("gap"):
+            dispatches += 1
+            attempts += row.get("direct_recheck_native_limit", row["max_native_invocations"] or
+                                     (limits["trim_states_per_case"] if row.get("alias_of") else 0))
+    return list(scope), {
+        "logical_cases": len(scope), "task_dispatches": dispatches,
+        "native_processes_started": attempts, "max_native_operating_points": attempts,
+        "native_retries_started": 0, "trim_states_per_case": limits["trim_states_per_case"],
+    }
+
+
+def investigations(plan, cases, observed):
     """Derive eligible direct follow-ups from settled parent evidence."""
     entries = []
     for identifier, title, modes in INVESTIGATION_TYPES:
@@ -92,12 +137,11 @@ def investigations(cases, observed):
             if (not row or case.get("mode") not in modes or case["support"] in ("missing", "excluded")
                     or (identifier == "direct_roll" and row.get("execution") != "estimate-only")):
                 continue
-            dependencies = [dependency for dependency in case["depends_on"] if dependency not in observed]
+            scope, bounds = investigation_scope(plan, [key], observed)
             allowed.append({
                 "id": key, "case_id": key, "condition": case["condition"],
-                "prerequisites": case["depends_on"], "missing_dependencies": dependencies,
-                "work_bounds": {"native_processes_started": case["max_native_invocations"],
-                                "logical_cases": 1 + len(dependencies)},
+                "prerequisites": _direct_dependencies(case), "missing_dependencies": scope[1:],
+                "work_bounds": {field: bounds[field] for field in ("native_processes_started", "logical_cases")},
             })
         if allowed:
             entries.append(dict(id=identifier, title=title, cases=allowed))

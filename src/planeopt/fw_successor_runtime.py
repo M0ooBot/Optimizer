@@ -55,7 +55,7 @@ def _diagnostics(mission, flow5_worker):
     return dict(vsm=vsm, flow5=flow_digest is not None, flow5_sha256=flow_digest, gaps=gaps)
 
 
-def _allowances(roster, diagnostics, selected, aliases, memory_mib):
+def _allowances(roster, diagnostics, selected, aliases, memory_mib, *, policy=None, rechecked=()):
     from .fw_m5_schedule import MEMORY_MIB, case_memory
     from .fw_successor_direct import MAX_TRIM_STATES
     from .fw_successor_flow import PHASES
@@ -65,6 +65,11 @@ def _allowances(roster, diagnostics, selected, aliases, memory_mib):
     by_case = {row["id"]: (0 if row["dispatch_gap"] or row["id"] in aliases or row["phase"] == "static"
                           else ROLL_CALL_LIMIT if row["phase"] == "roll" else MAX_TRIM_STATES)
                for row in roster if row["id"] in selected}
+    optional_bounds = {
+        row["id"]: policy.case_bounds(row, direct_recheck=row["id"] in rechecked)
+        for row in roster if policy is not None and row["id"] in selected
+    }
+    by_case.update({key: bounds["native_points"] for key, bounds in optional_bounds.items() if key not in aliases})
     reservations = {row["id"]: case_memory(row) for row in roster if row["id"] in selected
                     and not row["dispatch_gap"] and row["id"] not in aliases}
     vsm = ACTIVE_VSM_WORK.limits() if diagnostics["vsm"] else None
@@ -79,7 +84,8 @@ def _allowances(roster, diagnostics, selected, aliases, memory_mib):
         raise ValueError(f"Work cannot fit alone in {memory_mib} MiB: {over}")
     return dict(avl_points_by_case=by_case, avl_points=sum(by_case.values()), avl_automatic_retries=0,
                 vsm=vsm, flow5_phases=flow5, flow5_invocations=2 * len(flow5),
-                flow5_operating_points=6 * len(flow5), memory_mib=memory_mib, math_threads=1)
+                flow5_operating_points=6 * len(flow5), memory_mib=memory_mib, math_threads=1,
+                **({"optional_method_limits": optional_bounds} if policy is not None else {}))
 
 
 class _Ledger:
@@ -131,11 +137,18 @@ def _selection(roster, selected, prior):
     if not chosen or chosen - cases.keys():
         raise ValueError(f"Invalid routine recheck selection: {sorted(chosen - cases.keys())}")
     previous = prior["mission"]["records"]
-    for key in chosen:
-        if cases[key]["dispatch_gap"]:
-            raise ValueError(f"A declared gap cannot be directly rechecked: {key}")
+    gaps = {key for key in chosen if cases[key]["dispatch_gap"]}
+    direct = chosen - gaps
+    if gaps:
+        prerequisites = {cases[key]["seed"] for key in direct if cases[key]["mode"] != "full"}
+        if any(cases[key]["phase"] == "roll" for key in direct):
+            prerequisites.update(row["id"] for row in roster if row["w4_nominal"]
+                                 or row["primary"] and row["phase"] == "launch")
+            prerequisites.update(cases[key]["parent"] for key in direct if cases[key]["phase"] == "roll")
+        if unexpected := gaps - prerequisites:
+            raise ValueError(f"A declared gap cannot be directly rechecked: {sorted(unexpected)[0]}")
     changes_common = any(cases[key]["w4_nominal"] or cases[key]["primary"] and cases[key]["phase"] == "launch"
-                         for key in chosen)
+                         for key in direct)
     invalidated = {row["id"] for row in roster if row["id"] in previous and row["id"] not in chosen
                    and row["phase"] == "roll" and previous[row["id"]]["execution"] in ("dispatched", "estimate-only")
                    and (changes_common or row["parent"] in chosen)}
@@ -146,9 +159,10 @@ def _selection(roster, selected, prior):
 
 def _restore_unchanged(mission, roster, base, chosen_batches, previous, candidates):
     from .fw_successor_mission import _common, _travel, full_day_guard
+    from .fw_successor_reduction import roll_schedule
 
     if not candidates:
-        return {}, set()
+        return {}, set(), {}
     binding = base["identity_data"]
     records = dict(base["records"])
     for batch in chosen_batches:
@@ -163,8 +177,19 @@ def _restore_unchanged(mission, roster, base, chosen_batches, previous, candidat
         if producer and producer["execution"] == "dispatched" and row["observation_hashes"] == producer["observation_hashes"]:
             restored[key] = records[key] = row
             pending.remove(key)
-    basis = _common(roster, records, binding["quantities"], _travel(mission), guards)
+    travel = _travel(mission)
+    quantities = binding["quantities"]
+    basis = _common(roster, records, quantities, travel, guards)
+    newly_direct = {}
+    if "roll" in binding.get("reduction", {}).get("switches", ()):
+        band = quantities.get("pitch_trim_throw", {}).get("pitch_trim_band")
+        target = quantities.get("helix_angle", {}).get("wingtip_helix_min")
+        _, selected = roll_schedule(roster, records, travel, band, target, basis["diagnostic_roll_deg"], signed=True)
+        newly_direct = {key: "Signed roll selection changed and now requires direct verification"
+                        for key in pending & selected.keys() if previous[key]["execution"] == "estimate-only"}
     for key in sorted(pending.copy()):
+        if key in newly_direct:
+            continue
         row = previous[key]
         state = row["state"]
         parent = records.get(row.get("parent"))
@@ -174,7 +199,7 @@ def _restore_unchanged(mission, roster, base, chosen_batches, previous, candidat
                 state.get("authority_basis") == basis["scope"]):
             restored[key] = row
             pending.remove(key)
-    return restored, pending
+    return restored, pending, newly_direct
 
 
 def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, flow5_worker=None,
@@ -195,8 +220,19 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
     options = {**(options or {})}
     configuration = options.pop("configuration", STOCK_CONFIGURATION)
     avl_sha256 = options.pop("avl_sha256", STOCK_AVL_SHA256)
-    if configuration != STOCK_CONFIGURATION or options:
-        raise ValueError("Only the reviewed stock-direct-v1 configuration is available")
+    policy = None
+    if configuration != STOCK_CONFIGURATION:
+        from .fw_successor_optional import _optional_opening, optional_policy, optional_work_counts
+        from .fw_successor_reduction import build_reduction
+
+        policy = optional_policy(configuration)
+        proposed_opening = _optional_opening(roster, mission, VSM_ID in opening, policy)
+        proposed_aliases = _aliases(roster, proposed_opening)
+        if list(opening) != [case for case in proposed_opening if case not in proposed_aliases]:
+            raise ValueError("Routine opening differs from the optional plan")
+    if options:
+        raise ValueError("Unrecognized internal routine execution options")
+    switches = policy.switches if policy is not None else ()
     if (any(type(value) is not int for value in (workers, cpu_slots, memory_mib)) or
             not 1 <= workers <= cpu_slots <= len(os.sched_getaffinity(0)) or memory_mib < 1):
         raise ValueError("Invalid routine worker, CPU or memory ceilings")
@@ -212,13 +248,21 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
     starting_run = base["identity_data"]["run_id"] if base is not None else run_id
     if base is not None and base["identity_data"]["mission"] != fingerprint(mission):
         raise ValueError("Recheck mission differs from the saved parent")
+    if base is not None:
+        parent_binding = base["identity_data"]["solver"]
+        parent_switches = base["identity_data"].get("reduction", {}).get("switches", [])
+        if (parent_binding.get("routine_policy") != configuration
+                or parent_binding.get("optional_policy") != (policy.binding() if policy is not None else None)
+                or parent_switches != list(switches)):
+            raise ValueError("Recheck policy differs from the saved parent")
     diagnostics = _diagnostics(mission, flow_worker)
     bound_diagnostics = base["identity_data"]["solver"]["native_diagnostics"] if base is not None else diagnostics
     host_total, host_available = memory_capacity_mib()
     budget = min(memory_mib, host_total)
     active_diagnostics = diagnostics if base is None else dict(diagnostics, vsm=None, flow5=False)
     aliases = _aliases(roster, opening) if base is None else {}
-    allowances = _allowances(roster, active_diagnostics, work, aliases, budget)
+    rechecked = work if selected is not None else frozenset()
+    allowances = _allowances(roster, active_diagnostics, work, aliases, budget, policy=policy, rechecked=rechecked)
     allowances.update(workers=workers, cpu_slots=cpu_slots, host_total_mib=host_total,
                       initial_host_available_mib=host_available)
     points = [mission.get("cruise"), mission.get("fast"), mission.get("low_speed"), *mission["launch"]]
@@ -242,12 +286,14 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
     worker_options = dict(output=output, design=Path(design).resolve(), catalog_dir=Path(catalog_dir).resolve(),
                           avl_command=str(avl), flow5_worker=flow_worker, chords=12, anchor_speed=speed,
                           mission_run_id=starting_run, configuration=configuration,
-                          rechecked=work if selected is not None else frozenset(), diagnostics=bound_diagnostics)
+                          rechecked=rechecked, diagnostics=bound_diagnostics)
+    if policy is not None:
+        worker_options["optional_policy"] = policy.binding()
     with RequestPool(dict(case=run_case, sweep=run_sweep, flow=run_flow), init_worker,
                      (worker_options, mission, roster, journal, deadline), workers=workers,
                      cpu_slots=cpu_slots, memory_mib=budget, cutoff=deadline, work_dir=output) as pool:
         def submit_case(scope, existing, evidence, *, memory_mib):
-            return pool.submit(tuple(scope), "case", scope, existing, evidence, (), memory_mib=memory_mib)
+            return pool.submit(tuple(scope), "case", scope, existing, evidence, switches, memory_mib=memory_mib)
 
         def submit_sweep():
             return pool.submit(VSM_ID, "sweep", memory_mib=MEMORY_MIB["vsm"])
@@ -259,45 +305,58 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
             if existing is None:
                 context = WorkContext(worker_options, mission, roster, journal, deadline)
                 try:
-                    result, paths, _ = context.case([key], None, {}, ())
+                    result, paths, _ = context.case([key], None, {}, switches)
                     return result, paths
                 finally:
                     context.evaluator.close()
             authority = existing["identity_data"]
             evaluator = SimpleNamespace(mission_bindings=authority["solver"], describe_state=describe_state)
+            reduction = build_reduction(switches, mission, prior=existing) if policy is not None else None
             result = run_mission(mission, evaluator, roster=roster, scope=[key], prior=existing,
-                                 quantities=authority["quantities"], run_id=starting_run, routine=True)
+                                 quantities=authority["quantities"], run_id=starting_run, routine=True,
+                                 reduction=reduction)
             descriptor = put_evidence(output, result["records"][key])
             return result, {key: dict(case=descriptor, worker=None, attempts={}, missing_native=[])}
 
         queued = run_ready_queue(
             mission, roster=roster, opening=opening, scope=work, prior=base, routine=True,
             submit_case=submit_case, submit_sweep=submit_sweep, submit_flow=submit_flow,
-            workers=workers, memory_mib=budget, switches=(), emit=ledger.emit, drain=ledger.drain,
+            workers=workers, memory_mib=budget, switches=switches, emit=ledger.emit, drain=ledger.drain,
             vsm_enabled=active_diagnostics["vsm"] is not None, flow_enabled=bool(allowances["flow5_phases"]),
             flow_phases=allowances["flow5_phases"], stopping=stop_requested, settle_gap=settle_gap,
+            force_direct_cases=rechecked if policy is not None else (),
         )
         if queued["stopped"]:
             pool.shutdown(cancel=True)
     ledger.drain()
     if queued["stopped"]:
         ledger.account_group_cleanup()
+    invalidation_reasons = {}
     if base is not None:
-        restored, invalidated = _restore_unchanged(mission, roster, base, queued["batches"],
-                                                   prior["mission"]["records"], invalidated)
+        restored, invalidated, invalidation_reasons = _restore_unchanged(
+            mission, roster, base, queued["batches"], prior["mission"]["records"], invalidated,
+        )
         base["records"].update(restored)
     batches = ([base] if base is not None else []) + queued["batches"]
     if not batches:
+        binding = {"routine_policy": configuration}
+        reduction = None
+        if policy is not None:
+            binding.update(optional_policy=policy.binding(), native_diagnostics=bound_diagnostics)
+            reduction = build_reduction(switches, mission)
         batches.append(run_mission(mission, object(), roster=roster, scope=[], routine=True, run_id=starting_run,
-                                   quantities=mission["quantities"], bindings={"routine_policy": configuration}))
+                                   quantities=mission["quantities"], bindings=binding, reduction=reduction))
     merged = merge_mission_batches(mission, batches, roster=roster, routine=True, require_complete=False)
     evidence = queued["evidence"]
     counts = _count_work(ledger.events, merged, evidence, allowances, partial=queued["stopped"])
+    if policy is not None:
+        counts.update(optional_work_counts(merged["records"], evidence, allowances["optional_method_limits"], policy))
     omitted = sorted(work - evidence.keys())
     if omitted and not queued["stopped"]:
         raise ValueError(f"Routine dispatch failed to account for declared work: {omitted}")
     omissions = {key: stop_reason for key in omitted}
-    stale = {key: "Dependent evidence invalidated by direct recheck" for key in sorted(invalidated)}
+    stale = {key: invalidation_reasons.get(key, "Dependent evidence invalidated by direct recheck")
+             for key in sorted(invalidated)}
     omissions.update(stale)
     vsm, flow5 = _diagnostic_results(mission, queued, active_diagnostics, allowances, prior)
     if prior and flow5:

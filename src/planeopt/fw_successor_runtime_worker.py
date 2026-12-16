@@ -91,6 +91,8 @@ class WorkContext:
         Finalize(self.evaluator, self.evaluator.close, exitpriority=10)
         self.evaluator.mission_bindings.update(routine_policy=options["configuration"],
                                                native_diagnostics=options["diagnostics"])
+        if "optional_policy" in options:
+            self.evaluator.mission_bindings["optional_policy"] = options["optional_policy"]
         self.rows = {row["id"]: row for row in roster}
 
     def trace_avl(self, value):
