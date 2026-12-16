@@ -27,14 +27,19 @@ def pack(root, archive):
     report = replay(root)
     if report != json.loads((root / "report.json").read_text()):
         raise ValueError("Live replay differs from the recorded report")
-    build_path = root / "build/build.json"
-    original_build = build_path.read_bytes()
-    text = original_build.decode()
-    portable_build = text.replace(str(root.resolve()), "@RUN@")
-    portable_build = re.sub(r"0x[0-9a-f]{12,}", "@RUNTIME_ADDRESS@", portable_build)
-    manifest = dict(schema="fw-m5-velocity-evidence-v1", files=hashes(root))
-    manifest["original_build_sha256"] = manifest["files"]["build/build.json"]
-    manifest["files"]["build/build.json"] = sha256(portable_build.encode()).hexdigest()
+    build = (root / "build/build.json").read_text()
+    build = build.replace(str(root.resolve()), "@RUN@")
+    build = re.sub(r"0x[0-9a-f]{12,}", "@RUNTIME_ADDRESS@", build)
+    portable = {"build/build.json": build.encode()}
+    for path in root.glob("*/time.txt"):
+        arm = path.parent.name.rsplit("-", 1)[-1]
+        text = path.read_text()
+        text = re.sub(r'(?<=taskset -c 16 )/\S+/avl(?= airplane\.avl")', f"@{arm.upper()}@/avl", text)
+        portable[path.relative_to(root).as_posix()] = text.encode()
+    manifest = dict(schema="fw-m5-velocity-evidence-v1", files=hashes(root), original_sha256={})
+    for name, contents in portable.items():
+        manifest["original_sha256"][name] = manifest["files"][name]
+        manifest["files"][name] = sha256(contents).hexdigest()
     with archive.open("xb") as stream, gzip.GzipFile(fileobj=stream, mode="wb", mtime=0) as compressed, (
         tarfile.open(fileobj=compressed, mode="w")
     ) as tar:
@@ -45,8 +50,8 @@ def pack(root, archive):
                 info.type = tarfile.LNKTYPE
                 info.linkname = seen[identity]
                 tar.addfile(info)
-            elif name == "build/build.json":
-                payload(tar, info, portable_build.encode())
+            elif name in portable:
+                payload(tar, info, portable[name])
             else:
                 file = root / name
                 info.size = file.stat().st_size

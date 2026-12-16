@@ -1,9 +1,10 @@
 """Run and replay the isolated fresh-process VELSUM experiment."""
 
 from argparse import ArgumentParser
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import difflib
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,7 @@ from tools.fw_successor_benchmark import SOURCE_AVL_SHA256
 
 THREADS = dict.fromkeys(("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"), "1")
 INPUTS = ("airplane.avl", "commands.txt")
+CPU = 16
 FACTORS = "Factoring normalwash AIC matrix"
 
 
@@ -144,8 +146,14 @@ def check_case(folder, reference, expected_binary):
     if (record["exit"] != 0 or record["binary"] != expected_binary or observed["factorizations"] != 1
             or observed != diagnostics(reference) or record["threads"] != THREADS):
         raise ValueError(f"{folder.name} failed process, factorization or diagnostic parity")
-    rss = re.search(r"Maximum resident set size \(kbytes\): (\d+)", (folder / "time.txt").read_text())
-    return dict(seconds=record["elapsed"], rss_kib=int(rss[1]), cpu=record["cpu"])
+    timing = (folder / "time.txt").read_text()
+    rss = re.search(r"Maximum resident set size \(kbytes\): (\d+)", timing)
+    command = re.search(r'Command being timed: "taskset -c 16 (\S+/avl) airplane\.avl"', timing)
+    elapsed = record["elapsed"]
+    if (record["cpu"] != CPU or not command or not rss or int(rss[1]) <= 0
+            or not isfinite(elapsed) or elapsed <= 0 or not timing.rstrip().endswith("Exit status: 0")):
+        raise ValueError(f"{folder.name} has invalid CPU, elapsed, memory or native exit evidence")
+    return dict(seconds=elapsed, rss_kib=int(rss[1]), cpu=record["cpu"])
 
 
 def order(pair):
@@ -160,6 +168,15 @@ def replay(root):
     metadata = json.loads((root / "build/build.json").read_text())
     if metadata["stock"] != SOURCE_AVL_SHA256:
         raise ValueError("Wrong stock binary in evidence")
+    previous_end = None
+    for pair in range(4):
+        for case in FIXTURES:
+            for arm in order(pair):
+                captured = json.loads((sample(root, case, pair, arm) / "run.json").read_text())
+                start = datetime.fromisoformat(captured["start"])
+                if previous_end is not None and start < previous_end:
+                    raise ValueError(f"Out-of-order or overlapping VELSUM sample: {case}, {pair}, {arm}")
+                previous_end = start + timedelta(seconds=captured["elapsed"])
     rows = []
     for case in FIXTURES:
         reference = root / "reference" / case
@@ -205,7 +222,7 @@ if __name__ == "__main__":
     run_args.add_argument("stock_build", type=Path)
     run_args.add_argument("fixtures", type=Path)
     run_args.add_argument("output", type=Path)
-    run_args.add_argument("--cpu", type=int, default=16)
+    run_args.add_argument("--cpu", type=int, choices=(CPU,), default=CPU)
     replay_args = modes.add_parser("replay")
     replay_args.add_argument("output", type=Path)
     args = parser.parse_args()
