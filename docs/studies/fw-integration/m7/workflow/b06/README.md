@@ -27,3 +27,5 @@ PYTHONPATH=src:. "$READER_PYTHON" -B tools/fw_m7_compare.py shape "$DESIGN/runs/
 ```
 
 Use the original wheel and configuration when submitting a new child. The service rejects a changed executable package or scheduler against an old parent. Read-only inspection remains available across compatible reader versions.
+
+The [local verification record](archive-verification.json) predates the Git handoff. Its publication flag refers to the offline packaging tool. Per-file hashes and the three original result hashes matched, and the isolated reader reopened geometry, strips and raw commands for each run. No solver ran during restore or replay.
