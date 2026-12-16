@@ -95,3 +95,60 @@ def test_returned_point_cannot_be_relabelled_as_retryable(original):
     second["retry_of"] = first["attempt_id"]
     with pytest.raises(ValueError, match="retry must follow one reaped retryable failure"):
         TRACE["audit"](capture)
+
+
+@pytest.fixture(scope="module")
+def b06():
+    return TRACE["load_capture"]("b06")
+
+
+def test_corrected_b06_complete_trace_keeps_both_analytical_failures(b06):
+    result = TRACE["audit"](b06)
+    assert result["wire_events"] == 782 and result["core_cases"] == 155 and result["public_cases"] == 159
+    assert result["contract"]["case_support"] == {"direct": 136, "excluded": 18, "unresolved": 5}
+    assert result["contract"]["counters"]["native_processes_reaped"] == 236
+    assert result["contract"]["counters"]["native_operating_points_completed"] == 236
+    assert not result["flow5_dispatched"] and result["null_success_reason_codes"] == 0
+    failures = result["analytical_roll_failures"]
+    assert set(failures) == {f"warm-expected.launch.initial.off.roll.{sign}.high" for sign in ("minus", "plus")}
+    for result in failures.values():
+        assert result["pitch_deg"] == pytest.approx(20.2851)
+        assert result["margin_deg"] == pytest.approx(-0.5702)
+
+
+def test_feasible_b06_roll_cannot_use_analytical_failure_exception(b06):
+    capture = deepcopy(b06)
+    case = "warm-expected.launch.initial.off.roll.minus.low"
+    event = next(row for row in capture.events if row["event"] == "case_accounted" and row["case_id"] == case)
+    assert event["source_ids"]
+    event["source_ids"] = []
+    capture.events[:] = [row for row in capture.events if not (
+        row["event"] in {"native_started", "native_finished"} and row["case_id"] == case
+    )]
+    with pytest.raises(ValueError, match="feasible roll is missing"):
+        TRACE["audit"](capture)
+
+
+def test_b06_analytical_failure_cannot_be_published_as_a_pass(b06):
+    capture = deepcopy(b06)
+    case = "warm-expected.launch.initial.off.roll.minus.high"
+    capture.result["mission_result"]["records"][case]["state"]["assessment"] = "pass"
+    with pytest.raises(ValueError, match="analytical roll failure evidence or verdict"):
+        TRACE["audit"](capture)
+
+
+def test_corrected_b06_direct_success_must_omit_null_reason(b06):
+    capture = deepcopy(b06)
+    next(row for row in capture.result["cases"] if row["case_id"] == "geometry")["reason_code"] = None
+    with pytest.raises(ValueError, match="corrected B06 successful row"):
+        TRACE["audit"](capture)
+
+
+def test_b06_analytical_failure_must_preserve_the_command_sign(b06):
+    capture = deepcopy(b06)
+    case = "warm-expected.launch.initial.off.roll.minus.high"
+    state = capture.result["mission_result"]["records"][case]["state"]
+    state["sign"] = 1
+    state["helix"] = abs(state["helix"])
+    with pytest.raises(ValueError, match="analytical roll failure evidence or verdict"):
+        TRACE["audit"](capture)

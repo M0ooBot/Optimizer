@@ -1,9 +1,10 @@
-# Independent B19 DIRECT client trace audit
+# Independent public DIRECT client trace audit
 
-The audit reads the pinned public DIRECT client archive from `27ca95cee0d2f8f5aef95abc481d0092e4b7850f` and the frozen B19 light export, intent, workbook and catalog. It verifies the archive and request/response byte digests, reconstructs the mission and declaration fingerprints, and compares the paired preview and response plan preimages. Both requests used the same input and compute settings. The first was a preview and the second requested the complete run without a cutoff. [M7 DIRECT archive](https://github.com/M0ooBot/Optimizer/tree/27ca95cee0d2f8f5aef95abc481d0092e4b7850f/docs/studies/fw-integration/m7/direct)
+The B19 audit reads the pinned public DIRECT client archive from `27ca95cee0d2f8f5aef95abc481d0092e4b7850f` and the frozen B19 light export, intent, workbook and catalog. It verifies the archive and request/response byte digests, reconstructs the mission and declaration fingerprints, and compares the paired preview and response plan preimages. Both requests used the same input and compute settings. The first was a preview and the second requested the complete run without a cutoff. [M7 DIRECT archive](https://github.com/M0ooBot/Optimizer/tree/27ca95cee0d2f8f5aef95abc481d0092e4b7850f/docs/studies/fw-integration/m7/direct)
 
 ```powershell
-python -B docs/studies/fw-integration/m8/direct/trace.py
+python -B docs/studies/fw-integration/m8/direct/trace.py b19
+python -B docs/studies/fw-integration/m8/direct/trace.py b06
 python -B -m pytest --noconftest -q docs/studies/fw-integration/m8/direct/test_trace.py
 ```
 
@@ -21,4 +22,19 @@ The installed event adapter maps operation names, the lowercase AVL method and t
 
 Disposable faults cover absent preview cases, contradictory support and requirement coverage, substituted Flow5 winners or point counts, alias source and alias work ID changes, changed native command identity, counter changes, contradictory retry reporting, a returned point relabeled as a retry, and incomplete CG links or altered client time. The observed run contains no retries. The retry tests exercise rejection on this public trace and do not establish behavior of an actual retried DIRECT request.
 
-The client archive supplies compact final results and native event digests. It does not contain the B19 raw saved arrays or plots, and these checks do not read the absolute staging paths in the captured receipt. A portable raw capture or a bound saved-reader run is required to qualify that surface. Full B06 and the separate B06 edit are distinct cases. The audit started zero processes and supplies no blind or release qualification.
+The client archive supplies compact final results and native event digests. It does not contain the B19 raw saved arrays or plots, and these checks do not read the absolute staging paths in the captured receipt. A portable raw capture or a bound saved-reader run is required to qualify that surface. The separate B06 edit is outside these checks. The audit started zero processes and supplies no blind or release qualification.
+
+
+## Corrected B06 stock-direct trace
+
+The replay also reads the complete public B06 client capture at `520b0b207083d9a58d11a3d367a76e414faa0ad7` against the earlier frozen B06 light export, intent, workbook and catalog. This is the uninterrupted corrected installation and does not use the earlier cutoff as its evidence. Its normal preview and screen agree on the same plan preimage. [M7 corrected B06 archive](https://github.com/M0ooBot/Optimizer/tree/520b0b207083d9a58d11a3d367a76e414faa0ad7/docs/studies/fw-integration/m7/direct)
+
+| Checked item | Result |
+| --- | --- |
+| Input-derived inventory | 155 core roles and four geometry/diagnostic cases. Seventeen CG stations and 57 bound mass-level placements. All expected atmospheric, geometry and signed cases remained addressable. |
+| Case dispositions | 136 direct, 18 excluded and five unresolved. The corrected wire receipt and direct accounting events omit the optional reason code on success. Four launch states lack supported results and the VSM sweep remains unresolved at seven of nine angles. |
+| Work accounting | 782 events, 141 dispatches and 159 accounted cases. All 236 AVL processes were reaped with one returned point each. There were 15 separate VSM calls and zero retries, aliases or Flow5 launches. Both Flow5 selections retain their considered state identities with translation explicitly excluded. |
+| Analytic W5 failures | At 8 m/s, power off and the high pitch band, the independently matched parent pitch 18.2851Â° becomes 20.2851Â° against the Â±20Â° stops. The right and left control inequalities intersect to the empty interval [0.2851Â°, âˆ’0.2851Â°]. Both signed commands fail with a âˆ’0.5702Â° travel margin and no AVL source. No missing native evidence is excused on feasible settings. |
+| Complete CG and receipt | The client received provisional CG at 33.668 s and complete CG at 688.690 s after retraction. The final receipt arrived at 754.957 s. Both delivery targets were missed. |
+
+The added public tests reject a feasible roll whose native evidence is removed, a changed verdict or sign on an analytically infeasible roll, and reintroduction of a null success reason. The analytical distinction is checked before feeding the release-specific projection into the unchanged registered example gate.

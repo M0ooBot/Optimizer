@@ -1,4 +1,4 @@
-"""Offline audit of the pinned public B19 DIRECT client archive."""
+"""Offline audit of the pinned public B19 and B06 DIRECT client archives."""
 
 from collections import Counter
 from copy import deepcopy
@@ -19,8 +19,18 @@ from tools.fw_m8.contract import audit_exchange
 from tools.fw_m8.mass import compare_mission, reconstruct_model
 
 
-PIN = "27ca95cee0d2f8f5aef95abc481d0092e4b7850f:docs/studies/fw-integration/m7/direct/b19-client.tar.gz"
-ARCHIVE_SHA256 = "cc1e41905c3603c5c20b7355802ed2e35a076f97d467f57df2f03d53d5b89837"
+ARCHIVES = {
+    "b19": (
+        "27ca95cee0d2f8f5aef95abc481d0092e4b7850f",
+        "cc1e41905c3603c5c20b7355802ed2e35a076f97d467f57df2f03d53d5b89837",
+        "direct-ee043e14/preview-b19", "direct01-b19",
+    ),
+    "b06": (
+        "520b0b207083d9a58d11a3d367a76e414faa0ad7",
+        "5462ba8f03e6afc0deb65c2a5bc0bc22f36b943b107d675b3871816d8b2dcb0c",
+        "preview02-b06", "direct02-b06",
+    ),
+}
 DIAGNOSTICS = {"geometry", "low-speed.vsm", "flow5.cruise", "flow5.climb"}
 OPERATIONS = {
     "stock AVL direct trim": "off", "stock AVL direct trim + NeuralFoil + installed propulsion": "powered",
@@ -53,9 +63,11 @@ def indexed(rows, key):
     return result
 
 
-def load_capture():
-    raw = _git("cat-file", "blob", PIN)
-    require(digest(raw) == ARCHIVE_SHA256, "client archive hash")
+def load_capture(revision="b19"):
+    pin, sha256, preview_path, screen_path = ARCHIVES[revision]
+    archive_path = f"{pin}:docs/studies/fw-integration/m7/direct/{revision}-client.tar.gz"
+    raw = _git("cat-file", "blob", archive_path)
+    require(digest(raw) == sha256, "client archive hash")
     with tarfile.open(fileobj=BytesIO(raw)) as tar:
         def exchange(prefix):
             data = {name: tar.extractfile(f"{prefix}/{name}.json").read() for name in ("request", "response", "receipt")}
@@ -65,18 +77,18 @@ def load_capture():
                 require(digest(data[name]) == receipt[f"{name}_sha256"], f"client {name} digest")
             events = [json.loads(line) for line in tar.extractfile(f"{prefix}/events.jsonl") if line.strip()]
             return json.loads(data["request"]), json.loads(data["response"]), events, receipt
-        preview_request, preview, _, _ = exchange("direct-ee043e14/preview-b19")
-        request, result, events, receipt = exchange("direct01-b19")
+        preview_request, preview, _, _ = exchange(preview_path)
+        request, result, events, receipt = exchange(screen_path)
     return Capture(preview_request, request, preview, result, events, receipt)
 
 
-def independent_b19(declaration):
-    source = public_inputs("b19")
+def independent_input(revision, declaration):
+    source = public_inputs(revision)
     model = reconstruct_model(source.geometry, source.workbook, source.catalog)
     intent = yaml.safe_load(source.members[f"{source.design}/intent.yaml"])
     static = any(row["check"] == "hand_launch_screen" for row in intent["requirements"])
     mission, rows, _, clearance = _fresh_roster(source, model, dict(declaration, static=static), intent)
-    return mission, {row.case_id: row for row in rows}, model, clearance
+    return mission, {row.case_id: row for row in rows}, model, clearance, intent
 
 
 def audit_identity(capture, expected_input):
@@ -86,7 +98,7 @@ def audit_identity(capture, expected_input):
     require(prior.pop("preview") is True and prior == request and "time_limit_s" not in request,
             "normal preview/screen request binding differs")
     require(capture.preview_request["name"] == capture.request["name"] == "screen_design", "unexpected client operation")
-    require(request["candidate_revision"] == pub["revision"] == run["revision"] == "b19"
+    require(request["candidate_revision"] == pub["revision"] == run["revision"] == expected_input["revision"]
             and request["engine"] == pub["engine"] == run["engine"] == "fw-successor-routine-v1"
             and request["configuration"] == pub["configuration"]["id"] == run["configuration"]["id"] == "stock-direct-v1"
             and request["mission_declaration"] == run["mission_declaration"], "DIRECT request identity")
@@ -235,7 +247,11 @@ def audit_coverage(capture, intent, expected):
 
 def audit_flow5(capture, expected, mission):
     result = capture.result
-    selection = result["flow5"]["selection"]
+    flow5 = result["flow5"]
+    enabled = mission["revision"] == "b19"
+    require(flow5["enabled"] is enabled, "unexpected deployment of Flow5 for the bound public geometry")
+    selection = flow5["selection"]
+    published = indexed(result["cases"], "case_id")
     raw_rows = result["mission_result"]["records"]
     planned = indexed(capture.preview["cases"], "case_id")
     for kind, phase, mode in (("cruise", "cruise", "level"), ("climb", "launch", "steady")):
@@ -258,10 +274,20 @@ def audit_flow5(capture, expected, mission):
                 f"Flow5 {kind} eligible metric or state binding")
         select = max if kind == "cruise" else min
         selected = select(values, key=values.get)
-        comparison = result["flow5"]["comparisons"][kind]
         require(report["selected"] == eligible[selected]
-                and report["ties"] == [key for key in considered if values.get(key) == values[selected]]
-                and comparison["case_id"] == comparison["binding"]["case_id"] == selected
+                and report["ties"] == [key for key in considered if values.get(key) == values[selected]],
+                f"Flow5 {kind} independent governor")
+        if not enabled:
+            diagnostic = published[f"flow5.{kind}"]
+            require(not flow5["comparisons"] and not any(flow5["counts"].values())
+                    and diagnostic["support"] == "excluded" and diagnostic["source_ids"] == []
+                    and diagnostic["reason_code"] == "flow5_geometry_unqualified"
+                    and not planned[f"flow5.{kind}"]["max_native_invocations"]
+                    and not planned[f"flow5.{kind}"]["max_native_operating_points"],
+                    f"Flow5 {kind} excluded translation was replaced or dispatched")
+            continue
+        comparison = flow5["comparisons"][kind]
+        require(comparison["case_id"] == comparison["binding"]["case_id"] == selected
                 and comparison["binding"]["state_id"] == raw_rows[selected]["state"]["state_id"]
                 and comparison["binding"]["condition"] == raw_rows[selected]["condition"]
                 and comparison["binding"]["state_sha256"] == raw_rows[selected]["observation_hashes"]["full"],
@@ -272,7 +298,48 @@ def audit_flow5(capture, expected, mission):
     return {kind: selection[kind]["selected"]["case_id"] for kind in selection}
 
 
-def audit_wire(capture, expected, governors):
+def analytical_roll_failures(capture, expected, mission):
+    """Prove geometric travel failures without fabricating an AVL return."""
+    records = capture.result["mission_result"]["records"]
+    stops = mission["signed_control_stops_deg"]
+    accounted = indexed([row for row in capture.events if row["event"] == "case_accounted"], "case_id")
+    started = {row["case_id"] for row in capture.events if row["event"] == "native_started"}
+    analytical = {}
+    for key, row in expected.items():
+        if row.phase != "roll":
+            continue
+        event = accounted[key]
+        if event["support"] != "direct" or event["source_ids"]:
+            continue
+        require(row.parent_id is not None and key not in started, f"{key} missing native roll source")
+        parent = records[row.parent_id]
+        state = records[key]["state"]
+        pitch = parent["state"]["elevator_deg"] + row.pitch_offset_deg
+        right_min, right_max = stops["right"]
+        left_min, left_max = stops["left"]
+        # Positive differential deflects the right elevon down and the left up.
+        low = max(right_min - pitch, pitch - left_max)
+        high = min(right_max - pitch, pitch - left_min)
+        require(low > high, f"{key} feasible roll is missing its returned native source")
+        require(parent["state"]["status"] == "supported"
+                and accounted[row.parent_id]["source_ids"]
+                and state["parent_state_sha256"] == parent["observation_hashes"]["full"]
+                and state["parent_supported"] is True and not state["attempts"]
+                and state["assessment"] == "fail" and state["status"] == "supported"
+                and _close(state["sign"], row.sign) and _close(state["helix"], row.helix_target)
+                and _close(state["band_offset_deg"], row.pitch_offset_deg)
+                and all(_close(state["parent_observation"][field], parent["state"][field])
+                        for field in ("state_id", "status", "elevator_deg", "alpha_deg"))
+                and _close(state["pitch_deg"], pitch)
+                and _close(state["available_roll_range_deg"], (low, high))
+                and _close(state["travel_margin_deg"], high - low)
+                and all(event["counts"][name] == 0 for name in ("native_invocations", "operating_points", "process_starts")),
+                f"{key} analytical roll failure evidence or verdict")
+        analytical[key] = {"pitch_deg": pitch, "margin_deg": high - low}
+    return analytical
+
+
+def audit_wire(capture, expected, governors, analytical):
     events, preview, result = capture.events, capture.preview, capture.result
     planned = indexed(preview["cases"], "case_id")
     source = indexed([row for row in events if row["event"] == "native_started"], "attempt_id")
@@ -343,6 +410,8 @@ def audit_wire(capture, expected, governors):
         rows = indexed(envelope["cases"], "case_id")
         for row in rows.values():
             row["operation"] = OPERATIONS.get(row["operation"], row["operation"])
+            if row["case_id"] in analytical:
+                row["operation"] = "analytical roll travel failure"
             if row["category"] == "grid":
                 row["category"] = "cg"
         for key, alias in aliases.items():
@@ -375,14 +444,21 @@ def audit_wire(capture, expected, governors):
 
 
 def audit(capture):
-    source = public_inputs("b19")
-    intent = yaml.safe_load(source.members[f"{source.design}/intent.yaml"])
-    mission, expected, model, clearance = independent_b19(capture.request["arguments"]["mission_declaration"])
+    arguments = capture.request["arguments"]
+    revision = arguments["candidate_revision"]
+    require(revision in ARCHIVES, "not a pinned public DIRECT revision")
+    mission, expected, model, clearance, intent = independent_input(revision, arguments["mission_declaration"])
     audit_identity(capture, mission)
     mass = audit_roster(capture, mission, expected, model, clearance)
     audit_coverage(capture, intent, expected)
     governors = audit_flow5(capture, expected, mission)
-    contract = audit_wire(capture, expected, governors)
+    flow5_enabled = capture.result["flow5"]["enabled"]
+    analytical = analytical_roll_failures(capture, expected, mission)
+    contract = audit_wire(capture, expected, governors if flow5_enabled else {}, analytical)
+    if revision == "b06":
+        for row in (*capture.result["cases"], *capture.events):
+            if row.get("support") == "direct":
+                require("reason_code" not in row, "corrected B06 successful row retained an optional reason code")
     observations = indexed([row for row in capture.events if row["event"] == "observation"], "milestone")
     expected_milestones = {"geometry", "low_speed", "aerodynamic", "provisional_cg", "launch", "complete_cg"}
     require(observations.keys() == expected_milestones, "DIRECT observation milestones")
@@ -407,8 +483,9 @@ def audit(capture):
             and 0 < vsm["counts"]["supported_states"] < vsm["counts"]["attempted_states"]
             <= capture.preview["work_bounds"]["vsm_operating_points"], "VSM independent diagnostic counts")
     return dict(
-        wire_events=len(capture.events), core_cases=len(expected), public_cases=len(capture.result["cases"]),
-        independently_bound_mass=mass, contract=contract, flow5_governors=governors,
+        revision=revision, wire_events=len(capture.events), core_cases=len(expected), public_cases=len(capture.result["cases"]),
+        independently_bound_mass=mass, contract=contract, flow5_governors=governors, flow5_dispatched=flow5_enabled,
+        analytical_roll_failures=analytical,
         unresolved=[row["case_id"] for row in capture.result["cases"] if row["support"] == "unresolved"],
         vsm={key: vsm["counts"][key] for key in ("attempted_states", "supported_states", "native_calls")},
         null_success_reason_codes=sum(row["support"] == "direct" and "reason_code" in row and row["reason_code"] is None
@@ -419,4 +496,9 @@ def audit(capture):
 
 
 if __name__ == "__main__":
-    print(json.dumps(audit(load_capture()), indent=2, sort_keys=True))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("revision", nargs="?", choices=sorted(ARCHIVES), default="b19")
+    args = parser.parse_args()
+    print(json.dumps(audit(load_capture(args.revision)), indent=2, sort_keys=True))
