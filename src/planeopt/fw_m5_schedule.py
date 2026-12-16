@@ -99,13 +99,19 @@ def cruise_parent_ids(roster):
 
 def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers, memory_mib,
                     switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True,
-                    prioritize_cg=False, earlier_cruise_parents=False):
+                    prioritize_cg=False, earlier_cruise_parents=False, roster=None, opening=(), scope=None,
+                    prior=None, routine=False, vsm_enabled=True, stopping=None, flow_phases=None,
+                    settle_gap=None):
     """Use bounded submission and consume completed batches before dispatching dependants."""
     if workers < 1 or memory_mib < 1:
         raise ValueError("Worker and memory budgets must be positive")
     if set(switches) - {"powered", "roll"}:
         raise ValueError("The M5 ready queue requires direct variation and grid coverage")
-    roster = build_roster(mission)
+    roster = build_roster(mission) if roster is None else roster
+    case_ids = {row["id"] for row in roster}
+    scoped = case_ids if scope is None else set(scope)
+    opening_priority = {key: index - len(opening) for index, key in enumerate(opening)}
+    sweep_id = "low-speed.vsm" if routine else "vsm"
     phases = {row["id"]: row["phase"] for row in roster}
     if earlier_cruise_parents and not prioritize_cg:
         raise ValueError("Earlier cruise dispatch requires the promoted CG scheduler")
@@ -123,7 +129,10 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     flow_candidates = {phase: tuple(row["id"] for row in roster if row["primary"]
                                     and row["phase"] == kind and row["mode"] == mode)
                        for phase, kind, mode, _, _ in PHASES}
-    records, evidence, batches, jobs, observations = {}, {}, [], [], {}
+    records = dict(prior["records"]) if prior is not None else {}
+    if scoped - case_ids or scoped & records.keys():
+        raise ValueError("Ready queue scope contains an unknown or already observed case")
+    evidence, batches, jobs, observations = {}, [], [], {}
     flow_parts, nodes, in_flight, trace = {}, {}, {}, {}
     local_case_events, aliases = [], {}
     active_memory = 0
@@ -136,42 +145,56 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         trace[key] = dict(kind=kind, dependencies=sorted(dependencies), priority=priority, memory_mib=cost)
 
     producers = {}
-    for row in roster:
+    ordered_roster = sorted(roster, key=lambda row: opening_priority.get(row["id"], 0)) if routine else roster
+    for row in ordered_roster:
         key = row["id"]
+        if key not in scoped:
+            continue
         dependencies = set()
         reused = False
         if not row["dispatch_gap"]:
-            if row["seed"]:
+            if row["seed"] and not (routine and row["mode"] == "full" and "powered" not in switches):
                 dependencies.add(row["seed"])
             if row["phase"] == "roll":
                 dependencies.update(common_parents)
             else:
-                producer = producers.setdefault(_state_key(row), key)
+                producer = producers.setdefault(_state_key(row, routine=routine), key)
                 if producer != key:
                     dependencies.add(producer)
                     reused = True
                     # Cruise checks may depend on installed inertia and reserve energy.
                     # The other phases assess shared state using declared inputs alone.
-                    if immediate_alias and row["phase"] != "cruise":
+                    if immediate_alias and (routine or row["phase"] != "cruise"):
                         aliases[key] = producer
                         dependencies = {producer}
-        add(key, "alias" if key in aliases else "case", dependencies,
-            _priority(row, endpoints, mission["forward"]), 0 if key in aliases else case_memory(row, reused=reused))
+        kind = "alias" if key in aliases else "gap" if routine and row["dispatch_gap"] and settle_gap else "case"
+        add(key, kind, dependencies,
+            opening_priority.get(key, _priority(row, endpoints, mission["forward"])),
+            0 if kind in ("alias", "gap") else case_memory(row, reused=reused))
         if earlier_cruise_parents:
             trace[key]["cruise_parent"] = key in cruise_parents
-    if mission.get("low_speed") is not None:
-        add("vsm", "sweep", (), 2, MEMORY_MIB["vsm"])
+    if vsm_enabled and mission.get("low_speed") is not None:
+        add(sweep_id, "sweep", (), opening_priority.get(sweep_id, 2), MEMORY_MIB["vsm"])
     for phase, candidates in flow_candidates.items():
-        if flow_enabled and candidates:
+        if flow_enabled and candidates and (flow_phases is None or phase in flow_phases):
             add(f"flow5.{phase}", "flow", candidates, 20, MEMORY_MIB["flow5"])
     pending = dict(nodes)
-    settled = set()
+    settled = set(records)
+    stopped = False
 
     def prior_evidence():
-        if not batches:
+        authority = batches[0] if batches else prior
+        if authority is None:
             return None
-        return dict(identity=batches[0]["identity"], identity_data=batches[0]["identity_data"],
+        return dict(identity=authority["identity"], identity_data=authority["identity_data"],
                     records=dict(records))
+
+    def milestone(name, source_ids, *, provisional=False, **data):
+        if name not in observations:
+            event = dict(event="observation", observation_id=name, milestone=name, source_ids=source_ids,
+                         provisional=provisional, at=perf_counter(), data=data)
+            observations[name] = event
+            emit(**event)
 
     def publish_observations(completed_key):
         nonlocal previous_roll
@@ -180,10 +203,15 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             ("preliminary_cg_stability", [row["id"] for row in [*grid, *cruise]]),
         ):
             if required and name not in observations and records.keys() >= set(required):
+                if routine:
+                    label = "provisional_cg" if name == "provisional_cg_stability" else "complete_cg"
+                    source_ids = [row["id"] for row in [*grid, *cruise] if row["id"] in records]
+                    milestone(label, source_ids, provisional=label == "provisional_cg", **_observation(grid, cruise, records))
+                    continue
                 event = dict(event=name, at=perf_counter(), **_observation(grid, cruise, records))
                 observations[name] = event
                 emit(**event)
-        if not roll_rows or completed_key not in common_parents:
+        if (routine and "roll" not in switches) or not roll_rows or completed_key not in common_parents:
             return
         identity = batches[0]["identity_data"]
         quantities = identity["quantities"]
@@ -201,7 +229,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             return
         ready_roll = [row for row in roll_rows if roll_parents_by_speed[row["condition"]["speed_m_s"]]
                       <= records.keys()]
-        _, candidates = roll_schedule(ready_roll, records, travel, band, target, cap) if "roll" in switches else ({}, {})
+        _, candidates = roll_schedule(ready_roll, records, travel, band, target, cap,
+                                      signed=routine) if "roll" in switches else ({}, {})
         if previous_roll == (basis, estimates, candidates):
             return
         if previous_roll is not None:
@@ -225,25 +254,41 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         records.update(batch["records"])
         evidence.update(paths)
         settled.add(key)
+        if routine:
+            row = records[key]
+            if row["execution"] == "reused":
+                emit(event="native_reused", at=perf_counter(), case_id=key, work_id=row["shared_from"],
+                     source_id=row["shared_from"])
+            emit(event="case_accounted", at=perf_counter(), case_id=key, phase=row["phase"],
+                 status=row["state"]["status"], execution=row["execution"], counts=row["counts"],
+                 reason=row["state"].get("gap"))
+            state = row["state"]
+            scalars = {name: state[name] for name in ("lift_n", "elevator_deg", "thrust_n", "climb_rate_m_s")
+                       if name in state}
+            if state.get("loads") and (state.get("aero_status", state["status"]) == "supported"):
+                milestone("aerodynamic", [key], **scalars)
+            if row["phase"] == "launch" and state["status"] == "supported":
+                milestone("launch", [key], **scalars)
 
     def forward_alias(key):
         started = perf_counter()
         producer = aliases[key]
-        prior = dict(identity=batches[0]["identity"], identity_data=batches[0]["identity_data"],
-                     records={producer: records[producer]})
+        local_prior = dict(prior_evidence(), records={producer: records[producer]})
         source = records[producer]
         if source["execution"] != "dispatched":
             raise ValueError(f"Exact alias has no dispatched source: {key}")
         if verify_alias is not None:
             verify_alias(source, evidence[producer])
-        binding = prior["identity_data"]
+        binding = local_prior["identity_data"]
         evaluator = SimpleNamespace(mission_bindings=binding["solver"])
         reduction = build_reduction(
-            switches, mission, prior=prior,
+            switches, mission, prior=local_prior,
             previous_roll_common_deg=binding.get("reduction", {}).get("previous_roll_common_deg"),
         ) if switches else None
-        batch = run_mission(mission, evaluator, scope=[key], prior=prior, quantities=binding["quantities"],
-                            day_stall=binding["day_stall"], run_id=binding["run_id"], reduction=reduction)
+        batch = run_mission(mission, evaluator, scope=[key], prior=local_prior, quantities=binding["quantities"],
+                            day_stall=binding["day_stall"], run_id=binding["run_id"], reduction=reduction,
+                            roster=roster if routine else None, routine=routine,
+                            inertia=(lambda condition: condition.get("inertia_kg_m2")) if routine else None)
         row = batch["records"][key]
         if row["execution"] != "reused" or row["shared_from"] != producer or row["counts"]:
             raise ValueError(f"Exact alias did not reuse its source: {key}")
@@ -266,23 +311,42 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     for key, producer in aliases.items():
         aliases_by_producer.setdefault(producer, []).append(key)
     while pending or in_flight:
-        ready = [(key, *job) for key, job in pending.items() if job[1] <= settled]
+        if stopping is not None and stopping():
+            stopped = True
+        ready = [] if stopped else [(key, *job) for key, job in pending.items() if job[1] <= settled]
         for key, _, _, _, _ in ready:
             trace[key].setdefault("ready_at", perf_counter())
         if not prioritize_cg:
             ready.sort(key=lambda job: job[3])
         while ready:
+            if stopping is not None and stopping():
+                stopped = True
+                break
             if prioritize_cg:
                 ready.sort(key=lambda job: dispatch_key(job[3], phases.get(job[0]), trace[job[0]]["ready_at"],
                                                        cg_streak, prioritize_cg=True,
                                                        cruise_parent=earlier_cruise_parents and job[0] in cruise_parents))
             key, kind, _, priority, cost = ready.pop(0)
+            if kind == "gap":
+                if prior_evidence() is None and in_flight:
+                    continue
+                began = perf_counter()
+                batch, paths = settle_gap(key, prior_evidence())
+                record_case(key, batch, paths)
+                del pending[key]
+                trace[key].update(completed_at=perf_counter(), started_at=began, status="settled",
+                                  interval_source="coordinator declaration")
+                publish_observations(key)
+                continue
             if kind == "flow":
                 phase = key.removeprefix("flow5.")
-                if select_flow5(prior_evidence(), mission=mission)[phase]["selected"] is None:
+                if select_flow5(prior_evidence(), mission=mission, roster=roster)[phase]["selected"] is None:
                     trace[key].update(completed_at=perf_counter(), status="unsupported")
                     del pending[key]
                     settled.add(key)
+                    if routine:
+                        emit(event="case_accounted", at=perf_counter(), case_id=key, phase="flow5",
+                             status="unresolved", outcome="no-eligible-direct-point")
                     continue
             if cost > memory_mib:
                 trace[key]["status"] = "cannot-fit-alone"
@@ -293,12 +357,20 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 trace[key].setdefault("first_contention_at", perf_counter())
                 continue
             submitted = perf_counter()
-            if kind == "case":
-                future = submit_case([key], prior_evidence(), dict(evidence), memory_mib=cost)
-            elif kind == "sweep":
-                future = submit_sweep()
-            else:
-                future = submit_flow(phase, prior_evidence(), dict(evidence))
+            try:
+                if kind == "case":
+                    future = submit_case([key], prior_evidence(), dict(evidence), memory_mib=cost)
+                elif kind == "sweep":
+                    future = submit_sweep()
+                else:
+                    future = submit_flow(phase, prior_evidence(), dict(evidence))
+            except TimeoutError:
+                if not (routine and stopping is not None and stopping()):
+                    raise
+                stopped = True
+                break
+            if routine:
+                emit(event="case_dispatched", at=submitted, case_id=key, phase=phases.get(key, kind))
             trace[key]["submitted_at"] = submitted
             if prioritize_cg and priority > 4:
                 cg_streak = cg_streak + 1 if phases.get(key) in ("cruise", "grid") else 0
@@ -307,17 +379,27 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             del pending[key]
 
         if not in_flight:
+            if stopped:
+                break
             if pending:
                 raise RuntimeError(f"Unresolved ready-queue dependencies: {list(pending)}")
             break
-        completed, _ = wait(in_flight, timeout=.2, return_when=FIRST_COMPLETED)
+        completed, _ = wait(in_flight, timeout=0. if stopped else .2, return_when=FIRST_COMPLETED)
         drain()
         # Preserve roster order when results become visible in the same poll.
         for future in [future for future in in_flight if future in completed]:
             key = in_flight.pop(future)
             kind, _, _, cost = nodes[key]
             active_memory -= cost
-            value = future.result()
+            try:
+                value = future.result()
+            except (RuntimeError, TimeoutError) as error:
+                timed_out = isinstance(error, TimeoutError) or "NativeCutoff:" in str(error)
+                if not (routine and timed_out and stopping is not None and stopping()):
+                    raise
+                stopped = True
+                trace[key].update(status="stopped", stopped_at=perf_counter())
+                continue
             received = perf_counter()
             trace[key].update(completed_at=received, status="settled")
             if kind == "case":
@@ -331,12 +413,25 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             elif kind == "sweep":
                 vsm = value
                 trace[key].update(started_at=vsm["started"], worker_finished_at=vsm["finished"])
+                if routine:
+                    emit(event="case_accounted", at=received, case_id=key, phase="vsm",
+                         status=vsm["status"], execution="dispatched", counts=vsm["counts"])
+                    if vsm["counts"].get("supported_states", 0):
+                        milestone("low_speed", [key], counts=vsm["counts"])
             else:
                 flow_parts[key.removeprefix("flow5.")] = value
+                if routine:
+                    item = value["comparisons"][key.removeprefix("flow5.")]
+                    emit(event="case_accounted", at=received, case_id=key, phase="flow5",
+                         status=item["status"], execution="dispatched", counts=item["counts"])
             settled.add(key)
+        if stopped:
+            break
 
     drain()
-    flow = run_flow5(prior_evidence(), prepared=None, worker=None, output=None, enabled=False, mission=mission)
+    final_evidence = prior_evidence() or dict(identity=None, records={})
+    flow = run_flow5(final_evidence, prepared=None, worker=None, output=None, enabled=False, mission=mission,
+                     roster=roster)
     flow["enabled"] = flow_enabled
     for phase, part in sorted(flow_parts.items()):
         if (part["selection"] != {phase: flow["selection"][phase]}
@@ -349,4 +444,5 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         for name, count in part["counts"].items():
             flow["counts"][name] += count
     return dict(batches=batches, evidence=evidence, jobs=jobs, vsm=vsm, flow5=flow,
-                trace=trace, observations=observations, local_case_events=local_case_events)
+                trace=trace, observations=observations, local_case_events=local_case_events,
+                **({"stopped": stopped} if routine else {}))

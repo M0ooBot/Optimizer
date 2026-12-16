@@ -321,8 +321,6 @@ class RequestPool:
             pipe.send(path)
 
     def _tick(self):
-        if self.cutoff is not None and perf_counter() >= self.cutoff:
-            raise TimeoutError("Request worker deadline expired")
         total_rss = 0
         for index, (process, pipe) in enumerate(self._slots):
             if not process.is_alive():
@@ -365,6 +363,8 @@ class RequestPool:
         idle_rss = sum(mib for index, mib in usage.items() if index not in self._running) * 2**20
         self.peak_rss_bytes = max(self.peak_rss_bytes, total_rss)
         self.peak_idle_rss_bytes = max(self.peak_idle_rss_bytes, idle_rss)
+        if self.cutoff is not None and perf_counter() >= self.cutoff:
+            raise TimeoutError("Request worker deadline expired")
         self._admit(usage)
 
     def _drive(self):

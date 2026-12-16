@@ -84,8 +84,8 @@ def estimate_roll(row, parent, travel, band, target, common):
                 command_band_deg=ROLL_COMMAND_BAND_DEG)
 
 
-def roll_schedule(roster, records, travel, band, target, common, *, previous_common=None):
-    """Select the six settings at the limiting parent per demonstrated launch speed."""
+def roll_schedule(roster, records, travel, band, target, common, *, previous_common=None, signed=False):
+    """Select direct work for the historical and signed experimental schedules."""
     estimates, groups = {}, {}
     for row in roster:
         if row["phase"] != "roll":
@@ -94,9 +94,25 @@ def roll_schedule(roster, records, travel, band, target, common, *, previous_com
         key = row["id"]
         estimates[key] = estimate_roll(row, parent, travel, band, target, common)
         speed = row["condition"]["speed_m_s"]
-        groups.setdefault(speed, {}).setdefault(row["parent"], []).append(key)
+        group = (speed, row["sign"], row["edge"]) if signed else speed
+        groups.setdefault(group, {}).setdefault(row["parent"], []).append(key)
     selected = {}
     for parents in groups.values():
+        if signed:
+            available = []
+            for key, in parents.values():
+                entry = estimates[key]
+                if entry["status"] == "estimated":
+                    available.append(key)
+                else:
+                    selected[key] = "Signed estimate unavailable"
+            if available:
+                margin = min(estimates[key]["travel_margin_deg"] for key in available)
+                for key in available:
+                    if estimates[key]["travel_margin_deg"] <= margin + ROLL_COMMAND_BAND_DEG:
+                        selected[key] = "Limiting or near-tied launch trim for this speed, sign and pitch setting"
+            continue
+
         def rank(keys):
             rows = [estimates[key] for key in keys]
             calculable = [entry for entry in rows if entry["status"] == "estimated"]

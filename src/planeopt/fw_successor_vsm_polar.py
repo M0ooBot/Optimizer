@@ -20,6 +20,8 @@ POLAR_COLUMNS = ("CL", "CD", "CM", "analysis_confidence")
 
 def _stations(stops, count):
     lengths = np.diff(stops)
+    if not len(lengths) or len(lengths) > count or not np.all(lengths > 0.):
+        raise ValueError("VSM station allocation cannot preserve all required geometry boundaries")
     ideal = lengths / sum(lengths) * count
     allocations = np.maximum(1, np.rint(ideal).astype(int))
     while sum(allocations) < count:

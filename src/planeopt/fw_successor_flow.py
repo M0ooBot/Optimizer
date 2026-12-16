@@ -12,6 +12,7 @@ import numpy as np
 
 from .fw_successor_flow_deck import CHORD, PLANE, POLAR, SPAN, contour_digest, sections, write_deck
 from .fw_successor_mission import build_roster, fingerprint
+from .fw_successor_native import NativeCutoff
 
 LIFT_TOL_N = .015
 AXIAL_TOL_N = .015
@@ -34,9 +35,10 @@ def finite(value):
     return type(value) in (int, float) and isfinite(value)
 
 
-def select_flow5(mission_result, *, mission=None):
+def select_flow5(mission_result, *, mission=None, roster=None):
     records = mission_result["records"]
-    roster = build_roster(mission) if mission is not None else list(records.values())
+    if roster is None:
+        roster = build_roster(mission) if mission is not None else list(records.values())
     ledger = {}
     for phase, kind, mode, metric, direction in PHASES:
         considered, eligible = [], []
@@ -253,12 +255,27 @@ def compare(folder, binding, point, strips):
                 pitch_discrepancy=abs(pitch) > PITCH_TOL_NM)
 
 
-def invoke(worker, folder):
+def invoke(worker, folder, *, cutoff=None, on_process=None):
     environment = dict(os.environ, QT_QPA_PLATFORM="offscreen", XDG_CONFIG_HOME=str(folder / "config"),
                        OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    remaining = TIMEOUT_S if cutoff is None else cutoff - perf_counter()
+    if remaining <= 0:
+        raise NativeCutoff("Flow5 request deadline expired before dispatch")
     with (folder / "worker.log").open("wb") as log:
-        subprocess.run([worker, folder], cwd=folder, env=environment, stdout=log, stderr=subprocess.STDOUT,
-                       timeout=TIMEOUT_S, check=True)
+        with subprocess.Popen([worker, folder], cwd=folder, env=environment, stdout=log,
+                              stderr=subprocess.STDOUT) as process:
+            try:
+                if on_process is not None:
+                    on_process("native_started", process)
+                process.wait(timeout=min(TIMEOUT_S, remaining))
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+                if on_process is not None:
+                    on_process("native_finished", process)
+            if process.returncode:
+                raise subprocess.CalledProcessError(process.returncode, process.args)
 
 
 def artifact_hashes(folder):
@@ -267,9 +284,9 @@ def artifact_hashes(folder):
 
 
 def run_flow5(mission_result, *, prepared, worker, output, enabled=True, read_case=None, mission=None,
-              phases=None):
+              phases=None, roster=None, cutoff=None, on_invocation=None):
     """Return separately published diagnostics and hash-indexed native files under output."""
-    selected = select_flow5(mission_result, mission=mission)
+    selected = select_flow5(mission_result, mission=mission, roster=roster)
     if phases is not None:
         selected = {phase: selected[phase] for phase in phases}
     result = dict(schema="fw-successor-flow5-v1", mission_identity=mission_result["identity"],
@@ -311,18 +328,45 @@ def run_flow5(mission_result, *, prepared, worker, output, enabled=True, read_ca
             wrote = perf_counter()
             verify_worker(worker)
             result["worker_sha256"] = WORKER_SHA256
-            invoke(worker, path)
-            returned = perf_counter()
-            for counts in (result["counts"], observation["counts"]):
-                counts["native_invocations"] += 1
-                counts["operating_points"] += size
+            reaped = None
+            returned_points = 0
+
+            def mark_started():
+                for counts in (result["counts"], observation["counts"]):
+                    counts["native_invocations"] += 1
+                    counts["operating_points"] += size
+
+            def process_event(event, process):
+                nonlocal reaped
+                payload = dict(event=event, case_id=f"flow5.{phase}", source_case_id=key,
+                               attempt_id=f"flow5:{phase}:{name}:{process.pid}", work_id=f"flow5.{phase}.{name}",
+                               pid=process.pid, operating_points=size, returncode=process.returncode)
+                if event == "native_started":
+                    mark_started()
+                    if on_invocation is not None:
+                        on_invocation(payload)
+                else:
+                    reaped = payload
+
+            returned = None
             try:
+                if on_invocation is None and cutoff is None:
+                    invoke(worker, path)
+                    mark_started()
+                else:
+                    invoke(worker, path, cutoff=cutoff, on_process=process_event)
+                returned = perf_counter()
                 points = read_attempt(path, binding, size)
+                returned_points = len(points)
                 verify_angles([point for point, _ in points], angles)
                 return points
             finally:
-                observation["timings_s"][name] = dict(deck=wrote - began, worker=returned - wrote,
-                                                       read=perf_counter() - returned)
+                if returned is not None:
+                    observation["timings_s"][name] = dict(deck=wrote - began, worker=returned - wrote,
+                                                           read=perf_counter() - returned)
+                if reaped is not None and on_invocation is not None:
+                    on_invocation(dict(reaped, status="returned" if returned_points else "failed",
+                                       operating_points_completed=returned_points))
 
         try:
             qualified_contour(prepared)
@@ -342,6 +386,12 @@ def run_flow5(mission_result, *, prepared, worker, output, enabled=True, read_ca
                 observation["timings_s"]["reconstruction"] = perf_counter() - reconstruct
         except ComparisonGap as error:
             observation.update(status="unresolved", reason=str(error))
+        except (OSError, subprocess.SubprocessError) as error:
+            if on_invocation is None:
+                raise
+            if cutoff is not None and perf_counter() >= cutoff:
+                raise NativeCutoff("Flow5 request deadline expired during dispatch") from error
+            observation.update(status="unresolved", reason=f"Flow5 comparison process failed: {error}")
         hashing = perf_counter()
         observation["artifacts"] = artifact_hashes(folder)
         observation["timings_s"]["artifact_hashes"] = perf_counter() - hashing

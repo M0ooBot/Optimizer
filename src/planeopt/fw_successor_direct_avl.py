@@ -147,6 +147,8 @@ class DirectAVLSession:
                 if banner is None or banner[1] != "3.52":
                     raise ValueError("Direct mission reference requires stock AVL 3.52")
             artifacts.update({"commands.txt": raw_deck, "stdout.txt": raw_log})
+            if self._trace is not None:
+                self._trace["point_returned"] = True
             native_s = perf_counter() - start
         except BaseException:
             self.close()

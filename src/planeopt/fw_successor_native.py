@@ -119,7 +119,8 @@ def _installation(bound, case):
     )
 
 
-def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=None, fins=True, speed_ms=None):
+def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=None, fins=True, speed_ms=None,
+                   allow_static_template=False):
     """Bind one exported flying wing to its installed cruise mass and AVL build."""
     design = Path(design_folder)
     if catalog_dir is None:
@@ -130,7 +131,8 @@ def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=Non
     if type(fins) is not bool:
         raise ValueError("fins must be a boolean")
     speed = bound.candidate.manifest.get("study", {}).get("cruise_speed_ms") if speed_ms is None else speed_ms
-    if type(speed) not in (int, float) or not isfinite(speed) or speed <= 0:
+    if (type(speed) not in (int, float) or not isfinite(speed) or speed < 0
+            or speed == 0 and not allow_static_template):
         raise ValueError("Native cruise requires the declared positive cruise speed")
     placements = {name: case.placements.get("battery") for name, case in bound.inputs.cases.items()}
     if not placements or any(station is None for station in placements.values()):

@@ -273,7 +273,7 @@ def _grid(roster, records, day_guards):
                 proposed_station_m=choice if status == "candidate" else None)
 
 
-def _report(mission, roster, records, quantities, guards):
+def _report(mission, roster, records, quantities, guards, *, routine=False):
     common = _common(roster, records, quantities, _travel(mission), guards)
     roll = [row for row in roster if row["phase"] == "roll"]
     roll_results = [records.get(row["id"], {}).get("state", {}) for row in roll]
@@ -281,10 +281,13 @@ def _report(mission, roster, records, quantities, guards):
     reported_roll = [(row["id"], sample["travel_margin_deg"]) for row, sample in zip(roll, roll_results, strict=True)
                      if _finite(sample.get("travel_margin_deg"))]
     governing_roll = min(reported_roll, key=lambda item: item[1]) if reported_roll else None
+    signed_governors = _signed_roll_governors(roll, records) if routine else None
     roll_ok = common["assessment"] in ("pass", "marginal", "fail") and "unresolved" not in roll_labels
     # The M3 matrix covers the primary launch set only. A scoped local verdict
     # never closes the aircraft's complete W5 authority requirement.
     local_roll = ("fail" if "fail" in roll_labels else "pass") if roll and roll_ok else "unresolved"
+    if routine and "fail" in roll_labels:
+        local_roll = "fail"
     launch_changes = {}
     launch_speed = {}
     if mission["launch"]:
@@ -340,7 +343,8 @@ def _report(mission, roster, records, quantities, guards):
                                       primary_matrix_assessment=local_roll, tested_settings=len([
                                           state for state in roll_results if state.get("attempts")]),
                                       requested_settings=len(roll), governing_direct_setting=governing_roll,
-                                      coverage="Primary launch roster only" if roll else "Airborne launch omitted"),
+                                      coverage="Primary launch roster only" if roll else "Airborne launch omitted",
+                                      **({"signed_governors": signed_governors} if signed_governors is not None else {})),
             "W7": _unknown("Physical stall and minimum controllable speed remain open"),
             "P1": _unknown("W7 and eligibility remain open"),
             "W9": _unknown("Final CAD installation and disc clearance remain open"),
@@ -358,6 +362,36 @@ def _report(mission, roster, records, quantities, guards):
             "Bare neutral VSM local and global support does not establish installed stall or dynamic release.",
         ],
     )
+
+
+def _signed_roll_governors(rows, records):
+    groups = {}
+    for row in rows:
+        condition = row["condition"]
+        key = condition["speed_m_s"], row["sign"]
+        groups.setdefault(key, []).append(row)
+    output = []
+    for (speed, sign), candidates in groups.items():
+        direct = []
+        unavailable = []
+        for row in candidates:
+            case = records.get(row["id"], {})
+            state = case.get("state", {})
+            margin = state.get("travel_margin_deg")
+            if (case.get("execution") == "dispatched" and state.get("assessment") in ("pass", "marginal", "fail")
+                    and _finite(margin)):
+                direct.append(dict(case_id=row["id"], parent=row["parent"], pitch_setting=row["edge"],
+                                   margin_deg=margin, assessment=state["assessment"]))
+            else:
+                unavailable.append(row["id"])
+        direct.sort(key=lambda case: (case["margin_deg"], case["case_id"]))
+        minimum = direct[0]["margin_deg"] if direct else None
+        output.append(dict(speed_m_s=speed, sign=sign, scope="all declared primary launch roles and pitch settings",
+                           coverage="complete" if not unavailable else "partial" if direct else "unresolved",
+                           governing=direct[0] if direct else None,
+                           ties=[case for case in direct if case["margin_deg"] == minimum],
+                           unavailable_case_ids=unavailable))
+    return output
 
 
 def _phase_totals(records):
@@ -379,7 +413,11 @@ def _native_counts(state):
     return dict(state.get("counts", {}))
 
 
-def _state_key(row):
+def _state_key(row, *, routine=False):
+    if routine:
+        from .fw_successor_roster import ready_off_signature
+
+        return ready_off_signature(row) if not row["dispatch_gap"] and row["mode"] == "off" else (row["id"],)
     condition = row["condition"]
     return fingerprint(dict(mode=row["mode"], condition={
         key: condition[key] for key in ("atmosphere", "mass_kg", "mass_case", "speed_m_s", "cg_xyz_m",
@@ -396,10 +434,11 @@ def _validate_case_declarations(cases, records, evidence):
 
 
 def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, inertia=None,
-                day_stall=None, run_id=None, bindings=None, observe=None, reduction=None):
+                day_stall=None, run_id=None, bindings=None, observe=None, reduction=None, roster=None,
+                routine=False, force_direct=False):
     """Run the direct roster or an explicitly scoped batch with earlier parent evidence."""
     start = perf_counter()
-    roster = build_roster(mission)
+    roster = build_roster(mission) if roster is None else roster
     cases = {row["id"]: row for row in roster}
     selected = cases.keys() if scope is None else set(scope)
     if unknown := selected - cases.keys():
@@ -459,7 +498,7 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
     helix = quantities.get("helix_angle", {}).get("wingtip_helix_min")
     records = {}
     all_records = dict(previous)
-    cache = {_state_key(row): key for key, row in previous.items()
+    cache = {_state_key(row, routine=routine): key for key, row in previous.items()
              if row["phase"] != "roll" and row["execution"] == "dispatched"}
     common = None
     roll_estimates, roll_direct = {}, {}
@@ -514,7 +553,7 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
 
                     roll_estimates, roll_direct = roll_schedule(
                         roster, all_records, travel, band, helix, common["diagnostic_roll_deg"],
-                        previous_common=reduction.previous_roll_common_deg)
+                        previous_common=reduction.previous_roll_common_deg, signed=routine)
             estimate = roll_estimates.get(key)
             parent_record = all_records.get(row["parent"])
             parent = parent_record["state"] if parent_record else None
@@ -524,7 +563,7 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             elif not _finite(band):
                 execution = "declared-gap"
                 state = dict(status="unresolved", gap="Declared pitch model band unavailable")
-            elif estimate is not None and key not in roll_direct:
+            elif estimate is not None and key not in roll_direct and not force_direct:
                 execution = "estimate-only"
                 state = dict(status="estimate-only", assessment="unresolved", attempts=[],
                              diagnostic_common_roll_deg=common["diagnostic_roll_deg"],
@@ -534,7 +573,7 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                 counts = dict(direct_evaluations=0)
             else:
                 if estimate is not None:
-                    estimate = dict(estimate, direct_reason=roll_direct[key])
+                    estimate = dict(estimate, direct_reason=roll_direct.get(key, "Requested direct recheck"))
                 execution = "dispatched"
                 offset = {"low": -band, "nominal": 0., "high": band}[row["edge"]]
                 state = solve_roll(evaluator, row["condition"], parent, offset, row["sign"],
@@ -557,11 +596,11 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             checks = _assess(row, state, quantities, travel, evaluator, inertia)
             counts = dict(direct_evaluations=0)
         else:
-            signature = _state_key(row)
-            shared = cache.get(signature)
+            signature = _state_key(row, routine=routine)
+            shared = cache.get(signature) if not force_direct else None
             if shared is None:
                 execution = "dispatched"
-                if "powered" in switches and row["mode"] in ("level", "full", "steady"):
+                if "powered" in switches and row["mode"] in ("level", "full", "steady") and not force_direct:
                     from .fw_successor_reduction_powered import trim_powered
 
                     parent = all_records.get(row["seed"], {})
@@ -569,7 +608,8 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                     state = trim_powered(evaluator, row, parent.get("state"), fallback=ancestor.get("state"),
                                          travel=travel)
                 else:
-                    seed = candidate_seed or all_records.get(row["seed"], {}).get("state")
+                    seed = (None if routine and row["mode"] == "full" else
+                            candidate_seed or all_records.get(row["seed"], {}).get("state"))
                     if candidate_seed is not None:
                         estimate = dict(estimate, seed_role="direct initial angles")
                     state = evaluator.trim(row["condition"], mode=row["mode"], initial=seed)
@@ -586,6 +626,8 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             checks = _assess(row, state, quantities, travel, evaluator, inertia)
         if estimate is not None and shared is None:
             state = dict(state, reduction_estimate=estimate)
+        if routine and shared is None and hasattr(evaluator, "describe_state"):
+            state = evaluator.describe_state(row, state)
         if execution == "dispatched" and before:
             counts.update({name: current - before.get(name, 0)
                            for name, current in evaluator.counts.items()})
@@ -609,7 +651,7 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
         if observe:
             observe(record)
     reduction_begin = perf_counter()
-    report = _report(mission, roster, all_records, quantities, guards)
+    report = _report(mission, roster, all_records, quantities, guards, routine=routine)
     return dict(schema="fw-direct-mission-m3-v1", identity=identity, identity_data=identity_data,
                 records={key: records[key] for key in cases if key in records},
                 omitted=[row["id"] for row in roster if row["id"] not in all_records],
@@ -617,13 +659,13 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                 phases=_phase_totals(records), report=report)
 
 
-def merge_mission_batches(mission, batches, *, require_complete=True):
+def merge_mission_batches(mission, batches, *, require_complete=True, roster=None, routine=False):
     """Deterministically combine separately timed batches without running a solver."""
     start = perf_counter()
     batches = list(batches)
     if not batches:
         raise ValueError("No direct mission batches supplied")
-    roster = build_roster(mission)
+    roster = build_roster(mission) if roster is None else roster
     first = batches[0]
     identity_data = first["identity_data"]
     if identity_data["mission"] != fingerprint(mission):
@@ -659,7 +701,7 @@ def merge_mission_batches(mission, batches, *, require_complete=True):
         if record["execution"] == "reused":
             producer = ordered.get(record["shared_from"])
             if (producer is None or producer["execution"] != "dispatched"
-                    or _state_key(record) != _state_key(producer)
+                    or _state_key(record, routine=routine) != _state_key(producer, routine=routine)
                     or state_hash(record) is None or state_hash(record) != state_hash(producer)):
                 raise ValueError(f"Reused observation has a different or absent source: {record['id']}")
         if record["phase"] != "roll" or record["execution"] not in ("dispatched", "estimate-only"):
@@ -674,7 +716,7 @@ def merge_mission_batches(mission, batches, *, require_complete=True):
             raise ValueError(f"Roll setting used a different common-travel basis: {record['id']}")
     if any(state_hash(record) is None for record in ordered.values()):
         raise ValueError("Mission batch observation evidence does not match its digest")
-    report = _report(mission, roster, ordered, quantities, guards)
+    report = _report(mission, roster, ordered, quantities, guards, routine=routine)
     return dict(schema=first["schema"], identity=identity, identity_data=identity_data, records=ordered,
                 omitted=omitted, worker_elapsed_s=[batch.get("elapsed_s") for batch in batches],
                 phases=_phase_totals(ordered), report=report, reduction_s=perf_counter()-start)
