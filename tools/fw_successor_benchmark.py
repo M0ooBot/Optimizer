@@ -167,8 +167,10 @@ def prepare(root, fixtures):
 
 
 def measure(args):
-    if os.sched_getaffinity(0) != set(range(8)) or any(os.environ.get(var) != "1" for var in THREADS):
-        raise ValueError("The protocol requires CPUs 0-7 and math thread limits of one")
+    first_cpu, last_cpu = (18, 22) if args.m6_affinity else (0, 7)
+    if os.sched_getaffinity(0) != set(range(first_cpu, last_cpu + 1)) or any(
+            os.environ.get(var) != "1" for var in THREADS):
+        raise ValueError(f"The protocol requires CPUs {first_cpu}-{last_cpu} and math thread limits of one")
     if digest(args.avl) != SOURCE_AVL_SHA256:
         raise ValueError("AVL executable hash does not match the frozen protocol")
     args.output.mkdir()
@@ -234,6 +236,7 @@ def main():
     for name in ("fixtures", "avl", "output", "protocol"):
         run.add_argument(name, type=Path)
     run.add_argument("source")
+    run.add_argument("--m6-affinity", action="store_true", help="Require the M6 CPU set 18-22")
     server = sub.add_parser("_server")
     for name in ("design", "catalog", "avl"):
         server.add_argument(name, type=Path)
