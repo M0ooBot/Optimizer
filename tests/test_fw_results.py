@@ -117,10 +117,14 @@ def test_compact_full_mcp_reader_returns_same_data_with_native_plot(tmp_path, mo
     assert index.read_bytes() == original
 
 
-def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path):
+@pytest.mark.parametrize("stale", [None, "identity", "selected_state", "compared_case", "state_hash"])
+def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, stale):
+    from planeopt.fw_results_adapters import saved_fingerprint
+    from planeopt.mvp_server import mission_stability_summary
+
     design = tmp_path / "design"
     source = {
-        "cruise": dict(id="cruise", execution="dispatched", phase="cruise", mode="off", state=dict(status="supported"),
+        "cruise": dict(id="cruise", execution="dispatched", phase="cruise", mode="off", state=dict(status="supported", state_id=7),
                        condition=dict(day="warm", mass_case="expected", placement="forward")),
         "gap": dict(execution="declared-gap", dispatch_gap="Not requested", state=dict(status="unresolved")),
         "unresolved": dict(execution="dispatched", state=dict(status="unresolved", aero_status="supported",
@@ -133,12 +137,27 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path):
                      eligible=[dict(case_id="cruise")])
     distribution = dict(columns=["left_m", "right_m", "lift_n", "induced_drag_n"],
                         projected_strips=[[-.5, .5, 1., .1]])
-    flow = dict(schema="fw-successor-flow5-v1", enabled=True, selection={"cruise": selection},
-                comparisons=dict(cruise=dict(status="compared", pitch_discrepancy=True,
-                                             pitch_difference_nm=-.19, hypothetical_pitch_residual_nm=-.2,
-                                             distribution=distribution)))
+    identity_data = {"run_id": "mission"}
+    identity = saved_fingerprint(identity_data)
+    state_hash = saved_fingerprint(source["cruise"]["state"])
+    source["cruise"]["observation_hashes"] = {"full": state_hash}
+    binding = dict(case_id="cruise", state_id=7, state_sha256=state_hash)
+    flow = dict(schema="fw-successor-flow5-v1", mission_identity=identity, enabled=True,
+                selection={"cruise": selection},
+                comparisons=dict(cruise=dict(case_id="cruise", binding=binding, status="compared",
+                                             pitch_discrepancy=True, pitch_difference_nm=-.19,
+                                             hypothetical_pitch_residual_nm=-.2, distribution=distribution)))
+    if stale == "identity":
+        flow["mission_identity"] = "foreign"
+    elif stale == "selected_state":
+        selection["selected"]["state_id"] = 999999
+    elif stale == "compared_case":
+        flow["comparisons"]["cruise"]["case_id"] = "gap"
+    elif stale == "state_hash":
+        binding["state_sha256"] = "0"*64
     _write_result(design, "b19", "mission", kind="mission", mission={}, counts={"native_invocations": 8},
-                  mission_result=dict(records=source, report=dict(grid=dict(status="inconclusive"))), flow5=flow,
+                  mission_result=dict(records=source, identity=identity, identity_data=identity_data,
+                                      report=dict(grid=dict(status="inconclusive"))), flow5=flow,
                   jobs=[dict(submitted=10., started=11.5)])
     index = inspect_saved(design, "mission", "list_results")
     assert index["summary"]["mission"]["state_counts"] == dict(supported=1, **{
@@ -150,8 +169,14 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path):
         "cruise": "available", "gap": "unavailable", "unresolved": "partial",
         "alias": "available", "estimate": "partial",
     }
-    assert len(index["gaps"]) == 3
     assert next(c for c in index["cases"] if c["case_id"] == "alias")["shared_from"] == "cruise"
+    if stale:
+        assert not index["plots"] and not index["warnings"]
+        assert len(index["gaps"]) == 4
+        flow_phase = mission_stability_summary(design, "mission")["flow5"]["phases"]["cruise"]
+        assert flow_phase["status"] == "unavailable" and "discrepancies" not in flow_phase
+        return
+    assert len(index["gaps"]) == 3
     warning, = index["warnings"]
     assert warning["case_id"] == "cruise" and warning["state_id"] == 7 and warning["diagnostic_only"]
     assert warning["warning"] == "flow5_pitch_discrepancy"
@@ -205,3 +230,150 @@ def test_saved_m2_vsm_plot_and_peak_keep_unsupported_rows(tmp_path, gap):
     else:
         assert wing["angle_bracket_deg"] == [0., 4.]
     assert low_speed["physical_stall"] == "unresolved"
+
+
+def test_hand_launch_w7_fit_is_read_from_saved_requirement_without_changing_verdict(tmp_path):
+    design = tmp_path / "design"
+    fit = dict(v_stall_ms=9.054, linear_load_sample_alpha_deg=[0., 4.],
+               linear_load_sample_cl=[-.0381, .1111], linear_load_sample_speed_ms=9.649435,
+               cl_at_first_section_stall=.7269, first_section_validated=True,
+               stations_y=[-.1, .1], stations_cl_at_stall=[.7, .9], stations_cl_max=[1., 1.])
+    check = dict(status="fails", margin=-.054, expected_margin=-.054, units="m/s", reason="Exceeded limit")
+    row = dict(check, checks={"stall_speed": dict(check, cases=[fit]), "pitch_trim_throw": {"status": "passes"}},
+               criteria=["stall_speed", "pitch_trim_throw"])
+    index = _write_result(design, "revision", "evaluation", kind="evaluation", departure="hand_launch",
+                          requirements={"custom-W7": row})
+    before = index.read_bytes()
+    result = inspect_saved(design, "evaluation", "list_results")
+    warning = result["warnings"][0]
+    assert warning["warning"] == "outside_fit_range" and warning["historical"]
+    assert warning["criterion"] == "custom-W7" and warning["reported_speed_ms"] == 9.054
+    case = inspect_saved(design, "evaluation", "get_operating_point", case_id="warm/expected")
+    assert case["case"]["observations"][0]["outcome"] == "fails"
+    assert result["summary"]["requirements"]["custom-W7"]["margin"] == -.054
+    fit_id = "warm/expected:stall.fit_inputs"
+    assert fit_id in warning["plot_ids"]
+    assert inspect_saved(design, "evaluation", "get_spanwise_data", evidence_id=fit_id)["rows"][1]["cl"] == .1111
+    assert index.read_bytes() == before
+
+
+def test_mission_identity_and_truncated_result_are_scoped_to_the_selected_run(tmp_path):
+    import gzip
+    from planeopt.mvp_server import mission_stability_summary
+
+    design = tmp_path / "design"
+    run = design / "runs" / "native"
+    run.mkdir(parents=True)
+    saved = dict(mission_result=dict(identity_data=dict(run_id="native"), records={}))
+    archive = gzip.compress(json.dumps(saved).encode())
+    native = run / "result.json.gz"
+    native.write_bytes(archive)
+    result = inspect_saved(design, "native", "list_results")
+    assert result["run"]["run_id_verified"] and not result["run"]["owner_verified"]
+    copied = run.with_name("copied")
+    copied.mkdir()
+    (copied / native.name).write_bytes(archive)
+    with pytest.raises(EvidenceError, match="identity or owner"):
+        inspect_saved(design, "copied", "list_results")
+    with pytest.raises(EvidenceError, match="identity or owner"):
+        mission_stability_summary(design, "copied")
+    native.write_bytes(archive[:-6])
+    with pytest.raises(EvidenceError, match="Saved index unavailable"):
+        inspect_saved(design, "native", "list_results")
+    assert {row["run_id"] for row in list_saved_runs(design)["unavailable"]} == {"native", "copied"}
+
+
+@pytest.mark.parametrize("corruption", [None, "swapped", "full_hash", "missing_partition", "reuse"])
+def test_mission_dense_evidence_binding_is_scoped_and_independently_available(tmp_path, corruption):
+    import gzip
+    from hashlib import sha256
+    from zipfile import ZipFile
+
+    from planeopt.fw_results_adapters import saved_fingerprint
+    from test_fw_successor_store import _strip
+
+    design = tmp_path / "design"
+    run_id = "mission"
+    route = design / "runs" / run_id
+    route.mkdir(parents=True)
+    records, evidence, blob_index = {}, {}, {}
+    with ZipFile(route / "evidence-000.zip", "w") as archive:
+        for case_id in ("a", "b"):
+            state = dict(status="supported", loads=dict(support="direct", strips=[_strip(1)]))
+            full = saved_fingerprint(state)
+            dense = dict(id=case_id, execution="dispatched", state=state, observation_hashes={"full": full})
+            raw = json.dumps(dense, sort_keys=True).encode()
+            key = sha256(raw).hexdigest()
+            archive.writestr(key, gzip.compress(raw))
+            records[case_id] = dict(dense, state=dict(status="supported", loads=dict(support="direct")))
+            evidence[case_id] = dict(case=key)
+            blob_index[key] = "evidence-000.zip"
+    records["alias"] = dict(records["a"], id="alias", execution="reused", shared_from="a")
+    if corruption == "swapped":
+        evidence["a"]["case"] = evidence["b"]["case"]
+    elif corruption == "full_hash":
+        records["a"]["observation_hashes"] = {"full": "0"*64}
+    elif corruption == "missing_partition":
+        blob_index.pop(evidence["a"]["case"])
+    elif corruption == "reuse":
+        records["alias"]["observation_hashes"] = {"full": "9"*64}
+    saved = dict(run_id=run_id, mission={}, mission_result={"records": records}, evidence=evidence,
+                 blob_index=blob_index)
+    (route / "result.json").write_text(json.dumps(saved), "utf-8")
+    action = lambda command, **kwargs: inspect_saved(design, run_id, command, **kwargs)
+    native = lambda case: action("get_spanwise_data", evidence_id=f"{case}:native-strips")
+    assert native("b")["total_rows"] == 1
+    if corruption in ("swapped", "full_hash"):
+        with pytest.raises(EvidenceError, match="source case or observation hash"):
+            native("a")
+    elif corruption == "missing_partition":
+        scoped = action("list_results", case_id="a")
+        assert not scoped["series"] and scoped["gaps"][0]["status"] == "unavailable"
+    elif corruption == "reuse":
+        assert native("a")["total_rows"] == 1
+        assert "declared direct source" in action("list_results", case_id="alias")["gaps"][0]["reason"]
+    else:
+        assert native("alias")["source_case_id"] == "a"
+
+
+def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_path):
+    from planeopt.fw_successor_store import save_successor_run
+    from test_fw_successor_store import _strip
+
+    design = tmp_path / "design"
+    design.mkdir()
+    case_id = "cruise"
+    evidence_id = "cruise:native-strips"
+    rows = []
+    for index, (lo, hi, name) in enumerate(((-.5, 0., "wing left"), (0., .5, "wing right"))):
+        rows.append(dict(_strip(index + 1), surface=name, force_wind_n=[0, 0, -.5],
+                         edge_start_xyz_m=[0, lo, 0], edge_end_xyz_m=[0, hi, 0]))
+    loads = dict(
+        support="available",
+        condition=dict(power_mode="off", speed_ms=8., pressure_pa=100000., temperature_k=295.,
+                       density_kg_m3=1.2, thrust_n=0., fins=False),
+        axes=dict(wind=["along velocity", "right at zero sideslip", "down normal to velocity"],
+                  geometry=["aft", "right", "up"]),
+        state=dict(alpha_deg=3., pitch_deg=1., roll_deg=0., cg_xyz_m=[.2, 0, 0]),
+        totals=dict(lift_n=1., coefficients=dict(CLtot=.3, Beta=0.)),
+        closure=dict(wind_strip_residual_n=[0., 0., 0.], tolerance_n=.0001),
+        solver=dict(method="stock AVL direct trim"),
+        strips=rows,
+    )
+    fixture = dict(kind="fw_successor", revision="b19",
+                   geometry=dict(reference_dimensions=dict(area_m2=.2, span_m=1., chord_m=.2),
+                                 surfaces=[dict(name="wing left"), dict(name="wing right")]),
+                   bindings=dict(input_hashes={"sections.json": "0"*64}),
+                   cases=[dict(case_id=case_id, status="completed", loads=loads)])
+    fields = dict(case_id=case_id, evidence_id=evidence_id)
+    comparison = dict(before=dict(run_id="parent", **fields), after=dict(run_id="child", **fields))
+    for run_id, extra in [("parent", {}), ("child", dict(parent_run_id="parent", comparison=comparison))]:
+        save_successor_run(design, dict(fixture, run_id=run_id, **extra), inputs=None, artifacts=None,
+                           check=lambda: None, run_id=run_id)
+    filtered = inspect_saved(design, "child", "list_results", quantity="native-strips", support="available")
+    assert [item["plot_id"] for item in filtered["plots"]] == [evidence_id]
+    item, = inspect_saved(design, "child", "list_results", section="comparisons")["comparisons"]
+    assert item["other_run_id"] == "parent"
+    result = inspect_saved(design, "child", "compare_distributions", **fields, other_run_id="parent",
+                           other_case_id=case_id, other_evidence_id=evidence_id)
+    assert result["overlay_allowed"] and result["center_share_delta_pp"] == 0.

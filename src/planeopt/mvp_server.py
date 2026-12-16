@@ -434,28 +434,9 @@ def evaluation_summary(record, result_path):
 
 def mission_stability_summary(design, run_id):
     """Read saved stability and flow5 evidence under the owning design."""
-    from .fw_successor_flow_view import flow5_overview
-    from .fw_successor_stability_view import cruise_stability_overview, read_saved_mission
+    from .fw_results import saved_mission_overview
 
-    runs = design / "runs"
-    if runs.resolve().parent != design.resolve():
-        raise ValueError("Run directory leaves the design folder")
-    run = child(runs, run_id)
-    for name in ("result.json", "result.json.gz"):
-        path = run / name
-        if not path.is_file():
-            continue
-        if path.resolve().parent != run.resolve():
-            raise ValueError(f"Result leaves its owning run {run_id}")
-        saved = read_saved_mission(path)
-        summary = dict(run_id=run_id, result=str(path))
-        if overview := cruise_stability_overview(saved):
-            summary["cruise_stability"] = overview
-        if flow5 := flow5_overview(saved):
-            summary["flow5"] = flow5
-        if "cruise_stability" in summary or "flow5" in summary:
-            return summary
-    raise ValueError(f"No readable cruise stability summary for {run_id}")
+    return saved_mission_overview(design, run_id)
 
 
 def comparison_summary(record, result_path):

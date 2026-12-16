@@ -170,6 +170,32 @@ def development(record, catalog):
     ]
 
 
+def _full_w7(identifier, requirement, catalog):
+    checks = mappings(requirement.get("checks"))
+    if "stall_speed" not in (requirement.get("criteria") or []) and not (
+            "stall_speed" in checks or identifier == "W7"):
+        return None, []
+    criterion = mappings(checks.get("stall_speed")) or requirement
+    saved = mappings(criterion.get("conditional_evidence")) or criterion
+    candidates = [saved, *(saved.get("cases") or [])]
+    fit = next((row for row in candidates
+                if isinstance(row, dict) and isinstance(row.get("linear_load_sample_alpha_deg"), list)), None)
+    if fit is None:
+        return None, []
+    case_id = FULL_STALL_CASE
+    case = next((row for row in catalog["cases"] if row["case_id"] == case_id), None)
+    if case is None:
+        case = dict(case_id=case_id, support="available", condition=dict(historical=True))
+        catalog["cases"].append(case)
+    row = dict(fields(criterion, ("status", "reason", "margin", "expected_margin", "units", "limit")),
+               value=fit.get("v_stall_ms"))
+    entry = dict(criterion="stall_speed", requirement_id=identifier, detail=fit,
+                 row=row, state=fit.get("state"), outcome=criterion.get("status"), condition=case["condition"])
+    ids = _stall(case_id, entry, catalog)
+    case.setdefault("observations", []).append(_assessment(entry, ids))
+    return case_id, ids
+
+
 def full(record, catalog):
     for day, flight in mappings(record.get("flight_evidence")).items():
         if not isinstance(flight, dict):
@@ -208,8 +234,10 @@ def full(record, catalog):
             continue
         catalog["summary"].setdefault("requirements", {})[identifier] = fields(
             row, ("status", "margin", "expected_margin", "units", "reason", "value", "limit", "case"))
+        stall_case, ids = _full_w7(identifier, row, catalog) if record.get("departure") == "hand_launch" else (None, [])
         if row.get("status") in ("fail", "fails"):
             catalog["warnings"].append(dict(warning="requirement_failure", severity="high", criterion=identifier,
+                                            case_id=stall_case, inspect=ids,
                                             **fields(row, ("reason", "value", "limit", "margin", "units"))))
     for name in ("mass_cases", "catalog_mass_differences"):
         if name in record:
@@ -247,6 +275,21 @@ def successor(record, catalog):
         {name: {key: value for key, value in reference.items() if key != "events"}
          for name, reference in record.get("references", {}).items()})
     catalog["raw_artifacts"] = record.get("raw_artifacts", [])
+    comparison = mappings(record.get("comparison"))
+    if not comparison:
+        return
+    before, after = (mappings(comparison.get(key)) for key in ("before", "after"))
+    if (before.get("run_id") != record.get("parent_run_id") or after.get("run_id") != record.get("run_id")
+            or after.get("case_id") not in {case["case_id"] for case in catalog["cases"]}):
+        catalog["gaps"].append(dict(quantity="parent comparison", status="unavailable",
+                                    reason="The saved comparison does not match its parent and child references."))
+        return
+    evidence_id, other_evidence_id = after.get("evidence_id"), before.get("evidence_id")
+    status = "available" if evidence_id and other_evidence_id else "partial"
+    catalog["comparisons"].append(dict(
+        comparison, status=status, case_id=after.get("case_id"), evidence_id=evidence_id,
+        other_run_id=before["run_id"], other_case_id=before.get("case_id"), other_evidence_id=other_evidence_id,
+    ))
 
 
 def _mission_case(case_id, source):
@@ -463,10 +506,56 @@ def mission_blob(route, descriptor):
     return raw
 
 
+def saved_fingerprint(value):
+    """Use the mission publisher's canonical observation digest."""
+    return sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def _check_source_case(records, evidence, case_id):
+    row = mappings(records.get(case_id))
+    observation = mappings(row.get("observation_hashes"))
+    if row.get("id") != case_id:
+        raise EvidenceError("Dense operating point does not match its saved case identity")
+    source_id = case_id
+    if row.get("execution") == "reused":
+        source_id = row.get("shared_from")
+        source = mappings(records.get(source_id))
+        if (not source_id or source_id == case_id or mappings(evidence.get(case_id)).get("case")
+                or not source or source.get("id") != source_id or source.get("execution") != "dispatched"
+                or source.get("observation_hashes") != observation):
+            raise EvidenceError("Saved reuse does not match its declared direct source and observation hashes")
+    source_blob = mappings(evidence.get(source_id)).get("case")
+    if source_blob is None:
+        raise EvidenceError("Dense operating point is absent from the saved case evidence index")
+    full = observation.get("full")
+    if not isinstance(full, str) or not SHA256.fullmatch(full):
+        raise EvidenceError("Dense operating point lacks its saved full observation hash")
+    return source_id, source_blob, full
+
+
+def _case_blob(route, descriptor, *, source_case_id, observation_sha256):
+    try:
+        decoded = json.loads(mission_blob(route, descriptor))
+        state = decoded.get("state") if isinstance(decoded, dict) else None
+        if (not isinstance(state, dict) or decoded.get("id") != source_case_id
+                or mappings(decoded.get("observation_hashes")).get("full") != observation_sha256
+                or saved_fingerprint(state) != observation_sha256):
+            raise EvidenceError("Dense operating point does not match its saved source case or observation hash")
+    except (TypeError, ValueError) as error:
+        if isinstance(error, EvidenceError):
+            raise
+        raise EvidenceError("Invalid dense operating point in saved evidence") from error
+    return decoded
+
+
 def mission_rows(dataset, route):
     descriptor = dataset["_mission_blob"]
-    data = json.loads(mission_blob(route, descriptor))
     kind = dataset["quantity"]
+    if kind.startswith("vsm-"):
+        data = json.loads(mission_blob(route, descriptor))
+    else:
+        data = _case_blob(route, descriptor, source_case_id=dataset["source_case_id"],
+                          observation_sha256=dataset["observation_sha256"])
     if kind == "vsm-lift-curve":
         return vsm_sample_rows(data["samples"])
     if kind == "vsm-strips":
@@ -481,12 +570,31 @@ def mission_rows(dataset, route):
     return profile_rows(rows)
 
 
-def mission_inventory(record, catalog):
+def mission_inventory(record, catalog, route):
     from .fw_successor_store import _STRIP_UNITS
 
     index = mappings(record.get("blob_index"))
     evidence = mappings(record.get("evidence"))
-    installation = mappings(record["mission"].get("installation"))
+    mission_spec = mappings(record.get("mission"))
+    records = mappings(record["mission_result"].get("records"))
+    installation = mappings(mission_spec.get("installation"))
+    parts = {}
+
+    def indexed_blob(key):
+        descriptor = _index_blob(index, key)
+        name = descriptor["part"]
+        if name not in parts:
+            try:
+                parts[name] = owned_path(route / name).is_file()
+            except EvidenceError:
+                parts[name] = False
+        if not parts[name]:
+            raise EvidenceError("Indexed evidence partition is unavailable in this run")
+        return descriptor
+
+    def gap(case_id, quantity, error):
+        catalog["gaps"].append(dict(case_id=case_id, quantity=quantity, status="unavailable", reason=str(error)))
+
     if installation:
         catalog["geometry"]["installation"] = {
             **installation,
@@ -504,45 +612,104 @@ def mission_inventory(record, catalog):
         case_id = case["case_id"]
         point = case.get("point", {})
         attempt_record = mappings(evidence.get(case_id))
-        source_case_id = point.get("shared_from")
-        case_source = attempt_record if attempt_record.get("case") else mappings(evidence.get(source_case_id))
-        case_blob = case_source.get("case")
-        if case_blob and index:
-            prefix = dict(case_id=case_id, precision="saved model precision", case_support=case["support"],
-                          source_case_id=source_case_id or case_id, _mission_blob=_index_blob(index, case_blob))
-            state = mappings(point.get("state"))
-            if state.get("loads") and state["loads"].get("support"):
-                catalog["series"].append(dict(prefix, evidence_id=f"{case_id}:native-strips", quantity="native-strips",
-                                              method="AVL", units={**_STRIP_UNITS, **_NATIVE_DERIVED},
-                                              axes=state["loads"].get("axes"), support="available"))
-            profile = mappings(state.get("profile"))
-            if profile.get("coverage"):
-                catalog["series"].append(dict(
-                    prefix, evidence_id=f"{case_id}:profile-strips", quantity="profile-strips",
-                    method="NeuralFoil", units=_PROFILE_COLS,
-                    support="available" if profile.get("status") == "complete" else "partial",
-                    plot=dict(x="y_m", y="profile_drag_n", title="NeuralFoil matched strip profile drag"),
-                ))
+        state = mappings(point.get("state"))
+        loads, profile = mappings(state.get("loads")), mappings(state.get("profile"))
+        if loads.get("support") or profile.get("coverage"):
+            try:
+                source_case_id, digest, observation = _check_source_case(records, evidence, case_id)
+                descriptor = indexed_blob(digest)
+            except EvidenceError as error:
+                gap(case_id, "dense operating point", error)
+            else:
+                prefix = dict(case_id=case_id, precision="saved model precision", case_support=case["support"],
+                              source_case_id=source_case_id, observation_sha256=observation, _mission_blob=descriptor)
+                if loads.get("support"):
+                    catalog["series"].append(dict(
+                        prefix, evidence_id=f"{case_id}:native-strips", quantity="native-strips", method="AVL",
+                        units={**_STRIP_UNITS, **_NATIVE_DERIVED}, axes=loads.get("axes"), support="available"))
+                if profile.get("coverage"):
+                    catalog["series"].append(dict(
+                        prefix, evidence_id=f"{case_id}:profile-strips", quantity="profile-strips",
+                        method="NeuralFoil", units=_PROFILE_COLS,
+                        support="available" if profile.get("status") == "complete" else "partial",
+                        plot=dict(x="y_m", y="profile_drag_n", title="NeuralFoil matched strip profile drag"),
+                    ))
         for attempt_id, attempt in mappings(attempt_record.get("attempts")).items():
             native = mappings(attempt.get("native"))
             for artifact_id in ("body.txt", "cpoml.dat", "stability.txt", "strips.txt", "totals.txt", "commands.txt"):
-                if native.get(artifact_id) and index:
-                    descriptor = _index_blob(index, native[artifact_id])
-                    catalog["raw_artifacts"].append(dict(case_id=case_id, artifact_id=f"{attempt_id}:{artifact_id}",
-                                                          content_type="text/plain", **descriptor))
+                if native.get(artifact_id):
+                    try:
+                        descriptor = indexed_blob(native[artifact_id])
+                    except EvidenceError as error:
+                        gap(case_id, f"solver artifact {attempt_id}:{artifact_id}", error)
+                    else:
+                        catalog["raw_artifacts"].append(dict(case_id=case_id, artifact_id=f"{attempt_id}:{artifact_id}",
+                                                            content_type="text/plain", **descriptor))
             catalog["diagnostics"].setdefault("attempts", []).append(
                 dict(case_id=case_id, task_id=str(attempt_id), state_sha256=attempt.get("state"),
                      native_output_count=len(native)))
     vsm = mappings(record.get("vsm"))
-    if vsm.get("blob") and index:
+    if vsm.get("blob"):
         case_id = "low-speed.vsm"
-        info = dict(vsm, condition=mappings(record["mission"].get("low_speed")))
+        info = dict(vsm, condition=mappings(mission_spec.get("low_speed")))
         support = _index_vsm_case(info, catalog, case_id)
-        for name, units in (("vsm-lift-curve", _VSM_COLS), ("vsm-strips", _VSM_STRIP_COLS)):
-            catalog["series"].append(dict(
-                case_id=case_id, evidence_id=f"{case_id}:{name}", quantity=name, method="VSM",
-                units=units, support=support, _mission_blob=_index_blob(index, vsm["blob"])))
+        try:
+            descriptor = indexed_blob(vsm["blob"])
+        except EvidenceError as error:
+            gap(case_id, "low-speed arrays", error)
+        else:
+            for name, units in (("vsm-lift-curve", _VSM_COLS), ("vsm-strips", _VSM_STRIP_COLS)):
+                catalog["series"].append(dict(
+                    case_id=case_id, evidence_id=f"{case_id}:{name}", quantity=name, method="VSM",
+                    units=units, support=support, _mission_blob=descriptor))
 
+
+
+def bound_flow5_overview(record, read_overview):
+    """Check phases against the mission index before exposing comparisons or their numeric claims."""
+    overview = read_overview(record)
+    if not overview:
+        return {}
+    mission = mappings(record.get("mission_result"))
+    identity = mission.get("identity")
+    # Legacy standalone receipts remain inspectable with their original summary.
+    # They cannot advertise bound series without the associated mission.
+    if identity is None:
+        return overview
+    diagnostic = mappings(record.get("flow5"))
+    identity_data = mappings(mission.get("identity_data"))
+    records = mappings(mission.get("records"))
+    identity_matches = diagnostic.get("mission_identity") == identity
+    if identity_data:
+        identity_matches = identity_matches and saved_fingerprint(identity_data) == identity
+    for phase, saved in overview["phases"].items():
+        selection = mappings(saved.get("selected"))
+        compare = mappings(mappings(diagnostic.get("comparisons")).get(phase))
+        binding = mappings(compare.get("binding"))
+        case_id, state_id = selection.get("case_id"), selection.get("state_id")
+        case = mappings(records.get(case_id))
+        full = mappings(case.get("observation_hashes")).get("full")
+        mismatch = not identity_matches
+        if selection:
+            mismatch |= (case.get("id") != case_id or type(state_id) is not int
+                         or mappings(case.get("state")).get("state_id") != state_id)
+        if compare:
+            mismatch |= compare.get("case_id") != case_id
+        if binding or saved["status"] == "compared":
+            mismatch |= (binding.get("case_id") != case_id or binding.get("state_id") != state_id
+                         or not isinstance(full, str) or not SHA256.fullmatch(full)
+                         or binding.get("state_sha256") != full)
+        if mismatch:
+            saved["status"] = "unavailable"
+            saved["reported_selection"] = saved["selected"]
+            saved["selected"] = None
+            saved["binding_verified"] = False
+            saved["warnings"] = ["The saved flow5 diagnostic does not match its mission, selected case or AVL state."]
+            saved["evidence_links"] = fields(saved["evidence_links"], ("Selection evidence",))
+            saved.pop("discrepancies", None)
+        elif binding and saved["status"] == "compared":
+            saved["binding_verified"] = True
+    return overview
 
 
 def flow5(record, catalog, overview):
@@ -551,6 +718,15 @@ def flow5(record, catalog, overview):
     for phase, saved in overview["phases"].items():
         selected = saved.get("selected") or {}
         case_id = selected.get("case_id")
+        if saved.get("binding_verified") is False:
+            catalog["gaps"].append(dict(case_id=mappings(saved.get("reported_selection")).get("case_id"),
+                                        quantity=f"flow5 {phase} binding", status="unavailable",
+                                        reason=saved["warnings"][0]))
+            continue
+        if saved.get("binding_verified") is not True and saved["status"] == "compared":
+            catalog["gaps"].append(dict(case_id=case_id, quantity=f"flow5 {phase} binding", status="unavailable",
+                                        reason="The legacy diagnostic has no verifiable mission binding."))
+            continue
         comparison = mappings(mappings(diagnostic.get("comparisons")).get(phase))
         distribution = mappings(comparison.get("distribution"))
         columns = distribution.get("columns")
@@ -730,3 +906,91 @@ def vsm_events(samples, strips):
         return dict(local=gap, wing=gap, branches=results)
     gap = dict(status="unresolved", reason="no_saved_samples")
     return dict(local=gap, wing=gap)
+
+def _native_surface(name):
+    if name in ("wing", "wing left", "wing right"):
+        return "wing"
+    if isinstance(name, str) and name.startswith(("fin ", "tip fin ", "tip_fin_")):
+        return name
+    return None
+
+
+def native_comparison(case, dataset, rows, record):
+    """Adapt verified native strips and their declared AVL state to the force comparison."""
+    if dataset["quantity"] != "native-strips" or not (dataset.get("_curve") or dataset.get("_mission_blob")):
+        return case, rows, {}
+    mission = bool(dataset.get("_mission_blob"))
+    geometry = mappings(record.get("geometry"))
+    mission_identity = mappings(mappings(record.get("mission_result")).get("identity_data"))
+    bindings = mappings(mission_identity.get("solver") if mission else record.get("bindings"))
+    case_point = mappings(case.get("point"))
+    state = mappings(case_point.get("state")) if mission else {}
+    loads = mappings(state.get("loads")) if mission else case_point
+    declared = mappings(loads.get("condition"))
+    load_state = mappings(loads.get("state"))
+    totals = mappings(loads.get("totals"))
+    coeffs = mappings(totals.get("coefficients"))
+    source_condition = mappings(case.get("condition"))
+    closure = mappings(loads.get("closure"))
+    axes = mappings(loads.get("axes"))
+    reference = mappings(mappings(state.get("avl")).get("reference"))
+    dims = reference.get("dimensions") if mission else geometry.get("reference_dimensions")
+    origin = reference.get("point_geometry_m") if mission else load_state.get("cg_xyz_m")
+    mode = state.get("mode") if mission else declared.get("power_mode")
+    verified = case.get("support") == "available" and bool(loads.get("support"))
+    permitted_axes = (axes.get("wind") == ["along velocity", "right at zero sideslip", "down normal to velocity"]
+                      and axes.get("geometry") == ["aft", "right", "up"])
+    residual = closure.get("wind_strip_residual_n")
+    tolerance = closure.get("tolerance_n")
+    closed = (_finite(tolerance) and tolerance > 0 and isinstance(residual, (list, tuple)) and len(residual) == 3
+              and all(_finite(value) and abs(value) <= tolerance for value in residual))
+    inventory = (mappings(mappings(state.get("avl")).get("mesh")) if mission else geometry).get("surfaces", [])
+    names = [_native_surface(row.get("name")) for row in inventory]
+    surfaces = sorted(set(names)) if names and all(names) else None
+    normalized_rows = []
+    for row in rows:
+        surface = _native_surface(row.get("surface"))
+        supported = bool(surface and permitted_axes and closed and _finite(row.get("lift_n"))
+                         and row.get("support") in (None, "available", "supported")
+                         and row.get("operating_supported") is not False)
+        normalized_rows.append(dict(row, surface=surface, support="available" if supported else "unsupported"))
+    observed_surfaces = {row["surface"] for row in normalized_rows}
+    verified = verified and surfaces is not None and set(surfaces) == observed_surfaces
+    wing_edges = [y for row in normalized_rows if row["surface"] == "wing"
+                  for y in (row["y_left_m"], row["y_right_m"])]
+    lo, hi = (min(wing_edges), max(wing_edges)) if wing_edges else (0.0, 0.0)
+    span = hi if hi > 0 and abs(hi + lo) <= 1e-8 else None
+    section_digest = mappings(bindings.get("input_hashes")).get("sections.json")
+    fins = declared.get("fins", bindings.get("fins"))
+    geometry_id = (saved_fingerprint(dict(sections=section_digest, fins=fins))
+                   if isinstance(section_digest, str) and SHA256.fullmatch(section_digest) and type(fins) is bool
+                   else None)
+    atmosphere_source = mappings(source_condition.get("atmosphere")) if mission else declared
+    atmosphere = fields(atmosphere_source, ("pressure_pa", "temperature_k", "density_kg_m3", "dynamic_viscosity_pa_s"))
+    thrust = state.get("thrust_body_n") if mission else declared.get("thrust_n")
+    if mode == "off" and (thrust == 0. or isinstance(thrust, (tuple, list)) and list(thrust) == [0., 0., 0.]):
+        power = "off"
+    elif mode and isinstance(thrust, (tuple, list)) and len(thrust) == 3 and all(map(_finite, thrust)):
+        power = dict(mode=mode, thrust_body_n=list(thrust))
+    else:
+        power = None
+    commands = dict(elevator=load_state.get("pitch_deg"), aileron=load_state.get("roll_deg"))
+    solver = mappings(loads.get("solver"))
+    initialization = "stock AVL linear operating state" if solver.get("method") == "stock AVL direct trim" else None
+    conditions = dict(
+        geometry_hash=geometry_id, surface_inclusion=surfaces, reference_frame="wind axes" if permitted_axes else None,
+        normalization="absolute lift in N" if permitted_axes else None, reference_dimensions=dims,
+        axes_reference=origin, speed_ms=declared.get("speed_ms"), atmosphere=atmosphere,
+        sideslip_deg=coeffs.get("Beta"), power=power, controls_deg=commands,
+        trim_basis=f"AVL {mode} force and moment equilibrium" if mode else None,
+        initialization=initialization, alpha_deg=load_state.get("alpha_deg"), lift_n=totals.get("lift_n"),
+        projected_semispan_m=span, span_basis="AVL CPOML projected strip domain",
+    )
+    comparison_case = dict(case, status="supported" if verified and closed else "unavailable",
+                           comparison_conditions=conditions, lift_n=totals.get("lift_n"),
+                           aircraft_cl=coeffs.get("CLtot"))
+    series = dict(quantity="wind_axis_lift", quantity_units="N",
+                  units=dict(lift_n="N", y_left_m="m", y_right_m="m"),
+                  support="available" if verified and closed and permitted_axes else "unsupported",
+                  closure_tolerance_n=tolerance)
+    return comparison_case, normalized_rows, series

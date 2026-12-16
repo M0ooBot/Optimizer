@@ -8,6 +8,7 @@ import json
 from math import isfinite
 from pathlib import Path
 from threading import Lock
+from zlib import error as ZlibError
 
 from . import fw_results_adapters as adapters
 from . import fw_successor_store as store
@@ -31,7 +32,7 @@ def _read_index(route):
             try:
                 with opener(path, "rt", encoding="utf-8") as source:
                     record = json.load(source, parse_constant=_invalid_number)
-            except (OSError, ValueError) as error:
+            except (OSError, EOFError, ValueError, ZlibError) as error:
                 raise EvidenceError(f"Saved index unavailable for {route.name}") from error
             if not isinstance(record, dict):
                 raise EvidenceError(f"Invalid saved index for {route.name}")
@@ -45,22 +46,28 @@ def _invalid_number(value):
 
 def _run(route, record):
     design = route.parent.parent.name
-    owner = record.get("design_owner", record.get("design_folder"))
+    owners = [record[key] for key in ("design_owner", "design_folder") if record.get(key) is not None]
     run_id = record.get("run_id")
-    mission = isinstance(record.get("mission_result"), dict) and isinstance(record.get("mission"), dict)
-    kind = record.get("kind", "mission" if mission else None)
-    if ((kind not in _KINDS and not (mission and kind == "mission"))
-            or (owner is not None and owner != design)
-            or (run_id != route.name and not (mission and run_id is None))):
+    mission_data = adapters.mappings(record.get("mission_result"))
+    mission_run_id = adapters.mappings(mission_data.get("identity_data")).get("run_id")
+    legacy_mission = isinstance(record.get("mission_result"), dict)
+    standalone_flow5 = record.get("schema") == "fw-successor-flow5-v1"
+    kind = record.get("kind", "mission" if legacy_mission else "flow5" if standalone_flow5 else None)
+    if ((kind not in _KINDS and not (legacy_mission and kind == "mission")
+            and not (standalone_flow5 and kind == "flow5"))
+            or any(owner != design for owner in owners)
+            or any(value is not None and value != route.name for value in (run_id, mission_run_id))
+            or (run_id is None and not legacy_mission and not standalone_flow5)):
         raise EvidenceError(f"Saved result identity or owner does not match {route.name}")
-    if (kind == store.KIND or record.get("schema") == SCHEMA) and owner != design:
+    if (kind == store.KIND or record.get("schema") == SCHEMA) and not owners:
         raise EvidenceError(f"Saved run is missing its design owner: {route.name}")
     provenance = adapters.mappings(record.get("provenance"))
     bindings = adapters.mappings(record.get("bindings"))
     mission_spec = adapters.mappings(record.get("mission"))
     input_hashes = record.get("input_hashes") or bindings.get("input_hashes") or mission_spec.get("source_hashes")
     return dict(
-        run_id=route.name, design_folder=design, kind=kind,
+        run_id=route.name, design_folder=design, kind=kind, owner_verified=bool(owners),
+        run_id_verified=bool(run_id or mission_run_id),
         revision=record.get("revision") or adapters.mappings(record.get("mission")).get("revision"),
         status=record.get("status"), parent_run_id=record.get("parent_run_id", record.get("parent_id")),
         completeness=record.get("coverage_complete", record.get("reason_code")),
@@ -69,7 +76,9 @@ def _run(route, record):
         solver=adapters.fields(adapters.mappings(bindings.get("solver")),
                                ("method", "versions", "executable_sha256")),
         solver_versions=provenance.get("solver_versions"),
-        **adapters.fields(record, ("created_at", "schema", "schema_version", "engine", "policy_version")),
+        engine=record.get("engine") or ("legacy" if kind in ("development_screen", "development_investigation",
+                                                             "cg_screen") else None),
+        **adapters.fields(record, ("created_at", "schema", "schema_version", "policy_version")),
     )
 
 
@@ -94,7 +103,7 @@ def _catalog(route, path, record):
         adapters.successor(record, catalog)
     elif "mission_result" in record:
         adapters.mission(record, catalog)
-        adapters.mission_inventory(record, catalog)
+        adapters.mission_inventory(record, catalog, route)
     elif run["kind"] == "evaluation":
         adapters.full(record, catalog)
     elif run["kind"].startswith("development_"):
@@ -114,7 +123,7 @@ def _catalog(route, path, record):
                         criterion=criterion, severity="high",
                         inspect=[row["evidence_id"] for row in catalog["series"] if row["case_id"] == case_id],
                     ))
-        if flow := flow5_overview(record):
+        if flow := adapters.bound_flow5_overview(record, flow5_overview):
             adapters.flow5(record, catalog, flow)
     if record.get("not_checked"):
         catalog["gaps"].extend(dict(quantity="evaluation evidence", status="unavailable", reason=reason)
@@ -132,6 +141,30 @@ def _load(design, run_id):
             return archive, route, {}
         raise EvidenceError(f"No saved result for {run_id}")
     return _catalog(route, path, record), route, record
+
+
+def saved_mission_overview(design, run_id):
+    """Use the same run scope and flow5 binding checks for the existing MCP summary."""
+    from .fw_successor_flow_view import flow5_overview
+    from .fw_successor_stability_view import cruise_stability_overview
+
+    route = adapters.run_directory(design, run_id)
+    path, record = _read_index(route)
+    if path is None:
+        raise EvidenceError(f"No readable cruise stability summary for {run_id}")
+    run = _run(route, record)
+    summary = dict(run_id=run_id, result=str(path), owner_verified=run["owner_verified"],
+                   run_id_verified=run["run_id_verified"])
+    if stability := cruise_stability_overview(record):
+        summary["cruise_stability"] = stability
+    if flow := adapters.bound_flow5_overview(record, flow5_overview):
+        summary["flow5"] = flow
+        compared = [phase for phase in flow["phases"].values() if phase["status"] == "compared"]
+        if compared:
+            summary["flow5_binding_verified"] = all(phase.get("binding_verified") is True for phase in compared)
+    if "cruise_stability" not in summary and "flow5" not in summary:
+        raise EvidenceError(f"No readable cruise stability summary for {run_id}")
+    return summary
 
 
 def list_saved_runs(design):
@@ -233,6 +266,7 @@ def _plot_descriptor(dataset):
         return None
     evidence_id = dataset["evidence_id"]
     return dict(meta, plot_id=evidence_id, case_id=dataset["case_id"], series_ids=[evidence_id],
+                quantity=dataset["quantity"], support=dataset.get("support", dataset.get("support_status")),
                 historical=dataset.get("historical", False), plot_style=dataset.get("plot_style"))
 
 
@@ -269,7 +303,7 @@ def _inventory(catalog, *, case_id=None, quantity=None, support=None, section=No
     def matches(row):
         return ((case_id is None or row.get("case_id") == case_id)
                 and (quantity is None or row.get("quantity") == quantity)
-                and (support is None or row.get("support", row.get("status")) == support))
+                and (support is None or (row.get("support") or row.get("support_status") or row.get("status")) == support))
     sets = {key: list(catalog.get(key, [])) for key in _SECTIONS}
     sets.update(cases=_cases(catalog),
                 series=[_public_series(dataset) for dataset in datasets],
@@ -280,9 +314,12 @@ def _inventory(catalog, *, case_id=None, quantity=None, support=None, section=No
     sets["warnings"].sort(key=lambda row: _SEVERITY.get(row.get("severity"), 2))
     result = dict(schema_version=SCHEMA, run=catalog["run"], summary=catalog.get("summary", {}),
                   counts={}, next_cursor={})
+    matching_case_ids = {row["case_id"] for row in datasets if matches(row)} if quantity is not None else None
     for key in (section,) if section else _SECTIONS:
-        rows = [row for row in sets[key] if matches(row)] if key != "cases" or quantity is None else [
-            row for row in sets[key] if row["case_id"] in {item["case_id"] for item in datasets if matches(item)}]
+        if key == "cases" and matching_case_ids is not None:
+            rows = [row for row in sets[key] if row["case_id"] in matching_case_ids]
+        else:
+            rows = [row for row in sets[key] if matches(row)]
         page, total, next_cursor = _page(rows, limit, cursor, _scope(catalog, key, case_id, quantity, support))
         result[key] = page
         result["counts"][key] = total
@@ -542,9 +579,12 @@ def _compare(design, catalog, route, record, *, case_id, evidence_id, other_case
     options = dict(basis=basis, bin_edges_m=bin_edges_m)
     if center_half_width_m is not None:
         options["center_half_width_m"] = center_half_width_m
+    case_a, rows_a, meta_a = adapters.native_comparison(case_a, first, _all_rows(first, route, record), record)
+    case_b, rows_b, meta_b = adapters.native_comparison(
+        case_b, second, _all_rows(second, other_route, other_record), other_record)
     result = compare_distributions(
-        case_a, dict(_public_series(first), rows=_all_rows(first, route, record)),
-        case_b, dict(_public_series(second), rows=_all_rows(second, other_route, other_record)), **options)
+        case_a, {**_public_series(first), **meta_a, "rows": rows_a},
+        case_b, {**_public_series(second), **meta_b, "rows": rows_b}, **options)
     return dict(result, run_id=catalog["run"]["run_id"], other_run_id=other["run"]["run_id"],
                 case_id=case_id, other_case_id=other_case_id, evidence_id=evidence_id,
                 other_evidence_id=other_evidence_id)
@@ -590,4 +630,3 @@ def compact_evidence(design, run_id, *, saved=None):
     inventory["summary"] = adapters.fields(summary, ("mission", "cruise_stability", "low_speed", "flow5"))
     inventory["next_read"] = "list_results"
     return inventory
-

@@ -110,12 +110,12 @@ def test_agent_and_plane_ui_use_saved_summary_without_solving(receipt, tmp_path,
     mission["report"]["cruise_stability"] = summarize_cruise_stability(mission["records"].values())
     expected = cruise_stability_overview(receipt)
     monkeypatch.setattr(reader, "summarize_cruise_stability", solver_unavailable)
-    run = tmp_path / "runs" / "mission"
+    run = tmp_path / "runs" / mission["identity_data"]["run_id"]
     run.mkdir(parents=True)
     result = run / "result.json.gz"
     with gzip.open(result, "wt", encoding="utf-8") as stream:
         json.dump(saved, stream)
-    assert mission_stability_summary(tmp_path, "mission")["cruise_stability"] == expected
+    assert mission_stability_summary(tmp_path, run.name)["cruise_stability"] == expected
     assert cruise_stability_overview({"requirements": {"W6": "historical"}}) == {}
 
     app = QApplication.instance() or QApplication([])
