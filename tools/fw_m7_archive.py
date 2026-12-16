@@ -50,7 +50,7 @@ def local_name(name):
     path = PurePosixPath(name)
     require(not path.is_absolute() and path.as_posix() == name and path.parts and all(
         part not in (".", "..") and not part.endswith((".", " "))
-        and re.fullmatch(r"[A-Za-z0-9_. +()-]{1,160}", part)
+        and re.fullmatch(r"[A-Za-z0-9_. +()°-]{1,160}", part)
         and not re.fullmatch(r"(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", part.split(".")[0], re.I)
         for part in path.parts
     ), "Archive path is not portable or leaves its owner")

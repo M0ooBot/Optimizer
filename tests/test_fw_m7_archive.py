@@ -125,6 +125,8 @@ def test_reviewed_public_path_is_narrow_but_cannot_allow_a_secret(tmp_path):
 
 
 def test_path_traversal_and_misbound_child_are_rejected(tmp_path):
+    name = "flow5/climb/bracket/native/thick-inviscid/ 7_00°_ 8_00m_s.csv"
+    assert archive.local_name(name).as_posix() == name
     for name in ("../escape", "inputs/../escape", "C:/escape", "inputs/file.", "inputs/COM1"):
         with pytest.raises(ValueError, match="path is not portable"):
             archive.local_name(name)
