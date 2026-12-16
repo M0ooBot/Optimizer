@@ -63,13 +63,15 @@ def test_m5_two_requests_stage_concurrently_publish_independently(tmp_path, monk
         assert not list(folder.glob("*.pending"))
 
 
-@pytest.mark.parametrize("failure", ["disk", "stale_input", "stale_binary", "deadline"])
+@pytest.mark.parametrize("failure", ["disk", "stale_input", "stale_binary", "stale_mission", "stale_flow", "deadline"])
 def test_m5_rejects_staged_commit_and_removes_pending_payload(tmp_path, monkeypatch, failure):
     folder = tmp_path / "request"
     now = [100.0]
     monkeypatch.setattr(runtime, "perf_counter", lambda: now[0])
     request, fixture = make_runtime(folder, limit=5)
     original = runtime.atomic
+    stale_bindings = dict(stale_binary=request.args.avl, stale_mission=request.args.mission,
+                          stale_flow=request.args.flow5_worker)
 
     def stage(path, payload):
         original(path, payload)
@@ -79,14 +81,15 @@ def test_m5_rejects_staged_commit_and_removes_pending_payload(tmp_path, monkeypa
             raise OSError(ENOSPC, "injected staging disk exhaustion")
         if failure == "stale_input":
             fixture.write_bytes(b"changed after staging")
-        elif failure == "stale_binary":
-            request.args.avl.write_bytes(b"changed after staging")
+        elif failure in stale_bindings:
+            stale_bindings[failure].write_bytes(b"changed after staging")
         else:
             now[0] += 5.0
 
     monkeypatch.setattr(runtime, "atomic", stage)
     expected = {"disk": (OSError, "disk exhaustion"), "stale_input": (ValueError, "input bindings changed"),
-                "stale_binary": (ValueError, "differs from request provenance"), "deadline": (TimeoutError, "deadline expired")}
+                "deadline": (TimeoutError, "deadline expired")}
+    expected.update(dict.fromkeys(stale_bindings, (ValueError, "differs from request provenance")))
     kind, message = expected[failure]
     result = folder / "result.json.gz"
     with pytest.raises(kind, match=message):
@@ -189,7 +192,7 @@ def test_m5_rate_or_count_overrun_is_rejected_after_exact_limit_passes(tmp_path,
 
 
 def test_m5_concurrent_rename_failure_cleans_only_failed_request(tmp_path, monkeypatch):
-    bad, good = [make_runtime(tmp_path / tag)[0] for tag in ("stale", "current")]
+    bad, good = [make_runtime(tmp_path / tag)[0] for tag in ("failed", "current")]
     barrier = Barrier(2)
     real_replace = type(tmp_path).replace
 
