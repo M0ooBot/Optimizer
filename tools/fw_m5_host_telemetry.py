@@ -58,7 +58,7 @@ def native_family(name):
     name = name.casefold().removesuffix(".exe")
     if name == "avl" or name.startswith(("avl-", "avl_")):
         return "avl"
-    if name.startswith("flow5"):
+    if name.startswith(("flow5", "fw2_flow5")):
         return "flow5"
     if name.startswith("foam") or name.endswith("foam") or name in {
         "blockmesh", "snappyhexmesh", "surfacefeatureextract", "decomposepar", "reconstructpar", "checkmesh",

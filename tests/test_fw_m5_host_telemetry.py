@@ -28,6 +28,7 @@ def test_telemetry_cpu_overlap_rollup():
     assert active_fractions({0: (100, 50), 1: (999, 0)}, {0: (110, 53), 1: (900, 300)}, {0, 1}) == {"0": .7}
     assert native_family("simpleFoam") == "openfoam"
     assert native_family("avl-velsum") == "avl"
+    assert native_family("fw2_flow5_worker"[:15]) == "flow5"
     assert native_family("personal-program") is None
 
 
