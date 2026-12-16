@@ -1,0 +1,167 @@
+"""Public status, coverage and scoped investigation views for a routine run."""
+
+from .fw_successor_routine_bindings import ENGINE
+
+INVESTIGATION_TYPES = (
+    ("direct_roll", "Direct check of estimated signed roll", {"roll"}),
+    ("direct_powered", "Direct powered recheck", {"level", "full", "steady"}),
+)
+READ_TOOLS = (
+    "get_evaluation", "list_results", "get_design_geometry", "get_operating_point",
+    "get_spanwise_data", "get_plot", "get_solver_diagnostics", "get_raw_solver_output",
+    "get_mission_stability", "compare_distributions",
+)
+
+
+_CRITERIA = {
+    "W2": "static_margin_window", "W3": "pitch_trim_throw", "W4": "control_mixing_travel",
+    "W5": "helix_angle", "W6": "lateral_directional", "W7": "stall_speed",
+    "W9": "envelope_fit", "W10": "hand_launch_screen", "W11": "cruise_endurance",
+    "W12": "lateral_modes", "P1": "stall_speed_measure", "static": "hand_launch_screen",
+    "climb": "hand_launch_screen",
+}
+
+
+def declared_requirement(mission, check):
+    """Translate historical check keys through this revision's declared criteria."""
+    return mission["requirement_ids"].get(_CRITERIA.get(check, check))
+
+
+def _case_result(planned, observed, diagnostics, omissions, partial):
+    case_id = planned["case_id"]
+    if planned.get("gap"):
+        return "excluded", planned["gap"]
+    if case_id in omissions:
+        return "missing", omissions[case_id]
+    if case_id in diagnostics:
+        item = diagnostics[case_id]
+        if item.get("status") in ("supported", "complete", "compared"):
+            return "direct", None
+        return "unresolved", item.get("reason")
+    if observed is None:
+        return ("missing", "The request ended before this case was accounted for" if partial
+                else "The planned case has no available result")
+    state = observed["state"]
+    if observed.get("execution") == "estimate-only":
+        return "estimated", state.get("gap")
+    if observed.get("execution") == "declared-gap":
+        return "excluded", observed.get("dispatch_gap")
+    if state.get("status") != "supported":
+        return "unresolved", state.get("gap") or observed.get("dispatch_gap")
+    checks = observed.get("checks", {})
+    if any(row.get("assessment") == "marginal" for row in checks.values()):
+        return "marginal", None
+    return "direct", None
+
+
+def routine_cases(planned, runtime, *, partial):
+    records = runtime["mission"]["records"]
+    flow = runtime.get("flow5") or {}
+    diagnostics = {}
+    for phase, selection in (flow.get("selection") or {}).items():
+        comparison = (flow.get("comparisons") or {}).get(phase, {})
+        diagnostics[f"flow5.{phase}"] = {
+            **selection, **comparison,
+            "reason": comparison.get("reason") or selection.get("reason") or flow.get("reason"),
+        }
+    if runtime.get("vsm"):
+        diagnostics["low-speed.vsm"] = runtime["vsm"]
+    result = []
+    for row in planned:
+        case_id = row["case_id"]
+        observed = records.get(case_id)
+        omitted = {**(runtime.get("omissions") or {}), **(runtime.get("invalidated") or {})}
+        support, reason = _case_result(row, observed, diagnostics, omitted, partial)
+        source = (observed or {}).get("shared_from") or case_id
+        result.append({
+            **row, "support": support, "reason": reason, "source_ids": [source] if observed else [],
+        })
+    return result
+
+
+def investigations(cases, observed):
+    """Derive eligible direct follow-ups from settled parent evidence."""
+    entries = []
+    for identifier, title, modes in INVESTIGATION_TYPES:
+        allowed = []
+        for case in cases:
+            key = case["case_id"]
+            row = observed.get(key, {})
+            if (not row or case.get("mode") not in modes or case["support"] in ("missing", "excluded")
+                    or (identifier == "direct_roll" and row.get("execution") != "estimate-only")):
+                continue
+            dependencies = [dependency for dependency in case["depends_on"] if dependency not in observed]
+            allowed.append({
+                "id": key, "case_id": key, "condition": case["condition"],
+                "prerequisites": case["depends_on"], "missing_dependencies": dependencies,
+                "work_bounds": {"native_processes_started": case["max_native_invocations"],
+                                "logical_cases": 1 + len(dependencies)},
+            })
+        if allowed:
+            entries.append(dict(id=identifier, title=title, cases=allowed))
+    return entries
+
+
+def warnings_for(mission, report, cases):
+    warnings = []
+    for check, view in report.get("requirements", {}).items():
+        requirement = declared_requirement(mission, check)
+        if requirement is None:
+            continue
+        decision = view.get("assessment")
+        if decision not in ("fail", "marginal", "unresolved"):
+            continue
+        source = view.get("governing_case") or view.get("governing_direct_setting")
+        if isinstance(source, (list, tuple)):
+            source = source[0]
+        if not isinstance(source, str):
+            source = None
+        warnings.append({"id": f"{requirement}-{decision}", "requirement": requirement,
+                         "severity": "high" if decision == "fail" else "warning",
+                         "reason": view.get("reason"), "source_ids": [source] if source else []})
+    installation = mission.get("installation") or {}
+    if installation.get("W9") == "open":
+        warnings.append({"id": "final_cad_clearance_pending", "requirement": declared_requirement(mission, "W9"),
+                         "severity": "warning",
+                         "reason": "Check the actual motor and propeller clearance against the final cut CAD",
+                         "source_ids": []})
+    for case in cases:
+        if case["support"] in ("missing", "excluded") and case["category"] in ("vsm", "flow5"):
+            warnings.append({"id": f"{case['case_id']}-coverage", "severity": "warning",
+                             "reason": case["reason"], "source_ids": [case["case_id"]]})
+    return warnings
+
+
+def margins_for(records, mission):
+    result = []
+    for case_id, row in records.items():
+        for check_id, check in row.get("checks", {}).items():
+            requirement = declared_requirement(mission, check_id)
+            if requirement is None or check.get("conditional"):
+                continue
+            value = check.get("worst_margin", check.get("margin"))
+            if type(value) not in (int, float):
+                continue
+            result.append({"requirement": requirement, "check": _CRITERIA.get(check_id, check_id),
+                           "value": value, "units": check.get("units"),
+                           "source_ids": [case_id], "assessment": check.get("assessment"),
+                           "support": "marginal" if check.get("assessment") == "marginal" else "direct"})
+    return result
+
+
+def public_record(record):
+    """Keep worker-local indexing behind the saved reader API."""
+    return {key: value for key, value in record.items()
+            if key not in {"blob_index", "evidence_index", "solver_deployment"}}
+
+
+def comparison_view(other, configuration, preview):
+    if other is None:
+        return None
+    if other.get("engine") != ENGINE or other.get("configuration") != configuration:
+        return dict(run_id=other["run_id"], status="incompatible",
+                    reason_code="comparison_method_mismatch")
+    if other.get("revision") == preview["revision"]:
+        return dict(run_id=other["run_id"], status="available", reason_code="same_revision")
+    return dict(run_id=other["run_id"], status="review_required",
+                reason_code="verify_common_conditions", evidence_read="get_operating_point")

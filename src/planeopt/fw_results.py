@@ -13,6 +13,7 @@ from zlib import error as ZlibError
 from . import fw_results_adapters as adapters
 from . import fw_successor_store as store
 from .fw_successor_store import EvidenceError
+from .fw_successor_routine_store import SCHEMA as ROUTINE_SCHEMA
 
 SCHEMA = "fw-saved-results-v1"
 DEFAULT_PAGE = 64
@@ -56,7 +57,9 @@ def _run(route, record):
     owners = [record[key] for key in ("design_owner", "design_folder") if record.get(key) is not None]
     run_id = record.get("run_id")
     mission_data = adapters.mission_data(record)
-    mission_run_id = adapters.mappings(mission_data.get("identity_data")).get("run_id")
+    # Numerical identity can be anchored to the routine parent.
+    mission_run_id = (None if record.get("schema") == ROUTINE_SCHEMA else
+                      adapters.mappings(mission_data.get("identity_data")).get("run_id"))
     legacy_mission = bool(mission_data) or isinstance(record.get("mission_result"), dict)
     standalone_flow5 = record.get("schema") == "fw-successor-flow5-v1"
     kind = record.get("kind", "mission" if legacy_mission else "flow5" if standalone_flow5 else None)
@@ -66,7 +69,7 @@ def _run(route, record):
             or any(value is not None and value != route.name for value in (run_id, mission_run_id))
             or (run_id is None and not legacy_mission and not standalone_flow5)):
         raise EvidenceError(f"Saved result identity or owner does not match {route.name}")
-    if (kind == store.KIND or record.get("schema") == SCHEMA) and not owners:
+    if (kind == store.KIND or record.get("schema") in (SCHEMA, ROUTINE_SCHEMA)) and not owners:
         raise EvidenceError(f"Saved run is missing its design owner: {route.name}")
     provenance = adapters.mappings(record.get("provenance"))
     bindings = adapters.mappings(record.get("bindings"))
@@ -85,7 +88,7 @@ def _run(route, record):
         solver_versions=provenance.get("solver_versions"),
         engine=record.get("engine") or ("legacy" if kind in ("development_screen", "development_investigation",
                                                              "cg_screen") else None),
-        **adapters.fields(record, ("created_at", "schema", "schema_version", "policy_version")),
+        **adapters.fields(record, ("created_at", "schema", "schema_version", "policy_version", "configuration")),
     )
 
 
@@ -111,6 +114,16 @@ def _catalog(route, path, record):
     elif run["kind"] == "mission":
         adapters.mission(record, catalog)
         adapters.mission_inventory(record, catalog, route)
+        if record.get("schema") == ROUTINE_SCHEMA:
+            catalog["summary"].update(adapters.fields(record, ("coverage", "margins", "investigation", "comparison")))
+            identifiers = {case["case_id"] for case in catalog["cases"]}
+            for warning in record.get("warnings", []):
+                source = next((key for key in warning.get("source_ids", []) if key in identifiers), None)
+                catalog["warnings"].append({**warning, "warning": warning["id"],
+                                            "criterion": warning.get("requirement"), "case_id": source})
+            catalog["gaps"].extend(dict(row, quantity="routine coverage", status="unavailable")
+                                   for row in record.get("gaps", []))
+            catalog["diagnostics"]["mission"].update(adapters.fields(record, ("work", "scheduler_evidence")))
     elif run["kind"] == "evaluation":
         adapters.full(record, catalog)
     elif run["kind"].startswith("development_"):

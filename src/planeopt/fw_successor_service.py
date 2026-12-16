@@ -196,10 +196,17 @@ class _Worker:
         # environment tag also finds live descendants that created their own session.
         with suppress(ProcessLookupError):
             os.killpg(self.process.pid, signal.SIGKILL)
+        descendants = []
         for process in psutil.process_iter():
             with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
                 if process.environ().get(OWNER_ENV) == self.owner:
+                    descendants.append(process)
                     process.kill()
+        _, live = psutil.wait_procs(descendants, timeout=STOP_GRACE_S)
+        for process in live:
+            with suppress(psutil.NoSuchProcess):
+                if process.status() != psutil.STATUS_ZOMBIE:
+                    raise RuntimeError("Successor emergency cleanup left a surviving process")
 
     def finish(self, interrupt):
         if interrupt and self.process.poll() is None:

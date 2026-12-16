@@ -10,6 +10,9 @@ from uuid import uuid4
 from . import fingerprint
 from .fw_results_adapters import owned_path, run_directory
 from .fw_successor_native import ENGINE as SUCCESSOR_ENGINE
+from .fw_successor_routine_bindings import ENGINE as ROUTINE_ENGINE
+from .fw_successor_routine_report import public_record
+from .fw_successor_routine_store import RUN_PREFIX, read_routine_run
 from .fw_successor_store import KIND as SUCCESSOR_KIND, read_successor_run
 from .mvp_candidate import has_candidate
 from .mvp_evaluate import _bound_avl, prepare_flying_wing_screen
@@ -43,6 +46,8 @@ def development_record(design, run_id):
 def screen_record(design, run_id):
     """Read the screen or child selected by its owning design and saved run ID."""
     run_directory(design, run_id)
+    if run_id.startswith(RUN_PREFIX):
+        return public_record(read_routine_run(design, run_id))
     if run_id.startswith(f"{SUCCESSOR_KIND}-"):
         from .fw_successor_service import successor_investigations
 
@@ -53,7 +58,7 @@ def screen_record(design, run_id):
 
 
 def _require_engine(engine, record=None):
-    if engine not in (DEVELOPMENT_ENGINE, SUCCESSOR_ENGINE):
+    if engine not in (DEVELOPMENT_ENGINE, SUCCESSOR_ENGINE, ROUTINE_ENGINE):
         raise ValueError(f"Unknown development engine {engine!r}")
     if record is not None and engine != record["engine"]:
         raise ValueError(f"Saved run {record['run_id']} has incompatible engine {record['engine']!r} "
@@ -61,10 +66,24 @@ def _require_engine(engine, record=None):
 
 
 async def screen_design_request(design, revision, catalog_dir, evaluating, compute=None, *,
-                                engine=DEVELOPMENT_ENGINE, time_limit_s=None, compare_to=None, started=None):
+                                engine=DEVELOPMENT_ENGINE, time_limit_s=None, compare_to=None, started=None,
+                                configuration=None, preview=False, mission_declaration=None,
+                                routine_settings=None, server_compute=None, event=None):
     """Screen a candidate with the default legacy engine or the explicit finned M1 experiment."""
     started = perf_counter() if started is None else started
     design = Path(design)
+    _require_engine(engine)
+    if engine == ROUTINE_ENGINE:
+        from .fw_successor_routine_service import run_routine_request
+
+        comparison = screen_record(design, compare_to) if compare_to is not None else None
+        return await run_routine_request(
+            design, revision, catalog_dir, evaluating, compute, configuration=configuration, preview=preview,
+            declaration=mission_declaration, time_limit_s=time_limit_s, comparison=comparison, started=started,
+            server_settings=routine_settings, server_compute=server_compute, event=event,
+        )
+    if configuration is not None or preview or mission_declaration is not None:
+        raise ValueError("Configuration, preview and mission declaration require the routine engine")
     comparison = screen_record(design, compare_to) if compare_to is not None else None
     _require_engine(engine, comparison)
     if engine == SUCCESSOR_ENGINE:
@@ -83,12 +102,23 @@ async def screen_design_request(design, revision, catalog_dir, evaluating, compu
 
 
 async def investigate_request(design, run_id, requests, catalog_dir, evaluating, compute=None, *,
-                              engine=DEVELOPMENT_ENGINE, time_limit_s=None, started=None):
+                              engine=DEVELOPMENT_ENGINE, time_limit_s=None, started=None,
+                              configuration=None, routine_settings=None, server_compute=None, event=None):
     """Run only validated child selections from a saved parent of the specified engine."""
     started = perf_counter() if started is None else started
     design = Path(design)
     parent = screen_record(design, run_id)
     _require_engine(engine, parent)
+    if engine == ROUTINE_ENGINE:
+        from .fw_successor_routine_service import run_routine_request
+
+        return await run_routine_request(
+            design, None, catalog_dir, evaluating, compute, configuration=configuration,
+            time_limit_s=time_limit_s, started=started, parent_run_id=run_id, requests=requests,
+            server_settings=routine_settings, server_compute=server_compute, event=event,
+        )
+    if configuration is not None:
+        raise ValueError("Configuration requires the routine engine")
     if engine == SUCCESSOR_ENGINE:
         from .fw_successor_service import run_successor_request, successor_investigations
 

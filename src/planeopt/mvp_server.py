@@ -592,9 +592,9 @@ async def run_in_thread(work, stop=lambda: None, *, mark_cancelled=lambda: None)
     return outcome.result()
 
 
-def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None):
+def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None, *, routine_settings=None):
     import anyio
-    from mcp.server.fastmcp import FastMCP
+    from mcp.server.fastmcp import Context, FastMCP
     from mcp.types import ImageContent, TextContent, ToolAnnotations
     from pydantic import BaseModel, ConfigDict, StrictBool, StrictFloat, StrictInt
     from .mvp_evaluate import evaluate
@@ -735,23 +735,64 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                         kind="cg_screen", time_limit_s=time_limit_s,
                                         started=started, check_stall=check_stall)
 
+    async def with_events(ctx, call):
+        meta = ctx.request_context.meta
+        if meta is None or meta.progressToken is None:
+            return await call(None)
+
+        from collections import deque
+
+        pending = deque()
+        done = anyio.Event()
+
+        async def deliver():
+            while pending or not done.is_set():
+                while pending:
+                    row = pending.popleft()
+                    await ctx.report_progress(row["sequence"], message=json.dumps(row, allow_nan=False))
+                with anyio.move_on_after(.02):
+                    await done.wait()
+
+        failure = None
+        async with anyio.create_task_group() as tasks:
+            tasks.start_soon(deliver)
+            try:
+                result = await call(pending.append)
+            except Exception as error:
+                failure = error
+            finally:
+                done.set()
+        if failure is not None:
+            raise failure
+        return result
+
     @mcp.tool()
-    async def screen_design(design_folder: str, candidate_revision: str, compute: ScreenCompute | None = None,
+    async def screen_design(design_folder: str, candidate_revision: str, ctx: Context,
+                            compute: ScreenCompute | None = None,
                             time_limit_s: StrictInt | StrictFloat | None = None, compare_to: str | None = None,
-                            engine: Literal["legacy", "fw-successor-m1"] = "legacy") -> dict[str, Any]:
+                            engine: Literal["legacy", "fw-successor-m1", "fw-successor-routine-v1"] = "legacy",
+                            configuration: str | None = None, preview: StrictBool = False,
+                            mission_declaration: dict[str, Any] | None = None) -> dict[str, Any]:
         """Screen the initial development cases for a finned hand-launch light export.
 
         The default legacy engine supports its existing development roster and compare_to. Opt into
         fw-successor-m1 on Linux or WSL for one direct finned warm forward expected power-off AVL cruise trim.
-        This path uses one numerical worker and exposes the follow-up in list_investigations.
+        Use fw-successor-routine-v1 with stock-direct-v1 for the complete opt-in development routine.
+        Set preview=true to validate the revision and see the same plan without solver work.
+        The optional versioned mission declaration must identify the requested revision.
         time_limit_s includes the wait for the evaluation lock.
         """
         started = perf_counter()
-        return await screen_design_request(
-            design_path(design_folder), candidate_revision, catalog_dir, evaluating,
-            compute.to_settings() if compute is not None else settings,
-            engine=engine, time_limit_s=time_limit_s, started=started, compare_to=compare_to,
-        )
+        async def run(event):
+            return await screen_design_request(
+                design_path(design_folder), candidate_revision, catalog_dir, evaluating,
+                compute.to_settings() if compute is not None else settings,
+                engine=engine, time_limit_s=time_limit_s, started=started, compare_to=compare_to,
+                configuration=configuration, preview=preview, mission_declaration=mission_declaration,
+                routine_settings=routine_settings, server_compute=settings, event=event,
+            )
+
+        return await with_events(ctx, run)
 
     async def saved_read(design_folder, run_id, action, **kwargs):
         from .fw_results import inspect_saved
@@ -844,10 +885,11 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         return {key: record[key] for key in ("run_id", "revision", "engine", "investigations", "result")}
 
     @mcp.tool()
-    async def investigate(design_folder: str, run_id: str, requests: list[Any],
+    async def investigate(design_folder: str, run_id: str, requests: list[Any], ctx: Context,
                           compute: ScreenCompute | None = None,
                           time_limit_s: StrictInt | StrictFloat | None = None,
-                          engine: Literal["legacy", "fw-successor-m1"] = "legacy") -> dict[str, Any]:
+                          engine: Literal["legacy", "fw-successor-m1", "fw-successor-routine-v1"] = "legacy",
+                          configuration: str | None = None) -> dict[str, Any]:
         """Run the selected follow-ups under the same engine as the saved parent.
 
         Each request supplies an id and a nonempty cases list from list_investigations. Choose fw-successor-m1
@@ -855,11 +897,15 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         time_limit_s covers queue time.
         """
         started = perf_counter()
-        return await investigate_request(
-            design_path(design_folder), run_id, requests, catalog_dir, evaluating,
-            compute.to_settings() if compute is not None else settings,
-            engine=engine, time_limit_s=time_limit_s, started=started,
-        )
+        async def run(event):
+            return await investigate_request(
+                design_path(design_folder), run_id, requests, catalog_dir, evaluating,
+                compute.to_settings() if compute is not None else settings,
+                engine=engine, time_limit_s=time_limit_s, started=started, configuration=configuration,
+                routine_settings=routine_settings, server_compute=settings, event=event,
+            )
+
+        return await with_events(ctx, run)
 
     return mcp
 
@@ -874,9 +920,17 @@ def main():
     parser.add_argument("--compute-mode", choices=("all", "custom"), default="all")
     parser.add_argument("--cpu-limit", type=int)
     parser.add_argument("--no-accelerators", action="store_true")
+    parser.add_argument("--routine-avl", type=Path, help="Operator-reviewed stock AVL executable")
+    parser.add_argument("--routine-avl-sha256", help="Expected SHA-256 for an operator-reviewed stock AVL")
+    parser.add_argument("--routine-flow5", type=Path, help="Qualified flow5 worker")
+    parser.add_argument("--routine-flow5-lib", type=Path, action="append", default=[],
+                        help="One exact qualified flow5 library path (repeat for each library)")
     args = parser.parse_args()
+    from .fw_successor_routine_bindings import RoutineServerSettings, STOCK_AVL_SHA256
     try:
         compute = ComputeSettings(args.compute_mode, args.cpu_limit, not args.no_accelerators)
+        routine_settings = RoutineServerSettings(args.routine_avl, args.routine_avl_sha256 or STOCK_AVL_SHA256,
+                                                 args.routine_flow5, tuple(args.routine_flow5_lib))
     except ValueError as error:
         parser.error(str(error))
 
@@ -895,7 +949,7 @@ def main():
             os.close(null)
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
         try:
-            mcp = server(args.designs_root, args.catalog, compute)
+            mcp = server(args.designs_root, args.catalog, compute, routine_settings=routine_settings)
         except (OSError, ValueError) as error:
             parser.error(str(error))
 

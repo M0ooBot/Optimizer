@@ -36,6 +36,10 @@ def _solve(directory):
     from .fw_successor_native import prepare_native, run_native
 
     request = read_message(directory, "request.json")
+    if "routine" in request:
+        from .fw_successor_routine_worker import compute
+
+        return compute(directory, request["routine"])
     m2 = request.get("m2")
     options = {"speed_ms": m2["mission"]["cruise"]["speed_ms"]} if m2 else {}
     prepared = prepare_native(request["design"], request["revision"], catalog_dir=request["catalog"],

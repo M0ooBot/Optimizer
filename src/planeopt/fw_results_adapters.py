@@ -47,6 +47,10 @@ def mission_data(record):
     return mappings(record.get("mission_result"))
 
 
+def mission_evidence(record):
+    return mappings(record.get("evidence_index", record.get("evidence")))
+
+
 def strip_arrays(value):
     """Leave large rows to their explicitly addressable datasets."""
     if isinstance(value, dict):
@@ -511,8 +515,8 @@ def _index_blob(index, key):
     if key not in index:
         raise EvidenceUnavailable("The saved evidence member has no partition mapping")
     name = index[key]
-    if not isinstance(name, str) or not _MISSION_PART.fullmatch(name):
-        raise EvidenceError("Invalid legacy evidence partition")
+    if not isinstance(name, str) or not (_MISSION_PART.fullmatch(name) or name == f"objects/{key}"):
+        raise EvidenceError("Invalid mission evidence location")
     return dict(sha256=key, part=name)
 
 
@@ -523,6 +527,13 @@ def mission_blob(route, descriptor):
     from zipfile import BadZipFile, ZipFile
 
     key = descriptor["sha256"]
+    if descriptor["part"] == f"objects/{key}":
+        from .fw_successor_routine_store import read_object
+
+        try:
+            return read_object(route, key)
+        except FileNotFoundError as error:
+            raise EvidenceUnavailable("Saved routine evidence object is unavailable") from error
     try:
         part = owned_path(route / descriptor["part"])
         with ZipFile(part) as archive, archive.open(key) as entry:
@@ -571,8 +582,8 @@ def _reuse_condition(row):
 def _checked_mission_case(record, route, case_id, descriptor=None):
     """Resolve reuse to a verified dense source, then bind its complete sparse case."""
     rows = mappings(mission_data(record).get("records"))
-    evidence = mappings(record.get("evidence"))
-    source_id, key, full = _check_source_case(rows, evidence, case_id)
+    evidence = mission_evidence(record)
+    source_id, key, full = _check_source_case(rows, evidence, case_id, routine=_is_routine(record))
     descriptor = descriptor or _index_blob(mappings(record.get("blob_index")), key)
     return _case_blob(route, descriptor, source_case_id=source_id, observation_sha256=full,
                       indexed_case=rows[source_id])
@@ -592,7 +603,7 @@ def _has_verified_inline_strips(indexed):
 
 
 def _verify_mission_case(record, route, indexed, case_id):
-    evidence = mappings(record.get("evidence"))
+    evidence = mission_evidence(record)
     if (case_id not in evidence and indexed.get("execution") != "reused"
             and _has_verified_inline_strips(indexed)):
         return
@@ -605,7 +616,7 @@ def mission_point(record, route, case):
     indexed = mappings(mission_data(record).get("records")).get(case_id)
     if not isinstance(indexed, dict):
         return case, []
-    evidence = mappings(record.get("evidence"))
+    evidence = mission_evidence(record)
     try:
         if case["observation_verified"] is False:
             raise EvidenceError("The saved case state does not match its observation checksum.")
@@ -624,6 +635,24 @@ def mission_point(record, route, case):
     return case, []
 
 
+def _routine_unparsed_attempt(route, record, case_id, native):
+    trace = mappings(record.get("scheduler_evidence"))
+    if trace.get("file") != "scheduler.json" or not SHA256.fullmatch(trace.get("sha256") or ""):
+        return False
+    path = owned_path(route / "scheduler.json")
+    if not path.is_file() or path.stat().st_size > _MAX_MISSION_BLOB:
+        return False
+    payload = path.read_bytes()
+    if sha256(payload).hexdigest() != trace["sha256"]:
+        return False
+    events = mappings(mappings(json.loads(payload)).get("events")).get("native_and_observations", [])
+    reaped = {row.get("attempt_id") for row in events if row.get("event") == "native_finished"}
+    return any(row.get("attempt_id") in reaped and row.get("event") == "native_started"
+               and row.get("case_id") == case_id and row.get("method") == "avl"
+               and row.get("command_sha256") == native.get("commands.txt")
+               and row.get("lattice_sha256") == native.get("airplane.avl") for row in events)
+
+
 def mission_raw(route, record, descriptor):
     """Check the requested artifact against its captured state and owning case."""
     case_id = descriptor["case_id"]
@@ -632,7 +661,7 @@ def mission_raw(route, record, descriptor):
         raise EvidenceError("Invalid saved attempt ID")
     state_id = int(attempt_id)
     case = _checked_mission_case(record, route, case_id)
-    attempt_book = mappings(mappings(mappings(record.get("evidence")).get(case_id)).get("attempts"))
+    attempt_book = mappings(mappings(mission_evidence(record).get(case_id)).get("attempts"))
     declared_count = mappings(case.get("counts")).get("operating_points")
     if declared_count is not None and len(attempt_book) != declared_count:
         raise EvidenceError("Saved attempts do not match the owning case")
@@ -646,6 +675,9 @@ def mission_raw(route, record, descriptor):
     expected = final if final.get("state_id") == state_id else next(
         (row for row in final.get("attempts", []) if row.get("state_id") == state_id), None)
     if expected is None:
+        if (_is_routine(record) and not capture.get("state") and not capture.get("intermediate_states")
+                and _routine_unparsed_attempt(route, record, case_id, native)):
+            return mission_blob(route, descriptor)
         raise EvidenceError("Saved attempt is unbound to its owning case")
     keys = [capture["state"]] if capture.get("state") else []
     keys.extend(capture.get("intermediate_states") or [])
@@ -675,7 +707,9 @@ def mission_raw(route, record, descriptor):
         else:
             compared = fields(expected, ("alpha_deg", "elevator_deg", "gamma_deg", "thrust_n",
                                          "normal_residual_n", "pitch_residual_nm", "axial_excess_n"))
-            if not compared or fields(saved, compared) != compared or saved.get("condition") != final.get("condition"):
+            expected_condition = (expected.get("condition", final.get("condition"))
+                                  if _is_routine(record) else final.get("condition"))
+            if not compared or fields(saved, compared) != compared or saved.get("condition") != expected_condition:
                 continue
         return mission_blob(route, descriptor)
     if missing and not found:
@@ -683,7 +717,24 @@ def mission_raw(route, record, descriptor):
     raise EvidenceError("Saved raw artifact does not match the captured AVL state and owning case")
 
 
-def _check_source_case(records, evidence, case_id):
+def _is_routine(record):
+    from .fw_successor_routine_store import SCHEMA
+
+    return record.get("schema") == SCHEMA
+
+
+def _same_reuse_condition(row, source, routine):
+    if not routine:
+        return _reuse_condition(row) == _reuse_condition(source)
+    from .fw_successor_roster import ready_off_signature
+
+    try:
+        return row["mode"] == source["mode"] == "off" and ready_off_signature(row) == ready_off_signature(source)
+    except (KeyError, TypeError):
+        return False
+
+
+def _check_source_case(records, evidence, case_id, *, routine=False):
     row = mappings(records.get(case_id))
     observation = mappings(row.get("observation_hashes"))
     if row.get("id") != case_id:
@@ -695,7 +746,7 @@ def _check_source_case(records, evidence, case_id):
         if (not source_id or source_id == case_id or mappings(evidence.get(case_id)).get("case")
                 or not source or source.get("id") != source_id or source.get("execution") != "dispatched"
                 or source.get("observation_hashes") != observation
-                or _reuse_condition(row) != _reuse_condition(source)
+                or not _same_reuse_condition(row, source, routine)
                 or observation_summary(row.get("state")) != observation_summary(source.get("state"))):
             raise EvidenceError("Saved reuse does not match its declared direct source and observation hashes")
     source_blob = mappings(evidence.get(source_id)).get("case")
@@ -756,7 +807,7 @@ def mission_inventory(record, catalog, route):
     from .fw_successor_store import _STRIP_UNITS
 
     index = mappings(record.get("blob_index"))
-    evidence = mappings(record.get("evidence"))
+    evidence = mission_evidence(record)
     mission_spec = mappings(record.get("mission"))
     data = mission_data(record)
     records = mappings(data.get("records"))
@@ -781,7 +832,9 @@ def mission_inventory(record, catalog, route):
     def gap(case_id, quantity, error):
         catalog["gaps"].append(dict(case_id=case_id, quantity=quantity, status="unavailable", reason=str(error)))
 
-    if installation:
+    if installation.get("motor") and installation.get("propeller_disc"):
+        catalog["geometry"]["installation"] = installation
+    elif installation:
         catalog["geometry"]["installation"] = {
             **installation,
             "motor": {"station_xyz_m": installation.get("motor_xyz_m"),
@@ -805,7 +858,9 @@ def mission_inventory(record, catalog, route):
                        and _has_verified_inline_strips(indexed))
         if _has_dense_case_claim(indexed) and not inline_only:
             try:
-                source_case_id, digest, observation = _check_source_case(records, evidence, case_id)
+                source_case_id, digest, observation = _check_source_case(
+                    records, evidence, case_id, routine=_is_routine(record),
+                )
                 descriptor = indexed_blob(digest)
             except EvidenceError as error:
                 gap(case_id, "dense operating point", error)
@@ -833,7 +888,10 @@ def mission_inventory(record, catalog, route):
                         gap(case_id, f"solver artifact {attempt_id}:{artifact_id}", error)
                     else:
                         catalog["raw_artifacts"].append(dict(case_id=case_id, artifact_id=f"{attempt_id}:{artifact_id}",
-                                                            content_type="text/plain", verification="on_read", **descriptor))
+                                                            content_type="text/plain",
+                                                            verification=("deck_trace_only" if _is_routine(record)
+                                                                          and not attempt.get("state") else "on_read"),
+                                                            **descriptor))
             catalog["diagnostics"].setdefault("attempts", []).append(
                 dict(case_id=case_id, task_id=str(attempt_id), state_sha256=attempt.get("state"),
                      native_output_count=len(native)))
@@ -1209,6 +1267,24 @@ def _split_joined_fin(rows, mission, record):
     return classified
 
 
+def _routine_propulsion_consistent(state, condition, aero_condition):
+    installed = mappings(state.get("installed_propulsion"))
+    aero = mappings(state.get("aerodynamic_input"))
+    vector = installed.get("thrust_body_n")
+    mode = installed.get("mode")
+    thrust = installed.get("thrust_n")
+    return (
+        mode in ("off", "level", "full", "steady") and mode == condition.get("power_mode")
+        and ("mode" not in state or state["mode"] == mode)
+        and _finite(thrust) and thrust >= 0 and thrust == state.get("thrust_n")
+        and isinstance(vector, (list, tuple)) and len(vector) == 3 and all(map(_finite, vector))
+        and vector == state.get("thrust_body_n")
+        and (mode != "off" or thrust == 0 and list(vector) == [0., 0., 0.])
+        and isclose(sum(value**2 for value in vector), thrust**2, rel_tol=1e-8, abs_tol=1e-12)
+        and aero == aero_condition and "power_mode" not in aero and "thrust_n" not in aero
+    )
+
+
 def native_comparison(case, dataset, rows, record):
     """Adapt verified native strips and their declared AVL state to the force comparison."""
     if dataset["quantity"] != "native-strips" or not (dataset.get("_curve") or dataset.get("_mission_blob")):
@@ -1219,6 +1295,11 @@ def native_comparison(case, dataset, rows, record):
     bindings = mappings(mission_identity.get("solver") if mission else record.get("bindings"))
     case_point = mappings(case.get("point"))
     state = mappings(case_point.get("state")) if mission else {}
+    native_units = mappings(dataset.get("units"))
+    columns = mappings(mappings(dataset.get("_curve")).get("columns"))
+    required_units = {"force_wind_n": "N", "edge_start_xyz_m": "m", "edge_end_xyz_m": "m"}
+    incompatible_units = any(table.get(key, unit) != unit for table in (native_units, columns)
+                             for key, unit in required_units.items())
     loads = mappings(state.get("loads")) if mission else case_point
     declared = mappings(loads.get("condition"))
     load_state = mappings(loads.get("state"))
@@ -1230,8 +1311,12 @@ def native_comparison(case, dataset, rows, record):
     reference = mappings(mappings(state.get("avl")).get("reference"))
     dims = reference.get("dimensions") if mission else geometry.get("reference_dimensions")
     origin = reference.get("point_geometry_m") if mission else load_state.get("cg_xyz_m")
-    mode = state.get("mode") if mission else declared.get("power_mode")
-    verified = case.get("support") == "available" and bool(loads.get("support"))
+    propulsion = mappings(state.get("installed_propulsion"))
+    mode = ((propulsion.get("mode") if _is_routine(record) else state.get("mode"))
+            if mission else declared.get("power_mode"))
+    propulsion_mismatch = _is_routine(record) and not _routine_propulsion_consistent(state, source_condition, declared)
+    verified = (case.get("support") == "available" and bool(loads.get("support"))
+                and not incompatible_units and not propulsion_mismatch)
     permitted_axes = (axes.get("wind") == ["along velocity", "right at zero sideslip", "down normal to velocity"]
                       and axes.get("geometry") == ["aft", "right", "up"])
     residual = closure.get("wind_strip_residual_n")
@@ -1244,7 +1329,8 @@ def native_comparison(case, dataset, rows, record):
     normalized_rows = []
     for row in rows:
         surface = _native_surface(row.get("surface"))
-        supported = bool(surface and permitted_axes and closed and _finite(row.get("lift_n"))
+        supported = bool(surface and permitted_axes and closed and not incompatible_units and not propulsion_mismatch
+                         and _finite(row.get("lift_n"))
                          and row.get("support") in (None, "available", "supported")
                          and row.get("operating_supported") is not False)
         normalized_rows.append(dict(row, surface=surface, native_surface=row.get("surface"),
@@ -1252,8 +1338,13 @@ def native_comparison(case, dataset, rows, record):
     observed_surfaces = {row["surface"] for row in normalized_rows}
     verified = verified and surfaces is not None and set(surfaces) == observed_surfaces
     fins = declared.get("fins", bindings.get("fins"))
-    comparison_gap = None
-    if fins is True and surfaces == ["wing"]:
+    comparison_gap = (dict(case_id=case["case_id"], reason="incompatible_force_quantity",
+                           detail="The declared native strip force or geometry units do not match the AVL schema.")
+                      if incompatible_units else None)
+    if propulsion_mismatch:
+        comparison_gap = dict(case_id=case["case_id"], reason="incompatible_propulsion_binding",
+                              detail="Saved installed thrust and aerodynamic inputs disagree.")
+    if comparison_gap is None and fins is True and surfaces == ["wing"]:
         split = _split_joined_fin(normalized_rows, mission, record)
         if split is None:
             verified = False
@@ -1275,8 +1366,11 @@ def native_comparison(case, dataset, rows, record):
     atmosphere_source = mappings(source_condition.get("atmosphere")) if mission else declared
     # These are inviscid AVL load comparisons. The matched profile model retains its viscosity separately.
     atmosphere = fields(atmosphere_source, ("pressure_pa", "temperature_k", "density_kg_m3"))
-    thrust = state.get("thrust_body_n") if mission else declared.get("thrust_n")
-    if mode == "off" and (thrust == 0. or isinstance(thrust, (tuple, list)) and list(thrust) == [0., 0., 0.]):
+    thrust = ((propulsion.get("thrust_body_n") if _is_routine(record) else state.get("thrust_body_n"))
+              if mission else declared.get("thrust_n"))
+    if propulsion_mismatch:
+        power = None
+    elif mode == "off" and (thrust == 0. or isinstance(thrust, (tuple, list)) and list(thrust) == [0., 0., 0.]):
         power = "off"
     elif mode and isinstance(thrust, (tuple, list)) and len(thrust) == 3 and all(map(_finite, thrust)):
         power = dict(mode=mode, thrust_body_n=list(thrust))
