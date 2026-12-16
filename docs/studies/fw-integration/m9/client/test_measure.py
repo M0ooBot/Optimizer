@@ -113,6 +113,54 @@ class ClientTests(unittest.TestCase):
         self.assertIsNotNone(observed["observations_s"]["committed_receipt"])
         self.assertIn("no_completed_client_receipt", observed["exclusion_reasons"])
 
+    def test_structured_not_started_reply_binds_to_terminal_without_committing(self):
+        terminal = dict(self.events[0], sequence=2, elapsed_s=.02, event="not_started", reason_code="deadline_before_work")
+        events = [self.events[0], terminal]
+        result = dict(engine=self.preview["engine"], configuration=self.preview["configuration"]["id"],
+                      revision=self.preview["revision"], status="not_started", reason_code=terminal["reason_code"],
+                      reason="The request deadline passed during snapshot and planning", run_id=None, result=None,
+                      work={"actual": terminal["counters"].copy()}, timing={})
+
+        def audit(reply, trace=events):
+            capture = frames(trace, self.request, self.preview, reply)
+            return attempt_report(capture, self.request, self.preview, reply)
+
+        observed = audit(result)
+        self.assertEqual(observed["status"], "not_started")
+        self.assertEqual(observed["terminal"]["reason_code"], "deadline_before_work")
+        self.assertIsNotNone(observed["final_response_s"])
+        self.assertIsNone(observed["commit_event_s"])
+        self.assertIsNone(observed["observations_s"]["committed_receipt"])
+        self.assertIsNone(observed["target_miss_s"]["committed_receipt"])
+        self.assertIn("no_completed_client_receipt", observed["exclusion_reasons"])
+
+        for field, value in (("status", "completed"), ("reason_code", "different"), ("revision", "other"),
+                             ("configuration", "different-v1"), ("run_id", "committed"), ("result", "saved.json")):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, "Not-started response differs"):
+                    audit(result | {field: value})
+        changed = deepcopy(result)
+        changed["work"]["actual"]["native_processes_started"] = 1
+        with self.assertRaisesRegex(ValueError, "Not-started work ledger differs"):
+            audit(changed)
+
+        geometry = self.events[:5]
+        after_geometry = dict(terminal, sequence=6, elapsed_s=.05, counters=geometry[-1]["counters"])
+        prepared = result | {"work": {"actual": after_geometry["counters"]}}
+        observed = audit(prepared, [*geometry, after_geometry])
+        self.assertEqual(observed["status"], "not_started")
+        self.assertIsNotNone(observed["observations_s"]["geometry"])
+        self.assertIsNone(observed["observations_s"]["committed_receipt"])
+
+        for prefix_length in (6, 7):
+            prefix = self.events[:prefix_length]
+            invalid_terminal = dict(terminal, sequence=prefix_length + 1, elapsed_s=.07,
+                                    counters=prefix[-1]["counters"])
+            invalid_result = result | {"work": {"actual": invalid_terminal["counters"]}}
+            with self.subTest(prefix_length=prefix_length):
+                with self.assertRaisesRegex(ValueError, "work beyond geometry preparation"):
+                    audit(invalid_result, [*prefix, invalid_terminal])
+
     def test_false_complete_cg_fails_even_when_cited_subset_is_accounted(self):
         events = deepcopy(self.events[:14])
         false_cg = dict(self.events[-2], sequence=15, elapsed_s=0.15, source_ids=["grid.forward.off"],

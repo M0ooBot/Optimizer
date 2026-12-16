@@ -361,7 +361,9 @@ def validate_events(events, request, preview, result):
             if kind != "committed":
                 require("run_id" not in event and event["reason_code"], "Noncommitted terminal event carries a committed run")
                 if kind == "not_started":
-                    require(not attempts and not dispatched, "Not-started request performed work")
+                    require(not attempts and all(roster[key]["category"] == "geometry" for key in dispatched | accounted.keys())
+                            and all(item["milestone"] == "geometry" for item in observations.values()),
+                            "Not-started request performed work beyond geometry preparation")
         else:
             raise ValueError(f"Unrecognized contract event {kind!r}")
         require((sequence > 1 or kind == "submitted")
@@ -396,6 +398,15 @@ def validate_events(events, request, preview, result):
 
 
 def reconcile_result(result, preview, terminal, counters, accounted, method_counts):
+    if terminal is not None and terminal["event"] == "not_started":
+        require(result.get("status") == "not_started" and result.get("engine") == preview["engine"]
+                and result.get("revision") == preview["revision"]
+                and result.get("configuration") == preview["configuration"]["id"]
+                and isinstance(result.get("reason_code"), str) and result["reason_code"] == terminal["reason_code"]
+                and {"run_id", "result"} <= result.keys() and result["run_id"] is None and result["result"] is None,
+                "Not-started response differs from its event or frozen request")
+        require_actual_counters(result, counters, "Not-started work ledger differs from client events")
+        return
     require(terminal is not None and terminal["event"] == "committed" and result["schema"] == "fw-routine-result-v1"
             and all(result[key] == terminal[key] for key in ("run_id", "status", "result"))
             and result["evidence"]["result"] == terminal["result"]
@@ -407,9 +418,7 @@ def reconcile_result(result, preview, terminal, counters, accounted, method_coun
     require(list(preview_rows) == list(result_rows)
             and all(logical_case(preview_rows[k]) == logical_case(result_rows[k]) for k in preview_rows),
             "Committed logical order, conditions or dependencies differ from preview")
-    actual = result["work"]["actual"]
-    require(all(actual.get(k) == v and type(actual[k]) is int for k, v in counters.items()),
-            "Committed work ledger differs from client events")
+    require_actual_counters(result, counters, "Committed work ledger differs from client events")
     bounds, preview_bounds = result["work"]["bounds"], preview["work_bounds"]
     require(bounds == preview_bounds and bounds["logical_cases"] == len(result_rows)
             and all(type(bounds[name]) is int and counters[counter] <= bounds[name]
@@ -443,6 +452,11 @@ def reconcile_result(result, preview, terminal, counters, accounted, method_coun
             and all(gaps.get(k) == row.get("reason_code") and k in gaps for k, row in result_rows.items()
                     if row.get("support") in {"missing", "excluded"} or k not in accounted),
             "Missing or inconsistent committed gap inventory")
+
+
+def require_actual_counters(result, counters, message):
+    actual = result["work"]["actual"]
+    require(all(actual.get(key) == value and type(actual[key]) is int for key, value in counters.items()), message)
 
 
 def client_envelope(records, receipt, request):
