@@ -169,8 +169,9 @@ def check_campaign(study, directory, arms, artifacts, missing, *, pairs=None, ca
         raise ValueError(f"Expected exactly the {campaign_name} campaign in {release_name}")
     campaign = release["campaigns"][campaign_name]
     release_digest = digest_key(campaign["original"])
+    comparison = campaign["metadata"].get("comparison.json")
     if (report_digest is not None and release_digest != report_digest
-            or campaign["metadata"]["comparison.json"]["original"] != release_digest):
+            or comparison is not None and comparison["original"] != release_digest):
         raise ValueError(f"Report and release comparison binding differ in {directory}")
     if len(campaign["schedule"]) != len(labels) or set(campaign["schedule"]) != labels:
         raise ValueError(f"Frozen campaign schedule differs in {directory}")

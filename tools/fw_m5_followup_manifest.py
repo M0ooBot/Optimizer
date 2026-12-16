@@ -19,8 +19,10 @@ RELEASE = "release/release.json"
 NATIVE_PROTOCOL = "271ec2d8"
 VELOCITY = "native/velocity-evidence.tar.gz"
 REQUIRED = (
-    ".gitattributes", "campaign-protocol.md", "cruise-policy-replay.json", "cruise-policy-replay.md",
-    "manifest.md", "native/protocol.md", "native/velocity.md", VELOCITY, "recovery/README.md",
+    ".gitattributes", "README.md", "campaign-protocol.md", "cruise-policy-replay.json", "cruise-policy-replay.md",
+    "manifest.md", "verification.md", "host/telemetry.jsonl", "host/rollup.json",
+    "native/protocol.md", "native/velocity.md", VELOCITY, "recovery/README.md", "recovery/native-stale.json",
+    "cfd/bare-protocol.md", "cfd/bare.md", "cfd/bare-evidence.tar.gz",
 )
 
 
