@@ -53,6 +53,12 @@ def full(tmp_path):
     study = tmp_path / inventory.STUDY
     for name in inventory.REQUIRED:
         write(study / name, b"evidence\n")
+    pair = study / "native/private-pivot-pair/release/release.json"
+    pins = dict(stock="a" * 64, private="b" * 64)
+    json_file(pair, dict(schema="fw-m5-private-pivot-archive-v1", reference=None, objects={}, chunks={},
+                         original_pair={"results": pins}, portable_pair={"results": pins},
+                         samples={key: {"original": {"result.json.gz": value},
+                                        "files": {"result.json.gz": value}} for key, value in pins.items()}))
     json_file(tmp_path / inventory.M4_MANIFEST, {"schema": "fw-m4-evidence-v1"})
     for directory, arms in inventory.ARMS.items():
         campaign(study, directory, arms)

@@ -33,7 +33,8 @@ REQUIRED = (
     "native/protocol.md", "native/attribution.md", "native/pivots.md",
     "native/profiles.tar.gz", "native/pivot-evidence.tar.gz", "alias-publication.md",
     "cg-priority.md", "cg-priority-replay.json", "campaign01-electrical-audit.md",
-    "campaign01-electrical-audit.json.gz",
+    "campaign01-electrical-audit.json.gz", "native/private-pivot-pair.md",
+    "native/private-pivot-pair/release/release.json",
 )
 
 
@@ -196,6 +197,25 @@ def check_campaign(study, directory, arms, artifacts, missing):
                 comparison_sha256=release_digest, release_sha256=artifacts[release_name]["sha256"])
 
 
+def check_native_pair(study, artifacts, missing):
+    directory = "native/private-pivot-pair"
+    name = f"{directory}/release/release.json"
+    if name not in artifacts:
+        return None
+    release = read_json(checked_path(study, name))
+    if release["schema"] != "fw-m5-private-pivot-archive-v1" or release["reference"] is not None:
+        raise ValueError("Invalid standalone private-pivot release")
+    owners = {"stock", "private"}
+    if set(release["samples"]) != owners:
+        raise ValueError("Private-pivot release must contain both solver arms")
+    for arm, sample in release["samples"].items():
+        if (sample["original"]["result.json.gz"] != release["original_pair"]["results"][arm]
+                or sample["files"]["result.json.gz"] != release["portable_pair"]["results"][arm]):
+            raise ValueError(f"Private-pivot report differs from published arm: {arm}")
+    chunks = check_chunks(study, directory, release, artifacts, missing)
+    return dict(samples=len(owners), chunks=chunks, release_sha256=artifacts[name]["sha256"])
+
+
 def build(root, *, partial=False):
     artifacts = inventory(root)
     missing = set(REQUIRED) - artifacts.keys()
@@ -208,10 +228,11 @@ def build(root, *, partial=False):
         raise ValueError("Unexpected M4 evidence manifest schema")
     campaigns = {directory: check_campaign(study, directory, arms, artifacts, missing)
                  for directory, arms in ARMS.items()}
+    native_pair = check_native_pair(study, artifacts, missing)
     if missing and not partial:
         raise ValueError("Incomplete M5 evidence: " + ", ".join(sorted(missing)))
     return dict(schema=SCHEMA, status="partial" if partial else "complete", missing=sorted(missing),
-                m4_manifest=m4, campaigns=campaigns, artifacts=list(artifacts.values()))
+                m4_manifest=m4, campaigns=campaigns, native_pair=native_pair, artifacts=list(artifacts.values()))
 
 
 def verify(root, observed, *, partial=False):
