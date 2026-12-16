@@ -4,7 +4,7 @@
 
 The user gets useful aerodynamic evidence in **38.26 s** and an early view of the two CG endpoints in **42.90 s** at the warm median. The complete nine-station and cruise stability assessment takes **308.24 s**. The final committed reply takes **714.51 s**. All 28 timed requests finished. Every one missed the complete CG and routine targets. These results support further development and leave production adoption open.
 
-[Diagnostic annex](diagnostics.md) · [First comparison](original/results.md) · [Matched follow-up](follow-up/results.md) · [Physical discrepancies](cfd/LEDGER.md) · [Offline inventory](manifest.md)
+[Diagnostic annex](diagnostics.md) · [First comparison](original/results.md) · [Matched follow-up](follow-up/results.md) · [Physical discrepancies](cfd/LEDGER.md) · [Regression and replay checks](verification.md) · [Offline inventory](manifest.md)
 
 ## What changed the result
 
