@@ -15,6 +15,10 @@ All tests below ran on the designer's device with Python 3.12.14. For Linux runs
 | `7a10542f` | WSL CPU 17, real MCP successor screen and child investigation | Four passed and one assertion failed because the native run also returned elapsed time and trim iterations. The six expected counters matched. |
 | `a6a77f68` | Same live MCP suite on CPU 17, exact counters plus positive native telemetry | **Five passed** in 86.29 s. The compatible duplicate selection dispatched one new trim. Both 380-row arrays matched. Invalid, foreign and stale selections caused no additional dispatch. Parent bytes were unchanged. |
 | `a6a77f68` | WSL CPUs 18–22, combined M3 through M6, reader and successor regression | **456 passed**, two Windows termination cases skipped in 354.40 s. The two Windows cases passed separately above. The initial staging lacked study files and yielded 31 collection errors and 41 failures. Restoring the study tree and Git history resolved these without code changes. |
+| `adc2f241` | WSL CPU 20, service and client compatibility after independent review | 23 passed with one native test excluded from the solver-free check. Changed parents, callback edits, queued selection mutation and capture-disabled evidence covered. |
+| `cedbf45f` with the reader updates | Windows, distribution, archive and saved-reader checks | 83 passed. The controls include invalid matched conditions, strip and fin gaps and exact native matches. |
+| `2506ade5` | Windows Python with `-S`, ready-made historical archive, no site packages | Read 4,544 stations in 18 pages with only the standard library and project code. The matched summary returned 28.94389094 percentage points. Rechecked all 105 M5 sealed files separately. |
+| [Plane UI `09c9312`](https://github.com/M0ooBot/Plane-UI/commit/09c931287f9612864bd8ca75499f3a6182c7d264) | WSL CPU 18, actual B19, M1, M2, index-only M3, complete and detached M5 | **20 passed** in 27.27 s. The earlier UI at `c9be0f6` had three failures against the stricter comparison and missing-file reader. The revised comparison fixture uses physical conditions. Detaching two partitions added 714 missing entries, retained the two flow5 warnings and removed the unavailable curves. |
 
 Nine first-run failures involved a test expecting spawned workers and CG reservations on a host restricted to one CPU. Their assertions passed unchanged with three CPUs. The other failure compared the exact MCP inventory with a list that omitted the earlier mission stability tool and the eight new reads. The revised test checks all 17 names. Platform skips, unsupported parallelism and missing study inputs do not count as passes.
 
@@ -38,3 +42,7 @@ python -m pytest -q tests/test_mvp_service.py tests/test_fw_sae_regression.py te
 ~~~
 
 The M5 follow-up began its eight-core campaign at 22:25:04 Toronto on 15 December. It ran on 0–7. M6 used 8–10 for the legacy repeats, 17 for successor investigations and 18–22 for the sequential capture pairs. Other development checks ran intermittently on spare CPUs. The measurements describe a shared machine.
+
+## Review findings
+
+Independent code review found stale parent checks before an event callback, mutable selection lists during a lock wait, cross-case evidence substitutions and overlays based on insufficient conditions. Preserve the original review artifacts, including the [incomplete concurrent trace](review/D-first.trace.txt). Rejection and availability are separate checks. Invalid evidence must not generate a curve or recommendation, and a problem in one partition must leave independent evidence accessible. See the [diagnostic acceptance record](acceptance.md) for the client checks and the [review log](review/README.md) for the blind exercises.
