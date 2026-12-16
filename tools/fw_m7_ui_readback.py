@@ -3,7 +3,7 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 import json
-from math import isclose
+from math import isclose, isfinite
 import re
 from pathlib import Path
 from threading import Thread
@@ -110,7 +110,64 @@ def read_bridge(data, run_id, evidence):
     require(warning_page["warnings"] == evidence["warnings"], "Plane UI warning IDs differ from the saved reader")
 
 
-def render(data, output, runs):
+def strip_rows(design, run, evidence):
+    page = evidence["spanwise"]
+    rows = list(page["rows"])
+    while page["next_cursor"] is not None:
+        page = inspect_saved(design, run, "get_spanwise_data", case_id=evidence["case"],
+                             evidence_id=evidence["series"], limit=64, cursor=page["next_cursor"])
+        require(page["first_row"] == len(rows), "Saved strip pages are out of order")
+        rows.extend(page["rows"])
+    require(len(rows) == page["total_rows"], "Saved strip series is incomplete")
+    return rows
+
+
+def check_strip_plot(page, panel, evidence, expected_rows):
+    from playwright.sync_api import expect
+
+    series = panel.locator("p.ev-key").filter(has_text=re.compile(f"^{re.escape(evidence['series'])}$"))
+    export = series.locator("xpath=preceding-sibling::*[1]").get_by_role("button", name="Export JSON")
+    with page.expect_download() as captured:
+        export.click()
+    data = json.loads(Path(captured.value.path()).read_bytes())
+    require(data["rows"] == expected_rows and data["series"]["evidence_id"] == evidence["series"]
+            and data["series"]["case_id"] == evidence["case"]
+            and data["run"]["run_id"] == evidence["point"]["run"]["run_id"],
+            "Browser-exported strip rows differ from the saved reader")
+    x, y = data["chart"]["x"], data["chart"]["y"]
+    require(x["field"] == "y_m" and x["units"] == "m" and y["units"] == evidence["spanwise"]["columns"][y["field"]],
+            "The browser chart uses different span or quantity units from the saved reader")
+    expect(panel.locator(".ev-chart")).to_be_visible()
+    station = panel.get_by_label("Station probe")
+    def finite(value):
+        return type(value) in (int, float) and isfinite(value)
+
+    rows = sorted((row for row in expected_rows if finite(row.get("y_m"))), key=lambda row: row["y_m"])
+    invalid = {"gap", "failed", "unavailable", "unsupported", "partial", "invalid", "unresolved"}
+    valid = [
+        (index, row) for index, row in enumerate(rows)
+        if finite(row.get(y["field"])) and row.get("operating_supported") is not False
+        and row.get("sample_operating_supported") is not False
+        and row.get("supported") is not False and row.get("converged") is not False
+        and (row.get("support") or row.get("status")) not in invalid
+    ]
+    require(valid, "The saved strip series has no supported plotted extrema")
+    extrema = {}
+    for label, select in (("minimum", min), ("maximum", max)):
+        index, row = select(valid, key=lambda item: item[1][y["field"]])
+        station.evaluate("(input, i) => { input.value = i; input.dispatchEvent(new Event('input')); }", index)
+        text = station.get_attribute("aria-valuetext")
+        span, value = text.split(" · ", 1)
+        number, unit = value.rsplit(" ", 1)
+        require(unit == y["units"] and isclose(float(number), row[y["field"]], rel_tol=5e-6, abs_tol=1e-12)
+                and isclose(float(span.removesuffix(" mm")), row["y_m"] * 1000, rel_tol=5e-6, abs_tol=1e-12),
+                "The plotted station extremum differs from the exact strip row")
+        extrema[label] = dict(value=row[y["field"]], y_m=row["y_m"], displayed=text)
+    digest = sha256(json.dumps(expected_rows, sort_keys=True, allow_nan=False).encode()).hexdigest()
+    return dict(rows=len(expected_rows), rows_sha256=digest, quantity=y["field"], units=y["units"], **extrema)
+
+
+def render(data, output, runs, rows_by_label):
     from cfd.studies import Studies
     from plane_ui.server import serve
     from playwright.sync_api import expect, sync_playwright
@@ -120,14 +177,15 @@ def render(data, output, runs):
         worker.start()
         try:
             with client.chromium.launch(args=["--disable-gpu"]) as browser:
-                page = browser.new_page(viewport={"width": 1366, "height": 860})
-                page.set_default_timeout(15000)
                 events = []
-                page.on("pageerror", lambda error: events.append(str(error)))
-                panel = page.locator("#saved-evidence")
-                nav = panel.locator("nav")
                 observed = {}
                 for label, run_id, evidence in runs:
+                    # Initialize the evidence panel from this run's URL in a fresh document.
+                    page = browser.new_page(viewport={"width": 1366, "height": 860})
+                    page.set_default_timeout(15000)
+                    page.on("pageerror", lambda error: events.append(str(error)))
+                    panel = page.locator("#saved-evidence")
+                    nav = panel.locator("nav")
                     query = urlencode(dict(aircraft="flying-wing-1", study="m7", run=run_id,
                                            case=evidence["case"], series=evidence["series"], view="overview"))
                     page.goto(f"http://127.0.0.1:{server.server_port}/#results?{query}")
@@ -159,12 +217,25 @@ def render(data, output, runs):
                             expect(panel.locator(".ev-flag").filter(has_text=warning_id.replace("_", " ")).first).to_be_visible()
                         else:
                             warning_gaps.append(warning_id)
-                    observed[label] = dict(warning_ids_absent_from_ui_catalog=warning_gaps)
+                    stability = [w for w in evidence["warnings"] if w.get("criterion") in {"W6", "W12"}]
+                    for warning in stability:
+                        card = panel.locator(".ev-flag").filter(has_text=warning["warning"].replace("_", " "))
+                        expect(card.filter(has_text=warning["criterion"]).filter(has_text=warning["case_id"]).first).to_be_visible()
+                        value = f"{warning['value']:.6g} {warning['units']} · limit {warning['limit']:.6g}"
+                        expect(panel.locator("strong").filter(has_text=value).first).to_be_visible()
+                    flow5_gaps = {row["reason"] for row in evidence["stored_warnings"]
+                                  if row["id"] in {"flow5.cruise-coverage", "flow5.climb-coverage"}}
+                    for reason in flow5_gaps:
+                        expect(panel.get_by_text(reason, exact=True).first).to_be_visible()
+                    gaps = panel.get_by_role("heading", name=re.compile(r"^Indexed evidence gaps · \d+$"))
+                    expect(gaps).to_be_visible()
+                    observed[label] = dict(warning_ids_absent_from_ui_catalog=warning_gaps,
+                                           stability_warnings=[w["criterion"] for w in stability],
+                                           gaps_heading=gaps.inner_text(), flow5_coverage_reasons=sorted(flow5_gaps))
                     page.screenshot(path=output / f"{label}-overview.png")
                     nav.get_by_text("Wing loading", exact=True).click()
                     expect(panel.get_by_label("Operating case")).to_have_value(evidence["case"])
-                    expect(panel.get_by_label("Station probe")).to_be_visible()
-                    expect(panel.locator(".ev-chart")).to_be_visible()
+                    observed[label]["wing_loading"] = check_strip_plot(page, panel, evidence, rows_by_label[label])
                     page.screenshot(path=output / f"{label}-wing-loading.png")
                     nav.get_by_text("Propulsion", exact=True).click()
                     field = panel.locator("dt", has_text=re.compile(r"^thrust n$", re.I)).first
@@ -179,6 +250,7 @@ def render(data, output, runs):
                         details = summary.locator("xpath=..")
                         expect(details.get_by_text(parent_id, exact=True)).to_be_visible()
                     page.screenshot(path=output / f"{label}-propulsion.png")
+                    page.close()
                 require(not events, f"Plane UI page errors: {events}")
                 return observed
         finally:
@@ -208,6 +280,11 @@ def main():
                                                       powered=True, selected=selected)),
         ("child-off", args.child, agent_evidence(design, args.child, child, child_route, powered=False)),
     ]
+    rows_by_label = {label: strip_rows(design, run, evidence) for label, run, evidence in runs}
+    inherited = runs[-1][-1]
+    prior_off = inspect_saved(design, args.parent, "get_operating_point", case_id=inherited["case"])
+    require(prior_off["case"]["point"] == inherited["point"]["case"]["point"],
+            "The child changed its inherited power-off observation")
     from plane_ui.optimizer_results import import_results
 
     with TemporaryDirectory(prefix="plane-ui-m7-", dir=output.parent) as directory:
@@ -216,7 +293,7 @@ def main():
                 "Plane UI did not import both immutable runs")
         for _, run, evidence in runs:
             read_bridge(data, run, evidence)
-        rendered = render(data, output, runs)
+        rendered = render(data, output, runs, rows_by_label)
     require(read_parent(design, args.parent)[2] == parent_digest and read_parent(design, args.child)[2] == child_digest,
             "A source record changed during Plane UI inspection")
     (output / "readback.json").write_text(json.dumps(dict(

@@ -1,0 +1,858 @@
+{
+  "browser": {
+    "engine": "Chromium",
+    "page_errors": 0,
+    "viewport_px": [
+      1366,
+      860
+    ]
+  },
+  "installation": {
+    "W10": "open",
+    "W9": "open",
+    "cutout": {
+      "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+      "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+      "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+      "required_disc_clearance_mm": 15,
+      "state": "unresolved"
+    },
+    "frame": "geometry: x aft, y right, z up",
+    "interference": {
+      "disc": "separate_at_root_chord",
+      "method": "root chord axial projection screen",
+      "motor": "possible_overlap",
+      "root_chord_x_bounds_m": [
+        0.0,
+        0.36400000858729237
+      ]
+    },
+    "model": "uncut",
+    "motor": {
+      "catalog_id": "tmotor-mn2806-evo-650",
+      "envelope_x_bounds_m": [
+        0.35290000000000005,
+        0.3789
+      ],
+      "part_id": "motor",
+      "rotation_xyz_deg": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "station_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "propeller_disc": {
+      "axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+      "diameter_mm": 254.0,
+      "geometry_basis": "nominal zero-thickness disc",
+      "part_id": "prop",
+      "rotation_xyz_deg": null,
+      "station_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "sweep_endpoints_xyz_m": null,
+      "sweep_x_bounds_m": [
+        0.401,
+        0.401
+      ]
+    }
+  },
+  "installation_browser_assertions": {
+    "coordinates_checked_against_saved_values": true,
+    "cutout_state": "unresolved",
+    "displayed_interference": [
+      "possible_overlap",
+      "separate_at_root_chord"
+    ],
+    "heading": "Installation \u00b7 W9 open",
+    "model": "uncut",
+    "required_disc_clearance_mm": 15,
+    "station_strings_captured": false
+  },
+  "optimizer": {
+    "commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+    "wheel_sha256": "e93ba564c65a25afef4b1ae459d1ecdf57ec39ae9a13a7e541031150d2512a50"
+  },
+  "plane_ui": {
+    "commit": "ab64350cd9e9277579e2417f2d2068f5659f8c9e",
+    "verified_package_files": 75
+  },
+  "schema": "fw-routine-plane-ui-public-witness-v1",
+  "screenshots_sha256": {
+    "child-off-overview.png": "b81dc08c597020f3a9eea4fc6de5f8b4783f4323d1feaa8946e294da2ede6d2b",
+    "child-off-propulsion.png": "cee7d9cb5cd8cd378107ba83a106961bbb66b687b211f80a319d80086fd5700d",
+    "child-off-wing-loading.png": "f50fafdc24996ffe565b80f78867fe098217931b40fb08e24bea4e580c4543be",
+    "child-powered-overview.png": "320cc0049b616c6e9696e68eb4e36978264be971c568fc942728e80350961d0c",
+    "child-powered-propulsion.png": "8bcc99b746ea5c8bba7c118f1822a455de9af60b4a586376029d2f34dd03675d",
+    "child-powered-wing-loading.png": "c03e38cae7e444b91623469c5fea65b5b26ebb80c086bc80e6da1c93d037e10a",
+    "parent-powered-overview.png": "4e29a2278d6fd991ffa42659474a21cc2a7bda7a9d0b8ee298d92627cd9d3e84",
+    "parent-powered-propulsion.png": "71e92210cd614e9b6e9eaef7db5c50818f748ec91db97686fe8399d24f9e0abe",
+    "parent-powered-wing-loading.png": "5027133333a3d4a6da733041285904a027efea8ae78c7dd853bfef08b078c6f8"
+  },
+  "source_sha256": {
+    "child": "e16db6ea0e2b07e3e18f32304a489178a992f7461e7e5900a3e23994387a9231",
+    "parent": "021584e964a94fb4894b0918b7d352825eb60159c6070d71dff73ff7567ac552"
+  },
+  "views": {
+    "child-off": {
+      "aerodynamic_input": {
+        "basis": "direct attached-flow state",
+        "day": "warm",
+        "density_altitude_m": null,
+        "density_kg_m3": 1.1828451563007547,
+        "dynamic_viscosity_pa_s": 1.8134058821488238e-05,
+        "fins": true,
+        "input": "pressure_temperature",
+        "mass_level": "expected",
+        "model": "inviscid AVL without propulsion",
+        "phase": "cruise",
+        "pressure_pa": 99535.95631091257,
+        "speed_ms": 12.0,
+        "temperature_k": 293.15,
+        "workbook_case": "pack_forward"
+      },
+      "case_id": "warm-expected.cruise.pack_forward.off",
+      "case_mass_basis": "expected",
+      "case_mass_kg": 0.8146415113098462,
+      "exact_rows_verified": true,
+      "flow5_coverage_reasons": [
+        "No qualified flow5 contour translation matches the bound geometry"
+      ],
+      "gaps_heading": "Indexed evidence gaps \u00b7 55",
+      "installed_propulsion": {
+        "basis": "Power off; no propulsion loads or electrical trim modeled",
+        "electrical_power_w": null,
+        "mode": "off",
+        "thrust_body_n": [
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        "thrust_moment_body_nm": [
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        "thrust_n": 0.0
+      },
+      "parent_run_id": "fw_routine-d6b177fec7bf4d29ae81308391a91271",
+      "raw_attempt_state_sha256": "29a8610cadbfa1f8395588a58eea7e296f2bbf17bdc0848519d8272b5003107e",
+      "raw_commands_sha256": "082678b87a8afe713286585bcf1ee383fc16b03c38e3e24c7560b06b8e369222",
+      "reader_series_id": "warm-expected.cruise.pack_forward.off:native-strips",
+      "rendered_thrust_n": 0.0,
+      "run_id": "fw_routine-c41178d87a274ccea07f7061393c1ff7",
+      "stability_warnings": [
+        "W6",
+        "W12"
+      ],
+      "warning_evidence": [
+        {
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "criterion": "W2",
+          "id": "W2-fail",
+          "limit": null,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W2-fail",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W3",
+          "id": "W3-fail",
+          "limit": null,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W3-fail",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "criterion": "W6",
+          "id": null,
+          "limit": 0.04,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": [
+            0.008451,
+            0.014085
+          ],
+          "units": "1/rad",
+          "value": 0.011268,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.031549
+        },
+        {
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "criterion": "W12",
+          "id": null,
+          "limit": 0.08,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": [
+            -0.07208531192570414,
+            0.005721792301646982
+          ],
+          "units": "ratio",
+          "value": -0.02433589059390089,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.15208531192570413
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W4",
+          "id": "W4-unresolved",
+          "limit": null,
+          "reason": null,
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W4-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "criterion": "W5",
+          "id": "W5-unresolved",
+          "limit": null,
+          "reason": null,
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W5-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W7",
+          "id": "W7-unresolved",
+          "limit": null,
+          "reason": "Physical stall and minimum controllable speed remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W7-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "P1",
+          "id": "P1-unresolved",
+          "limit": null,
+          "reason": "W7 and eligibility remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "P1-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W9",
+          "id": "W9-unresolved",
+          "limit": null,
+          "reason": "Final CAD installation and disc clearance remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W9-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W10",
+          "id": "W10-unresolved",
+          "limit": null,
+          "reason": "Hand launch release and designer approval remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W10-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": "geometry",
+          "criterion": "W9",
+          "id": "final_cad_clearance_pending",
+          "limit": null,
+          "reason": "Check the actual motor and propeller clearance against the final cut CAD",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "final_cad_clearance_pending",
+          "worst_margin": null
+        },
+        {
+          "case_id": "flow5.cruise",
+          "criterion": null,
+          "id": "flow5.cruise-coverage",
+          "limit": null,
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "flow5.cruise-coverage",
+          "worst_margin": null
+        },
+        {
+          "case_id": "flow5.climb",
+          "criterion": null,
+          "id": "flow5.climb-coverage",
+          "limit": null,
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "flow5.climb-coverage",
+          "worst_margin": null
+        }
+      ],
+      "warning_ids_absent_from_ui_catalog": [],
+      "wing_loading": {
+        "maximum": {
+          "displayed": "-277.652 mm \u00b7 9.67687 N/m",
+          "value": 9.676868530498892,
+          "y_m": -0.2776523625
+        },
+        "minimum": {
+          "displayed": "596.384 mm \u00b7 0.697073 N/m",
+          "value": 0.6970728616670823,
+          "y_m": 0.59638391
+        },
+        "quantity": "lift_per_span_n_m",
+        "rows": 284,
+        "rows_sha256": "e576d49ed10c29eb472852e523445bce70714d2ab2a48147371d5e6adc375db9",
+        "units": "N/m"
+      }
+    },
+    "child-powered": {
+      "aerodynamic_input": {
+        "basis": "direct attached-flow state",
+        "day": "warm",
+        "density_altitude_m": null,
+        "density_kg_m3": 1.1828451563007547,
+        "dynamic_viscosity_pa_s": 1.8134058821488238e-05,
+        "fins": true,
+        "input": "pressure_temperature",
+        "mass_level": "expected",
+        "model": "inviscid AVL without propulsion",
+        "phase": "cruise",
+        "pressure_pa": 99535.95631091257,
+        "speed_ms": 12.0,
+        "temperature_k": 293.15,
+        "workbook_case": "pack_forward"
+      },
+      "case_id": "warm-expected.cruise.pack_forward.level",
+      "case_mass_basis": "expected",
+      "case_mass_kg": 0.8146415113098462,
+      "exact_rows_verified": true,
+      "flow5_coverage_reasons": [
+        "No qualified flow5 contour translation matches the bound geometry"
+      ],
+      "gaps_heading": "Indexed evidence gaps \u00b7 55",
+      "installed_propulsion": {
+        "basis": "Applied installed thrust",
+        "electrical_power_w": 18.085520689049062,
+        "mode": "level",
+        "thrust_body_n": [
+          0.5599094931048538,
+          0.0,
+          -0.0
+        ],
+        "thrust_moment_body_nm": [
+          -0.0,
+          -0.006993363408630902,
+          1.2490966600533292e-20
+        ],
+        "thrust_n": 0.5599094931048533
+      },
+      "parent_run_id": "fw_routine-d6b177fec7bf4d29ae81308391a91271",
+      "raw_attempt_state_sha256": "1160245169ef732a44d993f7236d1d5dd83c5fe450bcb41bc0aade553e80b545",
+      "raw_commands_sha256": "f370aac0737faa1b17b03eeb490658b33f9cb4df59eb6e9affd6df6c79bb72ad",
+      "reader_series_id": "warm-expected.cruise.pack_forward.level:native-strips",
+      "rendered_thrust_n": 0.5599094931048533,
+      "run_id": "fw_routine-c41178d87a274ccea07f7061393c1ff7",
+      "stability_warnings": [
+        "W6",
+        "W12"
+      ],
+      "warning_evidence": [
+        {
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "criterion": "W2",
+          "id": "W2-fail",
+          "limit": null,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W2-fail",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W3",
+          "id": "W3-fail",
+          "limit": null,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W3-fail",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "criterion": "W6",
+          "id": null,
+          "limit": 0.04,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": [
+            0.008451,
+            0.014085
+          ],
+          "units": "1/rad",
+          "value": 0.011268,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.031549
+        },
+        {
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "criterion": "W12",
+          "id": null,
+          "limit": 0.08,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": [
+            -0.07208531192570414,
+            0.005721792301646982
+          ],
+          "units": "ratio",
+          "value": -0.02433589059390089,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.15208531192570413
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W4",
+          "id": "W4-unresolved",
+          "limit": null,
+          "reason": null,
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W4-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "criterion": "W5",
+          "id": "W5-unresolved",
+          "limit": null,
+          "reason": null,
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W5-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W7",
+          "id": "W7-unresolved",
+          "limit": null,
+          "reason": "Physical stall and minimum controllable speed remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W7-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "P1",
+          "id": "P1-unresolved",
+          "limit": null,
+          "reason": "W7 and eligibility remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "P1-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W9",
+          "id": "W9-unresolved",
+          "limit": null,
+          "reason": "Final CAD installation and disc clearance remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W9-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W10",
+          "id": "W10-unresolved",
+          "limit": null,
+          "reason": "Hand launch release and designer approval remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W10-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": "geometry",
+          "criterion": "W9",
+          "id": "final_cad_clearance_pending",
+          "limit": null,
+          "reason": "Check the actual motor and propeller clearance against the final cut CAD",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "final_cad_clearance_pending",
+          "worst_margin": null
+        },
+        {
+          "case_id": "flow5.cruise",
+          "criterion": null,
+          "id": "flow5.cruise-coverage",
+          "limit": null,
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "flow5.cruise-coverage",
+          "worst_margin": null
+        },
+        {
+          "case_id": "flow5.climb",
+          "criterion": null,
+          "id": "flow5.climb-coverage",
+          "limit": null,
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "flow5.climb-coverage",
+          "worst_margin": null
+        }
+      ],
+      "warning_ids_absent_from_ui_catalog": [],
+      "wing_loading": {
+        "maximum": {
+          "displayed": "-277.652 mm \u00b7 9.59685 N/m",
+          "value": 9.596847466422975,
+          "y_m": -0.2776523625
+        },
+        "minimum": {
+          "displayed": "596.384 mm \u00b7 0.700803 N/m",
+          "value": 0.7008032109782838,
+          "y_m": 0.59638391
+        },
+        "quantity": "lift_per_span_n_m",
+        "rows": 284,
+        "rows_sha256": "73d0f2fc4f059fd00664eaa49c514a25fea3765170f51435dad1af9ab1c62565",
+        "units": "N/m"
+      }
+    },
+    "parent-powered": {
+      "aerodynamic_input": {
+        "basis": "direct attached-flow state",
+        "day": "warm",
+        "density_altitude_m": null,
+        "density_kg_m3": 1.1828451563007547,
+        "dynamic_viscosity_pa_s": 1.8134058821488238e-05,
+        "fins": true,
+        "input": "pressure_temperature",
+        "mass_level": "expected",
+        "model": "inviscid AVL without propulsion",
+        "phase": "cruise",
+        "pressure_pa": 99535.95631091257,
+        "speed_ms": 12.0,
+        "temperature_k": 293.15,
+        "workbook_case": "pack_forward"
+      },
+      "case_id": "warm-expected.cruise.pack_forward.level",
+      "case_mass_basis": "expected",
+      "case_mass_kg": 0.8146415113098462,
+      "exact_rows_verified": true,
+      "flow5_coverage_reasons": [
+        "No qualified flow5 contour translation matches the bound geometry"
+      ],
+      "gaps_heading": "Indexed evidence gaps \u00b7 55",
+      "installed_propulsion": {
+        "basis": "Applied installed thrust",
+        "electrical_power_w": 18.085520689049062,
+        "mode": "level",
+        "thrust_body_n": [
+          0.5599094931048538,
+          0.0,
+          -0.0
+        ],
+        "thrust_moment_body_nm": [
+          -0.0,
+          -0.006993363408630902,
+          1.2490966600533292e-20
+        ],
+        "thrust_n": 0.5599094931048533
+      },
+      "parent_run_id": null,
+      "raw_attempt_state_sha256": "18af9dbf398a76ca627919fbbeb3be19e019b85f5daadb1ba14ec52ee186726c",
+      "raw_commands_sha256": "f370aac0737faa1b17b03eeb490658b33f9cb4df59eb6e9affd6df6c79bb72ad",
+      "reader_series_id": "warm-expected.cruise.pack_forward.level:native-strips",
+      "rendered_thrust_n": 0.5599094931048533,
+      "run_id": "fw_routine-d6b177fec7bf4d29ae81308391a91271",
+      "stability_warnings": [
+        "W6",
+        "W12"
+      ],
+      "warning_evidence": [
+        {
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "criterion": "W2",
+          "id": "W2-fail",
+          "limit": null,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W2-fail",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W3",
+          "id": "W3-fail",
+          "limit": null,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W3-fail",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "criterion": "W6",
+          "id": null,
+          "limit": 0.04,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": [
+            0.008451,
+            0.014085
+          ],
+          "units": "1/rad",
+          "value": 0.011268,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.031549
+        },
+        {
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "criterion": "W12",
+          "id": null,
+          "limit": 0.08,
+          "reason": null,
+          "severity": "high",
+          "uncertainty_band": [
+            -0.07208531192570414,
+            0.005721792301646982
+          ],
+          "units": "ratio",
+          "value": -0.02433589059390089,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.15208531192570413
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W4",
+          "id": "W4-unresolved",
+          "limit": null,
+          "reason": null,
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W4-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "criterion": "W5",
+          "id": "W5-unresolved",
+          "limit": null,
+          "reason": null,
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W5-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W7",
+          "id": "W7-unresolved",
+          "limit": null,
+          "reason": "Physical stall and minimum controllable speed remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W7-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "P1",
+          "id": "P1-unresolved",
+          "limit": null,
+          "reason": "W7 and eligibility remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "P1-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W9",
+          "id": "W9-unresolved",
+          "limit": null,
+          "reason": "Final CAD installation and disc clearance remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W9-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": null,
+          "criterion": "W10",
+          "id": "W10-unresolved",
+          "limit": null,
+          "reason": "Hand launch release and designer approval remain open",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "W10-unresolved",
+          "worst_margin": null
+        },
+        {
+          "case_id": "geometry",
+          "criterion": "W9",
+          "id": "final_cad_clearance_pending",
+          "limit": null,
+          "reason": "Check the actual motor and propeller clearance against the final cut CAD",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "final_cad_clearance_pending",
+          "worst_margin": null
+        },
+        {
+          "case_id": "flow5.cruise",
+          "criterion": null,
+          "id": "flow5.cruise-coverage",
+          "limit": null,
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "flow5.cruise-coverage",
+          "worst_margin": null
+        },
+        {
+          "case_id": "flow5.climb",
+          "criterion": null,
+          "id": "flow5.climb-coverage",
+          "limit": null,
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "uncertainty_band": null,
+          "units": null,
+          "value": null,
+          "warning": "flow5.climb-coverage",
+          "worst_margin": null
+        }
+      ],
+      "warning_ids_absent_from_ui_catalog": [],
+      "wing_loading": {
+        "maximum": {
+          "displayed": "-277.652 mm \u00b7 9.59685 N/m",
+          "value": 9.596847466422975,
+          "y_m": -0.2776523625
+        },
+        "minimum": {
+          "displayed": "596.384 mm \u00b7 0.700803 N/m",
+          "value": 0.7008032109782838,
+          "y_m": 0.59638391
+        },
+        "quantity": "lift_per_span_n_m",
+        "rows": 284,
+        "rows_sha256": "73d0f2fc4f059fd00664eaa49c514a25fea3765170f51435dad1af9ab1c62565",
+        "units": "N/m"
+      }
+    }
+  }
+}
