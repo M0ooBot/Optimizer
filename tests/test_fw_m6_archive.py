@@ -114,16 +114,20 @@ def _arm(name, edges):
         "case_id": name, "status": "ok", "lift_n": 4., "aircraft_cl": .4,
         "comparison_conditions": {
             "projected_semispan_m": .2, "symmetric_state": True, "geometry_hash": "uncut",
-            "surface_inclusion": "bare", "reference_frame": "wind", "normalization": "N",
-            "reference_dimensions": [1, 1, 1], "axes_reference": [0, 0, 0], "speed_ms": 10.,
-            "atmosphere": {"density": 1.2}, "sideslip_deg": 0., "power": "off",
+            "surface_inclusion": ["wing"], "reference_frame": "wind axes", "normalization": "absolute lift in N",
+            "reference_dimensions": {"area_m2": 1., "chord_m": 1., "span_m": 1.},
+            "axes_reference": [0, 0, 0], "speed_ms": 10.,
+            "atmosphere": {"pressure_pa": 101325., "temperature_k": 288., "density_kg_m3": 1.2},
+            "sideslip_deg": 0., "power": "off",
             "controls_deg": {"left": 0., "right": 0.}, "trim_basis": "fixed incidence",
             "initialization": "cold", "alpha_deg": 4., "lift_n": 4.,
         },
     }
     rows = [{"y_left_m": x, "y_right_m": y, "surface": "wing", "lift_n": 10 * (y - x), "support": "available"}
             for x, y in zip(edges, edges[1:])]
-    return case, {"evidence_id": f"{name}.lifts", "quantity": "wind_axis_lift", "units": "N", "rows": rows}
+    return case, {"case_id": name, "evidence_id": f"{name}.lifts", "quantity": "wind_axis_lift",
+                  "quantity_units": "N", "units": {"y_left_m": "m", "y_right_m": "m", "lift_n": "N"},
+                  "support": "available", "rows": rows}
 
 
 def test_unequal_meshes_recover_equal_force_density():
@@ -136,7 +140,7 @@ def test_unequal_meshes_recover_equal_force_density():
 
 
 @pytest.mark.parametrize("field,value", [
-    ("surface_inclusion", "finned"), ("controls_deg", {"left": 1., "right": 1.}),
+    ("surface_inclusion", ["wing", "tip-fin"]), ("controls_deg", {"left": 1., "right": 1.}),
     ("initialization", "previous angle"),
 ])
 def test_mismatched_conditions_withdraw_overlay(field, value):
@@ -160,7 +164,7 @@ def test_asymmetric_commands_missing_strip_near_zero_and_failed_branch():
     assert not r["overlay_allowed"]
     assert r["a"]["center_share_pct"] is None
     assert any(bin["lift_density_n_m"] is None for bin in r["a"]["bins"])
-    assert {g["reason"] for g in r["gaps"]} == {"strip_coverage_gap"}
+    assert {g["reason"] for g in r["gaps"]} == {"unsupported_strip_rows", "strip_coverage_gap"}
     sa["rows"][1]["support"] = "available"
     a["aircraft_cl"] = .001
     r = compare_distributions(a, sa, b, sb)
