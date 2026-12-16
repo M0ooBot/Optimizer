@@ -104,6 +104,7 @@ are Python modules in a packaged build too — a form-driven input path is M5.
 
 The [flying-wing successor integration study](docs/studies/fw-integration/README.md)
 tracks the experimental request lifecycle, frozen workload and offline evidence replay.
+Use the [experimental routine service guide](docs/FW_ROUTINE_SERVICE.md) to preview and screen an exported wing.
 For saved aircraft, start with the [read-only tools](docs/FW_SAVED_READER.md)
 and [engineering review procedure](docs/FW_ENGINEERING_REVIEW.md).
 The [M6 study](docs/studies/fw-integration/m6/README.md) links Plane UI, compatibility tests and adoption evidence.
