@@ -14,6 +14,7 @@ All tests below ran on the designer's device with Python 3.12.14. For Linux runs
 | `7a10542f` | WSL CPUs 8–10, complete legacy compatibility suite including SAE, scheduling and aerodynamic regressions | **290 passed**, one deselected in 255.83 s. |
 | `7a10542f` | WSL CPU 17, real MCP successor screen and child investigation | Four passed and one assertion failed because the native run also returned elapsed time and trim iterations. The six expected counters matched. |
 | `a6a77f68` | Same live MCP suite on CPU 17, exact counters plus positive native telemetry | **Five passed** in 86.29 s. The compatible duplicate selection dispatched one new trim. Both 380-row arrays matched. Invalid, foreign and stale selections caused no additional dispatch. Parent bytes were unchanged. |
+| `a6a77f68` | WSL CPUs 18–22, combined M3 through M6, reader and successor regression | **456 passed**, two Windows termination cases skipped in 354.40 s. The two Windows cases passed separately above. The initial staging lacked study files and yielded 31 collection errors and 41 failures. Restoring the study tree and Git history resolved these without code changes. |
 
 Nine first-run failures involved a test expecting spawned workers and CG reservations on a host restricted to one CPU. Their assertions passed unchanged with three CPUs. The other failure compared the exact MCP inventory with a list that omitted the earlier mission stability tool and the eight new reads. The revised test checks all 17 names. Platform skips, unsupported parallelism and missing study inputs do not count as passes.
 
@@ -27,6 +28,7 @@ python -m pytest -q tests/test_fw_m4_cfd_replay.py tests/test_fw_m4_stability.py
 python -m pytest -q tests/test_fw_successor_native.py tests/test_fw_successor_service.py tests/test_fw_successor_m2_service.py
 python -m pytest -q tests/test_fw_successor_compatibility.py
 python -m pytest -q tests/test_fw_results.py tests/test_fw_m6_archive.py tests/test_fw_m6_cost.py
+python -m pytest -p no:cacheprovider -q tests/test_fw_m[345]*.py tests/test_fw_m6*.py tests/test_fw_results.py tests/test_fw_successor*.py
 ~~~
 
 Use at least three available CPUs for the legacy compatibility suite. Run separately from successor timing. The project's excluded long optimization test remains excluded.
