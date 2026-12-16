@@ -91,7 +91,8 @@ def plan_optional(direct, policy):
         recheck = policy.case_bounds(row, direct_recheck=True)
         points = 0 if case.get("alias_of") else bounds["native_points"]
         case.update(max_native_invocations=points, max_native_operating_points=points,
-                    direct_recheck_native_limit=recheck["native_points"])
+                    direct_recheck_native_limit=recheck["native_points"],
+                    direct_recheck_depends_on=list(case["depends_on"]))
         if "local_iterations" in bounds:
             case.update(operation="bounded local powered prediction with stock AVL direct verification",
                         method_bounds=bounds)
@@ -210,3 +211,8 @@ class RollEstimateStream:
         self.finalized.add(key)
         active = self.active.pop(key, None)
         return active[0] if active is not None else None
+
+    def retract_unfinished(self, *, at, emit):
+        for key in list(self.active):
+            self.retract(key, reason="Request stopped before the signed roll case was accounted for",
+                         at=at, emit=emit, finalize=True)

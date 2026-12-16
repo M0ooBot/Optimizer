@@ -70,6 +70,7 @@ def test_optional_plan_declares_caps_and_keeps_stock_direct_plan(name, switches)
         assert full["max_native_invocations"] == 12
         assert full["depends_on"] == []
     assert full["direct_recheck_native_limit"] == 12
+    assert full["direct_recheck_depends_on"] == []
     roll = current["day.launch.one.full.roll.minus.low"]
     assert roll["max_native_invocations"] == roll["direct_recheck_native_limit"] == 9
     assert ("method_bounds" in roll) == ("roll" in switches)
