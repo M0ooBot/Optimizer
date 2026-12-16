@@ -333,13 +333,14 @@ def exact_native_pair(paired, reports, vsm, fetch_blob):
             errors.append("Required AVL numerical section missing")
         warnings = []
         for index, item in enumerate(evidence):
-            run = {}
-            for number, attempt in item["attempts"].items():
+            run = []
+            for _, attempt in sorted(item["attempts"].items(), key=lambda pair: int(pair[0])):
                 digest = attempt["native"].get("stdout.txt")
-                run[number] = ([line.strip() for line in fetch_blob(index, digest).splitlines()
-                                if AVL_DIAGNOSTICS.search(line)] if digest else None)
+                lines = ([line.strip() for line in fetch_blob(index, digest).splitlines()
+                          if AVL_DIAGNOSTICS.search(line)] if digest else None)
+                run.append(lines)
             warnings.append(run)
-        if warnings[0] != warnings[1] or any(lines is None for run in warnings for lines in run.values()):
+        if warnings[0] != warnings[1] or any(lines is None for run in warnings for lines in run):
             errors.append("Native warning and convergence evidence")
         if normalized(rows[0][key]) != normalized(rows[1][key]):
             errors.append("Physical case summary")

@@ -25,7 +25,7 @@ class Trim(Direct):
         return state
 
 
-def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=(), alias_verifier=None, immediate_alias=True,
+def replay(mission, *, retained=True, earlier_cruise_parents=False, workers=5, memory=12288, delays=None, flow=True, real_pool=False, switches=(), alias_verifier=None, immediate_alias=True,
            prioritize_cg=False):
     delays = delays or {}
     events, submissions = [], []
@@ -57,7 +57,7 @@ def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_poo
         if not hasattr(os, "sched_getaffinity") or len(os.sched_getaffinity(0)) < workers:
             pytest.skip("Linux worker pool requires sufficient CPU affinity")
         executor = RequestPool(operations, lambda: None, (), workers=workers, cpu_slots=workers,
-                               memory_mib=memory)
+                               memory_mib=memory, retained=retained)
     else:
         executor = ThreadPoolExecutor(max_workers=workers)
     with executor as pool:
@@ -81,7 +81,7 @@ def replay(mission, *, workers=5, memory=12288, delays=None, flow=True, real_poo
                                  submit_flow=submit_flow, workers=workers, memory_mib=memory,
                                  switches=switches, emit=lambda **event: events.append(event), drain=lambda: None,
                                  flow_enabled=flow, verify_alias=alias_verifier, immediate_alias=immediate_alias,
-                                 prioritize_cg=prioritize_cg)
+                                 prioritize_cg=prioritize_cg, earlier_cruise_parents=earlier_cruise_parents)
     return result, events, submissions
 
 
@@ -169,15 +169,20 @@ def test_permanent_memory_refusal(mission):
         replay(mission, memory=100)
 
 
-def test_real_pool_request_preserves_report_and_flow_selection(mission):
-    mission["variations"] = []
-    mission["launch"] = []
-    real, _, _ = replay(mission, workers=2, real_pool=True)
-    thread, _, _ = replay(mission, workers=2)
+@pytest.mark.parametrize(("retained", "earlier"), [(True, False), (False, False), (True, True)])
+def test_real_pool_request_preserves_report_and_flow_selection(mission, retained, earlier):
+    flags = dict(workers=2, switches=("roll",), prioritize_cg=True)
+    real, events, _ = replay(mission, real_pool=True, retained=retained, earlier_cruise_parents=earlier, **flags)
+    thread, baseline_events, _ = replay(mission, **flags)
+    observed = merge_mission_batches(mission, real["batches"])
+    baseline = merge_mission_batches(mission, thread["batches"])
     assert real["flow5"] == thread["flow5"]
-    assert merge_mission_batches(mission, real["batches"])["report"] == (
-        merge_mission_batches(mission, thread["batches"])["report"]
-    )
+    assert observed["report"] == baseline["report"]
+    assert observed["records"].keys() == baseline["records"].keys()
+    for kind in ("provisional_cg_stability", "preliminary_cg_stability", "case"):
+        assert {event.get("case_id") for event in events if event["event"] == kind} == {
+            event.get("case_id") for event in baseline_events if event["event"] == kind
+        }
 
 
 def test_coincident_endpoints_and_final_roll_authority(mission):
