@@ -4,6 +4,7 @@ from collections import defaultdict
 from contextlib import suppress
 from copy import deepcopy
 from hashlib import sha256
+from math import isfinite
 import json
 import os
 from pathlib import Path
@@ -20,8 +21,10 @@ import psutil
 from . import fingerprint
 from .fw_successor_m2 import M2_ENGINE, M2_POLICY, MISSION_FILE, REFERENCES, VSM_CASE, valid_vsm_dispatch
 from .fw_successor_native import ENGINE, POLICY, TIMEOUT_S
+from .fw_successor_store import STRIP_CURVE, read_successor_run
 from .fw_successor_worker import read_message, write_message
 from .mvp_candidate import has_candidate
+from .mvp_fw_development_catalog import validate_selections
 from .mvp_power import catalog_parts
 from .mvp_runtime import EvaluationCancelled, WorkDeadline
 from .mvp_screen_service import _snapshot_hashes
@@ -32,6 +35,7 @@ KIND = "fw_successor"
 SCHEMA_VERSION = 1
 CG_POLICY = "no-cg-grid-v1"
 CASE_ID = "warm-forward-expected-cruise-off"
+DIRECT_CRUISE = "direct_cruise"
 POLL_S = .01
 STOP_GRACE_S = 1.
 WORKER_HANG_S = TIMEOUT_S + 10.
@@ -76,8 +80,64 @@ def _parent_matches(parent, bindings):
                    if old.get(name) != bindings[name]]
     if parent.get("kind") != KIND or parent.get("schema_version") != SCHEMA_VERSION:
         differences.insert(0, "record kind or evidence schema")
+    policy = M2_POLICY if parent.get("engine") == M2_ENGINE else POLICY
+    if (parent.get("policy_version"), parent.get("cg_policy_version")) != (policy, CG_POLICY):
+        differences.insert(0, "record policy")
     if differences:
         raise ValueError(f"Successor parent {parent.get('run_id')} is incompatible ({', '.join(differences)})")
+
+
+def successor_investigations(record):
+    """Offer the single direct case supported by a saved finned M1 screen."""
+    if (record.get("engine") != ENGINE or record.get("schema_version") != SCHEMA_VERSION
+            or record.get("policy_version") != POLICY or record.get("cg_policy_version") != CG_POLICY
+            or record.get("bindings", {}).get("fins") is not True):
+        return []
+    condition = record.get("geometry", {}).get("condition", {})
+    speed = condition.get("speed_ms")
+    if (any(condition.get(key) != value for key, value in
+            dict(fins=True, day="warm", mass_level="expected", phase="cruise", power_mode="off").items())
+            or type(speed) not in (float, int) or not isfinite(speed) or speed <= 0
+            or not condition.get("workbook_case")
+            or [case["case_id"] for case in record.get("cases", [])] != [CASE_ID]):
+        return []
+    case = dict(condition, id=CASE_ID, speed_basis="declared cruise speed", station_mm=None)
+    return [dict(
+        id=DIRECT_CRUISE, cases=[case], required_inputs=["finned wing", "installed expected mass and CG",
+                                                         "declared cruise speed", "bound atmosphere", "AVL"],
+        dependencies=[
+            dict(id="input_bindings", reason="Rebind the installed mass, CG, atmosphere, speed, model and solver"),
+        ],
+        missing_dependencies=[], expected_work="One direct power-off AVL trim and indexed native strip loads",
+        time_estimate_s=None, time_estimate_basis="unknown",
+    )]
+
+
+def _investigation_metadata(parent, requested, selected, run_id, case, full_capture):
+    previous, = parent["cases"]
+    evidence_id = f"{CASE_ID}:{STRIP_CURVE}"
+
+    def reference(source_run_id, row, available):
+        return dict(run_id=source_run_id, case_id=CASE_ID, status=row["status"], omission=row["omission"],
+                    state=row["loads"].get("state") if row.get("loads") else None,
+                    evidence_id=evidence_id if available else None)
+
+    before = reference(parent["run_id"], previous,
+                       any(curve["curve_id"] == STRIP_CURVE for curve in previous.get("curves", [])))
+    after = reference(run_id, case, full_capture)
+    return dict(
+        requested=requested, selections=selected,
+        selected_outcomes=[dict(id=DIRECT_CRUISE, cases=[after])],
+        dependencies=successor_investigations(parent)[0]["dependencies"],
+        comparison=dict(
+            before=before, after=after, load_read_tool="get_spanwise_data", point_read_tool="get_operating_point",
+            basis="Same direct finned cruise case with matching input, model, policy and solver bindings",
+        ),
+        cumulative=dict(
+            evidence=[dict(after, previous=before)],
+            lineage=[*parent.get("cumulative", {}).get("lineage", [parent["run_id"]]), run_id],
+        ),
+    )
 
 
 def _assemble_cases(planned, returned, omissions):
@@ -280,11 +340,13 @@ async def _run_to_commit(work, handoff):
 
 async def run_successor_request(design, revision, catalog_dir, evaluating, *, time_limit_s=None,
                                 started=None, fins=True, avl_command=None, parent=None, event=None,
-                                stop_and_save=None, capture=True, mission=None, vsm_enabled=True):
+                                stop_and_save=None, capture=True, mission=None, vsm_enabled=True,
+                                parent_run_id=None, requests=None):
     """Run M1 cruise or opt into M2 direct references with a declared mission file.
 
     The optional event callback runs in the lifecycle thread. Ordinary cancellation
     cancels the async request. A threading.Event requests a distinct stop-and-save.
+    Supply parent_run_id and requests together for a scoped finned M1 investigation.
     """
     import anyio
 
@@ -293,6 +355,14 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
     design, catalog_dir = Path(design), Path(catalog_dir)
     mission = Path(mission) if mission is not None else None
     engine = M2_ENGINE if mission else ENGINE
+    investigation = None
+    if parent_run_id is not None or requests is not None:
+        if parent_run_id is None or parent is not None or mission is not None or fins is not True or capture is not True:
+            raise ValueError("A scoped successor investigation requires a saved M1 parent and finned cruise with capture")
+        parent = read_successor_run(design, parent_run_id)
+        if parent.get("engine") != ENGINE:
+            raise ValueError("The saved parent has an incompatible engine for a finned M1 investigation")
+        investigation = (requests, validate_selections(successor_investigations(parent), requests))
     if type(vsm_enabled) is not bool or (mission is None and not vsm_enabled):
         raise ValueError("vsm_enabled is a boolean timing control for M2")
     if mission is not None and not fins:
@@ -325,7 +395,8 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
             return _not_started(revision, started, deadline, phases, "queue", engine=engine)
         return await _run_to_commit(
             lambda: _request(design, revision, catalog_dir, started, deadline, phases, handoff,
-                             stopping, fins, avl_command, parent, event, capture, mission, vsm_enabled),
+                             stopping, fins, avl_command, parent, event, capture, mission, vsm_enabled,
+                             investigation),
             handoff,
         )
     finally:
@@ -333,7 +404,7 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
 
 
 def _request(design, revision, catalog_dir, started, deadline, phases, handoff, stopping, fins,
-             avl_command, parent, event, capture, mission_path=None, vsm_enabled=True):
+             avl_command, parent, event, capture, mission_path=None, vsm_enabled=True, investigation=None):
     from .fw_successor_m2 import check_mission_bindings, read_mission, reference_identities, validate_reference
     from .fw_successor_store import save_successor_run
 
@@ -365,6 +436,15 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
         if _snapshot_hashes(snapshot) != hashes:
             raise ValueError("Frozen input bytes changed before successor publication")
         _check_solver(bindings)
+        if parent is not None:
+            saved_parent = read_successor_run(design, parent.get("run_id"))
+            if investigation is not None and saved_parent != parent:
+                raise ValueError("The saved successor parent changed during the investigation")
+            if (saved_parent.get("engine"), saved_parent.get("revision")) != (engine, revision):
+                raise ValueError("The saved successor parent has an incompatible engine or revision")
+            _parent_matches(saved_parent, bindings)
+            if mission and saved_parent.get("bindings", {}).get("m2") != bindings["m2"]:
+                raise ValueError("The saved successor parent has different M2 mission or method bindings")
         if mission and reference_identities(mission, vsm_enabled) != bindings["m2"]["methods"]:
             raise ValueError("M2 reference solver or model identity changed")
         check_cancelled()
@@ -444,6 +524,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                             if parent is not None and parent.get("bindings", {}).get("m2") != bindings["m2"]:
                                 raise ValueError("The successor parent has different M2 mission or method bindings")
                         _parent_matches(parent, bindings)
+                        if investigation is not None and prepared["geometry"] != parent["geometry"]:
+                            raise ValueError("The saved successor parent has incompatible case geometry or conditions")
                         check_bindings()
                         if perf_counter() < completion_cutoff:
                             geometry = prepared["geometry"]
@@ -574,6 +656,8 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                       solver_call_count=counts["native_invocations"], evidence_capture=capture,
                       scope="one experimental power-off cruise case", verification="open",
                       timing=_precommit_timing(started, deadline, phases), runtime=worker.report())
+        if investigation is not None:
+            record.update(_investigation_metadata(parent, *investigation, run_id, cases[0], full_capture))
         if mission:
             record.update(scope="finned power-off cruise and bare neutral low-speed direct references",
                           remaining_checks=[{"method": method, "status": row["status"]}

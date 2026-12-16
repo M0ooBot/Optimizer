@@ -617,7 +617,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
     from mcp.types import ImageContent, TextContent, ToolAnnotations
     from pydantic import BaseModel, ConfigDict, StrictBool, StrictFloat, StrictInt
     from .mvp_evaluate import evaluate
-    from .mvp_screen_service import development_record, run_screen_request, validate_selections
+    from .mvp_screen_service import investigate_request, run_screen_request, screen_design_request, screen_record
 
     if os.environ.get(PROPS_DIR_ENV):
         # The model digest in each record covers the shipped tables only.
@@ -756,20 +756,21 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 
     @mcp.tool()
     async def screen_design(design_folder: str, candidate_revision: str, compute: ScreenCompute | None = None,
-                            time_limit_s: StrictInt | StrictFloat | None = None,
-                            compare_to: str | None = None) -> dict[str, Any]:
+                            time_limit_s: StrictInt | StrictFloat | None = None, compare_to: str | None = None,
+                            engine: Literal["legacy", "fw-successor-m1"] = "legacy") -> dict[str, Any]:
         """Screen the initial development cases for a finned hand-launch light export.
 
-        Optionally display a saved development run from the same design alongside this one. Use the reply's
-        investigation IDs to select additional work. time_limit_s includes the wait for the evaluation lock.
+        The default legacy engine supports its existing development roster and compare_to. Opt into
+        fw-successor-m1 on Linux or WSL for one direct finned warm forward expected power-off AVL cruise trim.
+        This path uses one numerical worker and exposes the follow-up in list_investigations.
+        time_limit_s includes the wait for the evaluation lock.
         """
         started = perf_counter()
-        design = design_path(design_folder)
-        comparison = development_record(design, compare_to) if compare_to is not None else None
-        return await run_screen_request(design, candidate_revision, catalog_dir, evaluating,
-                                        compute.to_settings() if compute is not None else settings,
-                                        kind="development_screen", time_limit_s=time_limit_s,
-                                        started=started, comparison=comparison)
+        return await screen_design_request(
+            design_path(design_folder), candidate_revision, catalog_dir, evaluating,
+            compute.to_settings() if compute is not None else settings,
+            engine=engine, time_limit_s=time_limit_s, started=started, compare_to=compare_to,
+        )
 
     async def saved_read(design_folder, run_id, action, **kwargs):
         from .fw_results import inspect_saved
@@ -844,8 +845,8 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 
     @mcp.tool()
     async def get_evaluation(design_folder: str, run_id: str) -> dict[str, Any]:
-        """Read a saved development screen or investigation, including its evidence and parent links."""
-        return await run_in_thread(lambda: development_record(design_path(design_folder), run_id))
+        """Read a saved legacy development or experimental successor record and its parent links."""
+        return await run_in_thread(lambda: screen_record(design_path(design_folder), run_id))
 
     @mcp.tool()
     async def get_mission_stability(design_folder: str, run_id: str) -> dict[str, Any]:
@@ -855,26 +856,26 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
     @mcp.tool()
     async def list_investigations(design_folder: str, run_id: str) -> dict[str, Any]:
         """Read the concrete follow-up IDs, case selections, dependencies and estimated work from a saved run."""
-        record = await run_in_thread(lambda: development_record(design_path(design_folder), run_id))
-        return {key: record[key] for key in ("run_id", "revision", "investigations", "result")}
+        record = await run_in_thread(lambda: screen_record(design_path(design_folder), run_id))
+        return {key: record[key] for key in ("run_id", "revision", "engine", "investigations", "result")}
 
     @mcp.tool()
     async def investigate(design_folder: str, run_id: str, requests: list[Any],
                           compute: ScreenCompute | None = None,
-                          time_limit_s: StrictInt | StrictFloat | None = None) -> dict[str, Any]:
-        """Run the selected follow-ups from one saved development run against its current input bindings.
+                          time_limit_s: StrictInt | StrictFloat | None = None,
+                          engine: Literal["legacy", "fw-successor-m1"] = "legacy") -> dict[str, Any]:
+        """Run the selected follow-ups under the same engine as the saved parent.
 
-        Each request supplies an id and a nonempty cases list from list_investigations. The child includes the
-        results of the selected cases and cites earlier contributing records. time_limit_s covers queue time.
+        Each request supplies an id and a nonempty cases list from list_investigations. Choose fw-successor-m1
+        explicitly for its direct_cruise case. A child rebinds its prerequisites and cites its parent's evidence.
+        time_limit_s covers queue time.
         """
         started = perf_counter()
-        design = design_path(design_folder)
-        parent = development_record(design, run_id)
-        selected = validate_selections(parent["investigations"], requests)
-        return await run_screen_request(design, parent["revision"], catalog_dir, evaluating,
-                                        compute.to_settings() if compute is not None else settings,
-                                        kind="development_investigation", time_limit_s=time_limit_s,
-                                        started=started, parent=parent, requests=selected, requested=requests)
+        return await investigate_request(
+            design_path(design_folder), run_id, requests, catalog_dir, evaluating,
+            compute.to_settings() if compute is not None else settings,
+            engine=engine, time_limit_s=time_limit_s, started=started,
+        )
 
     return mcp
 

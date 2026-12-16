@@ -40,6 +40,16 @@ async def submit_successor(design, revision, catalog_dir, evaluating, *, capture
     return dict(result=result, receipt_s=receipt_s)
 
 
+async def submit_successor_investigation(design, parent_run_id, requests, catalog_dir, evaluating, *,
+                                           on_event=None, time_limit_s=None):
+    """Run advertised finned M1 selections by saved parent ID, with client-side delivery times."""
+    parent = read_successor_run(design, parent_run_id)
+    return await submit_successor(
+        design, parent["revision"], catalog_dir, evaluating, on_event=on_event,
+        parent_run_id=parent_run_id, requests=requests, time_limit_s=time_limit_s,
+    )
+
+
 def _emit(message):
     print(json.dumps(message, ensure_ascii=False, allow_nan=False), flush=True)
 
