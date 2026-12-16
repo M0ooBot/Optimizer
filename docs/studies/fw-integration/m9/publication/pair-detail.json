@@ -1,0 +1,653 @@
+{
+  "clock_field_source_pins": {
+    "avl_ids": {
+      "commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+      "path": "src/planeopt/fw_successor_runtime.py",
+      "sha256": "166f3794e1a95c14c07e4106cf4ea5ad9429a004c0a61257f4fb945c6f742895"
+    },
+    "flow5_build_provenance": {
+      "commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+      "path": "docs/studies/fw-integration/m4/flow5/provenance.json",
+      "sha256": "d18dd7c6cd7211a2d2de5e4396152b7c2e9d38143cc004d605f63227f2f6ecbb"
+    },
+    "flow5_ids_and_log": {
+      "commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+      "path": "src/planeopt/fw_successor_flow.py",
+      "sha256": "13fbb2ca7e6e39f9c5e4a759f1115cb73c0feed749e1432ddf18ec8327824d63"
+    },
+    "flow5_worker_timers": {
+      "commit": "a78b47fbd62a3b83396267892227eb41eb526409",
+      "path": "tools/fw_study_2/flow/worker.cpp",
+      "sha256": "de436078b50e119d6239111cb764d687fb58ab72bd32e86f01e78ba534f9fa69"
+    },
+    "vsm_solver_timers": {
+      "commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+      "path": "src/planeopt/fw_successor_vsm.py",
+      "sha256": "83a52ef62bec2f22bb0760fbad2dbb61b760a5474ecc3112e013afb0021fd872"
+    },
+    "vsm_worker_wrapper": {
+      "commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+      "path": "src/planeopt/fw_successor_runtime_worker.py",
+      "sha256": "bed5016f49b9bd58a1032c503d599c0c8f4b0d4b644735e46d1bedf85fa45b73"
+    }
+  },
+  "diagnostic": {
+    "changed_case_source_ids_outside_strict_facts": [
+      "design-expected.cruise.pack_aft.level",
+      "design-expected.cruise.pack_aft.off",
+      "design-expected.cruise.pack_forward.level",
+      "design-expected.cruise.pack_forward.off",
+      "design-expected.fast.level",
+      "design-expected.fast.off",
+      "design-expected.launch.established.full",
+      "design-expected.launch.established.level",
+      "design-expected.launch.established.off",
+      "design-expected.launch.established.steady",
+      "design-expected.launch.initial.full",
+      "design-expected.launch.initial.level",
+      "design-expected.launch.initial.off",
+      "design-expected.launch.initial.steady",
+      "design-high.cruise.pack_aft.level",
+      "design-high.cruise.pack_aft.off",
+      "design-high.cruise.pack_forward.level",
+      "design-high.cruise.pack_forward.off",
+      "design-high.fast.level",
+      "design-high.fast.off",
+      "design-high.launch.established.level",
+      "design-high.launch.established.off",
+      "design-high.launch.initial.level",
+      "design-high.launch.initial.off",
+      "design-low.cruise.pack_aft.level",
+      "design-low.cruise.pack_aft.off",
+      "design-low.cruise.pack_forward.level",
+      "design-low.cruise.pack_forward.off",
+      "design-low.fast.level",
+      "design-low.fast.off",
+      "design-low.launch.established.level",
+      "design-low.launch.established.off",
+      "design-low.launch.initial.level",
+      "design-low.launch.initial.off",
+      "flow5.climb",
+      "flow5.cruise",
+      "warm-expected.cruise.pack_aft.level",
+      "warm-expected.cruise.pack_aft.off",
+      "warm-expected.cruise.pack_forward.level",
+      "warm-expected.cruise.pack_forward.off",
+      "warm-expected.fast.level",
+      "warm-expected.fast.off",
+      "warm-expected.grid.grid-0.off",
+      "warm-expected.grid.grid-1.off",
+      "warm-expected.grid.grid-2.off",
+      "warm-expected.grid.grid-3.off",
+      "warm-expected.grid.grid-4.off",
+      "warm-expected.grid.grid-5.off",
+      "warm-expected.grid.grid-6.off",
+      "warm-expected.grid.grid-7.off",
+      "warm-expected.grid.grid-8.off",
+      "warm-expected.launch.established.full",
+      "warm-expected.launch.established.full.roll.minus.high",
+      "warm-expected.launch.established.full.roll.minus.low",
+      "warm-expected.launch.established.full.roll.minus.nominal",
+      "warm-expected.launch.established.full.roll.plus.high",
+      "warm-expected.launch.established.full.roll.plus.low",
+      "warm-expected.launch.established.full.roll.plus.nominal",
+      "warm-expected.launch.established.level",
+      "warm-expected.launch.established.level.roll.minus.high",
+      "warm-expected.launch.established.level.roll.minus.low",
+      "warm-expected.launch.established.level.roll.minus.nominal",
+      "warm-expected.launch.established.level.roll.plus.high",
+      "warm-expected.launch.established.level.roll.plus.low",
+      "warm-expected.launch.established.level.roll.plus.nominal",
+      "warm-expected.launch.established.off",
+      "warm-expected.launch.established.off.roll.minus.high",
+      "warm-expected.launch.established.off.roll.minus.low",
+      "warm-expected.launch.established.off.roll.minus.nominal",
+      "warm-expected.launch.established.off.roll.plus.high",
+      "warm-expected.launch.established.off.roll.plus.low",
+      "warm-expected.launch.established.off.roll.plus.nominal",
+      "warm-expected.launch.established.steady",
+      "warm-expected.launch.established.steady.roll.minus.high",
+      "warm-expected.launch.established.steady.roll.minus.low",
+      "warm-expected.launch.established.steady.roll.minus.nominal",
+      "warm-expected.launch.established.steady.roll.plus.high",
+      "warm-expected.launch.established.steady.roll.plus.low",
+      "warm-expected.launch.established.steady.roll.plus.nominal",
+      "warm-expected.launch.initial.full",
+      "warm-expected.launch.initial.full.roll.minus.high",
+      "warm-expected.launch.initial.full.roll.minus.low",
+      "warm-expected.launch.initial.full.roll.minus.nominal",
+      "warm-expected.launch.initial.full.roll.plus.high",
+      "warm-expected.launch.initial.full.roll.plus.low",
+      "warm-expected.launch.initial.full.roll.plus.nominal",
+      "warm-expected.launch.initial.level",
+      "warm-expected.launch.initial.level.roll.minus.high",
+      "warm-expected.launch.initial.level.roll.minus.low",
+      "warm-expected.launch.initial.level.roll.minus.nominal",
+      "warm-expected.launch.initial.level.roll.plus.high",
+      "warm-expected.launch.initial.level.roll.plus.low",
+      "warm-expected.launch.initial.level.roll.plus.nominal",
+      "warm-expected.launch.initial.off",
+      "warm-expected.launch.initial.off.roll.minus.high",
+      "warm-expected.launch.initial.off.roll.minus.low",
+      "warm-expected.launch.initial.off.roll.minus.nominal",
+      "warm-expected.launch.initial.off.roll.plus.high",
+      "warm-expected.launch.initial.off.roll.plus.low",
+      "warm-expected.launch.initial.off.roll.plus.nominal",
+      "warm-expected.launch.initial.steady",
+      "warm-expected.launch.initial.steady.roll.minus.high",
+      "warm-expected.launch.initial.steady.roll.minus.low",
+      "warm-expected.launch.initial.steady.roll.minus.nominal",
+      "warm-expected.launch.initial.steady.roll.plus.high",
+      "warm-expected.launch.initial.steady.roll.plus.low",
+      "warm-expected.launch.initial.steady.roll.plus.nominal",
+      "warm-high.cruise.pack_aft.level",
+      "warm-high.cruise.pack_aft.off",
+      "warm-high.cruise.pack_forward.level",
+      "warm-high.cruise.pack_forward.off",
+      "warm-high.fast.level",
+      "warm-high.fast.off",
+      "warm-high.launch.established.level",
+      "warm-high.launch.established.off",
+      "warm-high.launch.initial.level",
+      "warm-high.launch.initial.off",
+      "warm-low.cruise.pack_aft.level",
+      "warm-low.cruise.pack_aft.off",
+      "warm-low.cruise.pack_forward.level",
+      "warm-low.cruise.pack_forward.off",
+      "warm-low.fast.level",
+      "warm-low.fast.off",
+      "warm-low.launch.established.level",
+      "warm-low.launch.established.off",
+      "warm-low.launch.initial.level",
+      "warm-low.launch.initial.off"
+    ],
+    "changed_strict_facts": [
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full": 0.001588625,
+              "pointer": "/export_seconds",
+              "sink": 0.00162571
+            },
+            {
+              "full": 0.187619512,
+              "pointer": "/input_seconds",
+              "sink": 0.194946082
+            },
+            {
+              "full": 0.047980804,
+              "pointer": "/mesh_seconds",
+              "sink": 0.048400804
+            },
+            {
+              "full": 3.322796868,
+              "pointer": "/solve_seconds",
+              "sink": 3.427382277
+            },
+            {
+              "full": 3.568096874,
+              "pointer": "/wall_seconds",
+              "sink": 3.680451584
+            },
+            {
+              "full": 5.7e-08,
+              "pointer": "/xfoil_seconds",
+              "sink": 6.6e-08
+            }
+          ]
+        },
+        "full": "38f045f0d7a11d9209a544986467633b7b5f872742f64fe84904eaf1b57e5fcd",
+        "pointer": "/flow5_files/climb/bracket~1worker.json",
+        "sink": "0aa0175fc1893cf1c9785c4fb6f6a3d316d7dd1600692b11640cacd28895691a"
+      },
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full_seconds": "0.042",
+              "line": 31,
+              "sink_seconds": "0.045",
+              "stage": "Connecting triangular panels"
+            },
+            {
+              "full_seconds": "1.101",
+              "line": 39,
+              "sink_seconds": "1.143",
+              "stage": "Making the unit RHS vectors"
+            },
+            {
+              "full_seconds": "1.078",
+              "line": 40,
+              "sink_seconds": "1.105",
+              "stage": "Making the influence matrix"
+            },
+            {
+              "full_seconds": "0.671",
+              "line": 41,
+              "sink_seconds": "0.680",
+              "stage": "Adding the wake's contribution"
+            },
+            {
+              "full_seconds": "0.306",
+              "line": 42,
+              "sink_seconds": "0.317",
+              "stage": "LAPACK - LU factorization"
+            },
+            {
+              "full_seconds": "0.019",
+              "line": 43,
+              "sink_seconds": "0.021",
+              "stage": "Back-substituting RHS"
+            }
+          ]
+        },
+        "full": "d38d21722ad9c0d9ae7e231a680f7d03c26eb6754bf14a5ed2c4a0ccc1132019",
+        "pointer": "/flow5_files/climb/bracket~1worker.log",
+        "sink": "351dc513bcd40afae9423dcdd2a8c578a14fe0beff50e66362f38c9d903fc3ea"
+      },
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full": 0.002864711,
+              "pointer": "/export_seconds",
+              "sink": 0.002954158
+            },
+            {
+              "full": 0.189093764,
+              "pointer": "/input_seconds",
+              "sink": 0.191488075
+            },
+            {
+              "full": 0.062205464,
+              "pointer": "/mesh_seconds",
+              "sink": 0.05099604
+            },
+            {
+              "full": 3.320728866,
+              "pointer": "/solve_seconds",
+              "sink": 3.307409621
+            },
+            {
+              "full": 3.583899197,
+              "pointer": "/wall_seconds",
+              "sink": 3.560753019
+            },
+            {
+              "full": 1.89e-07,
+              "pointer": "/xfoil_seconds",
+              "sink": 6.6e-08
+            }
+          ]
+        },
+        "full": "7fc10e450d355e6f3f3ed4db6293bea4f8fd01dc1b20db302fca66cc1984ad87",
+        "pointer": "/flow5_files/climb/direct~1worker.json",
+        "sink": "a362d0332d300b3d529df387e45ba5330ed40e2b7d01a8d25d79a1ff2a43c753"
+      },
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full_seconds": "0.046",
+              "line": 31,
+              "sink_seconds": "0.043",
+              "stage": "Connecting triangular panels"
+            },
+            {
+              "full_seconds": "1.109",
+              "line": 39,
+              "sink_seconds": "1.131",
+              "stage": "Making the unit RHS vectors"
+            },
+            {
+              "full_seconds": "1.096",
+              "line": 40,
+              "sink_seconds": "1.079",
+              "stage": "Making the influence matrix"
+            },
+            {
+              "full_seconds": "0.667",
+              "line": 41,
+              "sink_seconds": "0.662",
+              "stage": "Adding the wake's contribution"
+            },
+            {
+              "full_seconds": "0.318",
+              "line": 42,
+              "sink_seconds": "0.309",
+              "stage": "LAPACK - LU factorization"
+            },
+            {
+              "full_seconds": "0.022",
+              "line": 43,
+              "sink_seconds": "0.021",
+              "stage": "Back-substituting RHS"
+            }
+          ]
+        },
+        "full": "a61be369f49103d26e5e7c37cbe435e91a85d621425fe7b46b1bdc2a0a7929aa",
+        "pointer": "/flow5_files/climb/direct~1worker.log",
+        "sink": "842f7a717cd3dc1e6178f0f07a4f7db02528ea2cd109babe550f123168d70924"
+      },
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full": 0.001976421,
+              "pointer": "/export_seconds",
+              "sink": 0.001653147
+            },
+            {
+              "full": 0.180272273,
+              "pointer": "/input_seconds",
+              "sink": 0.184384437
+            },
+            {
+              "full": 0.059756254,
+              "pointer": "/mesh_seconds",
+              "sink": 0.047633226
+            },
+            {
+              "full": 3.392849759,
+              "pointer": "/solve_seconds",
+              "sink": 3.449941863
+            },
+            {
+              "full": 3.644175957,
+              "pointer": "/wall_seconds",
+              "sink": 3.691572251
+            },
+            {
+              "full": 1.74e-07,
+              "pointer": "/xfoil_seconds",
+              "sink": 1.75e-07
+            }
+          ]
+        },
+        "full": "a5fdb0dd329a8443655623f3ba37c4778b16e84944914bd81c1d7db2be2bca7b",
+        "pointer": "/flow5_files/cruise/bracket~1worker.json",
+        "sink": "1c1b6baf9fc670049837c50e86df70c325f05e25cf85fa998d865006f515573f"
+      },
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full_seconds": "0.041",
+              "line": 31,
+              "sink_seconds": "0.043",
+              "stage": "Connecting triangular panels"
+            },
+            {
+              "full_seconds": "1.101",
+              "line": 39,
+              "sink_seconds": "1.155",
+              "stage": "Making the unit RHS vectors"
+            },
+            {
+              "full_seconds": "1.099",
+              "line": 40,
+              "sink_seconds": "1.107",
+              "stage": "Making the influence matrix"
+            },
+            {
+              "full_seconds": "0.697",
+              "line": 41,
+              "sink_seconds": "0.698",
+              "stage": "Adding the wake's contribution"
+            },
+            {
+              "full_seconds": "0.316",
+              "line": 42,
+              "sink_seconds": "0.322",
+              "stage": "LAPACK - LU factorization"
+            },
+            {
+              "full_seconds": "0.025",
+              "line": 43,
+              "sink_seconds": "0.021",
+              "stage": "Back-substituting RHS"
+            }
+          ]
+        },
+        "full": "87e86ad03483b731e41d8e838aeddb259b4c8d7f152bd9c9c80d81ce559c4691",
+        "pointer": "/flow5_files/cruise/bracket~1worker.log",
+        "sink": "42ae198ef5a68a9da635a04c1866bf9bd8a9f135d44664b2b86b9a00988e8c79"
+      },
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full": 0.002827353,
+              "pointer": "/export_seconds",
+              "sink": 0.002862668
+            },
+            {
+              "full": 0.212358924,
+              "pointer": "/input_seconds",
+              "sink": 0.190967258
+            },
+            {
+              "full": 0.05675312,
+              "pointer": "/mesh_seconds",
+              "sink": 0.04975438
+            },
+            {
+              "full": 3.354071135,
+              "pointer": "/solve_seconds",
+              "sink": 3.392053693
+            },
+            {
+              "full": 3.633579997,
+              "pointer": "/wall_seconds",
+              "sink": 3.64473934
+            },
+            {
+              "full": 8.1e-08,
+              "pointer": "/xfoil_seconds",
+              "sink": 2.38e-07
+            }
+          ]
+        },
+        "full": "e464871a9e1bdec8dc6bb950a5b767264fa20a212888621700f0c0af5d993afe",
+        "pointer": "/flow5_files/cruise/direct~1worker.json",
+        "sink": "f1f20a0c2d55cb5b83878036b8b693986f25eebbb315c5228632b9659cd62c32"
+      },
+      {
+        "diagnostic": {
+          "other_differences": [],
+          "returned_process_role_and_normalized_selection_match": true,
+          "status": "timings_only",
+          "timing_differences": [
+            {
+              "full_seconds": "0.055",
+              "line": 31,
+              "sink_seconds": "0.047",
+              "stage": "Connecting triangular panels"
+            },
+            {
+              "full_seconds": "1.119",
+              "line": 39,
+              "sink_seconds": "1.152",
+              "stage": "Making the unit RHS vectors"
+            },
+            {
+              "full_seconds": "1.078",
+              "line": 40,
+              "sink_seconds": "1.107",
+              "stage": "Making the influence matrix"
+            },
+            {
+              "full_seconds": "0.658",
+              "line": 41,
+              "sink_seconds": "0.687",
+              "stage": "Adding the wake's contribution"
+            },
+            {
+              "full_seconds": "0.361",
+              "line": 42,
+              "sink_seconds": "0.312",
+              "stage": "LAPACK - LU factorization"
+            }
+          ]
+        },
+        "full": "d9fc7e1bca3d7c2536cf5f275d48747f98e5d234bc4d890c9379272d6c52cff4",
+        "pointer": "/flow5_files/cruise/direct~1worker.log",
+        "sink": "9beda7687239014724aff0e8c0c78b87aa7f3b53b80951d6d6d73f8272daa93b"
+      },
+      {
+        "diagnostic": {
+          "status": "whole_flow5_object_not_reconstructible_from_supplement"
+        },
+        "full": "3fc10464736fd24b57e7b072e0b9d540c9c2f78f38557742a17bd55693c1e257",
+        "pointer": "/flow5_sha256",
+        "sink": "427dd45a08e4c12e6a13af2c31d89528100d5389eab2c9cfe0bfa9b73386db70"
+      },
+      {
+        "diagnostic": {
+          "checked_vsm_progress_counts": [
+            17,
+            17
+          ],
+          "other": [],
+          "status": "timings_only",
+          "timings": [
+            {
+              "full": 219257.429599852,
+              "pointer": "/finished",
+              "sink": 221023.787251602
+            },
+            {
+              "full": 2.6183665890130214,
+              "pointer": "/samples/0/wall_seconds",
+              "sink": 2.4788625910005067
+            },
+            {
+              "full": 0.15150655698380433,
+              "pointer": "/samples/1/wall_seconds",
+              "sink": 0.13259383701370098
+            },
+            {
+              "full": 0.22076951098279096,
+              "pointer": "/samples/2/wall_seconds",
+              "sink": 0.1941413360182196
+            },
+            {
+              "full": 0.23230709199560806,
+              "pointer": "/samples/3/wall_seconds",
+              "sink": 0.199249959026929
+            },
+            {
+              "full": 0.16691190999699757,
+              "pointer": "/samples/4/wall_seconds",
+              "sink": 0.16698158800136298
+            },
+            {
+              "full": 0.19654628398711793,
+              "pointer": "/samples/5/wall_seconds",
+              "sink": 0.17886012000963092
+            },
+            {
+              "full": 0.20254493699758314,
+              "pointer": "/samples/6/wall_seconds",
+              "sink": 0.15989790399908088
+            },
+            {
+              "full": 0.16780345400911756,
+              "pointer": "/samples/7/wall_seconds",
+              "sink": 0.15896126901498064
+            },
+            {
+              "full": 0.16797712800325826,
+              "pointer": "/samples/8/wall_seconds",
+              "sink": 0.1685294330236502
+            },
+            {
+              "full": 219249.563978841,
+              "pointer": "/started",
+              "sink": 221016.482861391
+            },
+            {
+              "full": 2.866700683021918,
+              "pointer": "/timing_s/polar_preparation",
+              "sink": 2.670069865009282
+            },
+            {
+              "full": 2.879983078018995,
+              "pointer": "/timing_s/preparation",
+              "sink": 2.6836727160261944
+            },
+            {
+              "full": 4.978174782998394,
+              "pointer": "/timing_s/sweep",
+              "sink": 4.613399668975035
+            },
+            {
+              "full": 7.858157861017389,
+              "pointer": "/timing_s/total",
+              "sink": 7.297072385001229
+            }
+          ]
+        },
+        "full": "5dfde6e8b5f319afbb9d4fa0f63a9134b2d6e8f88aa020ac430463ad79fe5a24",
+        "pointer": "/vsm_sha256",
+        "sink": "7eacad3ed00e34309fb2f429577ca30f248e6356044680ab0b26d1367e149649"
+      }
+    ],
+    "incomplete_supplemental_channels": [
+      [],
+      []
+    ],
+    "missing_worker_files": [
+      [],
+      []
+    ]
+  },
+  "eligible_service_timing": false,
+  "full": {
+    "absolute_hook_endpoints_retained": false,
+    "audit_sha256": "5c7e0079fe8a96ce61f610114534d0ba604791280b9e380c517d1aa5c0cf2b70",
+    "control_sha256": "ad37d0cf94f93c5826004d32d5ae7c0a3c045fce7ab7efe8cdb9929ab77a2eb5",
+    "enclosing_client_window_ns": 1739211243658,
+    "evidence_staging_s": 3.928162127995165,
+    "mode": "publication-full",
+    "plan_sha256": "51dcceb1e52adccfa4914aae38dfd7c8bc10c662b173fc6d5391cf29a80850aa",
+    "recorded_interval_ns": 4206915912,
+    "service_pre_saver_to_commit_upper_ns": 12456483158,
+    "submission_to_committed_receipt_ns": 1739046281495
+  },
+  "schema": "fw-m9-publication-forensic-replay-v1",
+  "sink": {
+    "absolute_hook_endpoints_retained": false,
+    "audit_sha256": "a258ec6d3d20d1778404b79b53305dcfe8b61d00e8b7229f951f6c8984a286b9",
+    "control_sha256": "a4db4d205b72ae3570e061d2b73f093aa2d002eb5ad8503598ecab0c96dc6fc6",
+    "enclosing_client_window_ns": 1734708401057,
+    "mode": "publication-sink",
+    "plan_sha256": "f452d80570b45b9b62911b8fafd61985e54413baa8c7707e77b5f426bcc86df9",
+    "recorded_interval_ns": 174937179
+  },
+  "status": "paired_diagnostic",
+  "strict_pair_reason": "Numerical work, evidence or decisions differ across the study pair",
+  "strict_pair_status": "rejected"
+}

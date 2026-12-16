@@ -377,16 +377,40 @@
       "sha256": "031d2363ae6379fd987c7d59dbd1fe8087e3a594588df79daab1a710865ffb0f"
     },
     {
-      "bytes": 4516,
+      "bytes": 2280,
+      "encoding": "text-lf",
+      "path": "publication/FORENSICS.md",
+      "sha256": "d49c6fd3e9a075c2454945be22420fcc3dd4fa9eea67b5cd9d15e272fbdfc994"
+    },
+    {
+      "bytes": 6659,
       "encoding": "text-lf",
       "path": "publication/README.md",
-      "sha256": "0c5bd1dcf3cb0c4fcbf7cdb4626a8e1ad8bf7f4d501342bcf9fe4c5ca6d33710"
+      "sha256": "cf4b28340b124592077502ab6fb8569ffdf0f02260138f83b899c5539d3fa4f4"
+    },
+    {
+      "bytes": 19053,
+      "encoding": "text-lf",
+      "path": "publication/forensics.py",
+      "sha256": "c954b012c3a0280fdbc754b4579dc7942940214701a48f18bc02b4dcdcf92732"
+    },
+    {
+      "bytes": 23715,
+      "encoding": "text-lf",
+      "path": "publication/pair-detail.json",
+      "sha256": "0e0959a89d7605dfb7c484f610980bb5cad974d0609bc1a563ff5086f517dd84"
     },
     {
       "bytes": 18588,
       "encoding": "text-lf",
       "path": "publication/study_sink.py",
       "sha256": "50c0c255db25f3ebda2c313eda21bad469da7044cd98c61d72ec15ced0135138"
+    },
+    {
+      "bytes": 8446,
+      "encoding": "text-lf",
+      "path": "publication/test_forensics.py",
+      "sha256": "00fc224e4cbb8780a6193a81bf00842ad6451554604472286da9fc30c52b543d"
     },
     {
       "bytes": 16023,
@@ -573,6 +597,42 @@
       "encoding": "text-lf",
       "path": "study/ordinary-tree-end.json",
       "sha256": "97c30564f065c9e011274602a1055a366d41edaa744e73a3ec4bac749935dfce"
+    },
+    {
+      "bytes": 1239,
+      "encoding": "text-lf",
+      "path": "study/publication-full-audit.json",
+      "sha256": "5c7e0079fe8a96ce61f610114534d0ba604791280b9e380c517d1aa5c0cf2b70"
+    },
+    {
+      "bytes": 109577,
+      "encoding": "text-lf",
+      "path": "study/publication-full-disk.jsonl",
+      "sha256": "c894eb75ed8f719e079de409c10ad17a1b3d4dddca12ed05086b838dc64dfc44"
+    },
+    {
+      "bytes": 601,
+      "encoding": "text-lf",
+      "path": "study/publication-full-tree-end.json",
+      "sha256": "3b111ef3aaf3c8e3ec33b637d9ea5753e3d56923273f301ad87c49dc8ffc26a9"
+    },
+    {
+      "bytes": 1023,
+      "encoding": "text-lf",
+      "path": "study/publication-sink-audit.json",
+      "sha256": "a258ec6d3d20d1778404b79b53305dcfe8b61d00e8b7229f951f6c8984a286b9"
+    },
+    {
+      "bytes": 108636,
+      "encoding": "text-lf",
+      "path": "study/publication-sink-disk.jsonl",
+      "sha256": "86274cf98ae4384437078553c561e76767fbcb7ffeef63e61b5bcb923516d3b2"
+    },
+    {
+      "bytes": 604,
+      "encoding": "text-lf",
+      "path": "study/publication-sink-tree-end.json",
+      "sha256": "ec0c1f7564c000d9f7092726efc510106a92ae14b0b0d494fa965f48df7015ba"
     },
     {
       "bytes": 22268,
