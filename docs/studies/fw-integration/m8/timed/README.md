@@ -22,6 +22,10 @@ From the retained evidence, the replay checks W2 margin classification, W3 pitch
 
 The [three peer-reviewed audits](https://github.com/M0ooBot/Optimizer/commit/b9d86db88cf0260a22d930d11b9481d7729488cb) include 39 tests. All 353 M8 public tests passed together on Windows. The tests require detection of the sign discrepancy. Passing them does not qualify R. Follow the individual replay commands in [identity](identity.md), [signs](signs.md) and [resources](resources.md), or run the [full M8 suite](../candidate/README.md#reproduce) with the M9 Git objects available.
 
+## Public handoff follow-up
+
+The [M9 handoff replay](handoff.md) verifies the actual request and preview files against the M7 references and binds all eight sets of saved result and scheduler digests. Evidence staging accounted for 55.24–57.38% of the final response interval. All 48 tests in the timed directory passed together, including the nine handoff controls. The additional records do not clear any failed gate.
+
 ## Next evidence
 
 M9 will retrieve the original saved result bodies after B06 closes. Wait for the release notice and verify decompressed bytes against the Git manifest before checking the full decisions. Keep path-bearing originals in restricted local storage. Review B06 and the separate CPU-only control, then require M9 TIMED and an explicit M7 disposition on the failed sign gate and standalone D. Do not pool workloads or reset the sign threshold. Check the frozen deployment and secure execution path before accepting any reservation for private work. The [registered protocol](../PROTOCOL.md) and [split](../SPLIT.md) remain unchanged.
