@@ -1,0 +1,162 @@
+{
+  "case": "warm-expected.cruise.pack_forward.off",
+  "state_status": "supported",
+  "actual_raw_audit": {
+    "mode": "off",
+    "thrust_n": 0.0,
+    "electrical_power_w": null,
+    "normal_residual_n": 1.4148789695411779e-05,
+    "pitch_residual_nm": -0.0,
+    "strips": 380,
+    "max_strip_force_error_n": 4.3068018369396555e-05,
+    "max_strip_moment_error_nm": 3.6123544977739144e-06
+  },
+  "stock_control": "cold-queue-direct",
+  "stock_control_result_sha256": "25fb59a37a6b887c9f8872fad0565cde622e9b0184bdf4a8ddf7e9f4185d5c26",
+  "runtime_result_sha256": "b7ff180906a1418b127f9c512ef127be73cc8561fbe5813ef53ffc414f425d23",
+  "observed_inputs_m5_then_m7": {
+    "speed_m_s": [
+      12,
+      12
+    ],
+    "mass_kg": [
+      0.9191957731673265,
+      0.9191957731673265
+    ],
+    "cg_xyz_m": [
+      [
+        0.3064936194080153,
+        1.97713686571081e-20,
+        0.007493010164351341
+      ],
+      [
+        0.3064936194080153,
+        1.97713686571081e-20,
+        0.007493010164351341
+      ]
+    ],
+    "air": {
+      "pressure_pa": [
+        99535.95631091257,
+        99535.95631091257
+      ],
+      "temperature_k": [
+        293.15,
+        293.15
+      ],
+      "density_kg_m3": [
+        1.1828451563007547,
+        1.1828451563007547
+      ],
+      "dynamic_viscosity_pa_s": [
+        1.8134058821488238e-05,
+        1.8134058821488238e-05
+      ]
+    }
+  },
+  "observed_metrics_m5_then_m7": {
+    "alpha_deg": [
+      5.89444,
+      5.89444
+    ],
+    "elevator_deg": [
+      4.86756,
+      4.86756
+    ],
+    "lift_n": [
+      9.014245377721057,
+      9.014245377721057
+    ],
+    "thrust_n": [
+      0.0,
+      0.0
+    ],
+    "normal_residual_n": [
+      1.4148789695411779e-05,
+      1.4148789695411779e-05
+    ],
+    "pitch_residual_nm": [
+      0.0,
+      0.0
+    ],
+    "moment_body_nm": [
+      [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "force_body_n": [
+      [
+        0.7186041490733336,
+        0.0,
+        -8.98788857201088
+      ],
+      [
+        0.7186041490733336,
+        0.0,
+        -8.98788857201088
+      ]
+    ]
+  },
+  "raw_sha256_m5_then_m7": {
+    "commands.txt": [
+      "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+      "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537"
+    ],
+    "totals.txt": [
+      "f80ff11637470b1958b0a1d65cb05625b7fde33ca3dcf05cf03f4efcb3845187",
+      "f80ff11637470b1958b0a1d65cb05625b7fde33ca3dcf05cf03f4efcb3845187"
+    ],
+    "body.txt": [
+      "9111618e3a9e2f263ebe43b10e11248e0e411b0c039477e8b41e3f7d7a337466",
+      "9111618e3a9e2f263ebe43b10e11248e0e411b0c039477e8b41e3f7d7a337466"
+    ],
+    "strips.txt": [
+      "abe50ec7813034583ddefe4a4aca57cda399c4dd322efdde1dfa05a4d0ff5a71",
+      "abe50ec7813034583ddefe4a4aca57cda399c4dd322efdde1dfa05a4d0ff5a71"
+    ],
+    "stability.txt": [
+      "d04a0372c5d475792f19f57c0033292c28935362b8117f78c710631aa216d1b7",
+      "d04a0372c5d475792f19f57c0033292c28935362b8117f78c710631aa216d1b7"
+    ],
+    "cpoml.dat": [
+      "6db8cecb4f44ccc6abcf9d651a29bd9afc455bcf17a069287e980a4fe2975cb7",
+      "6db8cecb4f44ccc6abcf9d651a29bd9afc455bcf17a069287e980a4fe2975cb7"
+    ],
+    "lattice": [
+      "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+      "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772"
+    ]
+  },
+  "all_raw_match": true,
+  "counts": {
+    "avl": {
+      "native_invocations": 1,
+      "operating_points": 1,
+      "retries": 0,
+      "lifting_line_attempts": 0,
+      "process_starts": 1,
+      "requested_cases": 1,
+      "scheduled_tasks": 1,
+      "native_s": 37.9934678490099,
+      "trim_iterations": 4,
+      "electrical_solves": 0,
+      "native_attempts_started": 1,
+      "native_attempts_reaped": 1
+    },
+    "vsm": {
+      "native_invocations": 0
+    },
+    "flow5": {
+      "process_starts": 0
+    },
+    "logical_cases_accounted": 1,
+    "logical_cases_reused": 0
+  }
+}
