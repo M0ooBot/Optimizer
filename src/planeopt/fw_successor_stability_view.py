@@ -25,7 +25,7 @@ def cruise_stability_overview(saved):
     if summary is None and isinstance(records, dict):
         declaration = saved.get("mission")
         if isinstance(declaration, dict) and mission.get("schema") == "fw-direct-mission-m3-v1":
-            from .fw_successor_mission import build_roster
+            from .fw_successor_roster import build_roster
 
             rows = [dict(row, checks=records.get(row["id"], {}).get("checks", {}))
                     for row in build_roster(declaration) if row["phase"] == "cruise"]

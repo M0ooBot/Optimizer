@@ -12,7 +12,7 @@ The docs are the spec, in reading order:
 
 The [agent-led aircraft design studies draft](docs/AIRCRAFT_DESIGN_STUDIES.md) describes the proposed redesign, from sizing an aircraft with no geometry to verifying the designer’s fuselage and incorporating CFD results.
 
-The [fixed-candidate MVP guide](docs/MVP_USAGE.md) covers the SAE and flying-wing workbooks, geometry evidence, MCP evaluations and side-by-side comparisons.
+The [fixed-candidate MVP guide](docs/MVP_USAGE.md) covers the SAE and flying-wing workbooks, geometry evidence, MCP evaluations and side-by-side comparisons. See the [saved flying-wing results reader](docs/FW_SAVED_READER.md) for run inspection through MCP or Python.
 
 The [flying-wing solver architecture](docs/FW_SOLVER_ARCHITECTURE.md) describes the planned progressive solve, performance targets and validation studies. [Study 1B](docs/studies/FW_STUDY_1B_STALL_METHODS.md) compares three methods for assessing stall resistance.
 

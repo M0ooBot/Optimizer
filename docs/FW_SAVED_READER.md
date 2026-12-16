@@ -1,0 +1,41 @@
+# Inspect saved flying-wing evidence
+
+Pass the design folder and a saved run ID to the same reader used by the MCP server and Plane UI.
+
+~~~python
+from pathlib import Path
+from planeopt.fw_results import inspect_saved, list_saved_runs
+
+design = Path("designs/flying-wing-1")
+run_id = list_saved_runs(design)["runs"][0]["run_id"]
+catalog = inspect_saved(design, run_id, "list_results")
+dataset = catalog["series"][0]
+
+page = inspect_saved(
+    design, run_id, "get_spanwise_data",
+    case_id=dataset["case_id"], evidence_id=dataset["evidence_id"], limit=64,
+)
+~~~
+
+Keep the run directory together when copying a result to another workspace. Place it under <code>&lt;design&gt;/runs/&lt;run-id&gt;</code> and preserve the owning design folder name. Successor runs use a compact index and compressed, individually verified objects. Development and full evaluations retain their existing public fields and are indexed in memory. For a published M3 or later mission directory, copy the saved index and its adjacent evidence ZIP partitions. Its directory name supplies the run ID when the original benchmark omitted one. M3 archive strip pages verify and decode the selected case member, so their row count becomes available on the first data read. Use the archive preparation utility to create the separate frozen B19 study records.
+
+## Read operations
+
+| Operation | Selection and result |
+| --- | --- |
+| <code>list_results</code> | Filter by case ID, quantity or support. Returns run identity, summary, and bounded cases, series, warnings, gaps, plots, raw artifacts and suggested comparisons. Use <code>section</code> and that section's <code>next_cursor</code> value for more. |
+| <code>get_design_geometry</code> | Returns retained planform, sections, installation, controls, known edit information and geometry gaps. Section stations use the saved datum and link to the catalog's spanwise evidence. |
+| <code>get_plot</code> | Supply a plot ID and optionally a case ID or saved <code>x</code> and <code>y</code> columns. Returns conditions, captions, warnings, series IDs and PNG. MCP supplies the PNG as image content. Python returns PNG bytes encoded as <code>image_base64</code>. |
+| <code>get_spanwise_data</code> | Supply an evidence ID and optionally a case ID, field selection, page limit and continuation. The <code>rows</code> contain exact saved values and named derived fields when the source supports them. Iterate the continuation for lossless export. |
+| <code>get_operating_point</code> | Supply the case ID for its saved condition, operating point or observations and associated evidence IDs. |
+| <code>get_solver_diagnostics</code> | Reads saved convergence and solver information, coverage gaps and attempt pages. A case filter scopes linked attempts. |
+| <code>compare_distributions</code> | Supply both case IDs and both evidence IDs, plus the second run ID when different. Options include <code>basis</code>, <code>center_half_width_m</code> and <code>bin_edges_m</code>. A quantitative overlay requires compatible saved conditions and supported strip forces. |
+| <code>get_raw_solver_output</code> | Supply case and artifact IDs from the catalog. Returns checksum-verified bytes as base64, with an optional bounded offset and length. |
+
+Row and inventory limits default to 64 and accept up to 256. Use an unchanged field selection and filter when continuing. A corrupt or missing artifact raises a read error when selected. Independent evidence remains available. Case and evidence links are scoped to the saved run and design.
+
+The reader and plots issue zero solver calls. Historical lifting-line evidence and fitted estimates carry separate source state and derivation fields. Run new computations through the evaluate or investigation tools. Keep W9 open until CAD checks the actual installation and verifies the 15 mm propeller-disc clearance after cutting.
+
+## Portable review fixtures
+
+A small fixture may use an inline <code>result.json</code> with <code>schema</code> set to <code>fw-saved-results-v1</code>, an existing <code>kind</code>, its <code>run_id</code>, <code>design_folder</code> and <code>revision</code>. It may provide <code>geometry</code>, <code>summary</code>, <code>diagnostics</code>, <code>cases</code>, <code>series</code>, <code>warnings</code> and <code>gaps</code>. Each case has its ID, condition and saved point or observations. A series has an evidence ID, case ID, quantity, units and exact rows. A plot descriptor can specify the x and y columns and title. Use the successor store for new captured mission artifacts that need independently verifiable pages.

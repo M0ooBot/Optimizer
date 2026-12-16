@@ -38,12 +38,12 @@ def test_m1_saved_pages_are_exact_scoped_and_independently_verified(tmp_path):
     plot = action("get_plot", plot_id=evidence_id, case_id="cruise", y="cl_local")
     assert plot["rows_plotted"] == 65 and plot["y"] == "cl_local"
     assert b64decode(plot["image_base64"]).startswith(b"\x89PNG\r\n\x1a\n")
+    boundary = action("get_spanwise_data", **{**args, "limit": 64})["next_cursor"]
     object_hash = saved["cases"][1]["curves"][0]["pages"][0]["sha256"]
     (Path(saved["result_path"]).parent / "objects" / object_hash).unlink()
     with pytest.raises(EvidenceError, match="unavailable"):
         action("get_spanwise_data", **args)
     # The saved cursor for a page boundary still accesses the remaining chunk.
-    boundary = first["next_cursor"].rsplit(".", 1)[0] + ".64"
     assert action("get_spanwise_data", **args, cursor=boundary)["rows"] == [{"strip_id": 65, "y_m": .5, "lift_n": 0}]
 
 
@@ -115,4 +115,3 @@ def test_compact_full_mcp_reader_returns_same_data_with_native_plot(tmp_path, mo
 
     asyncio.run(exercise())
     assert index.read_bytes() == original
-
