@@ -24,14 +24,21 @@ _SECTIONS = ("cases", "series", "warnings", "gaps", "plots", "raw_artifacts", "c
 _SEVERITY = {"critical": 0, "high": 1, "warning": 2, "info": 3}
 
 
-def _read_index(route):
+def _read_index(route, *, expected_sha256=None):
     for name in ("result.json", "result.json.gz"):
         path = adapters.owned_path(route / name)
         if path.is_file():
             opener = gzip.open if name.endswith(".gz") else open
             try:
-                with opener(path, "rt", encoding="utf-8") as source:
-                    record = json.load(source, parse_constant=_invalid_number)
+                if expected_sha256 is None:
+                    with opener(path, "rt", encoding="utf-8") as source:
+                        record = json.load(source, parse_constant=_invalid_number)
+                else:
+                    payload = path.read_bytes()
+                    if sha256(payload).hexdigest() != expected_sha256:
+                        raise EvidenceError(f"Invalid saved parent content binding for {route.name}")
+                    decoded = gzip.decompress(payload) if name.endswith(".gz") else payload
+                    record = json.loads(decoded.decode("utf-8"), parse_constant=_invalid_number)
             except (OSError, EOFError, ValueError, ZlibError) as error:
                 raise EvidenceError(f"Saved index unavailable for {route.name}") from error
             if not isinstance(record, dict):
@@ -594,6 +601,58 @@ def _compare(design, catalog, route, record, *, case_id, evidence_id, other_case
                 other_evidence_id=other_evidence_id)
 
 
+def _operating_point(catalog, route, record, case_id):
+    case = _get(catalog.get("cases", []), "case_id", case_id)
+    bindings_gaps = []
+    if catalog["run"]["kind"] == "mission":
+        case, bindings_gaps = adapters.mission_point(record, route, case)
+    gaps = [row for row in catalog.get("gaps", []) if row.get("case_id") == case_id]
+    known = {row.get("quantity") for row in gaps}
+    gaps.extend(row for row in bindings_gaps if row["quantity"] not in known)
+    return dict(run=catalog["run"], case=case, gaps=gaps,
+                evidence_ids=[row["evidence_id"] for row in catalog.get("series", [])
+                              if row["case_id"] == case_id and not bindings_gaps])
+
+
+def _operating_point_read(design, catalog, route, record, *, case_id, other_run_id=None, other_case_id=None):
+    view = _operating_point(catalog, route, record, case_id)
+    if other_run_id is None:
+        if other_case_id is not None:
+            raise EvidenceError("Supply the saved parent run with its case ID")
+        return view
+
+    from .fw_variant_comparison import compare_variant_point, parent_result_sha256
+
+    other_case = case_id if other_case_id is None else other_case_id
+    parent_catalog, parent_record, parent_view = None, {}, {}
+    digest = parent_result_sha256(record)
+    gap = None
+    if catalog["run"].get("parent_run_id") != other_run_id or other_run_id == route.name:
+        gap = "requested_run_is_not_the_saved_parent"
+    elif digest is None:
+        gap = "missing_parent_result_binding"
+    else:
+        try:
+            parent_route = adapters.run_directory(design, other_run_id)
+            path, parent_record = _read_index(parent_route, expected_sha256=digest)
+            if path is None:
+                raise EvidenceError("The bound parent index is unavailable")
+            parent_catalog = _catalog(parent_route, path, parent_record)
+        except EvidenceError:
+            gap = "parent_result_unverified"
+        else:
+            if any(row.get("case_id") == other_case for row in parent_catalog["cases"]):
+                try:
+                    parent_view = _operating_point(parent_catalog, parent_route, parent_record, other_case)
+                except EvidenceError:
+                    gap = "parent_case_unverified"
+    view["comparison"] = compare_variant_point(
+        view, catalog, record, parent_view, parent_catalog, parent_record,
+        baseline_run_id=other_run_id, baseline_case_id=other_case, binding_gap=gap,
+    )
+    return view
+
+
 def inspect_saved(design: Path, run_id: str, action: str, **kwargs) -> dict:
     """Dispatch a bounded read scoped to one saved design, without invoking any solver."""
     catalog, route, record = _load(design, run_id)
@@ -604,17 +663,7 @@ def inspect_saved(design: Path, run_id: str, action: str, **kwargs) -> dict:
     if action == "get_spanwise_data":
         return _data(catalog, route, record, **kwargs)
     if action == "get_operating_point":
-        case = _get(catalog.get("cases", []), "case_id", kwargs["case_id"])
-        case_id = case["case_id"]
-        bindings_gaps = []
-        if catalog["run"]["kind"] == "mission":
-            case, bindings_gaps = adapters.mission_point(record, route, case)
-        gaps = [row for row in catalog.get("gaps", []) if row.get("case_id") == case_id]
-        known = {row.get("quantity") for row in gaps}
-        gaps.extend(row for row in bindings_gaps if row["quantity"] not in known)
-        return dict(run=catalog["run"], case=case, gaps=gaps,
-                    evidence_ids=[row["evidence_id"] for row in catalog.get("series", [])
-                                  if row["case_id"] == case_id and not bindings_gaps])
+        return _operating_point_read(design, catalog, route, record, **kwargs)
     if action == "get_solver_diagnostics":
         return _diagnostics(catalog, route, record, **kwargs)
     if action == "get_plot":

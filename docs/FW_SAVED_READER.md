@@ -40,6 +40,14 @@ Low-speed pages retain unsupported samples with their original values and suppor
 
 The reader and plots issue zero solver calls. Historical lifting-line evidence and fitted estimates carry separate source state and derivation fields. Run new computations through the evaluate or investigation tools. Keep W9 open until CAD checks the actual installation and verifies the 15 mm propeller-disc clearance after cutting.
 
+## Compare a saved geometry revision with its parent
+
+Call <code>get_operating_point</code> with the variant run and case and supply the baseline as <code>other_run_id</code>. <code>other_case_id</code> defaults to the variant case ID. Both runs must belong to the same design. The variant must name the baseline in <code>parent_run_id</code> and bind the saved parent index bytes through <code>input_hashes.parent_result_sha256</code>. The guarded review command checks both runs against its allowlist.
+
+The response adds <code>comparison</code> with the revision identifiers and canonical geometry digests, verified parameter edits, saved point conditions, run and case coverage, matched deltas and gaps. Each delta is variant minus baseline in the reported units. A supported cruise comparison can coexist with an unavailable slow point. The comparison leaves ranking to the reviewer. Spanwise overlays continue to use the stricter <code>compare_distributions</code> checks.
+
+Portable variants can declare their geometry edits through matching <code>geometry.edit_parameters</code> rows and <code>geometry.parameter_inputs</code> with the same parameter IDs and units, the parent values and the revised values. If a parameter also changes a separate numeric geometry field, put its key path in <code>geometry_path</code> on both parameter definitions. The field uses the parameter units. For fixed-command comparisons, retain <code>case.comparison_conditions</code>, explicit <code>case.point_units</code> and the model digest. The Tern analytical fixture checks matched speed, density, sideslip and trim basis while using the saved installed mass and CG of each revision.
+
 ## Portable review fixtures
 
 A small fixture may use an inline <code>result.json</code> with <code>schema</code> set to <code>fw-saved-results-v1</code>, an existing <code>kind</code>, its <code>run_id</code>, <code>design_folder</code> and <code>revision</code>. It may provide <code>geometry</code>, <code>summary</code>, <code>diagnostics</code>, <code>cases</code>, <code>series</code>, <code>warnings</code> and <code>gaps</code>. Each case has its ID, condition and saved point or observations. A series has an evidence ID, case ID, quantity, units and exact rows. A plot descriptor can specify the x and y columns and title. Use the successor store for new captured mission artifacts that need independently verifiable pages.

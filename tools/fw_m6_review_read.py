@@ -18,7 +18,7 @@ ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 ACTIONS = {
     "list_results": {"case_id", "quantity", "support", "section", "limit", "cursor"},
     "get_design_geometry": set(),
-    "get_operating_point": {"case_id"},
+    "get_operating_point": {"case_id", "other_run_id", "other_case_id"},
     "get_spanwise_data": {"case_id", "evidence_id", "fields", "limit", "cursor"},
     "get_solver_diagnostics": {"case_id", "limit", "cursor"},
     "get_plot": {"case_id", "plot_id"},

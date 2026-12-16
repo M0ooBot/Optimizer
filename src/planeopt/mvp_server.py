@@ -792,9 +792,12 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                 fields=fields, limit=limit, cursor=cursor)
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
-    async def get_operating_point(design_folder: str, run_id: str, case_id: str) -> dict[str, Any]:
-        """Read conditions, forces, moments, controls, residuals and observations for one saved case."""
-        return await saved_read(design_folder, run_id, "get_operating_point", case_id=case_id)
+    async def get_operating_point(design_folder: str, run_id: str, case_id: str,
+                                  other_run_id: str | None = None,
+                                  other_case_id: str | None = None) -> dict[str, Any]:
+        """Read one saved case, optionally with supported point deltas from its verified parent run."""
+        return await saved_read(design_folder, run_id, "get_operating_point", case_id=case_id,
+                                other_run_id=other_run_id, other_case_id=other_case_id)
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def get_solver_diagnostics(design_folder: str, run_id: str, case_id: str | None = None,
