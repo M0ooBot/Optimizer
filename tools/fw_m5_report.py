@@ -362,6 +362,39 @@ def target_outcomes(samples, manifest=None):
             for arm in (manifest["arms"] if manifest else campaign.ARMS)}
 
 
+def followup_sample(folder, result, client):
+    from planeopt.fw_m5_schedule import cruise_parent_ids
+    from planeopt.fw_successor_mission import build_roster
+
+    trace = result["dependency_trace"]
+    submitted = client["submitted_monotonic"]
+    parents = {key: dict(wait_s=trace[key]["submitted_at"] - trace[key]["ready_at"],
+                         submitted_s=trace[key]["submitted_at"] - submitted)
+               for key in sorted(cruise_parent_ids(build_roster(result["mission"])))
+               if "submitted_at" in trace[key]}
+    events = [json.loads(line) for line in (folder / "client-events.jsonl").read_bytes().splitlines()]
+    cases = [event for event in events if event["event"] == "case"]
+    pool = m4.read_json(folder / "worker-trace.json")
+    workers, jobs = {}, Counter()
+    for event in pool["events"]:
+        if event["event"] != "pool_finish":
+            continue
+        key = event["job"]
+        group = "flow5" if key.startswith("('flow5',") else "vsm" if key == "vsm" else "case"
+        workers.setdefault(group, set()).add(event["worker_pid"])
+        jobs[group] += 1
+    return dict(cruise_parents=parents,
+                last_grid_case_s=max(event["received_s"] for event in cases if event["phase"] == "grid"),
+                last_cruise_case_s=max(event["received_s"] for event in cases if event["phase"] == "cruise"),
+                first_launch_case_s=min((event["received_s"] for event in cases if event["phase"] == "launch"
+                                         and any(value is not None for value in event["values"].values())),
+                                        default=None),
+                first_launch_loading_control_s=client["first_s"].get("launch_loading_control"),
+                distinct_pool_worker_processes=len(set().union(*workers.values())),
+                distinct_pool_worker_processes_by_operation={key: len(value) for key, value in workers.items()},
+                pool_jobs_by_operation=dict(jobs))
+
+
 def report(root, output, round_name):
     manifest_path = root / "comparison.json"
     manifest_bytes = manifest_path.read_bytes()
@@ -382,16 +415,7 @@ def report(root, output, round_name):
             samples[label]["mission_identity"] = result["mission_result"]["identity"]
             stamp = verify_provenance(folder, manifest, result, arm=arm_spec)
             if manifest.get("experiment") == campaign.M5_FOLLOWUP:
-                from planeopt.fw_m5_schedule import cruise_parent_ids
-                from planeopt.fw_successor_mission import build_roster
-
-                trace = result["dependency_trace"]
-                samples[label]["cruise_parents"] = {
-                    key: dict(wait_s=trace[key]["submitted_at"] - trace[key]["ready_at"],
-                              submitted_s=trace[key]["submitted_at"] - client["submitted_monotonic"])
-                    for key in sorted(cruise_parent_ids(build_roster(result["mission"]))) if "submitted_at" in trace[key]
-                }
-                samples[label]["first_launch_loading_control_s"] = client["first_s"].get("launch_loading_control")
+                samples[label].update(followup_sample(folder, result, client))
             native = result["vsm"]["blob"]
             sweep = json.loads(m4.read_blob(folder, result["blob_index"], native))
             round_data[arm] = result, sweep, client
@@ -412,6 +436,15 @@ def report(root, output, round_name):
                    timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
                    target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,
                    recurring_crosscheck=recurring(output, round_name, loaded, arms=manifest["arms"]), new_solver_calls=0)
+    if manifest.get("experiment") == campaign.M5_FOLLOWUP:
+        fields = ("last_grid_case_s", "last_cruise_case_s", "first_launch_case_s",
+                  "first_launch_loading_control_s", "distinct_pool_worker_processes")
+        summary["followup_warm"] = {}
+        for arm in manifest["arms"]:
+            warm = [samples[f"warm-{index}-{arm}"] for index in range(1, 4)]
+            summary["followup_warm"][arm] = {
+                field: timing_stats([row[field] for row in warm if row[field] is not None]) for field in fields
+            }
     atomic(output, encoded(summary))
     return summary
 
@@ -444,6 +477,15 @@ def markdown(summary):
         passed = sum(decision["qualifies"] for decision in rounds)
         rows.append(f"- {kind.capitalize()} changed the warm receipt median by "
                     f"{item['warm_change_pct']:+.2f}%. {passed}/{len(rounds)} rounds met the paired gates.")
+    if "followup_warm" in summary:
+        rows.extend(("", "Warm medians for client case receipts and worker processes.", "",
+                     "| Arm | Last grid (s) | Last cruise (s) | First launch (s) | Worker processes |",
+                     "|---|---:|---:|---:|---:|"))
+        for arm, item in summary["followup_warm"].items():
+            cells = [f"{item[field]['median_s']:.2f}" if item[field] else "unmeasured"
+                     for field in ("last_grid_case_s", "last_cruise_case_s", "first_launch_case_s",
+                                   "distinct_pool_worker_processes")]
+            rows.append(f"| {arm} | " + " | ".join(cells) + " |")
     rows.extend(("", "## Observation targets", ""))
     for arm, targets in summary["target_outcomes"].items():
         outcomes = ", ".join(f"{key.replace('_', ' ')} {counts.get('met', 0)}/4 met"
