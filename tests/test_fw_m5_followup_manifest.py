@@ -1,5 +1,6 @@
 """Exercise the sibling inventory, archive bindings and preserved M5 seal."""
 
+import gzip
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -59,12 +60,15 @@ def release_fixture(tmp_path):
     )))
     chunk = study / "release/chunks/00000.zip"
     chunk.parent.mkdir(parents=True)
-    member = f"{digest}-0"
+    members = [f"{digest}-{index}" for index in range(2)]
+    compressed = gzip.compress(document, mtime=0)
+    midpoint = len(compressed) // 2
     with ZipFile(chunk, "w") as bundle:
-        bundle.writestr(member, document)
+        bundle.writestr(members[0], compressed[:midpoint])
+        bundle.writestr(members[1], compressed[midpoint:])
     release = dict(
-        schema="fw-m4-offline-publication-v1", reference=None, objects={digest: [["00000", member]]},
-        chunks={"00000": dict(sha256=sha256(chunk.read_bytes()).hexdigest(), members=[member])},
+        schema="fw-m4-offline-publication-v1", reference=None, objects={digest: [["00000", member] for member in members]},
+        chunks={"00000": dict(sha256=sha256(chunk.read_bytes()).hexdigest(), members=members)},
         campaigns={followup.CAMPAIGN: dict(
             original=digest, schedule=labels, conditioning={},
             metadata=dict.fromkeys(["comparison.json", "comparison-timing.json", "samples.json",
@@ -126,4 +130,18 @@ def test_frozen_chunk_hash_covers_binary_payload(release_fixture):
     with chunk.open("ab") as stream:
         stream.write(b"added bytes")
     with pytest.raises(ValueError, match="Chunk SHA-256 or size differs"):
+        followup.build(root)
+
+def test_comparison_hash_checks_uncompressed_content(release_fixture):
+    root, study, release, _ = release_fixture
+    chunk = study / "release/chunks/00000.zip"
+    index = release["chunks"]["00000"]
+    first, second = index["members"]
+    compressed = gzip.compress(b'{"tampered": true}', mtime=0)
+    with ZipFile(chunk, "w") as bundle:
+        bundle.writestr(first, compressed[:5])
+        bundle.writestr(second, compressed[5:])
+    index["sha256"] = sha256(chunk.read_bytes()).hexdigest()
+    (study / followup.RELEASE).write_bytes(encoded(release))
+    with pytest.raises(ValueError, match="comparison object differs from its content address"):
         followup.build(root)
