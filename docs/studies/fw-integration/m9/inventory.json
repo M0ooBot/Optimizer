@@ -11,10 +11,10 @@
   },
   "files": [
     {
-      "bytes": 12898,
+      "bytes": 15283,
       "encoding": "text-lf",
       "path": "README.md",
-      "sha256": "75bf936ffd735979360f602a2d3c5fc91b8d9c0ac3ccbb9d5429cc29697fda8e"
+      "sha256": "c5aa5cf26f330f09de637db6717786b05adf7af8f595d912cbb3ae7ded8a6b64"
     },
     {
       "bytes": 82,
@@ -23,10 +23,10 @@
       "sha256": "9fddac111098807baed94725be2c6a7c4f96d86a3a88533c929d9cc7ded8fa71"
     },
     {
-      "bytes": 9462,
+      "bytes": 13185,
       "encoding": "text-lf",
       "path": "client/README.md",
-      "sha256": "29e5f8cca05dbc2eed4dbfcf167943c29c74b76dd3b00f91ed4391cd17a5f322"
+      "sha256": "6540eabd2361bf26203c7b04e4afaed564c5c55e7a9b3c7d82a4831018640117"
     },
     {
       "bytes": 12246,
@@ -59,16 +59,28 @@
       "sha256": "d2aedeb611eba9296345f11a21b12d82406cbef7891a5939bbbcfbccfbb7a427"
     },
     {
+      "bytes": 36371,
+      "encoding": "text-lf",
+      "path": "client/public-m7-b06-direct-replay.json",
+      "sha256": "fa94e135162ece527bbff919343da8ab63e0d3f00a2d5337a1347d963fa95405"
+    },
+    {
+      "bytes": 41243,
+      "encoding": "text-lf",
+      "path": "client/public-m7-direct-replay.json",
+      "sha256": "4b88ef89edfa1791ed166a58a9c9291fe5676a8dbf31d3082edd8270becf4f41"
+    },
+    {
       "bytes": 7138,
       "encoding": "text-lf",
       "path": "client/public-m7-replay.json",
       "sha256": "73999ec917542db63c222ec47a0b2531e70f5717bf419180a212a879fa36c715"
     },
     {
-      "bytes": 7288,
+      "bytes": 25429,
       "encoding": "text-lf",
       "path": "client/public_m7.py",
-      "sha256": "7634488ecda1e8656047cf7011bf11f8a32414c42a917b19ea35a29ccc850c11"
+      "sha256": "50c5680ce5be708a38f46e176a45247fd5bc471531a7553cbcf0666b55659344"
     },
     {
       "bytes": 18332,
@@ -77,10 +89,52 @@
       "sha256": "a792d7b9c97e1de41a0b7484e1868b292e615fc6f31daa23afd359e7ee116c08"
     },
     {
-      "bytes": 5249,
+      "bytes": 13454,
       "encoding": "text-lf",
       "path": "client/test_public_m7.py",
-      "sha256": "e10519a91acd2a4f307dd599fb01021fdcce7c8c381a8908a0fa13b8c5d9c9d6"
+      "sha256": "df5f5045e036f7675f925f77ec99004ceb08a56dfb2a4bd0fbed3bf9b3f461ef"
+    },
+    {
+      "bytes": 9411,
+      "encoding": "text-lf",
+      "path": "direct/README.md",
+      "sha256": "8946db9dea9597910f53fecf8678769d2ce492ae00ee9369261a264505009efc"
+    },
+    {
+      "bytes": 44803,
+      "encoding": "text-lf",
+      "path": "direct/audit.json",
+      "sha256": "7c551cffef5dec2ac3478d9e0f50bd8873f0381df4bd2986b452d2e77742e8c5"
+    },
+    {
+      "bytes": 21171,
+      "encoding": "text-lf",
+      "path": "direct/audit.py",
+      "sha256": "4bd4ad87e9c84e8572a3a39600caff4241962229bbd34f41344be449f4f9d718"
+    },
+    {
+      "bytes": 3882,
+      "encoding": "text-lf",
+      "path": "direct/protocol.md",
+      "sha256": "e6f1a29e27402be832a094ac3f4d5cf648d900301315d790e0e0825bf76a7a01"
+    },
+    {
+      "bytes": 26910,
+      "encoding": "stored-bytes",
+      "path": "direct/scheduler-results.json.gz",
+      "sha256": "df1be0846d84f2833bb5943834865526ac89cd91092eed580d417531eb2cc576"
+    },
+    {
+      "bytes": 15336,
+      "encoding": "text-lf",
+      "path": "direct/scheduler.py",
+      "sha256": "50ac649f5928c45fa84f865014dc50bcafb6d2887bc9e51f0d73575307a18249"
+    },
+    {
+      "bytes": 4652,
+      "encoding": "text-lf",
+      "path": "direct/test_direct.py",
+      "sha256": "5c0b83005ad305239ce29b5d66b1e2e9ff0254648a2ed3d9cd95c9cbb47f2337"
     },
     {
       "bytes": 51,
@@ -177,6 +231,54 @@
       "encoding": "text-lf",
       "path": "inventory.py",
       "sha256": "f41c5c0b67ec6f771bdb616d37556fc98d7d0442e7926936b1687a67babc7cd6"
+    },
+    {
+      "bytes": 5291,
+      "encoding": "text-lf",
+      "path": "pilot/README.md",
+      "sha256": "c0c3558d8e19f8226efb3f58324ddc682cb0dc14ce38405105424793bf9d0aa3"
+    },
+    {
+      "bytes": 2949,
+      "encoding": "text-lf",
+      "path": "pilot/preflight-report.json",
+      "sha256": "37f9b0a1067ed0072619f99063324da1e6a8c9c7ee4455348eb0c917ab11d086"
+    },
+    {
+      "bytes": 8696,
+      "encoding": "text-lf",
+      "path": "pilot/preflight.py",
+      "sha256": "04c53d482fc3ecc8f8895b505d76929b51db7a9ae9f1e396188ef78fa98f9697"
+    },
+    {
+      "bytes": 23553,
+      "encoding": "stored-bytes",
+      "path": "pilot/preview-01.tar.gz",
+      "sha256": "5243cb1f60d20a040acf7856c451be347bdbd45f3a4ab37bd65f13b7da99f8d0"
+    },
+    {
+      "bytes": 2564,
+      "encoding": "text-lf",
+      "path": "pilot/test_preflight.py",
+      "sha256": "031d2363ae6379fd987c7d59dbd1fe8087e3a594588df79daab1a710865ffb0f"
+    },
+    {
+      "bytes": 3568,
+      "encoding": "text-lf",
+      "path": "publication/README.md",
+      "sha256": "e0ea63d3138712c6810fbaa8379d9d181d4129dbb4695da619a834d3e5e8d40c"
+    },
+    {
+      "bytes": 13782,
+      "encoding": "text-lf",
+      "path": "publication/study_sink.py",
+      "sha256": "3e1a11f6e8f066fede21b2a5ce21c151521673374eeea360da8a12fc485311ac"
+    },
+    {
+      "bytes": 11235,
+      "encoding": "text-lf",
+      "path": "publication/test_study_sink.py",
+      "sha256": "ae2fd67d68625e669c051dcd9e3ee73bb1f5536645569a6e80c5314a8f0b3626"
     },
     {
       "bytes": 91,
@@ -281,22 +383,40 @@
       "sha256": "14a057861e91a27dd7f9b9f5941af7b34add42b94be951681aaad16ece35eb95"
     },
     {
-      "bytes": 5838,
+      "bytes": 10562,
       "encoding": "text-lf",
       "path": "transport/README.md",
-      "sha256": "bfe1a06113ff13bee887effc683b075f76d968ee28f2b39c4203452f7faa824f"
+      "sha256": "e919be3c831750ee21f807c93a53ccdb874a011951b20d0b21645a7cba3a8f18"
     },
     {
-      "bytes": 21919,
+      "bytes": 10369,
+      "encoding": "text-lf",
+      "path": "transport/launch_pilot.py",
+      "sha256": "3290af310c64f3e5f7af20368d31ab4f9eeb7f3b8160f789c2295dd6ccef9e3d"
+    },
+    {
+      "bytes": 27113,
       "encoding": "text-lf",
       "path": "transport/persistent_mcp.py",
-      "sha256": "42c46ac8403f2b5bb2dbabae3bf59fc3c6e834fa7d31c23622dd8fd6053506f5"
+      "sha256": "9e7281225c61819363fa162bd0686c09b5e93bf5b599696a5c62424998a2d151"
     },
     {
-      "bytes": 12879,
+      "bytes": 4487,
+      "encoding": "text-lf",
+      "path": "transport/prepare_pilot.py",
+      "sha256": "0177fda11926ef702cb050f7cbb96c975f366aac9820c1f3f5fec67b018fab6e"
+    },
+    {
+      "bytes": 4190,
+      "encoding": "text-lf",
+      "path": "transport/test_launch_pilot.py",
+      "sha256": "503aba518d2d17531b2a99aa76f929a3965c4628a6cb7c76b7da2fadc66f26dd"
+    },
+    {
+      "bytes": 18474,
       "encoding": "text-lf",
       "path": "transport/test_persistent_mcp.py",
-      "sha256": "e903de7d3d9d7b818b4c1709649ef1a3b76ad3538e9261f64dc2ca3ab4a44e17"
+      "sha256": "64ea1e353b3a592814e33451cdf0469d8f26cca17194f55ed937a1e9d3e4c92c"
     }
   ],
   "schema": "fw-m9-inventory-v1"
