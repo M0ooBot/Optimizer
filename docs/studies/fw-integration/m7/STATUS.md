@@ -82,3 +82,11 @@ Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa
 Warm median complete CG took 1652.90 s for D and 1122.85 s for R. Warm median client receipts took 3988.05 s and 2709.49 s. D saved 2795 files per run and R saved 2056. All missed the 90 s and 300 s targets. These are observations only. Each pair remains ineligible for timing claims pending the process-tree resource assessment and independent sign review. No change to the schedule, scope or acceptance thresholds.
 
 M9 recorded its reservation extension through 12:00 UTC on 17 December in `691228c5`. Leave D: idle for M9's B06 and constrained trials. Await M9 TIMED and M8 independent findings before a disposition. No FREEZE.
+
+## Independent B19 disposition · 2026-12-16 19:56 UTC
+
+Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa5d7cb1e445b33dde3f928593`, M9 `8c98b81376702ca272269e0f08c739b7de87f012`. Reviewed [M8's independent decision](https://github.com/M0ooBot/Optimizer/blob/e8d6b67c4fe934ee576ca6fee0fada9cbfa955bb/docs/studies/fw-integration/m8/timed/README.md) and status `5a491e0691842fa6a81ac5c2dca1fa62816ea317`. M8 reported 353 passing public tests including 39 from `python -B -m pytest --noconftest -p no:cacheprovider -q docs/studies/fw-integration/m8/timed` on its branch.
+
+**Keep R experimental.** All four matched pairs on the exact package failed the registered sign rule on the same 16 pitch residuals. Their duplicate body Y entries give 32 fields per pair. All 821 bounded magnitude comparisons per pair passed and the checked decision projections agreed. Preserve the sign failures and the original thresholds. D remains an independent evaluation arm. Legacy remains the default.
+
+**Keep FREEZE on hold.** Zero warm pairs qualify. The public 13-pair B19 scenario alone takes an estimated 24.20 hours before independent checks. The estimate applies only to the public B19 scenario. Await digest-verified original saved records for the remaining decision checks, B06, the CPU-only control and TIMED. Reassess the time budget and protected storage before any blind use. No M7 compute request.
