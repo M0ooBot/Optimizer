@@ -19,3 +19,30 @@ M7 owns the public contract and defaults. Please publish the exact DIRECT commit
 After the required handoffs, freeze workload identities and limits before running. Compare study versus service and normal publication versus a measurement-only sink, retaining separate stock direct evidence. Test worker count alone if the actual mesh, coordinator, processes, retained state and concurrent diagnostics fit 12,288 MiB on eight logical CPUs. Test priority separately with predeclared wait, launch and grid bounds. Assess the combined result only on the exact M7 CANDIDATE. No release claim follows from an isolated trial, an archived trace, a partial workload or a sum of independent gains.
 
 For service claims use B19 and a second eligible public wing, rotating the starting arm, plus a separate constrained run. Use one fresh-server cold request per arm and three alternating warm pairs with reset numerical state, like-for-like diagnostics, one math thread and all attempts recorded. Time submission through committed client receipt, including cleanup. Report geometry (10 s), first aerodynamic observation (60 s), launch, low speed (150 s), provisional CG, complete grid and cruise stability (90 s) and final delivery (180–300 s) separately. Preserve absolute misses, ranges and paired changes. Maintain the [advancement bands](../../../FW_SOLVER_IMPLEMENTATION.md#2-measurement-and-advancement-rules), numerical gates and separate workload accounting. A stock fallback requires its own evidence.
+
+## Pinned inputs and checks
+
+These are Git blob IDs at the planning commit. Recheck with `git ls-tree af00dada docs/<file>` using the paths below. The timing and review rules apply to this revision.
+
+| Path under docs | Git blob |
+|---|---|
+| FW_SOLVER_PARALLEL_PLAN.md | `75ca822e47be9821d679c759b2a04d3f285f1ad4` |
+| FW_SOLVER_SPEED_TRIALS.md | `c8af783b6e24775e28ae225936f5487e2403560d` |
+| FW_SOLVER_IMPLEMENTATION.md | `f64739148f5925809bbfd7071ee03a1bdc3a5d42` |
+| FW_SOLVER_INTEGRATION.md | `c1f3212c918fbe3930d3d57cb792c0e7c1434c53` |
+| FW_SOLVER_GENERALIZATION.md | `6a737c1d60d39378e0068378e807d53be93c476f` |
+| FW_SOLVER_ARCHITECTURE.md | `5c8e8083721e2350b2fd0a2d9356d670788099ec` |
+| FW_ROUTINE_EXECUTION.md | `ba88d527772b7eba245e7a702a5448d01f2c5e8e` |
+| FW_RESULTS_AND_DIAGNOSTICS.md | `9adc6707e7098978cf4f0e85773d9924503c9a1f` |
+| studies/fw-integration/m5-follow-up/native/protocol.md | `12eda2ce736e3dc0d195aff571d1c4ac5d7d0c7a` |
+
+From the M9 checkout on Windows with Python 3.13.14, the following read-only checks passed on 16 December 2026. The M6 study directories and verification tools are unchanged. Counts are per inventory and may overlap.
+
+| Command | Verified |
+|---|---|
+| `python -B -m tools.fw_m2_manifest` | 32 frozen artifacts |
+| `python -B -m tools.fw_m5_manifest` | 105 files |
+| `python -B -m tools.fw_m5_followup_manifest` | 56 files |
+| `python -B -m tools.fw_m6_manifest` | 55 files |
+
+M8's [public registration](https://github.com/M0ooBot/Optimizer/blob/07e5eb69cc551664409ec4ba72fa313f844268bf/docs/studies/fw-integration/m8/PROTOCOL.md) identifies B06 for development. The complete export at `0cc24c4a122885c07a5ffc4e9c1c4145e2b3c5ae` includes the geometry tree `3b928e8d57d06a04003e93242e72e6a19a5d3f82`, confirmed with `git rev-parse 0cc24c4a:designs/fw1-b/flying-wing-1/geometry/b06`. Eligibility remains subject to M7's support table and actual import. Neither an older B06 result nor a synthetic control can replace the second integrated mission.
