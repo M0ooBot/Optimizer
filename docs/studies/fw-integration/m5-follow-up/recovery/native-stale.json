@@ -1,0 +1,20 @@
+{
+  "test": "tests/test_fw_successor_service.py::test_stale_source_after_native_completion_prevents_publication",
+  "source_commit": "4c8db3da",
+  "host": "WSL2 Linux 6.18.33.2-microsoft-standard-WSL2",
+  "working_filesystem": "Linux ext4",
+  "fixture": "authenticated M0 B19 input bundle",
+  "binary": "stock AVL 3.52",
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "allowed_cpus": [12, 13, 14],
+  "math_threads": 1,
+  "per_process_virtual_memory_limit_kib": 4194304,
+  "started_utc": "2026-12-16T03:24:04+00:00",
+  "finished_utc": "2026-12-16T03:24:45+00:00",
+  "test_harness_elapsed_s": 39.51,
+  "maximum_resident_set_kib": 1217768,
+  "pytest_exit_status": 0,
+  "passed": 1,
+  "fault": "Append bytes to the private intent snapshot source after the loads event",
+  "expected_and_observed": "Raise a stale-input ValueError and leave the private run directory empty"
+}
