@@ -1,0 +1,111 @@
+{
+  "core_roster": {
+    "binding_discrepancies": [],
+    "expected_by_phase": {
+      "cruise": 24,
+      "fast": 12,
+      "grid": 9,
+      "launch": 48,
+      "roll": 48,
+      "static": 6
+    },
+    "missing": [],
+    "observed_by_phase": {
+      "cruise": 24,
+      "fast": 12,
+      "grid": 9,
+      "launch": 48,
+      "roll": 48,
+      "static": 6
+    },
+    "unexpected": []
+  },
+  "gates": {
+    "hard_constraint_precedence": true,
+    "known_off_governor_and_verdicts": true,
+    "legacy_core_roster": true,
+    "legacy_installed_context_anomaly_detected": true,
+    "public_native_arithmetic_and_modes": true,
+    "shared_unexpected_gap_detected": true,
+    "shared_wrong_winner_detected": true
+  },
+  "physical": {
+    "bare_lift_n": 1.877595244,
+    "bare_mass_kg": 0.919195773,
+    "expected": {
+      "W12_nominal_failures": 24,
+      "W6_failures": 24,
+      "bare_strip_count": 308,
+      "finned_cruise_cases": 24,
+      "finned_strips_per_case": [
+        380
+      ],
+      "installed_context_conflicts": 12
+    },
+    "inertia_from_components": "unavailable",
+    "legacy_installed_context_conflicts": {
+      "cold-expected.cruise.pack_aft.level": "installed propulsion context says off for level",
+      "cold-expected.cruise.pack_forward.level": "installed propulsion context says off for level",
+      "cold-high.cruise.pack_aft.level": "installed propulsion context says off for level",
+      "cold-high.cruise.pack_forward.level": "installed propulsion context says off for level",
+      "cold-low.cruise.pack_aft.level": "installed propulsion context says off for level",
+      "cold-low.cruise.pack_forward.level": "installed propulsion context says off for level",
+      "warm-expected.cruise.pack_aft.level": "installed propulsion context says off for level",
+      "warm-expected.cruise.pack_forward.level": "installed propulsion context says off for level",
+      "warm-high.cruise.pack_aft.level": "installed propulsion context says off for level",
+      "warm-high.cruise.pack_forward.level": "installed propulsion context says off for level",
+      "warm-low.cruise.pack_aft.level": "installed propulsion context says off for level",
+      "warm-low.cruise.pack_forward.level": "installed propulsion context says off for level"
+    },
+    "observed": {
+      "W12_nominal_failures": 24,
+      "W6_failures": 24,
+      "bare_strip_count": 308,
+      "finned_cruise_cases": 24,
+      "finned_strips_per_case": [
+        380
+      ],
+      "installed_context_conflicts": 12
+    }
+  },
+  "schema": "fw-m8-public-replay-v1",
+  "scope": "public B19 legacy replay and disposable fault controls",
+  "scoring": {
+    "disposable_hard_constraint_example": {
+      "preference": "parent",
+      "reason": "hard_constraint"
+    },
+    "expected_governor": "warm-high.cruise.pack_aft.off",
+    "expected_off_rows": 12,
+    "independent_governor": "warm-high.cruise.pack_aft.off",
+    "observed_off_rows": 12,
+    "positive_control_findings": [],
+    "shared_unexpected_gap_findings": [
+      "candidate.unexpected_unresolved",
+      "direct.unexpected_unresolved"
+    ],
+    "shared_wrong_winner": {
+      "case_id": "cold-low.cruise.pack_forward.off",
+      "expected_finding_codes": [
+        "candidate.wrong_governor",
+        "changed_reported_governor",
+        "direct.wrong_governor"
+      ],
+      "observed_finding_codes": [
+        "candidate.wrong_governor",
+        "changed_reported_governor",
+        "direct.wrong_governor"
+      ],
+      "rank": 12
+    }
+  },
+  "solver_calls": 0,
+  "sources_sha256": {
+    "B19 original sections.json": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+    "M0 plan-b19.json LF": "6b30eb251df49c324a8d347178616dcf743378c135107160d801a93b55e68eea",
+    "M0 plan-protocol.json LF": "49c60b032af259e7568862e5d1e2c7c21cdc01aa3145d8ae7a83a1977b7b73ef",
+    "M3 expanded-cold result.json.gz": "ccd86166cf73b3f2db4f7e6ad73121416a4df3f15e831eb22c29165d8d8310a7",
+    "M4 avl-bare4.tar.gz": "c225d20dfc9666de42aa639d5b0294cd74d363d18236482410e589da896d7b14"
+  },
+  "status": "controls_passed_with_archive_anomaly"
+}
