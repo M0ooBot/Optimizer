@@ -1,6 +1,6 @@
 # M9 client timing preparation
 
-The offline checker replays the M7 contract example, three installed public previews, the published B06 cutoff and the completed B19 DIRECT exchange. A receipt logger is available for an instrumented client. This study ran zero service invocations and qualified zero service timing pairs. [M7 contract at `f8bf5a8`](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md)
+The offline checker replays the M7 contract example, three installed public previews, the published B06 cutoff, and completed B19 and B06 DIRECT exchanges. A receipt logger is available for an instrumented client. This study ran zero service invocations and qualified zero service timing pairs. [M7 contract at `f8bf5a8`](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md)
 
 ## Reproduce the public example
 
@@ -34,6 +34,16 @@ The wire archive predates the corrected reader. On 130 direct case rows it conta
 
 ```powershell
 python -B docs/studies/fw-integration/m9/client/public_m7.py --direct --verify docs/studies/fw-integration/m9/client/public-m7-direct-replay.json
+```
+
+## Replay the corrected, uninterrupted B06 exchange
+
+The B06 DIRECT replay reads a separate installed client archive from the corrected service. Its preview request and response match the corresponding earlier cutoff preview bytes exactly. The screen request omits the cutoff and the terminal status is completed. All 782 events reconcile to 159 accounted rows, including 136 direct, 18 excluded and five unresolved. All 236 fresh AVL processes were reaped and returned one point each. VSM made 15 separate in-process calls and its partial-angle observation retains unresolved support. Both unqualified flow5 diagnostic rows remain excluded at zero launches. [Published corrected B06 screen](https://github.com/M0ooBot/Optimizer/blob/520b0b207083d9a58d11a3d367a76e414faa0ad7/docs/studies/fw-integration/m7/direct/B06.md) · [Machine-readable replay](public-m7-b06-direct-replay.json)
+
+All 136 direct B06 rows omit the optional `reason_code` and retain their separate explicit null `reason` fields. The focused strict v1 case reason-code check passes on this original wire result. The older B06 cutoff and older B19 DIRECT artifacts keep their original null reason-code discrepancies. B06 complete CG arrived at 688.690 s, immediately after the provisional retraction. The commit event arrived at 751.670 s and the response at 754.957 s, a 3.288 s interval. Both delivery targets were missed. B06 is a separate functional observation with zero paired timing results.
+
+```powershell
+python -B docs/studies/fw-integration/m9/client/public_m7.py --direct-b06 --verify docs/studies/fw-integration/m9/client/public-m7-b06-direct-replay.json
 ```
 
 ## Capture from a real client

@@ -1,0 +1,1199 @@
+{
+  "archive_sha256": "5462ba8f03e6afc0deb65c2a5bc0bc22f36b943b107d675b3871816d8b2dcb0c",
+  "avl_executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "case_gaps": [
+    {
+      "case_id": "warm-low.launch.initial.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "warm-low.launch.initial.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "warm-low.launch.established.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "warm-low.launch.established.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "warm-high.launch.initial.off",
+      "reason": "Native solution outside attached-flow angle or combined command bounds",
+      "reason_code": "case_unresolved"
+    },
+    {
+      "case_id": "warm-high.launch.initial.level",
+      "reason": "State outside attached-flow angle or combined command bounds",
+      "reason_code": "case_unresolved"
+    },
+    {
+      "case_id": "warm-high.launch.initial.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "warm-high.launch.initial.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "warm-high.launch.established.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "warm-high.launch.established.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-low.launch.initial.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-low.launch.initial.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-low.launch.established.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-low.launch.established.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-high.launch.initial.off",
+      "reason": "Native solution outside attached-flow angle or combined command bounds",
+      "reason_code": "case_unresolved"
+    },
+    {
+      "case_id": "design-high.launch.initial.level",
+      "reason": "Incomplete matched strip profile drag",
+      "reason_code": "case_unresolved"
+    },
+    {
+      "case_id": "design-high.launch.initial.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-high.launch.initial.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-high.launch.established.full",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "design-high.launch.established.steady",
+      "reason": "Full-thrust and steady launch remain unchecked at this mass variation",
+      "reason_code": "declared_case_gap"
+    },
+    {
+      "case_id": "low-speed.vsm",
+      "reason": "Bare neutral VSM supports 7 of 9 attempted angles",
+      "reason_code": "case_unresolved"
+    },
+    {
+      "case_id": "flow5.cruise",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "reason_code": "flow5_geometry_unqualified"
+    },
+    {
+      "case_id": "flow5.climb",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "reason_code": "flow5_geometry_unqualified"
+    }
+  ],
+  "configuration": {
+    "fingerprint": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
+    "id": "stock-direct-v1"
+  },
+  "direct_artifact_commit": "520b0b207083d9a58d11a3d367a76e414faa0ad7",
+  "eligible_service_timing_pairs": 0,
+  "event_count": 782,
+  "flow5_gaps": [
+    {
+      "case_id": "flow5.cruise",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "reason_code": "flow5_geometry_unqualified"
+    },
+    {
+      "case_id": "flow5.climb",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "reason_code": "flow5_geometry_unqualified"
+    }
+  ],
+  "member_sha256": {
+    "direct02-b06/events.jsonl": "6f30cd16565fd1dd66775b405d492009ff161adf7e27e412b36b79427af4cc12",
+    "direct02-b06/receipt.json": "3e3b7345a0f5b69ffb15a23eecd54011b6bb4279fbf1fb4ef11dec38a83ce31d",
+    "direct02-b06/request.json": "610f68fe3fad3a0229785b5e94c45c1f897b19cbc4ae1085dc0cd4a76da870d0",
+    "direct02-b06/response.json": "2d1cd9ee5cc0353749d5d8d5c61e61aeed03fc2383f4d27041f0153508d1fe7b",
+    "preview02-b06/events.jsonl": "999763cbf38eda9bb60209af751ea8b3339c694a97cc13b47cf6c45db9d0c2a6",
+    "preview02-b06/receipt.json": "280eac09bbf462dce372d92380a917cc6a152702db09faf5ef4175cd049df6e7",
+    "preview02-b06/request.json": "8625c7563370c5efc31080037c9061b73bfa640cd4db0883315035c27341af5e",
+    "preview02-b06/response.json": "5debbbdf6b412f6004a9895e55344dcc4dc82a7ade07629ea8d7e8d3c49d7a60"
+  },
+  "omissions": {},
+  "original_wire_case_schema": {
+    "contract_commit": "f8bf5a88701dc2564e90684ebcd1bf7e626f5edd",
+    "direct_rows_with_reason_code_omitted": 136,
+    "invalid_row_count": 0,
+    "retained_null_reason_fields": [
+      {
+        "case_id": "geometry",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.static",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.cruise.pack_forward.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.cruise.pack_forward.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.cruise.pack_aft.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.cruise.pack_aft.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.full",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.steady",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.full",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.steady",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.fast.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.fast.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-0.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-1.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-2.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-3.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-4.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-5.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-6.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-7.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-8.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-9.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-10.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-11.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-12.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-13.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-14.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-15.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.grid.grid-16.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.static",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.cruise.pack_forward.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.cruise.pack_forward.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.cruise.pack_aft.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.cruise.pack_aft.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.launch.initial.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.launch.initial.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.launch.established.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.launch.established.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.fast.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-low.fast.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.static",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.cruise.pack_forward.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.cruise.pack_forward.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.cruise.pack_aft.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.cruise.pack_aft.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.launch.established.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.launch.established.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.fast.off",
+        "reason": null
+      },
+      {
+        "case_id": "warm-high.fast.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.static",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.cruise.pack_forward.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.cruise.pack_forward.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.cruise.pack_aft.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.cruise.pack_aft.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.initial.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.initial.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.initial.full",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.initial.steady",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.established.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.established.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.established.full",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.launch.established.steady",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.fast.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-expected.fast.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.static",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.cruise.pack_forward.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.cruise.pack_forward.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.cruise.pack_aft.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.cruise.pack_aft.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.launch.initial.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.launch.initial.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.launch.established.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.launch.established.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.fast.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-low.fast.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.static",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.cruise.pack_forward.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.cruise.pack_forward.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.cruise.pack_aft.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.cruise.pack_aft.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.launch.established.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.launch.established.level",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.fast.off",
+        "reason": null
+      },
+      {
+        "case_id": "design-high.fast.level",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.off.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.off.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.off.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.off.roll.plus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.level.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.level.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.level.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.level.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.level.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.level.roll.plus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.full.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.full.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.full.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.full.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.full.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.full.roll.plus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.steady.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.steady.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.steady.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.steady.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.steady.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.initial.steady.roll.plus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.off.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.off.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.off.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.off.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.off.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.off.roll.plus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.level.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.level.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.level.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.level.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.level.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.level.roll.plus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.full.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.full.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.full.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.full.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.full.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.full.roll.plus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.steady.roll.minus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.steady.roll.plus.low",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.steady.roll.minus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.steady.roll.plus.nominal",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.steady.roll.minus.high",
+        "reason": null
+      },
+      {
+        "case_id": "warm-expected.launch.established.steady.roll.plus.high",
+        "reason": null
+      }
+    ],
+    "schema_sha256": "f2006e13ab9bb5fc382c8ba0aef848cf772f1c34bfe20a01c6a332ec003b5099",
+    "scope": "result/cases/*/reason_code",
+    "strict_case_reason_code_check_passed": true
+  },
+  "provisional_cg_retraction_s": 688.6897928619874,
+  "requirement_gaps": [
+    {
+      "check": "print_fit",
+      "reason": "Final print fit and segment layout require a geometry investigation",
+      "reason_code": "open_requirement",
+      "requirement": "W1"
+    },
+    {
+      "check": "helix_angle",
+      "reason": "Direct roll covers the primary launch context only",
+      "reason_code": "open_requirement",
+      "requirement": "W5"
+    },
+    {
+      "check": "stall_speed",
+      "reason": "Qualified physical stall speed remains open",
+      "reason_code": "open_requirement",
+      "requirement": "W7"
+    },
+    {
+      "check": "stall_location",
+      "reason": "Bare neutral VSM does not qualify installed first stall or elevon margin",
+      "reason_code": "open_requirement",
+      "requirement": "W7"
+    },
+    {
+      "check": "spar",
+      "reason": "WingBuilder must check the actual installed spar and sockets",
+      "reason_code": "open_requirement",
+      "requirement": "W8"
+    },
+    {
+      "check": "envelope_fit",
+      "reason": "Final CAD must check the actual motor and propeller installation after cutting",
+      "reason_code": "open_requirement",
+      "requirement": "W9"
+    },
+    {
+      "check": "envelope_fit",
+      "reason": "Verify 15 mm disc clearance after cutting",
+      "reason_code": "open_requirement",
+      "requirement": "W9"
+    },
+    {
+      "check": "hand_launch_screen",
+      "reason": "Physical release, transition and designer approval remain open",
+      "reason_code": "open_requirement",
+      "requirement": "W10"
+    },
+    {
+      "check": "stall_speed_measure",
+      "reason": "Ranking requires qualified W7 and full eligibility",
+      "reason_code": "open_requirement",
+      "requirement": "P1"
+    }
+  ],
+  "response_minus_commit_event_s": 3.2877202100062277,
+  "same_preview_request_and_response_as_cutoff": true,
+  "schema": "fw-m9-public-b06-direct-replay-v1",
+  "screen": {
+    "clock_basis": "published_client_relative",
+    "commit_event_s": 751.6695291779761,
+    "exclusion_reasons": [
+      "published_receipt_outside_reviewed_timing_campaign"
+    ],
+    "external_work_by_method": {
+      "avl": {
+        "attempted_points": 236,
+        "completed_points": 236,
+        "process_reaps": 236,
+        "process_starts": 236
+      }
+    },
+    "final_response_s": 754.9572493879823,
+    "observation_history": [
+      {
+        "id": "fw_routine-d6b177fec7bf4d29ae81308391a91271:geometry",
+        "milestone": "geometry",
+        "provisional": false,
+        "qualified_for_milestone": true,
+        "received_s": 0.6069646219839342,
+        "retraction": null,
+        "server_s": 0.5848511169897392,
+        "source_support": {
+          "geometry": "direct"
+        },
+        "sources": [
+          "geometry"
+        ]
+      },
+      {
+        "id": "low_speed",
+        "milestone": "low_speed",
+        "provisional": false,
+        "qualified_for_milestone": false,
+        "received_s": 9.991145533975214,
+        "retraction": null,
+        "server_s": 9.977390692976769,
+        "source_support": {
+          "low-speed.vsm": "unresolved"
+        },
+        "sources": [
+          "low-speed.vsm"
+        ]
+      },
+      {
+        "id": "aerodynamic",
+        "milestone": "aerodynamic",
+        "provisional": false,
+        "qualified_for_milestone": true,
+        "received_s": 18.475255431985715,
+        "retraction": null,
+        "server_s": 18.4521757059847,
+        "source_support": {
+          "warm-expected.cruise.pack_aft.off": "direct"
+        },
+        "sources": [
+          "warm-expected.cruise.pack_aft.off"
+        ]
+      },
+      {
+        "id": "provisional_cg",
+        "milestone": "provisional_cg",
+        "provisional": true,
+        "qualified_for_milestone": true,
+        "received_s": 33.66784878697945,
+        "retraction": {
+          "counters": {
+            "estimates_published": 0,
+            "logical_cases_accounted": 154,
+            "logical_cases_dispatched": 141,
+            "logical_cases_planned": 159,
+            "native_operating_points_attempted": 230,
+            "native_operating_points_completed": 227,
+            "native_processes_reaped": 227,
+            "native_processes_started": 230,
+            "native_retries_started": 0,
+            "native_reuses": 0
+          },
+          "elapsed_s": 688.666246223991,
+          "event": "retraction",
+          "observation_id": "provisional_cg",
+          "occurred_elapsed_s": 688.6656389029813,
+          "reason": "Complete direct CG and cruise stability superseded the provisional view",
+          "received_s": 688.6897928619874,
+          "replacement_id": "complete_cg",
+          "schema": "fw-routine-event-v1",
+          "sequence": 760
+        },
+        "server_s": 33.652524343982805,
+        "source_support": {
+          "warm-expected.cruise.pack_aft.off": "direct",
+          "warm-expected.cruise.pack_forward.off": "direct",
+          "warm-expected.grid.grid-0.off": "direct",
+          "warm-expected.grid.grid-16.off": "direct"
+        },
+        "sources": [
+          "warm-expected.grid.grid-0.off",
+          "warm-expected.grid.grid-16.off",
+          "warm-expected.cruise.pack_forward.off",
+          "warm-expected.cruise.pack_aft.off"
+        ]
+      },
+      {
+        "id": "launch",
+        "milestone": "launch",
+        "provisional": false,
+        "qualified_for_milestone": true,
+        "received_s": 36.077715989988064,
+        "retraction": null,
+        "server_s": 36.06395684398012,
+        "source_support": {
+          "warm-expected.launch.initial.off": "direct"
+        },
+        "sources": [
+          "warm-expected.launch.initial.off"
+        ]
+      },
+      {
+        "id": "complete_cg",
+        "milestone": "complete_cg",
+        "provisional": false,
+        "qualified_for_milestone": true,
+        "received_s": 688.6899715669861,
+        "retraction": null,
+        "server_s": 688.6662573349895,
+        "source_support": {
+          "design-expected.cruise.pack_aft.level": "direct",
+          "design-expected.cruise.pack_aft.off": "direct",
+          "design-expected.cruise.pack_forward.level": "direct",
+          "design-expected.cruise.pack_forward.off": "direct",
+          "design-high.cruise.pack_aft.level": "direct",
+          "design-high.cruise.pack_aft.off": "direct",
+          "design-high.cruise.pack_forward.level": "direct",
+          "design-high.cruise.pack_forward.off": "direct",
+          "design-low.cruise.pack_aft.level": "direct",
+          "design-low.cruise.pack_aft.off": "direct",
+          "design-low.cruise.pack_forward.level": "direct",
+          "design-low.cruise.pack_forward.off": "direct",
+          "warm-expected.cruise.pack_aft.level": "direct",
+          "warm-expected.cruise.pack_aft.off": "direct",
+          "warm-expected.cruise.pack_forward.level": "direct",
+          "warm-expected.cruise.pack_forward.off": "direct",
+          "warm-expected.grid.grid-0.off": "direct",
+          "warm-expected.grid.grid-1.off": "direct",
+          "warm-expected.grid.grid-10.off": "direct",
+          "warm-expected.grid.grid-11.off": "direct",
+          "warm-expected.grid.grid-12.off": "direct",
+          "warm-expected.grid.grid-13.off": "direct",
+          "warm-expected.grid.grid-14.off": "direct",
+          "warm-expected.grid.grid-15.off": "direct",
+          "warm-expected.grid.grid-16.off": "direct",
+          "warm-expected.grid.grid-2.off": "direct",
+          "warm-expected.grid.grid-3.off": "direct",
+          "warm-expected.grid.grid-4.off": "direct",
+          "warm-expected.grid.grid-5.off": "direct",
+          "warm-expected.grid.grid-6.off": "direct",
+          "warm-expected.grid.grid-7.off": "direct",
+          "warm-expected.grid.grid-8.off": "direct",
+          "warm-expected.grid.grid-9.off": "direct",
+          "warm-high.cruise.pack_aft.level": "direct",
+          "warm-high.cruise.pack_aft.off": "direct",
+          "warm-high.cruise.pack_forward.level": "direct",
+          "warm-high.cruise.pack_forward.off": "direct",
+          "warm-low.cruise.pack_aft.level": "direct",
+          "warm-low.cruise.pack_aft.off": "direct",
+          "warm-low.cruise.pack_forward.level": "direct",
+          "warm-low.cruise.pack_forward.off": "direct"
+        },
+        "sources": [
+          "warm-expected.grid.grid-0.off",
+          "warm-expected.grid.grid-1.off",
+          "warm-expected.grid.grid-2.off",
+          "warm-expected.grid.grid-3.off",
+          "warm-expected.grid.grid-4.off",
+          "warm-expected.grid.grid-5.off",
+          "warm-expected.grid.grid-6.off",
+          "warm-expected.grid.grid-7.off",
+          "warm-expected.grid.grid-8.off",
+          "warm-expected.grid.grid-9.off",
+          "warm-expected.grid.grid-10.off",
+          "warm-expected.grid.grid-11.off",
+          "warm-expected.grid.grid-12.off",
+          "warm-expected.grid.grid-13.off",
+          "warm-expected.grid.grid-14.off",
+          "warm-expected.grid.grid-15.off",
+          "warm-expected.grid.grid-16.off",
+          "warm-expected.cruise.pack_forward.off",
+          "warm-expected.cruise.pack_forward.level",
+          "warm-expected.cruise.pack_aft.off",
+          "warm-expected.cruise.pack_aft.level",
+          "warm-low.cruise.pack_forward.off",
+          "warm-low.cruise.pack_forward.level",
+          "warm-low.cruise.pack_aft.off",
+          "warm-low.cruise.pack_aft.level",
+          "warm-high.cruise.pack_forward.off",
+          "warm-high.cruise.pack_forward.level",
+          "warm-high.cruise.pack_aft.off",
+          "warm-high.cruise.pack_aft.level",
+          "design-expected.cruise.pack_forward.off",
+          "design-expected.cruise.pack_forward.level",
+          "design-expected.cruise.pack_aft.off",
+          "design-expected.cruise.pack_aft.level",
+          "design-low.cruise.pack_forward.off",
+          "design-low.cruise.pack_forward.level",
+          "design-low.cruise.pack_aft.off",
+          "design-low.cruise.pack_aft.level",
+          "design-high.cruise.pack_forward.off",
+          "design-high.cruise.pack_forward.level",
+          "design-high.cruise.pack_aft.off",
+          "design-high.cruise.pack_aft.level"
+        ]
+      }
+    ],
+    "observations_s": {
+      "aerodynamic": 18.475255431985715,
+      "committed_receipt": 754.9572493879823,
+      "complete_cg": 688.6899715669861,
+      "geometry": 0.6069646219839342,
+      "launch": 36.077715989988064,
+      "low_speed": null,
+      "provisional_cg": 33.66784878697945
+    },
+    "plan_fingerprint": "31b685aafd41e9a68ad3752a9b8b6a26cae7defdfc1a6179cc7cfd0009f83da4",
+    "server_startup_s": 0.9182774660002906,
+    "status": "completed",
+    "target_miss_s": {
+      "aerodynamic": 0.0,
+      "committed_receipt": 454.9572493879823,
+      "complete_cg": 598.6899715669861,
+      "geometry": 0.0,
+      "low_speed": null
+    },
+    "work": {
+      "estimates_published": 0,
+      "logical_cases_accounted": 159,
+      "logical_cases_dispatched": 141,
+      "logical_cases_planned": 159,
+      "native_operating_points_attempted": 236,
+      "native_operating_points_completed": 236,
+      "native_processes_reaped": 236,
+      "native_processes_started": 236,
+      "native_retries_started": 0,
+      "native_reuses": 0
+    }
+  },
+  "server_timing": {
+    "aerodynamic_s": 18.4521757059847,
+    "cleanup_publication_allowance_s": null,
+    "committed_receipt_s": 751.6273236220004,
+    "complete_cg_s": 688.6662573349895,
+    "complete_cg_target_s": 90.0,
+    "deadline_overrun_s": null,
+    "elapsed_s": 748.8296850839979,
+    "evidence_staging_s": 2.6021176319918595,
+    "final_receipt_target_s": 300.0,
+    "geometry_s": 0.5848511169897392,
+    "launch_s": 36.06395684398012,
+    "low_speed_s": 9.977390692976769,
+    "provisional_cg_s": 33.652524343982805,
+    "queue_s": 0.00020211099763400853,
+    "snapshot_and_plan_s": 0.5676283039792906,
+    "work_and_cleanup_s": 748.0723465410119,
+    "work_cutoff_s": null
+  },
+  "source_method_counts": {
+    "avl": {
+      "direct_evaluations": 46,
+      "electrical_solves": 110,
+      "lifting_line_attempts": 0,
+      "native_attempts_reaped": 236,
+      "native_attempts_started": 236,
+      "native_invocations": 236,
+      "native_s": 3433.6324046600785,
+      "operating_points": 236,
+      "process_starts": 236,
+      "requested_cases": 129,
+      "retries": 0,
+      "scheduled_tasks": 129,
+      "trim_iterations": 363
+    },
+    "flow5": {
+      "process_starts": 0
+    },
+    "logical_cases_accounted": 155,
+    "logical_cases_reused": 0,
+    "vsm": {
+      "native_invocations": 15
+    }
+  },
+  "source_service_commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+  "support_counts": {
+    "direct": 136,
+    "excluded": 18,
+    "unresolved": 5
+  },
+  "vsm": {
+    "counts": {
+      "attempted_states": 9,
+      "lifting_line_calls": 0,
+      "matrix_builds": 15,
+      "native_calls": 15,
+      "picard_loops": 15,
+      "picard_updates": 4957,
+      "polar_calls": 13,
+      "polar_operating_points": 182689,
+      "re_refresh_row_clips": 0,
+      "refinement_allowance": 4,
+      "refinements": 0,
+      "requested_states": 9,
+      "retries": 0,
+      "reynolds_updates": 6,
+      "supported_states": 7,
+      "trial_angle_clips": 2880,
+      "trial_angle_queries": 317248,
+      "xfoil_calls": 0
+    },
+    "events": {
+      "link_gap_reasons": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "unsupported_state",
+        "unsupported_state"
+      ],
+      "local": {
+        "earlier_rival_gap": false,
+        "reason": "unsupported_state",
+        "status": "unresolved"
+      },
+      "wing": {
+        "candidate": "primary_ascending:8",
+        "reason": "sweep_endpoint",
+        "status": "unresolved"
+      }
+    },
+    "reason": "Bare neutral VSM supports 7 of 9 attempted angles",
+    "status": "operating_support_gap"
+  },
+  "warnings": [
+    {
+      "id": "W2-fail",
+      "reason": null,
+      "requirement": "W2",
+      "severity": "high",
+      "source_ids": [
+        "design-expected.cruise.pack_aft.level"
+      ]
+    },
+    {
+      "id": "W3-fail",
+      "reason": null,
+      "requirement": "W3",
+      "severity": "high",
+      "source_ids": [
+        "warm-expected.launch.initial.off"
+      ]
+    },
+    {
+      "id": "W4-unresolved",
+      "reason": null,
+      "requirement": "W4",
+      "severity": "warning",
+      "source_ids": [
+        "warm-expected.launch.initial.off"
+      ]
+    },
+    {
+      "id": "W5-unresolved",
+      "reason": null,
+      "requirement": "W5",
+      "severity": "warning",
+      "source_ids": [
+        "warm-expected.launch.initial.off.roll.minus.low"
+      ]
+    },
+    {
+      "id": "W7-unresolved",
+      "reason": "Physical stall and minimum controllable speed remain open",
+      "requirement": "W7",
+      "severity": "warning",
+      "source_ids": []
+    },
+    {
+      "id": "P1-unresolved",
+      "reason": "W7 and eligibility remain open",
+      "requirement": "P1",
+      "severity": "warning",
+      "source_ids": []
+    },
+    {
+      "id": "W9-unresolved",
+      "reason": "Final CAD installation and disc clearance remain open",
+      "requirement": "W9",
+      "severity": "warning",
+      "source_ids": []
+    },
+    {
+      "id": "W10-unresolved",
+      "reason": "Hand launch release and designer approval remain open",
+      "requirement": "W10",
+      "severity": "warning",
+      "source_ids": []
+    },
+    {
+      "id": "final_cad_clearance_pending",
+      "reason": "Check the actual motor and propeller clearance against the final cut CAD",
+      "requirement": "W9",
+      "severity": "warning",
+      "source_ids": [
+        "geometry"
+      ]
+    },
+    {
+      "id": "flow5.cruise-coverage",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "severity": "warning",
+      "source_ids": [
+        "flow5.cruise"
+      ]
+    },
+    {
+      "id": "flow5.climb-coverage",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "severity": "warning",
+      "source_ids": [
+        "flow5.climb"
+      ]
+    }
+  ]
+}

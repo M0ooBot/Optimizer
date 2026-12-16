@@ -5,9 +5,10 @@ import unittest
 
 from measure import attempt_report, validate_events
 from public_m7 import (
-    ARCHIVED_CUTOFF, ARCHIVED_PREVIEW, DIRECT_PREVIEW, DIRECT_SCREEN, cutoff_members, direct_cg_retraction,
-    direct_flow5, direct_gaps, direct_members, direct_reason_discrepancy, direct_report, exchange,
-    preview_pair, public_report, verify_direct_members,
+    ARCHIVED_CUTOFF, ARCHIVED_PREVIEW, B06_DIRECT_SCREEN, DIRECT_PREVIEW, DIRECT_SCREEN, b06_corrected_reason_fields,
+    b06_direct_members, b06_direct_report, cutoff_members, direct_cg_retraction, direct_flow5, direct_gaps,
+    direct_members, direct_reason_discrepancy, direct_report, exchange, preview_pair, public_report,
+    verify_direct_members,
 )
 
 
@@ -196,6 +197,43 @@ class PublishedDirectTests(unittest.TestCase):
         complete["source_ids"][0] = "warm-expected.fast.off"
         with self.assertRaisesRegex(ValueError, "complete 9-grid/24-cruise evidence"):
             direct_cg_retraction(self.audit(), self.preview, self.events)
+
+
+class PublishedCorrectedB06Tests(unittest.TestCase):
+    def test_corrected_b06_uninterrupted_capture_stays_separate(self):
+        report = b06_direct_report()
+        screen = report["screen"]
+        self.assertEqual(report["event_count"], 782)
+        self.assertEqual(screen["status"], "completed")
+        self.assertTrue(report["same_preview_request_and_response_as_cutoff"])
+        self.assertEqual(screen["work"]["native_processes_started"], 236)
+        self.assertEqual(screen["work"]["native_processes_reaped"], 236)
+        self.assertEqual(screen["work"]["native_operating_points_completed"], 236)
+        self.assertEqual(set(screen["external_work_by_method"]), {"avl"})
+        self.assertEqual(report["vsm"]["counts"]["native_calls"], 15)
+        self.assertEqual(report["vsm"]["counts"]["supported_states"], 7)
+        self.assertEqual(report["support_counts"], {"direct": 136, "unresolved": 5, "excluded": 18})
+        self.assertEqual({gap["case_id"] for gap in report["flow5_gaps"]}, {"flow5.cruise", "flow5.climb"})
+        self.assertEqual(screen["observations_s"]["complete_cg"], 688.6899715669861)
+        self.assertEqual(screen["final_response_s"], 754.9572493879823)
+        self.assertAlmostEqual(report["response_minus_commit_event_s"], 3.2877202100062277)
+        self.assertEqual(report["eligible_service_timing_pairs"], 0)
+
+    def test_corrected_omission_does_not_erase_old_cutoff_discrepancy(self):
+        request, corrected, _, _ = exchange(b06_direct_members(), B06_DIRECT_SCREEN)
+        original_request, original, _, _ = exchange(cutoff_members(), ARCHIVED_CUTOFF)
+        self.assertNotIn("time_limit_s", request["arguments"])
+        self.assertEqual(original_request["arguments"]["time_limit_s"], 90)
+        self.assertEqual(original["status"], "partial")
+        self.assertEqual(sum(row.get("reason_code", False) is None for row in original["cases"]), 11)
+        fields = b06_corrected_reason_fields(corrected)
+        self.assertTrue(fields["strict_case_reason_code_check_passed"])
+        self.assertEqual(fields["direct_rows_with_reason_code_omitted"], 136)
+        self.assertTrue(all(row["reason"] is None for row in fields["retained_null_reason_fields"]))
+        success = next(row for row in corrected["cases"] if row["support"] == "direct")
+        success["reason_code"] = None
+        with self.assertRaisesRegex(ValueError, "documented omission"):
+            b06_corrected_reason_fields(corrected)
 
 
 if __name__ == "__main__":

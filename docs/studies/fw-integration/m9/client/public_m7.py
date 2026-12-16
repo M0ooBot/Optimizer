@@ -17,6 +17,7 @@ CUTOFF_COMMIT = "942c9bfbc16318fd45f870ec4e8e48169d8bacaf"
 SERVICE_COMMIT = "ee043e14f6efc4f5504986cc68c79e04c6f133ea"
 DIRECT_STATUS = "62585f505fa2db1a1b1e6f9934a394c79d6a56b3"
 DIRECT_COMMIT = "27ca95cee0d2f8f5aef95abc481d0092e4b7850f"
+B06_DIRECT_COMMIT = "520b0b207083d9a58d11a3d367a76e414faa0ad7"
 CONTRACT = "f8bf5a88701dc2564e90684ebcd1bf7e626f5edd"
 CORRECTED_READER = "8d70dcd1dae579ee0488bf99043e5a02e33ca01b"
 ROOT = HERE.parents[4]
@@ -47,7 +48,23 @@ DIRECT_FILES = {
     f"{DIRECT_SCREEN}/events.jsonl": "836df6a193f5dea29a6e73ae7d6bdb3f4aede7866d5a6dbbe798101fa939d46f",
     f"{DIRECT_SCREEN}/receipt.json": "1ca0be6ec2211b3985c46bf5e014361b22456ce252e7a9cd20ac9861b5d3c9fa",
 }
+B06_DIRECT_SHA = "5462ba8f03e6afc0deb65c2a5bc0bc22f36b943b107d675b3871816d8b2dcb0c"
+B06_DIRECT_PREVIEW = "preview02-b06"
+B06_DIRECT_SCREEN = "direct02-b06"
+B06_DIRECT_FILES = {
+    f"{B06_DIRECT_PREVIEW}/request.json": "8625c7563370c5efc31080037c9061b73bfa640cd4db0883315035c27341af5e",
+    f"{B06_DIRECT_PREVIEW}/response.json": "5debbbdf6b412f6004a9895e55344dcc4dc82a7ade07629ea8d7e8d3c49d7a60",
+    f"{B06_DIRECT_PREVIEW}/events.jsonl": "999763cbf38eda9bb60209af751ea8b3339c694a97cc13b47cf6c45db9d0c2a6",
+    f"{B06_DIRECT_PREVIEW}/receipt.json": "280eac09bbf462dce372d92380a917cc6a152702db09faf5ef4175cd049df6e7",
+    f"{B06_DIRECT_SCREEN}/request.json": PREVIEW_HASHES["b06"][0],
+    f"{B06_DIRECT_SCREEN}/response.json": "2d1cd9ee5cc0353749d5d8d5c61e61aeed03fc2383f4d27041f0153508d1fe7b",
+    f"{B06_DIRECT_SCREEN}/events.jsonl": "6f30cd16565fd1dd66775b405d492009ff161adf7e27e412b36b79427af4cc12",
+    f"{B06_DIRECT_SCREEN}/receipt.json": "3e3b7345a0f5b69ffb15a23eecd54011b6bb4279fbf1fb4ef11dec38a83ce31d",
+}
 SCHEMA_SHA = "f2006e13ab9bb5fc382c8ba0aef848cf772f1c34bfe20a01c6a332ec003b5099"
+REPLAY_FIELDS = ("status", "clock_basis", "plan_fingerprint", "exclusion_reasons", "work", "external_work_by_method",
+                 "observations_s", "observation_history", "commit_event_s", "final_response_s", "server_startup_s",
+                 "target_miss_s")
 
 
 def public_blob(commit, name, expected):
@@ -86,6 +103,14 @@ def direct_members():
     bundle = public_blob(DIRECT_COMMIT, "direct/b19-client.tar.gz", DIRECT_SHA)
     members = wire_members(bundle, set(DIRECT_FILES))
     verify_direct_members(members)
+    return members
+
+
+def b06_direct_members():
+    bundle = public_blob(B06_DIRECT_COMMIT, "direct/b06-client.tar.gz", B06_DIRECT_SHA)
+    members = wire_members(bundle, set(B06_DIRECT_FILES))
+    require({name: hash_bytes(data) for name, data in members.items()} == B06_DIRECT_FILES,
+            "B06 DIRECT archive member bytes differ from the pinned wire exchange")
     return members
 
 
@@ -151,15 +176,19 @@ def public_report():
                 ), eligible_service_timing_pairs=0)
 
 
-def direct_reason_discrepancy(result):
+def reason_code_violations(result):
     schema = json.loads(public_blob(CONTRACT, "contract/schema-v1.json", SCHEMA_SHA))
     definitions = schema["$defs"]
     case_items = definitions["result"]["properties"]["cases"]["items"]
     rule = definitions["case"]["properties"]["reason_code"]
     require(case_items == {"$ref": "#/$defs/case"} and rule == {"type": "string", "minLength": 1}
             and "reason_code" not in definitions["case"]["required"], "Unexpected pinned v1 case reason rule")
-    invalid = [row for row in result["cases"] if "reason_code" in row
-               and (not isinstance(row["reason_code"], str) or not row["reason_code"])]
+    return [row for row in result["cases"] if "reason_code" in row
+            and (not isinstance(row["reason_code"], str) or not row["reason_code"])]
+
+
+def direct_reason_discrepancy(result):
+    invalid = reason_code_violations(result)
     require(len(invalid) == 130 and all(row["support"] == "direct" and row["reason_code"] is None
                                        and "reason" in row and row["reason"] is None for row in invalid),
             "B19 original wire reason fields differ from the documented 130 null success rows")
@@ -224,82 +253,133 @@ def direct_gaps(result, preview):
             and all(by_case.get(gap["case_id"]) == gap and rows[gap["case_id"]]["support"] == "excluded"
                     for gap in preview["gaps"])
             and result["requirement_gaps"] == preview["requirement_gaps"] and not result["omissions"],
-            "B19 DIRECT genuine gaps no longer match the original case or requirement evidence")
+            "DIRECT genuine gaps no longer match the original case or requirement evidence")
     return dict(case_gaps=result["gaps"], requirement_gaps=result["requirement_gaps"],
                 warnings=result["warnings"], omissions=result["omissions"])
 
 
-def direct_cg_retraction(audit, preview, events):
+def direct_cg_retraction(audit, preview, events, *, grid_count=9):
     provisional, = (row for row in audit["observation_history"] if row["milestone"] == "provisional_cg")
     complete, = (row for row in audit["observation_history"] if row["milestone"] == "complete_cg")
     retraction, = (event for event in events if event["event"] == "retraction")
     required = {row["case_id"]: row["category"] for row in preview["cases"] if row["category"] in {"grid", "cruise"}}
     require(provisional["retraction"] == retraction and retraction["replacement_id"] == complete["id"]
             and provisional["received_s"] < retraction["received_s"] <= complete["received_s"]
-            and set(complete["sources"]) == required.keys() and Counter(required.values()) == {"grid": 9, "cruise": 24}
+            and set(complete["sources"]) == required.keys()
+            and Counter(required.values()) == {"grid": grid_count, "cruise": 24}
             and all(support == "direct" for support in complete["source_support"].values()),
-            "B19 DIRECT provisional CG retraction or complete 9-grid/24-cruise evidence differs")
+            f"DIRECT provisional CG retraction or complete {grid_count}-grid/24-cruise evidence differs")
     return retraction
 
 
-def direct_report():
-    members = direct_members()
-    request, result, events, receipt = exchange(members, DIRECT_SCREEN)
-    preview = matched_preview(members, DIRECT_PREVIEW, request)
-    require(len(events) == 854 and "time_limit_s" not in request["arguments"]
+def completed_direct(members, preview_directory, screen_directory, design, event_count):
+    request, result, events, receipt = exchange(members, screen_directory)
+    preview = matched_preview(members, preview_directory, request)
+    require(len(events) == event_count and "time_limit_s" not in request["arguments"]
+            and request["arguments"]["candidate_revision"] == design
             and preview["resources"]["workers"] == 5 and result["configuration"]["id"] == "stock-direct-v1",
-            "Expected the uninterrupted B19 stock direct exchange")
+            f"Expected the uninterrupted {design} stock direct exchange")
     audit = attempt_report(events, request, preview, result, client_receipt=receipt)
+    require(audit["status"] == "completed" and not audit["pending_attempts"],
+            f"Expected all {design} direct attempts to finish")
+    return preview, result, events, audit
+
+
+def direct_work(result, audit, *, avl, flow5, flow_points, dispatches, mission_rows, support, aliases):
     counts = result["work"]["method_counts"]
-    support_counts = dict(Counter(row["support"] for row in result["cases"]))
-    external = audit["external_work_by_method"]
-    require(audit["status"] == "completed" and len(audit["accounted"]) == 151 and not audit["pending_attempts"]
-            and support_counts == {"direct": 130, "unresolved": 5, "excluded": 16}
-            and audit["work"]["logical_cases_dispatched"] == 134 and audit["work"]["native_retries_started"] == 0
-            and audit["work"]["native_reuses"] == 1 and audit["work"]["estimates_published"] == 0
-            and external == {
-                "avl": {"process_starts": 275, "process_reaps": 275, "attempted_points": 275, "completed_points": 275},
-                "flow5": {"process_starts": 4, "process_reaps": 4, "attempted_points": 12, "completed_points": 12},
-            }
-            and all(counts["avl"][key] == 275 for key in ("process_starts", "native_invocations", "operating_points"))
-            and counts["avl"]["lifting_line_attempts"] == 0 and counts["logical_cases_reused"] == 1
-            and counts["logical_cases_accounted"] == 147, "B19 DIRECT work classification differs")
-    vsm_account, = (event for event in events if event["event"] == "case_accounted" and event["case_id"] == "low-speed.vsm")
+    work = audit["work"]
+    external = {"avl": dict(process_starts=avl, process_reaps=avl, attempted_points=avl, completed_points=avl)}
+    if flow5:
+        external["flow5"] = dict(process_starts=flow5, process_reaps=flow5,
+                                 attempted_points=flow_points, completed_points=flow_points)
+    require(len(audit["accounted"]) == sum(support.values()) and Counter(row["support"] for row in result["cases"]) == support
+            and work["logical_cases_dispatched"] == dispatches and work["native_retries_started"] == 0
+            and work["native_reuses"] == aliases and work["estimates_published"] == 0
+            and audit["external_work_by_method"] == external and counts["flow5"]["process_starts"] == flow5
+            and all(counts["avl"][key] == avl for key in ("process_starts", "native_invocations", "operating_points"))
+            and counts["avl"]["lifting_line_attempts"] == 0 and counts["logical_cases_reused"] == aliases
+            and counts["logical_cases_accounted"] == mission_rows, "DIRECT work classification differs")
+    return dict(source_method_counts=counts, support_counts=support)
+
+
+def direct_vsm(result, audit, events, *, library_calls, supported_states):
+    account, = (event for event in events if event["event"] == "case_accounted" and event["case_id"] == "low-speed.vsm")
     vsm = result["vsm"]
-    require(vsm_account["support"] == "unresolved" and vsm_account["counts"] == vsm["counts"]
-            and vsm["counts"]["native_calls"] == counts["vsm"]["native_invocations"] == 17
-            and vsm["counts"]["supported_states"] == 4 and vsm["counts"]["requested_states"] == 9
-            and audit["observations_s"]["low_speed"] is None, "B19 DIRECT VSM diagnostic classification differs")
-    retraction = direct_cg_retraction(audit, preview, events)
+    require(account["support"] == "unresolved" and account["counts"] == vsm["counts"]
+            and vsm["counts"]["native_calls"] == result["work"]["method_counts"]["vsm"]["native_invocations"] == library_calls
+            and vsm["counts"]["supported_states"] == supported_states and vsm["counts"]["requested_states"] == 9
+            and audit["observations_s"]["low_speed"] is None, "DIRECT VSM diagnostic classification differs")
+    return {key: vsm[key] for key in ("status", "reason", "counts", "events")}
+
+
+def direct_client_evidence(preview, result, audit, events, *, grid_count):
+    retraction = direct_cg_retraction(audit, preview, events, grid_count=grid_count)
+    return dict(screen={key: audit[key] for key in REPLAY_FIELDS}, server_timing=result["timing"],
+                response_minus_commit_event_s=audit["final_response_s"] - audit["commit_event_s"],
+                provisional_cg_retraction_s=retraction["received_s"], eligible_service_timing_pairs=0,
+                **direct_gaps(result, preview))
+
+
+def direct_report():
+    preview, result, events, audit = completed_direct(direct_members(), DIRECT_PREVIEW, DIRECT_SCREEN, "b19", 854)
+    work = direct_work(result, audit, avl=275, flow5=4, flow_points=12, dispatches=134, mission_rows=147,
+                       support={"direct": 130, "unresolved": 5, "excluded": 16}, aliases=1)
     reuse = [{key: event[key] for key in ("sequence", "case_id", "work_id", "source_id", "source_case_id")}
              for event in events if event["event"] == "native_reused"]
     require({row["case_id"]: row["source_case_id"] for row in reuse} == preview["aliases"],
             "B19 DIRECT native reuse differs from the preview alias")
     reason = direct_reason_discrepancy(result)
-    report_keys = ("status", "clock_basis", "plan_fingerprint", "exclusion_reasons", "work", "external_work_by_method",
-                   "observations_s", "observation_history", "commit_event_s", "final_response_s", "server_startup_s",
-                   "target_miss_s")
     return dict(schema="fw-m9-public-b19-direct-replay-v1", direct_status_commit=DIRECT_STATUS,
                 direct_artifact_commit=DIRECT_COMMIT, source_service_commit=SERVICE_COMMIT,
                 corrected_reader_commit=CORRECTED_READER, archive_sha256=DIRECT_SHA, member_sha256=DIRECT_FILES,
                 configuration=result["configuration"], avl_executable_sha256=result["bindings"]["solver"]["executable_sha256"],
-                original_wire_case_schema=reason, event_count=len(events), support_counts=support_counts,
-                screen={key: audit[key] for key in report_keys},
-                server_timing=result["timing"],
-                response_minus_commit_event_s=audit["final_response_s"] - audit["commit_event_s"],
-                provisional_cg_retraction_s=retraction["received_s"],
-                source_method_counts=counts, flow5=direct_flow5(result, preview, events),
-                exact_reuses=reuse,
-                vsm=dict(status=vsm["status"], reason=vsm["reason"], counts=vsm["counts"], events=vsm["events"]),
-                **direct_gaps(result, preview), eligible_service_timing_pairs=0)
+                original_wire_case_schema=reason, event_count=len(events), flow5=direct_flow5(result, preview, events),
+                exact_reuses=reuse, vsm=direct_vsm(result, audit, events, library_calls=17, supported_states=4),
+                **work, **direct_client_evidence(preview, result, audit, events, grid_count=9))
+
+
+def b06_corrected_reason_fields(result):
+    successful = [row for row in result["cases"] if row["support"] == "direct"]
+    require(not reason_code_violations(result) and len(successful) == 136
+            and all("reason_code" not in row and "reason" in row and row["reason"] is None for row in successful),
+            "Corrected B06 wire reason fields differ from the documented omission")
+    return dict(contract_commit=CONTRACT, schema_sha256=SCHEMA_SHA, scope="result/cases/*/reason_code",
+                strict_case_reason_code_check_passed=True, invalid_row_count=0,
+                direct_rows_with_reason_code_omitted=len(successful),
+                retained_null_reason_fields=[dict(case_id=row["case_id"], reason=row["reason"]) for row in successful])
+
+
+def b06_direct_report():
+    members = b06_direct_members()
+    cutoff = cutoff_members()
+    require(all(members[f"{B06_DIRECT_PREVIEW}/{name}"] == cutoff[f"{ARCHIVED_PREVIEW}/{name}"]
+                for name in ("request.json", "response.json")),
+            "Corrected B06 preview request or response differs from the archived B06 cutoff preview")
+    preview, result, events, audit = completed_direct(members, B06_DIRECT_PREVIEW, B06_DIRECT_SCREEN, "b06", 782)
+    work = direct_work(result, audit, avl=236, flow5=0, flow_points=0, dispatches=141, mission_rows=155,
+                       support={"direct": 136, "unresolved": 5, "excluded": 18}, aliases=0)
+    flow_gaps = [row for row in result["gaps"] if row["case_id"] in {"flow5.cruise", "flow5.climb"}]
+    require(len(flow_gaps) == 2 and all(row["reason_code"] == "flow5_geometry_unqualified" for row in flow_gaps)
+            and result["flow5"]["enabled"] is False and not result["flow5"]["comparisons"]
+            and result["flow5"]["counts"]["native_invocations"] == 0,
+            "B06 DIRECT unqualified flow5 evidence differs")
+    return dict(schema="fw-m9-public-b06-direct-replay-v1", direct_artifact_commit=B06_DIRECT_COMMIT,
+                source_service_commit=CORRECTED_READER, archive_sha256=B06_DIRECT_SHA, member_sha256=B06_DIRECT_FILES,
+                same_preview_request_and_response_as_cutoff=True,
+                configuration=result["configuration"], avl_executable_sha256=result["bindings"]["solver"]["executable_sha256"],
+                original_wire_case_schema=b06_corrected_reason_fields(result), event_count=len(events),
+                flow5_gaps=flow_gaps, vsm=direct_vsm(result, audit, events, library_calls=15, supported_states=7),
+                **work, **direct_client_evidence(preview, result, audit, events, grid_count=17))
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
-    parser.add_argument("--direct", action="store_true", help="Replay the complete published B19 DIRECT exchange")
+    design = parser.add_mutually_exclusive_group()
+    design.add_argument("--direct", action="store_true", help="Replay the complete published B19 DIRECT exchange")
+    design.add_argument("--direct-b06", action="store_true", help="Replay the corrected uninterrupted B06 exchange")
     args = parser.parse_args()
-    report = direct_report() if args.direct else public_report()
+    report = direct_report() if args.direct else b06_direct_report() if args.direct_b06 else public_report()
     if args.verify:
         require(json.loads(args.verify.read_bytes()) == report, "Saved M7 public replay differs")
         print(f"Verified {args.verify}")
