@@ -209,7 +209,8 @@ def verify_provenance(folder, manifest, result, *, arm=None):
     return stamp
 
 
-def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=None):
+def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=None,
+                  native_audit_frozen=False):
     from tools.fw_m4_benchmark_comparison import audit
     from tools.fw_m5_gates import review, review_followup
 
@@ -237,12 +238,17 @@ def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=N
         def fetch_blob(index, digest):
             return m4.read_blob(native_folders[index], raw[index]["blob_index"], digest)
 
-        campaign.exact_native_pair(reproduced, raw, sweeps, fetch_blob)
+        if native_audit_frozen:
+            campaign.exact_native_pair(reproduced, raw, sweeps, fetch_blob)
     reproduced["timing_targets"] = [client["targets"] for client in clients]
     if stored is not None and encoded(reproduced) != encoded(stored):
         raise ValueError(f"Saved pair audit differs from committed observations: {path.name}")
     changes = diagnostic_changes(reproduced) if scheduling else {}
     summary = pair_summary(reproduced)
+    if native_folders is not None and not native_audit_frozen:
+        exact = {"review": {"qualifies": True, "disqualifiers": []}}
+        campaign.exact_native_pair(exact, raw, sweeps, fetch_blob)
+        summary["offline_exact_native_pair"] = exact["review"]["exact_native_pair"]
     if (changes or any(missing)) and not followup:
         summary["qualifies"] = False
         summary["disqualifiers"] = [*summary["disqualifiers"],
@@ -435,7 +441,8 @@ def report(root, output, round_name):
                                                       scheduling=kind != "reductions",
                                                       experiment=manifest.get("experiment"),
                                                       native_folders=[root / f"{name}-{arm}" for arm in arms]
-                                                      if kind == campaign.NATIVE_AVL else None)
+                                                      if followup else None,
+                                                      native_audit_frozen=kind == campaign.NATIVE_AVL)
     summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
                    timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
                    target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,
