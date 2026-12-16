@@ -16,4 +16,3 @@ taskset -c 14-17 nice -n 15 python -B -m tools.fw_m5_benchmark run \
   --memory-mib 4096 --output "$OUTPUT"
 python -B -m tools.fw_m5_benchmark replay "$OUTPUT"
 ~~~
-
