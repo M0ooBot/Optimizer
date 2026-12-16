@@ -292,7 +292,8 @@ def summarize_sample(folder, result, client):
 
 def pair_summary(document):
     review = document["review"]
-    return dict(qualifies=review["qualifies"], disqualifiers=review["disqualifiers"],
+    exact = {"exact_native_pair": review["exact_native_pair"]} if "exact_native_pair" in review else {}
+    return dict(**exact, qualifies=review["qualifies"], disqualifiers=review["disqualifiers"],
                 review_items=review["review_items"], held_out=review["held_out"],
                 disagreements=document["disagreements"], frozen_outcomes=review["frozen_outcomes"],
                 native_work_changes=review.get("native_work_changes", {}),
@@ -304,7 +305,8 @@ def pair_summary(document):
 
 def recurring(output, round_name, loaded, *, arms=None):
     names = tuple(arms or campaign.ARMS)
-    baseline = "worker-alias" if "worker-alias" in names else "queue-direct"
+    baseline = ("promoted-stock" if campaign.PROMOTED_STOCK in names
+                else "worker-alias" if "worker-alias" in names else "queue-direct")
     from tools import fw_m4_crosscheck as check
 
     frozen, _, pinned_source = check.load_m3(output)
@@ -312,20 +314,21 @@ def recurring(output, round_name, loaded, *, arms=None):
     reference = check.inventory(frozen, frozen)
     direct_run = loaded[f"{round_name}-{baseline}"][0]
     direct = check.inventory(direct_run, frozen)
-    arms = {}
+    arm_reviews = {}
     for arm in names:
         result, source = loaded[f"{round_name}-{arm}"]
         current = check.inventory(result, frozen)
-        review = check.arm_review(result, source, frozen, entry, current, reference)
+        pin = (arms[arm]["avl_sha256"] if arm == campaign.NATIVE_AVL else None)
+        review = check.arm_review(result, source, frozen, entry, current, reference, candidate_avl_sha256=pin)
         comparison = check.comparison(direct_run, result, direct, current)
         # Retain decisions and physical bindings. Case rows reside in the saved
         # evidence and the per-round reduction and scheduling audit files.
         del review["optimizer_cases"]
         review["current_direct_vs_m3"] = compact_comparison(review["current_direct_vs_m3"])
         review[f"same_round_vs_{baseline.replace('-', '_')}"] = compact_comparison(comparison)
-        arms[arm] = review
+        arm_reviews[arm] = review
     return dict(round=round_name, previous_review=entry, historical_optimizer=pinned_source,
-                arms=arms, open_findings=check.OPEN_FINDINGS, new_solver_calls=0)
+                arms=arm_reviews, open_findings=check.OPEN_FINDINGS, new_solver_calls=0)
 
 
 def compact_comparison(comparison):
