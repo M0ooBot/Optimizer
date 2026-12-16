@@ -1,0 +1,220 @@
+{
+  "schema": "fw-routine-result-v1",
+  "engine": "fw-successor-routine-v1",
+  "configuration": {
+    "id": "stock-direct-v1",
+    "fingerprint": "c9def1abd91690c6e393633976489d630d1965812625786f4ecf1fe5aece0aa6"
+  },
+  "revision": "example-wing-r1",
+  "plan_fingerprint": "3f22d7f8040182fe281ec71119b1824fcf065bc1e6660bff3ec5c515cd6e4eec",
+  "run_id": "fw_successor-contract-example",
+  "parent_run_id": null,
+  "status": "completed",
+  "result": "runs/fw_successor-contract-example/result.json",
+  "cases": [
+    {
+      "case_id": "geometry",
+      "category": "geometry",
+      "operation": "geometry",
+      "condition": {},
+      "depends_on": [],
+      "support": "direct"
+    },
+    {
+      "case_id": "cruise.forward.off",
+      "category": "cruise",
+      "operation": "off",
+      "condition": {
+        "speed_m_s": 12,
+        "placement": "forward",
+        "power_mode": "off"
+      },
+      "depends_on": [
+        "geometry"
+      ],
+      "support": "direct",
+      "source_ids": [
+        "attempt-1"
+      ]
+    },
+    {
+      "case_id": "grid.forward.off",
+      "category": "cg",
+      "operation": "off",
+      "condition": {
+        "speed_m_s": 12,
+        "placement": "forward",
+        "power_mode": "off"
+      },
+      "depends_on": [
+        "cruise.forward.off"
+      ],
+      "support": "direct",
+      "source_ids": [
+        "attempt-1"
+      ]
+    },
+    {
+      "case_id": "grid.aft.off",
+      "category": "cg",
+      "operation": "off",
+      "condition": {
+        "speed_m_s": 12,
+        "placement": "aft",
+        "power_mode": "off"
+      },
+      "depends_on": [
+        "geometry"
+      ],
+      "support": "direct",
+      "source_ids": [
+        "attempt-3"
+      ]
+    },
+    {
+      "case_id": "cruise.forward.level",
+      "category": "cruise",
+      "operation": "powered",
+      "condition": {
+        "speed_m_s": 12,
+        "placement": "forward",
+        "power_mode": "level"
+      },
+      "depends_on": [
+        "cruise.forward.off"
+      ],
+      "support": "missing",
+      "reason_code": "example_power_model_unavailable"
+    },
+    {
+      "case_id": "launch.initial.full",
+      "category": "launch",
+      "operation": "powered",
+      "condition": {
+        "speed_m_s": 8,
+        "power_mode": "full"
+      },
+      "depends_on": [
+        "geometry"
+      ],
+      "support": "missing",
+      "reason_code": "example_power_model_unavailable"
+    },
+    {
+      "case_id": "low-speed.vsm",
+      "category": "low-speed",
+      "operation": "vsm",
+      "condition": {
+        "speed_m_s": 8,
+        "power_mode": "off"
+      },
+      "depends_on": [
+        "geometry"
+      ],
+      "support": "missing",
+      "reason_code": "example_vsm_model_unavailable"
+    },
+    {
+      "case_id": "cruise.flow5",
+      "category": "diagnostics",
+      "operation": "flow5",
+      "condition": {
+        "speed_m_s": 12,
+        "placement": "forward",
+        "power_mode": "level"
+      },
+      "depends_on": [
+        "cruise.forward.level"
+      ],
+      "support": "excluded",
+      "reason_code": "flow5_geometry_unqualified"
+    }
+  ],
+  "coverage": [
+    {
+      "requirement": "W2",
+      "source_ids": [
+        "cruise.forward.off",
+        "grid.forward.off",
+        "grid.aft.off"
+      ]
+    },
+    {
+      "requirement": "W9",
+      "source_ids": [
+        "geometry"
+      ],
+      "support": "unresolved",
+      "reason_code": "final_cad_clearance_pending"
+    }
+  ],
+  "gaps": [
+    {
+      "case_id": "cruise.forward.level",
+      "reason_code": "example_power_model_unavailable"
+    },
+    {
+      "case_id": "launch.initial.full",
+      "reason_code": "example_power_model_unavailable"
+    },
+    {
+      "case_id": "low-speed.vsm",
+      "reason_code": "example_vsm_model_unavailable"
+    },
+    {
+      "case_id": "cruise.flow5",
+      "reason_code": "flow5_geometry_unqualified"
+    }
+  ],
+  "margins": [
+    {
+      "requirement": "W2",
+      "value": 2.4,
+      "units": "% MAC",
+      "support": "direct",
+      "source_ids": [
+        "cruise.forward.off"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "id": "final_cad_clearance_pending",
+      "source_ids": [
+        "geometry"
+      ]
+    }
+  ],
+  "investigations": [],
+  "evidence": {
+    "result": "runs/fw_successor-contract-example/result.json",
+    "read_tools": [
+      "list_results",
+      "get_operating_point"
+    ]
+  },
+  "work": {
+    "bounds": {
+      "logical_cases": 8,
+      "native_processes_started": 3,
+      "native_retries_started": 1
+    },
+    "actual": {
+      "logical_cases_planned": 8,
+      "logical_cases_dispatched": 3,
+      "logical_cases_accounted": 8,
+      "native_processes_started": 3,
+      "native_processes_reaped": 3,
+      "native_operating_points_attempted": 3,
+      "native_operating_points_completed": 2,
+      "native_retries_started": 1,
+      "native_reuses": 1,
+      "estimates_published": 0
+    }
+  },
+  "timing": {
+    "queue_s": 0.0,
+    "complete_cg_s": 0.26,
+    "committed_receipt_s": 0.3
+  }
+}
