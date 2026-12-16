@@ -3,6 +3,7 @@ from hashlib import sha256
 
 import pytest
 
+from tools.fw_m8.policy import VERSION
 from tools.fw_m8.scorecard import (
     ARM_ROTATIONS, Claim, Collapse, Comparison, Configuration, Coverage, Design,
     MissionAttempt, PairOutcome, ReviewOutcome, score_campaign,
@@ -43,7 +44,7 @@ def campaign():
     result = ArmComparison(score, score, (), (), ())
     numerical = NumericalComparison(metric, "within", (0.02,), (0.10,))
     comparisons = [
-        Comparison(design.id, arms, result, (numerical,), arms == ("R", "F"))
+        Comparison(design.id, arms, result, (numerical,), arms == ("R", "F"), VERSION)
         for design in designs
         for arms in (("D", "R"), ("R", "F"), ("D", "F"))
     ]
@@ -51,7 +52,7 @@ def campaign():
     pairs = [
         PairOutcome(
             design.id, arm,
-            PairDecision(options[design.family], "synthetic", Band.point(0.2), {}),
+            PairDecision(options[design.family], "synthetic", Band.point(0.2), {}, VERSION),
             options[design.family],
         )
         for design in designs if not design.parent
@@ -66,7 +67,7 @@ def campaign():
         replace(row, design=review_design.id) for row in comparisons if row.design == "A.parent"
     )
     review = ReviewOutcome(
-        "A.parent", "F", True, True, PairDecision("variant", "synthetic", Band.point(0.2), {}),
+        "A.parent", "F", True, True, PairDecision("variant", "synthetic", Band.point(0.2), {}, VERSION),
         "variant", digest("sealed review"), review_design, review_attempts, review_comparisons,
     )
     return dict(
@@ -257,3 +258,16 @@ def test_reordered_design_blocks_only_claims_with_affected_designs(campaign):
     combined, fallback = score_campaign(**campaign).claims
     assert "changed_first_attempt_order" in codes(combined)
     assert fallback.eligible
+
+
+def test_comparison_cannot_attach_stale_score_or_inconsistent_numerical_receipt(campaign):
+    first = campaign["attempts"][2]
+    original_score = first.independent_score
+    case, observed = next(iter(original_score.rows.items()))
+    failed = replace(observed, margins=Band.point(-1), verdict="fail", provisional_verdict="fail")
+    campaign["attempts"][2] = replace(first, independent_score=replace(original_score, rows={case: failed}))
+    comparison = campaign["comparisons"][0]
+    unchecked = replace(comparison.numerics[0], signed_errors=(100.0,))
+    campaign["comparisons"][0] = replace(comparison, numerics=(unchecked,))
+    result = score_campaign(**campaign).claims[0]
+    assert {"comparison_score_binding_mismatch", "unproven_numerical_case"} <= codes(result)

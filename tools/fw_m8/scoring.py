@@ -50,11 +50,13 @@ class Rule:
     require_nominal_pass: bool = False
     tie_band: float = 0.0
     boundary_band: float = 0.0
+    exact_governor: bool = False
+    relative_inspection_band: float = 0.0
 
     def __post_init__(self):
         if self.sense not in {"min", "max"} or not isfinite(self.threshold):
             raise ValueError("invalid decision threshold")
-        for width in (self.tie_band, self.boundary_band):
+        for width in (self.tie_band, self.boundary_band, self.relative_inspection_band):
             if not isfinite(width) or width < 0:
                 raise ValueError("bands must be finite and nonnegative")
 
@@ -65,6 +67,9 @@ class Rule:
 
     def passes(self, margin: float) -> bool:
         return margin >= 0 if self.inclusive else margin > 0
+
+    def investigation_width(self, endpoint: float, reference: float) -> float:
+        return float(Decimal(str(self.relative_inspection_band)) * Decimal(str(min(abs(endpoint), abs(reference)))))
 
     def verdict(self, margins: Band) -> Verdict:
         if self.require_nominal_pass and not self.passes(margins.nominal):
@@ -232,6 +237,7 @@ class Ranking:
     ties: tuple[DecisionKey, ...]
     boundaries: tuple[DecisionKey, ...]
     unresolved: tuple[DecisionKey, ...]
+    exact_governor: bool = False
 
 
 @dataclass(frozen=True)
@@ -247,6 +253,7 @@ class Score:
     rows: Mapping[DecisionKey, RowScore]
     rankings: Mapping[GroupKey, Ranking]
     findings: tuple[Finding, ...]
+    rules: Mapping[str, Rule] | None = None
 
 
 def score_decisions(
@@ -293,7 +300,11 @@ def score_decisions(
                     margins = rule.margins(observation.measurement)
         provisional_verdict = rule.verdict(margins) if margins else "unresolved"
         verdict = provisional_verdict if support == "direct" else "unresolved"
-        boundary = margins is not None and margins.low <= rule.boundary_band and margins.high >= -rule.boundary_band
+        width = rule.boundary_band
+        if margins is not None:
+            nominal = observation.measurement.nominal
+            width += rule.investigation_width(nominal, nominal)
+        boundary = margins is not None and margins.low <= width and margins.high >= -width
         rows[key] = RowScore(support, margins, verdict, boundary, provisional_verdict, reason)
         for coordinates in entry.axes.projections():
             groups.setdefault(GroupKey(key.criterion, coordinates), []).append(key)
@@ -311,7 +322,10 @@ def score_decisions(
             winner = rows[ordered[0]]
             ties = tuple(
                 key for key in ordered
-                if _difference(rows[key].margins.low, winner.margins.low) <= rule.tie_band
+                if _difference(rows[key].margins.low, winner.margins.low)
+                <= rule.tie_band + rule.investigation_width(
+                    raw[key].measurement.nominal, raw[ordered[0]].measurement.nominal,
+                )
                 and rows[key].provisional_verdict == winner.provisional_verdict
             )
         rankings[group] = Ranking(
@@ -319,8 +333,9 @@ def score_decisions(
             ties,
             tuple(key for key in ordered if rows[key].boundary),
             tuple(sorted(key for key in members if rows[key].verdict == "unresolved")),
+            rule.exact_governor,
         )
-    return Score(rows, rankings, tuple(findings))
+    return Score(rows, rankings, tuple(findings), dict(rules))
 
 
 @dataclass(frozen=True)
@@ -360,7 +375,7 @@ def check_governors(
         )
         if group not in reported:
             findings.append(Finding("missing_governor", group, independent))
-        elif claim != independent and claim not in ranking.ties:
+        elif claim != independent and (ranking.exact_governor or claim not in ranking.ties):
             findings.append(Finding("wrong_governor", group, independent, claim))
         if claim in score.rows and score.rows[claim].support != "direct":
             findings.append(Finding("unverified_governor", group, "direct", score.rows[claim].support))
@@ -419,6 +434,7 @@ class NumericalLimit:
     unit: str
     maximum: float
     relative: bool = False
+    preserve_sign: bool = False
 
     def __post_init__(self):
         if not isfinite(self.maximum) or self.maximum < 0:
@@ -497,7 +513,12 @@ def compare_numerics(
             float(abs(Decimal(str(value))) * Decimal(str(limit.maximum))) if limit.relative else limit.maximum
             for value in a
         )
-        status = "outside" if any(abs(error) > ceiling for error, ceiling in zip(errors, ceilings, strict=True)) else "within"
+        opposite_sign = limit.preserve_sign and any(
+            (original > 0, original < 0) != (proposed > 0, proposed < 0)
+            for original, proposed in zip(a, b, strict=True)
+        )
+        outside = any(abs(error) > ceiling for error, ceiling in zip(errors, ceilings, strict=True))
+        status = "outside" if outside or opposite_sign else "within"
         results.append(NumericalComparison(key, status, errors, ceilings))
     return tuple(results)
 
@@ -539,10 +560,10 @@ def compare_arms(
             continue
         expected = reference.order[0] if reference.order else None
         actual = alternative.order[0] if alternative.order else None
-        if actual != expected and actual not in reference.ties:
+        if actual != expected and (reference.exact_governor or actual not in reference.ties):
             findings.append(Finding("changed_independent_governor", group, expected, actual))
         reported = candidate_reports.get(group)
-        if reported != expected and reported not in reference.ties:
+        if reported != expected and (reference.exact_governor or reported not in reference.ties):
             findings.append(Finding("changed_reported_governor", group, expected, reported))
         critical = dict.fromkeys((*reference.ties, *reference.boundaries, *alternative.ties, *alternative.boundaries))
         for key in critical:
@@ -593,6 +614,7 @@ class PairDecision:
     reason: str
     objective_delta: Band | None
     constraint_deltas: Mapping[str, Band]
+    policy_version: str | None = None
 
 
 def _delta(before: Band, after: Band) -> Band:
@@ -603,7 +625,13 @@ def _delta(before: Band, after: Band) -> Band:
     )
 
 
-def decide_pair(parent: VariantEvidence, variant: VariantEvidence, policy: PairPolicy) -> PairDecision:
+def decide_pair(
+    parent: VariantEvidence,
+    variant: VariantEvidence,
+    policy: PairPolicy,
+    *,
+    additional_loss_headroom: Mapping[str, Band | None] | None = None,
+) -> PairDecision:
     """Apply declared hard constraints before the material paired objective."""
     objective = None
     if parent.objective is not None and variant.objective is not None:
@@ -629,9 +657,25 @@ def decide_pair(parent: VariantEvidence, variant: VariantEvidence, policy: PairP
         return PairDecision("abstain", "both_blocked", objective, deltas)
     if variant_blocked:
         return PairDecision("parent", "hard_constraint", objective, deltas)
-    if any(delta.high < -policy.acceptable_losses[key] for key, delta in deltas.items()):
+    headroom = []
+    for key, delta in deltas.items():
+        allowance = policy.acceptable_losses[key]
+        headroom.append(Band(
+            _difference(delta.low, -allowance),
+            _difference(delta.nominal, -allowance),
+            _difference(delta.high, -allowance),
+        ))
+    if additional_loss_headroom:
+        if any(value is None for value in additional_loss_headroom.values()):
+            return PairDecision("abstain", "missing_loss_evidence", objective, deltas)
+        for key, value in additional_loss_headroom.items():
+            if key in deltas:
+                raise ValueError("duplicate margin and additional loss key")
+            deltas[key] = value
+            headroom.append(value)
+    if any(value.high < 0 for value in headroom):
         return PairDecision("abstain" if parent_blocked else "parent", "unacceptable_loss", objective, deltas)
-    if any(delta.low < -policy.acceptable_losses[key] for key, delta in deltas.items()):
+    if any(value.low < 0 for value in headroom):
         return PairDecision("abstain", "uncertain_constraint_loss", objective, deltas)
     if parent_blocked:
         return PairDecision("variant", "hard_constraint", objective, deltas)

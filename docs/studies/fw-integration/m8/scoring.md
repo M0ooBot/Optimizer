@@ -33,3 +33,11 @@ python -m pytest --noconftest -q tests/test_fw_m8_scoring.py
 ```
 
 The controls cover opposing signed governors, repeated physical speed with distinct roles, a shared wrong winner, exact threshold boundaries, near-tie margins, missing values in both arms, a permitted estimate away from decision boundaries, actual command travel with asymmetric stops, M4 basis and shape mismatches, hard constraint loss, preference reversals and evidence-based abstention.
+
+## Registered policy
+
+Use `tools/fw_m8/policy.py` for the versioned [v1 decisions](decision-policy.md). The registered rules retain the aircraft's original thresholds and model-band semantics. Report the actual lowest margin even when another case falls inside the tie width. The relative inspection width for power uses the smaller absolute demand in a paired ranking. The registered numerical comparison requires matching measurement definitions, frames and signs.
+
+For the edit comparison, register all applicable hard-margin rows and matched power roles from the original input. A criterion without applicable rows needs a reason from that input. Use independently scored and compatible rules for both revisions. The edit objective uses the minimum lower, nominal and upper endpoints separately over the applicable rows. Each matched hard-margin role also retains its own loss limit. For matched electrical demand, the worst allowance headroom is 105% of the parent lower bound minus the variant upper bound. The paired power records must agree on measurement basis and definition. Point bounds need an evidence reference that justifies zero uncertainty. A missing or incompatible bound requires abstention if the preference depends on it.
+
+A pair scored by this implementation carries `fw-m8-decision-v1`. The campaign scorecard expects that version for candidate-to-direct numerical and decision comparisons, prescribed edit choices and independently reviewed exact edits. The M9 native equivalence check retains its own acceptance rule.

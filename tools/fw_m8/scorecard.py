@@ -2,8 +2,10 @@
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
+from math import isfinite
 from typing import Literal, Mapping, Sequence
 
+from .policy import VERSION
 from .scoring import (
     ArmComparison, DecisionKey, MetricKey, NumericalComparison, PairDecision, Preference, Score, check_pair_preference,
 )
@@ -87,6 +89,7 @@ class Comparison:
     decisions: ArmComparison | None = None
     numerics: tuple[NumericalComparison, ...] = ()
     native_equivalence: bool | None = None
+    policy_version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -284,7 +287,7 @@ def _distinct_comparisons(retained, arm):
     return tuple(distinct.values())
 
 
-def _comparison_issues(design, pairs, comparisons):
+def _comparison_issues(design, pairs, comparisons, grouped, retained):
     findings = []
     for first, second in pairs:
         comparison = comparisons.get((design.id, (first, second)))
@@ -295,13 +298,24 @@ def _comparison_issues(design, pairs, comparisons):
             if comparison.native_equivalence is not True:
                 findings.append(Discrepancy("native_equivalence_unproven", design.id, second, first))
         else:
+            if comparison.policy_version != VERSION:
+                findings.append(Discrepancy("unregistered_comparison_policy", design.id, second, first))
             if (
                 comparison.decisions is None or not design.required_decisions
                 or comparison.decisions.direct.rows.keys() != design.required_decisions
                 or comparison.decisions.candidate.rows.keys() != design.required_decisions
             ):
                 findings.append(Discrepancy("missing_decision_comparison", design.id, second, first))
-            elif comparison.decisions.findings:
+            else:
+                first_attempts = grouped.get((design.id, retained[first]), ())
+                second_attempts = grouped.get((design.id, retained[second]), ())
+                if (
+                    not first_attempts or not second_attempts
+                    or comparison.decisions.direct != first_attempts[-1].independent_score
+                    or comparison.decisions.candidate != second_attempts[-1].independent_score
+                ):
+                    findings.append(Discrepancy("comparison_score_binding_mismatch", design.id, second, first))
+            if comparison.decisions is not None and comparison.decisions.findings:
                 findings.extend(
                     Discrepancy(finding.code, design.id, second, first) for finding in comparison.decisions.findings
                 )
@@ -315,7 +329,11 @@ def _comparison_issues(design, pairs, comparisons):
                 metric_keys.add(row.key)
                 if row.status != "within":
                     findings.append(Discrepancy(f"numerical_{row.status}", design.id, second, detail))
-                elif not row.signed_errors or len(row.signed_errors) != len(row.ceilings):
+                elif (
+                    not row.signed_errors or len(row.signed_errors) != len(row.ceilings)
+                    or any(not isfinite(error) or not isfinite(ceiling) or abs(error) > ceiling
+                           for error, ceiling in zip(row.signed_errors, row.ceilings, strict=True))
+                ):
                     findings.append(Discrepancy("unproven_numerical_case", design.id, second, detail))
     return findings
 
@@ -368,9 +386,11 @@ def _review_issue(review, bound, configurations, retained, required, required_pa
     )
     if (
         attempt_findings or comparison_findings or _run_issues(variant, required, grouped)
-        or _comparison_issues(variant, required_pairs, comparing)
+        or _comparison_issues(variant, required_pairs, comparing, grouped, retained)
     ):
         return "incomplete_exact_edit_evidence"
+    if review.independent.policy_version != VERSION:
+        return "unregistered_review_policy"
     finding = check_pair_preference(review.independent, review.observed)
     return finding.code if finding else None
 
@@ -468,7 +488,7 @@ def score_campaign(
         eligible_reviews = 0
         design_issues = {
             id_: (*_run_issues(bound[id_], required, grouped),
-                  *_comparison_issues(bound[id_], comparison_pairs, comparing))
+                  *_comparison_issues(bound[id_], comparison_pairs, comparing, grouped, retained))
             for id_ in sorted(scoped)
         }
         for issues in design_issues.values():
@@ -488,9 +508,11 @@ def score_campaign(
                         expected = pair.independent.preference
                         confusion[expected, pair.observed] += 1
                         finding = check_pair_preference(pair.independent, pair.observed)
+                        if pair.independent.policy_version != VERSION:
+                            restrictions.append(Discrepancy("unregistered_pair_policy", design.id, arm))
                         if finding:
                             restrictions.append(Discrepancy(finding.code, design.id, arm))
-                        elif expected != "abstain" and not (
+                        elif pair.independent.policy_version == VERSION and expected != "abstain" and not (
                             design_issues[design.id] or design_issues[child_ids[design.id]]
                         ):
                             informative += 1
