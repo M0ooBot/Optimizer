@@ -9,6 +9,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import preflight  # noqa: E402
 
 
+def same_wire_preview(recomputed, captured):
+    """Compare the wire representation, which encodes planner tuples as JSON arrays."""
+    return preflight.ref.canonical(recomputed) == preflight.ref.canonical(captured)
+
+
 def recompute(bound, args, resources, operator, models, native, experiment):
     from planeopt.fw_successor_mission import fingerprint
     from planeopt.fw_successor_optional import plan_optional
@@ -71,7 +76,7 @@ def probe(path, expected_sha256):
         native = native_bindings(operator, preview=True)
         recomputed = recompute(bound, args, preflight.RESOURCES[plan["purpose"]], operator, models, native, experiment)
         observed["input_matches"][side] = bound.hashes == workload["input_hashes"]
-        observed["plan_matches"][side] = recomputed == preview
+        observed["plan_matches"][side] = same_wire_preview(recomputed, preview)
     return observed
 
 

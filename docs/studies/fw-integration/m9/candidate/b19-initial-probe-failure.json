@@ -1,0 +1,5 @@
+{
+  "issue": "Actual staged input hashes or independently recomputed plans differ",
+  "passed": false,
+  "schema": "fw-m9-stock-candidate-preflight-v1"
+}

@@ -13,6 +13,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import preflight as tool
+import probe
 import reference as ref
 
 
@@ -183,6 +184,16 @@ class CandidateTests(unittest.TestCase):
                 tool.verify_deployment(self.args.output, pin)
             installed.assert_called_once()
             self.assertEqual(run.call_args.args[0][1:3], ["-I", "-B"])
+
+    def test_planner_tuple_is_compared_as_public_wire_array(self):
+        captured = {"installation": {"station_xyz_m": [0.165, 0.0, 0.0]},
+                    "cases": [{"condition": {"cg_xyz_m": [0.245, 0.0, 0.0]}}]}
+        recomputed = {"installation": {"station_xyz_m": (0.165, 0.0, 0.0)},
+                      "cases": [{"condition": {"cg_xyz_m": (0.245, 0.0, 0.0)}}]}
+        self.assertNotEqual(recomputed, captured)
+        self.assertTrue(probe.same_wire_preview(recomputed, captured))
+        captured["cases"][0]["condition"]["cg_xyz_m"][0] = 0.246
+        self.assertFalse(probe.same_wire_preview(recomputed, captured))
 
 
 if __name__ == "__main__":
