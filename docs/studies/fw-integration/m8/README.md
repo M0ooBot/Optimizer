@@ -4,6 +4,8 @@ Start with [STATUS](STATUS.md) for the current handoff. Only an explicit SPLIT e
 
 ## What the public checks establish
 
+The [installed DIRECT checks](direct/README.md) extend the original controls below to two uninterrupted public missions. They include the stage 3 decision, measured times, failure cases, raw sample scope and candidate checks still required.
+
 | Question | Evidence and limit |
 | --- | --- |
 | Are the right cases planned? | [Independent enumeration](roster.md) recovers 147 historical B19 core cases. The [pinned M7 importer replay](binding.md) exercises six declarations on each of B06 and B19. [Machine-readable results](public-binding.json) include invalid inputs and expected rejections. No solver ran. |
