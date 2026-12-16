@@ -987,6 +987,27 @@ def bound_flow5_overview(record, route, read_overview):
     return overview
 
 
+def flow5_warnings(phase, saved, evidence_ids):
+    """Describe supported discrepancies using the selected mission case and its provenance."""
+    details = saved.get("discrepancies", {})
+    selected = saved.get("selected") or {}
+    reference = dict(criterion="flow5", phase=phase, case_id=selected.get("case_id"),
+                     state_id=selected.get("state_id"),
+                     evidence_links=saved["evidence_links"], diagnostic_only=True, inspect=evidence_ids,
+                     dense_binding=saved.get("dense_binding"))
+    for key, value, label in (
+        ("pitch_discrepancy", "hypothetical_pitch_residual_nm",
+         "The hypothetical flow5 pitch residual exceeds the pitch tolerance."),
+        ("axial_tolerance_crossed", "axial_residual_with_flow5_n",
+         "The axial residual crosses the tolerance after substituting flow5 induced drag."),
+    ):
+        if details.get(key):
+            yield dict(
+                reference, warning=f"flow5_{key}", severity="high", interpretation=label,
+                value=details.get(value), units="N m" if key == "pitch_discrepancy" else "N", **details,
+            )
+
+
 def flow5(record, catalog, overview):
     """Keep the diagnostic point and its retained distribution linked to the primary case."""
     diagnostic = record.get("flow5", record)
@@ -1026,21 +1047,7 @@ def flow5(record, catalog, overview):
             ids.append(result["evidence_id"])
             catalog["series"].append(result)
         saved["evidence_ids"] = ids
-        details = saved.get("discrepancies", {})
-        reference = dict(criterion="flow5", phase=phase, case_id=case_id, state_id=selected.get("state_id"),
-                         evidence_links=saved["evidence_links"], diagnostic_only=True, inspect=ids,
-                         dense_binding=saved.get("dense_binding"))
-        for key, value, label in (
-            ("pitch_discrepancy", "hypothetical_pitch_residual_nm",
-             "The hypothetical flow5 pitch residual exceeds the pitch tolerance."),
-            ("axial_tolerance_crossed", "axial_residual_with_flow5_n",
-             "The axial residual crosses the tolerance after substituting flow5 induced drag."),
-        ):
-            if details.get(key):
-                catalog["warnings"].append(dict(
-                    reference, warning=f"flow5_{key}", severity="high", interpretation=label,
-                    value=details.get(value), units="N m" if key == "pitch_discrepancy" else "N", **details,
-                ))
+        catalog["warnings"].extend(flow5_warnings(phase, saved, ids))
         if saved.get("coverage_gaps") or saved["status"] in ("unresolved", "failed", "pending", "disabled"):
             catalog["gaps"].append(dict(
                 case_id=case_id, quantity=f"flow5 {phase} comparison", status=saved["status"],

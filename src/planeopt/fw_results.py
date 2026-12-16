@@ -92,6 +92,29 @@ def _run(route, record):
     )
 
 
+def _routine_flow5_cases(catalog, overview):
+    """Attach diagnostic-only datasets to logical selectors while retaining their primary owners."""
+    for case in catalog["cases"]:
+        phase = case["case_id"].removeprefix("flow5.")
+        if case["case_id"] == phase or phase not in overview["phases"]:
+            continue
+        saved = overview["phases"][phase]
+        if saved.get("binding_verified") is True and saved["status"] == "compared":
+            primary = saved["selected"]["case_id"]
+            evidence = [dict(case_id=primary, evidence_id=row["evidence_id"], plot_id=row["evidence_id"])
+                        for row in catalog["series"] if row["case_id"] == primary
+                        and row["evidence_id"] in saved["evidence_ids"]
+                        and row.get("method") == "flow5" and row.get("diagnostic_only")]
+            case.update(status="compared", support="available", state="verified_diagnostic", method="flow5",
+                        phase=phase, selected_case_id=primary, evidence_refs=evidence,
+                        diagnostic={**saved, "evidence_ids": [ref["evidence_id"] for ref in evidence]})
+        elif case["status"] == "direct":
+            reason = " ".join(saved["warnings"]) or "The saved flow5 diagnostic evidence is unavailable."
+            case.update(status="unavailable", state="unverified_diagnostic", reason=reason)
+            catalog["gaps"].append(dict(case_id=case["case_id"], quantity="flow5 diagnostic binding",
+                                        status="unavailable", reason=reason))
+
+
 def _catalog(route, path, record):
     run = _run(route, record)
     geometry = dict(adapters.mappings(record.get("geometry")))
@@ -162,6 +185,8 @@ def _catalog(route, path, record):
                     ))
         if flow := adapters.bound_flow5_overview(record, route, flow5_overview):
             adapters.flow5(record, catalog, flow)
+            if record.get("schema") == ROUTINE_SCHEMA:
+                _routine_flow5_cases(catalog, flow)
     if record.get("not_checked"):
         catalog["gaps"].extend(dict(quantity="evaluation evidence", status="unavailable", reason=reason)
                                for reason in record["not_checked"])
@@ -324,21 +349,36 @@ def _cases(catalog):
     return [adapters.fields(case, ("case_id", "condition", "support", "state", "status", "method",
                                    "historical", "comparison_conditions", "solver", "phase", "speed_ms",
                                    "alpha_deg", "mass_kg", "controls_deg", "power", "panels_per_half",
-                                    "execution", "reason", "aero_status", "shared_from", "mode", "observation_verified"))
+                                    "execution", "reason", "aero_status", "shared_from", "mode", "observation_verified",
+                                    "selected_case_id", "evidence_refs"))
             for case in catalog.get("cases", [])]
+
+
+def _linked_evidence(case):
+    return {row["evidence_id"] for row in (case or {}).get("evidence_refs", ())}
+
+
+def _dataset_matches_case(catalog, dataset, case_id):
+    if case_id is None or case_id == dataset["case_id"]:
+        return True
+    case = next((row for row in catalog.get("cases", ()) if row["case_id"] == case_id), None)
+    return dataset["evidence_id"] in _linked_evidence(case)
 
 
 def _inventory(catalog, *, case_id=None, quantity=None, support=None, section=None, limit=DEFAULT_PAGE, cursor=None):
     _limit(limit)
-    if case_id is not None:
-        _get(catalog.get("cases", []), "case_id", case_id)
+    selected = _get(catalog.get("cases", []), "case_id", case_id) if case_id is not None else None
+    linked = _linked_evidence(selected)
     if section is not None and section not in _SECTIONS:
         raise EvidenceError("Unknown evidence inventory section")
     if cursor is not None and section is None:
         raise EvidenceError("Select a section when using an inventory continuation")
     datasets = catalog.get("series", [])
     def matches(row):
-        return ((case_id is None or row.get("case_id") == case_id)
+        return ((case_id is None or row.get("case_id") == case_id
+                 or row.get("evidence_id", row.get("plot_id")) in linked
+                 or (linked and row.get("diagnostic_only") and row.get("phase") == selected["phase"]
+                     and row.get("case_id") == selected["selected_case_id"]))
                 and (quantity is None or row.get("quantity") == quantity)
                 and (support is None or (row.get("support") or row.get("support_status") or row.get("status")) == support))
     sets = {key: list(catalog.get(key, [])) for key in _SECTIONS}
@@ -346,12 +386,16 @@ def _inventory(catalog, *, case_id=None, quantity=None, support=None, section=No
                 series=[_public_series(dataset) for dataset in datasets],
                 plots=[plot for dataset in datasets if (plot := _plot_descriptor(dataset))])
     plot_ids = {row["plot_id"] for row in sets["plots"]}
+    if linked:
+        plot_ids &= linked
     sets["warnings"] = [dict(row, plot_ids=[key for key in row.get("inspect", []) if key in plot_ids])
                         for row in sets["warnings"]]
     sets["warnings"].sort(key=lambda row: _SEVERITY.get(row.get("severity"), 2))
     result = dict(schema_version=SCHEMA, run=catalog["run"], summary=catalog.get("summary", {}),
                   counts={}, next_cursor={})
-    matching_case_ids = {row["case_id"] for row in datasets if matches(row)} if quantity is not None else None
+    matching_case_ids = None
+    if quantity is not None:
+        matching_case_ids = {case_id or row["case_id"] for row in datasets if matches(row)}
     for key in (section,) if section else _SECTIONS:
         if key == "cases" and matching_case_ids is not None:
             rows = [row for row in sets[key] if row["case_id"] in matching_case_ids]
@@ -401,7 +445,7 @@ def _rows(dataset, route, record, start, stop):
 def _data(catalog, route, record, *, evidence_id, case_id=None, cursor=None, limit=DEFAULT_PAGE, fields=None):
     dataset = _get(catalog.get("series", []), "evidence_id", evidence_id)
     _get(catalog.get("cases", []), "case_id", dataset["case_id"])
-    if case_id is not None and case_id != dataset["case_id"]:
+    if not _dataset_matches_case(catalog, dataset, case_id):
         raise EvidenceError("Evidence does not belong to the selected case")
     batch = adapters.mission_rows(dataset, route, record) if dataset.get("_mission_blob") else None
     columns = _columns(dataset)
@@ -492,7 +536,7 @@ def _render(rows, plot, units):
 def _get_plot(catalog, route, record, *, plot_id, case_id=None, x=None, y=None):
     dataset = _get(catalog.get("series", []), "evidence_id", plot_id)
     plot = _plot_descriptor(dataset)
-    if plot is None or (case_id is not None and case_id != plot["case_id"]):
+    if plot is None or not _dataset_matches_case(catalog, dataset, case_id):
         raise EvidenceError("Plot is unavailable for the selected series or case")
     units = _columns(dataset)
     axes = (x or plot["x"], y or plot["y"])
@@ -639,9 +683,10 @@ def _operating_point(catalog, route, record, case_id):
     gaps = [row for row in catalog.get("gaps", []) if row.get("case_id") == case_id]
     known = {row.get("quantity") for row in gaps}
     gaps.extend(row for row in bindings_gaps if row["quantity"] not in known)
+    linked = _linked_evidence(case)
     return dict(run=catalog["run"], case=case, gaps=gaps,
                 evidence_ids=[row["evidence_id"] for row in catalog.get("series", [])
-                              if row["case_id"] == case_id and not bindings_gaps])
+                              if not bindings_gaps and (row["case_id"] == case_id or row["evidence_id"] in linked)])
 
 
 def _operating_point_read(design, catalog, route, record, *, case_id, other_run_id=None, other_case_id=None):

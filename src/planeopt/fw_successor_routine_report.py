@@ -1,5 +1,7 @@
 """Public status, coverage and scoped investigation views for a routine run."""
 
+from pathlib import Path
+
 from .fw_successor_routine_bindings import ENGINE
 
 INVESTIGATION_TYPES = (
@@ -195,6 +197,33 @@ def margins_for(records, mission):
     return result
 
 
+def _diagnostic_warnings(record):
+    """Surface the saved model assessments and bound flow5 discrepancies."""
+    from . import fw_results_adapters as adapters
+    from .fw_successor_flow_view import flow5_overview
+    from .fw_successor_stability_view import cruise_stability_overview
+
+    mission = record.get("mission") or {}
+    if mission.get("requirement_ids"):
+        for criterion, assessment in cruise_stability_overview(record).items():
+            decision, governing = assessment["assessment"], assessment.get("governing")
+            requirement = declared_requirement(mission, criterion)
+            if requirement and decision in ("fail", "marginal") and governing:
+                yield dict(governing, id=f"{requirement}-{decision}", criterion=criterion,
+                           requirement=requirement, severity="high", source_ids=[governing["case_id"]],
+                           evidence_level=assessment["evidence_level"],
+                           reason=("The cruise stability model fails the declared requirement." if decision == "fail"
+                                   else "The cruise stability model is marginal against the declared requirement."))
+    if record.get("flow5") and (result := record.get("result_path") or record.get("result")):
+        overview = adapters.bound_flow5_overview(record, Path(result).parent, flow5_overview)
+        for phase, saved in overview.get("phases", {}).items():
+            if saved.get("binding_verified") is True and saved["status"] == "compared":
+                for warning in adapters.flow5_warnings(phase, saved, []):
+                    warning.pop("inspect")
+                    yield dict(warning, id=f"{warning['warning']}.{phase}", reason=warning["interpretation"],
+                               source_ids=[warning["case_id"]], diagnostic_case_id=f"flow5.{phase}")
+
+
 def public_record(record):
     """Keep worker-local indexing behind the saved reader API."""
     result = {key: value for key, value in record.items()
@@ -204,6 +233,9 @@ def public_record(record):
         {key: value for key, value in row.items() if not (key == "reason_code" and value is None)}
         for row in record["cases"]
     ]
+    if diagnostic := {row["id"]: row for row in _diagnostic_warnings(record)}:
+        result["warnings"] = [*diagnostic.values(), *(row for row in record.get("warnings", ())
+                                                      if row["id"] not in diagnostic)]
     return result
 
 
