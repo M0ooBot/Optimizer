@@ -187,4 +187,3 @@ def compare_distributions(case_a, series_a, case_b, series_b, *, basis="fixed_an
                 "interpretation": "The models disagree under the matched conditions.",
             })
     return result
-

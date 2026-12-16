@@ -235,4 +235,3 @@ def test_blind_review_audit_blocks_processes_and_fixture_changes(tmp_path):
         guard("open", (source, "a", os.O_APPEND | os.O_WRONLY))
     with pytest.raises(PermissionError):
         guard("os.rename", (source, str(tmp_path / "other.json"), -1, -1))
-

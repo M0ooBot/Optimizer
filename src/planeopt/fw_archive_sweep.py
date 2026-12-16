@@ -118,4 +118,3 @@ def index_sweep(study, catalog, make_series, make_gap):
             ),
             "inspect": [curve_id, *(row["span_evidence_id"] for row in brackets)],
         })
-

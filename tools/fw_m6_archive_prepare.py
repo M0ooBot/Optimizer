@@ -60,4 +60,3 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("design", type=Path, help="Path to a fixture or existing flying-wing-1 design folder")
     print(prepare(parser.parse_args().design.resolve()))
-

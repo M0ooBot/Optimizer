@@ -50,4 +50,3 @@ def load_source(folder, name):
         data = gzip.decompress(data)
     check_source(name, data)
     return data
-

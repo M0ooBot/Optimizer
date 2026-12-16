@@ -20,4 +20,3 @@ The blind review command takes the fixture parent in FW_REVIEW_ROOT, a JSON map 
 ~~~sh
 PYTHONPATH=src python -m tools.fw_m6_review_read flying-wing-1 b19-matched-replay list_results section=warnings
 ~~~
-

@@ -388,4 +388,3 @@ def load_archive(design, run_id):
     else:
         _low_speed(folder, catalog)
     return catalog
-
