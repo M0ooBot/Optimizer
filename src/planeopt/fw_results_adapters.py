@@ -1,5 +1,6 @@
 """Normalize saved FW result formats without importing any solver."""
 
+from collections import Counter
 from hashlib import sha256
 from math import isfinite
 import json
@@ -224,50 +225,97 @@ def successor(record, catalog):
         case = strip_arrays(source)
         case["condition"] = (mappings(source.get("loads")).get("condition") or reference.get("condition")
                              or mappings(record.get("geometry")).get("condition") or {})
-        case["point"] = strip_arrays(source.get("loads") or reference)
+        case["point"] = strip_arrays(source.get("loads") or {key: value for key, value in reference.items()
+                                                               if key != "events"})
         case["support"] = "available" if source.get("loads") or source.get("curves") else "unavailable"
         catalog["cases"].append(case)
+        if reference:
+            _index_vsm_case(reference, catalog, case["case_id"], case=case)
         for curve in source.get("curves", []):
             name = curve["curve_id"]
             catalog["series"].append(dict(
                 evidence_id=f"{source['case_id']}:{name}", case_id=source["case_id"], quantity=name,
-                units={**curve["columns"], **(_NATIVE_DERIVED if name == "native-strips" else {})},
-                row_count=curve["rows"], support=curve.get("support") or "available",
+                units={**curve["columns"], **_derived_columns(name)},
+                row_count=curve["rows"], support=case["support"] if name.startswith("vsm-") else
+                curve.get("support") or case["support"],
                 axes=curve.get("axes"), method=curve.get("method"), precision=curve["precision"], _curve=curve))
         if not source.get("curves"):
             catalog["gaps"].append(dict(case_id=source["case_id"], quantity="case curves",
                                         status="unrequested" if record.get("evidence_capture") is False else "unavailable",
                                         reason=source.get("omission") or "No case curve was retained."))
-    catalog["diagnostics"]["references"] = strip_arrays(record.get("references", {}))
+    catalog["diagnostics"]["references"] = strip_arrays(
+        {name: {key: value for key, value in reference.items() if key != "events"}
+         for name, reference in record.get("references", {}).items()})
     catalog["raw_artifacts"] = record.get("raw_artifacts", [])
+
+
+def _mission_case(case_id, source):
+    state = mappings(source.get("state"))
+    execution, status = source.get("execution"), state.get("status")
+    has_aero = state.get("aero_status") == "supported"
+    if execution == "declared-gap":
+        support, state_class = "unavailable", execution
+    elif execution == "estimate-only" or status == "estimate-only":
+        support, state_class = "partial", "estimate-only"
+    elif status == "supported":
+        support, state_class = "available", "reused" if execution == "reused" else "supported"
+    else:
+        support = "partial" if has_aero else "unavailable"
+        state_class = "unresolved" if execution == "dispatched" else status or "unresolved"
+    reason = source.get("dispatch_gap") or state.get("gap")
+    if not reason and support != "available":
+        reason = ("Reduced-model estimate only. Direct verification was not performed." if state_class == "estimate-only"
+                  else "The saved operating point lacks support for its declared condition.")
+    return dict(case_id=case_id, support=support, status=status, state=state_class, execution=execution,
+                reason=reason, aero_status=state.get("aero_status"), shared_from=source.get("shared_from"),
+                phase=source.get("phase"), mode=source.get("mode"), point=strip_arrays(source),
+                condition=source.get("condition", {}))
 
 
 def mission(record, catalog):
     data = record["mission_result"]
-    assessments = data.get("report", {})
-    catalog["summary"]["mission"] = fields(assessments, ("status", "coverage", "counts", "eligibility", "warnings"))
+    assessments = mappings(data.get("report"))
+    summary = fields(assessments, ("status", "coverage", "eligibility", "warnings", "grid", "evidence_level",
+                                   "launch_speed_criterion", "day_guards", "model_limits"))
+    summary["counts"] = record.get("counts", assessments.get("counts", {}))
     records = mappings(data.get("records"))
-    for case_id, case in records.items():
-        catalog["cases"].append(dict(case_id=case_id, support="available", point=strip_arrays(case),
-                                     condition=case.get("condition", {})))
+    for case_id, source in records.items():
+        catalog["cases"].append(_mission_case(case_id, source))
     for case_id in dict.fromkeys(data.get("omitted", [])):
         if case_id not in records:
-            catalog["cases"].append(dict(case_id=case_id, support="unavailable", condition={}))
-            catalog["gaps"].append(dict(case_id=case_id, quantity="mission point", status="unavailable",
-                                        reason="Operating point omitted in the saved mission."))
+            catalog["cases"].append(dict(case_id=case_id, support="unavailable", status="omitted", state="omitted",
+                                         reason="Operating point omitted in the saved mission.", condition={}))
+    for name in ("state", "support", "execution"):
+        summary[name + "_counts"] = dict(Counter(row[name] for row in catalog["cases"] if row.get(name)))
+    summary["recorded_case_count"] = len(records)
+    summary["complete_support"] = all(row["support"] == "available" for row in catalog["cases"])
+    catalog["summary"]["mission"] = summary
+    catalog["gaps"].extend(dict(case_id=row["case_id"], quantity="mission point", status=row["support"],
+                                state=row.get("state"), execution=row.get("execution"), reason=row["reason"])
+                           for row in catalog["cases"] if row["support"] != "available")
+
+    diagnostics = fields(record, ("counts", "scheduler", "critical_path", "phase_intervals", "scope_intervals",
+                                  "cleanup_s", "partition_s", "verification_s", "flow5_s"))
+    waits = [job["started"] - job["submitted"] for job in record.get("jobs", [])
+             if _finite(job.get("started")) and _finite(job.get("submitted")) and job["started"] >= job["submitted"]]
+    if waits:
+        diagnostics["worker_queue_wait_s"] = dict(jobs=len(waits), total=sum(waits), maximum=max(waits),
+                                                   basis="Saved worker start minus job submission")
+    catalog["diagnostics"]["mission"] = diagnostics
+
     vsm = mappings(record.get("vsm"))
-    samples = vsm.get("samples")
-    if isinstance(samples, list) and samples:
-        case_id = "low-speed.vsm"
-        catalog["cases"].append(dict(case_id=case_id, support="available", condition=vsm.get("condition", {})))
-        catalog["series"].append(series(case_id, "vsm-lift-curve", "low-speed lift curve",
-                                        {"alpha_deg": "deg", "cl": "1", "lift_n": "N"},
-                                        [strip_arrays(sample) for sample in samples], method="VSM"))
-        catalog["diagnostics"]["low_speed"] = strip_arrays(vsm)
+    if vsm and not vsm.get("blob"):
+        samples = vsm.get("samples")
+        _index_vsm_case(vsm, catalog, "low-speed.vsm")
+        if isinstance(samples, list) and samples:
+            _index_inline_vsm(samples, catalog, "low-speed.vsm")
 
 
 _NATIVE_DERIVED = dict(y_m="m", y_left_m="m", y_right_m="m", lift_n="N", lift_per_span_n_m="N/m",
                        source_index="index", side="name")
+_PROFILE_COLS = dict(strip_id="index", y_m="m", leading_edge_xyz_m="m", surface=None, side=None, source_index="index",
+                     local_alpha_deg="deg", reynolds="1", matched_cl="1", section_cd="1", profile_drag_n="N",
+                     confidence="1", area_m2="m^2", chord_m="m", support=None)
 
 
 def native_rows(rows):
@@ -280,6 +328,15 @@ def native_rows(rows):
                    source_index=row["strip_id"],
                    side="right" if y > 0 else "left" if y < 0 else "centre")
     return rows
+
+
+def profile_rows(rows):
+    results = []
+    for row in rows:
+        edge = row.get("leading_edge_xyz_m")
+        results.append(dict(row, y_m=edge[1] if edge else None, source_index=row.get("strip_id"),
+                            support="available" if _finite(row.get("profile_drag_n")) else "unsupported"))
+    return results
 
 
 def _snapshot_geometry(geometry, route, record, revision, gaps):
@@ -411,8 +468,9 @@ def mission_rows(dataset, route):
     data = json.loads(mission_blob(route, descriptor))
     kind = dataset["quantity"]
     if kind == "vsm-lift-curve":
-        return [dict(strip_arrays(row), support="available" if row.get("operating_supported") is True
-                     else "unsupported") for row in data["samples"]]
+        return vsm_sample_rows(data["samples"])
+    if kind == "vsm-strips":
+        return vsm_strip_rows(_flatten_vsm_strips(data["samples"]), data["samples"])
     state = data.get("state") or {}
     section = "profile" if kind == "profile-strips" else "loads"
     rows = mappings(state.get(section)).get("strips")
@@ -420,7 +478,7 @@ def mission_rows(dataset, route):
         raise EvidenceError("Full benchmark operating point did not retain the requested strip rows")
     if kind == "native-strips":
         return native_rows(rows)
-    return rows
+    return profile_rows(rows)
 
 
 def mission_inventory(record, catalog):
@@ -450,13 +508,21 @@ def mission_inventory(record, catalog):
         case_source = attempt_record if attempt_record.get("case") else mappings(evidence.get(source_case_id))
         case_blob = case_source.get("case")
         if case_blob and index:
-            prefix = dict(case_id=case_id, support="available", precision="saved model precision",
+            prefix = dict(case_id=case_id, precision="saved model precision", case_support=case["support"],
                           source_case_id=source_case_id or case_id, _mission_blob=_index_blob(index, case_blob))
             state = mappings(point.get("state"))
             if state.get("loads") and state["loads"].get("support"):
                 catalog["series"].append(dict(prefix, evidence_id=f"{case_id}:native-strips", quantity="native-strips",
                                               method="AVL", units={**_STRIP_UNITS, **_NATIVE_DERIVED},
-                                              axes=state["loads"].get("axes")))
+                                              axes=state["loads"].get("axes"), support="available"))
+            profile = mappings(state.get("profile"))
+            if profile.get("coverage"):
+                catalog["series"].append(dict(
+                    prefix, evidence_id=f"{case_id}:profile-strips", quantity="profile-strips",
+                    method="NeuralFoil", units=_PROFILE_COLS,
+                    support="available" if profile.get("status") == "complete" else "partial",
+                    plot=dict(x="y_m", y="profile_drag_n", title="NeuralFoil matched strip profile drag"),
+                ))
         for attempt_id, attempt in mappings(attempt_record.get("attempts")).items():
             native = mappings(attempt.get("native"))
             for artifact_id in ("body.txt", "cpoml.dat", "stability.txt", "strips.txt", "totals.txt", "commands.txt"):
@@ -470,12 +536,197 @@ def mission_inventory(record, catalog):
     vsm = mappings(record.get("vsm"))
     if vsm.get("blob") and index:
         case_id = "low-speed.vsm"
-        catalog["cases"].append(dict(case_id=case_id, support=vsm.get("status", "available"),
-                                     condition=mappings(record["mission"].get("low_speed"))))
-        catalog["series"].append(dict(
-            case_id=case_id, evidence_id=f"{case_id}:vsm-lift-curve", quantity="vsm-lift-curve",
-            method="VSM", units={"alpha_deg": "deg", "cl": "1", "lift_n": "N", "speed_ms": "m/s", "cd": "1",
-                                 "cm": "1", "support": None}, support=vsm.get("status"),
-            _mission_blob=_index_blob(index, vsm["blob"])))
-        catalog["diagnostics"]["low_speed"] = strip_arrays(vsm)
+        info = dict(vsm, condition=mappings(record["mission"].get("low_speed")))
+        support = _index_vsm_case(info, catalog, case_id)
+        for name, units in (("vsm-lift-curve", _VSM_COLS), ("vsm-strips", _VSM_STRIP_COLS)):
+            catalog["series"].append(dict(
+                case_id=case_id, evidence_id=f"{case_id}:{name}", quantity=name, method="VSM",
+                units=units, support=support, _mission_blob=_index_blob(index, vsm["blob"])))
 
+
+
+def flow5(record, catalog, overview):
+    """Keep the diagnostic point and its retained distribution linked to the primary case."""
+    diagnostic = record.get("flow5", record)
+    for phase, saved in overview["phases"].items():
+        selected = saved.get("selected") or {}
+        case_id = selected.get("case_id")
+        comparison = mappings(mappings(diagnostic.get("comparisons")).get(phase))
+        distribution = mappings(comparison.get("distribution"))
+        columns = distribution.get("columns")
+        ids = [row["evidence_id"] for row in catalog["series"]
+               if row["case_id"] == case_id and row["quantity"] == "native-strips"]
+        if (case_id and any(row["case_id"] == case_id for row in catalog["cases"])
+                and columns and distribution.get("projected_strips")):
+            rows = [dict(zip(columns, row, strict=True)) for row in distribution["projected_strips"]]
+            for i, row in enumerate(rows):
+                left, right = row["left_m"], row["right_m"]
+                row.update(y_m=(left + right) / 2, y_left_m=left, y_right_m=right, source_index=i,
+                           lift_per_span_n_m=row["lift_n"] / (right - left) if right > left else None)
+            result = series(
+                case_id, f"flow5.{phase}.projected_strips", "flow5 projected strip loads",
+                {"left_m": "m", "right_m": "m", "y_m": "m", "y_left_m": "m", "y_right_m": "m",
+                 "lift_n": "N", "lift_per_span_n_m": "N/m", "induced_drag_n": "N", "source_index": "index"},
+                rows, method="flow5", diagnostic_only=True, plot_style="strip_step",
+                source_id=saved["evidence_links"].get("Span loads and wake"),
+                plot=dict(x="y_m", y="lift_per_span_n_m", title=f"flow5 {phase} diagnostic span loading"),
+            )
+            ids.append(result["evidence_id"])
+            catalog["series"].append(result)
+        saved["evidence_ids"] = ids
+        details = saved.get("discrepancies", {})
+        reference = dict(criterion="flow5", phase=phase, case_id=case_id, state_id=selected.get("state_id"),
+                         evidence_links=saved["evidence_links"], diagnostic_only=True, inspect=ids)
+        for key, value, label in (
+            ("pitch_discrepancy", "hypothetical_pitch_residual_nm",
+             "The hypothetical flow5 pitch residual exceeds the pitch tolerance."),
+            ("axial_tolerance_crossed", "axial_residual_with_flow5_n",
+             "The axial residual crosses the tolerance after substituting flow5 induced drag."),
+        ):
+            if details.get(key):
+                catalog["warnings"].append(dict(
+                    reference, warning=f"flow5_{key}", severity="high", interpretation=label,
+                    value=details.get(value), units="N m" if key == "pitch_discrepancy" else "N", **details,
+                ))
+        if saved.get("coverage_gaps") or saved["status"] in ("unresolved", "failed", "pending", "disabled"):
+            catalog["gaps"].append(dict(
+                case_id=case_id, quantity=f"flow5 {phase} comparison", status=saved["status"],
+                reason=" ".join(saved["warnings"]) or "Some considered operating points lack selection support.",
+                missing_case_ids=saved["coverage_gaps"], evidence_links=saved["evidence_links"],
+            ))
+    catalog["summary"]["flow5"] = overview
+
+def _derived_columns(name):
+    return {"native-strips": _NATIVE_DERIVED, "profile-strips": _PROFILE_COLS, "vsm-lift-curve": _VSM_COLS,
+            "vsm-strips": _VSM_STRIP_COLS}.get(name, {})
+
+
+_VSM_COLS = dict(id="identifier", alpha_deg="deg", speed_ms="m/s", cl="1", cd="1", cm="1", lift_n="N", drag_n="N",
+                 pitch_nm="N m", lift_to_weight="1", support=None, operating_supported=None, numerical_status=None,
+                 history=None, continuation_parent=None, initialization=None, coverage=None, failure_reason=None)
+_VSM_STRIP_COLS = dict(sample_id="identifier", alpha_deg="deg", y_m="m", y_left_m="m", y_right_m="m",
+                       lift_n="N", lift_per_span_n_m="N/m", drag_n="N", alpha_section_deg="deg",
+                       alpha_quarter_chord_deg="deg", re="1", confidence="1", cl_section="1", gamma_m2_s="m^2/s",
+                       angle_margin_deg="deg", support=None, operating_supported=None, sample_operating_supported=None,
+                       sample_numerical_status=None, strip_id="index", peak=None, surface=None, source_index="index")
+
+
+def _index_vsm_case(saved, catalog, case_id, *, case=None):
+    counts = mappings(saved.get("counts"))
+    status = saved.get("status")
+    requested, attempted, supported = (counts.get(name) for name in
+                                       ("requested_states", "attempted_states", "supported_states"))
+    if status in ("disabled", "unrequested"):
+        support = "unrequested"
+    elif status == "complete" and (attempted is None or supported == attempted):
+        support = "available"
+    elif supported:
+        support = "partial"
+    elif attempted and status == "failed":
+        support = "failed"
+    else:
+        support = "unavailable"
+    if case is None:
+        case = dict(case_id=case_id, condition=saved.get("condition", {}), solver="VSM")
+        catalog["cases"].append(case)
+    case.update(support=support, status=status, state=status, solver="VSM")
+    summary = dict(case_id=case_id, support=support, status=status, requested_states=requested,
+                   attempted_states=attempted, supported_states=supported, physical_stall="unresolved")
+    if support != "available":
+        reason = saved.get("reason") or (
+            f"{supported} of {attempted} attempted saved sweep angles have full operating support."
+            if supported is not None and attempted is not None else "The saved sweep lacks full operating support.")
+        case["reason"] = reason
+        catalog["gaps"].append(dict(case_id=case_id, quantity="low-speed operating support", status=support,
+                                    reason=reason, requested_states=requested, attempted_states=attempted,
+                                    supported_states=supported))
+    catalog["summary"]["low_speed"] = summary
+    catalog["diagnostics"]["low_speed"] = strip_arrays({key: value for key, value in saved.items() if key != "events"})
+    return support
+
+
+def vsm_sample_rows(rows):
+    result = []
+    for row in rows:
+        numerical = row.get("numerical_status")
+        support = ("available" if row.get("operating_supported") is True and numerical in (None, "converged")
+                   else "failed" if numerical not in (None, "converged") else "unsupported")
+        result.append(dict(strip_arrays(row), support=support))
+    return result
+
+
+def vsm_strip_rows(rows, samples):
+    parents = {row["id"]: row for row in samples if "id" in row}
+    result = []
+    for row in rows:
+        parent = parents.get(row["sample_id"], {})
+        numerical = parent.get("numerical_status")
+        support = ("available" if row.get("operating_supported") is True and parent
+                   and numerical in (None, "converged")
+                   else "failed" if numerical not in (None, "converged") else "unsupported")
+        edges = row.get("edge_xyz_m")
+        geometry = {}
+        if edges:
+            left, right = sorted(point[1] for point in edges)
+            lift = row.get("lift_n")
+            geometry = dict(y_left_m=left, y_right_m=right, lift_per_span_n_m=lift / (right - left)
+                            if right > left and _finite(lift) else None)
+        result.append(dict(row, **geometry, surface=row.get("surface", "wing"), source_index=row.get("strip_id"),
+                           support=support, alpha_deg=parent.get("alpha_deg"),
+                           sample_operating_supported=parent.get("operating_supported"),
+                           sample_numerical_status=numerical))
+    return result
+
+
+def _flatten_vsm_strips(samples):
+    return [dict(strip, sample_id=sample["id"]) for sample in samples for strip in sample.get("strips", [])]
+
+
+def _index_inline_vsm(samples, catalog, case_id):
+    support = catalog["summary"]["low_speed"]["support"]
+    for name, units, rows in (
+        ("vsm-lift-curve", _VSM_COLS, vsm_sample_rows(samples)),
+        ("vsm-strips", _VSM_STRIP_COLS, vsm_strip_rows(_flatten_vsm_strips(samples), samples)),
+    ):
+        if rows:
+            dataset = series(case_id, name, name, units, rows, method="VSM")
+            catalog["series"].append(dict(dataset, support=support))
+
+
+def vsm_events(samples, strips):
+    """Requalify branches from retained rows. Missing values break support or continuity."""
+    from .fw_successor_vsm_events import qualify_events
+
+    by_sample = {}
+    for strip in strips:
+        by_sample.setdefault(strip["sample_id"], []).append(strip)
+    branches = {}
+    for sample in samples:
+        sample_strips = by_sample.get(sample.get("id"), [])
+        coverage = mappings(sample.get("coverage"))
+        want, supported = coverage.get("panels"), coverage.get("supported_panels")
+        usable = (sample.get("operating_supported") is True and sample.get("support") == "available"
+                  and all(_finite(sample.get(key)) for key in ("alpha_deg", "speed_ms", "cl", "lift_n", "lift_to_weight"))
+                  and all(sample.get(key) is not None for key in ("id", "history"))
+                  and bool(sample_strips) and (want is None or want == len(sample_strips))
+                  and (supported is None or supported == len(sample_strips))
+                  and all("strip_id" in row and _finite(row.get("alpha_section_deg"))
+                          and row.get("operating_supported") is not False for row in sample_strips))
+        qualified_strips = []
+        for row in sample_strips:
+            margin = row.get("angle_margin_deg")
+            valid = _finite(margin) and _finite(mappings(row.get("peak")).get("alpha_deg"))
+            qualified_strips.append(dict(row, angle_margin_deg=margin if valid else None))
+        normalized = dict(sample, operating_supported=usable, strips=qualified_strips,
+                          continuation_parent=sample.get("continuation_parent"))
+        if not _finite(normalized.get("cl")):
+            normalized["cl"] = None
+        branches.setdefault(sample.get("history"), []).append(normalized)
+    results = [dict(history=history, **qualify_events(rows)) for history, rows in branches.items()]
+    if len(results) == 1:
+        return {key: value for key, value in results[0].items() if key != "history"}
+    if results:
+        gap = dict(status="unresolved", reason="multiple_continuation_branches")
+        return dict(local=gap, wing=gap, branches=results)
+    gap = dict(status="unresolved", reason="no_saved_samples")
+    return dict(local=gap, wing=gap)

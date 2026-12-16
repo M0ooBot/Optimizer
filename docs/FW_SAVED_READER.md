@@ -34,6 +34,10 @@ Keep the run directory together when copying a result to another workspace. Plac
 
 Row and inventory limits default to 64 and accept up to 256. Use an unchanged field selection and filter when continuing. A corrupt or missing artifact raises a read error when selected. Independent evidence remains available. Case and evidence links are scoped to the saved run and design.
 
+Mission summaries include recorded support and execution counts, discrete CG checks and solver counts where saved. A partially supported operating point can still link to valid component evidence. Flow5 warnings and span data are labeled diagnostic and tied to the selected mission case and state.
+
+Low-speed pages retain unsupported samples with their original values and support labels. Plots leave gaps at unsupported samples. Solver diagnostics requalify modeled peak brackets using retained flank, continuation and section coverage evidence. This read leaves the original W7 verdict and physical-stall status unchanged.
+
 The reader and plots issue zero solver calls. Historical lifting-line evidence and fitted estimates carry separate source state and derivation fields. Run new computations through the evaluate or investigation tools. Keep W9 open until CAD checks the actual installation and verifies the 15 mm propeller-disc clearance after cutting.
 
 ## Portable review fixtures

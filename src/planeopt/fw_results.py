@@ -115,7 +115,7 @@ def _catalog(route, path, record):
                         inspect=[row["evidence_id"] for row in catalog["series"] if row["case_id"] == case_id],
                     ))
         if flow := flow5_overview(record):
-            catalog["summary"]["flow5"] = flow
+            adapters.flow5(record, catalog, flow)
     if record.get("not_checked"):
         catalog["gaps"].extend(dict(quantity="evaluation evidence", status="unavailable", reason=reason)
                                for reason in record["not_checked"])
@@ -252,7 +252,8 @@ def _public_series(dataset, *, columns=False):
 def _cases(catalog):
     return [adapters.fields(case, ("case_id", "condition", "support", "state", "status", "method",
                                    "historical", "comparison_conditions", "solver", "phase", "speed_ms",
-                                   "alpha_deg", "mass_kg", "controls_deg", "power", "panels_per_half"))
+                                   "alpha_deg", "mass_kg", "controls_deg", "power", "panels_per_half",
+                                   "execution", "reason", "aero_status", "shared_from", "mode"))
             for case in catalog.get("cases", [])]
 
 
@@ -289,15 +290,31 @@ def _inventory(catalog, *, case_id=None, quantity=None, support=None, section=No
     return result
 
 
-def _native_rows(dataset, record, start, stop):
-    curve = dataset["_curve"]
+def _stored_rows(record, case_id, curve, start, stop):
     rows = []
     for index in range(start // store.PAGE_ROWS, (stop + store.PAGE_ROWS - 1) // store.PAGE_ROWS):
-        page = store._read_curve_page(record, dataset["case_id"], curve["curve_id"], page=index)
+        page = store._read_curve_page(record, case_id, curve["curve_id"], page=index)
         first = page["first_row"]
         rows.extend(page["rows"][max(0, start - first):stop - first])
-    return adapters.native_rows(rows) if curve["curve_id"] == store.STRIP_CURVE else rows
+    return rows
 
+
+def _native_rows(dataset, record, start, stop):
+    curve, case_id = dataset["_curve"], dataset["case_id"]
+    rows = _stored_rows(record, case_id, curve, start, stop)
+    name = curve["curve_id"]
+    if name == store.STRIP_CURVE:
+        return adapters.native_rows(rows)
+    if name == "profile-strips":
+        return adapters.profile_rows(rows)
+    if name == "vsm-lift-curve":
+        return adapters.vsm_sample_rows(rows)
+    if name == "vsm-strips":
+        case = _get(record["cases"], "case_id", case_id)
+        lift = next((row for row in case.get("curves", []) if row["curve_id"] == "vsm-lift-curve"), None)
+        samples = _stored_rows(record, case_id, lift, 0, lift["rows"]) if lift else []
+        return adapters.vsm_strip_rows(rows, samples)
+    return rows
 
 def _rows(dataset, route, record, start, stop):
     if "_curve" in dataset:
@@ -312,12 +329,14 @@ def _data(catalog, route, record, *, evidence_id, case_id=None, cursor=None, lim
     _get(catalog.get("cases", []), "case_id", dataset["case_id"])
     if case_id is not None and case_id != dataset["case_id"]:
         raise EvidenceError("Evidence does not belong to the selected case")
+    batch = adapters.mission_rows(dataset, route) if dataset.get("_mission_blob") else None
     columns = _columns(dataset)
+    if batch is not None:
+        columns = {**dict.fromkeys(key for row in batch for key in row), **columns}
     if fields is not None and (not isinstance(fields, (list, tuple))
                                or any(not isinstance(key, str) or key not in columns for key in fields)):
         raise EvidenceError("Unknown evidence fields")
     scope = _scope(catalog, "rows", evidence_id, fields)
-    batch = adapters.mission_rows(dataset, route) if dataset.get("_mission_blob") else None
     total = len(batch) if batch is not None else _row_count(dataset)
     start = _offset(cursor, scope, total)
     stop = min(start + _limit(limit), total)
@@ -345,6 +364,12 @@ def _number(value):
     return type(value) in (float, int) and isfinite(value)
 
 
+def _plottable(row, x, y):
+    return (_number(row.get(x)) and _number(row.get(y))
+            and row.get("operating_supported") is not False
+            and row.get("support", row.get("status")) not in ("unsupported", "unavailable", "failed", "unrequested"))
+
+
 def _render(rows, plot, units):
     # Matplotlib shares process-level state even when no pyplot window exists.
     with PLOT_LOCK:
@@ -358,15 +383,15 @@ def _render(rows, plot, units):
         groups = {}
         for row in rows:
             if _number(row.get(x)):
-                key = (row.get("surface"), row.get("side"), row.get("branch"), row.get("mesh"))
+                key = (row.get("surface"), row.get("side"), row.get("history") or row.get("branch"),
+                       row.get("mesh"), row.get("sample_id"))
                 groups.setdefault(key, []).append(row)
         for index, (group, points) in enumerate(groups.items()):
             points.sort(key=lambda row: row[x])
             label = " ".join(map(str, (value for value in group if value is not None))) or None
-            ys = [row[y] if _number(row.get(y)) and row.get("support", row.get("status")) not in
-                  ("unsupported", "unavailable", "failed", "unrequested") else float("nan") for row in points]
+            ys = [row[y] if _plottable(row, x, y) else float("nan") for row in points]
             style = ("-", "--", "-.", ":")[index % 4]
-            if plot.get("points_only") or len(points) == 1:
+            if plot.get("points_only") or (len(points) == 1 and plot.get("plot_style") != "strip_step"):
                 style = "None"
             if plot.get("plot_style") == "strip_step":
                 # Draw each native interval, with a break after uncovered span.
@@ -383,7 +408,7 @@ def _render(rows, plot, units):
         ax.grid(alpha=.2)
         if any(any(part is not None for part in group) for group in groups):
             ax.legend(fontsize=8)
-        if not groups:
+        if not any(_plottable(row, x, y) for row in rows):
             ax.text(.5, .5, "No supported points", transform=ax.transAxes, ha="center")
         output = BytesIO()
         fig.savefig(output, format="png", dpi=100)
@@ -405,20 +430,56 @@ def _get_plot(catalog, route, record, *, plot_id, case_id=None, x=None, y=None):
     rows = _all_rows(dataset, route, record)
     case = _get(catalog.get("cases", []), "case_id", plot["case_id"])
     condition = case.get("condition") or case.get("comparison_conditions") or _cases({"cases": [case]})[0]
+    supported_rows = sum(_plottable(row, plot["x"], plot["y"]) for row in rows)
     warnings = [row for row in catalog.get("warnings", [])
                 if plot_id in row.get("inspect", []) or row.get("case_id") == plot["case_id"]]
     return dict(plot, run_id=catalog["run"]["run_id"], units=units, condition=condition, warnings=warnings,
-                support=dataset.get("support"), format="image/png", rows_plotted=len(rows), reduced_display=False,
+                support=dataset.get("support"), format="image/png", rows_plotted=supported_rows,
+                source_rows=len(rows), excluded_rows=len(rows) - supported_rows, reduced_display=False,
                 caption=plot.get("caption") or f"{plot['title']} for {plot['case_id']}.",
                 image_base64=_render(rows, plot, units))
 
 
-def _diagnostics(catalog, *, case_id=None, limit=DEFAULT_PAGE, cursor=None):
+def _low_speed_detail(catalog, route, record, case_id):
+    datasets = [dataset for dataset in catalog.get("series", []) if dataset["quantity"] == "vsm-lift-curve"
+                and (case_id is None or dataset["case_id"] == case_id)]
+    if not datasets:
+        stub = catalog.get("summary", {}).get("low_speed")
+        if stub and (case_id is None or stub["case_id"] == case_id):
+            gap = dict(status="unresolved", reason="no_saved_samples")
+            return dict(stub, events=dict(local=gap, wing=gap))
+        return None
+    if len(datasets) != 1:
+        return None
+    curve = datasets[0]
+    case_id = curve["case_id"]
+    strips = next((dataset for dataset in catalog["series"] if dataset["case_id"] == case_id
+                   and dataset["quantity"] == "vsm-strips"), None)
+    details = dict(catalog.get("diagnostics", {}).get("low_speed", {}), case_id=case_id,
+                   physical_stall="unresolved", evidence_ids=[curve["evidence_id"]],
+                   qualification="Saved continuation, samples and section coverage; modeled diagnostics only.")
+    if strips:
+        details["evidence_ids"].append(strips["evidence_id"])
+    try:
+        samples = adapters.vsm_sample_rows(_all_rows(curve, route, record))
+        section_rows = _all_rows(strips, route, record) if strips else []
+        details["events"] = adapters.vsm_events(samples, section_rows)
+        details["sample_gaps"] = [adapters.fields(row, ("id", "alpha_deg", "support", "failure_reason", "coverage"))
+                                  for row in samples if row["support"] != "available"]
+    except EvidenceError as error:
+        gap = dict(status="unresolved", reason="saved_sweep_evidence_unavailable")
+        details.update(events=dict(local=gap, wing=gap), artifact_error=str(error))
+    return details
+
+
+def _diagnostics(catalog, route, record, *, case_id=None, limit=DEFAULT_PAGE, cursor=None):
     if case_id is not None:
         selected = _get(catalog.get("cases", []), "case_id", case_id)
     else:
         selected = {}
-    diagnostics = catalog.get("diagnostics", {})
+    diagnostics = dict(catalog.get("diagnostics", {}))
+    if low_speed := _low_speed_detail(catalog, route, record, case_id):
+        diagnostics["low_speed"] = low_speed
     attempts = diagnostics.get("attempts", [])
     if isinstance(attempts, dict):
         attempts = [dict(value, task_id=key) for key, value in attempts.items()]
@@ -502,9 +563,10 @@ def inspect_saved(design: Path, run_id: str, action: str, **kwargs) -> dict:
         case = _get(catalog.get("cases", []), "case_id", kwargs["case_id"])
         case_id = case["case_id"]
         return dict(run=catalog["run"], case=case,
-                    evidence_ids=[row["evidence_id"] for row in catalog.get("series", []) if row["case_id"] == case_id])
+                    evidence_ids=[row["evidence_id"] for row in catalog.get("series", []) if row["case_id"] == case_id],
+                    gaps=[row for row in catalog.get("gaps", []) if row.get("case_id") == case_id])
     if action == "get_solver_diagnostics":
-        return _diagnostics(catalog, **kwargs)
+        return _diagnostics(catalog, route, record, **kwargs)
     if action == "get_plot":
         return _get_plot(catalog, route, record, **kwargs)
     if action == "get_raw_solver_output":
@@ -522,9 +584,10 @@ def compact_evidence(design, run_id, *, saved=None):
         route = adapters.run_directory(design, run_id)
         catalog = _catalog(route, route / "result.json", saved)
     inventory = _inventory(catalog, limit=12)
-    inventory["cases"] = [adapters.fields(row, ("case_id", "support", "state", "status"))
+    inventory["cases"] = [adapters.fields(row, ("case_id", "support", "state", "status", "execution", "reason", "shared_from"))
                           for row in inventory["cases"]]
-    inventory.pop("summary")
+    summary = inventory.pop("summary")
+    inventory["summary"] = adapters.fields(summary, ("mission", "cruise_stability", "low_speed", "flow5"))
     inventory["next_read"] = "list_results"
     return inventory
 

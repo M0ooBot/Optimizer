@@ -2,8 +2,6 @@
 
 from itertools import pairwise
 
-import numpy as np
-
 CONFIDENCE = .5
 PEAK_TIE_CL = 1e-7
 WING_FLANK_CL = .0001
@@ -11,6 +9,8 @@ WING_FLANK_CL = .0001
 
 def section_peak(cl, confidence, grid, alpha):
     """Use a coarse maximum followed by actual fine samples on both flanks."""
+    import numpy as np
+
     coarse = cl[::5]
     if not np.isfinite(coarse).all():
         return None, "missing_coarse_sample"

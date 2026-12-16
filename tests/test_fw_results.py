@@ -115,3 +115,93 @@ def test_compact_full_mcp_reader_returns_same_data_with_native_plot(tmp_path, mo
 
     asyncio.run(exercise())
     assert index.read_bytes() == original
+
+
+def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path):
+    design = tmp_path / "design"
+    source = {
+        "cruise": dict(id="cruise", execution="dispatched", phase="cruise", mode="off", state=dict(status="supported"),
+                       condition=dict(day="warm", mass_case="expected", placement="forward")),
+        "gap": dict(execution="declared-gap", dispatch_gap="Not requested", state=dict(status="unresolved")),
+        "unresolved": dict(execution="dispatched", state=dict(status="unresolved", aero_status="supported",
+                                                               gap="Profile support")),
+        "alias": dict(execution="reused", state=dict(status="supported"), shared_from="cruise"),
+        "estimate": dict(execution="estimate-only", state=dict(status="estimate-only")),
+    }
+    selection = dict(selected=dict(case_id="cruise", state_id=7), status="selected",
+                     metric="power_w", ties=[], coverage="complete", considered_cases=["cruise"],
+                     eligible=[dict(case_id="cruise")])
+    distribution = dict(columns=["left_m", "right_m", "lift_n", "induced_drag_n"],
+                        projected_strips=[[-.5, .5, 1., .1]])
+    flow = dict(schema="fw-successor-flow5-v1", enabled=True, selection={"cruise": selection},
+                comparisons=dict(cruise=dict(status="compared", pitch_discrepancy=True,
+                                             pitch_difference_nm=-.19, hypothetical_pitch_residual_nm=-.2,
+                                             distribution=distribution)))
+    _write_result(design, "b19", "mission", kind="mission", mission={}, counts={"native_invocations": 8},
+                  mission_result=dict(records=source, report=dict(grid=dict(status="inconclusive"))), flow5=flow,
+                  jobs=[dict(submitted=10., started=11.5)])
+    index = inspect_saved(design, "mission", "list_results")
+    assert index["summary"]["mission"]["state_counts"] == dict(supported=1, **{
+        "declared-gap": 1, "unresolved": 1, "reused": 1, "estimate-only": 1,
+    })
+    assert index["summary"]["mission"]["grid"]["status"] == "inconclusive"
+    assert index["summary"]["mission"]["counts"]["native_invocations"] == 8
+    assert {c["case_id"]: c["support"] for c in index["cases"]} == {
+        "cruise": "available", "gap": "unavailable", "unresolved": "partial",
+        "alias": "available", "estimate": "partial",
+    }
+    assert len(index["gaps"]) == 3
+    assert next(c for c in index["cases"] if c["case_id"] == "alias")["shared_from"] == "cruise"
+    warning, = index["warnings"]
+    assert warning["case_id"] == "cruise" and warning["state_id"] == 7 and warning["diagnostic_only"]
+    assert warning["warning"] == "flow5_pitch_discrepancy"
+    assert warning["pitch_difference_nm"] == -.19
+    assert warning["value"] == -.2 and warning["units"] == "N m"
+    assert warning["evidence_links"]["Span loads and wake"] == "/flow5/comparisons/cruise/distribution"
+    assert warning["plot_ids"] == warning["inspect"] == ["cruise:flow5.cruise.projected_strips"]
+    row = inspect_saved(design, "mission", "get_spanwise_data", evidence_id=index["warnings"][0]["inspect"][0])
+    assert row["rows"][0]["lift_per_span_n_m"] == 1.
+    diag = inspect_saved(design, "mission", "get_solver_diagnostics")
+    assert diag["diagnostics"]["mission"]["worker_queue_wait_s"]["maximum"] == 1.5
+
+
+@pytest.mark.parametrize("gap", [None, "operating", "coverage"])
+def test_saved_m2_vsm_plot_and_peak_keep_unsupported_rows(tmp_path, gap):
+    from planeopt.fw_successor_store import save_successor_run
+
+    design = tmp_path / "design"
+    design.mkdir()
+    rows = []
+    for index, cl in enumerate((.1, .2, .18)):
+        rows.append(dict(
+            id=f"primary:{index}", continuation_parent=f"primary:{index-1}" if index else None,
+            alpha_deg=2. * index, speed_ms=8., lift_n=10*cl, cl=cl, lift_to_weight=cl, history="primary",
+            numerical_status="converged", operating_supported=not (gap == "operating" and index == 2),
+            coverage={"panels": 1}, strips=[] if gap == "coverage" and index == 2 else [
+                dict(strip_id=0, y_m=.25, edge_xyz_m=[[0, 0, 0], [0, .5, 0]], lift_n=10*cl,
+                     alpha_section_deg=2. + index, angle_margin_deg=None,
+                     operating_supported=not (gap == "operating" and index == 2)),
+            ],
+        ))
+    ref = dict(status="operating_support_gap" if gap else "complete", condition={"speed_ms": 8.},
+               counts=dict(requested_states=3, attempted_states=3, supported_states=2 if gap else 3),
+               samples=rows, events={"wing": {"status": "bracketed", "angle_bracket_deg": [0., 4.]}})
+    case_id = "bare-neutral-low-speed"
+    record = dict(kind="fw_successor", run_id="run", revision="b19", evidence_capture=True,
+                  references=dict(vsm=ref, avl={}, profile={}),
+                  cases=[dict(case_id="cruise"), dict(case_id=case_id, status=ref["status"])])
+    save_successor_run(design, record, inputs=None, artifacts=None, check=lambda: None, run_id="run")
+    data = inspect_saved(design, "run", "get_spanwise_data", evidence_id=f"{case_id}:vsm-lift-curve",
+                         fields=["lift_n", "support"])
+    assert data["rows"][2]["lift_n"] == pytest.approx(1.8)
+    assert data["rows"][2]["support"] == ("unsupported" if gap == "operating" else "available")
+    plot = inspect_saved(design, "run", "get_plot", plot_id=f"{case_id}:vsm-lift-curve")
+    assert plot["excluded_rows"] == (1 if gap == "operating" else 0)
+    low_speed = inspect_saved(design, "run", "get_solver_diagnostics", case_id=case_id)["diagnostics"]["low_speed"]
+    wing = low_speed["events"]["wing"]
+    if gap:
+        assert wing["status"] == "unresolved" and wing["reason"] == "missing_or_incompatible_flank"
+        assert "angle_bracket_deg" not in wing
+    else:
+        assert wing["angle_bracket_deg"] == [0., 4.]
+    assert low_speed["physical_stall"] == "unresolved"
