@@ -1,0 +1,12 @@
+{
+  "check": "plan",
+  "differing_fields": [],
+  "direct_archive_sha256": "cc1e41905c3603c5c20b7355802ed2e35a076f97d467f57df2f03d53d5b89837",
+  "eligible_service_timing_pairs": 0,
+  "operator_plan_sha256": "5e2a138678dbb1389c69be032080b336da213f8bacecdf52aa2a90c0db2f08d2",
+  "passed": true,
+  "plan_fingerprint": "4207a0c04bf336a9b07c06548d7c0ef45412073abe62295353622e43137346ea",
+  "preview_sha256": "4135c3eeb5cdc0d4c5af0872d7b5cf347ac9d555934b155508494264833e45ba",
+  "schema": "fw-m9-nominal-pilot-check-v1",
+  "stock_wheel_sha256": "e93ba564c65a25afef4b1ae459d1ecdf57ec39ae9a13a7e541031150d2512a50"
+}

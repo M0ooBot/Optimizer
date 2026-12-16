@@ -257,6 +257,12 @@
       "sha256": "ddbecf2c29b182bbd5eb37db01d2030e41a74d50303885d5fb441aff846923dd"
     },
     {
+      "bytes": 607,
+      "encoding": "text-lf",
+      "path": "pilot/nominal-plan.json",
+      "sha256": "dd26db3a18e3b22cacd1d51de00e7677bca00b7491303310cf2920223e1f8b03"
+    },
+    {
       "bytes": 2949,
       "encoding": "text-lf",
       "path": "pilot/preflight-report.json",
