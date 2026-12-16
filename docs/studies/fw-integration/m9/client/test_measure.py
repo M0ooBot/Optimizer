@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from measure import HERE, SCHEMA, ReceiptLog, attempt_report, band, campaign, canonical, decode, example, hash_bytes, object_sha, summarize_pairs
+from measure import HERE, SCHEMA, ReceiptLog, attempt_report, band, campaign, canonical, decode, example, hash_bytes, object_sha, summarize_pairs, launch_binding
 
 
 def fixture():
@@ -135,6 +135,34 @@ class ClientTests(unittest.TestCase):
         self.request["arguments"]["mission_declaration"]["low_speed"]["speed_m_s"] = 99
         with self.assertRaisesRegex(ValueError, "speed has no matching preview case"):
             self.server()
+
+    def test_launch_speed_and_stable_role_are_bound(self):
+        self.assertEqual(self.server()["declared_launch_cases"], {"initial": ["launch.initial.full"]})
+        point = self.request["arguments"]["mission_declaration"]["launch"][0]
+        point["speed_m_s"] = 9
+        with self.assertRaisesRegex(ValueError, "Declared launch speed for initial differs"):
+            self.server()
+        point["speed_m_s"] = 8
+        point["id"] = "established"
+        with self.assertRaisesRegex(ValueError, "preview role initial is absent"):
+            self.server()
+
+    def test_explicit_launch_identity_and_opaque_preview_exclusion(self):
+        launch = {"category": "launch", "condition": {"launch_id": "initial", "speed_m_s": 8}}
+        declaration = {"launch": [{"id": "initial", "speed_m_s": 8}]}
+        self.assertEqual(launch_binding(declaration, {"opaque": launch}), ({"initial": ["opaque"]}, []))
+        launch["condition"]["launch_id"] = "other"
+        with self.assertRaisesRegex(ValueError, "Conflicting preview launch identity"):
+            launch_binding(declaration, {"launch.initial.full": launch})
+        launch["condition"].pop("launch_id")
+        preview = deepcopy(self.preview)
+        row = next(row for row in preview["cases"] if row["category"] == "launch")
+        row["condition"].pop("speed_m_s")
+        initial_events = self.events[:5]
+        data = frames(initial_events, self.request, preview)
+        result = attempt_report(data, self.request, preview)
+        self.assertIn("declared_launch_unbound_to_preview", result["exclusion_reasons"])
+        self.assertEqual(result["unbound_launch"], ["no preview speed for launch.initial.full"])
 
     def test_summary_keeps_pair_arithmetic_and_absolute_misses_distinct(self):
         samples = [dict(baseline={"committed_receipt": 700}, candidate={"committed_receipt": 340}),

@@ -111,6 +111,44 @@ def logical_case(row):
     return {key: row[key] for key in ("case_id", "category", "operation", "condition", "depends_on")}
 
 
+def launch_binding(declaration, roster):
+    if declaration is None or "launch" not in declaration:
+        return None, []
+    points = declaration["launch"]
+    require(isinstance(points, list) and all(isinstance(point.get("id"), str) and point["id"] for point in points),
+            "Declared launch points lack stable IDs")
+    requested = {point["id"]: point.get("speed_m_s") for point in points}
+    require(len(requested) == len(points), "Duplicate launch declaration ID")
+    require(all(speed is None or (type(speed) in (int, float) and isfinite(speed) and speed > 0)
+                for speed in requested.values()), "Invalid declared launch speed")
+    bound = {key: [] for key in requested}
+    missing = []
+    for key, row in roster.items():
+        if row["category"] != "launch":
+            continue
+        condition = row["condition"]
+        explicit = condition.get("launch_id")
+        # The published example encodes the role in launch.<id>.<power setting>.
+        legacy = re.search(r"(?:^|\.)launch\.(.+)\.(?:off|full|steady|level)$", key)
+        inferred = legacy[1] if legacy else None
+        require(explicit is None or (isinstance(explicit, str) and explicit and (inferred is None or explicit == inferred)),
+                f"Conflicting preview launch identity for {key}")
+        launch_id = explicit or inferred
+        if launch_id is None:
+            missing.append(f"unknown preview launch identity for {key}")
+            continue
+        require(launch_id in requested, f"Launch preview role {launch_id} is absent from the declaration")
+        speed, planned = requested[launch_id], condition.get("speed_m_s")
+        if speed is not None and planned is not None:
+            require(type(planned) in (int, float) and planned == speed,
+                    f"Declared launch speed for {launch_id} differs from preview case {key}")
+        elif speed is not None:
+            missing.append(f"no preview speed for {key}")
+        bound[launch_id].append(key)
+    missing.extend(f"no preview case for declared launch role {key}" for key, cases in bound.items() if not cases)
+    return bound, missing
+
+
 def validate_events(events, request, preview, result):
     args = request["arguments"]
     engine, config = args["engine"], args["configuration"]
@@ -146,6 +184,7 @@ def validate_events(events, request, preview, result):
                 related = [row for row in roster.values() if row["category"] in {role, role.replace("_", "-")}]
                 require(any(row["condition"].get("speed_m_s") == declared["speed_m_s"] for row in related),
                         f"Declared {role} speed has no matching preview case")
+    launch_cases, unbound_launch = launch_binding(declaration, roster)
     counters = dict.fromkeys(COUNTERS, 0)
     dispatched, retried = set(), set()
     attempts, finished, reused, accounted, observations, retractions = {}, {}, {}, {}, {}, {}
@@ -285,6 +324,7 @@ def validate_events(events, request, preview, result):
     return dict(terminal=terminal, counters=counters, accounted=accounted, observations=observations,
                 retractions=retractions, pending_replacements=replacements_pending,
                 pending_attempts=sorted(attempts.keys() - finished.keys()), plan=plan,
+                declared_launch_cases=launch_cases, unbound_launch=unbound_launch,
                 unsupported_native_statuses=sorted({e["status"] for e in finished.values()}
                                                     - {"returned", "retryable_failure", "failed", "cancelled", "timeout"}))
 
@@ -397,11 +437,14 @@ def attempt_report(records, request, preview, result=None, *, server_only=False)
         reasons.append("no_observed_native_work")
     if audit["unsupported_native_statuses"]:
         reasons.append("unclassified_native_status")
+    if audit["unbound_launch"]:
+        reasons.append("declared_launch_unbound_to_preview")
     plan_seen = next((elapsed.get(event["sequence"]) for event in events if event["event"] == "plan_ready"), None)
     return dict(status=state, clock_basis=basis, delivery=delivery, exclusion_reasons=reasons, plan_seen_s=plan_seen,
                 terminal=terminal or None, transport_error=capture_error, plan_fingerprint=audit["plan"],
                 client_clock_id=clock_id, submission_ns=epoch, last_receipt_ns=latest,
                 unsupported_native_statuses=audit["unsupported_native_statuses"],
+                declared_launch_cases=audit["declared_launch_cases"], unbound_launch=audit["unbound_launch"],
                 work=audit["counters"], accounted=list(audit["accounted"]), pending_attempts=audit["pending_attempts"],
                 pending_replacements=audit["pending_replacements"], observations_s=observations,
                 observation_history=history, commit_event_s=commit_event_s, final_response_s=response_elapsed,
