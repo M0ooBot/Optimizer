@@ -16,3 +16,13 @@ The [test contract](../../../FW_RESULTS_AND_DIAGNOSTICS.md#6-acceptance-tests) h
 On the full promoted M5 example, the 147 mission rows and one VSM branch expose 158 series, 636 raw artifact entries, four warnings and 57 gaps. Two stability warnings share the same governing cruise case. The flow5 warnings concern separate cruise and climb cases. Removing evidence partitions from a disposable copy tests a different question. That copy must advertise its newly unavailable artifacts and retain the independent checks. It is not representative of the complete saved mission.
 
 The [unfamiliar review](review/B.md) detected a force association error despite zero automatic alerts. The [historical review](review/A-repeat.md) recommends validating the inner and outer loading before choosing a geometry edit. Treat the [Tern experiment](review/D.md) as a controlled test of the review method. It supplies no sizing recommendation for B19.
+
+## Joined surfaces and evidence identity
+
+The original viewer adapter treated the joined AVL surface as a main wing. Independent review found a material denominator error. In `cold-expected.cruise.pack_aft.off`, 96 of the 380 strips are outboard of the main-wing joint. The archived profile tags them as tip blend or fin. Preserve that combined scope. This evidence cannot break the blend and fin apart.
+
+At `aa85e255` the same-case fixed-angle integration on the promoted M5 archive gives **8.12780623 N** on the main wing and **0.44321113 N** on each tip assembly. Their sum closes against 9.01432317 N to −0.00009467 N, within the 0.0001 N archive tolerance. The main-wing ±150 mm share is 34.49656%. This is a finned, trimmed case. It does not replace the historical bare neutral 4° comparison.
+
+Repeat by passing `cold-expected.cruise.pack_aft.off` as both case IDs and `cold-expected.cruise.pack_aft.off:native-strips` as both evidence IDs to `compare_distributions` on the [materialized mission](README.md). This self-check tests the denominator and closure only. When the joint cannot be established, the comparison is withheld.
+
+Two controlled M3 substitutions also failed closed. Replacing only the mesh-six incidence and elevator values with the expanded-cold values could no longer turn a mismatched pair into a supported overlay. Exchanging the aft case's native totals digest for the forward case's valid digest no longer returned foreign bytes. Missing files and contradictory files have different consequences. When the dense file is absent, independent index checks can still support a recorded warning. A conflicting state invalidates the affected claim.
