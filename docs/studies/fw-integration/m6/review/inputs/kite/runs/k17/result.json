@@ -1,0 +1,53 @@
+{
+  "schema": "fw-saved-results-v1",
+  "kind": "evaluation", "run_id": "k17", "design_folder": "kite", "revision": "K-3",
+  "engine": "controlled-review-fixture-v1",
+  "geometry": {
+    "axes": "x aft, y starboard, z up, origin at root leading edge",
+    "planform": [{"surface":"wing","x_m":[0,0,0.2,0.2,0],"y_m":[-0.4,0.4,0.4,-0.4,-0.4]}],
+    "span_m": 0.8, "chord_m": 0.2, "twist_deg": 0, "section": "symmetric, constant",
+    "controls": "independent elevators on both outer panels, 0.20 <= |y| <= 0.40 m, hinge x=0.15 m, positive down, travel +/-15 deg",
+    "mass_kg": 0.8, "cg_xyz_m":[0.046,0,0], "edit_parameters": []
+  },
+  "summary":{"objective":"Characterize control response at fixed incidence","support":"test points only"},
+  "warnings": [],
+  "cases":[
+    {"case_id":"p1","condition":{"speed_ms":10,"density_kg_m3":1.2,"alpha_deg":5,"beta_deg":0,"controls_deg":{"port":0,"starboard":0}},"point":{"wing_lift_n":7.2,"rolling_moment_nm":0,"basis":"fixed state"},"support":"available"},
+    {"case_id":"p2","condition":{"speed_ms":10,"density_kg_m3":1.2,"alpha_deg":5,"beta_deg":0,"controls_deg":{"port":-6,"starboard":6}},"point":{"wing_lift_n":7.2,"starboard_up_moment_nm":0.534,"basis":"fixed state"},"support":"available"},
+    {"case_id":"p3","condition":{"speed_ms":10,"density_kg_m3":1.2,"alpha_deg":5,"beta_deg":0,"controls_deg":{"port":6,"starboard":-6}},"point":{"basis":"fixed state"},"support":"partial"}
+  ],
+  "series":[
+    {"case_id":"p1","evidence_id":"p1.F","quantity":"strip lift","units":{"y_m":"m","lift_n":"N","cl":"1","limit":"1"},"plot":{"x":"y_m","y":"lift_n","title":"Wing lift"},"rows":[
+      {"y_m":-0.35,"lift_n":0.60,"cl":0.50,"limit":1.30},
+      {"y_m":-0.25,"lift_n":0.84,"cl":0.70,"limit":1.30},
+      {"y_m":-0.15,"lift_n":1.02,"cl":0.85,"limit":1.30},
+      {"y_m":-0.05,"lift_n":1.14,"cl":0.95,"limit":1.30},
+      {"y_m":0.05,"lift_n":1.14,"cl":0.95,"limit":1.30},
+      {"y_m":0.15,"lift_n":0.60,"cl":0.85,"limit":1.30},
+      {"y_m":0.25,"lift_n":0.84,"cl":0.70,"limit":1.30},
+      {"y_m":0.35,"lift_n":1.02,"cl":0.50,"limit":1.30}
+    ]},
+    {"case_id":"p2","evidence_id":"p2.F","quantity":"strip lift","units":{"y_m":"m","lift_n":"N","cl":"1","limit":"1"},"plot":{"x":"y_m","y":"lift_n","title":"Wing lift"},"rows":[
+      {"y_m":-0.35,"lift_n":0.18,"cl":0.15,"limit":1.30},
+      {"y_m":-0.25,"lift_n":0.36,"cl":0.30,"limit":1.30},
+      {"y_m":-0.15,"lift_n":1.02,"cl":0.85,"limit":1.30},
+      {"y_m":-0.05,"lift_n":1.14,"cl":0.95,"limit":1.30},
+      {"y_m":0.05,"lift_n":1.14,"cl":0.95,"limit":1.30},
+      {"y_m":0.15,"lift_n":1.02,"cl":0.85,"limit":1.30},
+      {"y_m":0.25,"lift_n":1.32,"cl":1.10,"limit":1.30},
+      {"y_m":0.35,"lift_n":1.02,"cl":0.85,"limit":1.30}
+    ]},
+    {"case_id":"p3","evidence_id":"p3.F","quantity":"strip lift","units":{"y_m":"m","lift_n":"N","cl":"1","limit":"1"},"plot":{"x":"y_m","y":"lift_n","title":"Wing lift"},"support":"partial","rows":[
+      {"y_m":-0.35,"lift_n":1.02,"cl":0.85,"limit":1.30},
+      {"y_m":-0.25,"lift_n":1.32,"cl":1.10,"limit":1.30},
+      {"y_m":-0.15,"lift_n":1.02,"cl":0.85,"limit":1.30},
+      {"y_m":-0.05,"lift_n":1.14,"cl":0.95,"limit":1.30},
+      {"y_m":0.05,"lift_n":1.14,"cl":0.95,"limit":1.30},
+      {"y_m":0.15,"lift_n":1.02,"cl":0.85,"limit":1.30},
+      {"y_m":0.25,"lift_n":null,"cl":null,"limit":null,"support":"unavailable"},
+      {"y_m":0.35,"lift_n":null,"cl":null,"limit":null,"support":"unavailable"}
+    ]}
+  ],
+  "gaps":[{"case_id":"p3","quantity":"starboard outer panel","status":"unavailable","reason":"No retained observations for two strips."}],
+  "diagnostics":{"method":"Controlled strip table, no fins, no thrust, wing at fixed incidence. Each strip has projected width 0.10 m, constant 0.20 m chord. cl uses the same wind-axis lift and freestream dynamic pressure as lift_n. Stations are strip centroids. Numerical resolution 0.01 N and 0.01 cl. No trim solve."}
+}
