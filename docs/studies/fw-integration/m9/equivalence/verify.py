@@ -437,8 +437,10 @@ def check_public(root, cpu, identities):
     rows = {}
     for case in PUBLIC:
         ref = root / "reference" / case
+        captured_fixture = (ref / INPUTS[0]).read_bytes().replace(b"\r\n", b"\n")
+        local_fixture = (HERE / "public-wing.avl").read_bytes().replace(b"\r\n", b"\n")
         require((ref / INPUTS[1]).read_bytes() == public_command(case)
-                and digest(ref / INPUTS[0]) == digest(HERE / "public-wing.avl"), "Public fixture differs")
+                and captured_fixture == local_fixture, "Public fixture differs")
         stock, private = [check_case(root / f"{case}-{arm}", ref, identities[arm], cpu, case) for arm in ARMS]
         require(stock["output_sha256"] == private["output_sha256"], f"{case} public raw output differs")
         require(stock["native_evidence"] == private["native_evidence"], f"{case} public native evidence differs")
@@ -540,6 +542,9 @@ def inventory(root):
 
 def pack(root, destination):
     """Retain all files, storing byte-identical bodies once in the portable tar."""
+    root = root.resolve()
+    destination = destination.resolve()
+    require(not destination.is_relative_to(root), "Archive destination must be outside captured evidence")
     contents = inventory(root)
     seen = {}
     with destination.open("xb") as stream, gzip.GzipFile(
