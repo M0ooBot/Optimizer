@@ -26,7 +26,9 @@ use the original schema unchanged.
 All experiment progress records include their configuration ID. A signed
 roll estimate uses the normal observation envelope with
 `observation_kind: "signed-roll-estimate"`, a stable observation ID,
-the bound source case ID and digest, and no timing milestone. A later
+the bound source case ID and digest, and no timing milestone. The service
+checks the estimate against the finite signed target in the plan and the
+already-accounted source case digest from the worker. A later
 retraction removes that observation from current evidence. An estimate-only
 case references its live observation and retains the owning run ID. The
 estimate counter advances once for each published estimate observation,

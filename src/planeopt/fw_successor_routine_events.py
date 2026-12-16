@@ -39,6 +39,7 @@ class RoutineEvents:
         self.experiment_configuration = experiment_configuration
         self.estimate_stream = estimate_stream
         self.active_estimates = {}
+        self.estimate_source_digests = {}
         self.estimate_ids = set()
 
     def emit(self, event, *, at=None, increments=None, **fields):
@@ -119,8 +120,9 @@ class RoutineEvents:
                 or not dependencies or source_ids[0] != dependencies[0] or source_ids[0] not in self.accounted
                 or any(row.get(key) != condition.get(key) for key in ("role", "pitch_setting", "speed_m_s"))
                 or type(sign) is not int or sign not in (-1, 1)
-                or (target is not None and target * sign <= 0)
-                or not isinstance(source_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", source_digest)):
+                or type(target) not in (float, int) or not 0 < abs(target) < float("inf")
+                or (target > 0) != (sign > 0)
+                or source_digest is None or source_digest != self.estimate_source_digests.get(source_ids[0])):
             raise RuntimeError(f"Invalid or unbound provisional signed roll estimate: {case_id}")
         self.estimate_ids.add(observation_id)
         self.active_estimates[observation_id] = {"case_id": case_id, "source_ids": list(source_ids)}
@@ -136,6 +138,13 @@ class RoutineEvents:
             self.emit(event, at=at, increments={"logical_cases_dispatched": 1},
                       **{**row, "case_id": case})
         elif event == "case_accounted":
+            digest = row.pop("observation_sha256", None)
+            if digest is not None:
+                if (not self.estimate_stream or self.scoped or case in self.accounted
+                        or self.planned.get(case, {}).get("category") != "launch"
+                        or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)):
+                    raise RuntimeError(f"Invalid signed roll source evidence: {case}")
+                self.estimate_source_digests[case] = digest
             support = row.pop("support", None)
             status = row.get("status")
             execution = row.get("execution")

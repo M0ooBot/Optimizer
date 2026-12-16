@@ -281,7 +281,9 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             emit(event="case_accounted", at=perf_counter(), case_id=key, phase=row["phase"],
                  status=row["state"]["status"], execution=row["execution"], counts=row["counts"],
                  reason=row["state"].get("gap"),
-                 **({"estimate_observation_id": final_estimate} if final_estimate is not None else {}))
+                 **({"estimate_observation_id": final_estimate} if final_estimate is not None else {}),
+                 **({"observation_sha256": row["observation_hashes"]["full"]}
+                    if experimental_roll is not None and row["phase"] == "launch" else {}))
             state = row["state"]
             scalars = {name: state[name] for name in ("lift_n", "elevator_deg", "thrust_n", "climb_rate_m_s")
                        if name in state}

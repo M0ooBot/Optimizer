@@ -109,22 +109,36 @@ def test_public_estimate_retraction_preserves_sources_and_counts_each_generation
     seen = []
     events = RoutineEvents(perf_counter(), seen.append, experiment_configuration=ROLL, estimate_stream=True)
     declared = {"role": "launch", "pitch_setting": "low", "speed_m_s": 8., "signed_helix_target": -.07}
-    events.planned = {"roll": {"category": "roll", "condition": declared, "depends_on": ["off"]}}
+    events.planned = {"roll": {"category": "roll", "condition": declared, "depends_on": ["climb"]},
+                      "climb": {"category": "launch"}}
     events.emit("submitted", engine=ENGINE, configuration=ROLL)
-    events.account("off", "direct")
+    events.runtime(dict(event="case_accounted", case_id="climb", support="direct", observation_sha256=HEX))
+    assert "observation_sha256" not in seen[-1]
     estimate = dict(event="observation", observation_kind="signed-roll-estimate", support="estimated",
-                    provisional=True, case_id="roll", source_ids=["off"], source_sha256=HEX,
+                    provisional=True, case_id="roll", source_ids=["climb"], source_sha256=HEX,
                     sign=-1, authority_basis="direct aerodynamic diagnostic", diagnostic_common_roll_deg=8.,
                     estimate={"status": "estimated"}, **declared)
     with pytest.raises(RuntimeError, match="unbound provisional signed roll estimate"):
         events.runtime(dict(estimate, observation_id="wrong-sign", sign=1))
+    for invalid in (None, 0., float("nan"), float("inf"), -float("inf")):
+        declared["signed_helix_target"] = invalid
+        with pytest.raises(RuntimeError, match="unbound provisional signed roll estimate"):
+            events.runtime(dict(estimate, observation_id="bad-target"))
+    declared["signed_helix_target"] = -.07
+    for bad_hash in (None, "f" * 64):
+        with pytest.raises(RuntimeError, match="unbound provisional signed roll estimate"):
+            events.runtime(dict(estimate, observation_id="bad-digest", source_sha256=bad_hash))
+    events.estimate_source_digests.clear()
+    with pytest.raises(RuntimeError, match="unbound provisional signed roll estimate"):
+        events.runtime(dict(estimate, observation_id="missing-accounted-digest"))
+    events.estimate_source_digests["climb"] = HEX
     events.runtime(dict(estimate, observation_id="roll:1"))
     events.runtime(dict(event="retraction", observation_id="roll:1", reason="Common travel tightened", case_id="roll"))
     events.runtime(dict(estimate, observation_id="roll:2"))
     events.runtime(dict(event="case_accounted", case_id="roll", execution="estimate-only",
                         estimate_observation_id="roll:2"))
     assert seen[-1]["counters"]["estimates_published"] == 2
-    assert seen[-1]["source_ids"] == ["off"]
+    assert seen[-1]["source_ids"] == ["climb"]
     assert seen[-1]["estimate_observation_id"] == "roll:2"
     assert "milestone" not in seen[2] and not events.milestones and not events.active_estimates
     check = validator()
