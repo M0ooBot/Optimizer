@@ -7,7 +7,7 @@ from time import monotonic, sleep
 
 import pytest
 
-from tools.fw_m5_host_telemetry import active_fractions, native_family, rollup, timestamp
+from tools.fw_m5_host_telemetry import active_fractions, campaign_rollup, native_family, rollup, timestamp
 
 
 def test_telemetry_cpu_overlap_rollup():
@@ -29,6 +29,12 @@ def test_telemetry_cpu_overlap_rollup():
                           utc="2026-01-02T00:00:00Z")
                for index, row in enumerate((first, second, third))]
     assert rollup(shifted, 95, 110, campaign_clock=True) == expected
+    samples = {"complete-window": dict(submitted_monotonic=95, receipt_s=15),
+               "missing-window": dict(submitted_monotonic=1, receipt_s=2)}
+    combined = campaign_rollup(shifted, samples)
+    assert combined["complete-window"] == expected
+    assert combined["missing-window"]["samples"] == 0
+    assert combined["missing-window"]["cpu_coverage_s"] == {}
     assert active_fractions({0: (100, 50), 1: (999, 0)}, {0: (110, 53), 1: (900, 300)}, {0, 1}) == {"0": .7}
     assert native_family("simpleFoam") == "openfoam"
     assert native_family("avl-velsum") == "avl"

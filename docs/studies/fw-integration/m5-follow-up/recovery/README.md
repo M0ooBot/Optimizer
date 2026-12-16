@@ -1,6 +1,6 @@
 # M5 follow-up recovery evidence
 
-WSL2 Linux 6.18.33.2 is the tested routine host. The M5 comparison runner uses Linux CPU affinity, pidfds, process groups, child subreaping and `flock`. The application successor also uses Linux supervision. Windows NT 10.0.26300 ran the portable filesystem, scheduler and numerical-budget checks and the Windows native wrapper classification tests. The Windows wrapper uses injected process outcomes in this matrix. Linux is the supported host for the M5 comparison process tree. Bare-metal Linux, other kernels, process escape from the M5 slot group and host failure such as OOM kill of the whole VM remain untested.
+WSL2 Linux 6.18.33.2 is the tested routine host. The [M5 worker pool](../../../../../src/planeopt/fw_m5_pool.py) uses Linux CPU affinity, pidfds, process groups and child subreaping. The [comparison lock](../../../../../tools/fw_m5_benchmark.py) uses `flock`. The [application successor service](../../../../../src/planeopt/fw_successor_service.py) explicitly requires Linux supervision. Windows NT 10.0.26300 ran the portable filesystem, scheduler and numerical-budget checks and the Windows native wrapper classification tests. The Windows wrapper uses injected process outcomes in this matrix. Linux is the supported host for the M5 comparison process tree. Bare-metal Linux, other kernels, process escape from the M5 slot group and host failure such as OOM kill of the whole VM remain untested.
 
 | Fault | Evidence and expected boundary |
 | --- | --- |
@@ -41,4 +41,11 @@ The sidecar records UTC and monotonic times, per-CPU non-idle and non-I/O-wait f
 ```sh
 python -m tools.fw_m5_host_telemetry rollup host.jsonl \
   --start 2026-01-01T00:00:00Z --end 2026-01-01T00:01:00Z
+```
+
+Use the campaign clock for per-request overlap. The sidecar and client record the same WSL monotonic clock. Roll up completed samples in one pass over the source log with the campaign's `samples.json`. For one request use its `client.json`. Samples without covered monitoring intervals retain empty CPU coverage and zero observed samples.
+
+```sh
+python -m tools.fw_m5_host_telemetry rollup "$TELEMETRY_LOG"   --samples "$CAMPAIGN/samples.json" > "$HOST_ROLLUPS"
+python -m tools.fw_m5_host_telemetry rollup "$TELEMETRY_LOG"   --client "$CAMPAIGN/warm-3-promoted-stock/client.json"
 ```

@@ -194,6 +194,15 @@ def rollup(rows, start, end, *, campaign_clock=False):
                 max_sampled_competing_native=dict(peaks))
 
 
+def request_rollup(rows, client):
+    start = client["submitted_monotonic"]
+    return rollup(rows, start, start + client["receipt_s"], campaign_clock=True)
+
+
+def campaign_rollup(rows, samples):
+    return {label: request_rollup(rows, client) for label, client in sorted(samples.items())}
+
+
 def cpu_set(value):
     cpus = set()
     for part in value.split(","):
@@ -218,23 +227,27 @@ def main():
     report.add_argument("log", type=Path)
     report.add_argument("--start", type=timestamp)
     report.add_argument("--end", type=timestamp)
-    report.add_argument("--client", type=Path, help="Completed campaign sample client.json from the same host boot")
+    receipts = report.add_mutually_exclusive_group()
+    receipts.add_argument("--client", type=Path, help="Completed request client.json from the same host boot")
+    receipts.add_argument("--samples", type=Path, help="Campaign samples.json from the same host boot")
     args = parser.parse_args()
     if args.mode == "monitor":
         if args.pid < 1 or not .001 <= args.interval <= 3600:
             collect.error("PID must be positive and interval must be between .001 and 3,600 seconds")
         monitor(args.pid, args.output, args.cpus, args.interval, args.ready_file)
     else:
-        if args.client is not None and args.start is None and args.end is None:
-            client = json.loads(args.client.read_text(encoding="utf-8"))
-            start = client["submitted_monotonic"]
-            end = start + client["receipt_s"]
-        elif args.client is None and args.start is not None and args.end is not None:
-            start, end = args.start, args.end
-        else:
-            report.error("Provide --client or both --start and --end")
+        recipe = args.client or args.samples
+        if recipe is not None and (args.start is not None or args.end is not None):
+            report.error("Receipt-based and UTC windows cannot be combined")
+        if recipe is None and (args.start is None or args.end is None):
+            report.error("Provide --client, --samples, or both --start and --end")
         with args.log.open(encoding="utf-8") as stream:
-            result = rollup(map(json.loads, stream), start, end, campaign_clock=args.client is not None)
+            rows = list(map(json.loads, stream))
+        if recipe is None:
+            result = rollup(rows, args.start, args.end)
+        else:
+            receipts = json.loads(recipe.read_text(encoding="utf-8"))
+            result = request_rollup(rows, receipts) if args.client else campaign_rollup(rows, receipts)
         print(json.dumps(result, indent=2, sort_keys=True))
 
 
