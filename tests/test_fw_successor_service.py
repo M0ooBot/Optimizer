@@ -465,6 +465,7 @@ def test_clean_worker_exit_with_late_marker_saves_deadline_but_missing_marker_fa
         assert_nothing_published(case)
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux subreaper cleanup")
 def test_draining_worker_does_not_classify_worker_itself_as_solver_descendant(monkeypatch):
     import psutil
 
