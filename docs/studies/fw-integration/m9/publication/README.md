@@ -20,7 +20,7 @@ Run the mocked test suite from the checkout root.
 python -B -m unittest discover -s docs/studies/fw-integration/m9/publication -p 'test_*.py' -v
 ```
 
-The tests cover ordinary publication, sink cleanup and no committed reply, failed publication, mismatched inputs, damaged scratch evidence, and changed numerical, diagnostic and decision evidence. A live pair remains unrun.
+The tests cover ordinary publication, sink cleanup and no committed reply, failed publication, mismatched inputs, damaged scratch evidence, and changed numerical, diagnostic and decision evidence. The [live pair](#two-completed-study-attempts--16-december-2026) failed strict parity.
 
 ## Two completed study attempts · 16 December 2026
 

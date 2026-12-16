@@ -1,6 +1,6 @@
 # Public service measurement plan
 
-This is a preparation record under [M9](../../../FW_SOLVER_SPEED_TRIALS.md) and [M7 CONTRACT](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md). The [status log](STATUS.md) records which handoffs actually arrived. No integrated experiment has been run under this plan.
+This is the measurement plan under [M9](../../../FW_SOLVER_SPEED_TRIALS.md) and [M7 CONTRACT](https://github.com/M0ooBot/Optimizer/blob/f8bf5a88701dc2564e90684ebcd1bf7e626f5edd/docs/studies/fw-integration/m7/contract/CONTRACT-v1.md). The [status log](STATUS.md) records handoffs and actual attempts. See the [pilot](pilot/README.md), [publication controls](publication/README.md) and [candidate audit](timing/README.md) for the separate comparisons.
 
 ## What each comparison can answer
 
