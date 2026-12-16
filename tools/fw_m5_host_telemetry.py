@@ -148,7 +148,18 @@ def timestamp(value):
     return instant
 
 
-def rollup(rows, start, end):
+def utc_seconds(value):
+    return timestamp(value).timestamp()
+
+
+def rollup(rows, start, end, *, campaign_clock=False):
+    if campaign_clock:
+        endpoint, opening = "monotonic_s", "cpu_interval_start_monotonic_s"
+        convert = float
+    else:
+        endpoint, opening = "utc", "cpu_interval_start_utc"
+        convert = utc_seconds
+        start, end = start.timestamp(), end.timestamp()
     if start >= end:
         raise ValueError("The window end must follow its start")
     coverage = defaultdict(float)
@@ -160,7 +171,7 @@ def rollup(rows, start, end):
     for row in rows:
         if row["event"] != "sample":
             continue
-        at = timestamp(row["utc"])
+        at = convert(row[endpoint])
         if start <= at <= end:
             samples += 1
             sample_errors += bool(row.get("errors"))
@@ -169,8 +180,9 @@ def rollup(rows, start, end):
             for family, counts in row.get("competing_native", {}).items():
                 for field, count in counts.items():
                     peaks[family][field] = max(count, peaks[family].get(field, 0))
-        if begin := row.get("cpu_interval_start_utc"):
-            overlap = (min(end, at) - max(start, timestamp(begin))).total_seconds()
+        begin = row.get(opening)
+        if begin is not None:
+            overlap = min(end, at) - max(start, convert(begin))
             if overlap <= 0:
                 continue
             for cpu, fraction in row["cpu_active_fraction"].items():
@@ -204,16 +216,26 @@ def main():
     collect.add_argument("--ready-file", type=Path)
     report = modes.add_parser("rollup")
     report.add_argument("log", type=Path)
-    report.add_argument("--start", required=True, type=timestamp)
-    report.add_argument("--end", required=True, type=timestamp)
+    report.add_argument("--start", type=timestamp)
+    report.add_argument("--end", type=timestamp)
+    report.add_argument("--client", type=Path, help="Completed campaign sample client.json from the same host boot")
     args = parser.parse_args()
     if args.mode == "monitor":
         if args.pid < 1 or not .001 <= args.interval <= 3600:
             collect.error("PID must be positive and interval must be between .001 and 3,600 seconds")
         monitor(args.pid, args.output, args.cpus, args.interval, args.ready_file)
     else:
+        if args.client is not None and args.start is None and args.end is None:
+            client = json.loads(args.client.read_text(encoding="utf-8"))
+            start = client["submitted_monotonic"]
+            end = start + client["receipt_s"]
+        elif args.client is None and args.start is not None and args.end is not None:
+            start, end = args.start, args.end
+        else:
+            report.error("Provide --client or both --start and --end")
         with args.log.open(encoding="utf-8") as stream:
-            print(json.dumps(rollup(map(json.loads, stream), args.start, args.end), indent=2, sort_keys=True))
+            result = rollup(map(json.loads, stream), start, end, campaign_clock=args.client is not None)
+        print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
