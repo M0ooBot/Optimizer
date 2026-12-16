@@ -120,3 +120,22 @@ def test_event_ledger_preserves_real_attempt_identity_and_grouped_flow_points():
     assert recorded[4]["replacement_id"] == "cg-final"
     assert [row["sequence"] for row in recorded] == list(range(1, 7))
     assert all(row["elapsed_s"] >= row.get("occurred_elapsed_s", 0) for row in recorded)
+
+
+def test_successful_case_reason_is_optional_in_new_and_old_readback():
+    from time import perf_counter
+
+    from planeopt.fw_successor_routine_events import RoutineEvents
+    from planeopt.fw_successor_routine_report import public_record
+
+    seen = []
+    events = RoutineEvents(perf_counter(), seen.append)
+    events.account("geometry", "direct")
+    events.account("unsupported", "unresolved")
+    assert "reason_code" not in seen[0]
+    assert seen[1]["reason_code"] == "case_unresolved"
+    old = {"cases": [{"case_id": "geometry", "reason_code": None},
+                     {"case_id": "unsupported", "reason_code": "case_unresolved"}]}
+    assert public_record(old)["cases"] == [{"case_id": "geometry"},
+                                          {"case_id": "unsupported", "reason_code": "case_unresolved"}]
+    assert old["cases"][0]["reason_code"] is None

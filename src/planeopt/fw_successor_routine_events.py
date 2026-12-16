@@ -63,7 +63,9 @@ class RoutineEvents:
             sources = fields.pop("source_ids", None)
             if sources is None:
                 sources = [alias] if alias else self.returned_sources.get(case_id, [])
-            receipt = {"support": support, "reason_code": reason, "source_ids": sources}
+            receipt = {"support": support, "source_ids": sources}
+            if reason is not None:
+                receipt["reason_code"] = reason
             self.case_receipts[case_id] = receipt
             self.emit("case_accounted", at=at, increments={"logical_cases_accounted": 1,
                                                           "estimates_published": int(support == "estimated")},

@@ -153,8 +153,14 @@ def margins_for(records, mission):
 
 def public_record(record):
     """Keep worker-local indexing behind the saved reader API."""
-    return {key: value for key, value in record.items()
-            if key not in {"blob_index", "evidence_index", "solver_deployment"}}
+    result = {key: value for key, value in record.items()
+              if key not in {"blob_index", "evidence_index", "solver_deployment"}}
+    # Older routine results wrote null for optional success reasons.
+    result["cases"] = [
+        {key: value for key, value in row.items() if not (key == "reason_code" and value is None)}
+        for row in record["cases"]
+    ]
+    return result
 
 
 def comparison_view(other, configuration, preview):

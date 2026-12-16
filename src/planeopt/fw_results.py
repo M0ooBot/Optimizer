@@ -115,10 +115,23 @@ def _catalog(route, path, record):
         adapters.mission(record, catalog)
         adapters.mission_inventory(record, catalog, route)
         if record.get("schema") == ROUTINE_SCHEMA:
-            geometry = next((row for row in record.get("cases", []) if row["case_id"] == "geometry"), None)
-            if geometry:
-                catalog["cases"].insert(0, dict(case_id="geometry", status="supported", support="available",
-                                                condition=geometry["condition"]))
+            observed = {row["case_id"]: row for row in catalog["cases"]}
+            cases = []
+            for planned in record.get("cases", []):
+                case_id = planned["case_id"]
+                prior = observed.pop(case_id, None)
+                if prior is not None:
+                    case = dict(prior)
+                    if planned.get("support") in ("missing", "excluded") and planned.get("reason"):
+                        case.update(adapters.fields(planned, ("reason", "reason_code", "condition")))
+                else:
+                    geometry = case_id == "geometry"
+                    support = planned.get("support", "missing")
+                    case = dict(case_id=case_id, support="available" if geometry else "unavailable",
+                                status="supported" if geometry else support, state=support,
+                                **adapters.fields(planned, ("reason", "reason_code", "condition")))
+                cases.append(case)
+            catalog["cases"] = [*cases, *observed.values()]
             catalog["summary"].update(adapters.fields(record, ("coverage", "margins", "investigation", "comparison")))
             identifiers = {case["case_id"] for case in catalog["cases"]}
             for warning in record.get("warnings", []):

@@ -58,6 +58,8 @@ def test_routine_roll_raw_is_bound_to_state_or_trace(tmp_path, parsed):
     run_id = "fw_routine-roll"
     saved = save_routine_run(
         design, {"run_id": run_id, "revision": "r1", "status": "completed", "timing": {},
+                  "cases": [{"case_id": "flow5.cruise", "support": "excluded", "condition": {},
+                            "reason_code": "flow5_geometry_unqualified", "reason": "No matching translation"}],
                  "warnings": [{"id": "final_cad_clearance_pending", "severity": "warning",
                                "requirement": "CAD-clearance", "source_ids": [case_id]}]},
         snapshot=snapshot, scratch=scratch, check=lambda: None, commit=lambda rename: rename(),
@@ -68,6 +70,10 @@ def test_routine_roll_raw_is_bound_to_state_or_trace(tmp_path, parsed):
     view = inspect_saved(design, run_id, "list_results")
     assert any(warning["warning"] == "final_cad_clearance_pending" and warning["criterion"] == "CAD-clearance"
                for warning in view["warnings"])
+    diagnostic = inspect_saved(design, run_id, "get_operating_point", case_id="flow5.cruise")
+    assert diagnostic["case"]["status"] == "excluded"
+    assert diagnostic["case"]["reason_code"] == "flow5_geometry_unqualified"
+    assert not diagnostic["evidence_ids"]
     raw = inspect_saved(design, run_id, "get_raw_solver_output", case_id=case_id, artifact_id="1:body.txt")
     assert b64decode(raw["data"]) == data
     assert raw["verification"] == ("on_read" if parsed else "deck_trace_only")

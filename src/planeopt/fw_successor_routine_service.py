@@ -302,7 +302,8 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
                 case.update(events.case_receipts[key])
             elif key in parent_cases and key not in runtime.get("invalidated", {}):
                 previous = parent_cases[key]
-                case.update({field: previous.get(field) for field in ("support", "reason", "reason_code", "source_ids")})
+                case.update({field: previous[field] for field in ("support", "reason", "reason_code", "source_ids")
+                             if previous.get(field) is not None})
             elif case["support"] in ("missing", "unresolved") and not case.get("reason_code"):
                 case["reason_code"] = f"case_{case['support']}"
         if events.counters["logical_cases_accounted"] != bounds["logical_cases"]:
