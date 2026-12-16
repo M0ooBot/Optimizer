@@ -1,6 +1,7 @@
 """Inventory and verify the sibling M5 follow-up without running solvers."""
 
 import argparse
+import gzip
 from hashlib import sha256
 import json
 import tarfile
@@ -54,9 +55,10 @@ def comparison_document(study, release):
             return None
         with ZipFile(path) as chunk:
             data.extend(chunk.read(member))
-    if sha256(data).hexdigest() != digest:
+    raw = gzip.decompress(data)
+    if sha256(raw).hexdigest() != digest:
         raise ValueError("Public comparison object differs from its content address")
-    return json.loads(data)
+    return json.loads(raw)
 
 
 def check_comparison(study, artifacts, isolated):
@@ -147,7 +149,7 @@ def main():
             count = verify(archive.ROOT, archive.read_json(path), partial=args.partial)
         action = "Wrote" if args.write else "Verified"
         print(f"{action} M5 follow-up evidence inventory ({count} files).")
-    except (BadZipFile, tarfile.TarError, OSError, ValueError, TypeError, KeyError) as error:
+    except (BadZipFile, tarfile.TarError, EOFError, OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(1, f"Invalid follow-up evidence manifest: {error}\n")
 
 
