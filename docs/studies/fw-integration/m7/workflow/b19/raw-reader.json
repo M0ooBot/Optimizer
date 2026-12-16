@@ -1,0 +1,116 @@
+{
+  "schema": "fw-routine-public-b19-direct-raw-audit-v1",
+  "run_id": "fw_routine-0f04552c56704bebb3a7d23a98ee0b60",
+  "result_sha256": "54c154c16288e9915b44bed2d53b7d6aa7ba4b5c7cec7f0156e7cfe507ac0c9d",
+  "reader_wheel_sha256": "458f37c5525ca7eff6cc30cbbc2992a223354f249859e78d10b17617886d00ce",
+  "points": [
+    {
+      "case_id": "warm-expected.cruise.pack_forward.off",
+      "attempt_id": "1",
+      "state_sha256": "2e2b58c571e0cbfeef15ea1b8936ad01fdcb0e4925a4f7de4b1ede95759f8137",
+      "commands_sha256": "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+      "support": "supported",
+      "mode": "off",
+      "thrust_n": 0.0,
+      "electrical_power_w": null,
+      "normal_residual_n": 1.4148789695411779e-05,
+      "pitch_residual_nm": -0.0,
+      "strips": 380,
+      "max_strip_force_error_n": 4.3068018369396555e-05,
+      "max_strip_moment_error_nm": 3.6123544977739144e-06
+    },
+    {
+      "case_id": "warm-expected.cruise.pack_forward.level",
+      "attempt_id": "5",
+      "state_sha256": "f7743ffebfc8e16c8e714b73a67afb07441eeaea1765001fdf4dfac1e06d7ab0",
+      "commands_sha256": "97a025ab649853c6263820ce11f8646b51de41603fcb9161b57966b69f3eae4b",
+      "support": "supported",
+      "mode": "level",
+      "thrust_n": 0.5235014505758804,
+      "electrical_power_w": 17.44870218264181,
+      "normal_residual_n": 7.823168512999246e-06,
+      "pitch_residual_nm": 4.8622282000252044e-05,
+      "strips": 380,
+      "max_strip_force_error_n": 6.468907413803571e-05,
+      "max_strip_moment_error_nm": 2.7393399224583635e-05
+    }
+  ],
+  "signed": [
+    {
+      "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+      "parent_case_id": "warm-expected.launch.initial.off",
+      "sign": -1,
+      "speed_m_s": 8,
+      "attempt_id": "17",
+      "command_sha256": "03071d9fe91e2adafe67c21d9e4c6efd9a6bd75b6619c26b92f7becb07057876",
+      "mode": "off",
+      "thrust_n": 0.0,
+      "electrical_power_w": null,
+      "normal_residual_n": 3.835154975995181e-05,
+      "pitch_residual_nm": 0.024602718236432085,
+      "strips": 380,
+      "max_strip_force_error_n": 4.8382276138569935e-05,
+      "max_strip_moment_error_nm": 2.3035823775033266e-05
+    },
+    {
+      "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+      "parent_case_id": "warm-expected.launch.initial.off",
+      "sign": 1,
+      "speed_m_s": 8,
+      "attempt_id": "17",
+      "command_sha256": "a9f6b1b1946ed23d2e55d2f67aad6ad26fbf126d0b916a6b0403915a7c79042e",
+      "mode": "off",
+      "thrust_n": 0.0,
+      "electrical_power_w": null,
+      "normal_residual_n": 3.835154975995181e-05,
+      "pitch_residual_nm": 0.024602718236432085,
+      "strips": 380,
+      "max_strip_force_error_n": 4.8382276138569935e-05,
+      "max_strip_moment_error_nm": 2.3035823775106423e-05
+    },
+    {
+      "case_id": "warm-expected.launch.established.off.roll.minus.low",
+      "parent_case_id": "warm-expected.launch.established.off",
+      "sign": -1,
+      "speed_m_s": 10,
+      "attempt_id": "29",
+      "command_sha256": "7e4689be2c9258c07b6c47c8e0662ccaf00f37c11d8b7fb1c67584643b5460a8",
+      "mode": "off",
+      "thrust_n": 0.0,
+      "electrical_power_w": null,
+      "normal_residual_n": -6.451018051301105e-05,
+      "pitch_residual_nm": 0.03989487171070925,
+      "strips": 380,
+      "max_strip_force_error_n": 5.407270893606139e-05,
+      "max_strip_moment_error_nm": 6.336709805599286e-05
+    },
+    {
+      "case_id": "warm-expected.launch.established.off.roll.plus.low",
+      "parent_case_id": "warm-expected.launch.established.off",
+      "sign": 1,
+      "speed_m_s": 10,
+      "attempt_id": "28",
+      "command_sha256": "0ddfe3bfadaad6cae1ad7158762fb48ed7183e646e4ba0d8892b62aa01ddabda",
+      "mode": "off",
+      "thrust_n": 0.0,
+      "electrical_power_w": null,
+      "normal_residual_n": -6.451018051301105e-05,
+      "pitch_residual_nm": 0.03989487171070925,
+      "strips": 380,
+      "max_strip_force_error_n": 5.4072708936047514e-05,
+      "max_strip_moment_error_nm": 6.336709805594706e-05
+    }
+  ],
+  "aliases": [
+    {
+      "case_id": "warm-expected.grid.grid-0.off",
+      "source_case_id": "warm-expected.cruise.pack_forward.off",
+      "strip_count": 380,
+      "source_observation_sha256": "2e2b58c571e0cbfeef15ea1b8936ad01fdcb0e4925a4f7de4b1ede95759f8137",
+      "dense_source_sha256": "19c0af3654621c49a9c4df78e7762f9384f1d697e5c37703930dfc78b632e7c1",
+      "actual_native_starts": 0
+    }
+  ],
+  "native_dispatches": 0,
+  "exact_roll_deck_selection": "verified unique"
+}

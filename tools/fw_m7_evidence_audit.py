@@ -351,18 +351,23 @@ def _command(deck, prefix):
     return float(matches[0])
 
 
-def _roll_probe(state):
+def _roll_probe(state, *, command_for=None):
     required = state.get("required_roll_deg")
     if required is None:
         return state["attempts"][-1]
     probes = [probe for probe in state["attempts"] if isclose(probe["aileron_deg"], required, abs_tol=.0001)]
     require(probes, "Reported required roll does not identify a direct native attempt")
+    if command_for is not None:
+        exact = [probe for probe in probes if isclose(command_for(probe), required, rel_tol=0., abs_tol=1e-9)]
+        require(len(exact) == 1, "Reported required roll does not bind to a unique exact native deck command")
+        return exact[0]
     return probes[-1]
 
 
-def audit_signed(state, parent, logical, native):
+def audit_signed(state, parent, logical, native, *, probe=None):
     """Verify the exact roll setting and its matched-lift parent without a decision helper."""
-    probe = _roll_probe(state)
+    if probe is None:
+        probe = _roll_probe(state)
     parent_state = parent["state"]
     require(state["parent_state_sha256"] == fingerprint(parent_state), "Roll probe cites a different parent observation")
     helix = logical["signed_helix_target"]
@@ -377,9 +382,11 @@ def audit_signed(state, parent, logical, native):
     number(totals["CLtot"], state["target_cl"], "Native matched lift coefficient", .0001)
     number(_command(deck, "a c "), state["target_cl"], "Commanded matched lift coefficient")
     number(_command(deck, "d1 d1 "), state["pitch_deg"], "Commanded pitch setting")
-    number(_command(deck, "d2 d2 "), probe["aileron_deg"], "Commanded signed roll setting")
+    command = _command(deck, "d2 d2 ")
+    number(command, probe["aileron_deg"], "Commanded signed roll setting and printed angle", .0001)
     number(totals["roll"], probe["aileron_deg"], "Solved signed roll setting", .0001)
     if (required := state.get("required_roll_deg")) is not None:
+        number(command, required, "Exact raw command and reported required roll")
         number(required, totals["roll"], "Reported required roll and solved setting", .0001)
         number(state["roll_residual"], totals["Cltot"], "Reported roll residual and normalized moment", 1e-7)
         low, high = state["available_roll_range_deg"]
@@ -412,10 +419,15 @@ def _roll_audit(read, route, index, key, motor):
     dense, evidence = _dense(route, index, key)
     row = dense["state"]
     parent, _ = _dense(route, index, dense["parent"])
-    probe = _roll_probe(row)
+    def commanded_roll(candidate):
+        native = evidence["attempts"][str(candidate["state_id"])]["native"]
+        deck = read_object(route, native["commands.txt"]).decode("ascii")
+        return _command(deck, "d2 d2 ")
+
+    probe = _roll_probe(row, command_for=commanded_roll)
     number_id = str(probe["state_id"])
     native = _attempt(route, evidence["attempts"][number_id], probe)
-    state = audit_signed(row, parent, dense["condition"], native)
+    state = audit_signed(row, parent, dense["condition"], native, probe=probe)
     audit = audit_forces(state, dense["condition"], motor, native)
     require(_reader_bytes(read, key, f"{number_id}:commands.txt") == native["commands.txt"],
             "Raw roll deck reader changed the native commands")

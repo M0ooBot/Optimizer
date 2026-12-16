@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from tools.fw_m7_evidence_audit import audit_forces, audit_signed, fingerprint, read_object
+from tools.fw_m7_evidence_audit import _roll_probe, audit_forces, audit_signed, fingerprint, read_object
 
 
 def native_output(**extra):
@@ -103,6 +103,11 @@ def test_roll_sign_and_exact_parent_identity():
     raw = {"commands.txt": b"a c .5\nd1 d1 2.5\nd2 d2 -3\n",
            "totals.txt": native_output(**{"pb/2V": -.05, "roll": -3.})}
     assert audit_signed(matched, {"state": parent}, logical, raw) == probe
+    rounded = dict(matched, required_roll_deg=-3.000004, travel_margin_deg=1.999996)
+    precise = dict(raw, **{"commands.txt": b"a c .5\nd1 d1 2.5\nd2 d2 -3.000004\n"})
+    assert audit_signed(rounded, {"state": parent}, logical, precise) == probe
+    with pytest.raises(ValueError, match="Exact raw command"):
+        audit_signed(rounded, {"state": parent}, logical, raw)
     with pytest.raises(ValueError, match="Reported roll residual"):
         audit_signed(dict(matched, roll_residual=.002), {"state": parent}, logical, raw)
     wrong_parent = deepcopy(parent)
@@ -121,3 +126,14 @@ def test_object_hash_rejects_stale_bytes(tmp_path):
     (objects / key).write_bytes(b"wrong artifact")
     with pytest.raises(ValueError, match="hash differs"):
         read_object(tmp_path.resolve(), key)
+
+
+def test_equal_printed_roll_angles_use_unique_exact_deck():
+    first = dict(state_id=1, aileron_deg=7.63508)
+    later = dict(state_id=2, aileron_deg=7.63508)
+    required = 7.63508248975
+    state = dict(required_roll_deg=required, attempts=[first, later])
+    commands = {1: required, 2: 7.635084}
+    assert _roll_probe(state, command_for=lambda attempt: commands[attempt["state_id"]]) == first
+    with pytest.raises(ValueError, match="unique exact native deck"):
+        _roll_probe(state, command_for=lambda _: required)
