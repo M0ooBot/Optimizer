@@ -1,0 +1,901 @@
+{
+  "operator": "Sol",
+  "historical_operator_independence": "Separate M9 operator, clean extracts and no historical object reuse. Same WSL host.",
+  "build_recipe_inputs": "Pinned M2 source and command logs, frozen M5 velocity patch, authenticated archived Ubuntu packages.",
+  "successful_first_build": {
+    "utc_start": "2026-12-16T07:57:56.540301+00:00",
+    "elapsed_s": 9.476,
+    "source_archive_sha256": "0b588ecea9222f5b625d0af0c87ae31daf3cdba1532cf0bbb36f93d6e854849b",
+    "archives_sha256": {
+      "m2": "8049a7e626ce70a49aad25f52b572b34b3e08f01aae619cff94f274ea12a2932",
+      "m5": "b66a7d4c110a3bc1ec9188969444cce4b11a6f225096aa31d2455ca535b5b33e"
+    },
+    "patch_sha256": "0f8cd8d3a48d6e708fa43c64230f00aebababb0629fc0959b70bb0e12e7a378f",
+    "stock_asetup_sha256": "88b7caee259879b034a4043e53a56130c987715e40288013d418e572a364d1bf",
+    "excluded_upstream_module": "AVL3.52rel09032025/bin/avl_heap_inc.mod",
+    "velocity_asetup_sha256": "4ccbb287a3864e7da5c35227814bb6d86ffe4cdf8323e8d6454affc50fc3f1a1",
+    "toolchain": {
+      "gfortran-16": {
+        "version": "GNU Fortran (Ubuntu 16-20260322-1ubuntu1.1) 16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]",
+        "sha256": "673cb9aca17c32b317f91cb5fe147e4f43864d6f8fc0ccd535b8949a753c3f3a"
+      },
+      "cc": {
+        "version": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+        "sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88"
+      },
+      "as": {
+        "version": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
+        "sha256": "cb72133e568e798f7110b2b8b7322c8ede627cb046de08df19c53d127ef5cbd8"
+      },
+      "ld": {
+        "version": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+        "sha256": "0dcc0b9181fe2263dc83173d516728c3894eab796e32c498539dcb778ecfe6ad"
+      },
+      "ar": {
+        "version": "GNU ar (GNU Binutils for Ubuntu) 2.46",
+        "sha256": "d4f8177c94179667d79cc3401446d09a9dca11e6de03b98d6f9e537171dc093a"
+      },
+      "ranlib": {
+        "version": "GNU ranlib (GNU Binutils for Ubuntu) 2.46",
+        "sha256": "7fe291422f532b8f9fa559a61724385975af01db8b4a63a8109c49f9a3e019e7"
+      },
+      "patch": {
+        "version": "GNU patch 2.8",
+        "sha256": "31edf19fbdf9eb9880c110501287a43619d2f320d30d53cac9029281e60811f3"
+      },
+      "readelf": {
+        "version": "GNU readelf (GNU Binutils for Ubuntu) 2.46",
+        "sha256": "2150b1cd18df31fdf5a71c088d398f514ebc4b8c55867923a97e60a0a0e7d538"
+      },
+      "ldd": {
+        "version": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+        "sha256": "494c5f9f57de713d0fd0f663f51e11c2734392c9b7611fe99c798fde5383258f"
+      }
+    },
+    "host": {
+      "affinity": [
+        16
+      ],
+      "architecture": "x86_64",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "cpu": {
+        "vendor_id": "GenuineIntel",
+        "model name": "Intel(R) Core(TM) Ultra 9 285",
+        "cpu family": "6",
+        "model": "198",
+        "stepping": "2",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves avx_vnni vnmi umip waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize ibt flush_l1d arch_capabilities"
+      },
+      "fortran_target": {
+        "-march=": "x86-64",
+        "-mtune=": "generic"
+      },
+      "packages": {
+        "binutils": "2.46-3ubuntu2.2",
+        "gcc-15": "15.2.0-16ubuntu1",
+        "gcc-16": "16-20260322-1ubuntu1.1",
+        "gfortran-16": "16-20260322-1ubuntu1.1",
+        "libc6:amd64": "2.43-2ubuntu2.8",
+        "libgfortran5:amd64": "16-20260322-1ubuntu1.1",
+        "libx11-6:amd64": "2:1.8.13-1ubuntu0.1",
+        "libx11-dev:amd64": "2:1.8.13-1ubuntu0.1"
+      }
+    },
+    "runtime_libraries": {
+      "libX11.so.6": {
+        "path": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0",
+        "sha256": "badd43566333da97d916ab365c61227751d49cd5c0df5d49dabdbd67b8c6fd19"
+      },
+      "libgfortran.so.5": {
+        "path": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+        "sha256": "a5d2dfbb8afeac559781d12e708802ece400adf046c201e108270e340ba6ae8f"
+      },
+      "libm.so.6": {
+        "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "sha256": "5b6e6e88a31ee02d3b4587bdfe7a116a4cb21b941b1b3af09d03ff59b2212cb0"
+      },
+      "libgcc_s.so.1": {
+        "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "sha256": "e898b75d98406c52d1297317440c172d435f2f2d8edfe0cc067681a990923343"
+      },
+      "libc.so.6": {
+        "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "sha256": "84039e504775f21108120293af37094656c586ae974c9b9b13aae26463e4a476"
+      },
+      "libxcb.so.1": {
+        "path": "/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0",
+        "sha256": "6af94be329e17e57f1cc0f5e4afb5bdfe669a5168accdc31b03274110b937b41"
+      },
+      "/lib64/ld-linux-x86-64.so.2": {
+        "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "sha256": "8ca1a184ad6a9326fa2a9aca9b21e78ee73b74eaf2970ee92131e17b1ba531df"
+      },
+      "libXau.so.6": {
+        "path": "/usr/lib/x86_64-linux-gnu/libXau.so.6.0.0",
+        "sha256": "2b742de65acd00f154ed156720af66c0c0af9a58360ba041f25a41e2f775fab5"
+      },
+      "libXdmcp.so.6": {
+        "path": "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0",
+        "sha256": "24beecbb0faf600d1a646b5edfc8c144da6f2965cb427598f4e17edc1285a733"
+      }
+    },
+    "stock_original_build_commands_by_directory": {
+      "eispack": [
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fomit-frame-pointer",
+          "eispack.f"
+        ],
+        [
+          "ar",
+          "r",
+          "libeispack.a",
+          "eispack.o"
+        ],
+        [
+          "ranlib",
+          "libeispack.a"
+        ]
+      ],
+      "plotlib": [
+        [
+          "cp",
+          "./config.make.gfortranDP",
+          "./config.make"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "plt_base.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "plt_font.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "plt_util.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "plt_color.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "set_subs.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "gw_subs.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "ps_subs.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "pdf_subs.f"
+        ],
+        [
+          "cc",
+          "-c",
+          "-O2",
+          "-DUNDERSCORE",
+          "-DDBL_ARGS",
+          "-I/opt/X11/include",
+          "xwin11/Xwin2.c"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "plt_old.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "plt_3D.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O2",
+          "-DUNDERSCORE",
+          "-DDBL_ARGS",
+          "pdf/hpdf-stubs.f"
+        ],
+        [
+          "ar",
+          "r",
+          "libPlt_gDP.a",
+          "plt_base.o",
+          "plt_font.o",
+          "plt_util.o",
+          "plt_color.o",
+          "set_subs.o",
+          "gw_subs.o",
+          "ps_subs.o",
+          "pdf_subs.o",
+          "Xwin2.o",
+          "plt_old.o",
+          "plt_3D.o",
+          "hpdf-stubs.o"
+        ],
+        [
+          "ranlib",
+          "libPlt_gDP.a"
+        ]
+      ],
+      "bin": [
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/avl_heap_inc.f90"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/avl_heap.f90"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/avl.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aoper.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/amode.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/amass.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/asetup.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/amake.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/ainput.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aoutput.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aoutmrf.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aero.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/atrim.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/atpforc.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aic.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/cdcl.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/airutil.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/autil.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aoml.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aplotvl.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aplottp.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/aplotmd.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/limits.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/pltops.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/hidden.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/plsubs.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/obsetup.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/userio.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/plutil.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/arrow3d.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/getvm.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/spline.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/sgutil.f"
+        ],
+        [
+          "cp",
+          "../src/second_g77.f",
+          "../src/second.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/second.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fdefault-real-8",
+          "-fallow-argument-mismatch",
+          "../src/matrix-lapackdp.f"
+        ],
+        [
+          "gfortran-16",
+          "-c",
+          "-O",
+          "-fomit-frame-pointer",
+          "-fallow-argument-mismatch",
+          "../src/matrix-lapacksubs.f"
+        ],
+        [
+          "gfortran-16",
+          "-o",
+          "avl",
+          "avl_heap_inc.o",
+          "avl_heap.o",
+          "avl.o",
+          "aoper.o",
+          "amode.o",
+          "amass.o",
+          "asetup.o",
+          "amake.o",
+          "ainput.o",
+          "aoutput.o",
+          "aoutmrf.o",
+          "aero.o",
+          "atrim.o",
+          "atpforc.o",
+          "aic.o",
+          "cdcl.o",
+          "airutil.o",
+          "autil.o",
+          "aoml.o",
+          "aplotvl.o",
+          "aplottp.o",
+          "aplotmd.o",
+          "limits.o",
+          "pltops.o",
+          "hidden.o",
+          "plsubs.o",
+          "obsetup.o",
+          "userio.o",
+          "plutil.o",
+          "arrow3d.o",
+          "getvm.o",
+          "spline.o",
+          "sgutil.o",
+          "second.o",
+          "matrix-lapackdp.o",
+          "matrix-lapacksubs.o",
+          "../plotlib/libPlt_gDP.a",
+          "../eispack/libeispack.a",
+          "-L/opt/X11/lib",
+          "-lX11"
+        ]
+      ]
+    },
+    "stock_relink_argv": [
+      "gfortran-16",
+      "-o",
+      "avl",
+      "avl_heap_inc.o",
+      "avl_heap.o",
+      "avl.o",
+      "aoper.o",
+      "amode.o",
+      "amass.o",
+      "asetup.o",
+      "amake.o",
+      "ainput.o",
+      "aoutput.o",
+      "aoutmrf.o",
+      "aero.o",
+      "atrim.o",
+      "atpforc.o",
+      "aic.o",
+      "cdcl.o",
+      "airutil.o",
+      "autil.o",
+      "aoml.o",
+      "aplotvl.o",
+      "aplottp.o",
+      "aplotmd.o",
+      "limits.o",
+      "pltops.o",
+      "hidden.o",
+      "plsubs.o",
+      "obsetup.o",
+      "userio.o",
+      "plutil.o",
+      "arrow3d.o",
+      "getvm.o",
+      "spline.o",
+      "sgutil.o",
+      "second.o",
+      "matrix-lapackdp.o",
+      "matrix-lapacksubs.o",
+      "../plotlib/libPlt_gDP.a",
+      "../eispack/libeispack.a",
+      "-L/opt/X11/lib",
+      "-lX11"
+    ],
+    "stock_binary_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "stock_historical_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "stock_normalized": {
+      "build_id": "58fc58c206f21a3c17a4efe5bd10508ace2675c9",
+      "masked_byte_ranges": [
+        [
+          864,
+          20
+        ]
+      ],
+      "sha256": "2193d118bac3edc9e1405806718c436660907dcb2cb7160129bdf7450eced00b"
+    },
+    "stock_fortran": {
+      "version": "GNU Fortran (Ubuntu 16-20260322-1ubuntu1) 16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]",
+      "sha256": {
+        "driver": "1cced09f80c328bf6a46eb46ef57edf21d93468a8453a21f2120863bab67dbdc",
+        "frontend": "36b490026c3c13667ebf838fa0b6a26a5e8e144128228819ef93fc16d445e036",
+        "crtbeginS.o": "9764e0767a687117d8db0d8361483e74b3a8eee936561883b5d0c7b13e9b971e",
+        "crtendS.o": "09fc882069761e895b6a74800dcb6ed5a848e5683abfdd35e41729019aab5154"
+      }
+    },
+    "stock_link_inputs_sha256": {
+      "../eispack/libeispack.a": "dc845ac3a31b5e7831f4a15a92fc0c66978cb414c34cdbbf81a80c471ae1b6b3",
+      "../plotlib/libPlt_gDP.a": "6748cdf578df8ff55da03ad807ffe16a2526771e0d9e78e40a857ad83cad8134",
+      "aero.o": "541ac26594ecc7e3ffcf4bdda4dd9ec3bdc4f2edad272abc8fd8fd560e3605f2",
+      "aic.o": "19c0d87ec9adfed04081511d956bb6663e72c8a8691afc15fce3db01d1ba6cc0",
+      "ainput.o": "f851e42466cdea9a38060375092c9d67e780564f6afe4e74db77cbf1d13b9cf9",
+      "airutil.o": "e626bda78509862473931a97507dc2721df5f2f0bda87a0e35a1be872eb35e1d",
+      "amake.o": "92257901876158bab6e78503cdae4f69f2f1c4b2a94504de7f7742741e781482",
+      "amass.o": "fffea946b00d3880fed8c00b5c34f6e101437bd72ef94801aecbcaed42f11dec",
+      "amode.o": "ce350e9c03c200b5a26ecd29065049a039685f45af30ab930eedca85180b83fa",
+      "aoml.o": "afe928745314555b5ca2084be34adce5e4f7cf1e9a24b526b268171dfb3b0979",
+      "aoper.o": "d7ca69a478ebdca51aa3150caa76d0f265b520a07a98a42135847e84c9d195ac",
+      "aoutmrf.o": "b162dc20268de4507ee8323e1f918c6d3f762ee57956ca2911704db24543da2e",
+      "aoutput.o": "a5b71ed6fd027fbf874383c6da7114a2edb930c8ef6ed686c51f5de1e738ea71",
+      "aplotmd.o": "647957e0947575c500b37e6326690d5a262a9ea8de4456e47890331a74889503",
+      "aplottp.o": "bf7767e38a4b8b5be031670cc4fd76ba4bc72401bc69cdba1b5b7847ceda33f2",
+      "aplotvl.o": "55a9beeba4d5d4bd59fc0e31ff47d52dc14ba46856d92df56e1dc1a43e8d7bf8",
+      "arrow3d.o": "0801cb294c77304ffd06e65eb56eca447d98f56357511151cc112a6f62d15324",
+      "asetup.o": "f6b29e23fc3719ac9788b4c9e51f2d7acc5e9a371d43e878c1dde6c6782c55b9",
+      "atpforc.o": "ac00707ba2d4f910abcb0f61c3beaa184410dcebc9b0f172f2b6cc5b2b73b2a1",
+      "atrim.o": "4122f91362c00fcddb0a5f1f3ab397c466791f4864ae0c0ffa9278570722d6e5",
+      "autil.o": "2a6d88692c4b201e43d257444fe506e4c90a32786c1497919964d4d6671e75a1",
+      "avl.o": "9a34363519145302b6ffcdde6f8ac55a9752f1dc42f6706be62d409f03778336",
+      "avl_heap.o": "1c75dcc3f96f1294e080e0c9a264f2384a99666ce56745ba8aa9fa01cc35008e",
+      "avl_heap_inc.o": "280d2033ec1972f9790d1a7444928b0bb65ae476c258a5db2d31618132e3fe4f",
+      "cdcl.o": "cf20e89780ec11d2921560a2fa063fe82cbe18ce98bc1fffac91744499bad8fc",
+      "getvm.o": "1a90dd78408deb6d2f920fe3f205d6c00079dacdb509f7b34b01320550fa740a",
+      "hidden.o": "16cc5d67eb3f96f7480a6da5bf85ad8ca68de872ff2e8bfaec0e4994ba9624bc",
+      "limits.o": "798da2c1241461ef6ea24bf2ee20ca330cfefdd59de9dbe1a5e98fca6fa72776",
+      "matrix-lapackdp.o": "4d6abd4c93bd470e17b18fbba050043c62505db5f514e23bbc8ba2d06017e11f",
+      "matrix-lapacksubs.o": "62403e6227053a0cf5d43b47795755d470f99dcf4795cd788b076ec31c00007f",
+      "obsetup.o": "ab1216463ceff5063377ae5ab9babe03550daee43b03c2c431bc3bae829ead09",
+      "plsubs.o": "643b0357c4b87190d4da10573d2c0a066ee36539c7a44877a597ffc899749944",
+      "pltops.o": "53dfbfe00fdb36696294e01d4ad07495c591104ae71eb086be1d3be5e0cdbd4c",
+      "plutil.o": "b7ade8f0f02e3375c5e3f59e10df1a0a6200529be954925d956e732bb712391c",
+      "second.o": "4054d35ece6e83c5d53c054d441123de9f8c5ac65970ca08804f6a9f454bc8c6",
+      "sgutil.o": "3b95d00cb37521661c8a5ad0825c2c48f3223a5ba1900477a985e8fa221cb68b",
+      "spline.o": "3778f500a9b56f2f605f9ed94f7a7d52b699a47570cd415515d3f16e5787ce86",
+      "userio.o": "a43659ef2a13b1ee6cc9f49b65714a01fd0992212da976f1fd730240c6cfa464"
+    },
+    "velocity_compile_argv": [
+      "gfortran-16",
+      "-c",
+      "-O",
+      "-fomit-frame-pointer",
+      "-fdefault-real-8",
+      "-fallow-argument-mismatch",
+      "-I",
+      "../src",
+      "@RUN@/build/asetup.f",
+      "-o",
+      "@RUN@/build/asetup.o"
+    ],
+    "velocity_link_argv": [
+      "gfortran-16",
+      "-o",
+      "@RUN@/build/avl",
+      "avl_heap_inc.o",
+      "avl_heap.o",
+      "avl.o",
+      "aoper.o",
+      "amode.o",
+      "amass.o",
+      "@RUN@/build/asetup.o",
+      "amake.o",
+      "ainput.o",
+      "aoutput.o",
+      "aoutmrf.o",
+      "aero.o",
+      "atrim.o",
+      "atpforc.o",
+      "aic.o",
+      "cdcl.o",
+      "airutil.o",
+      "autil.o",
+      "aoml.o",
+      "aplotvl.o",
+      "aplottp.o",
+      "aplotmd.o",
+      "limits.o",
+      "pltops.o",
+      "hidden.o",
+      "plsubs.o",
+      "obsetup.o",
+      "userio.o",
+      "plutil.o",
+      "arrow3d.o",
+      "getvm.o",
+      "spline.o",
+      "sgutil.o",
+      "second.o",
+      "matrix-lapackdp.o",
+      "matrix-lapacksubs.o",
+      "../plotlib/libPlt_gDP.a",
+      "../eispack/libeispack.a",
+      "-L/opt/X11/lib",
+      "-lX11"
+    ],
+    "velocity_object_sha256": "4269935c74bf296a5430b8937900fd3d616e8015e65f9a9f6929da83187e042a",
+    "velocity_binary_sha256": "8ed4e54477d2a28cbcbb85b7a07ba660e1f950bdbcff127550a7df54bd7accab",
+    "velocity_historical_sha256": "d447a86d1cfeda671a76523477fd2034b241d58393d36061deacf54ff455ebba",
+    "velocity_normalized": {
+      "build_id": "751c90550965c7049d52cadbf36e28837e4c9b03",
+      "masked_byte_ranges": [
+        [
+          864,
+          20
+        ],
+        [
+          755192,
+          47
+        ]
+      ],
+      "sha256": "e399d46777a3ceb52c26632b943c581b18d61ede7685391c882ae080c3647eea"
+    },
+    "velocity_matches_historical_normalized": true,
+    "private_compiler_log_sha256": "275fb9f7758c68f4c3aac1fa79347742759d7327f3c4d97cc27c15d7752fe785"
+  },
+  "successful_repeat_build": {
+    "utc_start": "2026-12-16T07:58:06.755374+00:00",
+    "elapsed_s": 9.882,
+    "stock_binary_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "velocity_binary_sha256": "f7838f623d3c5ffe8e505f77218a03d0aba1318bf03de788d4a712eb327bbc35",
+    "velocity_object_sha256": "2aaf17a496289f9ccabf920bb12ac91a4e162c29b93bf9f5b886b88d53b8b019",
+    "velocity_normalized": {
+      "build_id": "8e8eec55fc8117752ab762670c84651834bdb2d1",
+      "masked_byte_ranges": [
+        [
+          864,
+          20
+        ],
+        [
+          755192,
+          47
+        ]
+      ],
+      "sha256": "e399d46777a3ceb52c26632b943c581b18d61ede7685391c882ae080c3647eea"
+    },
+    "private_compiler_log_sha256": "2f91634315a0700567597a2eb48972aed9a7386400a055da47a21126f29c36c9"
+  },
+  "repeat_stock_link_inputs_match": true,
+  "repeat_runtime_libraries_match": true,
+  "velocity_elf_byte_changes": {
+    "M5_vs_first": {
+      "GNU_build_id": 20,
+      "embedded_source_path": 20,
+      "other": 0
+    },
+    "M5_vs_repeat": {
+      "GNU_build_id": 20,
+      "embedded_source_path": 20,
+      "other": 0
+    },
+    "first_vs_repeat": {
+      "GNU_build_id": 19,
+      "embedded_source_path": 1,
+      "other": 0
+    }
+  },
+  "retained_rejected_attempts": [
+    {
+      "status": "Stopped before compilation because the source archive contains a prebuilt Fortran module.",
+      "last_retained_write_utc": "2026-12-16T07:53:14.727591+00:00",
+      "private_compiler_log_sha256": null,
+      "rejected_stock_sha256": null
+    },
+    {
+      "status": "Rejected: current Fortran package freshly compiled all stock objects, with different compiler comments.",
+      "last_retained_write_utc": "2026-12-16T07:53:41.167783+00:00",
+      "private_compiler_log_sha256": "a9d362ffb532c2835b4adc1421fef1752fcf0e39bdd3f802dbf69dc8a4480d70",
+      "rejected_stock_sha256": "5ac21b31dfb429b2bfd81900cf2d738b1834c41c172eb0f1b21a7579dd45ff1f"
+    },
+    {
+      "status": "Rejected: current Fortran driver added a compiler comment from its newer startup objects.",
+      "last_retained_write_utc": "2026-12-16T07:54:57.482962+00:00",
+      "private_compiler_log_sha256": "f592d924e9747297a212779fa5f018fa4dd3e75e86f80b5394be5836c1d6ddc7",
+      "rejected_stock_sha256": "69a3b6a8c2f2f4a58ef2052decdab1671013d01c8b742e58f196cd5668f995c0"
+    },
+    {
+      "status": "Stock compiled, but the private original compiler could not link without collect2 and liblto_plugin.so.",
+      "last_retained_write_utc": "2026-12-16T07:56:55.035748+00:00",
+      "private_compiler_log_sha256": "693c7345e0f521fa3618921de2dde0871d1795d6c1c299f4e78d3d80083a1851",
+      "rejected_stock_sha256": null
+    },
+    {
+      "status": "Rejected: the missing shared Fortran runtime target caused a static Fortran link.",
+      "last_retained_write_utc": "2026-12-16T07:57:25.631742+00:00",
+      "private_compiler_log_sha256": "05bb5c5bf6ead4d342aa8874f48700266e38d6f44a3ee521d50ce629a03e87ba",
+      "rejected_stock_sha256": "d4e906fdb38b7bd9ec6f4c3f6e3e9e3166549ec960861e3cf37480f79c2f04c3"
+    }
+  ],
+  "native_solver_invocations": 0
+}
