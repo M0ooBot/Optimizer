@@ -1,0 +1,253 @@
+{
+  "browser_started": false,
+  "diagnostic_cases": [
+    {
+      "case_id": "low-speed.vsm",
+      "has_operating_point": true,
+      "indexed_gap": true,
+      "publication_support": "unresolved",
+      "reader_error": null,
+      "reader_series": [
+        "low-speed.vsm:vsm-lift-curve",
+        "low-speed.vsm:vsm-strips"
+      ],
+      "reader_status": "operating_support_gap",
+      "reader_support": "partial",
+      "reason": "Bare neutral VSM supports 7 of 9 attempted angles",
+      "reason_code": "case_unresolved"
+    },
+    {
+      "case_id": "flow5.cruise",
+      "has_operating_point": true,
+      "indexed_gap": true,
+      "publication_support": "excluded",
+      "reader_error": null,
+      "reader_series": [],
+      "reader_status": "excluded",
+      "reader_support": "unavailable",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "reason_code": "flow5_geometry_unqualified"
+    },
+    {
+      "case_id": "flow5.climb",
+      "has_operating_point": true,
+      "indexed_gap": true,
+      "publication_support": "excluded",
+      "reader_error": null,
+      "reader_series": [],
+      "reader_status": "excluded",
+      "reader_support": "unavailable",
+      "reason": "No qualified flow5 contour translation matches the bound geometry",
+      "reason_code": "flow5_geometry_unqualified"
+    },
+    {
+      "case_id": "warm-expected.cruise.pack_aft.level",
+      "has_operating_point": true,
+      "indexed_gap": true,
+      "publication_support": "missing",
+      "reader_error": null,
+      "reader_series": [],
+      "reader_status": "omitted",
+      "reader_support": "unavailable",
+      "reason": "Work deadline expired before case evidence was complete",
+      "reason_code": "case_missing"
+    }
+  ],
+  "direct_cases": {
+    "positive_thrust": {
+      "aerodynamic_input": {
+        "basis": "direct attached-flow state",
+        "day": "warm",
+        "density_altitude_m": null,
+        "density_kg_m3": 1.1828451563007547,
+        "dynamic_viscosity_pa_s": 1.8134058821488238e-05,
+        "fins": true,
+        "input": "pressure_temperature",
+        "mass_level": "expected",
+        "model": "inviscid AVL without propulsion",
+        "phase": "cruise",
+        "pressure_pa": 99535.95631091257,
+        "speed_ms": 12.0,
+        "temperature_k": 293.15,
+        "workbook_case": "pack_forward"
+      },
+      "attempt_id": "6",
+      "attempt_state_sha256": "7db698e760636e1933a665530976b1da4018b332ceba8e3a3fcaa04011eed0e9",
+      "bridge_matches_point_geometry_and_first_strip_page": true,
+      "case_id": "warm-expected.cruise.pack_forward.level",
+      "exact_native_strip_rows_sha256": "c22b50caea1b810d786114c0839ac3f5de5f0a1be1f3559ccedd89ac6baa88d1",
+      "installed_thrust_body_n": [
+        0.5599094931048538,
+        0.0,
+        -0.0
+      ],
+      "installed_thrust_n": 0.5599094931048533,
+      "mode": "level",
+      "native_commands_sha256": "f370aac0737faa1b17b03eeb490658b33f9cb4df59eb6e9affd6df6c79bb72ad",
+      "native_strip_series_id": "warm-expected.cruise.pack_forward.level:native-strips",
+      "native_strip_units": {
+        "edge_start_xyz_m": "m",
+        "force_body_n": "N",
+        "force_wind_n": "N",
+        "lift_n": "N",
+        "y_m": "m"
+      },
+      "operating_point_sha256": "a3a64bb3879824cb443662e1111abb9e48a2cf37537daa7280e7a5c8d5e0a27a",
+      "raw_applied_thrust_n": 0.5599094931048533,
+      "row_count": 284
+    },
+    "power_off": {
+      "aerodynamic_input": {
+        "basis": "direct attached-flow state",
+        "day": "warm",
+        "density_altitude_m": null,
+        "density_kg_m3": 1.1828451563007547,
+        "dynamic_viscosity_pa_s": 1.8134058821488238e-05,
+        "fins": true,
+        "input": "pressure_temperature",
+        "mass_level": "expected",
+        "model": "inviscid AVL without propulsion",
+        "phase": "cruise",
+        "pressure_pa": 99535.95631091257,
+        "speed_ms": 12.0,
+        "temperature_k": 293.15,
+        "workbook_case": "pack_forward"
+      },
+      "attempt_id": "1",
+      "attempt_state_sha256": "d77cc70bacc4a1bb0427aa2f0448b7d747446b38a185342de20a4409eb42b1ac",
+      "bridge_matches_point_geometry_and_first_strip_page": true,
+      "case_id": "warm-expected.cruise.pack_forward.off",
+      "exact_native_strip_rows_sha256": "973c2a819f903d9396c952b28428edee7ef45511574f56de563ae0ec3f51095e",
+      "installed_thrust_body_n": [
+        -0.0,
+        0.0,
+        -0.0
+      ],
+      "installed_thrust_n": 0.0,
+      "mode": "off",
+      "native_commands_sha256": "082678b87a8afe713286585bcf1ee383fc16b03c38e3e24c7560b06b8e369222",
+      "native_strip_series_id": "warm-expected.cruise.pack_forward.off:native-strips",
+      "native_strip_units": {
+        "edge_start_xyz_m": "m",
+        "force_body_n": "N",
+        "force_wind_n": "N",
+        "lift_n": "N",
+        "y_m": "m"
+      },
+      "operating_point_sha256": "79f569f3cbca15c226edf11dca586efe18c7f8b903c11ca4f11087f6109826b5",
+      "raw_applied_thrust_n": 0.0,
+      "row_count": 284
+    }
+  },
+  "geometry_sha256": "5334bc73ca67fd4456c9ce572d2263cf9f811178e62bb604a1d62f9329e5aec5",
+  "installation": {
+    "W10": "open",
+    "W9": "open",
+    "cutout": {
+      "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+      "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+      "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+      "required_disc_clearance_mm": 15,
+      "state": "unresolved"
+    },
+    "frame": "geometry: x aft, y right, z up",
+    "interference": {
+      "disc": "separate_at_root_chord",
+      "method": "root chord axial projection screen",
+      "motor": "possible_overlap",
+      "root_chord_x_bounds_m": [
+        0.0,
+        0.36400000858729237
+      ]
+    },
+    "model": "uncut",
+    "motor": {
+      "catalog_id": "tmotor-mn2806-evo-650",
+      "envelope_x_bounds_m": [
+        0.35290000000000005,
+        0.3789
+      ],
+      "part_id": "motor",
+      "rotation_xyz_deg": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "station_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "propeller_disc": {
+      "axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+      "diameter_mm": 254.0,
+      "geometry_basis": "nominal zero-thickness disc",
+      "part_id": "prop",
+      "rotation_xyz_deg": null,
+      "station_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "sweep_endpoints_xyz_m": null,
+      "sweep_x_bounds_m": [
+        0.401,
+        0.401
+      ]
+    }
+  },
+  "numerical_calls_during_read": 0,
+  "plane_ui_commit": "ab64350cd9e9277579e2417f2d2068f5659f8c9e",
+  "plane_ui_verified_package_files": 75,
+  "planned_cases": 159,
+  "reader_warning_ids": [
+    "cruise_stability_fail",
+    "cruise_stability_fail",
+    "W2-unresolved",
+    "W3-unresolved",
+    "W4-unresolved",
+    "W5-unresolved",
+    "W7-unresolved",
+    "P1-unresolved",
+    "W9-unresolved",
+    "W10-unresolved",
+    "final_cad_clearance_pending",
+    "flow5.cruise-coverage",
+    "flow5.climb-coverage"
+  ],
+  "result_sha256": "23b8abf8905344fa49a2738f68632866df7560e4cb342273bca4b98a031200f4",
+  "result_unchanged": true,
+  "revision": "b06",
+  "run_id": "fw_routine-420214c997d6447fa1b42903a4fe90a0",
+  "saved_reader_case_count": 159,
+  "saved_reader_omission_count": 129,
+  "schema": "fw-m7-cutoff-reader-witness-v1",
+  "work_actual": {
+    "estimates_published": 0,
+    "logical_cases_accounted": 159,
+    "logical_cases_dispatched": 17,
+    "logical_cases_planned": 159,
+    "native_operating_points_attempted": 34,
+    "native_operating_points_completed": 29,
+    "native_processes_reaped": 34,
+    "native_processes_started": 34,
+    "native_retries_started": 0,
+    "native_reuses": 0
+  }
+}

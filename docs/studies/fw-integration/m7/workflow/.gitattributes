@@ -1,0 +1,6 @@
+# Immutable archive members are verified as bytes, including the bundled script and index.
+**/archive/** -text
+
+# Keep the cutoff replay receipt and its reader portable across checkouts.
+cutoff/reader-cutoff.json -text
+cutoff/reader-cutoff.py text eol=lf
