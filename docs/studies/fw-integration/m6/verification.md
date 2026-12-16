@@ -55,3 +55,18 @@ For the legacy suite, run from an extracted source tree with `GIT_DIR`, `GIT_IND
 ## Review findings
 
 Independent code review found stale parent checks before an event callback, mutable selection lists during a lock wait, cross-case evidence substitutions and overlays based on insufficient conditions. Preserve the original review artifacts, including the [incomplete concurrent trace](review/D-first.trace.txt). Rejection and availability are separate checks. Invalid evidence must not generate a curve or recommendation, and a problem in one partition must leave independent evidence accessible. See the [diagnostic acceptance record](acceptance.md) for the client checks and the [review log](review/README.md) for the blind exercises.
+
+## Release verification
+
+Run from the Optimizer repository root with Python 3.12, `src` and the checkout on the Python path. Verify the companion revision independently in Plane UI using `git rev-parse HEAD`. Its recorded SHA identifies the reviewed Git tree. The Optimizer inventory does not inspect a separate working copy.
+
+~~~sh
+python -m tools.fw_m5_manifest
+python -m tools.fw_m5_followup_manifest
+python -m tools.fw_m6_manifest --ui-revision ab64350cd9e9277579e2417f2d2068f5659f8c9e
+python -m tools.fw_m6_cfd_handoff --verify
+python -m tools.fw_m6_tern
+python -m tools.fw_m6_pressure verify docs/studies/fw-integration/m6/performance/release
+~~~
+
+The M6 inventory binds study artifacts, reader and replay sources, the M5 evidence pins and the companion commit. Ordinary documentation and source text use LF-normalized hashes. Byte-bound JSON inputs, pressure index and binary archives use exact hashes. The archive member index is checked separately from the complete numerical replay. See the [paired campaign replay commands](../m5-follow-up/manifest.md) and the [standalone pressure replay](performance/README.md#reproduce-without-launching-a-solver). Keep this inventory immutable and record any later review in a successor version.

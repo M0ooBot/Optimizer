@@ -2,6 +2,8 @@
 
 The paired B19 replay measured one finned, power-off cruise point per request. Capture added a median 16.3 ms to warm staging and 2.551 MB to saved evidence. Overall warm reply changes ranged from −2.722 to +3.763 s and followed variation in native AVL time. The replay establishes the cost of this one-case capture. Routine mission capture cost and any effect on ranking remain unmeasured. [Frozen protocol](PROTOCOL.md)
 
+See the separate [paired synthetic control](SYNTHETIC-PAIRS.md) for the larger retry and shared-output workload.
+
 ## Paired capture
 
 | Sample | Capture | Client geometry (s) | Client aerodynamic (s) | Committed reply (s) | Native AVL (s) | Staging (ms) | Peak tree RSS (GiB) |
@@ -57,4 +59,4 @@ python -m pytest -q tests/test_fw_m6_cost.py tests/test_fw_successor_store.py
 
 On Linux, set `FW_SUCCESSOR_TEST_INPUTS` to the authenticated M1 fixture parent to reproduce service fault tests. Use `test_disk_failure_prevents_publication`, `test_cancellation_interrupts_real_descendants_and_publishes_nothing` and `test_cancel_on_either_side_of_commit` from `tests/test_fw_successor_service.py`.
 
-To repeat the paired native campaign in a fresh output directory, run the [M1 harness](../../../../tools/fw_successor_benchmark.py) under `taskset -c 18-22` with the explicit `--m6-affinity` flag, the M6 protocol path and the exact source revision. Keep the published trace and replay evidence intact.
+To repeat the paired native campaign in a fresh output directory, run the [M1 harness](../../../../../tools/fw_successor_benchmark.py) under `taskset -c 18-22` with the explicit `--m6-affinity` flag, the M6 protocol path and the exact source revision. Keep the published trace and replay evidence intact.
