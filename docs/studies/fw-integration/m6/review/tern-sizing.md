@@ -9,7 +9,7 @@ $env:PYTHONPATH = 'src'
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
-& "$HOME/fw3-win/pr26-env/Scripts/python.exe" tools/fw_m6_tern.py
+python tools/fw_m6_tern.py
 ```
 
 The default command recomputes and checks each saved file byte for byte. Add `--write` when the output files are missing. The tool checks the frozen input hash first, accepts identical outputs on repeat execution and refuses to overwrite divergent files. The checked run measured 0.581 ms for four sizing evaluations and baseline parity and 1,268.165 ms for saved-reader verification including nine PNGs. Timing is outside the deterministic files.

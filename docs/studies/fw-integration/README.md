@@ -1,5 +1,7 @@
 # Flying-wing successor integration
 
+**[M6 saved evaluations and adoption review](m6/README.md)** covers offline inspection, the Plane UI report, blind design exercises and rollback. The default development engine remains unchanged. See the [M5 timing decision](m5/README.md) and [follow-up campaign](m5-follow-up/campaign-protocol.md) for the performance controls.
+
 M0 freezes the reference fixtures and plans a bounded routine workload. M1 measures one real case through the experimental request lifecycle and preserves evidence that can be read offline. See the [implementation milestones and measurement rules](../../FW_SOLVER_IMPLEMENTATION.md).
 
 ## M0 fixture and planner evidence

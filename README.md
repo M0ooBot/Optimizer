@@ -104,6 +104,9 @@ are Python modules in a packaged build too — a form-driven input path is M5.
 
 The [flying-wing successor integration study](docs/studies/fw-integration/README.md)
 tracks the experimental request lifecycle, frozen workload and offline evidence replay.
+For saved aircraft, start with the [read-only tools](docs/FW_SAVED_READER.md)
+and [engineering review procedure](docs/FW_ENGINEERING_REVIEW.md).
+The [M6 study](docs/studies/fw-integration/m6/README.md) links Plane UI, compatibility tests and adoption evidence.
 
 **M4.8 complete** — the champion battery co-optimizes wing, fuselage, tail, and
 motor mount; see `docs/FINDINGS.md` §10 for the current champion and
