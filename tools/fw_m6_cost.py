@@ -1,0 +1,447 @@
+"""Audit M6 capture measurements and profile solver-free saved reads."""
+
+import argparse
+import base64
+import builtins
+from collections import Counter
+from contextlib import contextmanager
+from hashlib import sha256
+from importlib.metadata import version
+import io
+import json
+import os
+from pathlib import Path
+import platform
+from statistics import median
+import sys
+from tempfile import TemporaryDirectory
+from time import perf_counter
+import tracemalloc
+from unittest.mock import patch
+
+import psutil
+
+from planeopt import fw_results, fw_results_adapters, fw_successor_store as store
+from tools.fw_successor_benchmark import ORDER, SAMPLE_S, SOURCE_AVL_SHA256, THREADS
+from tools.fw_successor_benchmark_replay import check_run
+
+
+REQUIRED_COUNTS = dict(requested_cases=1, scheduled_tasks=1, native_invocations=1,
+                       operating_points=1, retries=0, lifting_line_attempts=0)
+SOLVER_ENTRYPOINTS = {
+    ("planeopt.fw_successor_service", "run_successor_request"),
+    ("planeopt.fw_successor_avl", "run_fixed_avl"),
+    ("planeopt.fw_successor_vsm", "run_vsm"),
+    ("planeopt.fw_successor_mission", "run_mission"),
+    ("planeopt.fw_successor_worker", "_solve"),
+    ("planeopt.mvp_evaluate", "evaluate"),
+    ("planeopt.mvp_evaluate", "_evaluate"),
+}
+LAUNCH_EVENTS = {"subprocess.Popen", "os.fork", "os.forkpty", "os.posix_spawn", "os.exec", "os.system"}
+
+
+def _require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _sha(data):
+    return sha256(data).hexdigest()
+
+
+def _json(data):
+    return json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+class SolverGuard:
+    """Track compute entry points and block other process launches during reads."""
+
+    def __init__(self):
+        self.active = False
+        self.solver_calls = []
+        self.auxiliary_processes = []
+        sys.addaudithook(self._audit)
+
+    def _audit(self, event, args):
+        if not self.active or event not in LAUNCH_EVENTS:
+            return
+        executable = Path(os.fsdecode(args[0])).name if event == "subprocess.Popen" else None
+        if executable in ("fc-list", "fc-match"):
+            self.auxiliary_processes.append(executable)
+            return
+        self.solver_calls.append(executable or event)
+        raise RuntimeError("Unexpected process launch during an offline read")
+
+    def _profile(self, frame, event, _):
+        if event == "call":
+            name = (frame.f_globals.get("__name__"), frame.f_code.co_name)
+            if name in SOLVER_ENTRYPOINTS:
+                self.solver_calls.append(".".join(name))
+                raise RuntimeError("Unexpected solver entry point during an offline read")
+
+    @contextmanager
+    def track(self, *, profile=False):
+        previous = sys.getprofile()
+        self.active = True
+        try:
+            if profile:
+                sys.setprofile(self._profile)
+            yield
+        finally:
+            if profile:
+                sys.setprofile(previous)
+            self.active = False
+
+
+class _CountedFile:
+    def __init__(self, stream, counter, name):
+        self.stream = stream
+        self.counter = counter
+        self.name = name
+
+    def __enter__(self):
+        self.stream.__enter__()
+        return self
+
+    def __exit__(self, *args):
+        return self.stream.__exit__(*args)
+
+    def read(self, *args):
+        # Text indices use UTF-8. Keep the exact bytes returned by binary objects.
+        data = self.stream.read(*args)
+        self.counter[self.name] += len(data if isinstance(data, bytes) else data.encode("utf8"))
+        return data
+
+    def __getattr__(self, attr):
+        return getattr(self.stream, attr)
+
+
+@contextmanager
+def _access(root):
+    """Count opens and content bytes at the selected run's file boundaries."""
+    accesses, byte_counts = Counter(), Counter()
+
+    def wrap(original):
+        def opened(file, *args, **kwargs):
+            stream = original(file, *args, **kwargs)
+            if isinstance(file, (str, bytes, os.PathLike)):
+                path = Path(os.fsdecode(file))
+                if path.is_absolute() and path.is_relative_to(root):
+                    name = path.relative_to(root).as_posix()
+                    accesses[name] += 1
+                    return _CountedFile(stream, byte_counts, name)
+            return stream
+        return opened
+
+    with patch.object(builtins, "open", wrap(builtins.open)), patch.object(io, "open", wrap(io.open)):
+        yield accesses, byte_counts
+
+
+def _read_probe(action, root, guard):
+    # Keep allocation tracking and file accounting outside the latency samples.
+    tracemalloc.start()
+    try:
+        with _access(root) as (opened, byte_counts), guard.track(profile=True):
+            result = action()
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    return result, dict(peak_python_allocated_bytes=peak, files_opened=dict(opened),
+                        bytes_by_file=dict(byte_counts), content_bytes_read=sum(byte_counts.values()))
+
+
+def _timed(action, guard):
+    rss_before = psutil.Process().memory_info().rss
+    with guard.track():
+        started = perf_counter()
+        result = action()
+        duration = perf_counter() - started
+    rss_after = psutil.Process().memory_info().rss
+    return result, dict(elapsed_s=duration, rss_before_bytes=rss_before, rss_after_bytes=rss_after)
+
+
+def _bytes(root, run):
+    index = root / "result.json"
+    refs = [page for case in run["cases"] for curve in case.get("curves", []) for page in curve["pages"]]
+    refs.extend(run["raw_artifacts"])
+    expected = {entry["sha256"]: entry["stored_bytes"] for entry in refs}
+    actual = {entry.name: entry.stat().st_size for entry in (root / "objects").iterdir() if entry.is_file()}
+    _require(actual == expected, f"Object inventory differs from its index in {run['run_id']}")
+    inputs = [item for item in (root / "inputs").rglob("*") if item.is_file()]
+    return dict(index_bytes=index.stat().st_size, unique_object_bytes=sum(actual.values()),
+                unique_objects=len(actual), object_references=len(refs),
+                evidence_bytes=index.stat().st_size + sum(actual.values()),
+                input_snapshot_bytes=sum(item.stat().st_size for item in inputs), input_snapshot_files=len(inputs))
+
+
+def _page(design, run_id, case_id, *, guard, samples):
+    root = design.resolve() / "runs" / run_id
+    evidence = f"{case_id}:{store.STRIP_CURVE}"
+    index = store.read_successor_run(design, run_id)
+    case = next(case for case in index["cases"] if case["case_id"] == case_id)
+    curve = next(c for c in case["curves"] if c["curve_id"] == store.STRIP_CURVE)
+
+    def action():
+        return fw_results.inspect_saved(design, run_id, "get_spanwise_data", case_id=case_id,
+                                        evidence_id=evidence, limit=store.PAGE_ROWS)
+
+    repeated, last = [], None
+    for _ in range(samples):
+        last, timing = _timed(action, guard)
+        repeated.append(timing)
+    page, access = _read_probe(action, root, guard)
+    native = store.read_successor_curve(design, run_id, case_id)
+    _require(page == last and len(page["rows"]) == len(native["rows"]), "Repeated page changed")
+    for read, expected in zip(page["rows"], native["rows"], strict=True):
+        _require(all(read[key] == value for key, value in expected.items()), "Read changed saved native values")
+    descriptor = curve["pages"][0]
+    expected_bytes = {"result.json": (root / "result.json").stat().st_size,
+                      "objects/" + descriptor["sha256"]: descriptor["stored_bytes"]}
+    _require(access["files_opened"] == dict.fromkeys(expected_bytes, 1)
+             and access["bytes_by_file"] == expected_bytes, "One page accessed bytes beyond its index and page")
+    return page, dict(repeated=repeated, median_elapsed_s=median(row["elapsed_s"] for row in repeated),
+                      rows=len(page["rows"]), total_rows=page["total_rows"], response_sha256=_sha(_json(page)),
+                      page_sha256=descriptor["sha256"], decoded_values_equal=True, **access)
+
+
+def inspect_capture(design, run_id, guard, *, samples=5):
+    root = design.resolve() / "runs" / run_id
+    fixed = check_run(design, run_id)
+    index = store.read_successor_run(design, run_id)
+    case, = index["cases"]
+    case_id = case["case_id"]
+    curve, = case["curves"]
+    _require([page["rows"] for page in curve["pages"]] == [64] * 5 + [60], "Unexpected B19 page layout")
+    _require({"totals.txt", "body.txt", "stability.txt", "strips.txt", "cpoml.dat"} <=
+             {artifact["artifact_id"] for artifact in index["raw_artifacts"]}, "Missing native reference")
+
+    def render():
+        return fw_results.inspect_saved(design, run_id, "get_plot", case_id=case_id,
+                                       plot_id=f"{case_id}:{store.STRIP_CURVE}")
+
+    cold_import = "matplotlib.backends.backend_agg" not in sys.modules
+    render_calls = []
+    renderer = fw_results._render
+
+    def measure_renderer(*args):
+        started = perf_counter()
+        response = renderer(*args)
+        render_calls.append(perf_counter() - started)
+        return response
+
+    with patch.object(fw_results, "_render", measure_renderer):
+        plot, timing = _timed(render, guard)
+    renderer_s, = render_calls
+    timing.update(renderer_s=renderer_s, read_and_response_s=timing["elapsed_s"] - renderer_s)
+    replay, access = _read_probe(render, root, guard)
+    png = base64.b64decode(plot["image_base64"], validate=True)
+    _require(plot == replay and png.startswith(b"\x89PNG\r\n\x1a\n") and plot["rows_plotted"] == 380,
+             "Plot did not reproduce the full saved native curve")
+    expected = {"result.json": (root / "result.json").stat().st_size}
+    expected.update({"objects/" + page["sha256"]: page["stored_bytes"] for page in curve["pages"]})
+    _require(access["bytes_by_file"] == expected, "Plot accessed bytes beyond its selected series")
+    _, pages = _page(design, run_id, case_id, guard=guard, samples=samples)
+    return dict(run_id=run_id, case_id=case_id, bytes=_bytes(root, index), page_rows=[64] * 5 + [60],
+                verified_raw_references=fixed["raw_objects"], verified_bound_inputs=fixed["bound_inputs"],
+                plot=dict(**timing, **access, includes_matplotlib_renderer_import=cold_import,
+                          rows=plot["rows_plotted"], png_bytes=len(png), png_sha256=_sha(png)),
+                page=pages)
+
+
+def _trace_sample(trace_entry, campaign, guard, page_repeats):
+    arm, label, result = (trace_entry[key] for key in ("capture", "label", "result"))
+    run_id = result["run_id"]
+    design = campaign / arm / "flying-wing-1"
+    saved = store.read_successor_run(design, run_id)
+    counts = result["solver_counts"]
+    _require(all(counts.get(key) == expected for key, expected in REQUIRED_COUNTS.items()), "Unexpected solver counts")
+    status = "completed" if arm == "on" else "inconclusive"
+    _require(saved["status"] == result["status"] == status, "Unexpected arm status")
+    saved_case, = saved["cases"]
+    trace_case, = result["cases"]
+    _require(saved_case["status"] == trace_case["status"] == "completed", "Unexpected case status")
+    fields = ("state", "totals", "closure", "condition")
+    values = {field: saved_case["loads"][field] for field in fields}
+    _require(values == {field: trace_case["loads"][field] for field in fields}, "Trace and saved values differ")
+    if arm == "on":
+        inspection = inspect_capture(design, run_id, guard, samples=page_repeats)
+    else:
+        _require(not saved_case.get("curves") and not saved["raw_artifacts"]
+                 and result["reason_code"] == "capture_disabled", "Control retained capture artifacts")
+        inspection = dict(run_id=run_id, case_id=saved_case["case_id"],
+                          bytes=_bytes(design / "runs" / run_id, saved), plot=None, page=None)
+    service = result["timing"]
+    receipt = trace_entry["receipt_s"]
+    resources = trace_entry["resources"]
+    metrics = dict(
+        client_geometry_s=receipt.get("geometry"), client_first_aerodynamic_s=receipt.get("loads"),
+        committed_reply_s=receipt["result"], service_geometry_ready_s=service.get("geometry_ready_s"),
+        service_loads_ready_s=service.get("loads_ready_s"), staging_s=service.get("evidence_staging_s"),
+        publication_s=service.get("publication_s"), native_s=counts.get("native_s"),
+        peak_tree_rss_bytes=resources["peak_sampled_tree_rss_bytes"], tree_cpu_s=resources["tree_cpu_s"],
+        evidence_bytes=inspection["bytes"]["evidence_bytes"],
+    )
+    if arm == "on":
+        _require([row["event"] for row in trace_entry["events"]] == ["geometry", "loads"]
+                 and trace_entry["events"][1]["strip_count"] == 380, "Unexpected provisional evidence")
+        loads = trace_entry["events"][1]["loads"]
+        _require(values == {field: loads[field] for field in fields}, "Provisional and saved values differ")
+    else:
+        _require(metrics["client_geometry_s"] is metrics["client_first_aerodynamic_s"] is None,
+                 "Capture-off unexpectedly emitted live evidence")
+    snapshot = saved["bindings"]["snapshot_hashes"]
+    input_root = design / "runs" / run_id / "inputs"
+    if arm == "off":
+        _require(all(_sha((input_root / name).read_bytes()) == expected for name, expected in snapshot.items()),
+                 "Capture-off input snapshot differs from its bindings")
+    return dict(label=label, capture=arm, status=status, metrics=metrics, aircraft=values, counts=counts,
+                input_manifest_sha256=_sha(_json(snapshot)),
+                submitted_utc=trace_entry["submitted_utc"], replied_utc=trace_entry["replied_utc"],
+                timing=service, resources=resources, worker_resources=result["runtime"], inspection=inspection,
+                host_before=trace_entry["system_before"], host_after=trace_entry["system_after"])
+
+
+def _stats(values):
+    emitted = [value for value in values if value is not None]
+    if not emitted:
+        return None
+    return dict(count=len(emitted), median=median(emitted), minimum=min(emitted), maximum=max(emitted))
+
+
+def summarize(samples):
+    by_key = {(row["label"], row["capture"]): row for row in samples}
+    pairs, warm = [], {}
+    for label in ("cold", "warm-1", "warm-2", "warm-3"):
+        a, b = (by_key[label, arm] for arm in ("on", "off"))
+        _require(a["aircraft"] == b["aircraft"], f"Capture changed force or trim in {label}")
+        _require(a["input_manifest_sha256"] == b["input_manifest_sha256"]
+                 and a["inspection"]["bytes"]["input_snapshot_bytes"] == b["inspection"]["bytes"]["input_snapshot_bytes"],
+                 f"Capture changed the bound input snapshot in {label}")
+        delta = {}
+        for key, x in a["metrics"].items():
+            y = b["metrics"][key]
+            delta[key] = x - y if x is not None and y is not None else None
+        pairs.append(dict(label=label, aircraft_equal=True, on_minus_off=delta))
+    for arm in ("on", "off"):
+        selected = [row["metrics"] for row in samples if row["capture"] == arm and row["label"] != "cold"]
+        warm[arm] = {key: _stats([row[key] for row in selected]) for key in selected[0]}
+    warm["on_minus_off"] = {key: _stats([row["on_minus_off"][key] for row in pairs[1:]])
+                           for key in pairs[0]["on_minus_off"]}
+    return pairs, warm
+
+
+def analyze_campaign(campaign, *, page_repeats=5):
+    campaign = campaign.resolve()
+    source = (campaign / "measurements.jsonl").read_bytes()
+    records = [json.loads(line) for line in source.splitlines()]
+    manifest = records[0]
+    _require(manifest["event"] == "manifest" and manifest["affinity"] == list(range(18, 23))
+             and manifest["independent_sample_interval_s"] == SAMPLE_S
+             and manifest["avl_sha256"] == SOURCE_AVL_SHA256
+             and all(manifest["math_threads"].get(var) == "1" for var in THREADS),
+             "Trace does not match the frozen M6 capture protocol")
+    startup = [row for row in records if row.get("event") == "startup"]
+    _require([row["arm"] for row in startup] == ["on", "off"], "Expected a new cold host per arm")
+    trace = [row for row in records if "result" in row]
+    _require(tuple((row["label"], row["capture"]) for row in trace) == ORDER, "Trace is incomplete or out of order")
+    guard = SolverGuard()
+    samples = [_trace_sample(row, campaign, guard, page_repeats) for row in trace]
+    pairs, warm = summarize(samples)
+    return dict(trace_sha256=_sha(source), campaign=manifest, startup=startup, samples=samples,
+                paired=pairs, warm=warm, inspection_environment=_environment(guard))
+
+
+def _strip(i, count, *, retry=False):
+    lo, hi = i / count - .5, (i + 1) / count - .5
+    lift = (3. + (i % 5) / 7) / count
+    if retry:
+        lift *= 1.1
+    if i == 37:
+        lift = 1.2 if retry else .9
+    return dict(strip_id=i + 1, surface="wing", leading_edge_xyz_m=[0, lo, 0],
+                edge_start_xyz_m=[0, lo, 0], edge_end_xyz_m=[0, hi, 0], area_m2=hi - lo, chord_m=1.,
+                span_width_m=hi - lo, cl_local=lift, cl_normal=lift, cd_local=.02,
+                force_body_n=[0, 0, -lift], force_wind_n=[0, 0, -lift])
+
+
+def synthetic(root, *, count=8193, page_repeats=5):
+    _require(count >= 2 * store.PAGE_ROWS + 1, "Synthetic capture needs at least three pages")
+    design = root / "synthetic-wing"
+    design.mkdir()
+    first = [_strip(i, count) for i in range(count)]
+    second = [_strip(i, count, retry=True) for i in range(count)]
+    cases = [
+        dict(case_id="initial-observation", status="failed", attempt_id="attempt-1", loads={"strips": first}),
+        dict(case_id="verified-retry", status="completed", attempt_id="attempt-2", loads={"strips": second}),
+        dict(case_id="shared-consumer", status="completed", attempt_id="attempt-2", shared_from="verified-retry",
+             loads={"strips": second}),
+    ]
+    record = dict(kind=store.KIND, run_id="shared-retry", revision="synthetic", status="completed",
+                  evidence_capture=True, cases=cases,
+                  attempts=[dict(attempt_id="attempt-1", status="failed"),
+                            dict(attempt_id="attempt-2", status="verified", retry_of="attempt-1")],
+                  solver_counts=dict(native_invocations=2, retries=1))
+    guard = SolverGuard()
+    captured, capture_timing = _timed(
+        lambda: store.save_successor_run(design, record, inputs=None, artifacts={}, check=lambda: None,
+                                         run_id=record["run_id"]), guard)
+    _require(captured["attempts"] == record["attempts"], "Attempt identity changed on publication")
+    run_id = captured["run_id"]
+    root = design / "runs" / run_id
+    initial, verified, shared = [
+        [p["sha256"] for p in case["curves"][0]["pages"]] for case in captured["cases"]
+    ]
+    _require(verified == shared and set(initial).isdisjoint(verified), "Retry and shared storage identity is wrong")
+    stored = _bytes(root, captured)
+    _require(stored["unique_objects"] == len(initial) + len(verified), "Shared consumer copied evidence objects")
+    rows, page = _page(design, run_id, "shared-consumer", guard=guard, samples=page_repeats)
+    extreme = max(rows["rows"], key=lambda row: row["lift_n"])
+    _require(extreme["strip_id"] == 38 and extreme["lift_n"] == 1.2
+             and extreme["strip_id"] not in {strip["strip_id"] for strip in second[::2]},
+             "Lossless page did not retain the point omitted by naïve decimation")
+    return dict(run_id=run_id, fixture="synthetic store-level capture", rows_per_attempt=count,
+                attempts=captured["attempts"], distinct_attempt_outputs=True, shared_consumer_output_reused=True,
+                recorded_solver_counts=captured["solver_counts"], capture_timing=capture_timing,
+                staging_s=captured["timing"]["evidence_staging_s"], bytes=stored, page=page,
+                outlier=dict(strip_id=extreme["strip_id"], lift_n=extreme["lift_n"]),
+                inspection_environment=_environment(guard))
+
+
+def _environment(guard):
+    peak = getattr(psutil.Process().memory_info(), "peak_wset", None)
+    if sys.platform == "linux":
+        import resource
+
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+    return dict(
+        python=platform.python_version(), kernel=platform.release(),
+        affinity=sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+        math_threads={key: os.environ.get(key) for key in THREADS},
+        versions={name: version(name) for name in ("matplotlib", "psutil")},
+        implementation_sha256={Path(module.__file__).name: _sha(Path(module.__file__).read_bytes())
+                               for module in (fw_results, fw_results_adapters, store)},
+        process_peak_rss_bytes=peak, harness_sha256=_sha(Path(__file__).read_bytes()), solver_calls=len(guard.solver_calls),
+        auxiliary_processes=guard.auxiliary_processes,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    real = sub.add_parser("campaign")
+    real.add_argument("campaign", type=Path)
+    fixture = sub.add_parser("synthetic")
+    fixture.add_argument("--rows", type=int, default=8193)
+    for command in (real, fixture):
+        command.add_argument("--page-repeats", type=int, default=5, choices=range(1, 21))
+    args = parser.parse_args()
+    if args.mode == "campaign":
+        report = analyze_campaign(args.campaign, page_repeats=args.page_repeats)
+    else:
+        with TemporaryDirectory(prefix="fw-m6-cost-") as tmp:
+            report = synthetic(Path(tmp), count=args.rows, page_repeats=args.page_repeats)
+    print(json.dumps(report, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
