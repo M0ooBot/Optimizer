@@ -34,10 +34,20 @@ Both flow5 checks use the same selected physical cases as M5 direct. Their high 
 
 ## Replay
 
-From the Optimizer root, use a fresh output path and point `CLIENT` at the original B19 receipt directory. The comparison reads the authenticated M5 records and the committed M7 result referenced by the receipt.
+From the Optimizer root, point `CLIENT` at the B19 receipt directory to include client timing. This form requires the original absolute result path stamped in the response. Use a fresh `OUTPUT` path for either command.
 
 ```sh
 PYTHONPATH=src:. "$PYTHON" -B tools/fw_m7_compare.py b19 "$CLIENT" "$OUTPUT"
+```
+
+For a relocated run, restore the [B19 run archive](../workflow/b19/archive/manifest.json) to a nonexistent `RESTORED` directory and pass its result index. Keep the restored objects with it so the comparison can verify the VSM evidence. The restored form has the saved service timings. The original client timings remain in the [client archive](b19-client.tar.gz).
+
+```sh
+ARCHIVE=docs/studies/fw-integration/m7/workflow/b19/archive
+"$PYTHON" -B "$ARCHIVE/archive-tool.py" restore "$ARCHIVE" "$RESTORED"
+RUN=fw_routine-0f04552c56704bebb3a7d23a98ee0b60
+PYTHONPATH=src:. "$PYTHON" -B tools/fw_m7_compare.py b19 \
+  "$RESTORED/designs/flying-wing-1/runs/$RUN/result.json" "$OUTPUT"
 ```
 
 The [saved reader commands](../../../../FW_SAVED_READER.md) describe case-scoped inspection with the installed wheel. Use the case IDs above and select native artifact IDs and diagnostic series from `list_results`.
