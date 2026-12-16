@@ -736,7 +736,12 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                         started=started, check_stall=check_stall)
 
     async def with_events(ctx, call):
-        meta = ctx.request_context.meta
+        try:
+            request = ctx.request_context
+        except ValueError:
+            # Direct FastMCP calls have no request context.
+            return await call(None)
+        meta = request.meta
         if meta is None or meta.progressToken is None:
             return await call(None)
 
