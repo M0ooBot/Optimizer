@@ -1,0 +1,85 @@
+{
+  "archive_sha256": "5243cb1f60d20a040acf7856c451be347bdbd45f3a4ab37bd65f13b7da99f8d0",
+  "client_startup_s": 1.1414897119975649,
+  "counters": {
+    "estimates_published": 0,
+    "logical_cases_accounted": 0,
+    "logical_cases_dispatched": 0,
+    "logical_cases_planned": 151,
+    "native_operating_points_attempted": 0,
+    "native_operating_points_completed": 0,
+    "native_processes_reaped": 0,
+    "native_processes_started": 0,
+    "native_retries_started": 0,
+    "native_reuses": 0
+  },
+  "direct_artifact_commit": "27ca95cee0d2f8f5aef95abc481d0092e4b7850f",
+  "direct_plan_fingerprint": "4207a0c04bf336a9b07c06548d7c0ef45412073abe62295353622e43137346ea",
+  "direct_resources": {
+    "coordinator_memory_mib": 384,
+    "cpu_slots": 8,
+    "math_threads_per_worker": 1,
+    "max_concurrent_reserved_mib": 8960,
+    "memory_mib": 12288,
+    "worker_memory_mib": 11904,
+    "workers": 5
+  },
+  "disposition": "solver-free constrained proof",
+  "eligible_service_timing_pairs": 0,
+  "event_count": 2,
+  "observed_host": "linux",
+  "operator_attested_deployment": {
+    "capture_minute_utc": "2026-12-16T09:12Z",
+    "corrected_service_commit": "8d70dcd1dae579ee0488bf99043e5a02e33ca01b",
+    "cpu_affinity": [
+      19
+    ],
+    "wheel_sha256": "e93ba564c65a25afef4b1ae459d1ecdf57ec39ae9a13a7e541031150d2512a50"
+  },
+  "original_member_sha256": {
+    "events.jsonl": "2e99e6b118ec45fad13b0ac00737b8263c4344aa2ad1b3804cb31dd8dbf218e2",
+    "receipt.json": "a70d464a3c445da941e11d96d6ffb661d2277a6b8f8d3dde7cf9f4d181504a24",
+    "request.json": "42f50878df302a1c85a673c5ad754e37c8414db1f57668197623777e588b50e5",
+    "response.json": "d7df78a5f9f01c8d80289ce8424a9a67174cb0bf7bd69857f32bcb9ffc60bf0d"
+  },
+  "pilot_plan_fingerprint": "b7cb11aa955fab164b29a3b975cf22f180021225b7cb485b211d279fd0ff9c37",
+  "pilot_resources": {
+    "coordinator_memory_mib": 384,
+    "cpu_slots": 1,
+    "math_threads_per_worker": 1,
+    "max_concurrent_reserved_mib": 1792,
+    "memory_mib": 10508,
+    "worker_memory_mib": 10124,
+    "workers": 1
+  },
+  "plan_ready_received_s": 0.8141160840168595,
+  "portable_member_sha256": {
+    "events.jsonl": "2e99e6b118ec45fad13b0ac00737b8263c4344aa2ad1b3804cb31dd8dbf218e2",
+    "receipt.json": "95b52a5429e4dff9049d2052ffaffb074e0fed8ba08eace1af0752a825fba02f",
+    "request.json": "42f50878df302a1c85a673c5ad754e37c8414db1f57668197623777e588b50e5",
+    "response.json": "d7df78a5f9f01c8d80289ce8424a9a67174cb0bf7bd69857f32bcb9ffc60bf0d"
+  },
+  "preview_equals_direct_fields": [
+    "configuration",
+    "revision",
+    "cases",
+    "coverage",
+    "gaps",
+    "requirement_gaps",
+    "aliases",
+    "opening",
+    "work_bounds",
+    "installation",
+    "reference",
+    "thresholds",
+    "counts",
+    "methods"
+  ],
+  "preview_received_s": 0.8586640830035321,
+  "requested_compute": {
+    "cpu_limit": 8,
+    "mode": "custom",
+    "use_accelerators": false
+  },
+  "schema": "fw-m9-constrained-pilot-preflight-v1"
+}
