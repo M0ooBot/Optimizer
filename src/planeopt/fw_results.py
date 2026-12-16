@@ -609,10 +609,12 @@ def inspect_saved(design: Path, run_id: str, action: str, **kwargs) -> dict:
         bindings_gaps = []
         if catalog["run"]["kind"] == "mission":
             case, bindings_gaps = adapters.mission_point(record, route, case)
-        return dict(run=catalog["run"], case=case,
+        gaps = [row for row in catalog.get("gaps", []) if row.get("case_id") == case_id]
+        known = {row.get("quantity") for row in gaps}
+        gaps.extend(row for row in bindings_gaps if row["quantity"] not in known)
+        return dict(run=catalog["run"], case=case, gaps=gaps,
                     evidence_ids=[row["evidence_id"] for row in catalog.get("series", [])
-                                  if row["case_id"] == case_id and not bindings_gaps],
-                    gaps=[row for row in catalog.get("gaps", []) if row.get("case_id") == case_id] + bindings_gaps)
+                                  if row["case_id"] == case_id and not bindings_gaps])
     if action == "get_solver_diagnostics":
         return _diagnostics(catalog, route, record, **kwargs)
     if action == "get_plot":

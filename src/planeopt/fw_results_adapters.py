@@ -293,10 +293,22 @@ def successor(record, catalog):
                                     reason="The saved comparison does not match its parent and child references."))
         return
     evidence_id, other_evidence_id = after.get("evidence_id"), before.get("evidence_id")
-    status = "available" if evidence_id and other_evidence_id else "partial"
+    current_ids = {row["evidence_id"] for row in catalog["series"] if row["case_id"] == after["case_id"]}
+    description = comparison.get("basis")
+    basis = description if description in ("fixed_angle", "matched_lift") else None
+    # This is the direct-case repeat published by successor investigations. The read still
+    # checks each saved condition and its outcome before allowing an overlay.
+    if basis is None and before.get("case_id") == after["case_id"]:
+        basis = "fixed_angle"
+    available = bool(evidence_id in current_ids and other_evidence_id and basis)
+    reason = None if available else before.get("omission") or after.get("omission") or (
+        "The saved comparison needs both retained strip series and a declared matching basis.")
     catalog["comparisons"].append(dict(
-        comparison, status=status, case_id=after.get("case_id"), evidence_id=evidence_id,
-        other_run_id=before["run_id"], other_case_id=before.get("case_id"), other_evidence_id=other_evidence_id,
+        comparison, status="available" if available else "unavailable", reason=reason,
+        basis=basis, description=description, case_id=after["case_id"],
+        evidence_id=evidence_id if evidence_id in current_ids else None,
+        other_run_id=before["run_id"], other_case_id=before.get("case_id"),
+        other_evidence_id=other_evidence_id if available else None,
     ))
 
 
@@ -489,10 +501,16 @@ _MISSION_PART = re.compile(r"evidence-\d+\.zip")
 _MAX_MISSION_BLOB = 32 * 1024 * 1024
 
 
+class EvidenceUnavailable(EvidenceError):
+    """A saved evidence reference could not be read because the artifact is absent."""
+
+
 def _index_blob(index, key):
     if not isinstance(key, str) or not SHA256.fullmatch(key):
         raise EvidenceError("Invalid legacy evidence hash")
-    name = index.get(key)
+    if key not in index:
+        raise EvidenceUnavailable("The saved evidence member has no partition mapping")
+    name = index[key]
     if not isinstance(name, str) or not _MISSION_PART.fullmatch(name):
         raise EvidenceError("Invalid legacy evidence partition")
     return dict(sha256=key, part=name)
@@ -513,8 +531,10 @@ def mission_blob(route, descriptor):
             raise EvidenceError("Legacy evidence member exceeds the read limit")
         with gzip.GzipFile(fileobj=BytesIO(compressed)) as stream:
             raw = stream.read(_MAX_MISSION_BLOB + 1)
-    except (BadZipFile, EOFError, KeyError, OSError, ZlibError) as error:
-        raise EvidenceError("Saved benchmark evidence member is unavailable") from error
+    except (FileNotFoundError, KeyError) as error:
+        raise EvidenceUnavailable("Saved benchmark evidence member is unavailable") from error
+    except (BadZipFile, EOFError, OSError, ZlibError) as error:
+        raise EvidenceError("Saved benchmark evidence member is corrupt or unreadable") from error
     if len(raw) > _MAX_MISSION_BLOB or sha256(raw).hexdigest() != key:
         raise EvidenceError("Benchmark evidence integrity check failed")
     return raw
@@ -570,10 +590,15 @@ def mission_point(record, route, case):
             raise EvidenceError("The saved case state does not match its observation checksum.")
         if evidence.get(case_id) or indexed.get("execution") == "reused":
             _checked_mission_case(record, route, case_id)
+    except EvidenceUnavailable as error:
+        reason = str(error)
+        retained = {"point": {}, "condition": {}} if case["observation_verified"] is not True else {}
+        return (dict(case, **retained) | {"dense_binding": "incomplete", "dense_binding_reason": reason},
+                [dict(case_id=case_id, quantity="dense operating point", status="unavailable", reason=reason)])
     except EvidenceError as error:
         reason = str(error)
         return (dict(case, support="unavailable", status="unavailable", state="evidence-mismatch",
-                     observation_verified=False, reason=reason, point={}, condition={}),
+                     observation_verified=False, dense_binding="mismatch", reason=reason, point={}, condition={}),
                 [dict(case_id=case_id, quantity="saved case binding", status="unavailable", reason=reason)])
     return case, []
 
@@ -604,10 +629,18 @@ def mission_raw(route, record, descriptor):
     keys = [capture["state"]] if capture.get("state") else []
     keys.extend(capture.get("intermediate_states") or [])
     index = mappings(record.get("blob_index"))
+    missing = None
+    found = False
     for key in keys:
         try:
-            saved = json.loads(mission_blob(route, _index_blob(index, key)))
+            payload = mission_blob(route, _index_blob(index, key))
+            found = True
+            saved = json.loads(payload)
+        except EvidenceUnavailable as error:
+            missing = error
+            continue
         except (UnicodeError, ValueError):
+            found = True
             continue
         if not isinstance(saved, dict) or type(saved.get("state_id")) is not int or saved["state_id"] != state_id:
             continue
@@ -624,6 +657,8 @@ def mission_raw(route, record, descriptor):
             if not compared or fields(saved, compared) != compared or saved.get("condition") != final.get("condition"):
                 continue
         return mission_blob(route, descriptor)
+    if missing and not found:
+        raise missing
     raise EvidenceError("Saved raw artifact does not match the captured AVL state and owning case")
 
 
@@ -644,7 +679,7 @@ def _check_source_case(records, evidence, case_id):
             raise EvidenceError("Saved reuse does not match its declared direct source and observation hashes")
     source_blob = mappings(evidence.get(source_id)).get("case")
     if source_blob is None:
-        raise EvidenceError("Dense operating point is absent from the saved case evidence index")
+        raise EvidenceUnavailable("Dense operating point is absent from the saved case evidence index")
     full = observation.get("full")
     if not isinstance(full, str) or not SHA256.fullmatch(full):
         raise EvidenceError("Dense operating point lacks its saved full observation hash")
@@ -712,11 +747,14 @@ def mission_inventory(record, catalog, route):
         name = descriptor["part"]
         if name not in parts:
             try:
-                parts[name] = owned_path(route / name).is_file()
-            except EvidenceError:
-                parts[name] = False
-        if not parts[name]:
-            raise EvidenceError("Indexed evidence partition is unavailable in this run")
+                part = owned_path(route / name)
+            except EvidenceError as error:
+                parts[name] = error
+            else:
+                parts[name] = None if part.is_file() else EvidenceUnavailable(
+                    "Indexed evidence partition is unavailable in this run")
+        if parts[name] is not None:
+            raise parts[name]
         return descriptor
 
     def gap(case_id, quantity, error):
@@ -817,15 +855,20 @@ def bound_flow5_overview(record, route, read_overview):
         case = mappings(records.get(case_id))
         full = mappings(case.get("observation_hashes")).get("full")
         mismatch = not identity_matches
+        checked_state = sparse_observation_status(case) if selection else None
+        dense_binding = "verified"
         if selection:
             mismatch |= (case.get("id") != case_id or type(state_id) is not int
                          or mappings(case.get("state")).get("state_id") != state_id
-                         or sparse_observation_status(case) is False)
+                         or checked_state is False)
         if compare:
             mismatch |= compare.get("case_id") != case_id
         if not mismatch and selection and mappings(record.get("evidence")).get(case_id):
             try:
                 _checked_mission_case(record, route, case_id)
+            except EvidenceUnavailable:
+                dense_binding = "incomplete"
+                mismatch = checked_state is not True
             except EvidenceError:
                 mismatch = True
         if binding or saved["status"] == "compared":
@@ -841,7 +884,12 @@ def bound_flow5_overview(record, route, read_overview):
             saved["evidence_links"] = fields(saved["evidence_links"], ("Selection evidence",))
             saved.pop("discrepancies", None)
         elif binding and saved["status"] == "compared":
-            saved["binding_verified"] = True
+            saved["binding_verified"] = dense_binding == "verified"
+            saved["index_binding_verified"] = True
+            saved["dense_binding"] = dense_binding
+            if dense_binding == "incomplete":
+                saved["warnings"].append("The saved scalar warning is indexed. Dense AVL evidence is unavailable.")
+                saved["evidence_links"].pop("Span loads and wake", None)
     return overview
 
 
@@ -851,12 +899,13 @@ def flow5(record, catalog, overview):
     for phase, saved in overview["phases"].items():
         selected = saved.get("selected") or {}
         case_id = selected.get("case_id")
-        if saved.get("binding_verified") is False:
+        incomplete = saved.get("dense_binding") == "incomplete"
+        if saved.get("binding_verified") is False and not incomplete:
             catalog["gaps"].append(dict(case_id=mappings(saved.get("reported_selection")).get("case_id"),
                                         quantity=f"flow5 {phase} binding", status="unavailable",
                                         reason=saved["warnings"][0]))
             continue
-        if saved.get("binding_verified") is not True and saved["status"] == "compared":
+        if saved.get("binding_verified") is not True and not incomplete and saved["status"] == "compared":
             catalog["gaps"].append(dict(case_id=case_id, quantity=f"flow5 {phase} binding", status="unavailable",
                                         reason="The legacy diagnostic has no verifiable mission binding."))
             continue
@@ -864,8 +913,8 @@ def flow5(record, catalog, overview):
         distribution = mappings(comparison.get("distribution"))
         columns = distribution.get("columns")
         ids = [row["evidence_id"] for row in catalog["series"]
-               if row["case_id"] == case_id and row["quantity"] == "native-strips"]
-        if (case_id and any(row["case_id"] == case_id for row in catalog["cases"])
+               if not incomplete and row["case_id"] == case_id and row["quantity"] == "native-strips"]
+        if (not incomplete and case_id and any(row["case_id"] == case_id for row in catalog["cases"])
                 and columns and distribution.get("projected_strips")):
             rows = [dict(zip(columns, row, strict=True)) for row in distribution["projected_strips"]]
             for i, row in enumerate(rows):
@@ -885,7 +934,8 @@ def flow5(record, catalog, overview):
         saved["evidence_ids"] = ids
         details = saved.get("discrepancies", {})
         reference = dict(criterion="flow5", phase=phase, case_id=case_id, state_id=selected.get("state_id"),
-                         evidence_links=saved["evidence_links"], diagnostic_only=True, inspect=ids)
+                         evidence_links=saved["evidence_links"], diagnostic_only=True, inspect=ids,
+                         dense_binding=saved.get("dense_binding"))
         for key, value, label in (
             ("pitch_discrepancy", "hypothetical_pitch_residual_nm",
              "The hypothetical flow5 pitch residual exceeds the pitch tolerance."),

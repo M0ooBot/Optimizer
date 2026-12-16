@@ -117,15 +117,23 @@ def test_compact_full_mcp_reader_returns_same_data_with_native_plot(tmp_path, mo
     assert index.read_bytes() == original
 
 
-@pytest.mark.parametrize("stale", [None, "identity", "selected_state", "compared_case", "state_hash"])
+@pytest.mark.parametrize("stale", [
+    None, "identity", "selected_state", "compared_case", "state_hash",
+    "missing_partition", "corrupt_partition", "swapped_case",
+])
 def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, stale):
+    import gzip
+    from hashlib import sha256
+    from zipfile import ZipFile
+
     from planeopt.fw_results_adapters import saved_fingerprint
     from planeopt.mvp_server import mission_stability_summary
 
     design = tmp_path / "design"
     source = {
-        "cruise": dict(id="cruise", execution="dispatched", phase="cruise", mode="off", state=dict(status="supported", state_id=7),
-                       condition=dict(day="warm", mass_case="expected", placement="forward")),
+        "cruise": dict(id="cruise", execution="dispatched", phase="cruise", mode="off", state=dict(status="supported", state_id=7, loads=dict(support="direct")),
+                       condition=dict(day="warm", mass_case="expected", placement="forward"),
+                       checks=dict(W12=dict(assessment="fail"))),
         "gap": dict(execution="declared-gap", dispatch_gap="Not requested", state=dict(status="unresolved")),
         "unresolved": dict(execution="dispatched", state=dict(status="unresolved", aero_status="supported",
                                                                gap="Profile support")),
@@ -155,10 +163,21 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
         flow["comparisons"]["cruise"]["case_id"] = "gap"
     elif stale == "state_hash":
         binding["state_sha256"] = "0"*64
-    _write_result(design, "b19", "mission", kind="mission", mission={}, counts={"native_invocations": 8},
-                  mission_result=dict(records=source, identity=identity, identity_data=identity_data,
-                                      report=dict(grid=dict(status="inconclusive"))), flow5=flow,
-                  jobs=[dict(submitted=10., started=11.5)])
+    archive = {}
+    if stale in ("missing_partition", "corrupt_partition", "swapped_case"):
+        dense = dict(source["cruise"], id="foreign" if stale == "swapped_case" else "cruise")
+        payload = json.dumps(dense).encode()
+        digest = sha256(payload).hexdigest()
+        archive.update(evidence={"cruise": {"case": digest}}, blob_index={digest: "evidence-000.zip"})
+    published = _write_result(design, "b19", "mission", kind="mission", mission={}, counts={"native_invocations": 8},
+                              mission_result=dict(records=source, identity=identity, identity_data=identity_data,
+                                                  report=dict(grid=dict(status="inconclusive"))), flow5=flow,
+                              jobs=[dict(submitted=10., started=11.5)], **archive)
+    if stale == "corrupt_partition":
+        published.with_name("evidence-000.zip").write_bytes(b"invalid zip")
+    elif stale == "swapped_case":
+        with ZipFile(published.with_name("evidence-000.zip"), "w") as part:
+            part.writestr(digest, gzip.compress(payload))
     index = inspect_saved(design, "mission", "list_results")
     assert index["summary"]["mission"]["state_counts"] == dict(supported=1, **{
         "declared-gap": 1, "unresolved": 1, "reused": 1, "estimate-only": 1,
@@ -170,11 +189,28 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
         "alias": "available", "estimate": "partial",
     }
     assert next(c for c in index["cases"] if c["case_id"] == "alias")["shared_from"] == "cruise"
+    flow_phase = mission_stability_summary(design, "mission")["flow5"]["phases"]["cruise"]
+    if stale == "missing_partition":
+        point = inspect_saved(design, "mission", "get_operating_point", case_id="cruise")
+        assert point["case"]["observation_verified"] and point["case"]["dense_binding"] == "incomplete"
+        assert point["case"]["point"]["checks"]["W12"]["assessment"] == "fail"
+        assert point["case"]["condition"]["day"] == "warm" and point["case"]["support"] == "available"
+        assert not point["evidence_ids"] and len(point["gaps"]) == 1
+        assert flow_phase["status"] == "compared" and flow_phase["dense_binding"] == "incomplete"
+        assert flow_phase["index_binding_verified"] and not flow_phase["binding_verified"]
+        warning, = index["warnings"]
+        assert warning["value"] == -.2 and warning["dense_binding"] == "incomplete"
+        assert not warning["plot_ids"] and not index["plots"]
+        assert len(index["gaps"]) == 4 and all(gap["quantity"] != "flow5 cruise binding" for gap in index["gaps"])
+        return
     if stale:
-        assert not index["plots"] and not index["warnings"]
+        assert not any("flow5" in plot["quantity"] for plot in index["plots"]) and not index["warnings"]
         assert len(index["gaps"]) == 4
-        flow_phase = mission_stability_summary(design, "mission")["flow5"]["phases"]["cruise"]
         assert flow_phase["status"] == "unavailable" and "discrepancies" not in flow_phase
+        if stale in ("corrupt_partition", "swapped_case"):
+            point = inspect_saved(design, "mission", "get_operating_point", case_id="cruise")
+            assert point["case"]["dense_binding"] == "mismatch"
+            assert not point["case"]["point"] and not point["evidence_ids"]
         return
     assert len(index["gaps"]) == 3
     warning, = index["warnings"]
@@ -352,8 +388,10 @@ def test_mission_dense_evidence_binding_is_scoped_and_independently_available(tm
         assert native("alias")["source_case_id"] == "a"
 
 
-@pytest.mark.parametrize("layout", ["bare", "joined", "unknown_joint"])
-def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_path, layout):
+@pytest.mark.parametrize("layout, parent_capture", [
+    ("bare", True), ("joined", True), ("unknown_joint", True), ("bare", False),
+])
+def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_path, layout, parent_capture):
     from hashlib import sha256
 
     from planeopt.fw_successor_store import save_successor_run
@@ -404,14 +442,28 @@ def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_pa
                    bindings=dict(input_hashes=hashes),
                    cases=[dict(case_id=case_id, status="completed", loads=loads)])
     fields = dict(case_id=case_id, evidence_id=evidence_id)
-    comparison = dict(before=dict(run_id="parent", **fields), after=dict(run_id="child", **fields))
-    for run_id, extra in [("parent", {}), ("child", dict(parent_run_id="parent", comparison=comparison))]:
+    note = "Same direct finned cruise case with matching input, model, policy and solver bindings"
+    state = loads["state"]
+    comparison = dict(
+        before=dict(run_id="parent", case_id=case_id, status="completed", state=state,
+                    evidence_id=evidence_id if parent_capture else None,
+                    omission=None if parent_capture else "capture_disabled"),
+        after=dict(run_id="child", status="completed", omission=None, state=state, **fields),
+        basis=note, load_read_tool="get_spanwise_data", point_read_tool="get_operating_point",
+    )
+    for run_id, extra in [("parent", dict(evidence_capture=parent_capture)),
+                          ("child", dict(parent_run_id="parent", comparison=comparison))]:
         save_successor_run(design, dict(fixture, run_id=run_id, **extra), inputs=snapshot, artifacts=None,
                            check=lambda: None, run_id=run_id)
     filtered = inspect_saved(design, "child", "list_results", quantity="native-strips", support="available")
     assert [item["plot_id"] for item in filtered["plots"]] == [evidence_id]
     item, = inspect_saved(design, "child", "list_results", section="comparisons")["comparisons"]
-    assert item["other_run_id"] == "parent"
+    assert item["other_run_id"] == "parent" and item["basis"] == "fixed_angle" and item["description"] == note
+    if not parent_capture:
+        assert item["status"] == "unavailable" and item["reason"] == item["before"]["omission"] == "capture_disabled"
+        assert item["other_evidence_id"] is None
+        return
+    assert item["status"] == "available"
     result = inspect_saved(design, "child", "compare_distributions", **fields, other_run_id="parent",
                            other_case_id=case_id, other_evidence_id=evidence_id)
     if layout == "unknown_joint":
