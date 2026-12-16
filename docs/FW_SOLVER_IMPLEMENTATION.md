@@ -2,7 +2,7 @@
 
 Draft for the successor development solver · 15 December 2026
 
-**M0 through M4 are complete for their defined scope.** Start M5 from the [implementation handoff](#4-m5-implementation-handoff). Measure each increment on the designer's machine before tuning the next one. Aim for the first useful aerodynamic observation within 60 seconds and a complete routine assessment in 180–300 seconds. Let valid work finish beyond five minutes.
+**M5 has completed its two B19 timing campaigns.** Review the [decision, evidence and open performance targets](studies/fw-integration/m5/README.md). The path remains experimental. The [original handoff](#4-m5-implementation-handoff) records the starting requirements. Measure each increment on the designer's machine before tuning the next one. Aim for the first useful aerodynamic observation within 60 seconds and a complete routine assessment in 180–300 seconds. Let valid work finish beyond five minutes.
 
 The [architecture](FW_SOLVER_ARCHITECTURE.md) defines the engineering decisions. The [execution walkthrough](FW_ROUTINE_EXECUTION.md) defines the routine experiments. The [results contract](FW_RESULTS_AND_DIAGNOSTICS.md) defines what must survive every calculation. This document orders implementation and defines the evidence required to advance. Milestone numbers describe delivery order. At runtime independent calculations overlap.
 
