@@ -7,6 +7,7 @@ The planning baseline is `af00dada76fa7b86069274c3127081b4c7b7c4c1`, whose paren
 | Initial selection | 59 passed and 2 failed in 67.30 s. The in-process legacy parent/child and legacy/M1 rollback tests both failed at `screen_design` before dispatch. Direct `FastMCP.call_tool` supplies a context object without a transport request. The progress wrapper tried to access that request unconditionally. |
 | Focused repair check | 3 passed in 30.81 s. Both existing tests passed, and an actual MCP session still received progress for the estimated-roll parent and its direct child. |
 | Full repeat | 61 passed in 71.17 s. The exact initial selection completed with no skips. |
+| Integrated M9 schedule-only repeat | 61 passed in 73.06 s with no skips at `de3bd999c077e7c7dbba3ab9d10bd3a967fa283a`, the M7 import of `4513094040ea45a9b599a9c9bec1fb7d4f1aaff3`. |
 
 The correction handles the absence of transport context during the lookup and delegates without a progress callback. An existing client progress token still receives progress through the original path. Exceptions from the tool continue to propagate.
 
