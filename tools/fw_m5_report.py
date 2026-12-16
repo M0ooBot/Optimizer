@@ -443,13 +443,14 @@ def report(root, output, round_name):
                                                       native_folders=[root / f"{name}-{arm}" for arm in arms]
                                                       if followup else None,
                                                       native_audit_frozen=kind == campaign.NATIVE_AVL)
+    recurring_output = output.parent if followup else output
     summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
                    timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
                    target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,
-                   recurring_crosscheck=recurring(output, round_name, loaded, arms=manifest["arms"]), new_solver_calls=0)
+                   recurring_crosscheck=recurring(recurring_output, round_name, loaded, arms=manifest["arms"]), new_solver_calls=0)
     if followup:
         summary["recurring_other_rounds"] = {
-            name: recurring(output, name, loaded, arms=manifest["arms"])
+            name: recurring(recurring_output, name, loaded, arms=manifest["arms"])
             for name, _ in campaign.comparison_order(manifest) if name != round_name
         }
         fields = ("last_grid_case_s", "last_cruise_case_s", "first_launch_case_s",
