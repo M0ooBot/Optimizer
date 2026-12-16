@@ -1,8 +1,10 @@
 import asyncio
-from io import BytesIO
+from contextlib import nullcontext, redirect_stderr
+from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+from subprocess import run
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -10,6 +12,7 @@ import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 import api_driver as study
+from bind_mode import bind_mode
 
 
 PLAN_SHA = "a" * 64
@@ -201,20 +204,28 @@ class InstalledApiSeamTests(unittest.IsolatedAsyncioTestCase):
 
 
 class CaptureTests(unittest.IsolatedAsyncioTestCase):
-    async def capture(self, process, mode=study.ORDINARY):
+    async def capture(self, process, mode=study.ORDINARY, observer_alive=None):
         self.scratch = TemporaryDirectory()
         self.addCleanup(self.scratch.cleanup)
         self.output = Path(self.scratch.name)
         self.wire, self.receipts = BytesIO(), BytesIO()
         clock = iter((10, 20, 30, 40, 50, 60))
         return await study.capture(process, mode, PLAN_SHA, REQUEST, PREVIEW, self.output,
-                                   self.wire, self.receipts, clock=lambda: next(clock))
+                                   self.wire, self.receipts, clock=lambda: next(clock),
+                                   observer_alive=observer_alive or Mock())
 
     async def test_exact_request_and_distinct_receipt_boundaries(self):
         exchange = [READY, {"record": "event", "event": EVENT}, {"record": "response", "result": RESULT}]
         process = simulated_child(exchange)
-        rows, result, outcome = await self.capture(process)
+        def assert_unsubmitted():
+            self.assertEqual(process.stdin.submitted.getvalue(), b"")
+            self.assertEqual(self.receipts.getvalue(), b"")
+
+        observer = Mock(side_effect=assert_unsubmitted)
+        rows, result, outcome = await self.capture(process, observer_alive=observer)
+        observer.assert_called_once_with()
         self.assertEqual(rows[0]["schema"], study.SCHEMA)
+        self.assertIs(rows[0]["observer_checked_at_submission"], True)
         self.assertEqual([row["at_ns"] for row in rows], [20, 30, 40])
         self.assertEqual([json.loads(line) for line in self.wire.getvalue().splitlines()], exchange)
         self.assertEqual(result, RESULT)
@@ -243,9 +254,21 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_startup_binding_fails_before_submitting(self):
         process = simulated_child([dict(READY, plan_sha256="different")])
+        observer = Mock()
         with self.assertRaisesRegex(ValueError, "startup"):
-            await self.capture(process)
+            await self.capture(process, observer_alive=observer)
+        observer.assert_not_called()
         self.assertEqual(process.stdin.submitted.getvalue(), b"")
+
+    async def test_dead_observer_prevents_request_and_submission_record(self):
+        process = simulated_child([READY])
+        observer = Mock(side_effect=RuntimeError("observer ended"))
+        with self.assertRaisesRegex(RuntimeError, "observer ended"):
+            await self.capture(process, observer_alive=observer)
+        observer.assert_called_once_with()
+        self.assertEqual(process.stdin.submitted.getvalue(), b"")
+        self.assertEqual(self.receipts.getvalue(), b"")
+        self.assertEqual(json.loads(self.wire.getvalue()), READY)
 
     async def test_capture_rejects_sink_response_and_late_events(self):
         response = {"record": "response", "result": RESULT}
@@ -283,6 +306,58 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
 
 
 class PrivatePathAndComparisonTests(unittest.TestCase):
+    def test_mode_binder_help_works_in_isolated_python(self):
+        command = [sys.executable, "-I", "-B", str(study.HERE / "bind_mode.py"), "--help"]
+        result = run(command, capture_output=True, text=True, check=True)
+        self.assertIn("--mode", result.stdout)
+
+    def test_cli_requires_live_supervisor_before_starting_controller(self):
+        flags = ["api_driver.py", "--mode", study.ORDINARY, "--plan", "plan.json",
+                 "--plan-sha256", PLAN_SHA, "--output", "capture"]
+        with patch.object(sys, "argv", flags), patch.object(study, "run_with_signals") as runner:
+            with redirect_stderr(StringIO()) as error, self.assertRaises(SystemExit):
+                study.main()
+        self.assertIn("validated resource observer", error.getvalue())
+        runner.assert_not_called()
+
+    def test_cli_forwards_shared_gate_probe_to_controller(self):
+        flags = ["api_driver.py", "--mode", study.ORDINARY, "--plan", "plan.json",
+                 "--plan-sha256", PLAN_SHA, "--output", "capture", "--study-gate-fd", "42"]
+        observer = Mock()
+        gate = Mock(return_value=nullcontext(observer))
+        module = SimpleNamespace(launch_gate=gate)
+        with (patch.object(sys, "argv", flags), patch.dict(sys.modules, launch_pilot=module),
+              patch.object(study, "run_with_signals", new_callable=AsyncMock, return_value=0) as runner):
+            self.assertEqual(study.main(), 0)
+        gate.assert_called_once_with(42)
+        runner.assert_awaited_once_with(Path("plan.json"), PLAN_SHA, study.ORDINARY, Path("capture"), None,
+                                        observer_alive=observer)
+
+    def test_plan_binding_validates_new_exact_bytes_and_never_rebinds(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            base, output = folder / "pilot.json", folder / "study.json"
+            original = b'{"workload":"b19"}\n'
+            base.write_bytes(original)
+
+            def validate(candidate, pin, mode):
+                self.assertEqual(candidate.parent, folder)
+                self.assertEqual(pin, study.transport.digest(candidate))
+                self.assertEqual(mode, study.FULL)
+                self.assertEqual(json.loads(candidate.read_bytes()), {"workload": "b19", "study_mode": study.FULL})
+
+            with patch("bind_mode.approved_plan", side_effect=validate) as approved:
+                pin = bind_mode(base, output, study.FULL)
+            approved.assert_called_once()
+            self.assertEqual(study.transport.digest(output), pin)
+            self.assertEqual(base.read_bytes(), original)
+            with self.assertRaisesRegex(ValueError, "unbound"):
+                bind_mode(output, folder / "rebound.json", study.SINK)
+            with patch("bind_mode.approved_plan", side_effect=ValueError("staged pin mismatch")):
+                with self.assertRaisesRegex(ValueError, "staged pin mismatch"):
+                    bind_mode(base, folder / "failed.json", study.SINK)
+            self.assertCountEqual(list(folder.iterdir()), [base, output])
+
     def test_plan_mode_and_model_rejected_before_staging(self):
         binding = {"arms": {"baseline": {"package_model_sha256": study.MODEL_SHA}}, "study_mode": study.ORDINARY}
         for mode, model in ((study.FULL, study.MODEL_SHA), (study.ORDINARY, "bad")):
@@ -339,6 +414,7 @@ class PrivatePathAndComparisonTests(unittest.TestCase):
                 wire = [dict(READY, mode=mode, plan_sha256=plan_sha)]
                 events = [dict(EVENT)] if mode == study.FULL else [{"event": "case_settled"}]
                 records = [{"record": "submission", "schema": study.SCHEMA, "clock": "monotonic_ns", "mode": mode,
+                            "observer_checked_at_submission": True,
                             "at_ns": 2, "child_ready_ns": 1, "request_sha256": request_sha, "preview_sha256": preview_sha}]
                 for event in events:
                     row = {"record": "event", "event": event}

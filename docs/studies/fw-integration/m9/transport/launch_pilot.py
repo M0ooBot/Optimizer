@@ -97,12 +97,12 @@ def launch_gate(fd):
             os.close(handle)
 
 
-def stop(process):
+def stop(process, *, grace_s=15):
     if process is None or process.poll() is not None:
         return
     process.send_signal(signal.SIGINT)
     try:
-        process.wait(timeout=15)
+        process.wait(timeout=grace_s)
     except TimeoutExpired:
         try:
             os.killpg(process.pid, signal.SIGKILL)
@@ -190,8 +190,9 @@ def stop_tracked(path, pilot_pid):
             os.close(handle)
 
 
-def launch(args):
-    require(sys.platform == "linux" and hasattr(os, "pidfd_open"), "Pilot launcher requires Linux pidfd support")
+def supervise(args, script, controller_args, gate_flag, *, controller_grace_s=15):
+    """Supervise one fixed controller and its sibling resource observer."""
+    require(sys.platform == "linux" and hasattr(os, "pidfd_open"), "The guarded launcher requires Linux pidfd support")
     require(0 <= args.observer_cpu and args.observer_cpu not in range(8), "Reserve the observer CPU outside 0–7")
     require(args.disk_tmp.is_absolute() and args.disk_tmp.is_dir(), "Provide a private absolute disk-backed TMPDIR")
     require(not args.output.exists() and not args.samples.exists(), "Use fresh private capture and sample paths")
@@ -208,9 +209,8 @@ def launch(args):
         with parent, child:
             fd = child.fileno()
             python = sys.executable
-            pilot = Popen(["taskset", "-c", "0-7", python, "-I", "-B", str(HERE / "persistent_mcp.py"),
-                           "--pilot", str(args.plan), str(args.output), "--expected-plan-sha256", args.expected_plan_sha256,
-                           "--pilot-gate-fd", str(fd)], env=env, pass_fds=(fd,), start_new_session=True)
+            pilot = Popen(["taskset", "-c", "0-7", python, "-I", "-B", str(script), *controller_args,
+                           gate_flag, str(fd)], env=env, pass_fds=(fd,), start_new_session=True)
             child.close()
             observer = Popen(["taskset", "-c", str(args.observer_cpu), python, "-I", "-B",
                               str(HERE.parent / "resources" / "sample.py"), "capture", "--root", str(pilot.pid),
@@ -222,15 +222,15 @@ def launch(args):
             finally:
                 os.close(pidfd)
         while pilot.poll() is None:
-            require(observer.poll() is None or pilot.poll() is not None, "Resource observer exited during the pilot")
+            require(observer.poll() is None or pilot.poll() is not None, "Resource observer exited during the request")
             sleep(.1)
         require(observer.wait(timeout=30) == 0, "Resource observer process failed")
         observed_cleanup(args.samples)
         clean = True
-        require(pilot.returncode == 0, f"Pilot process exited with status {pilot.returncode}")
+        require(pilot.returncode == 0, f"Controller process exited with status {pilot.returncode}")
     finally:
         try:
-            stop(pilot)
+            stop(pilot, grace_s=controller_grace_s)
         finally:
             try:
                 if not clean and pilot is not None:
@@ -240,6 +240,12 @@ def launch(args):
                     stop(observer)
                 finally:
                     signal.signal(signal.SIGTERM, original_term)
+
+
+def launch(args):
+    supervise(args, HERE / "persistent_mcp.py",
+              ["--pilot", str(args.plan), str(args.output), "--expected-plan-sha256", args.expected_plan_sha256],
+              "--pilot-gate-fd")
 
 
 def main():

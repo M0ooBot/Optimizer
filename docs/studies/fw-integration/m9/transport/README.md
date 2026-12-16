@@ -66,10 +66,14 @@ TMPDIR="$DISK_TMP" "$SERVER_PYTHON" -I -B "$study/launch_pilot.py" "$PILOT_PLAN"
 
 The launcher cancels an active pilot on observer failure, Ctrl-C or SIGTERM. Successful exit requires a completed pilot, clean MCP teardown and a terminal resource record confirming the tracked tree is gone. On abnormal exit it first interrupts the client, then attempts emergency cleanup of any sampled descendants whose live PID and start ticks still match. The MCP service starts its own process group, and a descendant can escape periodic sampling. Independently verify that the pilot service, guardian and native workers have all exited before releasing the reservation, including after emergency cleanup. The default observer has no unused-claims feed, so claim-adjusted headroom remains unknown. Keep full raw transport evidence with its installation paths private. Publish only a redacted or compact audit with provenance and the exact bindings, and keep the pilot separate from any later paired attempt.
 
+## One isolated study control
+
+`launch_study.py` uses the same supervisor for one independently reviewed direct API or publication control. It binds the exact plan digest and mode before startup. The study controller checks the observer again before it hands the request to the isolated service process. Follow the [study procedure](../study/README.md) for mode-specific plan binding and offline comparison.
+
 ## Offline tests
 
 ```powershell
 python -B -m unittest discover -s docs/studies/fw-integration/m9/transport -p 'test_*.py' -v
 ```
 
-The tests use fake MCP sessions, mocked venv discovery, and local temporary files. They exercise retained lifetimes, serial order and rotation, wire payload preservation, partial and failed outcomes, rejection of unregistered binaries, and installed wheel identity checks without launching MCP or the numerical service.
+The tests use fake MCP sessions, mocked venv discovery, and local temporary files. They exercise retained lifetimes, serial order and rotation, wire payload preservation, partial and failed outcomes, rejection of unregistered binaries, and installed wheel identity checks without launching MCP or the numerical service. The Linux-only study test transfers a real observer process descriptor between inert child processes and checks refusal after observer failure.

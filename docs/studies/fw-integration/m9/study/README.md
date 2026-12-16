@@ -12,18 +12,25 @@ The parent stamps submission immediately before writing the request and timestam
 
 ## Prepare an approved attempt
 
-Use the [nominal B19 pilot procedure](../transport/README.md) to stage the exact stock deployment and obtain a fresh nominal preview. Prepare one private draft plan per mode using `prepare_pilot.py`. Add a top-level `study_mode` matching the requested mode before review. The study checks the complete plan digest, exact corrected M7 wheel and model, B19 request, installed wheel payload, reviewed dependency roots, stock AVL and Flow5 pins. Each mode requires its own reviewed digest and separately staged public design. The publication modes also require a private study root containing the design and a file named `.m9-publication-study` with the single LF-terminated line `fw-m9-private-publication-study-v1`.
+Use the [nominal B19 pilot procedure](../transport/README.md) to stage the exact stock deployment and obtain a fresh nominal preview. Generate a private draft for each separately staged public design with `prepare_pilot.py`. The mode binder writes a fresh draft with exactly one mode and prints its SHA-256 for independent review. The live driver checks that reviewed digest, the exact corrected M7 wheel and model, the B19 request, installed wheel payload, reviewed dependency roots, stock AVL and Flow5 pins. The publication modes also require a private study root containing the design and a file named `.m9-publication-study` with the single LF-terminated line `fw-m9-private-publication-study-v1`.
 
-Keep the private plans, temporary files, logs and captures on WSL-native storage. Public design and catalog trees and official run publication may be on the reviewed D: mount. Use the same filesystem and matching fresh public inputs for each arm. Keep the output folder outside both staged design and catalog roots. Independently review scratch space, host reservation and full-tree resource sampling before any launch. Use the [process-tree observer](../resources/README.md) as a sibling on a separately reserved CPU, starting before submission, and retain the cleanup evidence. This driver does not implement the MCP pilot launcher's observer handshake.
+Keep the private plans, temporary files, logs and captures on WSL-native storage. Public design and catalog trees and official run publication may be on the reviewed D: mount. Use the same filesystem and matching fresh public inputs for each arm. Keep the output folder outside both staged design and catalog roots. Independently review scratch space and host reservation before any launch.
 
 ```sh
-study=docs/studies/fw-integration/m9/study
-taskset -c 0-7 "$SERVER_PYTHON" -I -B "$study/api_driver.py" \
-  --mode ordinary --plan "$ORDINARY_PLAN" --plan-sha256 "$ORDINARY_PLAN_SHA" \
-  --output "$NEW_ORDINARY_CAPTURE"
+m9=docs/studies/fw-integration/m9
+study="$m9/study"
+"$SERVER_PYTHON" -I -B "$study/bind_mode.py" "$B19_PLAN_DRAFT" "$MODE_PLAN" --mode "$MODE"
 ```
 
-For either publication mode, supply the matching mode, plan, reviewed digest and fresh output, plus `--study-root "$PRIVATE_STUDY_ROOT"`. The controller sends termination on timeout or cancellation and records what it observed of the child exit. Verify that the full descendant tree is gone from the independent resource evidence before releasing the host reservation. A failure after a successful normal publication can leave an official run folder, so retain the attempt and inspect that folder before any separately authorized retry.
+The shared supervisor pins the controller to CPUs 0–7 and launches the [process-tree observer](../resources/README.md) on the separately reserved observer CPU. It waits for a validated initial sample before releasing the controller. The controller checks the observer's live process descriptor immediately before writing the request. A missing gate or dead observer prevents submission. The child entry point is the controller's internal stdin/stdout protocol. Use the supervised launcher with the independently reviewed mode plan digest and fresh capture and sample paths.
+
+```sh
+TMPDIR="$DISK_TMP" "$SERVER_PYTHON" -I -B "$m9/transport/launch_study.py" "$MODE_PLAN" "$NEW_CAPTURE" \
+  --mode "$MODE" --expected-plan-sha256 "$MODE_PLAN_SHA" --disk-tmp "$DISK_TMP" \
+  --observer-cpu "$OBSERVER_CPU" --samples "$PRIVATE_RESOURCE_SAMPLES"
+```
+
+Add `--study-root "$PRIVATE_STUDY_ROOT"` for either publication mode. The controller sends termination on timeout or cancellation and records what it observed of the child exit. The supervisor requires a terminal observer record on successful exit. Verify that the full descendant tree is gone before releasing the host reservation. A failure after a successful normal publication can leave an official run folder, so retain the attempt and inspect that folder before any separately authorized retry.
 
 ## Review the receipts
 
@@ -46,4 +53,4 @@ python -B "$study/api_driver.py" \
 python -B -m unittest discover -s docs/studies/fw-integration/m9/study -p 'test_*.py' -v
 ```
 
-The tests use in-memory installed API, process and stream doubles. They exercise deployment-argument propagation, receipt ordering, failed child exit and cancellation, strict audit failure, sink exclusion, split staging, and offline cross-arm artifact verification. No live request was run for this implementation.
+The tests use in-memory installed API, process and stream doubles. They exercise mode binding, observer failure before submission, deployment-argument propagation, receipt ordering, failed child exit and cancellation, strict audit failure, sink exclusion, split staging, and offline cross-arm artifact verification. No live request was run for this implementation.

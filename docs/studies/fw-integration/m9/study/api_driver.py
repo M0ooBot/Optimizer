@@ -186,7 +186,8 @@ async def child(plan_path, plan_sha, mode, study_root, wire, reader):
     return 2 if scope.cancel_called else 0
 
 
-async def capture(process, mode, plan_sha, request, preview, artifacts, wire, receipts, *, clock=monotonic_ns):
+async def capture(process, mode, plan_sha, request, preview, artifacts, wire, receipts, *, observer_alive,
+                  clock=monotonic_ns):
     """Timestamp full JSONL arrivals before decoding or storing their payloads."""
     rows = []
     result = outcome = None
@@ -210,8 +211,10 @@ async def capture(process, mode, plan_sha, request, preview, artifacts, wire, re
                       "Child did not bind its startup to the approved mode and plan")
     submission = transport.canonical({"record": "submit", "request": request}) + b"\n"
     header = dict(schema=SCHEMA, record="submission", child_ready_ns=ready_ns, clock="monotonic_ns",
-                  clock_id=uuid4().hex, mode=mode, request_sha256=sha256(transport.canonical(request)).hexdigest(),
+                  clock_id=uuid4().hex, mode=mode, observer_checked_at_submission=True,
+                  request_sha256=sha256(transport.canonical(request)).hexdigest(),
                   preview_sha256=sha256(transport.canonical(preview)).hexdigest())
+    observer_alive()
     submitted_ns = clock()
     try:
         process.stdin.write(submission)
@@ -324,12 +327,13 @@ async def reap_child(process, wire):
     return "exited" if already_exited else "terminated"
 
 
-async def run(plan_path, plan_sha, mode, output, study_root):
+async def run(plan_path, plan_sha, mode, output, study_root, *, observer_alive):
     assert_affinity()
     raw, plan, root, workload, arm, slot, design, request_raw, preview_raw, request, preview = approved_plan(
         plan_path, plan_sha, mode)
     output, study_root = checked_paths(output, design, transport.resolved_dir(root, slot["catalog"]), mode, study_root)
     python = transport.pinned_file(root, arm["server_python"])
+    transport.require(Path(sys.executable) == python, "Controller needs the reviewed installed interpreter")
     transport.verify_installed_package(python, transport.pinned_file(root, arm["wheel"]),
                                        transport.pinned_file(root, arm["dependency_paths"]))
     output.mkdir(mode=0o700)
@@ -355,7 +359,8 @@ async def run(plan_path, plan_sha, mode, output, study_root):
                 *args, cwd=private, env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
                 stderr=stderr, limit=WIRE_LIMIT, start_new_session=True)
             async with asyncio.timeout(plan.get("transport_timeout_s", transport.DEFAULT_TRANSPORT_TIMEOUT_S)):
-                rows, result, outcome = await capture(process, mode, plan_sha, request, preview, private, wire, receipts)
+                rows, result, outcome = await capture(process, mode, plan_sha, request, preview, private, wire, receipts,
+                                                      observer_alive=observer_alive)
             report.update(audit_capture(mode, rows, request, preview, result, outcome, arm, workload))
             report["child_startup_s"] = (rows[0]["child_ready_ns"] - launched_ns) / 10**9
         except (Exception, asyncio.CancelledError) as error:
@@ -375,13 +380,13 @@ async def run(plan_path, plan_sha, mode, output, study_root):
                (report["status"] != "completed" or report["event_reconciliation"] != "passed")))
 
 
-async def run_with_signals(plan_path, plan_sha, mode, output, study_root):
+async def run_with_signals(plan_path, plan_sha, mode, output, study_root, *, observer_alive):
     assert_affinity()
     loop = asyncio.get_running_loop()
     task = asyncio.current_task()
     loop.add_signal_handler(signal.SIGTERM, task.cancel)
     try:
-        return await run(plan_path, plan_sha, mode, output, study_root)
+        return await run(plan_path, plan_sha, mode, output, study_root, observer_alive=observer_alive)
     finally:
         loop.remove_signal_handler(signal.SIGTERM)
 
@@ -420,7 +425,7 @@ def verified_control(path, mode, plan_sha, audit_sha):
     header, *records = map(json.loads, read("capture.jsonl").splitlines())
     transport.require(ready == {"record": "ready", "mode": mode, "plan_sha256": plan_sha}
                       and header["record"] == "submission" and header["schema"] == SCHEMA and header["mode"] == mode
-                      and header["clock"] == "monotonic_ns"
+                      and header["clock"] == "monotonic_ns" and header.get("observer_checked_at_submission") is True
                       and header["request_sha256"] == sha256(transport.canonical(request)).hexdigest()
                       and header["preview_sha256"] == sha256(transport.canonical(preview)).hexdigest()
                       and len(wire) == len(records),
@@ -475,6 +480,7 @@ def main():
     parser.add_argument("--full-binding", nargs=2, metavar=("PLAN_SHA", "AUDIT_SHA"))
     parser.add_argument("--sink-binding", nargs=2, metavar=("PLAN_SHA", "AUDIT_SHA"))
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--study-gate-fd", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.compare_publication:
         if not args.full_binding or not args.sink_binding:
@@ -491,7 +497,13 @@ def main():
             return asyncio.run(child(args.plan, args.plan_sha256, args.mode, args.study_root, wire, sys.stdin.buffer))
     if args.output is None:
         parser.error("--output is required")
-    return asyncio.run(run_with_signals(args.plan, args.plan_sha256, args.mode, args.output, args.study_root))
+    if args.study_gate_fd is None:
+        parser.error("Use launch_study.py to start the study with a validated resource observer")
+    from launch_pilot import launch_gate
+
+    with launch_gate(args.study_gate_fd) as observer_alive:
+        return asyncio.run(run_with_signals(args.plan, args.plan_sha256, args.mode, args.output, args.study_root,
+                                            observer_alive=observer_alive))
 
 
 if __name__ == "__main__":
