@@ -26,6 +26,14 @@ The [three peer-reviewed audits](https://github.com/M0ooBot/Optimizer/commit/b9d
 
 The [M9 handoff replay](handoff.md) verifies the actual request and preview files against the M7 references and binds all eight sets of saved result and scheduler digests. Evidence staging accounted for 55.24–57.38% of the final response interval. All 48 tests in the timed directory passed together, including the nine handoff controls. The additional records do not clear any failed gate.
 
+## Follow-up with the original B19 results
+
+After the public B06 workload closed, M9 released the eight original B19 saved indexes for restricted local review. The [saved index audit](saved.md) verified the compressed and decompressed bytes and matched every saved result to the corresponding public receipt. Each index contains 151 case projections and 147 mission records. The original files remain outside Git.
+
+The [stability replay](saved_physics.md) checked 33 W2 observations, 24 cruise cases and 192 W12 perturbations per run. All 24 cruise cases fail both W6 and W12 in each attempt. The [decision replay](saved_decisions.md) confirms that 12 of the 48 signed roll probes per attempt lack qualifying parents. The nine stored warnings and the 13 presented by the client count different layers. The reader surfaces two stability failures and two Flow5 pitch discrepancies from the underlying evidence.
+
+These checks confirm the original B19 decision. The indexes expose the physical coefficients used for reconstruction. Dense native evidence, scheduler files, executable bytes at dispatch and raw client streams remain separate verification tasks. The replay supplies no airworthiness or CAD clearance claim.
+
 ## Next evidence
 
-M9 will retrieve the original saved result bodies after B06 closes. Wait for the release notice and verify decompressed bytes against the Git manifest before checking the full decisions. Keep path-bearing originals in restricted local storage. Review B06 and the separate CPU-only control, then require M9 TIMED and an explicit M7 disposition on the failed sign gate and standalone D. Do not pool workloads or reset the sign threshold. Check the frozen deployment and secure execution path before accepting any reservation for private work. The [registered protocol](../PROTOCOL.md) and [split](../SPLIT.md) remain unchanged.
+Review B06 and the separate CPU-only control, then require M9 TIMED and an explicit M7 disposition on the failed sign gate and standalone D. Do not pool workloads or reset the sign threshold. Check the frozen deployment and secure execution path before accepting any reservation for private work. The [registered protocol](../PROTOCOL.md) and [split](../SPLIT.md) remain unchanged.
