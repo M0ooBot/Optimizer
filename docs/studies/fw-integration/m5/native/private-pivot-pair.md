@@ -21,3 +21,8 @@ python -m tools.fw_m5_pivot_pair verify-archive "$portable"
 
 
 The release retains the executed diagnostic wrapper and both original receipt digests. The publication rewrites local filesystem paths and their dependent evidence hashes. Session process identities, host resource observations, interpreter and kernel versions, and component versions remain as provenance. The raw request directories retain their original local paths and hashes in the run workspace.
+## Observed result
+
+Both requests completed on 15 December 2026 and independently replayed all 147 cases and 1,224 evidence blobs. Each arm charged 106 AVL starts and operating points, 48 electrical solves, 300 trim iterations, two flow5 cases and zero retries. The 106 paired attempts matched in lattice, contours, exact command decks and raw numerical outputs. Dense and sparse physical states, VSM and flow5 numerical evidence, and all case and mission decisions matched. The frozen diagnostic, coverage and held-out gates passed. No native process was reused. The result supports numerical parity for this B19 fixture and policy. [Portable release and both original result digests](private-pivot-pair/release/release.json)
+
+The diagnostic ran stock first, followed by a separate private service after stock cleanup. The wider study ran lightweight solver-free fixture tests and an offline evidence replay on CPUs 12–13 during parts of the diagnostic. The pair establishes no timing result. Counters and receipt timestamps are retained for replay.
