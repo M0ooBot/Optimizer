@@ -190,3 +190,31 @@ def test_opening_aliases_and_gap_accounting_follow_one_declared_roster():
     )
     assert stopped["stopped"]
     assert set(stopped["evidence"]) == {first}
+
+
+def test_child_retains_declared_roll_gaps_and_unrelated_flow5():
+    from planeopt.fw_successor_runtime import _diagnostic_results, _selection
+
+    rows = [
+        dict(id="powered", phase="cruise", w4_nominal=True, dispatch_gap=None, primary=True),
+        dict(id="gap", phase="roll", parent="powered", dispatch_gap="Missing pitch band"),
+        dict(id="probe", phase="roll", parent="powered", dispatch_gap=None),
+    ]
+    observations = {row["id"]: dict(execution="declared-gap" if row["dispatch_gap"] else "dispatched",
+                                     shared_from=None, observation_hashes={"full": row["id"]}) for row in rows}
+    parent = dict(mission={"records": observations}, vsm=None, flow5={
+        "enabled": True, "comparisons": {"cruise": {}, "climb": {}},
+        "selection": {"cruise": dict(considered_cases=["powered"], status="selected"),
+                      "climb": dict(considered_cases=["other"], status="selected")},
+    })
+    selected, stale, prior = _selection(rows, ["powered", "powered"], parent)
+    assert selected == {"powered"} and stale == {"probe"}
+    assert set(prior["records"]) == {"gap"}
+    changes = dict(batches=[{"records": {"powered": dict(observation_hashes={"full": "new"})}}])
+    _, flow5 = _diagnostic_results({}, changes, {"gaps": {}}, {}, parent)
+    assert flow5["selection"]["cruise"]["invalidated_by"] == ["powered"]
+    assert set(flow5["comparisons"]) == {"climb"}
+    assert "invalidated_by" not in flow5["selection"]["climb"]
+    assert set(parent["flow5"]["comparisons"]) == {"cruise", "climb"}
+    _, unmatched = _diagnostic_results({}, changes, {"gaps": {"flow5.cruise": "No qualified contour"}}, {}, parent)
+    assert unmatched == parent["flow5"]

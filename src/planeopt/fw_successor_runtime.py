@@ -137,7 +137,8 @@ def _selection(roster, selected, prior):
     changes_common = any(cases[key]["w4_nominal"] or cases[key]["primary"] and cases[key]["phase"] == "launch"
                          for key in chosen)
     invalidated = {row["id"] for row in roster if row["id"] in previous and row["id"] not in chosen
-                   and row["phase"] == "roll" and (changes_common or row["parent"] in chosen)}
+                   and row["phase"] == "roll" and previous[row["id"]]["execution"] in ("dispatched", "estimate-only")
+                   and (changes_common or row["parent"] in chosen)}
     invalidated.update(key for key, record in previous.items() if key not in chosen and record["shared_from"] in chosen)
     retained = {key: record for key, record in previous.items() if key not in chosen | invalidated}
     return chosen, invalidated, dict(prior["mission"], records=retained)
@@ -299,9 +300,9 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
     stale = {key: "Dependent evidence invalidated by direct recheck" for key in sorted(invalidated)}
     omissions.update(stale)
     vsm, flow5 = _diagnostic_results(mission, queued, active_diagnostics, allowances, prior)
-    if prior and flow5 != prior.get("flow5"):
-        stale.update({f"flow5.{phase}": "Dependent flow5 evidence invalidated by a powered recheck"
-                      for phase, value in flow5["selection"].items() if value["status"] != "absent"})
+    if prior and flow5:
+        stale.update({f"flow5.{phase}": value["reason"] for phase, value in flow5["selection"].items()
+                      if value.get("invalidated_by")})
     return dict(status="partial" if queued["stopped"] else "completed", mission=merged, evidence=evidence,
                 vsm=vsm, flow5=flow5, trace=dict(queue=queued["trace"], jobs=queued["jobs"], pool=pool.events,
                                                native_and_observations=ledger.events, peak_rss_bytes=pool.peak_rss_bytes,
@@ -348,10 +349,22 @@ def _count_work(events, merged, evidence, allowances, *, partial):
 def _diagnostic_results(mission, queued, diagnostics, allowances, prior):
     if prior is not None:
         flow5 = prior.get("flow5")
-        if flow5 and any(row["mode"] in ("level", "steady") for batch in queued["batches"]
-                         for row in batch["records"].values()):
-            flow5 = dict(flow5, status="unresolved", reason="Powered recheck invalidated prior comparison selection",
-                         comparisons={})
+        if flow5 and flow5.get("enabled"):
+            records = prior["mission"]["records"]
+            outcomes = {key: row for batch in queued["batches"] for key, row in batch["records"].items()}
+            changed = {key for key, row in outcomes.items()
+                       if row.get("observation_hashes") != records.get(key, {}).get("observation_hashes")}
+            selections = dict(flow5["selection"])
+            comparisons = dict(flow5["comparisons"])
+            for phase, value in selections.items():
+                if affected := changed.intersection(value["considered_cases"]):
+                    if f"flow5.{phase}" in diagnostics["gaps"]:
+                        continue
+                    selections[phase] = dict(value, status="unresolved", selected=None, eligible=[], ties=[],
+                                             invalidated_by=sorted(affected),
+                                             reason="Powered recheck changed inputs to the saved comparison selection")
+                    comparisons.pop(phase, None)
+            flow5 = dict(flow5, selection=selections, comparisons=comparisons)
         return prior.get("vsm"), flow5
     vsm = queued["vsm"]
     if vsm is None and mission.get("low_speed") is not None:
