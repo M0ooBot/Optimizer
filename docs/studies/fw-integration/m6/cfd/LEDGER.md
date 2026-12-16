@@ -20,3 +20,7 @@ The local CFD workbench checkout was at ac09695 with work in progress. Its versi
 | FW-FLOW-02 | [Warm 8 m/s steady climb](../../m4/flow5/README.md) shows −0.102029 N·m hypothetical pitch residual. Keep diagnostic only. | Optimizer team to repeat eligible climb selection and preserve the warning independently of axial agreement. |
 
 For [later results](../../../FW_CFD_DEVELOPMENT_CHECKS.md#optimizer-closure-and-later-cfd-results), record the inspected workbench revision and any study and run IDs, conditions, mesh, solver and transition hashes. Retain previous uncertainty and reopen only affected advice when evidence changes. Flag unmatched geometry, pending or failed cases explicitly. A confirmed defect requires correction and regression evidence or exclusion of the method from adoption.
+
+## 2026-12-15 · M6 read-side checkpoint
+
+[Review of the lift-validation branch and independent replay](REPLAY.md) adds P1-B19SA-COARSE-001 and P1-B19SA-FINE-001 to FW-CFD-01 and the FX paired continuations to FW-CFD-07. Both B19 replays recovered archived values but lack iterative qualification. No measured accuracy or new finned coverage follows. Preserve all ten entries above, their owners, permitted uses and next checks. The archived M3 held-out powered forward cruise and governing power-off aft cruise retain both modeled failures. Continue to require the two signed flow5 pitch warnings separately from axial residuals.
