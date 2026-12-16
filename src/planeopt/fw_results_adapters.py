@@ -960,13 +960,16 @@ def native_comparison(case, dataset, rows, record):
                   for y in (row["y_left_m"], row["y_right_m"])]
     lo, hi = (min(wing_edges), max(wing_edges)) if wing_edges else (0.0, 0.0)
     span = hi if hi > 0 and abs(hi + lo) <= 1e-8 else None
-    section_digest = mappings(bindings.get("input_hashes")).get("sections.json")
+    geometry_hashes = mappings(bindings.get("input_hashes"))
+    section_digest = geometry_hashes.get("sections.json")
     fins = declared.get("fins", bindings.get("fins"))
-    geometry_id = (saved_fingerprint(dict(sections=section_digest, fins=fins))
+    geometry_id = (saved_fingerprint(dict(sections=section_digest, controls=geometry_hashes.get("controls.json"),
+                                          fins=fins))
                    if isinstance(section_digest, str) and SHA256.fullmatch(section_digest) and type(fins) is bool
                    else None)
     atmosphere_source = mappings(source_condition.get("atmosphere")) if mission else declared
-    atmosphere = fields(atmosphere_source, ("pressure_pa", "temperature_k", "density_kg_m3", "dynamic_viscosity_pa_s"))
+    # These are inviscid AVL load comparisons. The matched profile model retains its viscosity separately.
+    atmosphere = fields(atmosphere_source, ("pressure_pa", "temperature_k", "density_kg_m3"))
     thrust = state.get("thrust_body_n") if mission else declared.get("thrust_n")
     if mode == "off" and (thrust == 0. or isinstance(thrust, (tuple, list)) and list(thrust) == [0., 0., 0.]):
         power = "off"
