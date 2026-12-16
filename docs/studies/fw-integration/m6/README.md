@@ -1,5 +1,7 @@
 # M6 · Reviewing a saved flying wing
 
+[Release decision and timing distributions](RELEASE.md) · [Six diagnostic checks](acceptance.md) · [Scored engineering reviews](review/README.md) · [Tests and reproduction](verification.md)
+
 **The successor remains experimental.** The existing development engine is the default. Reading a saved aircraft does not require starting Plane UI or a solver. An explicit investigation is a separate compute request. The installed-propeller cutout, physical low-speed limit and independent stability checks remain open.
 
 ## Open a run

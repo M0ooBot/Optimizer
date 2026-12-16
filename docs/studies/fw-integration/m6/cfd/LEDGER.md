@@ -35,3 +35,5 @@ At 01:15 Toronto the [CFD main branch](https://github.com/M0ooBot/CFD/tree/55ca2
 - **FW-FLOW-01 and 02.** The [constrained and nominal B19 recordings](../performance/stock-comparison.json) have identical physical flow5 comparisons for both selected cases. Only request-local state IDs differ in the selections. Keep cruise −0.196716 and climb −0.102029 N·m pitch warnings despite axial residuals within tolerance. No flow5 contribution enters scored drag.
 
 All ten entries remain open. The [offline handoff](rehearsal/README.md) exercised reopening a recommendation and rejecting a mismatched geometry. No simulated result changes this register. Carry new observations in a later dated inventory with references to this snapshot.
+
+The [M5 campaign review](../../m5-follow-up/results.json) at `0c389bd1` independently checked every arm and round. Each arm retains 125 flight cases without a finned CFD match. The [workbench check](../../m5-follow-up/cfd/workbench.md) confirms the scope of the two bare meshes and the newer FX study. All 12 pairs preserved decisions, warnings and applicability. No new physical qualification follows from numerical parity.
