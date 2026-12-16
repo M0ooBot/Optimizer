@@ -234,10 +234,10 @@ def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=N
         reproduced["review"] = (review_followup(reproduced, raw, sweeps, strict_flow=experiment == campaign.FOLLOWUP)
                                 if followup else review(reproduced, gate_inputs, sweeps, scheduling=scheduling))
     if native_folders is not None:
-        def fetch_case(index, digest):
-            return json.loads(m4.read_blob(native_folders[index], raw[index]["blob_index"], digest))
+        def fetch_blob(index, digest):
+            return m4.read_blob(native_folders[index], raw[index]["blob_index"], digest)
 
-        campaign.exact_native_pair(reproduced, raw, sweeps, fetch_case)
+        campaign.exact_native_pair(reproduced, raw, sweeps, fetch_blob)
     reproduced["timing_targets"] = [client["targets"] for client in clients]
     if stored is not None and encoded(reproduced) != encoded(stored):
         raise ValueError(f"Saved pair audit differs from committed observations: {path.name}")

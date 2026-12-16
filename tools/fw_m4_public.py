@@ -531,19 +531,23 @@ def verify_audit(store, document, hands, clients, python, *, scheduling=None, ex
     natives = [json.loads(store.fetch(result["vsm"]["blob"])) for result in results]
     provenance = json.loads(store.fetch(direct["files"]["provenance.json"]))
     members = source_members(lambda name: store.fetch(direct["files"][name]), provenance)
-    dense = []
+    native_blobs = []
     if experiment == "m5-follow-up" and "exact_native_pair" in document["review"]:
-        dense = [{item["case"]: json.loads(store.fetch(item["case"]))
-                  for item in result["evidence"].values() if item["case"]} for result in results]
+        for result in results:
+            keys = {item["case"] for item in result["evidence"].values() if item["case"]}
+            keys.update(attempt["native"]["stdout.txt"] for item in result["evidence"].values()
+                        for attempt in item["attempts"].values() if "stdout.txt" in attempt["native"])
+            native_blobs.append({key: store.fetch(key).decode("utf-8", errors="surrogateescape") for key in sorted(keys)})
     program = (
         "import json, sys\n"
         "from tools.fw_m4_benchmark_comparison import audit\n"
-        "results, natives, scheduling, experiment, dense = json.load(sys.stdin)\n"
+        "results, natives, scheduling, experiment, native_blobs = json.load(sys.stdin)\n"
         "if experiment == 'm5-follow-up':\n"
         "    from tools.fw_m5_benchmark import audit_results, exact_native_pair\n"
         "    paired = audit_results(results, natives, experiment=experiment)\n"
-        "    if dense:\n"
-        "        exact_native_pair(paired, results, natives, lambda index, digest: dense[index][digest])\n"
+        "    if native_blobs:\n"
+        "        exact_native_pair(paired, results, natives,\n"
+        "                          lambda index, digest: native_blobs[index][digest].encode('utf-8', 'surrogateescape'))\n"
         "else:\n"
         "    paired = audit(*results, native_vsm=natives)\n"
         "if experiment in ('cg-follow-up', 'cg-follow-up-v2'):\n"
@@ -555,7 +559,7 @@ def verify_audit(store, document, hands, clients, python, *, scheduling=None, ex
         "    paired['review'] = review(paired, results, natives, scheduling=scheduling)\n"
         "print(json.dumps(paired, allow_nan=False))\n"
     )
-    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling, experiment, dense]).decode())
+    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling, experiment, native_blobs]).decode())
     replay["timing_targets"] = [client["targets"] for client in clients]
 
 

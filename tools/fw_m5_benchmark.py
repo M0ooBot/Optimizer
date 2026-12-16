@@ -5,6 +5,7 @@ from contextlib import ExitStack, contextmanager, suppress
 from hashlib import sha256
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import subprocess
@@ -35,6 +36,9 @@ M5_FOLLOWUP = "m5-follow-up"
 M5_FOLLOWUP_PROTOCOL = m4.STUDY / "m5-follow-up/campaign-protocol.md"
 PROMOTED_STOCK = "promoted-stock"
 NATIVE_AVL = "native-avl"
+NATIVE_ATTEMPTS = 106
+AVL_OUTPUTS = frozenset({"body.txt", "cpoml.dat", "stability.txt", "strips.txt", "totals.txt"})
+AVL_DIAGNOSTICS = re.compile(rb"CDCL:|warning|error|converg|singular", re.IGNORECASE)
 M5_FOLLOWUP_PAIRS = {
     "earlier-cruise": (PROMOTED_STOCK, "earlier-cruise"),
     "worker-lifetime": (PROMOTED_STOCK, "fresh-workers"),
@@ -308,12 +312,13 @@ def audit_results(reports, vsm, *, experiment=None, scheduling=False):
     return paired
 
 
-def exact_native_pair(paired, reports, vsm, fetch_case):
+def exact_native_pair(paired, reports, vsm, fetch_blob):
     """Check native attempts and numerical payloads before using candidate timings."""
     from tools.fw_m5_pivot_pair import attempt_artifacts, flow_artifacts, normalized
 
     rows = [report["mission_result"]["records"] for report in reports]
-    counts = [normalized(report["counts"]) for report in reports]
+    counts = [{key: value for key, value in report["counts"].items() if key != "native_s"}
+              for report in reports]
     discrepancies = {}
     attempts = [0, 0]
     for key in rows[0]:
@@ -324,16 +329,29 @@ def exact_native_pair(paired, reports, vsm, fetch_case):
             attempts[index] += len(files_by_attempt)
         if files[0] != files[1]:
             errors.append("Native attempt inputs or numerical files")
+        if any(AVL_OUTPUTS - attempt.keys() for run in files for attempt in run):
+            errors.append("Required AVL numerical section missing")
+        warnings = []
+        for index, item in enumerate(evidence):
+            run = {}
+            for number, attempt in item["attempts"].items():
+                digest = attempt["native"].get("stdout.txt")
+                run[number] = ([line.strip() for line in fetch_blob(index, digest).splitlines()
+                                if AVL_DIAGNOSTICS.search(line)] if digest else None)
+            warnings.append(run)
+        if warnings[0] != warnings[1] or any(lines is None for run in warnings for lines in run.values()):
+            errors.append("Native warning and convergence evidence")
         if normalized(rows[0][key]) != normalized(rows[1][key]):
             errors.append("Physical case summary")
-        dense = [fetch_case(index, item["case"]) if item["case"] else None
+        dense = [json.loads(fetch_blob(index, item["case"])) if item["case"] else None
                  for index, item in enumerate(evidence)]
         if normalized(dense[0]) != normalized(dense[1]):
             errors.append("Dense case evidence")
         if errors:
             discrepancies[key] = errors
 
-    checks = dict(attempt_inventory=attempts == [report["counts"]["process_starts"] for report in reports],
+    checks = dict(attempt_inventory=attempts == [NATIVE_ATTEMPTS] * 2
+                  == [report["counts"]["process_starts"] for report in reports],
                   case_evidence=not discrepancies,
                   exact_counts=counts[0] == counts[1],
                   exact_vsm=normalized(vsm[0]) == normalized(vsm[1]),
@@ -353,9 +371,9 @@ def write_audit(output, round_name, kind, direct, candidate, *, experiment=None)
     reports = [m4.read_result(folder) for folder in folders]
 
     def fetch(index, digest):
-        return json.loads(m4.read_blob(folders[index], reports[index]["blob_index"], digest))
+        return m4.read_blob(folders[index], reports[index]["blob_index"], digest)
 
-    vsm = [fetch(index, report["vsm"]["blob"]) for index, report in enumerate(reports)]
+    vsm = [json.loads(fetch(index, report["vsm"]["blob"])) for index, report in enumerate(reports)]
     paired = audit_results(reports, vsm, experiment=experiment, scheduling=kind == "scheduling")
     if experiment == M5_FOLLOWUP and kind == NATIVE_AVL:
         exact_native_pair(paired, reports, vsm, fetch)
