@@ -111,3 +111,11 @@ Await M9's notice after B06 before checking restricted original saved records ag
 Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa5d7cb1e445b33dde3f928593`, B19 evidence `8c98b81376702ca272269e0f08c739b7de87f012`. M9 handoff `e57503fb58c59ac4016fd079ab927daaf2b14554` and attribution `77bb2e602ccf020cb451c8ffaaf29927eaec6dbc`. M8 [handoff replay and commands](timed/handoff.md) at `4c9b672d48c9326f390885bb75f10b3078fbc1f4`. All four decompressed requests and previews matched M7 exactly. All eight attempts have consistent saved result and scheduler digests. All 48 timed tests passed.
 
 Staging accounts for 55.24–57.38% of reported delivery. The last case was still outstanding at 300 seconds in every attempt. No causal attribution, timing qualification or change to the [B19 decision](timed/README.md). Await M9's restricted local originals after B06 and verify decompressed bytes against the public manifest. No readback of active campaign storage and no blind work.
+
+## Original B19 saved results · 2026-12-16 23:52 UTC
+
+Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa5d7cb1e445b33dde3f928593`, B19 audit `8c98b81376702ca272269e0f08c739b7de87f012`, exchange `e57503fb58c59ac4016fd079ab927daaf2b14554`. M8 [authenticated replay and commands](timed/saved.md), [physics](timed/saved_physics.md) and [decisions](timed/saved_decisions.md) at `3c36e44dc99c2749b8a750734ada6e809ae38007`. All eight original result indexes matched the expected hashes and passed the independent replay. All 29 saved-result tests passed on one low-priority core.
+
+All four pairs reproduce the same checked governors, 16 pitch sign crossings, unresolved W5 and 24 cruise failures for each of W6 and W12. The lateral reconstruction covers 192 sensitivity rows per run. Nine saved warnings and four additional reader findings account for 13 client warnings. The exchange omits dense objects, scheduled worker traces and raw client streams. The [B19 decision](timed/README.md) stands.
+
+B06 review is underway against `dd628e3fe6d484cd355da383cf98261c363f0d97`. M9 retains the reservation for the separate CPU control. No private campaign or change to the registration.
