@@ -4,7 +4,7 @@ This is session C for the [parallel plan](../../../FW_SOLVER_PARALLEL_PLAN.md). 
 
 ## Decisions for M7
 
-**Keep stock direct as the service control.** The measured private build is an experimental option for a future paired service test. No six-worker, scheduling, routine delivery or release claim follows from these results.
+**Keep stock direct with static priority as the service control.** Test the historical CG priority separately on the installed direct workload. The measured private build is an experimental option for a future paired service test. No live speedup, six-worker eligibility or release claim follows from these results.
 
 | Change or question | Evidence to date | Disposition |
 |---|---|---|
@@ -12,12 +12,24 @@ This is session C for the [parallel plan](../../../FW_SOLVER_PARALLEL_PLAN.md). 
 | Velocity summation | [Native checks](equivalence/README.md) covered six kernel sizes, four new public deck invocations and 24 historical B19 invocations. The original nine warm comparisons gave a median 52.62% reduction. | Bind only the tested private digest beginning `8ed4e544`. Keep the second build and historical binary distinct. Require a matched-work integrated comparison and review before adoption. |
 | Why the historical 55.87% gain was plausible | [Matched trace analysis](feasibility/README.md) shows that every matched native-work case got faster across four pairs. The warm median of paired changes was 54.14%. The ratio of the two warm medians gives 55.87% savings. | The scale is consistent with lower per-point costs. Neither measure predicts M7 delivery. |
 | Five versus six | With fixed public B19 private pool costs, median five-worker floors are 97.44 s for complete CG and 317.38 s for all work. Six-worker arithmetic gives 81.20 and 264.48 s. Six large reservations leave 1,536 MiB before additional costs and 1,152 MiB after the M7 coordinator reserve. | Keep five as the control. Six needs actual-mesh admission, explicit M7 support and a separate trial. |
-| Scheduling | [32 fixed-cost replay scenarios](schedule/README.md) preserved work. Joint priority saved 0.68% on the five-worker warm median pool clock and delayed complete CG by 0.32%. Fast-only priority delayed CG by 10.36%. Cruise-only left the dispatch order unchanged. | Retain baseline priority. No variant qualified for a live comparison at either slot count. The six-worker baseline replay still took 124.54 s for CG. |
-| Service latency | [Client audit](client/README.md) reconciled three installed previews and the 252-event B06 cutoff. The 89.064 s partial receipt had 129 unfinished entries. | No eligible service timing. Use the [public trial matrix](service-trials.md) after DIRECT. Reserve TIMED for the exact CANDIDATE. |
+| Extra overrides on M5's promoted queue | [32 fixed-cost replay scenarios](schedule/README.md) preserved work. Joint priority saved 0.68% on the five-worker warm median pool clock and delayed complete CG by 0.32%. Fast-only priority delayed CG by 10.36%. Cruise-only left the dispatch order unchanged. | Reject all three additional overrides at both slot counts. The six-slot reference replay still took 124.54 s for CG. |
+| Historical CG promotion on M7's static queue | [DIRECT replay](direct/README.md) reproduced all 133 original dispatches in order. Promoting CG changed modeled complete CG from 1,705.12 to 658.56 s and last settlement from 1,830.12 to 1,813.16 s. | Nominate the single priority change for an isolated live comparison. The simulated 61.38% CG reduction leaves a 568.56 s miss. No change in defaults. |
+| Service latency | [Client audit](client/README.md) reconciled three installed previews, both complete direct runs and the 252-event B06 cutoff. The 89.064 s partial receipt had 129 unfinished entries. | No eligible paired service comparison. Follow the [public trial matrix](service-trials.md). Reserve TIMED for the exact CANDIDATE. |
 
 Historical B19 delivery still missed complete CG by 61.42 s and committed delivery by 28.14 s. No aircraft disposition changes. Keep the original uncut mass and aerodynamic models and W9 open for CAD inspection, including the required 15 mm clearance after cutting.
 
 The public [M8 SPLIT](https://github.com/M0ooBot/Optimizer/blob/3d6d3fd7a2c591cc150ab3ce5be03ec82ba200fa/docs/studies/fw-integration/m8/SPLIT.md) allowed the scheduling experiment. The [retained-server wrapper](transport/README.md) and [resource observer](resources/README.md) have synthetic coverage only. M7 owns real dispatch, admission and server-side configuration. Keep the private executable out of stock-labelled runs. Timing requires actual resource observations and a reviewed client campaign.
+
+## Installed stock observations
+
+Each row is a single complete functional run captured by M7, in seconds from client submission. The two wings have different workloads, diagnostics and wheel revisions. The complete CG clock includes the grid and applicable cruise evidence. The final receipt includes the structured response after the commit notification.
+
+| Public wing | Provisional CG | Complete CG | Miss over 90 s | Final response | Miss over 300 s |
+|---|---:|---:|---:|---:|---:|
+| [B19](client/public-m7-direct-replay.json) | 43.82 | 1,706.67 | 1,616.67 | 1,843.87 | 1,543.87 |
+| [B06](client/public-m7-b06-direct-replay.json) | 33.67 | 688.69 | 598.69 | 754.96 | 454.96 |
+
+The B19 cruise parent that determined complete CG was ready for 1,551.71 s before dispatch. Its final dependent settled less than a millisecond before the client received complete CG. The fast-flight chain governed final delivery. The [M9 corrected-wheel preview](pilot/README.md) retained all 151 logical entries on a single available CPU. Its constrained resource fingerprint cannot authorize a nominal five-worker pilot.
 
 ## Recheck this study without a solver
 
