@@ -39,3 +39,9 @@ M8 released the canonical host lock and confirmed no worker or owner process rem
 ## Revised host window · 2026-12-16 08:25 UTC
 
 Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, M7 CONTRACT `f8bf5a88701dc2564e90684ebcd1bf7e626f5edd`. M7 confirmed clean release at 08:25:28 UTC. Move the preceding agreed M8 preparation slot to **08:26–08:40 UTC on 16 December**. Use the same reservation, checks and offline-only scope as the 08:22 notice. Release immediately after cleanup and notify M7 before its long mission. No qualification handoff.
+
+## Public evaluator replayed and host released · 2026-12-16 08:32 UTC
+
+Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`. M7 CONTRACT `f8bf5a88701dc2564e90684ebcd1bf7e626f5edd`, input subject `b412ebe318724a8d01f04ca16dceda4444bf2abf`. [Distinct native process and point counts](contract.md) at `46e9ba2f1f4ae710b65cf2aef8e5224622ab3e61`, [independent geometry and command decks](deck.md) at `9b385bd5d7b895820e0838bbf28379bb97e1a0c6`, [public importer replay](binding.md) at `c5d7508066c6ae3c9ba98d5b76d7dab8ff512fac`. Follow the [verified commands and evidence index](README.md) at `6456b0af821bdd867ce163bf550eb29f333f4eea`. Both Windows and WSL passed all 172 tests. The separate pinned Linux importer replay returned no discrepancies for all 12 public input combinations and launched no solver. Preserve the documented B19 low/high grid differences.
+
+M8 acquired the shared reservation at 08:26:07 UTC and verified clean release by 08:29:25 UTC with no children left. M7 and M9 were notified. M7 has the next window. No M8 solver work. Next, finish the custody and ancestry audit. Review actual client coverage when DIRECT arrives. This is not SPLIT, EVALUATOR READY or authorization to tune.
