@@ -3,6 +3,7 @@
 from dataclasses import asdict, dataclass, fields
 from math import isfinite
 
+from .fw_successor_roster import validate_mission
 from .fw_successor_vsm_work import ACTIVE_VSM_WORK
 
 
@@ -108,26 +109,15 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
     if set(resources) != set(OPERATIONS) - {"unresolved"} or any(type(x) is not int or x < 1 for x in resources.values()):
         raise ValueError("every executable operation requires a positive memory reservation")
 
-    station_rows = mission["primary"]["placements"]
-    placements = _named(station_rows, "placement")
+    validate_mission(mission, max_grid_stations=limits["max_cg_stations"])
+    placements = _named(mission["primary"]["placements"], "placement")
     grid = mission["grid"]
-    if not grid or len(grid) != len(set(grid)) or len(grid) > limits["max_cg_stations"]:
-        raise ValueError("CG grid must be nonempty, unique and within the station limit")
     cruise_placements = mission["cruise_placements"]
-    if not cruise_placements or len(set(cruise_placements)) != len(cruise_placements):
-        raise ValueError("cruise placements must be nonempty and unique")
     forward, aft = mission["forward"], mission["aft"]
-    _named(mission["variations"], "variation")
-    contexts = [mission["primary"], *mission["variations"]]
-    for context in contexts:
-        context_places = _named(context["placements"], "placement")
-        if context_places.keys() != placements.keys():
-            raise ValueError("mass and atmosphere contexts must account for every placement")
-        atmosphere = context["atmosphere"]
-        for key in ("density_kg_m3", "temperature_k", "pressure_pa", "dynamic_viscosity_pa_s"):
-            if not _valid_number(atmosphere[key]):
-                raise ValueError(f"invalid atmosphere {key}")
-        for place in context_places.values():
+    launch = _named(mission["launch"], "launch condition")
+    cruise, fast, low_speed = (mission[key] for key in ("cruise", "fast", "low_speed"))
+    for context in (mission["primary"], *mission["variations"]):
+        for place in context["placements"]:
             if not _valid_number(place["mass_kg"]):
                 raise ValueError("invalid placement mass")
             xyz = place["cg_xyz_m"]
@@ -135,20 +125,6 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
                 raise ValueError("invalid CG vector")
             if not _valid_number(place["battery_x_m"], float("-inf")):
                 raise ValueError("invalid battery station")
-    if set([*grid, *cruise_placements, forward, aft]) - placements.keys():
-        raise ValueError("unknown placement in mission roster")
-    battery_stations = [placements[key]["battery_x_m"] for key in grid]
-    if sorted(set(battery_stations)) != battery_stations:
-        raise ValueError("grid battery stations must be increasing")
-    if type(mission["static"]) is not bool or not isinstance(mission["launch"], list):
-        raise ValueError("declare static applicability and supply a launch list")
-    launch = _named(mission["launch"], "launch condition")
-    cruise, fast, low_speed = (mission[key] for key in ("cruise", "fast", "low_speed"))
-    if launch:
-        if not _valid_number(mission["climb_path_limit_deg"]) or mission["climb_path_limit_deg"] > 90:
-            raise ValueError("invalid climb path limit")
-        if not _valid_number(mission["climb_target_m_s"]):
-            raise ValueError("invalid climb target")
     pitch = protocol["pitch_settings_deg"]
     if len(pitch) != 3 or not (pitch[0] < pitch[1] == 0 < pitch[2]) or any(not isfinite(x) for x in pitch):
         raise ValueError("roll requires both band edges and nominal pitch")
@@ -258,6 +234,9 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
             return add(case_id, "unresolved", requirements, dependencies, schedule="gap",
                        physical=condition(point, placement),
                        eligibility="required speed or declaration source missing or invalid")
+        if kwargs.pop("climb_limit_required", False) and mission.get("climb_path_limit_deg") is None:
+            return add(case_id, "unresolved", requirements, dependencies, schedule="gap",
+                       physical=condition(point, placement), eligibility="required climb path limit missing")
         physical = condition(point, placement, power=kwargs.pop("power", None),
                              path=kwargs.pop("path", None), extra=kwargs.pop("extra", None))
         if op in ("off", "powered", "roll-estimate", "roll-direct"):
@@ -281,7 +260,8 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
     cruise_direct = {}
     if cruise is not None:
         cruise_signatures = {}
-        cruise_roster = dict.fromkeys([*cruise_placements, grid[0], grid[-1]])
+        end_places = ([grid[0], grid[-1]] if grid else [])
+        cruise_roster = dict.fromkeys([*cruise_placements, *end_places])
         signatures = {
             place: _freeze({key: value for key, value in placements[place].items() if key != "id"})
             for place in dict.fromkeys([*cruise_roster, *grid])
@@ -300,7 +280,7 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
             cruise_powered.append(ready(
                 f"cruise.{place}.powered", cruise, place, "powered", ["W2", "W3", "W4", "endurance"],
                 (cruise_direct[place],), priority=23, power="trim", path=0))
-        endpoints = (cruise_direct[grid[0]], cruise_direct[grid[-1]])
+        endpoints = tuple(cruise_direct[key] for key in end_places)
         for place in grid:
             estimate = ready(f"cg.{place}.estimate", cruise, place, "cg-estimate", ["W2", "W3"],
                              endpoints, power="off", path=0)
@@ -323,12 +303,13 @@ def build_plan(mission, protocol, *, workers=8, memory_mib=8192, archived_stall_
         level = ready(f"{prefix}.level", point, forward, "powered", ["W3", "W4", "W10"],
                       (off,), priority=24, power="trim", path=0)
         full = ready(f"{prefix}.full-path", point, forward, "powered", ["W3", "W4", "W10"],
-                     base, priority=12 + index, power="full", path=mission["climb_path_limit_deg"],
+                     base, priority=12 + index, power="full", path=mission.get("climb_path_limit_deg"),
+                     climb_limit_required=True,
                      extra={"axial_mode": "excess at held path"})
         climb = ready(f"{prefix}.steady", point, forward, "powered", ["W3", "W4", "W10"],
-                      (full,), priority=25, power="trim or full", path=None,
-                      extra={"path_limit_deg": mission["climb_path_limit_deg"],
-                             "climb_target_m_s": mission["climb_target_m_s"]},
+                      (full,), priority=25, power="trim or full", path=None, climb_limit_required=True,
+                      extra={"path_limit_deg": mission.get("climb_path_limit_deg"),
+                             "climb_target_m_s": mission.get("climb_target_m_s")},
                       eligibility="use full-path response where supported, preserve separate axial gap")
         climb_cases.append(climb)
         trims = (off, level, full, climb)
