@@ -1,5 +1,6 @@
 """Request lifecycle for the flying-wing screen and development MCP tools."""
 
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -96,6 +97,7 @@ async def investigate_request(design, run_id, requests, catalog_dir, evaluating,
             parent_run_id=run_id, requests=requests,
         )
         return dict(result, investigations=successor_investigations(result))
+    requests = deepcopy(requests)
     selected = validate_selections(parent["investigations"], requests)
     return await run_screen_request(
         design, parent["revision"], catalog_dir, evaluating, compute or ComputeSettings(),
@@ -171,6 +173,11 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
 
         runtime = EvaluationRuntime(compute, screening=True, deadline=deadline)
 
+        def check_saved_records():
+            for record in (parent, comparison):
+                if record is not None and screen_record(design, record["run_id"]) != record:
+                    raise ValueError(f"Saved development run {record['run_id']} changed during the request")
+
         def work():
             if deadline and deadline.expired():
                 return _before_snapshot(kind, revision, deadline, started, "snapshot", **phases)
@@ -197,6 +204,7 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                             if parent is not None:
                                 _check_parent(parent, prepared, snapshot_hashes)
                                 validate_selections(investigation_catalog(prepared), requests)
+                            check_saved_records()
                         work_started = perf_counter()
                         phases["snapshot_s"] = work_started - capture_start
                         # A valid request still needs a plan for any unstarted checks at cutoff.
@@ -241,6 +249,7 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                         raise ValueError("The AVL executable changed before publication")
                     if avl_execution() != prepared.provenance["avl_execution"]:
                         raise ValueError("The AVL execution settings changed before publication")
+                    check_saved_records()
                     runtime.check()
 
                 publication_started = perf_counter()

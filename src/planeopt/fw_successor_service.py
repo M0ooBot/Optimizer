@@ -124,6 +124,8 @@ def _investigation_metadata(parent, requested, selected, run_id, case, full_capt
 
     before = reference(parent["run_id"], previous,
                        any(curve["curve_id"] == STRIP_CURVE for curve in previous.get("curves", [])))
+    if before["evidence_id"] is None and parent.get("evidence_capture") is False and before["status"] == "completed":
+        before["omission"] = before["omission"] or "capture_disabled"
     after = reference(run_id, case, full_capture)
     return dict(
         requested=requested, selections=selected,
@@ -362,7 +364,10 @@ async def run_successor_request(design, revision, catalog_dir, evaluating, *, ti
         parent = read_successor_run(design, parent_run_id)
         if parent.get("engine") != ENGINE:
             raise ValueError("The saved parent has an incompatible engine for a finned M1 investigation")
+        requests = deepcopy(requests)
         investigation = (requests, validate_selections(successor_investigations(parent), requests))
+    elif parent is not None:
+        parent = deepcopy(parent)
     if type(vsm_enabled) is not bool or (mission is None and not vsm_enabled):
         raise ValueError("vsm_enabled is a boolean timing control for M2")
     if mission is not None and not fins:
@@ -549,6 +554,9 @@ def _request(design, revision, catalog_dir, started, deadline, phases, handoff, 
                     completion_cutoff = min(completion_cutoff, perf_counter())
                     break
                 if geometry is not None and not dispatched:
+                    if event and capture:
+                        # The geometry callback can change the saved parent or the original inputs.
+                        check_bindings()
                     check_cancelled()
                     if deadline and deadline.expired():
                         stop_reason = "deadline"

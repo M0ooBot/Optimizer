@@ -1,8 +1,13 @@
 """M6 checks for explicit engine selection, scoped investigations and rollback."""
 
 import asyncio
+from hashlib import sha256
+import json
 from pathlib import Path
 import shutil
+from threading import Event
+from time import perf_counter
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,7 +16,7 @@ from planeopt.fw_successor_client import submit_successor_investigation
 from planeopt.fw_successor_store import read_successor_run, save_successor_run
 from planeopt.mvp_server import server
 from test_fw_successor_service import case
-from test_mvp_screen_service import _call, _development, design, service
+from test_mvp_screen_service import CATALOG, _call, _development, design, service
 
 
 SELECTION = dict(id=successor.DIRECT_CRUISE, cases=[successor.CASE_ID])
@@ -184,3 +189,199 @@ def test_native_mcp_child_rebinds_and_compares_exact_saved_loads(case, monkeypat
         assert len(list((design / "runs").iterdir())) == 2
 
     asyncio.run(exercise())
+
+
+class ObservableLock(asyncio.Lock):
+    def __init__(self):
+        super().__init__()
+        self.waiting = asyncio.Event()
+
+    async def acquire(self):
+        if self.locked():
+            self.waiting.set()
+        return await super().acquire()
+
+
+@pytest.fixture
+def bound_successor(tmp_path, monkeypatch):
+    """Publish a bound timing-control parent and stand in for its undispatched worker."""
+    design = tmp_path / "wing"
+    design.mkdir()
+    intent = design / "intent.yaml"
+    intent.write_bytes(b"bound intent")
+    executable = tmp_path / "avl"
+    executable.write_bytes(b"test executable")
+    hashes = {"intent.yaml": sha256(intent.read_bytes()).hexdigest()}
+    bindings = dict(
+        engine=successor.ENGINE, policy=successor.POLICY, cg_policy=successor.CG_POLICY,
+        design_folder=design.name, revision="b19", input_hashes=hashes, snapshot_hashes=hashes,
+        model_sha256="bound-model", fins=True,
+        solver=dict(executable=str(executable), executable_sha256=sha256(executable.read_bytes()).hexdigest()),
+    )
+    geometry = {"condition": dict(fins=True, day="warm", mass_level="expected", phase="cruise",
+                                  power_mode="off", speed_ms=12., workbook_case="Forward")}
+    run_id = "fw_successor-bound-parent"
+    parent = dict(
+        kind=successor.KIND, schema_version=successor.SCHEMA_VERSION, engine=successor.ENGINE,
+        run_id=run_id, design_folder=design.name, revision="b19", bindings=bindings, geometry=geometry,
+        policy_version=successor.POLICY, cg_policy_version=successor.CG_POLICY,
+        status="inconclusive", reason_code="capture_disabled", evidence_capture=False,
+        cases=[dict(case_id=successor.CASE_ID, status="completed", omission=None, loads={"state": {"alpha_deg": 1.}})],
+    )
+    save_successor_run(design, parent, inputs=None, artifacts={}, check=lambda: None, run_id=run_id)
+    completions = []
+
+    class UndispatchedWorker:
+        def __init__(self, directory):
+            self.process = self
+
+        def sample(self):
+            pass
+
+        def read(self, name):
+            if name == "geometry":
+                return dict(geometry=geometry, bindings=bindings, finished_at=perf_counter())
+            return None
+
+        def poll(self):
+            return None
+
+        def dispatch(self):
+            pytest.fail("an unstarted or stale successor request opened the dispatch gate")
+
+        def finish(self, interrupt):
+            completions.append(interrupt)
+            return 0
+
+        def report(self):
+            return {}
+
+    def capture(original, revision, catalog, snapshot):
+        original_bytes = intent.read_bytes()
+        snapshot.mkdir()
+        (snapshot / intent.name).write_bytes(original_bytes)
+
+        def check_source():
+            if intent.read_bytes() != original_bytes:
+                raise ValueError("Original input changed after snapshot")
+
+        return original, catalog, successor._snapshot_hashes(snapshot), check_source
+
+    monkeypatch.setattr(successor, "sys", SimpleNamespace(platform="linux"))
+    monkeypatch.setattr(successor, "has_candidate", lambda _: True)
+    monkeypatch.setattr(successor, "_capture_snapshot", capture)
+    monkeypatch.setattr(successor, "_validate_bindings", lambda frozen, *args: frozen)
+    monkeypatch.setattr(successor, "_Worker", UndispatchedWorker)
+    return design, run_id, intent, completions
+
+
+@pytest.mark.parametrize(("mutated", "error"), [
+    ("parent", "saved successor parent changed"),
+    ("source", "Original input changed"),
+])
+def test_geometry_callback_cannot_invalidate_successor_before_dispatch(bound_successor, mutated, error):
+    design, run_id, intent, completions = bound_successor
+    parent = design / "runs" / run_id / "result.json"
+
+    def mutate(message):
+        assert message["event"] == "geometry"
+        if mutated == "parent":
+            record = json.loads(parent.read_bytes())
+            record["reason_code"] = "replaced"
+            parent.write_text(json.dumps(record), encoding="utf-8")
+        else:
+            intent.write_bytes(b"different source")
+
+    async def exercise():
+        with pytest.raises(ValueError, match=error):
+            await successor.run_successor_request(
+                design, "b19", design, asyncio.Lock(), parent_run_id=run_id, requests=[SELECTION], event=mutate,
+            )
+
+    asyncio.run(exercise())
+    assert completions == [True]
+    assert list((design / "runs").iterdir()) == [parent.parent]
+
+
+def test_queued_successor_captures_requested_selection_and_previous_omission(bound_successor):
+    design, run_id, _, completions = bound_successor
+    requests = [dict(id=SELECTION["id"], cases=list(SELECTION["cases"]))]
+
+    async def exercise():
+        evaluating = ObservableLock()
+        stop = Event()
+        stop.set()
+        async with evaluating:
+            queued = asyncio.create_task(successor.run_successor_request(
+                design, "b19", design, evaluating, parent_run_id=run_id, requests=requests, stop_and_save=stop,
+            ))
+            await evaluating.waiting.wait()
+            requests[0]["cases"][0] = "unadvertised"
+        return await queued
+
+    result = asyncio.run(exercise())
+    assert completions == [True]
+    assert result["requested"] == result["selections"] == [SELECTION]
+    assert result["solver_call_count"] == 0
+    assert result["comparison"]["before"]["omission"] == "capture_disabled"
+    assert result["comparison"]["before"]["evidence_id"] is None
+
+
+@pytest.mark.parametrize("when", ["queued", "computing"])
+def test_legacy_refuses_missing_or_replaced_parent(design, service, monkeypatch, when):
+    dispatched = []
+    parent_path = None
+    selection = dict(id="stall", cases=["warm/expected"])
+
+    def develop(prepared, *, requests):
+        if requests is not None:
+            dispatched.append(requests)
+            if when == "computing":
+                record = json.loads(parent_path.read_bytes())
+                record["status"] = "replaced"
+                parent_path.write_text(json.dumps(record), encoding="utf-8")
+        return _development(12., selected=requests)
+
+    monkeypatch.setattr(screening, "run_development", develop)
+
+    async def exercise():
+        nonlocal parent_path
+        evaluating = ObservableLock()
+        parent = await screening.screen_design_request(design, "sampled", CATALOG, evaluating)
+        parent_path = Path(parent["result"])
+        async with evaluating:
+            queued = asyncio.create_task(screening.investigate_request(
+                design, parent["run_id"], [selection], CATALOG, evaluating,
+            ))
+            await evaluating.waiting.wait()
+            if when == "queued":
+                parent_path.unlink()
+        error = "Missing development run" if when == "queued" else "changed during the request"
+        with pytest.raises(ValueError, match=error):
+            await queued
+
+    asyncio.run(exercise())
+    assert dispatched == ([] if when == "queued" else [[selection]])
+    assert list((design / "runs").iterdir()) == [parent_path.parent]
+
+
+def test_queued_legacy_captures_requested_selection(design, service, monkeypatch):
+    selection = dict(id="stall", cases=["warm/expected"])
+    requests = [dict(id=selection["id"], cases=list(selection["cases"]))]
+    monkeypatch.setattr(screening, "run_development",
+                        lambda prepared, *, requests: _development(12., selected=requests))
+
+    async def exercise():
+        evaluating = ObservableLock()
+        parent = await screening.screen_design_request(design, "sampled", CATALOG, evaluating)
+        async with evaluating:
+            queued = asyncio.create_task(screening.investigate_request(
+                design, parent["run_id"], requests, CATALOG, evaluating,
+            ))
+            await evaluating.waiting.wait()
+            requests[0]["cases"][0] = "unadvertised"
+        return await queued
+
+    result = asyncio.run(exercise())
+    saved = screening.screen_record(design, result["run_id"])
+    assert saved["requested"] == saved["selections"] == [selection]
