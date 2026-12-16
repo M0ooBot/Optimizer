@@ -46,3 +46,9 @@ From the M9 checkout on Windows with Python 3.13.14, the following read-only che
 | `python -B -m tools.fw_m6_manifest` | 55 files |
 
 M8's [public registration](https://github.com/M0ooBot/Optimizer/blob/07e5eb69cc551664409ec4ba72fa313f844268bf/docs/studies/fw-integration/m8/PROTOCOL.md) identifies B06 for development. The complete export at `0cc24c4a122885c07a5ffc4e9c1c4145e2b3c5ae` includes the geometry tree `3b928e8d57d06a04003e93242e72e6a19a5d3f82`, confirmed with `git rev-parse 0cc24c4a:designs/fw1-b/flying-wing-1/geometry/b06`. Eligibility remains subject to M7's support table and actual import. Neither an older B06 result nor a synthetic control can replace the second integrated mission.
+
+### Isolated order amendment before the first timed sample
+
+The M9 rotation rule applies across the three native workloads. This supersedes step 3's common starting arm above. Run trim-repeat, positive roll, then negative roll within each round. On rounds 0 and 2 use stock first on trim and negative roll, private first on positive roll. On rounds 1 and 3 reverse every pair. Round 0 is initial. All initial pairs must pass before repeats. Alternation within each state, thresholds, archived diagnostics, independent fresh processes and single CPU 16 are unchanged. No timed screen samples preceded this clarification.
+
+Use the clean stock binary `fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a` and clean private build 1 `8ed4e54477d2a28cbcbb85b7a07ba660e1f950bdbcff127550a7df54bd7accab`. Build 2 is a reproducibility check only. The four untimed public deck invocations matched. Their original validator flagged the two absent optional companion files. The source initializes default mass and run data in that case. Preserve the messages, classify only those exact notices and retain the original failed validation. This affects the synthetic deck validator only.
