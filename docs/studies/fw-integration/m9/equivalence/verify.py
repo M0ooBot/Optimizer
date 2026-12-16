@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import datetime, timezone
 import gzip
 from hashlib import file_digest
+from io import BytesIO
 import json
 from math import isfinite
 import os
@@ -539,11 +540,14 @@ def inventory(root):
 
 def pack(root, destination):
     """Retain all files, storing byte-identical bodies once in the portable tar."""
+    contents = inventory(root)
     seen = {}
-    with destination.open("xb") as stream, gzip.GzipFile(fileobj=stream, mode="wb", mtime=0) as compressed, (
+    with destination.open("xb") as stream, gzip.GzipFile(
+        filename="", fileobj=stream, mode="wb", mtime=0
+    ) as compressed, (
         tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT)
     ) as bundle:
-        for name, identity in sorted((inventory(root) | {"manifest.json": digest(root / "manifest.json")}).items()):
+        for name, identity in contents.items():
             member = tarfile.TarInfo(name)
             if identity in seen:
                 member.type = tarfile.LNKTYPE
@@ -555,6 +559,10 @@ def pack(root, destination):
                 with path.open("rb") as payload:
                     bundle.addfile(member, payload)
                 seen[identity] = name
+        manifest = json.dumps(contents, indent=2, sort_keys=True).encode() + b"\n"
+        member = tarfile.TarInfo("manifest.json")
+        member.size = len(manifest)
+        bundle.addfile(member, BytesIO(manifest))
 
 
 def main():
@@ -590,8 +598,6 @@ def main():
         manifest = args.output / "manifest.json"
         if manifest.is_file():
             require(inventory(args.output) == get(manifest), "Evidence file hash differs from manifest")
-        else:
-            put(manifest, inventory(args.output))
         if args.mode == "pack":
             pack(args.output, args.archive)
         print("Replayed captured evidence with zero native invocations.")
