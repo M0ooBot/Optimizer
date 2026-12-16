@@ -2,7 +2,7 @@
 
 **Keep the successor experimental.** Continue to use the legacy evaluator by default. The saved-results tools and the companion Plane UI view are suitable for supervised inspection of existing records. They confer no verification authority. The first practical use is to inspect the governing cases, check the raw evidence, and propose a separate revision. No solver change has been accepted for routine design decisions.
 
-This checkpoint covers Optimizer `a25e429e`, the [Plane UI implementation](https://github.com/M0ooBot/Plane-UI/tree/74ce839f89933338de98eea7414c026a97354d01/ui/spec), the [constrained timing source](performance/source-check.md) and the [M5 follow-up protocol](../m5-follow-up/campaign-protocol.md). The nominal campaign is still running at this checkpoint. No partial timing result enters a paired comparison.
+This checkpoint covers Optimizer `8d0049cf`, the [Plane UI implementation](https://github.com/M0ooBot/Plane-UI/tree/ab64350cd9e9277579e2417f2d2068f5659f8c9e/ui/spec), the [constrained timing source](performance/source-check.md) and the [M5 follow-up protocol](../m5-follow-up/campaign-protocol.md). The nominal campaign is still running at this checkpoint. No partial timing result enters a paired comparison.
 
 ## Decisions for the designer
 
