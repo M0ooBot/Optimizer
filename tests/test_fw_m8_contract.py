@@ -149,3 +149,41 @@ def test_shared_stale_fingerprint_does_not_authenticate_changed_preview(exchange
         payload["cases"][3]["condition"]["speed_m_s"] = 13
     with pytest.raises(ContractError, match="fingerprint does not reproduce"):
         audit_public_exchange(request, preview, events, result)
+
+def test_bracket_native_process_and_point_counts_stay_distinct(exchange):
+    preview, events, result = exchange
+    for surface in (preview, result):
+        case = next(row for row in surface["cases"] if row["case_id"] == "grid.aft.off")
+        case["operation"] = "flow5"
+    for row in events:
+        if row.get("attempt_id") in {"attempt-2", "attempt-3"}:
+            row["method"] = "flow5"
+        if row["sequence"] >= 10:
+            row["counters"]["native_operating_points_attempted"] += 2
+        if row["sequence"] >= 20:
+            row["counters"]["native_operating_points_attempted"] += 1
+        if row["sequence"] >= 21:
+            row["counters"]["native_operating_points_completed"] += 1
+    result["work"]["actual"] = events[-1]["counters"]
+    with pytest.raises(ContractError, match="missing independent native point counts"):
+        audit_exchange(preview, events, result)
+    summary = audit_exchange(preview, events, result, native_point_counts={"attempt-2": (3, 0), "attempt-3": (2, 2)})
+    assert summary["counters"]["native_processes_started"] == 3
+    assert summary["counters"]["native_operating_points_attempted"] == 6
+    assert summary["counters"]["native_operating_points_completed"] == 3
+    counts = {"attempt-2": (3, 0), "attempt-3": (2, 2)}
+    with pytest.raises(ContractError, match="unbound native operating-point witness"):
+        audit_exchange(preview, events, result, native_point_counts=counts | {"extra-attempt": (5, 5)})
+
+    preview["work_bounds"]["max_native_operating_points"] = 1
+    result["work"]["bounds"] = preview["work_bounds"]
+    with pytest.raises(ContractError, match="native operating-point work bound"):
+        audit_exchange(preview, events, result, native_point_counts=counts)
+    del preview["work_bounds"]["max_native_operating_points"]
+
+    for row in events:
+        if row["sequence"] >= 21:
+            row["counters"]["native_operating_points_completed"] -= 2
+    result["work"]["actual"] = events[-1]["counters"]
+    with pytest.raises(ContractError, match="returned native work has no completed point"):
+        audit_exchange(preview, events, result, native_point_counts=counts | {"attempt-3": (2, 0)})

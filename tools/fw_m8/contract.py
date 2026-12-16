@@ -87,10 +87,11 @@ def _gap_map(rows, source):
     return by_id
 
 
-def _trace(preview, planned, events):
+def _trace(preview, planned, events, native_point_counts):
     counters = dict.fromkeys(COUNTERS, 0)
     dispatched, accounted, attempts, finished, aliases, retries = set(), {}, {}, {}, {}, set()
     observations, retracted, replacements = {}, set(), {}
+    point_witnesses = set()
     bounds = preview["work_bounds"]
     ready, last, terminal = False, 0, None
     for sequence, event in enumerate(events, start=1):
@@ -151,7 +152,14 @@ def _trace(preview, planned, events):
                     check(all(work != binding[1] for binding in attempts.values()), f"duplicate fresh work ID {work}")
                 attempts[attempt] = (case_id, work, method)
                 counters["native_processes_started"] += 1
-                counters["native_operating_points_attempted"] += 1
+                if method == "AVL":
+                    counters["native_operating_points_attempted"] += 1
+                else:
+                    counts = native_point_counts.get(attempt)
+                    check(type(counts) is tuple and len(counts) == 2 and all(type(n) is int for n in counts)
+                          and 0 <= counts[1] <= counts[0], f"missing independent native point counts for {attempt}")
+                    point_witnesses.add(attempt)
+                    counters["native_operating_points_attempted"] += counts[0]
             elif tag == "native_finished":
                 attempt = name(event.get("attempt_id"), "finished attempt ID")
                 check(attempt in attempts and attempt not in finished, f"unknown or duplicate native finish {attempt}")
@@ -160,7 +168,10 @@ def _trace(preview, planned, events):
                 status = name(event.get("status"), "native finish status")
                 finished[attempt] = status
                 counters["native_processes_reaped"] += 1
-                counters["native_operating_points_completed"] += status == "returned"
+                method = attempts[attempt][2]
+                completed = int(status == "returned") if method == "AVL" else native_point_counts[attempt][1]
+                check(status != "returned" or completed > 0, f"returned native work has no completed point: {attempt}")
+                counters["native_operating_points_completed"] += completed
             elif tag == "native_reused":
                 source = name(event.get("source_id"), "native reuse source")
                 check(source in attempts and case_id not in aliases and all(case_id != binding[0] for binding in attempts.values()),
@@ -231,15 +242,20 @@ def _trace(preview, planned, events):
         for limit in ("native_processes_started", "native_retries_started"):
             if limit in bounds:
                 check(counters[limit] <= bounds[limit], f"trace exceeded {limit} work bound")
+        if "max_native_operating_points" in bounds:
+            limit = bounds["max_native_operating_points"]
+            check(type(limit) is int and counters["native_operating_points_attempted"] <= limit,
+                  "trace exceeded native operating-point work bound")
         workers = preview.get("resources", {}).get("workers")
         if workers is not None:
             check(len(attempts) - len(finished) <= workers, "trace exceeded planned worker capacity")
     check(terminal is not None, "trace has no terminal event")
+    check(point_witnesses == native_point_counts.keys(), "unbound native operating-point witness")
     check(replacements.keys() <= observations.keys(), "missing replacement observation")
     return terminal, counters, accounted
 
 
-def audit_exchange(preview, events, result):
+def audit_exchange(preview, events, result, *, native_point_counts=None):
     """Audit the committed or uncommitted public stock-direct exchange."""
     check(preview.get("schema") == "fw-routine-preview-v1" and preview.get("engine") == ENGINE
           and preview.get("configuration", {}).get("id") == CONFIGURATION, "unexpected preview identity")
@@ -250,7 +266,7 @@ def audit_exchange(preview, events, result):
     preview_gaps = _gap_map(preview.get("gaps"), "preview")
     check(preview_gaps == {key: row.get("reason_code") for key, row in planned.items() if row.get("support") in GAPS},
           "preview omitted case ledger is inconsistent")
-    terminal, counters, accounted = _trace(preview, planned, events)
+    terminal, counters, accounted = _trace(preview, planned, events, native_point_counts or {})
     if terminal["event"] != "committed":
         check(result is None, "uncommitted terminal event has a saved receipt")
         return {"terminal": terminal["event"], "counters": counters, "case_support": {}}
