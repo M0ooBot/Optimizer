@@ -1,0 +1,17 @@
+# Independent B06 cutoff replay
+
+The installed M7 client saved a partial public development run after the explicit 90 s cutoff. The archived bytes support a cutoff, cleanup and saved-evidence check. Neither complete CG nor a complete aerodynamic mission was observed. The earlier normal-duration public preview came from a separate request. Its plan fingerprint and case structure agree with the cutoff receipt. There is no separately observed 90 s cutoff preview. [M7 client capture and scope](https://github.com/M0ooBot/Optimizer/tree/942c9bfbc16318fd45f870ec4e8e48169d8bacaf/docs/studies/fw-integration/m7/workflow/cutoff)
+
+Run from the M8 checkout with Python 3.12 or newer and PyYAML.
+
+```powershell
+python -B docs/studies/fw-integration/m8/cutoff/replay.py
+```
+
+The replay reads only pinned Git objects and selected ZIP members in memory. The published preview is pinned at `a49bd9f1eb890b1a30881c4e9dd8e9421eb05a23`, the portable result at `b5211a82d59a41eccbc2cb39c80e28e795bba7f5` and the separately pinned client capture at `942c9bfbc16318fd45f870ec4e8e48169d8bacaf`. The [independent B06 binding](../binding.md) supplies the 155 core case expectations, 17 grid stations and 57 distinct mass-level placements. Geometry, VSM and the two Flow5 cases complete the 159 public case identities. All core conditions checked against the independent roster agree, including parent power mode alongside the explicitly power-off matched-lift roll diagnostic. W9 remains open pending 15 mm post-cut disc clearance.
+
+The captured stream has 252 events. The frozen M8 checker accepts a projection of the actual wire receipt after mapping the release's operation display names and lower-case AVL label into the example vocabulary. The release's `work_id` identifies a logical case and repeats across distinct trim points. The projection binds it to the observed command and lattice digests to match the example's fresh point identity. All 34 native starts have paired reaps, including 29 returned points and five interruptions. The portable scheduler ledger separately records the same 34 start/finish pairs, 15 VSM progress records and four worker observations. The full client capture matches the published cutoff request and portable attempt identities. It includes the coordinator geometry observation and the terminal commit. VSM progress stays separate from the AVL process counts.
+
+The 159 receipts consist of 11 direct, 18 excluded, one unresolved and 129 missing. Each missing case is present in both cutoff omission lists. The cutoff left no complete-CG observation. The 11 direct case records in the original wire response contain a null optional success reason code. M7 records this schema deviation and reports normalization through its corrected reader without rewriting the stored run. The replay counts the original nulls and preserves the original receipt bytes.
+
+For warm expected forward power-off and level cruise, independently checked archived native loads close over all 284 strips per case. The saved modeled installed thrust is 0 N off and 0.5599094931 N at the saved powered point. The force vector and thrust moment reconstruct from the bound installation and actual CG. Each raw command and lattice pair binds to one returned process for its case. The aerodynamic-input records carry no installed thrust or power-mode field. The replay used no solver, compared a selected pair of already observed states and established no campaign qualification or timing claim.
