@@ -272,7 +272,8 @@ class Runtime:
                                switches=self.args.switches, emit=emit, drain=drain, flow_enabled=self.args.flow5,
                                verify_alias=partial(verify_exact_alias, fetch=fetch),
                                immediate_alias=self.config.get("immediate_alias", True),
-                               prioritize_cg=self.config.get("prioritize_cg", False))
+                               prioritize_cg=self.config.get("prioritize_cg", False),
+                               earlier_cruise_parents=self.config.get("earlier_cruise_parents", False))
 
 
 def verify_exact_alias(source, paths, *, fetch):

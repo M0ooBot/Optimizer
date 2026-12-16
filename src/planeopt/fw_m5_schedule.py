@@ -51,12 +51,14 @@ def _priority(row, endpoints, forward):
     return 11 if row["w4_nominal"] else 12
 
 
-def dispatch_key(priority, phase, ready_at, cg_streak, *, prioritize_cg=False):
+def dispatch_key(priority, phase, ready_at, cg_streak, *, prioritize_cg=False, cruise_parent=False):
     """Protect opening work and alternate boosted work with the oldest waiting phase."""
     if not prioritize_cg or priority <= 4:
         return priority, 0.
     if phase == "launch" and priority <= 6:
         return 4.125, priority
+    if cruise_parent:
+        return 4.375, ready_at
     if phase in ("cruise", "grid"):
         return 4.5, priority
     if cg_streak >= 3 and phase is not None:
@@ -90,8 +92,14 @@ def _observation(grid, cruise, records):
                 cruise={row["id"]: cruise_outcome(row["id"]) for row in cruise})
 
 
+def cruise_parent_ids(roster):
+    cruise = {row["id"] for row in roster if row["phase"] == "cruise" and not row["dispatch_gap"]}
+    return {row["seed"] for row in roster if row["id"] in cruise and row["mode"] != "off" and row["seed"] in cruise}
+
+
 def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers, memory_mib,
-                    switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True, prioritize_cg=False):
+                    switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True,
+                    prioritize_cg=False, earlier_cruise_parents=False):
     """Use bounded submission and consume completed batches before dispatching dependants."""
     if workers < 1 or memory_mib < 1:
         raise ValueError("Worker and memory budgets must be positive")
@@ -99,6 +107,9 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         raise ValueError("The M5 ready queue requires direct variation and grid coverage")
     roster = build_roster(mission)
     phases = {row["id"]: row["phase"] for row in roster}
+    if earlier_cruise_parents and not prioritize_cg:
+        raise ValueError("Earlier cruise dispatch requires the promoted CG scheduler")
+    cruise_parents = cruise_parent_ids(roster) if earlier_cruise_parents else set()
     grid = [row for row in roster if row["phase"] == "grid"]
     cruise = [row for row in roster if row["phase"] == "cruise"]
     endpoints = _grid_endpoints(grid)
@@ -146,6 +157,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                         dependencies = {producer}
         add(key, "alias" if key in aliases else "case", dependencies,
             _priority(row, endpoints, mission["forward"]), 0 if key in aliases else case_memory(row, reused=reused))
+        if earlier_cruise_parents:
+            trace[key]["cruise_parent"] = key in cruise_parents
     if mission.get("low_speed") is not None:
         add("vsm", "sweep", (), 2, MEMORY_MIB["vsm"])
     for phase, candidates in flow_candidates.items():
@@ -261,7 +274,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         while ready:
             if prioritize_cg:
                 ready.sort(key=lambda job: dispatch_key(job[3], phases.get(job[0]), trace[job[0]]["ready_at"],
-                                                       cg_streak, prioritize_cg=True))
+                                                       cg_streak, prioritize_cg=True,
+                                                       cruise_parent=earlier_cruise_parents and job[0] in cruise_parents))
             key, kind, _, priority, cost = ready.pop(0)
             if kind == "flow":
                 phase = key.removeprefix("flow5.")

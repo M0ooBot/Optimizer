@@ -527,6 +527,9 @@ def publish_provenance(args):
             files.append(STUDY / "m5/cg-follow-up-v2-protocol.md")
         elif "immediate_alias" in args.scheduler:
             files.append(STUDY / "m5/cg-follow-up-protocol.md")
+        if getattr(args, "m5_follow_up", False):
+            files.extend((STUDY / "m5-follow-up/campaign-protocol.md",
+                          ROOT / "tools/fw_m4_public.py"))
         stamp["scheduler"] = args.scheduler
     with gzip.open(args.output / "m4-source.tar.gz", "wb", compresslevel=1) as stream:
         with tar_open(fileobj=stream, mode="w|") as archive:

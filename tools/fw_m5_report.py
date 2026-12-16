@@ -187,13 +187,13 @@ def scheduler_wait(nodes, records):
     return summaries
 
 
-def verify_provenance(folder, manifest, result):
+def verify_provenance(folder, manifest, result, *, arm=None):
     stamp = m4.read_json(folder / "provenance.json")
     source = manifest["source"]
     expected = dict(source_revision=source["source_revision"], affinity=manifest["cpus"],
                     workers=manifest["workers"], threads=source["threads"],
                     inputs_sha256=source["fixture_sha256"], mission_sha256=manifest["mission_sha256"],
-                    avl_sha256=manifest["avl_sha256"], flow5_sha256=manifest["flow5_sha256"],
+                    avl_sha256=(arm or {}).get("avl_sha256", manifest["avl_sha256"]), flow5_sha256=manifest["flow5_sha256"],
                     flow5_runtime_sha256=source["flow5_runtime_sha256"],
                     python=source["python"], kernel=source["kernel"], scheduler=result["scheduler"],
                     switches=result["switches"])
@@ -209,14 +209,15 @@ def verify_provenance(folder, manifest, result):
     return stamp
 
 
-def verified_pair(path, inputs, *, scheduling, experiment=None):
+def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=None):
     from tools.fw_m4_benchmark_comparison import audit
     from tools.fw_m5_gates import review, review_followup
 
     data = path.read_bytes() if path.exists() else None
     stored = json.loads(data) if data is not None else None
     raw, sweeps, clients = zip(*inputs, strict=True)
-    reproduced = audit(*raw, native_vsm=sweeps)
+    reproduced = (campaign.audit_results(raw, sweeps, experiment=experiment)
+                  if experiment == campaign.M5_FOLLOWUP else audit(*raw, native_vsm=sweeps))
     missing = [{phase: row["case_id"] for phase, row in result["flow5"]["comparisons"].items()
                 if "pitch_discrepancy" not in row} for result in raw]
     # The frozen analyzer assumes all compared states report a pitch warning.
@@ -228,9 +229,15 @@ def verified_pair(path, inputs, *, scheduling, experiment=None):
         }} if gaps else result
         for result, gaps in zip(raw, missing, strict=True)
     ]
-    followup = experiment in (campaign.FOLLOWUP, campaign.THREE_ARM_FOLLOWUP)
-    reproduced["review"] = (review_followup(reproduced, raw, sweeps, strict_flow=experiment == campaign.FOLLOWUP)
-                            if followup else review(reproduced, gate_inputs, sweeps, scheduling=scheduling))
+    followup = experiment in (campaign.FOLLOWUP, campaign.THREE_ARM_FOLLOWUP, campaign.M5_FOLLOWUP)
+    if experiment != campaign.M5_FOLLOWUP:
+        reproduced["review"] = (review_followup(reproduced, raw, sweeps, strict_flow=experiment == campaign.FOLLOWUP)
+                                if followup else review(reproduced, gate_inputs, sweeps, scheduling=scheduling))
+    if native_folders is not None:
+        def fetch_case(index, digest):
+            return json.loads(m4.read_blob(native_folders[index], raw[index]["blob_index"], digest))
+
+        campaign.exact_native_pair(reproduced, raw, sweeps, fetch_case)
     reproduced["timing_targets"] = [client["targets"] for client in clients]
     if stored is not None and encoded(reproduced) != encoded(stored):
         raise ValueError(f"Saved pair audit differs from committed observations: {path.name}")
@@ -368,14 +375,23 @@ def report(root, output, round_name):
             label = f"{name}-{arm}"
             folder = root / label
             arm_spec = manifest["arms"][arm]
-            expected = argparse.Namespace(label=label, switches=arm_spec["switches"], scheduler=campaign.scheduler_settings(
-                arm_spec, cpu_slots=len(manifest["cpus"]), memory_mib=manifest["memory_mib"],
-                retained=manifest["retained"]))
+            expected = campaign.expected_sample(label, arm_spec, manifest)
             client = campaign.validate_sample(folder, expected=expected)
             result = m4.read_result(folder, client)
             samples[label] = summarize_sample(folder, result, client)
             samples[label]["mission_identity"] = result["mission_result"]["identity"]
-            stamp = verify_provenance(folder, manifest, result)
+            stamp = verify_provenance(folder, manifest, result, arm=arm_spec)
+            if manifest.get("experiment") == campaign.M5_FOLLOWUP:
+                from planeopt.fw_m5_schedule import cruise_parent_ids
+                from planeopt.fw_successor_mission import build_roster
+
+                trace = result["dependency_trace"]
+                samples[label]["cruise_parents"] = {
+                    key: dict(wait_s=trace[key]["submitted_at"] - trace[key]["ready_at"],
+                              submitted_s=trace[key]["submitted_at"] - client["submitted_monotonic"])
+                    for key in sorted(cruise_parent_ids(build_roster(result["mission"]))) if "submitted_at" in trace[key]
+                }
+                samples[label]["first_launch_loading_control_s"] = client["first_s"].get("launch_loading_control")
             native = result["vsm"]["blob"]
             sweep = json.loads(m4.read_blob(folder, result["blob_index"], native))
             round_data[arm] = result, sweep, client
@@ -389,7 +405,9 @@ def report(root, output, round_name):
             path = root / f"audit-{name}-{kind}.json"
             pairs[f"{name}-{kind}"] = verified_pair(path, [round_data[arm] for arm in arms],
                                                       scheduling=kind != "reductions",
-                                                      experiment=manifest.get("experiment"))
+                                                      experiment=manifest.get("experiment"),
+                                                      native_folders=[root / f"{name}-{arm}" for arm in arms]
+                                                      if kind == campaign.NATIVE_AVL else None)
     summary = dict(schema="fw-m5-offline-report-v1", comparison_sha256=sha256(manifest_bytes).hexdigest(),
                    timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
                    target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,

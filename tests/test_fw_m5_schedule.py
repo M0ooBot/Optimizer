@@ -328,3 +328,16 @@ def test_runtime_passes_bound_followup_flags(monkeypatch, config, immediate_alia
     assert options["immediate_alias"] is immediate_alias
     assert options["prioritize_cg"] is prioritize_cg
     assert options["switches"] == ("powered", "roll")
+
+
+def test_cruise_parents_bypass_promoted_grid_while_preserving_opening_and_fairness():
+    from planeopt.fw_m5_schedule import dispatch_key
+
+    parent = dispatch_key(12, "cruise", 10., 2, prioritize_cg=True, cruise_parent=True)
+    younger = dispatch_key(11, "cruise", 11., 2, prioritize_cg=True, cruise_parent=True)
+    grid = dispatch_key(8, "grid", 0., 2, prioritize_cg=True)
+    launch = dispatch_key(6, "launch", 12., 2, prioritize_cg=True)
+    other = dispatch_key(12, "fast", 0., 3, prioritize_cg=True)
+    assert launch < other < parent < younger < grid
+    assert dispatch_key(0, "cruise", 0., 0, prioritize_cg=True, cruise_parent=True) < launch
+    assert grid < dispatch_key(12, "cruise", 10., 2, prioritize_cg=True)

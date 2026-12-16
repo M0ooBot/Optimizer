@@ -31,6 +31,14 @@ PAIRS = {
 THREE_ARM_FOLLOWUP = "cg-follow-up"
 FOLLOWUP = "cg-follow-up-v2"
 FOLLOWUP_PROTOCOL = m4.STUDY / "m5/cg-follow-up-v2-protocol.md"
+M5_FOLLOWUP = "m5-follow-up"
+M5_FOLLOWUP_PROTOCOL = m4.STUDY / "m5-follow-up/campaign-protocol.md"
+PROMOTED_STOCK = "promoted-stock"
+NATIVE_AVL = "native-avl"
+M5_FOLLOWUP_PAIRS = {
+    "earlier-cruise": (PROMOTED_STOCK, "earlier-cruise"),
+    "worker-lifetime": (PROMOTED_STOCK, "fresh-workers"),
+}
 REQUEST_POWER_CACHE = "request-single-flight-v1"
 FOLLOWUP_SETTINGS = {
     "worker-alias": {"immediate_alias": False, "prioritize_cg": False},
@@ -55,8 +63,30 @@ def arm_declarations(followup=False):
     return {name: dict(mode=mode, switches=sorted(switches)) for name, (mode, switches) in ARMS.items()}
 
 
+def followup_arms(native_sha256=None):
+    reference = arm_declarations(True)["immediate-alias-promoted-cg"]
+    arms = {
+        PROMOTED_STOCK: reference,
+        "earlier-cruise": reference | {"scheduler_options": reference["scheduler_options"] | {
+            "earlier_cruise_parents": True}},
+        "fresh-workers": reference | {"retained": False},
+    }
+    if native_sha256 is not None:
+        arms[NATIVE_AVL] = reference | {"avl_sha256": native_sha256}
+    return arms
+
+
+def declared_arms(args):
+    if getattr(args, "m5_follow_up", False):
+        return followup_arms(args.native_avl_sha256)
+    return arm_declarations(getattr(args, "cg_follow_up", False))
+
+
 def comparison_pairs(manifest=None):
     experiment = manifest.get("experiment") if manifest else None
+    if experiment == M5_FOLLOWUP:
+        native = {"native-avl": (PROMOTED_STOCK, NATIVE_AVL)} if NATIVE_AVL in manifest["arms"] else {}
+        return M5_FOLLOWUP_PAIRS | native
     if experiment == FOLLOWUP:
         return {"scheduler-recheck": ("phase-powered-roll", "worker-alias"), **FOLLOWUP_PAIRS}
     return FOLLOWUP_PAIRS if experiment == THREE_ARM_FOLLOWUP else PAIRS
@@ -64,6 +94,10 @@ def comparison_pairs(manifest=None):
 
 def comparison_order(manifest=None):
     experiment = manifest.get("experiment") if manifest else None
+    if experiment == M5_FOLLOWUP:
+        # JSON serialization sorts mapping keys. Arm order is part of the protocol.
+        return schedule((PROMOTED_STOCK, "earlier-cruise", "fresh-workers",
+                         *((NATIVE_AVL,) if NATIVE_AVL in manifest["arms"] else ())))
     if experiment == FOLLOWUP:
         return schedule(arm_declarations(True))
     return schedule(FOLLOWUP_SETTINGS if experiment == THREE_ARM_FOLLOWUP else ARMS)
@@ -71,7 +105,7 @@ def comparison_order(manifest=None):
 
 def scheduler_settings(arm, *, cpu_slots, memory_mib, retained):
     return dict(mode=arm["mode"], cpu_slots=cpu_slots, memory_mib=memory_mib,
-                retained=retained, **arm.get("scheduler_options", {}))
+                retained=arm.get("retained", retained), **arm.get("scheduler_options", {}))
 
 
 def schedule(arms=ARMS):
@@ -133,6 +167,14 @@ def binding(args):
     followup = getattr(args, "cg_follow_up", False)
     if followup:
         files.append(FOLLOWUP_PROTOCOL)
+    new_followup = getattr(args, "m5_follow_up", False)
+    if new_followup:
+        files.extend((M5_FOLLOWUP_PROTOCOL, m4.ROOT / "tools/fw_m5_report.py",
+                      m4.ROOT / "tools/fw_m5_priority_replay.py", m4.ROOT / "tools/fw_m5_pivot_pair.py",
+                      m4.ROOT / "tools/fw_m4_public.py"))
+        if args.native_avl and (sha256(args.native_avl.read_bytes()).hexdigest() != args.native_avl_sha256
+                                or args.native_avl_sha256 == m4.SOURCE_AVL_SHA256):
+            raise ValueError("Candidate AVL must match its declared non-stock binary pin")
     actual_inputs = {file.relative_to(args.inputs).as_posix(): sha256(file.read_bytes()).hexdigest()
                      for file in args.inputs.rglob("*") if file.is_file()}
     if actual_inputs != frozen["fixture_sha256"]:
@@ -146,23 +188,30 @@ def binding(args):
                 flow5_sha256=sha256(args.flow5_worker.read_bytes()).hexdigest(),
                 cpus=sorted(os.sched_getaffinity(0)), workers=args.workers,
                 memory_mib=args.memory_mib, retained=args.retained,
-                arms=arm_declarations(followup))
+                arms=declared_arms(args))
     if followup:
         manifest["experiment"] = FOLLOWUP
+    if new_followup:
+        manifest["experiment"] = M5_FOLLOWUP
+        if args.native_avl:
+            manifest["native_approval"] = args.native_avl_approval
     manifest["schedule"] = [[round_name, list(order)] for round_name, order in comparison_order(manifest)]
     return manifest
 
 
 def sample_options(args, folder, name):
-    arm = arm_declarations(getattr(args, "cg_follow_up", False))[name]
+    arm = declared_arms(args)[name]
     scheduler = scheduler_settings(arm, cpu_slots=len(os.sched_getaffinity(0)),
                                    memory_mib=args.memory_mib, retained=args.retained)
     if getattr(args, "prioritize_cg", False):
         if arm["mode"] != "queue":
             raise ValueError("CG priority applies only to ready queue arms")
         scheduler["prioritize_cg"] = True
-    return argparse.Namespace(**(vars(args) | dict(output=folder, label=folder.name,
-                                                    switches=arm["switches"], scheduler=scheduler)))
+    avl = args.native_avl if name == NATIVE_AVL else args.avl
+    native_pin = arm.get("avl_sha256", m4.SOURCE_AVL_SHA256) if getattr(args, "m5_follow_up", False) else None
+    return argparse.Namespace(**(vars(args) | dict(output=folder, label=folder.name, avl=avl,
+                                                    avl_sha256=native_pin, switches=arm["switches"],
+                                                    scheduler=scheduler)))
 
 
 def unused_folder(output, prefix):
@@ -179,7 +228,7 @@ def sample(args, folder, name, round_name, services, stack):
     if folder.exists():
         folder.rename(unused_folder(args.output, f"interrupted-{folder.name}"))
     if name not in services:
-        services[name] = stack.enter_context(service(args))
+        services[name] = stack.enter_context(service(options))
         if round_name != "cold":
             recovery = unused_folder(args.output, f"recovery-{folder.name}")
             warm = sample_options(args, recovery, name)
@@ -226,29 +275,90 @@ def analyze(output):
         for name in order:
             label = f"{round_name}-{name}"
             arm = manifest["arms"][name]
-            expected = argparse.Namespace(label=label, switches=arm["switches"],
-                                          scheduler=scheduler_settings(
-                                              arm, cpu_slots=len(manifest["cpus"]),
-                                              memory_mib=manifest["memory_mib"], retained=manifest["retained"]))
+            expected = expected_sample(label, arm, manifest)
             samples[label] = validate_sample(output / label, expected=expected)
         for kind, (direct, candidate) in comparison_pairs(manifest).items():
             write_audit(output, round_name, kind, direct, candidate, experiment=manifest.get("experiment"))
     atomic(output / "comparison-timing.json", encoded(timing(samples, manifest)))
 
 
-def write_audit(output, round_name, kind, direct, candidate, *, experiment=None):
+def audit_results(reports, vsm, *, experiment=None, scheduling=False):
     from tools.fw_m4_benchmark_comparison import audit
     from tools.fw_m5_gates import review, review_followup
 
+    inputs = reports
+    if experiment == M5_FOLLOWUP:
+        from copy import deepcopy
+        from tools.fw_m5_pivot_pair import normalized
+
+        bindings = [report["mission_result"]["identity_data"]["solver"] for report in reports]
+        if any(binding["native_session_policy"] != "fresh per state" for binding in bindings):
+            raise ValueError("M5 follow-up requires a fresh AVL process at every state")
+        if bindings[0] != bindings[1]:
+            if normalized(bindings[0]) != normalized(bindings[1]):
+                raise ValueError("Only the AVL executable may vary between native and stock arms")
+            inputs = deepcopy(reports)
+            inputs[1]["mission_result"]["identity_data"]["solver"] = bindings[0]
+    paired = audit(*inputs, native_vsm=vsm)
+    if experiment in (FOLLOWUP, THREE_ARM_FOLLOWUP, M5_FOLLOWUP):
+        paired["review"] = review_followup(paired, reports, vsm,
+                                          strict_flow=experiment in (FOLLOWUP, M5_FOLLOWUP))
+    else:
+        paired["review"] = review(paired, reports, vsm, scheduling=scheduling)
+    return paired
+
+
+def exact_native_pair(paired, reports, vsm, fetch_case):
+    """Check native attempts and numerical payloads before using candidate timings."""
+    from tools.fw_m5_pivot_pair import attempt_artifacts, flow_artifacts, normalized
+
+    rows = [report["mission_result"]["records"] for report in reports]
+    counts = [normalized(report["counts"]) for report in reports]
+    discrepancies = {}
+    attempts = [0, 0]
+    for key in rows[0]:
+        evidence = [report["evidence"][key] for report in reports]
+        files = [attempt_artifacts(item) for item in evidence]
+        errors = []
+        for index, files_by_attempt in enumerate(files):
+            attempts[index] += len(files_by_attempt)
+        if files[0] != files[1]:
+            errors.append("Native attempt inputs or numerical files")
+        if normalized(rows[0][key]) != normalized(rows[1][key]):
+            errors.append("Physical case summary")
+        dense = [fetch_case(index, item["case"]) if item["case"] else None
+                 for index, item in enumerate(evidence)]
+        if normalized(dense[0]) != normalized(dense[1]):
+            errors.append("Dense case evidence")
+        if errors:
+            discrepancies[key] = errors
+
+    checks = dict(attempt_inventory=attempts == [report["counts"]["process_starts"] for report in reports],
+                  case_evidence=not discrepancies,
+                  exact_counts=counts[0] == counts[1],
+                  exact_vsm=normalized(vsm[0]) == normalized(vsm[1]),
+                  exact_flow5=(normalized(reports[0]["flow5"], {"artifacts"})
+                               == normalized(reports[1]["flow5"], {"artifacts"})
+                               and flow_artifacts(reports[0]) == flow_artifacts(reports[1])),
+                  exact_report=(normalized(reports[0]["mission_result"]["report"])
+                                == normalized(reports[1]["mission_result"]["report"])))
+    review = paired["review"]
+    review["exact_native_pair"] = dict(checks=checks, native_attempts=attempts, case_differences=discrepancies)
+    review["disqualifiers"].extend({"reason": label} for label, passed in checks.items() if not passed)
+    review["qualifies"] &= all(checks.values())
+
+
+def write_audit(output, round_name, kind, direct, candidate, *, experiment=None):
     folders = [output / f"{round_name}-{name}" for name in (direct, candidate)]
     reports = [m4.read_result(folder) for folder in folders]
-    vsm = [json.loads(m4.read_blob(folder, report["blob_index"], report["vsm"]["blob"]))
-           for folder, report in zip(folders, reports, strict=True)]
-    paired = audit(*reports, native_vsm=vsm)
-    if experiment in (FOLLOWUP, THREE_ARM_FOLLOWUP):
-        paired["review"] = review_followup(paired, reports, vsm, strict_flow=experiment == FOLLOWUP)
-    else:
-        paired["review"] = review(paired, reports, vsm, scheduling=kind == "scheduling")
+
+    def fetch(index, digest):
+        return json.loads(m4.read_blob(folders[index], reports[index]["blob_index"], digest))
+
+    vsm = [fetch(index, report["vsm"]["blob"]) for index, report in enumerate(reports)]
+    paired = audit_results(reports, vsm, experiment=experiment, scheduling=kind == "scheduling")
+    if experiment == M5_FOLLOWUP and kind == NATIVE_AVL:
+        exact_native_pair(paired, reports, vsm, fetch)
     paired["timing_targets"] = [validate_sample(folder)["targets"] for folder in folders]
     atomic(output / f"audit-{round_name}-{kind}.json", encoded(paired))
 
@@ -279,6 +389,14 @@ def timing(samples, manifest=None):
     return result
 
 
+def expected_sample(label, arm, manifest):
+    binary = arm.get("avl_sha256", manifest["avl_sha256"]) if manifest.get("experiment") == M5_FOLLOWUP else None
+    return argparse.Namespace(label=label, switches=arm["switches"], avl_sha256=binary,
+                              scheduler=scheduler_settings(
+                                  arm, cpu_slots=len(manifest["cpus"]),
+                                  memory_mib=manifest["memory_mib"], retained=manifest["retained"]))
+
+
 def validate_sample(folder, *, expected=None):
     client = m4.read_json(folder / "client.json")
     result = m4.read_result(folder, client)
@@ -288,6 +406,14 @@ def validate_sample(folder, *, expected=None):
                                  or result.get("scheduler") != expected.scheduler
                                  or result["switches"] != sorted(expected.switches)):
         raise ValueError(f"Sample does not match the frozen comparison arm: {folder}")
+    expected_binary = getattr(expected, "avl_sha256", None)
+    if expected_binary:
+        stamp = m4.read_json(folder / "provenance.json")
+        binding = result["mission_result"]["identity_data"]["solver"]
+        if (stamp.get("avl_sha256") != expected_binary
+                or binding["solver"]["executable_sha256"] != expected_binary
+                or binding["native_session_policy"] != "fresh per state"):
+            raise ValueError(f"Sample AVL identity does not match the frozen comparison arm: {folder}")
     if result.get("scheduler") is not None:
         trace_path = folder / "worker-trace.json"
         if sha256(trace_path.read_bytes()).hexdigest() != result["worker_trace_sha256"]:
@@ -377,7 +503,13 @@ def main():
         if name == "compare":
             subparser.add_argument("--resume", action="store_true")
             subparser.add_argument("--dry-run", action="store_true")
-            subparser.add_argument("--cg-follow-up", action="store_true",
+            followups = subparser.add_mutually_exclusive_group()
+            followups.add_argument("--m5-follow-up", action="store_true",
+                                   help="Pair promoted stock with earlier cruise dispatch and fresh request workers")
+            subparser.add_argument("--native-avl", type=lambda value: Path(value).resolve())
+            subparser.add_argument("--native-avl-sha256")
+            subparser.add_argument("--native-avl-approval", help="Recorded approval identifying isolated evidence")
+            followups.add_argument("--cg-follow-up", action="store_true",
                                    help="Repeat phase versus queue and compare both CG improvements on powered plus roll")
         elif name == "run":
             subparser.add_argument("--arm", choices=ARMS, default="queue-direct")
@@ -391,7 +523,10 @@ def main():
     elif args.command == "compare":
         if args.cpus != "0,1,2,3,4,5,6,7" or args.workers != 5 or not args.retained:
             parser.error("Frozen comparison requires CPUs 0–7, five workers and retained request workers")
-        if args.cg_follow_up and (args.memory_mib != 12288
+        candidate = (args.native_avl, args.native_avl_sha256, args.native_avl_approval)
+        if any(candidate) and (not all(candidate) or not args.m5_follow_up):
+            parser.error("A native arm requires M5 follow-up, candidate binary, SHA-256 and recorded approval")
+        if (args.cg_follow_up or args.m5_follow_up) and (args.memory_mib != 12288
                                  or args.flow5_sha256 not in (None, m4.FLOW5_WORKER_SHA256)):
             parser.error("CG follow-up requires the 12288 MiB request cap and the pinned flow5 worker")
         compare(args)
