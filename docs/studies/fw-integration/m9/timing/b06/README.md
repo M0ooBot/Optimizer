@@ -25,7 +25,9 @@ The median warm CG miss was 588.65 s for D and 358.14 s for R. Median delivery e
 
 Each arm accounted for 159 entries with 141 dispatches. Both ran 15 VSM calls and preserved both ineligible flow5 translations without a flow5 process. D started and reaped 236 AVL processes, R 144. D used 110 electrical solves and 363 trim iterations, R 95 and 341. R also used 57 powered prediction direct checks. There were no native retries or reuses. The per-pair reconciliation in the audit records the additional prediction work.
 
-D used 48 direct signed roll settings. R used 42 and retained six estimates. R published 80, 80, 86 and 80 estimates in chronological order and retracted 74, 74, 80 and 74 respectively. The differing support leaves 94 metric comparisons missing per pair. Of the other comparisons, 803 were within bounds and 1,165 were compared without a declared tolerance. In 155 matched physical cases, the 17 changed pitch signs are duplicated in body-axis Y moment, for 34 fields per pair. Absolute changes in the first pair span 3.51 × 10⁻⁶ to 1.86 × 10⁻⁴ N·m. The audit retains full precision, reference points, axes, units, checks and governing cases.
+D dispatched 48 signed roll settings. R dispatched 42 and retained six estimates. Two settings per arm stopped at a travel precheck, leaving 46 versus 40 roll AVL starts. R published 80, 80, 86 and 80 estimates in chronological order and retracted 74, 74, 80 and 74 respectively.
+
+Of 94 missing metric comparisons per pair, 54 lacked a value on both sides, 28 lacked a launch value in R, and six lacked each of a direct roll margin in R and an estimated roll margin in D. See the [launch and roll analysis](LAUNCH_ROLL.md) for the prechecks, seed gaps and changed governors. Of the other comparisons, 803 were within bounds and 1,165 were compared without a declared tolerance. In 155 matched physical cases, the 17 changed pitch signs are duplicated in body-axis Y moment, for 34 fields per pair. Absolute changes in the first pair span 3.51 × 10⁻⁶ to 1.86 × 10⁻⁴ N·m. The audit retains full precision, reference points, axes, units, checks and governing cases.
 
 ## Resource observations
 
