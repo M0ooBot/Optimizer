@@ -22,8 +22,8 @@ def targeted(job, mode, finished):
     return eligible_phase and any(child not in finished for child in job.child_keys)
 
 
-def choose(ready, *, baseline_key, baseline_relief_due, now_s, running, finished, promoted_streak, mode):
-    """Select a fitting ready job without changing admission or either input view.
+def decide(ready, *, baseline_key, baseline_relief_due, now_s, running, finished, promoted_streak, mode):
+    """Select a fitting ready job and report the rule that determined the choice.
 
     The engine supplies baseline_key from the archived policy and ready in roster
     order. Duration estimates come from other traces grouped by structural class.
@@ -33,13 +33,15 @@ def choose(ready, *, baseline_key, baseline_relief_due, now_s, running, finished
     if mode not in MODES:
         raise ValueError(f"Unknown scheduler replay mode: {mode}")
     if not ready:
-        return None
+        return None, "no_fitting_ready_job"
     if not any(job.key == baseline_key for job in ready):
         raise ValueError("Baseline selection is absent from the fitting ready jobs")
-    if baseline_relief_due or any(protected(job) for job in chain(ready, running)):
-        return baseline_key
+    if baseline_relief_due:
+        return baseline_key, "historical_relief"
+    if any(protected(job) for job in chain(ready, running)):
+        return baseline_key, "protected_work"
     if any(job.is_promoted or targeted(job, mode, finished) for job in running):
-        return baseline_key
+        return baseline_key, "running_target"
 
     candidates = (
         job for job in ready if targeted(job, mode, finished)
@@ -47,17 +49,26 @@ def choose(ready, *, baseline_key, baseline_relief_due, now_s, running, finished
         and now_s - job.ready_s >= WAIT_MULTIPLE * job.duration_s
     )
     selected = min(candidates, key=lambda job: (job.ready_s, -job.duration_s), default=None)
-    if selected is None or selected.key == baseline_key:
-        return baseline_key
+    if selected is None:
+        return baseline_key, "no_wait_qualified_target"
+    if selected.key == baseline_key:
+        return baseline_key, "baseline_already_target"
 
     if promoted_streak >= MAX_PROMOTIONS_WITH_UNRELATED_READY:
         relief = min((job for job in ready if job.is_unrelated_aero),
                      key=lambda job: job.ready_s, default=None)
         if relief is not None:
-            return relief.key
+            return relief.key, "unrelated_relief"
     if not any(job.phase == "grid" for job in running):
         oldest_grid = min((job for job in ready if job.phase == "grid"),
                           key=lambda job: job.ready_s, default=None)
         if oldest_grid is not None:
-            return oldest_grid.key
-    return selected.key
+            return oldest_grid.key, "grid_relief"
+    return selected.key, "target_override"
+
+
+def choose(ready, *, baseline_key, baseline_relief_due, now_s, running, finished, promoted_streak, mode):
+    """Return only the chosen job key for an adapter that does not use diagnostics."""
+    key, _ = decide(ready, baseline_key=baseline_key, baseline_relief_due=baseline_relief_due,
+                    now_s=now_s, running=running, finished=finished, promoted_streak=promoted_streak, mode=mode)
+    return key

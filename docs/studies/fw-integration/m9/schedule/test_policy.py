@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 import unittest
 
-from policy import MODES, choose
+from policy import MODES, choose, decide
 
 
 @dataclass(frozen=True)
@@ -90,6 +90,29 @@ class PriorityTests(unittest.TestCase):
         self.assertEqual(self.select(ready, streak=2), unrelated.key)
         non_aero = Job("other", "flow5")
         self.assertEqual(self.select((FAST, non_aero), baseline=non_aero, streak=2), FAST.key)
+
+    def test_exposes_rule_for_each_choice(self):
+        ready = (CRUISE, BASELINE)
+        baseline = {"baseline_key": BASELINE.key, "baseline_relief_due": False, "now_s": 60,
+                    "running": (), "finished": frozenset(), "promoted_streak": 0, "mode": "joint"}
+        grid = Job("grid", "grid")
+        opening = Job("opening", "vsm", priority=4)
+        cases = (
+            ((), {}, None, "no_fitting_ready_job"),
+            (ready, {"baseline_relief_due": True}, BASELINE.key, "historical_relief"),
+            (ready, {"running": (opening,)}, BASELINE.key, "protected_work"),
+            (ready, {"running": (FAST,)}, BASELINE.key, "running_target"),
+            (ready, {"now_s": 39}, BASELINE.key, "no_wait_qualified_target"),
+            (ready, {"baseline_key": CRUISE.key}, CRUISE.key, "baseline_already_target"),
+            ((grid, *ready), {}, grid.key, "grid_relief"),
+            (ready, {"promoted_streak": 2}, BASELINE.key, "unrelated_relief"),
+            (ready, {}, CRUISE.key, "target_override"),
+        )
+        for jobs, changes, key, reason in cases:
+            with self.subTest(reason=reason):
+                args = baseline | changes
+                self.assertEqual(decide(jobs, **args), (key, reason))
+                self.assertEqual(choose(jobs, **args), key)
 
 
 if __name__ == "__main__":
