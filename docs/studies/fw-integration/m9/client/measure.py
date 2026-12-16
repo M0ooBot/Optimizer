@@ -36,6 +36,8 @@ WORK_BOUNDS = {"logical_cases_planned": "logical_cases", "logical_cases_accounte
                "native_operating_points_attempted": "max_native_operating_points",
                "native_retries_started": "native_retries_started"}
 NATIVE_STATUS = {"returned", "retryable_failure", "failed", "cancelled", "timeout", "unresolved", "no_point"}
+REDUCED = "stock-reduced-v1"
+SIGNED_ESTIMATE = "signed-roll-estimate"
 
 
 def require(condition, message):
@@ -172,6 +174,26 @@ def launch_binding(declaration, roster):
     return bound, missing
 
 
+def validate_signed_estimate(event, roster, accounted, active):
+    case, sources = event["case_id"], event["source_ids"]
+    row = roster[case]
+    condition, dependencies = row["condition"], row["depends_on"]
+    target, sign = condition.get("signed_helix_target"), event["sign"]
+    common = event["diagnostic_common_roll_deg"]
+    require(row["category"] == "roll" and case not in accounted
+            and all(previous["case_id"] != case for previous in active.values())
+            and dependencies and sources == [dependencies[0]] and sources[0] in accounted
+            and roster[sources[0]]["category"] == "launch"
+            and re.fullmatch(r"[a-f0-9]{64}", event["source_sha256"])
+            and event["support"] == "estimated" and event["provisional"] is True and "milestone" not in event
+            and isinstance(event["estimate"], dict) and isinstance(event["authority_basis"], (str, dict))
+            and type(common) in (int, float) and isfinite(common) and common >= 0
+            and type(sign) is int and sign in {-1, 1} and type(target) in (int, float)
+            and isfinite(target) and target * sign > 0
+            and all(event[key] == condition[key] for key in ("role", "pitch_setting", "speed_m_s")),
+            "Signed roll estimate loses its provisional or physical plan binding")
+
+
 def validate_events(events, request, preview, result):
     args = request["arguments"]
     engine, config = args["engine"], args["configuration"]
@@ -215,6 +237,7 @@ def validate_events(events, request, preview, result):
     counters = dict.fromkeys(COUNTERS, 0)
     dispatched, retried = set(), set()
     attempts, finished, reused, accounted, observations, retractions = {}, {}, {}, {}, {}, {}
+    active_estimates = {}
     work_points, eligible_observations, method_counts = set(), set(), {}
     case_processes = {}
     plan_seen, terminal, server_time = False, None, 0
@@ -224,6 +247,8 @@ def validate_events(events, request, preview, result):
                 and event["sequence"] == sequence and type(elapsed) in (int, float)
                 and isfinite(elapsed) and elapsed >= server_time and terminal is None,
                 f"Invalid event or sequence at {sequence}")
+        if config == REDUCED:
+            require(event.get("configuration") == config, "Reduced event differs from its configuration binding")
         server_time = elapsed
         new = event["counters"]
         require(new.keys() >= counters.keys() and all(type(new[k]) is int and new[k] >= counters[k] for k in counters),
@@ -321,8 +346,24 @@ def validate_events(events, request, preview, result):
                 require(sources & linked, "Native-backed case has no bound attempt source")
             accounted[case] = event
             delta["logical_cases_accounted"] = 1
-            if preimage is not None and event["support"] == "estimated":
+            if config == REDUCED and event["support"] == "estimated":
+                estimate = active_estimates.pop(event.get("estimate_observation_id"), None)
+                require(estimate is not None and estimate["case_id"] == case
+                        and event["source_ids"] == estimate["source_ids"],
+                        "Estimated case has no matching live signed estimate")
+            elif config == REDUCED:
+                require("estimate_observation_id" not in event
+                        and all(est["case_id"] != case for est in active_estimates.values()),
+                        "Direct or unsupported case retains a live signed estimate")
+            elif preimage is not None and event["support"] == "estimated":
                 delta["estimates_published"] = 1
+        elif kind == "observation" and event.get("observation_kind") == SIGNED_ESTIMATE:
+            key = event["observation_id"]
+            require(config == REDUCED and plan_seen and isinstance(key, str) and key and key not in observations,
+                    "Signed estimate only belongs to the explicit reduced request")
+            validate_signed_estimate(event, roster, accounted, active_estimates)
+            observations[key] = active_estimates[key] = event
+            delta["estimates_published"] = 1
         elif kind == "observation":
             key, milestone, sources = (event[name] for name in ("observation_id", "milestone", "source_ids"))
             require(plan_seen and key and key not in observations and milestone in TARGETS.keys() - {"committed_receipt"}
@@ -355,6 +396,10 @@ def validate_events(events, request, preview, result):
             key = event["observation_id"]
             require(key in observations and key not in retractions and event["reason"],
                     "Retraction has no current observation or reason")
+            if observations[key].get("observation_kind") == SIGNED_ESTIMATE:
+                estimate = active_estimates.pop(key, None)
+                require(estimate is not None and estimate["case_id"] == case,
+                        "Signed estimate retraction is not bound to an active case")
             retractions[key] = event
         elif kind in TERMINAL:
             terminal = event
@@ -362,7 +407,7 @@ def validate_events(events, request, preview, result):
                 require("run_id" not in event and event["reason_code"], "Noncommitted terminal event carries a committed run")
                 if kind == "not_started":
                     require(not attempts and all(roster[key]["category"] == "geometry" for key in dispatched | accounted.keys())
-                            and all(item["milestone"] == "geometry" for item in observations.values()),
+                            and all(item.get("milestone") == "geometry" for item in observations.values()),
                             "Not-started request performed work beyond geometry preparation")
         else:
             raise ValueError(f"Unrecognized contract event {kind!r}")
@@ -377,10 +422,14 @@ def validate_events(events, request, preview, result):
         if replacement in observations:
             require(observations[replacement]["sequence"] > observations[key]["sequence"],
                     "Retraction points to an earlier or identical observation")
+            if observations[key].get("observation_kind") == SIGNED_ESTIMATE:
+                require(observations[replacement].get("observation_kind") == SIGNED_ESTIMATE
+                        and observations[replacement]["case_id"] == observations[key]["case_id"],
+                        "Signed estimate replacement points to another physical case or milestone")
         elif replacement is not None:
             replacements_pending.append(replacement)
     if terminal and terminal["event"] == "committed":
-        require(plan_seen and attempts.keys() == finished.keys() and not replacements_pending,
+        require(plan_seen and attempts.keys() == finished.keys() and not replacements_pending and not active_estimates,
                 "Commit precedes cleanup, frozen plan or promised observation replacement")
         require(terminal["status"] in {"completed", "partial"} and terminal["run_id"] and terminal["result"],
                 "Invalid committed event")
@@ -440,6 +489,13 @@ def reconcile_result(result, preview, terminal, counters, accounted, method_coun
             event = accounted[key]
             require(all(row.get(k) == event.get(k) for k in ("support", "source_ids", "reason_code")),
                     f"Committed support or evidence differs from accounting for {key}")
+            if result["configuration"]["id"] == REDUCED and row["support"] == "estimated":
+                require(row.get("estimate_observation_id") == event["estimate_observation_id"]
+                        and row.get("estimate_run_id") == result["run_id"],
+                        "Committed estimate differs from its active receipt or run")
+            elif result["configuration"]["id"] == REDUCED:
+                require("estimate_observation_id" not in row and "estimate_run_id" not in row,
+                        "Unestimated result carries a signed estimate binding")
         else:
             require(result["status"] == "partial" and row.get("support") in {"missing", "unresolved", "excluded"}
                     and row.get("reason_code"), f"Unfinished partial case lacks its omission: {key}")
@@ -473,7 +529,7 @@ def client_envelope(records, receipt, request):
         at = event["received_s"]
         require(type(at) in (int, float) and isfinite(at) and previous <= at <= received,
                 "Nonmonotonic M7 client receipts or receipt outside the response interval")
-        name = event["milestone"] if event["event"] == "observation" else event["event"]
+        name = event.get("milestone", "observation") if event["event"] == "observation" else event["event"]
         offsets[sequence] = at
         first.setdefault(name + "_s", at)
         previous = at
@@ -530,11 +586,21 @@ def attempt_report(records, request, preview, result=None, *, server_only=False,
     terminal = audit["terminal"] or {}
     state = terminal["status"] if terminal.get("event") == "committed" else terminal.get("event", "incomplete")
     observations = {name: None for name in TARGETS}
-    history = []
+    history, signed_roll_history = [], []
     for key, event in audit["observations"].items():
         retracted = audit["retractions"].get(key)
-        milestone = event["milestone"]
         received = elapsed.get(event["sequence"])
+        if event.get("observation_kind") == SIGNED_ESTIMATE:
+            case = audit["accounted"].get(event["case_id"], {})
+            signed_roll_history.append(dict(
+                id=key, case_id=event["case_id"], received_s=received, server_s=event["elapsed_s"],
+                source_id=event["source_ids"][0], source_sha256=event["source_sha256"], sign=event["sign"],
+                estimate_sha256=object_sha(event["estimate"]), retraction=retracted,
+                retraction_received_s=elapsed.get(retracted["sequence"]) if retracted else None,
+                finalized=case.get("estimate_observation_id") == key,
+            ))
+            continue
+        milestone = event["milestone"]
         event_time = dict(id=key, milestone=milestone, received_s=received, server_s=event["elapsed_s"],
                           provisional=event["provisional"], sources=event["source_ids"], retraction=retracted,
                           source_support={source: audit["accounted"][source]["support"] for source in event["source_ids"]},
@@ -570,7 +636,7 @@ def attempt_report(records, request, preview, result=None, *, server_only=False,
     if audit["unbound_launch"]:
         reasons.append("declared_launch_unbound_to_preview")
     plan_seen = next((elapsed.get(event["sequence"]) for event in events if event["event"] == "plan_ready"), None)
-    return dict(status=state, clock_basis=basis, delivery=delivery, exclusion_reasons=reasons, plan_seen_s=plan_seen,
+    report = dict(status=state, clock_basis=basis, delivery=delivery, exclusion_reasons=reasons, plan_seen_s=plan_seen,
                 terminal=terminal or None, transport_error=capture_error, plan_fingerprint=audit["plan"],
                 client_clock_id=clock_id, submission_ns=epoch, last_receipt_ns=latest,
                 unsupported_native_statuses=audit["unsupported_native_statuses"],
@@ -584,6 +650,9 @@ def attempt_report(records, request, preview, result=None, *, server_only=False,
                 target_miss_s={k: max(0., observations[k] - target)
                                if observations[k] is not None and (k != "committed_receipt" or state == "completed") else None
                                for k, target in TARGETS.items() if target is not None})
+    if preview["configuration"]["id"] == REDUCED:
+        report["signed_roll_history"] = signed_roll_history
+    return report
 
 
 def example():
