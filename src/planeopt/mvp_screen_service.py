@@ -181,6 +181,10 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                                     "basis": "Elapsed request time before final publication"}
                 saved = save_run(design, record, kind, inputs=snapshot, check=publish_check, run_id=run_id)
             response = screen_summary(saved)
+            if kind in DEVELOPMENT_KINDS:
+                from .fw_results import compact_evidence
+
+                response["evidence"] = compact_evidence(design, saved["run_id"], saved=saved)
             response["timing"] = {**phases, **_budget(deadline, started),
                                   "publication_s": perf_counter() - publication_started}
             response["timing"]["soft_goal_met"] = (

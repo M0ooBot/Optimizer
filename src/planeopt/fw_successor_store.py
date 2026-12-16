@@ -224,7 +224,10 @@ def _object_path(result, descriptor):
 
 def read_successor_curve(design, run_id, case_id, curve_id=STRIP_CURVE, *, page=0, fields=None):
     """Verify and return one independently compressed page, using zero solver calls."""
-    result = read_successor_run(design, run_id)
+    return _read_curve_page(read_successor_run(design, run_id), case_id, curve_id, page=page, fields=fields)
+
+
+def _read_curve_page(result, case_id, curve_id, *, page, fields=None):
     case = _find(result["cases"], "case_id", case_id)
     curve = _find(case.get("curves", []), "curve_id", curve_id)
     pages = curve["pages"]
@@ -265,7 +268,7 @@ def read_successor_curve(design, run_id, case_id, curve_id=STRIP_CURVE, *, page=
     if fields is not None:
         rows = [{field: row[field] for field in fields if field in row} for row in rows]
     return dict(
-        run_id=run_id, case_id=case_id, curve_id=curve_id, total_rows=curve["rows"], first_row=first,
+        run_id=result["run_id"], case_id=case_id, curve_id=curve_id, total_rows=curve["rows"], first_row=first,
         page=page, next_page=page + 1 if page + 1 < len(pages) else None, rows=rows,
         columns={field: unit for field, unit in curve["columns"].items() if fields is None or field in fields},
         axes=curve["axes"], method=curve["method"], support=curve["support"], precision=curve["precision"],
@@ -274,9 +277,12 @@ def read_successor_curve(design, run_id, case_id, curve_id=STRIP_CURVE, *, page=
 
 def read_successor_raw(design, run_id, case_id, artifact_id, *, offset=0, length=MAX_RAW_READ):
     """Read a bounded excerpt and verify the complete raw artifact by streaming its hash."""
+    return _read_raw_excerpt(read_successor_run(design, run_id), case_id, artifact_id, offset=offset, length=length)
+
+
+def _read_raw_excerpt(result, case_id, artifact_id, *, offset, length):
     if type(offset) is not int or offset < 0 or type(length) is not int or not 1 <= length <= MAX_RAW_READ:
         raise EvidenceError("Invalid raw artifact range")
-    result = read_successor_run(design, run_id)
     _find(result["cases"], "case_id", case_id)
     entries = [row for row in result["raw_artifacts"] if row["case_id"] == case_id]
     descriptor = _find(entries, "artifact_id", artifact_id)

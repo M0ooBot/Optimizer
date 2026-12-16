@@ -693,9 +693,13 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         async with evaluating:
             runtime = EvaluationRuntime(compute or settings)
             saved = await run_in_thread(work, runtime.cancel)
-        if include_detail:
-            return saved
-        return evaluation_summary(saved, design / "runs" / saved["run_id"] / "result.json")
+        response = saved if include_detail else evaluation_summary(
+            saved, design / "runs" / saved["run_id"] / "result.json")
+        if saved.get("departure") == "hand_launch":
+            from .fw_results import compact_evidence
+
+            response = dict(response, evidence=compact_evidence(design, saved["run_id"], saved=saved))
+        return response
 
     @mcp.tool()
     async def verify_finalist_export(design_folder: str, light_revision: str, full_revision: str) -> dict[str, Any]:
@@ -765,6 +769,73 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                         compute.to_settings() if compute is not None else settings,
                                         kind="development_screen", time_limit_s=time_limit_s,
                                         started=started, comparison=comparison)
+
+    async def saved_read(design_folder, run_id, action, **kwargs):
+        from .fw_results import inspect_saved
+
+        design = design_path(design_folder)
+        return await run_in_thread(lambda: inspect_saved(design, run_id, action, **kwargs))
+
+    @mcp.tool()
+    async def list_results(design_folder: str, run_id: str, case_id: str | None = None,
+                           quantity: str | None = None, support: str | None = None,
+                           section: str | None = None, limit: int = 64,
+                           cursor: str | None = None) -> dict[str, Any]:
+        """List cases, warnings, datasets and plots from an immutable saved run. Page each section separately."""
+        return await saved_read(design_folder, run_id, "list_results", case_id=case_id, quantity=quantity,
+                                support=support, section=section, limit=limit, cursor=cursor)
+
+    @mcp.tool()
+    async def get_design_geometry(design_folder: str, run_id: str) -> dict[str, Any]:
+        """Read the saved model, installation, controls and known edit mapping for this run's revision."""
+        return await saved_read(design_folder, run_id, "get_design_geometry")
+
+    @mcp.tool()
+    async def get_plot(design_folder: str, run_id: str, plot_id: str,
+                       case_id: str | None = None) -> dict[str, Any]:
+        """Render a saved series to a PNG and return its units, conditions, warnings and underlying evidence IDs."""
+        return await saved_read(design_folder, run_id, "get_plot", plot_id=plot_id, case_id=case_id)
+
+    @mcp.tool()
+    async def get_spanwise_data(design_folder: str, run_id: str, evidence_id: str,
+                                case_id: str | None = None, fields: list[str] | None = None,
+                                limit: int = 64, cursor: str | None = None) -> dict[str, Any]:
+        """Read exact rows from a saved series, optionally selecting fields and following a continuation."""
+        return await saved_read(design_folder, run_id, "get_spanwise_data", evidence_id=evidence_id, case_id=case_id,
+                                fields=fields, limit=limit, cursor=cursor)
+
+    @mcp.tool()
+    async def get_operating_point(design_folder: str, run_id: str, case_id: str) -> dict[str, Any]:
+        """Read conditions, forces, moments, controls, residuals and observations for one saved case."""
+        return await saved_read(design_folder, run_id, "get_operating_point", case_id=case_id)
+
+    @mcp.tool()
+    async def get_solver_diagnostics(design_folder: str, run_id: str, case_id: str | None = None,
+                                     limit: int = 64, cursor: str | None = None) -> dict[str, Any]:
+        """Read saved attempts, coverage evidence, support gaps and numerical diagnostics."""
+        return await saved_read(design_folder, run_id, "get_solver_diagnostics", case_id=case_id, limit=limit,
+                                cursor=cursor)
+
+    @mcp.tool()
+    async def compare_distributions(design_folder: str, run_id: str, case_id: str, evidence_id: str,
+                                    other_case_id: str, other_evidence_id: str, other_run_id: str | None = None,
+                                    basis: Literal["fixed_angle", "matched_lift"] = "fixed_angle",
+                                    center_half_width_m: float | None = None,
+                                    bin_edges_m: list[float] | None = None) -> dict[str, Any]:
+        """Compare saved force distributions on matched conditions, with coverage and closure."""
+        return await saved_read(design_folder, run_id, "compare_distributions", case_id=case_id,
+                                evidence_id=evidence_id, other_case_id=other_case_id,
+                                other_evidence_id=other_evidence_id, other_run_id=other_run_id, basis=basis,
+                                center_half_width_m=center_half_width_m, bin_edges_m=bin_edges_m)
+
+    @mcp.tool()
+    async def get_raw_solver_output(design_folder: str, run_id: str, case_id: str, artifact_id: str,
+                                    offset: int = 0, length: int = 65536) -> dict[str, Any]:
+        """Read a bounded base64 excerpt of a retained, checksum-verified solver artifact."""
+        return await saved_read(design_folder, run_id, "get_raw_solver_output", case_id=case_id,
+                                artifact_id=artifact_id, offset=offset, length=length)
+
+
 
     @mcp.tool()
     async def get_evaluation(design_folder: str, run_id: str) -> dict[str, Any]:
