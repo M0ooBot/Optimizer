@@ -22,6 +22,12 @@ ENGINE = "fw-successor-routine-v1"
 CONFIGURATION = "stock-direct-v1"
 STOCK_METHOD = "avl-stock-3.52-v1"
 STOCK_SHA = "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+DEFAULT_TRANSPORT_TIMEOUT_S = 14_400
+DIRECT_HANDOFF = "27ca95cee0d2f8f5aef95abc481d0092e4b7850f"
+CORRECTED_SERVICE = "8d70dcd1dae579ee0488bf99043e5a02e33ca01b"
+CORRECTED_WHEEL = "e93ba564c65a25afef4b1ae459d1ecdf57ec39ae9a13a7e541031150d2512a50"
+PILOT_PURPOSE = "stock-b19-pilot"
+PILOT_REQUEST_SHA = "20cfdb2b44587ea941bbc96a1d801450c409de4253bb1470eca4c8de6dabe8b0"
 ARMS = ("baseline", "candidate")
 ROUNDS = ("cold", "warm-1", "warm-2", "warm-3")
 THREADS = dict.fromkeys(("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
@@ -30,7 +36,7 @@ REQUEST_FIELDS = {"design_folder", "candidate_revision", "engine", "configuratio
 VENV_PROBE = (
     "import importlib.util, json, sys, sysconfig; spec=importlib.util.find_spec('planeopt'); "
     "print(json.dumps({'prefix': sys.prefix, 'purelib': sysconfig.get_path('purelib'), "
-    "'origin': spec.origin if spec else None}))"
+    "'origin': spec.origin if spec else None, 'paths': sys.path}))"
 )
 
 
@@ -79,8 +85,21 @@ def verify_wheel_payload(wheel, package):
                     f"Installed planeopt bytes differ from the approved wheel: {relative.as_posix()}")
 
 
-def verify_installed_package(python, wheel):
+def dependency_entries(path):
+    entries = path.read_text(encoding="utf-8").splitlines()
+    require(path.suffix == ".pth" and len(entries) == 2 and len(set(entries)) == 2
+            and all(Path(entry).is_absolute() and Path(entry).is_dir() for entry in entries),
+            "Expected exactly two literal absolute paths in the reviewed dependency file")
+    return entries
+
+
+def verify_installed_package(python, wheel, dependency_file=None):
     """Use a solver-free process with the same isolated interpreter as the server."""
+    entries = dependency_entries(dependency_file) if dependency_file is not None else None
+    if entries is not None:
+        require(dependency_file.resolve().is_relative_to(python.parent.parent.resolve())
+                and set(dependency_file.parent.glob("*.pth")) == {dependency_file},
+                "The pilot venv has an unapproved dependency configuration")
     observed = json.loads(subprocess.check_output([str(python), "-I", "-c", VENV_PROBE], timeout=30))
     prefix = Path(observed["prefix"]).resolve(strict=True)
     purelib = Path(observed["purelib"]).resolve(strict=True)
@@ -89,6 +108,10 @@ def verify_installed_package(python, wheel):
             and purelib.is_relative_to(prefix) and observed["origin"] is not None
             and Path(observed["origin"]).resolve(strict=True) == package / "__init__.py",
             "The reviewed venv does not load planeopt from its installed site-packages")
+    if entries is not None:
+        require(dependency_file.resolve().parent == purelib
+                and [entry for entry in observed["paths"] if entry in entries] == entries,
+                "The approved path-only dependency file differs from the venv's active dependency roots")
     verify_wheel_payload(wheel, package)
 
 
@@ -124,7 +147,7 @@ def load_request(root, slot):
     return request_raw, preview_raw, request, preview
 
 
-def load_plan(path, expected_sha256):
+def load_plan(path, expected_sha256, *, pilot_only=False):
     raw = path.read_bytes()
     require(sha256(raw).hexdigest() == expected_sha256, "Operator plan differs from the independently reviewed digest")
     plan = json.loads(raw)
@@ -132,30 +155,42 @@ def load_plan(path, expected_sha256):
     require(plan["schema"] == PLAN_SCHEMA and plan["handoff"]["name"] == "DIRECT"
             and re.fullmatch(r"[0-9a-f]{40}", plan["handoff"]["commit"]),
             "Only a reviewed stock DIRECT handoff may use this wrapper")
-    require(set(plan["arms"]) == set(ARMS), "Both operator-approved arms are required")
+    arm_names = ("baseline",) if pilot_only else ARMS
+    require(set(plan["arms"]) == set(arm_names), "Operator plan arms differ from the selected mode")
+    require((plan.get("purpose") == PILOT_PURPOSE) == pilot_only, "The one-cold pilot requires an explicit pilot plan and flag")
+    if pilot_only:
+        require(plan["handoff"]["commit"] == DIRECT_HANDOFF
+                and plan["handoff"].get("service_revision") == CORRECTED_SERVICE
+                and plan["arms"]["baseline"]["wheel"]["sha256"] == CORRECTED_WHEEL
+                and "dependency_paths" in plan["arms"]["baseline"]
+                and len(plan["workloads"]) == 1,
+                "The pilot requires the exact corrected DIRECT deployment and one public workload")
     for arm in plan["arms"].values():
         require(arm["method"] == STOCK_METHOD and arm["stock_executable"]["sha256"] == STOCK_SHA,
                 "DIRECT accepts only the installed stock method and digest")
         require(re.fullmatch(r"[0-9a-f]{64}", arm["package_model_sha256"]), "Missing installed model digest")
         for key in ("server_python", "wheel", "stock_executable"):
             pinned_file(root, arm[key])
+        if "dependency_paths" in arm:
+            dependency_entries(pinned_file(root, arm["dependency_paths"]))
         flow5 = arm.get("flow5")
         if flow5 is not None:
             require(len(flow5["libraries"]) == 3, "Flow5 needs its three reviewed libraries")
             for binding in (flow5["worker"], *flow5["libraries"]):
                 pinned_file(root, binding)
-    baseline, candidate = (plan["arms"][name] for name in ARMS)
-    require(baseline["wheel"]["sha256"] == candidate["wheel"]["sha256"]
-            and baseline["package_model_sha256"] == candidate["package_model_sha256"]
-            and baseline.get("flow5") == candidate.get("flow5"),
-            "Stock arms use different service or Flow5 deployments")
+    if not pilot_only:
+        baseline, candidate = (plan["arms"][name] for name in ARMS)
+        require(baseline["wheel"]["sha256"] == candidate["wheel"]["sha256"]
+                and baseline["package_model_sha256"] == candidate["package_model_sha256"]
+                and baseline.get("flow5") == candidate.get("flow5"),
+                "Stock arms use different service or Flow5 deployments")
     workload_ids, design_roots = set(), []
     previous = None
     require(plan["workloads"], "Expected at least one declared public workload")
     for workload in plan["workloads"]:
         label, starting = workload["id"], workload["starting_arm"]
         require(re.fullmatch(r"[a-z0-9][a-z0-9-]*", label) and label not in workload_ids
-                and starting in ARMS and starting != previous and set(workload["arms"]) == set(ARMS),
+                and starting in arm_names and starting != previous and set(workload["arms"]) == set(arm_names),
                 "Workload names, arms and alternating starting order must be predeclared")
         require(isinstance(workload["input_hashes"], dict) and workload["input_hashes"], "Missing reviewed input hashes")
         workload_ids.add(label)
@@ -163,6 +198,15 @@ def load_plan(path, expected_sha256):
         common = None
         for slot in workload["arms"].values():
             _, _, request, preview = load_request(root, slot)
+            if pilot_only:
+                methods = preview["methods"]["methods_used"]
+                require(slot["request"]["sha256"] == PILOT_REQUEST_SHA
+                        and request["arguments"]["candidate_revision"] == "b19"
+                        and preview["resources"]["workers"] == 5 and preview["resources"]["cpu_slots"] == 8
+                        and preview["resources"]["memory_mib"] == 12288
+                        and {"bare neutral VSM", "flow5 thick panel comparison"} <= set(methods)
+                        and plan["arms"]["baseline"].get("flow5"),
+                        "The B19 pilot requires five workers, eight CPUs, the full memory ceiling and both diagnostics")
             binding = (request["arguments"], preview["cases"], preview["work_bounds"], preview["resources"])
             require(common is None or common == binding, "The two stock arms declare different physical work")
             common = binding
@@ -171,7 +215,7 @@ def load_plan(path, expected_sha256):
             require(all(not designs.is_relative_to(other) and not other.is_relative_to(designs)
                         for other in design_roots), "Stock arms or workloads share writable design roots")
             design_roots.append(designs)
-    timeout = plan.get("transport_timeout_s", 1800)
+    timeout = plan.get("transport_timeout_s", DEFAULT_TRANSPORT_TIMEOUT_S)
     require(type(timeout) in (int, float) and isfinite(timeout) and timeout > 300,
             "Transport timeout must leave valid work beyond the five-minute target")
     timedelta(seconds=timeout)
@@ -286,7 +330,8 @@ async def installed_server(arm, slot, root, directory, cpu_slots):
     from mcp.client.stdio import stdio_client
 
     python = pinned_file(root, arm["server_python"])
-    verify_installed_package(python, pinned_file(root, arm["wheel"]))
+    dependencies = pinned_file(root, arm["dependency_paths"]) if "dependency_paths" in arm else None
+    verify_installed_package(python, pinned_file(root, arm["wheel"]), dependencies)
     avl = pinned_file(root, arm["stock_executable"])
     designs = resolved_dir(root, slot["designs_root"])
     catalog = resolved_dir(root, slot["catalog"])
@@ -308,8 +353,8 @@ async def installed_server(arm, slot, root, directory, cpu_slots):
                 yield session
 
 
-async def run_campaign(plan_path, expected_sha256, output, *, server_factory=installed_server):
-    raw, plan, root, designs = load_plan(plan_path, expected_sha256)
+async def run_campaign(plan_path, expected_sha256, output, *, pilot_only=False, server_factory=installed_server):
+    raw, plan, root, designs = load_plan(plan_path, expected_sha256, pilot_only=pilot_only)
     out = output.resolve()
     require(not any(out.is_relative_to(folder) for folder in designs), "Capture output must be outside staged design roots")
     out.mkdir()
@@ -323,9 +368,10 @@ async def run_campaign(plan_path, expected_sha256, output, *, server_factory=ins
             base.mkdir()
             sessions, stacks, deployments = {}, {}, {}
             first = workload["starting_arm"]
-            order = (first, next(arm for arm in ARMS if arm != first))
+            order = (first,) if pilot_only else (first, next(arm for arm in ARMS if arm != first))
+            rounds = ("cold",) if pilot_only else ROUNDS
             try:
-                for index, round_name in enumerate(ROUNDS):
+                for index, round_name in enumerate(rounds):
                     for arm_name in order if index % 2 == 0 else order[::-1]:
                         slot, arm = workload["arms"][arm_name], plan["arms"][arm_name]
                         identity = {"workload": workload["id"], "arm": arm_name}
@@ -351,7 +397,8 @@ async def run_campaign(plan_path, expected_sha256, output, *, server_factory=ins
                                 write_boundary(boundaries, "server_ready", **identity)
                         path = base / f"{round_name}-{arm_name}"
                         row = await capture(sessions[arm_name], path, request_raw, preview_raw, request, preview,
-                                            arm, workload, clock_id, plan.get("transport_timeout_s", 1800), boundaries, label)
+                                            arm, workload, clock_id,
+                                            plan.get("transport_timeout_s", DEFAULT_TRANSPORT_TIMEOUT_S), boundaries, label)
                         for record in (*row["artifacts"].values(), row["wire_capture"]):
                             record["path"] = (path / record["path"]).relative_to(out).as_posix()
                         attempts.append(label | row)
@@ -371,7 +418,8 @@ async def run_campaign(plan_path, expected_sha256, output, *, server_factory=ins
                         write_boundary(boundaries, "cleanup_end", **identity)
         write_boundary(boundaries, "campaign_end", client_pid=os.getpid(), clock_id=clock_id)
     summary = {"schema": "fw-m9-transport-capture-v1", "plan_sha256": expected_sha256,
-               "clock_id": clock_id, "attempts": attempts, "not_run": skipped, "eligible_timing_claim": False}
+               "clock_id": clock_id, "attempts": attempts, "not_run": skipped,
+               "purpose": PILOT_PURPOSE if pilot_only else "stock-pair-preparation", "eligible_timing_claim": False}
     save(out / "capture-index.json", canonical(summary) + b"\n")
     return summary
 
@@ -381,8 +429,9 @@ def main():
     parser.add_argument("plan", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--expected-plan-sha256", required=True)
+    parser.add_argument("--pilot", action="store_true", help="One cold corrected stock DIRECT B19 request")
     args = parser.parse_args()
-    asyncio.run(run_campaign(args.plan, args.expected_plan_sha256, args.output))
+    asyncio.run(run_campaign(args.plan, args.expected_plan_sha256, args.output, pilot_only=args.pilot))
 
 
 if __name__ == "__main__":

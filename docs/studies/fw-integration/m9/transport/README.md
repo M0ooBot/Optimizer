@@ -1,8 +1,8 @@
 # Retained MCP transport for M9
 
-This study wrapper is prepared for a future reviewed M7 DIRECT stock deployment. It submits the ordinary `screen_design` MCP request over stdio, starts one isolated server for each arm per workload, submits each arm’s cold request on its first connection, and keeps both sessions for three alternating warm pairs. The next workload uses new servers and the opposite starting arm. There is one active request at a time. The wrapper and its tests have made zero live service requests.
+This study wrapper is prepared for a reviewed M7 DIRECT stock pilot. It submits the ordinary `screen_design` MCP request over stdio, starts one isolated server for each arm per workload, submits each arm’s cold request on its first connection, and keeps both sessions for three alternating warm pairs. The next workload uses new servers and the opposite starting arm. There is one active request at a time. The wrapper and its tests have made zero live service requests. [M7 DIRECT evidence](https://github.com/M0ooBot/Optimizer/blob/27ca95cee0d2f8f5aef95abc481d0092e4b7850f/docs/studies/fw-integration/m7/direct/README.md)
 
-The wrapper allows the future reviewed DIRECT stock method, `avl-stock-3.52-v1`, on both arms. The request uses `stock-direct-v1`. Operator-side startup passes the pinned stock path and exact stock digest to the installed server. Requests carry no operator paths. The reserved `avl-velsum64-v1` method needs actual M7 registration and a new reviewed binding before it can enter this wrapper. Both arms have the same approved wheel, package model digest, and Flow5 deployment. A stock-only run cannot serve as the velocity comparison.
+The wrapper allows the reviewed DIRECT stock method, `avl-stock-3.52-v1`, on both arms. The request uses `stock-direct-v1`. Operator-side startup passes the pinned stock path and exact stock digest to the installed server. Requests carry no operator paths. The reserved `avl-velsum64-v1` method needs actual M7 registration and a new reviewed binding before it can enter this wrapper. Both arms have the same approved wheel, package model digest, and Flow5 deployment. A stock-only run cannot serve as the velocity comparison.
 
 ## Operator plan
 
@@ -14,7 +14,7 @@ Use a JSON file with schema `fw-m9-transport-plan-v1` and obtain its exact SHA-2
 | `arms.baseline` and `arms.candidate` | `method` is `avl-stock-3.52-v1`. `server_python`, `wheel` and `stock_executable` are file bindings. `package_model_sha256` is the expected installed model digest from M7. |
 | Optional `arms.*.flow5` | One regular `worker` file binding and exactly three `libraries` file bindings. Both arms use the same deployment. Include it for a preview that admits Flow5. |
 | `workloads` | An ordered list of unique `id` values, alternating `starting_arm`, and expected installed `input_hashes` from M7. Each `arms.baseline` and `arms.candidate` entry provides the frozen `request` and `preview` file bindings plus its staged `designs_root` and `catalog` directory. |
-| Optional `transport_timeout_s` | The MCP transport timeout defaults to 1,800 seconds. It must exceed 300 seconds so a valid request can miss the target and still finish. Requests omit a mission deadline. |
+| Optional `transport_timeout_s` | The MCP transport timeout defaults to 14,400 seconds, following the M7 guide. B19 DIRECT delivered in 1,843.869 seconds. An override must exceed 300 seconds. Requests omit a mission deadline. |
 
 Prepare the frozen previews separately so the first measured request starts on a fresh server. Each approved interpreter is invoked through its lexical venv entrypoint. A separate isolated Python probe identifies the package without importing Optimizer and checks that its installed `planeopt` file inventory and bytes match the wheel. Server startup uses isolated Python as well. Every committed or partial reply must match the frozen preview and the approved model, stock binary, and input hashes. The preview caps worker count at five, allowed CPU slots at eight, admitted memory at 12,288 MiB, and math threads at one.
 
@@ -32,6 +32,52 @@ Each attempt retains the pinned request and preview bytes, the original text of 
 The attempt clock starts immediately before `call_tool` and records progress at the callback and the structured result as soon as `call_tool` returns. Server initialization and cleanup have their own boundaries. A late callback is retained in the boundary stream for exclusion review. A transport error, mismatched structured reply, invalid progress, or unexplained status ends further submissions and closes the opened sessions. Planned slots skipped after the failure stay in the capture index. A valid committed partial result keeps its own raw evidence and receives no timing qualification. The campaign auditor reconciles a structured `not_started` reply with its terminal reason, identity, and work counters. It retains geometry prepared before native dispatch as diagnostic evidence and excludes the attempt from completed timing samples.
 
 The capture index reports observations and does not issue a timing claim. Before using a capture, review the actual live packaging and handoff, stock identities, pristine public workloads, physical case parity, complete supported evidence, host reservation and pressure, affinity, and full-tree resources including the other idle server. The wrapper does not measure headroom, prove exclusive reservation, or generate independent parity or timing approval. [M9 service trial register](../service-trials.md) · [M9 client audit](../client/README.md)
+
+## One cold B19 stock pilot
+
+The pilot requires the exact corrected DIRECT service revision and wheel, the stock digest, and an ordinary unbounded B19 screen with five workers, eight CPU slots, 12,288 MiB, one math thread, and both qualified VSM and Flow5 diagnostics. The one-request pilot and the eight-request paired workload require different plans. A pilot capture is ineligible for a comparative claim.
+
+Use the installed pilot venv with its reviewed two-line `.pth` file. It contains the two approved absolute dependency roots in their original order and no executable code. Check its bytes and the corrected wheel SHA-256 before the reservation. Put output and temporary files on WSL-hosted disk outside the M7 deployment and designs. After the shared reservation begins, capture a fresh B19 preview using the corrected venv, stock binary, and Flow5 deployment on CPUs 0–7. Use the ordinary M7 preview command with `--source` and `--dependency-root` omitted. Its preview process must exit before starting the pilot. A preview made on CPU 19 is a non-nominal check and does not bind this pilot.
+
+For the preview and pilot, constrain affinity with `taskset -c 0-7`, use an explicit disk-backed `TMPDIR`, and set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `BLIS_NUM_THREADS`, `NUMEXPR_NUM_THREADS`, and `NUMBA_NUM_THREADS` to `1`. The wrapper also applies these settings to its server. Use the approved B19 request bytes with `preview` omitted and no requested deadline.
+
+Generate a proposed plan for review using the fresh preview `response.json` and staged operator artifacts. The helper verifies the pilot deployment pins, derives the corrected package model digest from the wheel, and binds the archived public B19 input hashes. It does not launch preview or service.
+
+```sh
+study=docs/studies/fw-integration/m9/transport
+TMPDIR="$DISK_TMP" "$SERVER_PYTHON" -I -B "$study/prepare_pilot.py" --git git.exe \
+  --request "$B19_SCREEN_REQUEST" --preview "$B19_NOMINAL_PREVIEW" \
+  --server-python "$SERVER_PYTHON" --wheel "$CORRECTED_WHEEL" \
+  --dependency-paths "$PILOT_DEPENDENCY_PTH" --stock-executable "$STOCK_AVL" \
+  --flow5-worker "$FLOW5_WORKER" --flow5-lib "$FLOW5_IO_LIB" --flow5-lib "$FLOW5_LIB" \
+  --flow5-lib "$FLOW5_XFOIL_LIB" --designs-root "$PILOT_DESIGNS" --catalog "$PILOT_CATALOG" \
+  --output "$PILOT_PLAN"
+```
+
+Use `--git git.exe` for a Windows-linked worktree in WSL. Inspect the plan, solver and library pins, complete preview, authenticated B19 inputs and effective resources before obtaining its independently reviewed SHA-256. Confirm storage, process cleanup and the host reservation before submission.
+
+Start the observer as a sibling and bind it to the pilot launcher PID before the first request. The following gated launch holds the child until the observer has recorded an initial sample. `OBSERVER_CPU` is a logical CPU outside 0–7 and must be available under the host reservation. Keep the shell PID through `exec` so the observer retains the same root. The observer does not supply the unused-claims feed by default, so claim-adjusted headroom remains unknown.
+
+```sh
+mkfifo "$PILOT_GATE"
+(
+  IFS= read -r _ < "$PILOT_GATE"
+  exec taskset -c 0-7 env TMPDIR="$DISK_TMP" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 NUMBA_NUM_THREADS=1 \
+    "$SERVER_PYTHON" -I -B "$study/persistent_mcp.py" --pilot "$PILOT_PLAN" "$NEW_PRIVATE_OUTPUT" \
+    --expected-plan-sha256 "$REVIEWED_PLAN_SHA256"
+) &
+pilot_pid=$!
+taskset -c "$OBSERVER_CPU" "$SERVER_PYTHON" -I -B docs/studies/fw-integration/m9/resources/sample.py \
+  capture --root "$pilot_pid" --output "$PRIVATE_RESOURCE_SAMPLES" --interval 0.5 &
+observer_pid=$!
+# Release only after the observer has written its header and an initial sample.
+printf 'start\n' > "$PILOT_GATE"
+wait "$pilot_pid"
+wait "$observer_pid"
+```
+
+After teardown, verify that no worker survives. Keep full raw transport evidence with its installation paths private. Publish only a redacted or compact audit with provenance and the exact bindings, and keep the pilot separate from any later paired attempt.
 
 ## Offline tests
 

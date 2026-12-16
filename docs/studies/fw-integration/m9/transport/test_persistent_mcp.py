@@ -53,7 +53,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 arms[name] = dict(request=request_ref, preview=preview_ref, designs_root=designs,
                                   catalog=f"{label}-catalog")
             self.plan["workloads"].append(dict(id=label, starting_arm=starting, input_hashes=INPUTS, arms=arms))
-        self.calls, self.lifetimes = [], []
+        self.calls, self.lifetimes, self.timeouts = [], [], []
         self.failure = False
         self.wrong_binary = False
         self.wrong_progress_plan = False
@@ -79,7 +79,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         async def call_tool(name, *, arguments, progress_callback, read_timeout_seconds):
             self.assertEqual(name, "screen_design")
             self.assertEqual(arguments["design_folder"], key[0])
-            self.assertGreater(read_timeout_seconds.total_seconds(), 300)
+            self.timeouts.append(read_timeout_seconds.total_seconds())
             self.calls.append(key)
             await progress_callback(1, 2, RAW_EVENT)
             if self.failure:
@@ -102,16 +102,43 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         finally:
             self.lifetimes.append(("stop", key))
 
-    async def campaign(self):
+    async def campaign(self, *, pilot_only=False):
         path, digest = self.write_plan()
         self.output = self.root / "output"
-        return await wrapper.run_campaign(path, digest, self.output, server_factory=self.server)
+        return await wrapper.run_campaign(path, digest, self.output, pilot_only=pilot_only, server_factory=self.server)
+
+    def make_pilot(self):
+        self.plan["purpose"] = wrapper.PILOT_PURPOSE
+        self.plan["handoff"] = dict(name="DIRECT", commit=wrapper.DIRECT_HANDOFF, service_revision=wrapper.CORRECTED_SERVICE)
+        self.plan["workloads"] = self.plan["workloads"][:1]
+        arm = self.plan["arms"]["baseline"]
+        self.plan["arms"] = {"baseline": arm}
+        self.enterContext(patch.object(wrapper, "CORRECTED_WHEEL", arm["wheel"]["sha256"]))
+        dependency_roots = [self.root / name for name in ("qa", "uv")]
+        for path in dependency_roots:
+            path.mkdir()
+        arm["dependency_paths"] = self.bind("reviewed.pth", ("\n".join(map(str, dependency_roots)) + "\n").encode())
+        arm["flow5"] = dict(worker=self.bind("flow5", b"worker"), libraries=[
+            self.bind(f"flow-lib-{i}", bytes([i])) for i in range(3)])
+        workload = self.plan["workloads"][0]
+        slot = workload["arms"]["baseline"]
+        workload["arms"] = {"baseline": slot}
+        request = json.loads((self.root / slot["request"]["path"]).read_bytes())
+        request["arguments"]["candidate_revision"] = "b19"
+        preview = self.preview["first"]
+        preview["revision"] = "b19"
+        preview["methods"] = {"methods_used": ["bare neutral VSM", "flow5 thick panel comparison"]}
+        slot["request"] = self.bind("pilot-request.json", wrapper.canonical(request))
+        self.enterContext(patch.object(wrapper, "PILOT_REQUEST_SHA", slot["request"]["sha256"]))
+        slot["preview"] = self.bind("pilot-preview.json", wrapper.canonical(preview))
+        return slot, preview
 
     async def test_cold_and_three_alternations_rotate_and_keep_one_server_per_arm(self):
         result = await self.campaign()
         first = ("baseline", "candidate", "candidate", "baseline", "baseline", "candidate", "candidate", "baseline")
         second = tuple("baseline" if arm == "candidate" else "candidate" for arm in first)
         self.assertEqual(self.calls, [("first", arm) for arm in first] + [("second", arm) for arm in second])
+        self.assertEqual(self.timeouts, [14_400] * 16)
         self.assertEqual(len([item for item in self.lifetimes if item[0] == "start"]), 4)
         self.assertEqual(len([item for item in self.lifetimes if item[0] == "stop"]), 4)
         self.assertFalse(result["eligible_timing_claim"])
@@ -136,12 +163,14 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(left[1] <= right[0] for left, right in zip(captures, captures[1:])))
 
     async def test_transport_failure_preserves_trace_and_stops_other_dispatches(self):
+        self.plan["transport_timeout_s"] = 2_400
         self.failure = True
         result = await self.campaign()
         row, = result["attempts"]
         self.assertIn("synthetic disconnect", row["failure"])
         self.assertEqual(len(result["not_run"]), 15)
         self.assertEqual(self.calls, [("first", "baseline")])
+        self.assertEqual(self.timeouts, [2_400])
         self.assertEqual(self.lifetimes, [("start", self.calls[0]), ("stop", self.calls[0])])
         data = (self.output / row["artifacts"]["capture"]["path"]).read_bytes()
         self.assertEqual(json.loads(data.splitlines()[-1])["record"], "transport_failed")
@@ -192,6 +221,39 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
             await self.campaign()
         self.assertEqual(self.lifetimes, [])
 
+    async def test_explicit_b19_pilot_submits_one_cold_request_without_comparison(self):
+        self.make_pilot()
+        with self.assertRaisesRegex(ValueError, "selected mode"):
+            await self.campaign()
+        result = await self.campaign(pilot_only=True)
+        self.assertEqual(result["purpose"], wrapper.PILOT_PURPOSE)
+        self.assertFalse(result["eligible_timing_claim"])
+        self.assertEqual(self.calls, [("first", "baseline")])
+        self.assertEqual(self.lifetimes, [("start", self.calls[0]), ("stop", self.calls[0])])
+        row, = result["attempts"]
+        self.assertEqual(row["round"], "cold")
+        self.assertEqual(self.timeouts, [14_400])
+
+    async def test_pilot_rejects_old_service_missing_diagnostic_and_nonnominal_preview(self):
+        slot, preview = self.make_pilot()
+        self.plan["handoff"]["service_revision"] = "a" * 40
+        with self.assertRaisesRegex(ValueError, "corrected DIRECT"):
+            await self.campaign(pilot_only=True)
+        self.plan["handoff"]["service_revision"] = wrapper.CORRECTED_SERVICE
+        methods = preview["methods"]["methods_used"]
+        methods.remove("flow5 thick panel comparison")
+        slot["preview"] = self.bind("pilot-preview.json", wrapper.canonical(preview))
+        with self.assertRaisesRegex(ValueError, "both diagnostics"):
+            await self.campaign(pilot_only=True)
+        methods.append("flow5 thick panel comparison")
+        preview["resources"]["workers"] = 1
+        preview["plan_fingerprint"] = sha256(json.dumps(preview["plan_fingerprint_input"], sort_keys=True,
+                                                        allow_nan=False).encode()).hexdigest()
+        slot["preview"] = self.bind("pilot-preview.json", wrapper.canonical(preview))
+        with self.assertRaisesRegex(ValueError, "requires five workers"):
+            await self.campaign(pilot_only=True)
+        self.assertEqual(self.lifetimes, [])
+
     def test_python_venv_invocation_keeps_lexical_entrypoint(self):
         target = self.root / "python"
         lexical = self.root / "venv" / "bin" / "python"
@@ -225,6 +287,14 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         (package / "extra.py").write_text("unrecorded code")
         with self.assertRaisesRegex(ValueError, "inventory differs"):
             wrapper.verify_wheel_payload(wheel, package)
+
+    def test_executable_dependency_line_is_refused_before_python_starts(self):
+        path = self.root / "unreviewable.pth"
+        path.write_text(f"{self.root}\nimport somebody\n", encoding="utf-8")
+        with patch.object(wrapper.subprocess, "check_output") as launch:
+            with self.assertRaisesRegex(ValueError, "literal absolute paths"):
+                wrapper.verify_installed_package(self.root / "python", self.root / "wheel.whl", path)
+            launch.assert_not_called()
 
 
 if __name__ == "__main__":
