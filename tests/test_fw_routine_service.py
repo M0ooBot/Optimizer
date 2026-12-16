@@ -91,3 +91,32 @@ def test_routine_requires_consistent_separate_propulsion_and_avl_basis(fault):
     elif fault == "top_level_vector":
         state["thrust_body_n"] = [0., 2., 0.]
     assert _routine_propulsion_consistent(state, {"power_mode": mode}, native) is (fault is None)
+
+
+
+def test_event_ledger_preserves_real_attempt_identity_and_grouped_flow_points():
+    from time import perf_counter
+
+    from planeopt.fw_successor_routine_events import RoutineEvents
+
+    recorded = []
+    started = perf_counter()
+    events = RoutineEvents(started, recorded.append)
+    attempt = dict(case_id="flow5.cruise", method="flow5", attempt_id="flow5:1", work_id="flow5.bracket",
+                   operating_points=5)
+    events.runtime(dict(event="native_started", at=perf_counter(), **attempt))
+    events.runtime(dict(event="native_finished", at=perf_counter(), status="returned",
+                        operating_points_completed=5, **attempt))
+    events.runtime(dict(event="case_accounted", case_id="flow5.cruise", status="compared"))
+    events.observe(observation_id="cg-old", milestone="provisional_cg", source_ids=["grid-a"], provisional=True)
+    events.observe(observation_id="cg-final", milestone="complete_cg", source_ids=["grid-a"], provisional=False)
+
+    assert recorded[0]["counters"]["native_processes_started"] == 1
+    assert recorded[0]["counters"]["native_operating_points_attempted"] == 5
+    assert recorded[1]["counters"]["native_operating_points_completed"] == 5
+    assert recorded[2]["source_ids"] == ["flow5:1"]
+    assert recorded[4]["event"] == "retraction"
+    assert recorded[4]["observation_id"] == "cg-old"
+    assert recorded[4]["replacement_id"] == "cg-final"
+    assert [row["sequence"] for row in recorded] == list(range(1, 7))
+    assert all(row["elapsed_s"] >= row.get("occurred_elapsed_s", 0) for row in recorded)

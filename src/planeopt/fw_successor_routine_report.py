@@ -29,6 +29,8 @@ def declared_requirement(mission, check):
 
 def _case_result(planned, observed, diagnostics, omissions, partial):
     case_id = planned["case_id"]
+    if case_id == "geometry":
+        return "direct", None
     if planned.get("gap"):
         return "excluded", planned["gap"]
     if case_id in omissions:
@@ -124,7 +126,7 @@ def warnings_for(mission, report, cases):
         warnings.append({"id": "final_cad_clearance_pending", "requirement": declared_requirement(mission, "W9"),
                          "severity": "warning",
                          "reason": "Check the actual motor and propeller clearance against the final cut CAD",
-                         "source_ids": []})
+                         "source_ids": ["geometry"]})
     for case in cases:
         if case["support"] in ("missing", "excluded") and case["category"] in ("vsm", "flow5"):
             warnings.append({"id": f"{case['case_id']}-coverage", "severity": "warning",

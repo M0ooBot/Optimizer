@@ -353,7 +353,19 @@ def mission(record, catalog):
     summary["counts"] = record.get("counts", assessments.get("counts", {}))
     records = mappings(data.get("records"))
     for case_id, source in records.items():
-        catalog["cases"].append(_mission_case(case_id, source))
+        case = _mission_case(case_id, source)
+        if not _is_routine(record):
+            state = mappings(source.get("state"))
+            native = mappings(mappings(state.get("loads")).get("condition"))
+            if native.get("power_mode") == "off" and native.get("thrust_n") == 0 and (
+                _finite(state.get("thrust_n")) and state["thrust_n"] > 0
+            ):
+                case["legacy_propulsion_metadata"] = {
+                    "status": "native_label_disagrees_with_integrated_state",
+                    "native_input": fields(native, ("power_mode", "thrust_n")),
+                    "installed_state": fields(state, ("mode", "thrust_n", "thrust_body_n", "electrical_power_w")),
+                }
+        catalog["cases"].append(case)
     for case_id in dict.fromkeys(data.get("omitted", [])):
         if case_id not in records:
             catalog["cases"].append(dict(case_id=case_id, support="unavailable", status="omitted", state="omitted",

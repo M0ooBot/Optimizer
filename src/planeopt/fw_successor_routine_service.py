@@ -201,10 +201,29 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
             memory_mib=resources["worker_memory_mib"], flow5_available=native["flow5"] is not None,
             vsm_available=models["vsm"]["status"] == "available",
         )
+        geometry_case = {
+            "case_id": "geometry", "category": "geometry", "operation": "geometry", "depends_on": [],
+            "condition": {"model": "uncut", "reference": plan.mission["reference"]}, "max_native_invocations": 0,
+        }
+        planned = [geometry_case, *({**row, "support": "excluded"} if row.get("gap") else row
+                                    for row in plan.preview["cases"])]
+        bounds = {**plan.preview["work_bounds"], "logical_cases": len(planned),
+                  "task_dispatches": plan.preview["work_bounds"]["task_dispatches"] + 1}
+        vsm = next((row for row in planned if row["category"] == "vsm"), None)
+        if vsm:
+            # The VSM worker calls an in-process method and starts no solver subprocess.
+            bounds["vsm_operating_points"] = vsm["max_native_operating_points"]
+            bounds["max_native_operating_points"] -= vsm["max_native_operating_points"]
+        preimage = {
+            "planner_sha256": plan.preview["plan_fingerprint"], "mission_sha256": identity(plan.mission),
+            "configuration": method, "resource_policy": resources, "cases": planned, "work_bounds": bounds,
+        }
         public_plan = {
-            **plan.preview, "configuration": method, "resources": {**plan.preview["resources"], **resources},
-            "plan_fingerprint": identity(dict(plan=plan.preview["plan_fingerprint"], configuration=method,
-                                             resource_policy=resources)),
+            **plan.preview, "cases": planned, "work_bounds": bounds,
+            "gaps": [row for row in plan.preview["gaps"] if "case_id" in row],
+            "requirement_gaps": [row for row in plan.preview["gaps"] if "case_id" not in row],
+            "configuration": method, "resources": {**plan.preview["resources"], **resources},
+            "plan_fingerprint": identity(preimage), "plan_fingerprint_input": preimage,
             "native_host": native["host"], "native_availability": native.get("gaps", []),
         }
         phases["snapshot_and_plan_s"] = perf_counter() - capture_started
@@ -246,13 +265,18 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
         prior = materialize_prior(parent, parent_route, scratch) if parent else None
         if prior is not None:
             write_message(directory, "prior.json", prior)
-        planned = public_plan["cases"]
         scope, bounds = (None, public_plan["work_bounds"]) if parent is None else _investigation_scope(
             public_plan, selected, parent["mission_result"]["records"],
         )
+        if scope is not None:
+            bounds = dict(bounds, logical_cases=bounds["logical_cases"] + 1, task_dispatches=bounds["task_dispatches"] + 1)
+        events.planned = {row["case_id"]: row for row in planned}
+        events.scoped = scope is not None
         run_id = RUN_PREFIX + uuid4().hex
         events.emit("plan_ready", increments={"logical_cases_planned": bounds["logical_cases"]},
                     plan_fingerprint=public_plan["plan_fingerprint"], work_bounds=bounds)
+        events.runtime(dict(event="case_dispatched", case_id="geometry", phase="geometry", at=capture_started))
+        events.account("geometry", "direct")
         event_id = f"{run_id}:geometry"
         events.observe(observation_id=event_id, milestone="geometry", source_ids=["geometry"],
                        provisional=False, data={"installation": plan.mission["installation"]})
@@ -269,9 +293,24 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
         if runtime["status"] not in ("complete", "completed", "partial", "stopped"):
             raise RuntimeError(f"Routine supervisor returned an invalid outcome {runtime['status']!r}")
         cases = routine_cases(planned, runtime, partial=status == "partial")
+        parent_cases = {row["case_id"]: row for row in parent["cases"]} if parent else {}
         for case in cases:
-            if scope is None or case["case_id"] in scope:
-                events.account(case["case_id"], case["support"], reason=case["reason"])
+            key = case["case_id"]
+            if scope is None or key in scope:
+                events.account(key, case["support"], reason=case["reason"])
+            if key in events.case_receipts:
+                case.update(events.case_receipts[key])
+            elif key in parent_cases and key not in runtime.get("invalidated", {}):
+                previous = parent_cases[key]
+                case.update({field: previous.get(field) for field in ("support", "reason", "reason_code", "source_ids")})
+            elif case["support"] in ("missing", "unresolved") and not case.get("reason_code"):
+                case["reason_code"] = f"case_{case['support']}"
+        if events.counters["logical_cases_accounted"] != bounds["logical_cases"]:
+            raise RuntimeError("The routine scheduler did not reconcile its declared case count")
+        if (events.counters["native_processes_started"] > bounds["native_processes_started"]
+                or events.counters["native_operating_points_attempted"] > bounds["max_native_operating_points"]
+                or events.counters["native_retries_started"] > bounds["native_retries_started"]):
+            raise RuntimeError("The routine crossed its published native work ceiling")
         report = runtime["mission"]["report"]
         current = runtime["mission"]["records"]
         parent_info = None if not parent else dict(
@@ -285,12 +324,11 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
         record = {
             "engine": ENGINE, "configuration": method, "revision": revision, "run_id": run_id,
             "parent_run_id": parent_run_id, "status": status,
-            "plan_fingerprint": public_plan["plan_fingerprint"], "cases": cases,
-            "coverage": _result_coverage(public_plan["coverage"], cases), "gaps": [
-                *public_plan["gaps"],
-                *(dict(case_id=case["case_id"], reason_code=f"case_{case['support']}", reason=case["reason"])
-                  for case in cases if case["support"] in ("missing", "unresolved")),
-            ],
+            "plan_fingerprint": public_plan["plan_fingerprint"], "plan_fingerprint_input": preimage, "cases": cases,
+            "coverage": _result_coverage(public_plan["coverage"], cases),
+            "gaps": [dict(case_id=case["case_id"], reason_code=case["reason_code"], reason=case["reason"])
+                     for case in cases if case["support"] in ("missing", "unresolved", "excluded")],
+            "requirement_gaps": public_plan["requirement_gaps"],
             "warnings": warnings_for(plan.mission, report, cases), "margins": margins_for(current, plan.mission),
             "investigations": investigations(cases, current),
             "evidence": {"result": result_path, "read_tools": list(READ_TOOLS)},
@@ -367,6 +405,10 @@ def _execute(directory, events, handoff, stopping, deadline, phases):
     drain()
     phases["work_and_cleanup_s"] = perf_counter() - started
     if error := worker.read("error"):
+        if (deadline and error["type"] == "TimeoutError" and not events.started_attempts
+                and error["message"] == "Routine deadline expired before native dispatch"):
+            events.work_started = False
+            raise RoutineUnavailable("deadline_before_work", error["message"])
         raise RuntimeError(f"Routine worker {error['type']}. {error['message']}")
     runtime = worker.read("routine-result")
     if status or not isinstance(runtime, dict):

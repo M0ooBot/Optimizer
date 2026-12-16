@@ -115,6 +115,10 @@ def _catalog(route, path, record):
         adapters.mission(record, catalog)
         adapters.mission_inventory(record, catalog, route)
         if record.get("schema") == ROUTINE_SCHEMA:
+            geometry = next((row for row in record.get("cases", []) if row["case_id"] == "geometry"), None)
+            if geometry:
+                catalog["cases"].insert(0, dict(case_id="geometry", status="supported", support="available",
+                                                condition=geometry["condition"]))
             catalog["summary"].update(adapters.fields(record, ("coverage", "margins", "investigation", "comparison")))
             identifiers = {case["case_id"] for case in catalog["cases"]}
             for warning in record.get("warnings", []):
@@ -122,7 +126,7 @@ def _catalog(route, path, record):
                 catalog["warnings"].append({**warning, "warning": warning["id"],
                                             "criterion": warning.get("requirement"), "case_id": source})
             catalog["gaps"].extend(dict(row, quantity="routine coverage", status="unavailable")
-                                   for row in record.get("gaps", []))
+                                   for row in [*record.get("gaps", []), *record.get("requirement_gaps", [])])
             catalog["diagnostics"]["mission"].update(adapters.fields(record, ("work", "scheduler_evidence")))
     elif run["kind"] == "evaluation":
         adapters.full(record, catalog)
