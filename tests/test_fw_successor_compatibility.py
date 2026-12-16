@@ -143,8 +143,12 @@ def test_native_mcp_child_rebinds_and_compares_exact_saved_loads(case, monkeypat
         child = await call("investigate", requests=[SELECTION, SELECTION], **request)
         assert child["parent_run_id"] == parent["run_id"] and child["selections"] == [SELECTION]
         assert child["requested"] == [SELECTION, SELECTION]
-        assert child["solver_counts"] == dict(requested_cases=1, scheduled_tasks=1, native_invocations=1,
-                                               operating_points=1, retries=0, lifting_line_attempts=0)
+        counts = child["solver_counts"]
+        required = dict(requested_cases=1, scheduled_tasks=1, native_invocations=1,
+                        operating_points=1, retries=0, lifting_line_attempts=0)
+        assert {key: counts[key] for key in required} == required
+        assert counts["native_s"] > 0
+        assert counts["trim_iterations"] > 0
         assert child["verification"] == "open"
         assert [row["id"] for row in child["dependencies"]] == ["input_bindings"]
         saved = read_successor_run(design, child["run_id"])
