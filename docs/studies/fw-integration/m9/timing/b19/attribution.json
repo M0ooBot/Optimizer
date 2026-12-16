@@ -1,0 +1,1707 @@
+{
+  "attempts": [
+    {
+      "arm": "d",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1056,
+          "sha256": "725d2c2eaf1168aac4d8b58bdac48d14d79b7e36241b70efe2e2aca57e5f4c9a"
+        },
+        "capture": {
+          "exact_bytes": 1580069,
+          "sha256": "fd9d1fe6f3751e2c7e75af4990ce5b8fca5e9901023cddf32b52c1802a3e41b1"
+        },
+        "preview": {
+          "exact_bytes": 845806,
+          "sha256": "4135c3eeb5cdc0d4c5af0872d7b5cf347ac9d555934b155508494264833e45ba"
+        },
+        "request": {
+          "exact_bytes": 957,
+          "sha256": "20cfdb2b44587ea941bbc96a1d801450c409de4253bb1470eca4c8de6dabe8b0"
+        },
+        "result": {
+          "exact_bytes": 9611102,
+          "sha256": "b7b979652e30286d94fa03dbd4cc61acba90697eb4ce7301349227b9ae8e0d05"
+        },
+        "wire": {
+          "exact_bytes": 849843,
+          "sha256": "5bb3391d9ac5dbe6a969a881337a3a3b4960bae8ce7748982ec678c46154d5e9"
+        }
+      },
+      "estimates": {
+        "count_by_role": {},
+        "count_by_sign": {},
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {},
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 0,
+        "signed_roll_retracted": 0,
+        "unique_estimated_roll_cases": 0
+      },
+      "exact_private_bytes": 12888833,
+      "exact_private_file_count": 6,
+      "id": "b19-cold-d",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "server_start",
+        "to_next_controller_boundary": 0.416177259
+      },
+      "round": "cold",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 134,
+        "fully_contained_samples": 134,
+        "largest_sample_start_gap_s": 30.000902999,
+        "sample_count": 134,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 1822019584,
+            "file_bytes": 1601394010,
+            "files": 5428
+          },
+          "private_retained": {
+            "allocated_bytes": 3313664,
+            "file_bytes": 3287841,
+            "files": 7
+          },
+          "public_retained": {
+            "allocated_bytes": 0,
+            "file_bytes": 0,
+            "files": 0
+          },
+          "publication_stage": {
+            "allocated_bytes": 993787904,
+            "file_bytes": 779242912,
+            "files": 2617
+          },
+          "scratch": {
+            "allocated_bytes": 824918016,
+            "file_bytes": 818863257,
+            "files": 4458
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 1822019584,
+            "file_bytes": 1601394010,
+            "files": 5428
+          },
+          "private_retained": {
+            "allocated_bytes": 3313664,
+            "file_bytes": 3287841,
+            "files": 7
+          },
+          "public_retained": {
+            "allocated_bytes": 0,
+            "file_bytes": 0,
+            "files": 0
+          },
+          "publication_stage": {
+            "allocated_bytes": 993787904,
+            "file_bytes": 779242912,
+            "files": 2617
+          },
+          "scratch": {
+            "allocated_bytes": 824918016,
+            "file_bytes": 818863257,
+            "files": 4458
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2795,
+        "exact_original_inventory_sha256": "cf25c3f4a304a1e16af8807142fd92b6a3ec64f6cc2612f068670426edd1559a",
+        "exact_saved_result_sha256": "aaefb8ac87a9049280a4beef3f7763ffe5c971dfc0cbd5d3d31ab3b91e9f750d",
+        "exact_saved_scheduler_sha256": "31bc96af676283810da6ced59fc8f5529be10d562bcbb84bd3cb9be1013f19b1",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 1042415616,
+          "file_bytes": 806430112,
+          "files": 2795
+        },
+        "server_pre_saver_elapsed_s": 1740.5537479710183,
+        "server_recorded_commit_elapsed_s": 4014.8940864239994,
+        "server_saved_evidence_staging_duration_s": 2271.653620066005,
+        "server_worker_and_cleanup_duration_s": 1730.6901520969986
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 4014.91726487,
+        "client_commit_to_structured_response_s": 6.7516970530000435,
+        "client_last_accounted_to_commit_s": 2275.011795267,
+        "client_last_case_accounted_s": 1739.905469603,
+        "client_last_process_reap_event_occurrence_receipt_s": 1739.29740745,
+        "client_last_reap_event_receipt_s": 1739.29740745,
+        "client_structured_response_s": 4021.668961923,
+        "client_to_actual_last_process_reap_bound_s": [
+          1739.235835835025,
+          1739.2458197620172
+        ],
+        "latest_reap_case": "design-high.fast.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 279,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 4014.8940864239994,
+        "server_last_case_accounted_event_s": 1739.8910272400244,
+        "server_last_timestamped_process_reap_s": 1739.235836835025,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    },
+    {
+      "arm": "r",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1056,
+          "sha256": "ef45c55c956d1d17fc53cc50520f4808f1e26152733e2daa6a58fac1432418a2"
+        },
+        "capture": {
+          "exact_bytes": 2115573,
+          "sha256": "7b54009c2b06c9fd6c032793e4a7275b1fde9ef18a8e62a111284da2ea03708a"
+        },
+        "preview": {
+          "exact_bytes": 1009834,
+          "sha256": "db9199d7bf4ba764788b7349651d8818766b0d41dee7e7d4f27729785bfdd70f"
+        },
+        "request": {
+          "exact_bytes": 958,
+          "sha256": "a4e74e2aab413ebc7c9f84161fdb29fead3c50ce4e28f1f3a3e863670b85dfd6"
+        },
+        "result": {
+          "exact_bytes": 9743033,
+          "sha256": "c5e06e81a204dfddf5a407ed9a969acbaa863de7a6ef13ae13f6262d6a062f0d"
+        },
+        "wire": {
+          "exact_bytes": 1135084,
+          "sha256": "fdb18d1101a7fd4dbf9795ee6167e3a7d2fa2476c1c46b278c42be3bb397b020"
+        }
+      },
+      "estimates": {
+        "count_by_role": {
+          "established": 90,
+          "initial": 90
+        },
+        "count_by_sign": {
+          "-1": 90,
+          "1": 90
+        },
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {
+          "authorization_or_selection_changed": 132,
+          "superseded_by_direct_evidence": 48
+        },
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 180,
+        "signed_roll_retracted": 180,
+        "unique_estimated_roll_cases": 48
+      },
+      "exact_private_bytes": 14005538,
+      "exact_private_file_count": 6,
+      "id": "b19-cold-r",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "predispatch_check",
+        "to_next_controller_boundary": 0.356494456
+      },
+      "round": "cold",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 90,
+        "fully_contained_samples": 90,
+        "largest_sample_start_gap_s": 30.000665855,
+        "sample_count": 91,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 2327212032,
+            "file_bytes": 1925096801,
+            "files": 6743
+          },
+          "private_retained": {
+            "allocated_bytes": 27987968,
+            "file_bytes": 27922845,
+            "files": 20
+          },
+          "public_retained": {
+            "allocated_bytes": 1786642432,
+            "file_bytes": 1366874803,
+            "files": 4851
+          },
+          "publication_stage": {
+            "allocated_bytes": 694550528,
+            "file_bytes": 532875566,
+            "files": 1869
+          },
+          "scratch": {
+            "allocated_bytes": 573034496,
+            "file_bytes": 568628588,
+            "files": 3761
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 2327212032,
+            "file_bytes": 1925096801,
+            "files": 6743
+          },
+          "private_retained": {
+            "allocated_bytes": 27987968,
+            "file_bytes": 27922845,
+            "files": 20
+          },
+          "public_retained": {
+            "allocated_bytes": 1786642432,
+            "file_bytes": 1366874803,
+            "files": 4851
+          },
+          "publication_stage": {
+            "allocated_bytes": 694550528,
+            "file_bytes": 532875566,
+            "files": 1869
+          },
+          "scratch": {
+            "allocated_bytes": 573034496,
+            "file_bytes": 568628588,
+            "files": 3761
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2056,
+        "exact_original_inventory_sha256": "a55e863eda1463c2141c759c6bb66c8ea8bee3cab76fdf886efafe116418de0d",
+        "exact_saved_result_sha256": "9616382ea100ea3273452ff62abc97854d8a7bd8eacaee97fcc759f327bd183d",
+        "exact_saved_scheduler_sha256": "77115c15f64f0177ad27adce66ff921307dcad5907c9b9358abeb90722e60ff3",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 744226816,
+          "file_bytes": 560444691,
+          "files": 2056
+        },
+        "server_pre_saver_elapsed_s": 1175.4752598729974,
+        "server_recorded_commit_elapsed_s": 2709.1977283320157,
+        "server_saved_evidence_staging_duration_s": 1531.3767402600206,
+        "server_worker_and_cleanup_duration_s": 1164.4439132939733
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 2709.223304507,
+        "client_commit_to_structured_response_s": 3.9613048199998957,
+        "client_last_accounted_to_commit_s": 1534.3481204460002,
+        "client_last_case_accounted_s": 1174.875184061,
+        "client_last_process_reap_event_occurrence_receipt_s": 1174.368093535,
+        "client_last_reap_event_receipt_s": 1174.368093535,
+        "client_structured_response_s": 2713.184609327,
+        "client_to_actual_last_process_reap_bound_s": [
+          1174.240039500008,
+          1174.2484793479969
+        ],
+        "latest_reap_case": "design-high.fast.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 182,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 2709.1977283320157,
+        "server_last_case_accounted_event_s": 1174.8539037370065,
+        "server_last_timestamped_process_reap_s": 1174.240040500008,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    },
+    {
+      "arm": "r",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1070,
+          "sha256": "95eb6eec146a858a8caa88498d0629da8c18d565bbe4d6d656297570ab744250"
+        },
+        "capture": {
+          "exact_bytes": 2114879,
+          "sha256": "36b3e3cc13675003340bd44a7e294eade9c07c5fb97884ac9099bafa05165534"
+        },
+        "preview": {
+          "exact_bytes": 1009834,
+          "sha256": "db9199d7bf4ba764788b7349651d8818766b0d41dee7e7d4f27729785bfdd70f"
+        },
+        "request": {
+          "exact_bytes": 958,
+          "sha256": "a4e74e2aab413ebc7c9f84161fdb29fead3c50ce4e28f1f3a3e863670b85dfd6"
+        },
+        "result": {
+          "exact_bytes": 9743049,
+          "sha256": "32feed744584a05e549ebb746f4f13ad188fe48cd240cad8a22158fb6c72f8a3"
+        },
+        "wire": {
+          "exact_bytes": 1134737,
+          "sha256": "a952208b8b651c12422977b5343baa2a2663d8183823bbb5df93f2e2aefa69de"
+        }
+      },
+      "estimates": {
+        "count_by_role": {
+          "established": 84,
+          "initial": 96
+        },
+        "count_by_sign": {
+          "-1": 90,
+          "1": 90
+        },
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {
+          "authorization_or_selection_changed": 132,
+          "superseded_by_direct_evidence": 48
+        },
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 180,
+        "signed_roll_retracted": 180,
+        "unique_estimated_roll_cases": 48
+      },
+      "exact_private_bytes": 14004527,
+      "exact_private_file_count": 6,
+      "id": "b19-warm-1-r",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "predispatch_check",
+        "to_next_controller_boundary": 0.400989182
+      },
+      "round": "warm-1",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 91,
+        "fully_contained_samples": 90,
+        "largest_sample_start_gap_s": 30.003517392,
+        "sample_count": 91,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 3101843456,
+            "file_bytes": 2508919816,
+            "files": 8870
+          },
+          "private_retained": {
+            "allocated_bytes": 31232000,
+            "file_bytes": 31168046,
+            "files": 20
+          },
+          "public_retained": {
+            "allocated_bytes": 1786642432,
+            "file_bytes": 1366874803,
+            "files": 4851
+          },
+          "publication_stage": {
+            "allocated_bytes": 710934528,
+            "file_bytes": 542249085,
+            "files": 1934
+          },
+          "scratch": {
+            "allocated_bytes": 573034496,
+            "file_bytes": 568627882,
+            "files": 3715
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 3101843456,
+            "file_bytes": 2508919816,
+            "files": 8870
+          },
+          "private_retained": {
+            "allocated_bytes": 31232000,
+            "file_bytes": 31168046,
+            "files": 20
+          },
+          "public_retained": {
+            "allocated_bytes": 1786642432,
+            "file_bytes": 1366874803,
+            "files": 4851
+          },
+          "publication_stage": {
+            "allocated_bytes": 710934528,
+            "file_bytes": 542249085,
+            "files": 1934
+          },
+          "scratch": {
+            "allocated_bytes": 573034496,
+            "file_bytes": 568627882,
+            "files": 3715
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2056,
+        "exact_original_inventory_sha256": "6e39f8a7aa63669c3ef00fa446e783bf8df19d3cb50980d6373d9e64f0d14694",
+        "exact_saved_result_sha256": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2",
+        "exact_saved_scheduler_sha256": "2d20cbdf3e0f526596b8f5fafa3f33a6bfa079f81ef2b127215104558a845cff",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 744226816,
+          "file_bytes": 560444381,
+          "files": 2056
+        },
+        "server_pre_saver_elapsed_s": 1151.2592634430039,
+        "server_recorded_commit_elapsed_s": 2701.808070021012,
+        "server_saved_evidence_staging_duration_s": 1548.2222060629865,
+        "server_worker_and_cleanup_duration_s": 1142.5951950750023
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 2701.831276503,
+        "client_commit_to_structured_response_s": 4.096971509000014,
+        "client_last_accounted_to_commit_s": 1551.150341815,
+        "client_last_case_accounted_s": 1150.680934688,
+        "client_last_process_reap_event_occurrence_receipt_s": 1150.172756867,
+        "client_last_reap_event_receipt_s": 1150.172756867,
+        "client_structured_response_s": 2705.928248012,
+        "client_to_actual_last_process_reap_bound_s": [
+          1150.0272714530076,
+          1150.0353406210022
+        ],
+        "latest_reap_case": "design-high.launch.established.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 182,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 2701.808070021012,
+        "server_last_case_accounted_event_s": 1150.6647389410064,
+        "server_last_timestamped_process_reap_s": 1150.0272724530078,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    },
+    {
+      "arm": "d",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1070,
+          "sha256": "8984e9db21bbd405f4079fb7bd809e9bf85e17ce47ae6df317dbc7c44f6d1b92"
+        },
+        "capture": {
+          "exact_bytes": 1580177,
+          "sha256": "1313ae8074c10e8d779929c72c9f909d35fbfca7f5266324b038a94f3bcb40ed"
+        },
+        "preview": {
+          "exact_bytes": 845806,
+          "sha256": "4135c3eeb5cdc0d4c5af0872d7b5cf347ac9d555934b155508494264833e45ba"
+        },
+        "request": {
+          "exact_bytes": 957,
+          "sha256": "20cfdb2b44587ea941bbc96a1d801450c409de4253bb1470eca4c8de6dabe8b0"
+        },
+        "result": {
+          "exact_bytes": 9611008,
+          "sha256": "f1934452b5525e5cb527db5744edefdd7d0ae60fcd47eb13b7fd7095bc250df8"
+        },
+        "wire": {
+          "exact_bytes": 849897,
+          "sha256": "fe0a3504f6f87e80c813543954f3d97a42c5b77881d14b272ac162bc33fff609"
+        }
+      },
+      "estimates": {
+        "count_by_role": {},
+        "count_by_sign": {},
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {},
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 0,
+        "signed_roll_retracted": 0,
+        "unique_estimated_roll_cases": 0
+      },
+      "exact_private_bytes": 12888915,
+      "exact_private_file_count": 6,
+      "id": "b19-warm-1-d",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "predispatch_check",
+        "to_next_controller_boundary": 0.41137835
+      },
+      "round": "warm-1",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 132,
+        "fully_contained_samples": 134,
+        "largest_sample_start_gap_s": 30.000661095,
+        "sample_count": 134,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 4393861120,
+            "file_bytes": 3569615011,
+            "files": 12354
+          },
+          "private_retained": {
+            "allocated_bytes": 44281856,
+            "file_bytes": 44189978,
+            "files": 26
+          },
+          "public_retained": {
+            "allocated_bytes": 2530869248,
+            "file_bytes": 1927319184,
+            "files": 6907
+          },
+          "publication_stage": {
+            "allocated_bytes": 993787904,
+            "file_bytes": 779242798,
+            "files": 2617
+          },
+          "scratch": {
+            "allocated_bytes": 824922112,
+            "file_bytes": 818863051,
+            "files": 4442
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 4393861120,
+            "file_bytes": 3569615011,
+            "files": 12354
+          },
+          "private_retained": {
+            "allocated_bytes": 44281856,
+            "file_bytes": 44189978,
+            "files": 26
+          },
+          "public_retained": {
+            "allocated_bytes": 2530869248,
+            "file_bytes": 1927319184,
+            "files": 6907
+          },
+          "publication_stage": {
+            "allocated_bytes": 993787904,
+            "file_bytes": 779242798,
+            "files": 2617
+          },
+          "scratch": {
+            "allocated_bytes": 824922112,
+            "file_bytes": 818863051,
+            "files": 4442
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2795,
+        "exact_original_inventory_sha256": "c33f02eb3d62c37720e8e2fb1a97d4e3b4519949dbf863b5c74057d2f380f0eb",
+        "exact_saved_result_sha256": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+        "exact_saved_scheduler_sha256": "818abd129b2f722f3c689927461515525282b43086a0f738d6131e0e176a935b",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 1042415616,
+          "file_bytes": 806429904,
+          "files": 2795
+        },
+        "server_pre_saver_elapsed_s": 1750.8715205309854,
+        "server_recorded_commit_elapsed_s": 4021.4651786909963,
+        "server_saved_evidence_staging_duration_s": 2268.0409773760184,
+        "server_worker_and_cleanup_duration_s": 1739.2656077470165
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 4021.500241472,
+        "client_commit_to_structured_response_s": 4.902103375000024,
+        "client_last_accounted_to_commit_s": 2271.2526876770003,
+        "client_last_case_accounted_s": 1750.247553795,
+        "client_last_process_reap_event_occurrence_receipt_s": 1749.619451282,
+        "client_last_reap_event_receipt_s": 1749.619451282,
+        "client_structured_response_s": 4026.402344847,
+        "client_to_actual_last_process_reap_bound_s": [
+          1749.592628777995,
+          1749.6069505080131
+        ],
+        "latest_reap_case": "design-high.fast.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 279,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 4021.4651786909963,
+        "server_last_case_accounted_event_s": 1750.229262140987,
+        "server_last_timestamped_process_reap_s": 1749.5926297779952,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    },
+    {
+      "arm": "d",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1070,
+          "sha256": "82581675d90cf6d332d23a7cd68c88720104c5ece28e0bdd566db41960a9d0fb"
+        },
+        "capture": {
+          "exact_bytes": 1580229,
+          "sha256": "0fa2ea20e689afd130293db819625f30e44cf1e51cf9cb9d01dfff58a1ae2891"
+        },
+        "preview": {
+          "exact_bytes": 845806,
+          "sha256": "4135c3eeb5cdc0d4c5af0872d7b5cf347ac9d555934b155508494264833e45ba"
+        },
+        "request": {
+          "exact_bytes": 957,
+          "sha256": "20cfdb2b44587ea941bbc96a1d801450c409de4253bb1470eca4c8de6dabe8b0"
+        },
+        "result": {
+          "exact_bytes": 9611077,
+          "sha256": "a855081c3b2cd1e9d796f168f842a29c226ba12ad2753f2abfd08e1f77d147fa"
+        },
+        "wire": {
+          "exact_bytes": 849923,
+          "sha256": "3ae20a9422846386a15bd57777ff103e15ae982448dfa10f3e466e2d23d4779c"
+        }
+      },
+      "estimates": {
+        "count_by_role": {},
+        "count_by_sign": {},
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {},
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 0,
+        "signed_roll_retracted": 0,
+        "unique_estimated_roll_cases": 0
+      },
+      "exact_private_bytes": 12889062,
+      "exact_private_file_count": 6,
+      "id": "b19-warm-2-d",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "predispatch_check",
+        "to_next_controller_boundary": 0.434726279
+      },
+      "round": "warm-2",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 133,
+        "fully_contained_samples": 133,
+        "largest_sample_start_gap_s": 30.003373908,
+        "sample_count": 133,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 5449183232,
+            "file_bytes": 4388934973,
+            "files": 15155
+          },
+          "private_retained": {
+            "allocated_bytes": 57188352,
+            "file_bytes": 57079827,
+            "files": 32
+          },
+          "public_retained": {
+            "allocated_bytes": 3573284864,
+            "file_bytes": 2733749088,
+            "files": 9702
+          },
+          "publication_stage": {
+            "allocated_bytes": 993787904,
+            "file_bytes": 779242902,
+            "files": 2617
+          },
+          "scratch": {
+            "allocated_bytes": 824922112,
+            "file_bytes": 818863156,
+            "files": 4379
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 5449183232,
+            "file_bytes": 4388934973,
+            "files": 15155
+          },
+          "private_retained": {
+            "allocated_bytes": 57188352,
+            "file_bytes": 57079827,
+            "files": 32
+          },
+          "public_retained": {
+            "allocated_bytes": 3573284864,
+            "file_bytes": 2733749088,
+            "files": 9702
+          },
+          "publication_stage": {
+            "allocated_bytes": 993787904,
+            "file_bytes": 779242902,
+            "files": 2617
+          },
+          "scratch": {
+            "allocated_bytes": 824922112,
+            "file_bytes": 818863156,
+            "files": 4379
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2795,
+        "exact_original_inventory_sha256": "ca3b21cb5c98d37a22b441c612d426b1dffeb6e09d4bbc147969758c183061a3",
+        "exact_saved_result_sha256": "82077d62c29a16d6cc648843a98f4d0ea4f46458eefc520ad4811dd32ef79f68",
+        "exact_saved_scheduler_sha256": "0e9c2092a8ac5c7001e0c10417c9cd289a955d24a474c1ecbae054ec9c214495",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 1042415616,
+          "file_bytes": 806430032,
+          "files": 2795
+        },
+        "server_pre_saver_elapsed_s": 1762.816832581011,
+        "server_recorded_commit_elapsed_s": 3983.202699646994,
+        "server_saved_evidence_staging_duration_s": 2217.8364284909912,
+        "server_worker_and_cleanup_duration_s": 1752.9818027940055
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 3983.229315304,
+        "client_commit_to_structured_response_s": 4.819958199000212,
+        "client_last_accounted_to_commit_s": 2221.055579463,
+        "client_last_case_accounted_s": 1762.173735841,
+        "client_last_process_reap_event_occurrence_receipt_s": 1761.64656684,
+        "client_last_reap_event_receipt_s": 1761.64656684,
+        "client_structured_response_s": 3988.049273503,
+        "client_to_actual_last_process_reap_bound_s": [
+          1761.491233565008,
+          1761.4999274650086
+        ],
+        "latest_reap_case": "design-high.fast.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 279,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 3983.202699646994,
+        "server_last_case_accounted_event_s": 1762.147032214998,
+        "server_last_timestamped_process_reap_s": 1761.4912345650082,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    },
+    {
+      "arm": "r",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1070,
+          "sha256": "253bda903305db3b24bca5bf542dbaa64099b9e8ff74e851cb03022399bca785"
+        },
+        "capture": {
+          "exact_bytes": 2058575,
+          "sha256": "0db965780495fa805ab7be6d5f48ace2f3be3a4c386aa0ebd73efd8a4ad2ac08"
+        },
+        "preview": {
+          "exact_bytes": 1009834,
+          "sha256": "db9199d7bf4ba764788b7349651d8818766b0d41dee7e7d4f27729785bfdd70f"
+        },
+        "request": {
+          "exact_bytes": 958,
+          "sha256": "a4e74e2aab413ebc7c9f84161fdb29fead3c50ce4e28f1f3a3e863670b85dfd6"
+        },
+        "result": {
+          "exact_bytes": 9743053,
+          "sha256": "8b4b1e6d7566cf04d40ac5a03ba0ed04194f5e57b8cc03b8132a83b557a28658"
+        },
+        "wire": {
+          "exact_bytes": 1104635,
+          "sha256": "a96a2694bcc11dd7c009f5a152108d93e64c306b3df4ef7bda69473cc7751d5a"
+        }
+      },
+      "estimates": {
+        "count_by_role": {
+          "established": 84,
+          "initial": 84
+        },
+        "count_by_sign": {
+          "-1": 84,
+          "1": 84
+        },
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {
+          "authorization_or_selection_changed": 120,
+          "superseded_by_direct_evidence": 48
+        },
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 168,
+        "signed_roll_retracted": 168,
+        "unique_estimated_roll_cases": 48
+      },
+      "exact_private_bytes": 13918125,
+      "exact_private_file_count": 6,
+      "id": "b19-warm-2-r",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "predispatch_check",
+        "to_next_controller_boundary": 0.38131641
+      },
+      "round": "warm-2",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 90,
+        "fully_contained_samples": 90,
+        "largest_sample_start_gap_s": 30.005342315,
+        "sample_count": 90,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 5958184960,
+            "file_bytes": 4715744916,
+            "files": 16478
+          },
+          "private_retained": {
+            "allocated_bytes": 70995968,
+            "file_bytes": 70866706,
+            "files": 38
+          },
+          "public_retained": {
+            "allocated_bytes": 4615700480,
+            "file_bytes": 3540179120,
+            "files": 12497
+          },
+          "publication_stage": {
+            "allocated_bytes": 698482688,
+            "file_bytes": 536102442,
+            "files": 1878
+          },
+          "scratch": {
+            "allocated_bytes": 573005824,
+            "file_bytes": 568596648,
+            "files": 3733
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 5958184960,
+            "file_bytes": 4715744916,
+            "files": 16478
+          },
+          "private_retained": {
+            "allocated_bytes": 70995968,
+            "file_bytes": 70866706,
+            "files": 38
+          },
+          "public_retained": {
+            "allocated_bytes": 4615700480,
+            "file_bytes": 3540179120,
+            "files": 12497
+          },
+          "publication_stage": {
+            "allocated_bytes": 698482688,
+            "file_bytes": 536102442,
+            "files": 1878
+          },
+          "scratch": {
+            "allocated_bytes": 573005824,
+            "file_bytes": 568596648,
+            "files": 3733
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2056,
+        "exact_original_inventory_sha256": "c7150744622768681be7c9b9f5cede861bd326346fe79a3a5d1a8c060775ff32",
+        "exact_saved_result_sha256": "8f4a2355f228c5414957280914cc6e3feedab2b377e259cfb1576e49b9f9ee96",
+        "exact_saved_scheduler_sha256": "956993237fcd59f6cfd6f037716040910a62f649364750152bf831916ba6263b",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 744226816,
+          "file_bytes": 560429151,
+          "files": 2056
+        },
+        "server_pre_saver_elapsed_s": 1171.4592137419968,
+        "server_recorded_commit_elapsed_s": 2704.441286852001,
+        "server_saved_evidence_staging_duration_s": 1530.6322491639876,
+        "server_worker_and_cleanup_duration_s": 1159.8363000460085
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 2704.467402334,
+        "client_commit_to_structured_response_s": 5.025649404999967,
+        "client_last_accounted_to_commit_s": 1533.5567208359998,
+        "client_last_case_accounted_s": 1170.910681498,
+        "client_last_process_reap_event_occurrence_receipt_s": 1170.302703619,
+        "client_last_reap_event_receipt_s": 1170.302703619,
+        "client_structured_response_s": 2709.493051739,
+        "client_to_actual_last_process_reap_bound_s": [
+          1170.2587803930003,
+          1170.2697912389929
+        ],
+        "latest_reap_case": "design-high.launch.established.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 182,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 2704.441286852001,
+        "server_last_case_accounted_event_s": 1170.8793259770027,
+        "server_last_timestamped_process_reap_s": 1170.2587813930004,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    },
+    {
+      "arm": "r",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1070,
+          "sha256": "296793597908a03a434fdb01b06066c493726991a3d01e521b1ebcd112cf423f"
+        },
+        "capture": {
+          "exact_bytes": 2058607,
+          "sha256": "e3e44c6f8440f7902a5002100cbda012a3e660024ab141afee49191747c70950"
+        },
+        "preview": {
+          "exact_bytes": 1009834,
+          "sha256": "db9199d7bf4ba764788b7349651d8818766b0d41dee7e7d4f27729785bfdd70f"
+        },
+        "request": {
+          "exact_bytes": 958,
+          "sha256": "a4e74e2aab413ebc7c9f84161fdb29fead3c50ce4e28f1f3a3e863670b85dfd6"
+        },
+        "result": {
+          "exact_bytes": 9743097,
+          "sha256": "4594781f89832265692c7aec6dc07a351c23749a23ee43541895efa7d81a0ef7"
+        },
+        "wire": {
+          "exact_bytes": 1104651,
+          "sha256": "d145dae8c298bde47f76d5e46d00ede73cc5112f59e6c0367ae4eee03b62c4a7"
+        }
+      },
+      "estimates": {
+        "count_by_role": {
+          "established": 84,
+          "initial": 84
+        },
+        "count_by_sign": {
+          "-1": 84,
+          "1": 84
+        },
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {
+          "authorization_or_selection_changed": 120,
+          "superseded_by_direct_evidence": 48
+        },
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 168,
+        "signed_roll_retracted": 168,
+        "unique_estimated_roll_cases": 48
+      },
+      "exact_private_bytes": 13918217,
+      "exact_private_file_count": 6,
+      "id": "b19-warm-3-r",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "predispatch_check",
+        "to_next_controller_boundary": 0.376830448
+      },
+      "round": "warm-3",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 92,
+        "fully_contained_samples": 92,
+        "largest_sample_start_gap_s": 30.000638156,
+        "sample_count": 92,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 6712410112,
+            "file_bytes": 5286866484,
+            "files": 18531
+          },
+          "private_retained": {
+            "allocated_bytes": 84930560,
+            "file_bytes": 84787999,
+            "files": 44
+          },
+          "public_retained": {
+            "allocated_bytes": 6104154112,
+            "file_bytes": 4661037558,
+            "files": 16609
+          },
+          "publication_stage": {
+            "allocated_bytes": 694550528,
+            "file_bytes": 532875733,
+            "files": 1869
+          },
+          "scratch": {
+            "allocated_bytes": 573001728,
+            "file_bytes": 568596748,
+            "files": 3733
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 6712410112,
+            "file_bytes": 5286866484,
+            "files": 18531
+          },
+          "private_retained": {
+            "allocated_bytes": 84930560,
+            "file_bytes": 84787999,
+            "files": 44
+          },
+          "public_retained": {
+            "allocated_bytes": 6104154112,
+            "file_bytes": 4661037558,
+            "files": 16609
+          },
+          "publication_stage": {
+            "allocated_bytes": 694550528,
+            "file_bytes": 532875733,
+            "files": 1869
+          },
+          "scratch": {
+            "allocated_bytes": 573001728,
+            "file_bytes": 568596748,
+            "files": 3733
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2056,
+        "exact_original_inventory_sha256": "e925a5c0f9672043d85e35b5acc2309f21d0c8620884a01d4a2a962ac5f084b0",
+        "exact_saved_result_sha256": "03b5ad0f63e27d248c580dd070725f8f716019ad6d23f4170cf3b5f43722ec80",
+        "exact_saved_scheduler_sha256": "7955540530cf3985717471b49111e968708a9f2c9947f188c9ecfd50f30bcbaa",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 744226816,
+          "file_bytes": 560429287,
+          "files": 2056
+        },
+        "server_pre_saver_elapsed_s": 1159.486022904981,
+        "server_recorded_commit_elapsed_s": 2733.431665390992,
+        "server_saved_evidence_staging_duration_s": 1571.5203146540152,
+        "server_worker_and_cleanup_duration_s": 1151.3961462430016
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 2733.463694197,
+        "client_commit_to_structured_response_s": 5.289734254999985,
+        "client_last_accounted_to_commit_s": 1574.5680190040002,
+        "client_last_case_accounted_s": 1158.895675193,
+        "client_last_process_reap_event_occurrence_receipt_s": 1158.367599531,
+        "client_last_reap_event_receipt_s": 1158.367599531,
+        "client_structured_response_s": 2738.753428452,
+        "client_to_actual_last_process_reap_bound_s": [
+          1158.2598236949782,
+          1158.2696963289966
+        ],
+        "latest_reap_case": "design-high.fast.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 182,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 2733.431665390992,
+        "server_last_case_accounted_event_s": 1158.875283226982,
+        "server_last_timestamped_process_reap_s": 1158.2598246949783,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    },
+    {
+      "arm": "d",
+      "artifacts": {
+        "attempt": {
+          "exact_bytes": 1070,
+          "sha256": "f33a6b0fb18e53e5f588e823982441ca9d2276baa7e69fb98a40912b5a54114a"
+        },
+        "capture": {
+          "exact_bytes": 1580211,
+          "sha256": "47ea5c9c0b548f833ad71b57310e83ce2aa5247e4966ddbb5d6b54e97e3fdc31"
+        },
+        "preview": {
+          "exact_bytes": 845806,
+          "sha256": "4135c3eeb5cdc0d4c5af0872d7b5cf347ac9d555934b155508494264833e45ba"
+        },
+        "request": {
+          "exact_bytes": 957,
+          "sha256": "20cfdb2b44587ea941bbc96a1d801450c409de4253bb1470eca4c8de6dabe8b0"
+        },
+        "result": {
+          "exact_bytes": 9611036,
+          "sha256": "a4bca8d6b915bdd92a8f6821f8d3ce80e1de80e3229510fe68e60129e627c39a"
+        },
+        "wire": {
+          "exact_bytes": 849914,
+          "sha256": "5bd17c5af5c04174c9b7c39a006d9f94bd2f901c827ea596c4d930ff10194e20"
+        }
+      },
+      "estimates": {
+        "count_by_role": {},
+        "count_by_sign": {},
+        "final_roll_support": {
+          "direct": 48
+        },
+        "other_retractions": 1,
+        "retraction_reasons": {},
+        "signed_roll_finalized": 0,
+        "signed_roll_outstanding": 0,
+        "signed_roll_published": 0,
+        "signed_roll_retracted": 0,
+        "unique_estimated_roll_cases": 0
+      },
+      "exact_private_bytes": 12888994,
+      "exact_private_file_count": 6,
+      "id": "b19-warm-3-d",
+      "post_receipt_s": {
+        "exact_offline_audit_duration": null,
+        "exact_saved_binding_check_duration": null,
+        "later_boundary": "cleanup_start",
+        "to_next_controller_boundary": 0.414044869
+      },
+      "round": "warm-3",
+      "sampled_disk_during_client_window": {
+        "clean_sample_count": 131,
+        "fully_contained_samples": 131,
+        "largest_sample_start_gap_s": 30.000645532,
+        "sample_count": 131,
+        "sampled_clean_peaks": {
+          "combined": {
+            "allocated_bytes": 8024498176,
+            "file_bytes": 6359887099,
+            "files": 22089
+          },
+          "private_retained": {
+            "allocated_bytes": 97968128,
+            "file_bytes": 97807760,
+            "files": 50
+          },
+          "public_retained": {
+            "allocated_bytes": 6104154112,
+            "file_bytes": 4661037558,
+            "files": 16609
+          },
+          "publication_stage": {
+            "allocated_bytes": 997457920,
+            "file_bytes": 782178687,
+            "files": 2626
+          },
+          "scratch": {
+            "allocated_bytes": 824918016,
+            "file_bytes": 818863094,
+            "files": 4418
+          }
+        },
+        "sampled_peaks": {
+          "combined": {
+            "allocated_bytes": 8024498176,
+            "file_bytes": 6359887099,
+            "files": 22089
+          },
+          "private_retained": {
+            "allocated_bytes": 97968128,
+            "file_bytes": 97807760,
+            "files": 50
+          },
+          "public_retained": {
+            "allocated_bytes": 6104154112,
+            "file_bytes": 4661037558,
+            "files": 16609
+          },
+          "publication_stage": {
+            "allocated_bytes": 997457920,
+            "file_bytes": 782178687,
+            "files": 2626
+          },
+          "scratch": {
+            "allocated_bytes": 824918016,
+            "file_bytes": 818863094,
+            "files": 4418
+          }
+        }
+      },
+      "saved": {
+        "exact_original_file_count": 2795,
+        "exact_original_inventory_sha256": "73a083dd11ff7bd6eec65780c39ce6e41e73b4c74dde29151de78eab4b4eec35",
+        "exact_saved_result_sha256": "84a0b72ee5e2322e0a4c9fb1a165382629db8bcfb5551df46a595ed4f1bfed7e",
+        "exact_saved_scheduler_sha256": "38140f17f6f0194368588f9bcb5fff5d4219a42e736dc7a9cfa4a813e157365a",
+        "original_public_bytes_exact": null,
+        "sampled_retained_public_increment": {
+          "allocated_bytes": 1042415616,
+          "file_bytes": 806429955,
+          "files": 2795
+        },
+        "server_pre_saver_elapsed_s": 1755.118904033996,
+        "server_recorded_commit_elapsed_s": 3933.2871320119884,
+        "server_saved_evidence_staging_duration_s": 2175.711037314002,
+        "server_worker_and_cleanup_duration_s": 1743.9232091020094
+      },
+      "status": "completed",
+      "timeline": {
+        "client_commit_event_receipt_s": 3933.316787885,
+        "client_commit_to_structured_response_s": 5.620737478000137,
+        "client_last_accounted_to_commit_s": 2178.897627599,
+        "client_last_case_accounted_s": 1754.419160286,
+        "client_last_process_reap_event_occurrence_receipt_s": 1753.852325099,
+        "client_last_reap_event_receipt_s": 1753.852325099,
+        "client_structured_response_s": 3938.937525363,
+        "client_to_actual_last_process_reap_bound_s": [
+          1753.7515930399898,
+          1753.7641270850027
+        ],
+        "latest_reap_case": "design-high.fast.level",
+        "latest_reap_method": "avl",
+        "process_reap_events": 279,
+        "process_reaps_without_occurrence": 0,
+        "server_commit_event_s": 3933.2871320119884,
+        "server_last_case_accounted_event_s": 1754.392161847005,
+        "server_last_timestamped_process_reap_s": 1753.7515940399899,
+        "supervisor_cleanup_notifications": 0
+      },
+      "vsm_in_process_calls": 17,
+      "warnings": {
+        "by_severity": {
+          "high": 4,
+          "warning": 9
+        },
+        "total": 13
+      },
+      "workload": "b19"
+    }
+  ],
+  "audited_campaign_completed": true,
+  "disk": {
+    "clock_consistency": {
+      "comparison_slack_ns": 1000000000,
+      "disk_offset_minus_campaign_end_ns": 662,
+      "disk_offset_minus_campaign_start_ns": -343,
+      "monotonic_windows_overlap": true,
+      "usable_temporal_join": true
+    },
+    "during_campaign": {
+      "clean_sample_count": 892,
+      "fully_contained_samples": 895,
+      "largest_sample_start_gap_s": 30.005342315,
+      "sample_count": 895,
+      "sampled_clean_peaks": {
+        "combined": {
+          "allocated_bytes": 8024498176,
+          "file_bytes": 6359887099,
+          "files": 22089
+        },
+        "private_retained": {
+          "allocated_bytes": 97968128,
+          "file_bytes": 97807760,
+          "files": 50
+        },
+        "public_retained": {
+          "allocated_bytes": 6104154112,
+          "file_bytes": 4661037558,
+          "files": 16609
+        },
+        "publication_stage": {
+          "allocated_bytes": 997457920,
+          "file_bytes": 782178687,
+          "files": 2626
+        },
+        "scratch": {
+          "allocated_bytes": 824922112,
+          "file_bytes": 818863257,
+          "files": 4458
+        }
+      },
+      "sampled_peaks": {
+        "combined": {
+          "allocated_bytes": 8024498176,
+          "file_bytes": 6359887099,
+          "files": 22089
+        },
+        "private_retained": {
+          "allocated_bytes": 97968128,
+          "file_bytes": 97807760,
+          "files": 50
+        },
+        "public_retained": {
+          "allocated_bytes": 6104154112,
+          "file_bytes": 4661037558,
+          "files": 16609
+        },
+        "publication_stage": {
+          "allocated_bytes": 997457920,
+          "file_bytes": 782178687,
+          "files": 2626
+        },
+        "scratch": {
+          "allocated_bytes": 824922112,
+          "file_bytes": 818863257,
+          "files": 4458
+        }
+      }
+    },
+    "registered_cadence_s": 30.0,
+    "stream_complete": true,
+    "whole_stream": {
+      "clean_sample_count": 894,
+      "fully_contained_samples": 897,
+      "largest_sample_start_gap_s": 30.005342315,
+      "sample_count": 897,
+      "sampled_clean_peaks": {
+        "combined": {
+          "allocated_bytes": 8024498176,
+          "file_bytes": 6359887099,
+          "files": 22089
+        },
+        "private_retained": {
+          "allocated_bytes": 107597824,
+          "file_bytes": 107431686,
+          "files": 53
+        },
+        "public_retained": {
+          "allocated_bytes": 7146569728,
+          "file_bytes": 5467467513,
+          "files": 19404
+        },
+        "publication_stage": {
+          "allocated_bytes": 997457920,
+          "file_bytes": 782178687,
+          "files": 2626
+        },
+        "scratch": {
+          "allocated_bytes": 824922112,
+          "file_bytes": 818863257,
+          "files": 4458
+        }
+      },
+      "sampled_peaks": {
+        "combined": {
+          "allocated_bytes": 8024498176,
+          "file_bytes": 6359887099,
+          "files": 22089
+        },
+        "private_retained": {
+          "allocated_bytes": 107597824,
+          "file_bytes": 107431686,
+          "files": 53
+        },
+        "public_retained": {
+          "allocated_bytes": 7146569728,
+          "file_bytes": 5467467513,
+          "files": 19404
+        },
+        "publication_stage": {
+          "allocated_bytes": 997457920,
+          "file_bytes": 782178687,
+          "files": 2626
+        },
+        "scratch": {
+          "allocated_bytes": 824922112,
+          "file_bytes": 818863257,
+          "files": 4458
+        }
+      }
+    }
+  },
+  "eligible_timing_claim": false,
+  "exact_private_attributed_bytes": 107431686,
+  "exact_private_campaign_files": {
+    "boundaries": {
+      "exact_bytes": 6889,
+      "sha256": "de017790ec177aec48b6bf052b74b3347f819a80bdd61219333e8a00e7d3562c"
+    },
+    "capture_index": {
+      "exact_bytes": 8821,
+      "sha256": "3ffc0694311e6a2b67fd5d746bfa203599d1db0f300ceb8107c74e8c71d5badf"
+    },
+    "plan": {
+      "exact_bytes": 12145,
+      "sha256": "380ae3b2435dcfd3019ce39c7f32b6c95426325f1dd1476e5a9095213e9a1ac5"
+    },
+    "server_d": {
+      "exact_bytes": 810,
+      "sha256": "d45a3b598fc1a2a5f691573f93cdbda993e41b84fca6ed71181d9a3853f592ac"
+    },
+    "server_r": {
+      "exact_bytes": 810,
+      "sha256": "f936948728187e373f87aa0f5d4f89baebcd96601718e39aba8ea7fc055afd76"
+    }
+  },
+  "m8_independent_review_required": true,
+  "observed_pairs": 4,
+  "observed_warm_pairs": 3,
+  "original_sha256": {
+    "audit_details_decoded": "5d0a67f03918562e3637e76a364088ac85ded267b6bc373bc3f21e3b8ff5f774",
+    "audit_details_file": "8bbb82b25f020be94f1e561e91fceba689e2733efadcf84ff72c61fcf73e5d41",
+    "audit_report": "159ef1981e7ae5e9aa2c26c9789ca75b88a75fe20183199ea77b0701d38bd2ce",
+    "disk_stream": "99460b3a3042223db039d306cd17468aa5fa2667d47984fc73999cce9c457322"
+  },
+  "pairs": [
+    {
+      "audited_review_counts": {
+        "changed_case_checks": 0,
+        "changed_diagnostic_dispositions": 0,
+        "changed_physical_inputs": 0,
+        "changed_requirements": 0,
+        "changed_roll_governors": 0,
+        "changed_support": 0,
+        "first_only": 0,
+        "metrics_requiring_review": 0,
+        "second_only": 0
+      },
+      "audited_signed_changes": {
+        "by_field": {
+          "body_y_moment_nm": 16,
+          "pitch_residual_nm": 16
+        },
+        "by_role": {
+          "cruise": 14,
+          "established": 14,
+          "fast": 2,
+          "initial": 2
+        },
+        "fields": 32,
+        "includes_zero": 0,
+        "physical_cases": 16,
+        "strict_polarity_flips": 32
+      },
+      "completed_client_pair": true,
+      "order": [
+        "d",
+        "r"
+      ],
+      "r_minus_d_client_s": {
+        "client_commit_event_receipt_s": -1305.6939603629999,
+        "client_commit_to_structured_response_s": -2.790392233000148,
+        "client_last_accounted_to_commit_s": -740.6636748209996,
+        "client_last_case_accounted_s": -565.030285542,
+        "client_last_reap_event_receipt_s": -564.929313915,
+        "client_structured_response_s": -1308.484352596
+      },
+      "r_minus_d_server_evidence_staging_s": -740.2768798059842,
+      "round": "cold",
+      "source_issue_count": 3,
+      "source_timing_evidence_ready": false,
+      "warning_changes": {
+        "d_only_decisions": 0,
+        "d_only_numeric_signatures": 2,
+        "d_only_recorded_source_signatures": 0,
+        "r_only_decisions": 0,
+        "r_only_numeric_signatures": 2,
+        "r_only_recorded_source_signatures": 0
+      }
+    },
+    {
+      "audited_review_counts": {
+        "changed_case_checks": 0,
+        "changed_diagnostic_dispositions": 0,
+        "changed_physical_inputs": 0,
+        "changed_requirements": 0,
+        "changed_roll_governors": 0,
+        "changed_support": 0,
+        "first_only": 0,
+        "metrics_requiring_review": 0,
+        "second_only": 0
+      },
+      "audited_signed_changes": {
+        "by_field": {
+          "body_y_moment_nm": 16,
+          "pitch_residual_nm": 16
+        },
+        "by_role": {
+          "cruise": 14,
+          "established": 14,
+          "fast": 2,
+          "initial": 2
+        },
+        "fields": 32,
+        "includes_zero": 0,
+        "physical_cases": 16,
+        "strict_polarity_flips": 32
+      },
+      "completed_client_pair": true,
+      "order": [
+        "r",
+        "d"
+      ],
+      "r_minus_d_client_s": {
+        "client_commit_event_receipt_s": -1319.6689649690002,
+        "client_commit_to_structured_response_s": -0.8051318660000106,
+        "client_last_accounted_to_commit_s": -720.1023458620002,
+        "client_last_case_accounted_s": -599.566619107,
+        "client_last_reap_event_receipt_s": -599.4466944149999,
+        "client_structured_response_s": -1320.4740968350002
+      },
+      "r_minus_d_server_evidence_staging_s": -719.8187713130319,
+      "round": "warm-1",
+      "source_issue_count": 3,
+      "source_timing_evidence_ready": false,
+      "warning_changes": {
+        "d_only_decisions": 0,
+        "d_only_numeric_signatures": 2,
+        "d_only_recorded_source_signatures": 0,
+        "r_only_decisions": 0,
+        "r_only_numeric_signatures": 2,
+        "r_only_recorded_source_signatures": 0
+      }
+    },
+    {
+      "audited_review_counts": {
+        "changed_case_checks": 0,
+        "changed_diagnostic_dispositions": 0,
+        "changed_physical_inputs": 0,
+        "changed_requirements": 0,
+        "changed_roll_governors": 0,
+        "changed_support": 0,
+        "first_only": 0,
+        "metrics_requiring_review": 0,
+        "second_only": 0
+      },
+      "audited_signed_changes": {
+        "by_field": {
+          "body_y_moment_nm": 16,
+          "pitch_residual_nm": 16
+        },
+        "by_role": {
+          "cruise": 14,
+          "established": 14,
+          "fast": 2,
+          "initial": 2
+        },
+        "fields": 32,
+        "includes_zero": 0,
+        "physical_cases": 16,
+        "strict_polarity_flips": 32
+      },
+      "completed_client_pair": true,
+      "order": [
+        "d",
+        "r"
+      ],
+      "r_minus_d_client_s": {
+        "client_commit_event_receipt_s": -1278.7619129700001,
+        "client_commit_to_structured_response_s": 0.20569120599975577,
+        "client_last_accounted_to_commit_s": -687.4988586270001,
+        "client_last_case_accounted_s": -591.263054343,
+        "client_last_reap_event_receipt_s": -591.343863221,
+        "client_structured_response_s": -1278.5562217640004
+      },
+      "r_minus_d_server_evidence_staging_s": -687.2041793270037,
+      "round": "warm-2",
+      "source_issue_count": 3,
+      "source_timing_evidence_ready": false,
+      "warning_changes": {
+        "d_only_decisions": 0,
+        "d_only_numeric_signatures": 2,
+        "d_only_recorded_source_signatures": 0,
+        "r_only_decisions": 0,
+        "r_only_numeric_signatures": 2,
+        "r_only_recorded_source_signatures": 0
+      }
+    },
+    {
+      "audited_review_counts": {
+        "changed_case_checks": 0,
+        "changed_diagnostic_dispositions": 0,
+        "changed_physical_inputs": 0,
+        "changed_requirements": 0,
+        "changed_roll_governors": 0,
+        "changed_support": 0,
+        "first_only": 0,
+        "metrics_requiring_review": 0,
+        "second_only": 0
+      },
+      "audited_signed_changes": {
+        "by_field": {
+          "body_y_moment_nm": 16,
+          "pitch_residual_nm": 16
+        },
+        "by_role": {
+          "cruise": 14,
+          "established": 14,
+          "fast": 2,
+          "initial": 2
+        },
+        "fields": 32,
+        "includes_zero": 0,
+        "physical_cases": 16,
+        "strict_polarity_flips": 32
+      },
+      "completed_client_pair": true,
+      "order": [
+        "r",
+        "d"
+      ],
+      "r_minus_d_client_s": {
+        "client_commit_event_receipt_s": -1199.8530936879997,
+        "client_commit_to_structured_response_s": -0.3310032230001525,
+        "client_last_accounted_to_commit_s": -604.3296085949996,
+        "client_last_case_accounted_s": -595.5234850930001,
+        "client_last_reap_event_receipt_s": -595.4847255679999,
+        "client_structured_response_s": -1200.1840969109999
+      },
+      "r_minus_d_server_evidence_staging_s": -604.1907226599869,
+      "round": "warm-3",
+      "source_issue_count": 3,
+      "source_timing_evidence_ready": false,
+      "warning_changes": {
+        "d_only_decisions": 0,
+        "d_only_numeric_signatures": 2,
+        "d_only_recorded_source_signatures": 0,
+        "r_only_decisions": 0,
+        "r_only_numeric_signatures": 2,
+        "r_only_recorded_source_signatures": 0
+      }
+    }
+  ],
+  "purpose": "nominal",
+  "schema": "fw-m9-candidate-attribution-v1",
+  "source_usable_warm_pairs": 0,
+  "workload": "b19"
+}
