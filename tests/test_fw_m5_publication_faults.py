@@ -6,6 +6,7 @@ from contextlib import ExitStack, nullcontext
 import csv
 from errno import ENOSPC
 from hashlib import sha256
+import os
 from threading import Barrier
 from time import perf_counter
 
@@ -212,3 +213,34 @@ def test_m5_concurrent_rename_failure_cleans_only_failed_request(tmp_path, monke
     assert not (bad.args.output / "client.json").exists()
     assert committed.read_bytes() == b"good"
     assert not list(tmp_path.glob("*/*.pending"))
+
+
+@pytest.mark.skipif(not hasattr(os, "pidfd_open"), reason="Linux request workers")
+@pytest.mark.parametrize("trace_fails", [False, True])
+def test_m5_failed_request_drains_partial_trace_and_removes_power_cache(tmp_path, monkeypatch, trace_fails):
+    from planeopt.fw_m5_power_cache import POLICY
+
+    request, _ = make_runtime(tmp_path / "request")
+    folder = request.args.output
+    request.config.update(retained=True, memory_mib=128, cpu_slots=1, available_power_cache=POLICY)
+    request.args.workers = 1
+    monkeypatch.setattr(request, "freeze_allowances", lambda _rows: None)
+    atomic = runtime.atomic
+
+    def write(path, payload):
+        if trace_fails and path.name == "worker-trace.json":
+            raise OSError(ENOSPC, "injected trace disk exhaustion")
+        atomic(path, payload)
+
+    monkeypatch.setattr(runtime, "atomic", write)
+    error, message = (OSError, "trace disk exhaustion") if trace_fails else (InterruptedError, "cancelled")
+    with pytest.raises(error, match=message):
+        with request.pool({}, []):
+            request.events.put(dict(event="avl_start", at=perf_counter(), pid=42))
+            raise InterruptedError("cancelled")
+    assert request.attempts[0]["pid"] == 42
+    assert (folder / "worker-trace.json").is_file() is (not trace_fails)
+    assert not (folder / "available-power-cache").exists()
+    assert not list(folder.glob("fw-m5-pool-*"))
+    assert not (folder / "result.json.gz").exists()
+    assert not (folder / "client.json").exists()
