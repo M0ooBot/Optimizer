@@ -7,7 +7,7 @@ from tools.fw_m3_benchmark_evidence import atomic, encoded
 
 
 def archive_inventory(output):
-    from tools.fw_m5_benchmark import comparison_order, comparison_pairs, validate_sample
+    from tools.fw_m5_benchmark import M5_FOLLOWUP, comparison_order, comparison_pairs, expected_sample, validate_sample
 
     manifest = read_json(output / "comparison.json")
 
@@ -16,7 +16,9 @@ def archive_inventory(output):
         paths.extend(output / f"audit-{round_name}-{kind}.json" for kind in comparison_pairs(manifest))
         for arm in arms:
             folder = output / f"{round_name}-{arm}"
-            validate_sample(folder)
+            expected = (expected_sample(folder.name, manifest["arms"][arm], manifest)
+                        if manifest.get("experiment") == M5_FOLLOWUP else None)
+            validate_sample(folder, expected=expected)
             paths.extend(path for path in folder.rglob("*") if path.is_file())
     for folder in output.glob("recovery-*"):
         if (folder / "client.json").is_file():

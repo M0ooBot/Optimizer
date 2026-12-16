@@ -6,6 +6,7 @@ from contextlib import ExitStack, nullcontext
 import csv
 from errno import ENOSPC
 from hashlib import sha256
+import os
 from threading import Barrier
 from time import perf_counter
 
@@ -62,13 +63,15 @@ def test_m5_two_requests_stage_concurrently_publish_independently(tmp_path, monk
         assert not list(folder.glob("*.pending"))
 
 
-@pytest.mark.parametrize("failure", ["disk", "stale_input", "stale_binary", "deadline"])
+@pytest.mark.parametrize("failure", ["disk", "stale_input", "stale_binary", "stale_mission", "stale_flow", "deadline"])
 def test_m5_rejects_staged_commit_and_removes_pending_payload(tmp_path, monkeypatch, failure):
     folder = tmp_path / "request"
     now = [100.0]
     monkeypatch.setattr(runtime, "perf_counter", lambda: now[0])
     request, fixture = make_runtime(folder, limit=5)
     original = runtime.atomic
+    stale_bindings = dict(stale_binary=request.args.avl, stale_mission=request.args.mission,
+                          stale_flow=request.args.flow5_worker)
 
     def stage(path, payload):
         original(path, payload)
@@ -78,14 +81,15 @@ def test_m5_rejects_staged_commit_and_removes_pending_payload(tmp_path, monkeypa
             raise OSError(ENOSPC, "injected staging disk exhaustion")
         if failure == "stale_input":
             fixture.write_bytes(b"changed after staging")
-        elif failure == "stale_binary":
-            request.args.avl.write_bytes(b"changed after staging")
+        elif failure in stale_bindings:
+            stale_bindings[failure].write_bytes(b"changed after staging")
         else:
             now[0] += 5.0
 
     monkeypatch.setattr(runtime, "atomic", stage)
     expected = {"disk": (OSError, "disk exhaustion"), "stale_input": (ValueError, "input bindings changed"),
-                "stale_binary": (ValueError, "differs from request provenance"), "deadline": (TimeoutError, "deadline expired")}
+                "deadline": (TimeoutError, "deadline expired")}
+    expected.update(dict.fromkeys(stale_bindings, (ValueError, "differs from request provenance")))
     kind, message = expected[failure]
     result = folder / "result.json.gz"
     with pytest.raises(kind, match=message):
@@ -114,7 +118,7 @@ def test_m5_resume_preserves_uncommitted_work_and_conditions_warm_service(tmp_pa
     folder = tmp_path / "warm-2-queue-direct"
     folder.mkdir()
     (folder / "result.json.gz").write_bytes(b"server result without client receipt")
-    args = Namespace(output=tmp_path, memory_mib=4096, retained=True)
+    args = Namespace(output=tmp_path, memory_mib=4096, retained=True, avl=tmp_path / "stock-avl")
     monkeypatch.setattr(m5.os, "sched_getaffinity", lambda _: {0}, raising=False)
     monkeypatch.setattr(m5, "service", lambda _: nullcontext(("fake service", 0.0)))
     monkeypatch.setattr(m5, "validate_sample", lambda path, **_: path.name)
@@ -185,3 +189,61 @@ def test_m5_rate_or_count_overrun_is_rejected_after_exact_limit_passes(tmp_path,
     counter[key] += 1
     with pytest.raises(ValueError, match="AVL allowance|VSM exceeded"):
         m4.verify_limits({"records": records}, {"counts": vsm})
+
+
+def test_m5_concurrent_rename_failure_cleans_only_failed_request(tmp_path, monkeypatch):
+    bad, good = [make_runtime(tmp_path / tag)[0] for tag in ("failed", "current")]
+    barrier = Barrier(2)
+    real_replace = type(tmp_path).replace
+
+    def replace(path, destination):
+        if path.suffix == ".pending":
+            barrier.wait(timeout=5)
+            if path.parent == bad.args.output:
+                raise PermissionError("injected rename failure")
+        return real_replace(path, destination)
+
+    monkeypatch.setattr(type(tmp_path), "replace", replace)
+    failed = bad.args.output / "result.json.gz"
+    committed = good.args.output / "result.json.gz"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        one = pool.submit(bad.publish, failed, b"bad")
+        two = pool.submit(good.publish, committed, b"good")
+        with pytest.raises(PermissionError, match="rename failure"):
+            one.result(timeout=8)
+        two.result(timeout=8)
+    assert not failed.exists()
+    assert not (bad.args.output / "client.json").exists()
+    assert committed.read_bytes() == b"good"
+    assert not list(tmp_path.glob("*/*.pending"))
+
+
+@pytest.mark.skipif(not hasattr(os, "pidfd_open"), reason="Linux request workers")
+@pytest.mark.parametrize("trace_fails", [False, True])
+def test_m5_failed_request_drains_partial_trace_and_removes_power_cache(tmp_path, monkeypatch, trace_fails):
+    from planeopt.fw_m5_power_cache import POLICY
+
+    request, _ = make_runtime(tmp_path / "request")
+    folder = request.args.output
+    request.config.update(retained=True, memory_mib=128, cpu_slots=1, available_power_cache=POLICY)
+    request.args.workers = 1
+    monkeypatch.setattr(request, "freeze_allowances", lambda _rows: None)
+    atomic = runtime.atomic
+
+    def write(path, payload):
+        if trace_fails and path.name == "worker-trace.json":
+            raise OSError(ENOSPC, "injected trace disk exhaustion")
+        atomic(path, payload)
+
+    monkeypatch.setattr(runtime, "atomic", write)
+    error, message = (OSError, "trace disk exhaustion") if trace_fails else (InterruptedError, "cancelled")
+    with pytest.raises(error, match=message):
+        with request.pool({}, []):
+            request.events.put(dict(event="avl_start", at=perf_counter(), pid=42))
+            raise InterruptedError("cancelled")
+    assert request.attempts[0]["pid"] == 42
+    assert (folder / "worker-trace.json").is_file() is (not trace_fails)
+    assert not (folder / "available-power-cache").exists()
+    assert not list(folder.glob("fw-m5-pool-*"))
+    assert not (folder / "result.json.gz").exists()
+    assert not (folder / "client.json").exists()

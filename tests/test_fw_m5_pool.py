@@ -142,3 +142,65 @@ def test_physical_headroom_waits_then_admits(monkeypatch, tmp_path):
         assert result.result(timeout=3) > 0
     started, = [event for event in pool.events if event["event"] == "pool_start"]
     assert started["outstanding_host_memory_mib"] <= started["available_host_memory_mib"]
+
+
+@pytest.mark.parametrize("deadline", [False, True])
+def test_overlapping_requests_reap_independently(tmp_path, deadline):
+    from planeopt.fw_m5_pool import _get_subreaper
+
+    previous = _get_subreaper()
+    operations = {"hang": hang, "pid": os.getpid}
+    marker = tmp_path / "native-pid"
+    with RequestPool(operations, bool, (), workers=1, cpu_slots=1, memory_mib=128,
+                     work_dir=tmp_path) as earlier:
+        with RequestPool(operations, bool, (), workers=1, cpu_slots=1, memory_mib=128,
+                         work_dir=tmp_path) as later:
+            active = later.submit("blocked", "hang", marker, memory_mib=128)
+            pending = later.submit("pending", "pid", memory_mib=128)
+            until = perf_counter() + 5
+            while not marker.exists() or not marker.read_text():
+                assert perf_counter() < until
+                sleep(.01)
+            pid = int(marker.read_text())
+
+            assert earlier.submit("successful", "pid", memory_mib=128).result(timeout=5) > 0
+            earlier.shutdown()
+            assert _get_subreaper() == 1
+            assert Path(f"/proc/{pid}").exists()
+
+            if deadline:
+                later.cutoff = perf_counter()
+                with pytest.raises(TimeoutError, match="deadline expired"):
+                    active.result(timeout=5)
+            later.shutdown(cancel=True)
+            error, message = (TimeoutError, "deadline expired") if deadline else (WorkerFailure, "cancelled")
+            for future in (active, pending):
+                with pytest.raises(error, match=message):
+                    future.result(timeout=5)
+            assert not any(event["event"] == "pool_finish" for event in later.events)
+
+    assert _get_subreaper() == previous
+    assert not Path(f"/proc/{pid}").exists()
+    assert not list(tmp_path.glob("fw-m5-pool-*"))
+
+
+def lose_after_spawn(marker):
+    child = subprocess.Popen(["sleep", "30"])
+    marker.write_text(str(child.pid))
+    os._exit(37)
+
+
+@pytest.mark.parametrize("retained", [False, True])
+def test_worker_loss_reaps_orphan_and_blocked_job(tmp_path, retained):
+    marker = tmp_path / "orphan-pid"
+    operations = {"lose": lose_after_spawn, "pid": os.getpid}
+    with pytest.raises((WorkerFailure, EOFError, ConnectionResetError)):
+        with RequestPool(operations, bool, (), workers=1, cpu_slots=1, memory_mib=128,
+                         retained=retained, work_dir=tmp_path) as pool:
+            lost = pool.submit("lost", "lose", marker, memory_mib=128)
+            pending = pool.submit("pending", "pid", memory_mib=128)
+            lost.result(timeout=5)
+    assert type(pending.exception(timeout=5)) is type(lost.exception(timeout=5))
+    assert not Path(f"/proc/{int(marker.read_text())}").exists()
+    assert not list(tmp_path.glob("fw-m5-pool-*"))
+    assert not any(event["event"] == "pool_finish" for event in pool.events)

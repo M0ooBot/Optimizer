@@ -465,7 +465,7 @@ def check_binding(store, campaign, label, sample):
                 or trace["settings"] != scheduler or result["worker_trace_sha256"] != trace_key
                 or result["request_allowances_sha256"] != sample["files"]["request-allowances.json"]):
             raise ValueError("M5 scheduler or worker trace binding differs")
-    if (provenance["avl_sha256"] != comparison["avl_sha256"]
+    if (provenance["avl_sha256"] != declared.get("avl_sha256", comparison["avl_sha256"])
             or provenance["mission_sha256"] != comparison["mission_sha256"]
             or provenance["flow5_sha256"] != comparison["flow5_sha256"]
             or provenance["source_revision"] != binding["source_revision"]
@@ -531,21 +531,35 @@ def verify_audit(store, document, hands, clients, python, *, scheduling=None, ex
     natives = [json.loads(store.fetch(result["vsm"]["blob"])) for result in results]
     provenance = json.loads(store.fetch(direct["files"]["provenance.json"]))
     members = source_members(lambda name: store.fetch(direct["files"][name]), provenance)
+    native_blobs = []
+    if experiment == "m5-follow-up" and "exact_native_pair" in document["review"]:
+        for result in results:
+            keys = {item["case"] for item in result["evidence"].values() if item["case"]}
+            keys.update(attempt["native"]["stdout.txt"] for item in result["evidence"].values()
+                        for attempt in item["attempts"].values() if "stdout.txt" in attempt["native"])
+            native_blobs.append({key: store.fetch(key).decode("utf-8", errors="surrogateescape") for key in sorted(keys)})
     program = (
         "import json, sys\n"
         "from tools.fw_m4_benchmark_comparison import audit\n"
-        "results, natives, scheduling, experiment = json.load(sys.stdin)\n"
-        "paired = audit(*results, native_vsm=natives)\n"
+        "results, natives, scheduling, experiment, native_blobs = json.load(sys.stdin)\n"
+        "if experiment == 'm5-follow-up':\n"
+        "    from tools.fw_m5_benchmark import audit_results, exact_native_pair\n"
+        "    paired = audit_results(results, natives, experiment=experiment)\n"
+        "    if native_blobs:\n"
+        "        exact_native_pair(paired, results, natives,\n"
+        "                          lambda index, digest: native_blobs[index][digest].encode('utf-8', 'surrogateescape'))\n"
+        "else:\n"
+        "    paired = audit(*results, native_vsm=natives)\n"
         "if experiment in ('cg-follow-up', 'cg-follow-up-v2'):\n"
         "    from tools.fw_m5_gates import review_followup\n"
         "    options = {'strict_flow': True} if experiment == 'cg-follow-up-v2' else {}\n"
         "    paired['review'] = review_followup(paired, results, natives, **options)\n"
-        "elif scheduling is not None:\n"
+        "elif scheduling is not None and experiment != 'm5-follow-up':\n"
         "    from tools.fw_m5_gates import review\n"
         "    paired['review'] = review(paired, results, natives, scheduling=scheduling)\n"
         "print(json.dumps(paired, allow_nan=False))\n"
     )
-    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling, experiment]).decode())
+    replay = frozen_python(members, python, ["-c", program], stdin=encoded([results, natives, scheduling, experiment, native_blobs]).decode())
     replay["timing_targets"] = [client["targets"] for client in clients]
 
 

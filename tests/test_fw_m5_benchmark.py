@@ -89,3 +89,24 @@ def test_historical_followup_manifest_keeps_the_three_arm_audits():
     assert sum(len(arms) for _, arms in manifest["schedule"]) == 12
     assert "phase-powered-roll" not in manifest["schedule"][0][1]
     assert all("scheduler-recheck" not in name for name, _, _ in audit_pairs(manifest))
+
+
+def test_new_followup_has_one_change_per_paired_arm():
+    from tools import fw_m5_benchmark as m5
+
+    arms = m5.followup_arms("candidate-pin")
+    manifest = {"experiment": m5.M5_FOLLOWUP, "arms": dict(reversed(list(arms.items())))}
+    rounds = dict(m5.comparison_order(manifest))
+    assert rounds["cold"] == ("promoted-stock", "earlier-cruise", "fresh-workers", "native-avl")
+    assert rounds["warm-1"] == rounds["warm-3"] == rounds["cold"][::-1]
+    assert rounds["warm-2"] == rounds["cold"]
+    assert list(m5.comparison_pairs(manifest).values()) == [("promoted-stock", candidate)
+                                                            for candidate in rounds["cold"][1:]]
+    settings = {name: m5.scheduler_settings(arm, cpu_slots=8, memory_mib=12288, retained=True)
+                for name, arm in arms.items()}
+    promoted = settings["promoted-stock"]
+    assert settings["earlier-cruise"] == promoted | {"earlier_cruise_parents": True}
+    assert settings["fresh-workers"] == promoted | {"retained": False}
+    assert settings["native-avl"] == promoted
+    assert arms["native-avl"]["avl_sha256"] == "candidate-pin"
+    assert "native-avl" not in m5.followup_arms()

@@ -11,7 +11,7 @@ import pickle
 import select
 import signal
 from tempfile import TemporaryDirectory
-from threading import Condition, Thread
+from threading import Condition, Lock, Thread
 from time import perf_counter, sleep
 from traceback import format_exc
 
@@ -66,6 +66,30 @@ def _get_subreaper():
     if ctypes.CDLL(None, use_errno=True).prctl(37, ctypes.byref(value), 0, 0, 0):
         raise OSError(ctypes.get_errno(), "Cannot read Linux child reaping mode")
     return value.value
+
+
+# Linux makes the child subreaper a property of the whole service process.
+# Keep it enabled until the last overlapping pool has drained its groups.
+_reaper_lock = Lock()
+_reaper_users = 0
+_previous_reaper = None
+
+
+def _acquire_reaper():
+    global _reaper_users, _previous_reaper
+    with _reaper_lock:
+        if not _reaper_users:
+            _previous_reaper = _get_subreaper()
+            _subreaper(True)
+        _reaper_users += 1
+
+
+def _release_reaper():
+    global _reaper_users
+    with _reaper_lock:
+        _reaper_users -= 1
+        if not _reaper_users:
+            _subreaper(_previous_reaper)
 
 
 def _invoke(path, operations, initializer, args, operation, values):
@@ -198,8 +222,7 @@ class RequestPool:
         self._stop = False
         self._failure = None
         self._directory = TemporaryDirectory(prefix="fw-m5-pool-", dir=work_dir)
-        self._old_reaper = _get_subreaper()
-        _subreaper(True)
+        _acquire_reaper()
         try:
             context = mp.get_context("fork")
             for _ in range(workers):
@@ -213,7 +236,7 @@ class RequestPool:
             self._dispatcher = Thread(target=self._drive, name="fw-m5-dispatch")
             self._dispatcher.start()
         except BaseException:
-            self._cleanup(cancel=True)
+            self._close(cancel=True)
             raise
 
     def __enter__(self):
@@ -395,11 +418,18 @@ class RequestPool:
                 if perf_counter() >= reap_until:
                     raise WorkerFailure(f"Process group {pid} survived cleanup")
                 sleep(.01)
-        _subreaper(self._old_reaper)
-        self._directory.cleanup()
         self._event("pool_cleanup", interrupted=cancel, forced=failure)
         if failure and not cancel:
             raise WorkerFailure("Worker slot required forced cleanup")
+
+    def _close(self, *, cancel):
+        try:
+            self._cleanup(cancel=cancel)
+        finally:
+            try:
+                self._directory.cleanup()
+            finally:
+                _release_reaper()
 
     def shutdown(self, *, cancel=False):
         with self._condition:
@@ -409,10 +439,12 @@ class RequestPool:
             self._stop = True
             self._condition.notify()
         self._dispatcher.join()
-        self._cleanup(cancel=cancel or unfinished or self._failure is not None)
-        for job in self._jobs.values():
-            if not job.future.done():
-                job.future.set_exception(WorkerFailure("Request cancelled"))
+        try:
+            self._close(cancel=cancel or unfinished or self._failure is not None)
+        finally:
+            for job in self._jobs.values():
+                if not job.future.done():
+                    job.future.set_exception(WorkerFailure("Request cancelled"))
         if not cancel and self._failure:
             raise self._failure
         if not cancel and unfinished:

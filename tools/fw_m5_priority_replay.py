@@ -10,10 +10,10 @@ from math import isfinite
 from pathlib import Path
 
 from planeopt.fw_successor_mission import build_roster, fingerprint
-from planeopt.fw_m5_schedule import dispatch_key
+from planeopt.fw_m5_schedule import cruise_parent_ids, dispatch_key
 
 
-def simulate(jobs, *, workers, memory_mib, start, prioritize_cg, immediate_alias, tail):
+def simulate(jobs, *, workers, memory_mib, start, prioritize_cg, immediate_alias, tail, earlier_cruise_parents=False, include_parents=False):
     remaining = dict(jobs)
     running, started, completed, ready_since = [], {}, {}, {}
     clock = start
@@ -37,7 +37,8 @@ def simulate(jobs, *, workers, memory_mib, start, prioritize_cg, immediate_alias
                 break
             key, job = min(candidates, key=lambda entry: dispatch_key(
                 entry[1]["priority"], entry[1]["phase"], ready_since[entry[0]], streak,
-                prioritize_cg=prioritize_cg))
+                prioritize_cg=prioritize_cg,
+                cruise_parent=earlier_cruise_parents and entry[1].get("cruise_parent", False)))
             cost = job["memory_mib"]
             started[key] = clock
             memory += cost
@@ -68,7 +69,10 @@ def simulate(jobs, *, workers, memory_mib, start, prioritize_cg, immediate_alias
             waited[phase] = dict(seconds=elapsed, case_id=key)
     cg = [completed[key] for key, job in jobs.items() if job["phase"] in ("grid", "cruise")]
     required = [completed[key] for key, job in jobs.items() if job["endpoint"]]
-    return dict(comparable_cg_s=max(cg), provisional_cg_s=max(required),
+    parent_waits = {key: dict(wait_s=started[key] - ready_since[key], submitted_s=started[key])
+                    for key, job in jobs.items() if job.get("cruise_parent", False)}
+    return dict(**({"cruise_parents": parent_waits} if include_parents else {}),
+                comparable_cg_s=max(cg), provisional_cg_s=max(required),
                 first_aero_s=min(completed[key] for key, job in jobs.items() if job["aerodynamic"]),
                 full_receipt_s=max(completed.values()) + tail, opening=order[:5],
                 max_promotion_streak_with_fitting_non_cg_ready=max_streak_with_other_ready,
@@ -91,7 +95,9 @@ def build_jobs(result, pool, events):
     mission_result = result["mission_result"]
     rows = mission_result["records"]
     trace = result["dependency_trace"]
-    roster = [row["id"] for row in build_roster(result["mission"])]
+    declared = build_roster(result["mission"])
+    parents = cruise_parent_ids(declared)
+    roster = [row["id"] for row in declared]
     if (set(roster) != rows.keys() or rows.keys() - trace.keys()
             or mission_result["omitted"]
             or fingerprint(result["mission"]) != mission_result["identity_data"]["mission"]
@@ -134,7 +140,7 @@ def build_jobs(result, pool, events):
         jobs[key] = dict(dependencies=dependencies, memory_mib=node["memory_mib"], priority=node["priority"],
                          duration=0. if local else finished-launched, kind=node["kind"], phase=phase,
                          alias=alias, local=local, execution=execution, aerodynamic=key in native,
-                         primary=row.get("primary", False),
+                         primary=row.get("primary", False), cruise_parent=key in parents,
                          endpoint=key.endswith((".grid.grid-0.off", ".grid.grid-8.off")))
     return jobs
 
@@ -176,13 +182,13 @@ def verify_sample_trace(result, pool, client, provenance, events):
     if any(client["first_s"][key] != value for key, value in milestones.items()):
         raise ValueError("Client milestone summaries differ from received events")
 
-def replay(folder):
+def replay(folder, *, cruise_study=False):
     client_bytes = (folder / "client.json").read_bytes()
     client = json.loads(client_bytes)
     result = json.loads(gzip.decompress(read_verified(folder / "result.json.gz", client["result_sha256"])))
     scheduler = result["scheduler"]
-    if scheduler["mode"] != "queue" or scheduler.get("prioritize_cg"):
-        raise ValueError("Use a committed original queue arm")
+    if scheduler["mode"] != "queue" or bool(scheduler.get("prioritize_cg")) != cruise_study:
+        raise ValueError("Cruise replay requires a promoted queue arm; original replay requires its control arm")
     pool = json.loads(read_verified(folder / "worker-trace.json", result["worker_trace_sha256"]))
     event_bytes = (folder / "client-events.jsonl").read_bytes()
     events = [json.loads(line) for line in event_bytes.splitlines()]
@@ -198,10 +204,13 @@ def replay(folder):
         raise ValueError("Receipt clock does not bound frozen trace")
     workers = provenance["workers"]
     arms = {}
-    for name, priority, aliases in (("control", False, False), ("immediate_alias", False, True),
-                                    ("prioritize_cg", True, False), ("combined", True, True)):
+    policies = (("control", True, True, False), ("earlier_cruise", True, True, True)) if cruise_study else (
+        ("control", False, False, False), ("immediate_alias", False, True, False),
+        ("prioritize_cg", True, False, False), ("combined", True, True, False))
+    for name, priority, aliases, earlier in policies:
         arms[name] = simulate(jobs, workers=workers, memory_mib=scheduler["memory_mib"], start=start,
-                              prioritize_cg=priority, immediate_alias=aliases, tail=tail)
+                              prioritize_cg=priority, immediate_alias=aliases, tail=tail,
+                              earlier_cruise_parents=earlier, include_parents=cruise_study)
     observed = dict(full_receipt_s=client["receipt_s"],
                     comparable_cg_s=client["first_s"]["preliminary_cg_stability"],
                     provisional_cg_s=client["first_s"]["provisional_cg_stability"],
@@ -221,8 +230,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folders", nargs="+", type=Path)
     parser.add_argument("--verify", type=Path, metavar="SAVED_REPLAY")
+    parser.add_argument("--cruise-study", action="store_true")
     args = parser.parse_args()
-    actual = [replay(folder) for folder in args.folders]
+    actual = [replay(folder, cruise_study=args.cruise_study) for folder in args.folders]
     if args.verify is not None and actual != json.loads(args.verify.read_bytes()):
         raise ValueError("Saved priority replay differs from the source samples")
     print(json.dumps(actual, indent=2, allow_nan=False))

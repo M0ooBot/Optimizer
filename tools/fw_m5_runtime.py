@@ -211,22 +211,24 @@ class Runtime:
         power_cache = args.output / "available-power-cache"
         if config.get("available_power_cache"):
             power_cache.mkdir()
-        pool = RequestPool(dict(case=_case, sweep=run_sweep, flow=_flow), _init,
-                           (args, mission, self.events, self.deadline), workers=args.workers,
-                           cpu_slots=config["cpu_slots"], memory_mib=config["memory_mib"],
-                           retained=config["retained"], cutoff=self.deadline, work_dir=args.output)
         try:
-            with pool:
-                self.executor = pool
-                yield self
+            pool = RequestPool(dict(case=_case, sweep=run_sweep, flow=_flow), _init,
+                               (args, mission, self.events, self.deadline), workers=args.workers,
+                               cpu_slots=config["cpu_slots"], memory_mib=config["memory_mib"],
+                               retained=config["retained"], cutoff=self.deadline, work_dir=args.output)
+            try:
+                with pool:
+                    self.executor = pool
+                    yield self
+            finally:
+                self.drain()
+                trace = dict(events=pool.events, peak_sampled_pool_rss_bytes=pool.peak_rss_bytes,
+                             peak_sampled_idle_rss_bytes=pool.peak_idle_rss_bytes, settings=config,
+                             avl_attempts=self.attempts)
+                if config.get("available_power_cache"):
+                    trace["power_events"] = self.power_events
+                atomic(args.output / "worker-trace.json", encoded(trace))
         finally:
-            self.drain()
-            trace = dict(events=pool.events, peak_sampled_pool_rss_bytes=pool.peak_rss_bytes,
-                         peak_sampled_idle_rss_bytes=pool.peak_idle_rss_bytes, settings=config,
-                         avl_attempts=self.attempts)
-            if config.get("available_power_cache"):
-                trace["power_events"] = self.power_events
-            atomic(args.output / "worker-trace.json", encoded(trace))
             if config.get("available_power_cache"):
                 shutil.rmtree(power_cache)
 
@@ -272,7 +274,8 @@ class Runtime:
                                switches=self.args.switches, emit=emit, drain=drain, flow_enabled=self.args.flow5,
                                verify_alias=partial(verify_exact_alias, fetch=fetch),
                                immediate_alias=self.config.get("immediate_alias", True),
-                               prioritize_cg=self.config.get("prioritize_cg", False))
+                               prioritize_cg=self.config.get("prioritize_cg", False),
+                               earlier_cruise_parents=self.config.get("earlier_cruise_parents", False))
 
 
 def verify_exact_alias(source, paths, *, fetch):
