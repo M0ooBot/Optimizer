@@ -115,7 +115,7 @@ def launch_binding(declaration, roster):
     if declaration is None or "launch" not in declaration:
         return None, []
     points = declaration["launch"]
-    require(isinstance(points, list) and all(isinstance(point.get("id"), str) and point["id"] for point in points),
+    require(isinstance(points, list) and all(isinstance(point, dict) and isinstance(point.get("id"), str) and point["id"] for point in points),
             "Declared launch points lack stable IDs")
     requested = {point["id"]: point.get("speed_m_s") for point in points}
     require(len(requested) == len(points), "Duplicate launch declaration ID")
