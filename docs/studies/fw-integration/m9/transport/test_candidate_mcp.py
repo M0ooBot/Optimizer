@@ -1,5 +1,6 @@
 """Exercise the candidate campaign with ordinary in-memory MCP responses."""
 
+import asyncio
 from contextlib import asynccontextmanager
 import json
 import os
@@ -34,6 +35,7 @@ class CandidateTests(unittest.IsolatedAsyncioTestCase):
             self.designs.append(directory)
             self.workload["arms"][arm] = dict(arm=arm, designs_root=str(directory))
         self.fail_arm = self.block_arm = None
+        self.interrupt_arm = self.interrupt_start = self.interrupt_cleanup = None
 
     def load_plan(self, *_):
         return self.raw_plan, self.plan, self.root, self.designs
@@ -58,6 +60,9 @@ class CandidateTests(unittest.IsolatedAsyncioTestCase):
         name = slot["arm"]
         self.lifetimes.append(("start", name, slots))
         self.assertEqual(slots, 8 if self.plan["purpose"] == "nominal" else 2)
+        if name == self.interrupt_start:
+            asyncio.current_task().cancel()
+            await asyncio.sleep(0)
 
         async def call_tool(tool, *, arguments, progress_callback, read_timeout_seconds):
             self.calls.append(name)
@@ -67,6 +72,9 @@ class CandidateTests(unittest.IsolatedAsyncioTestCase):
             _, _, _, preview = self.load_slot(root, slot)
             event = dict(event="plan_ready", plan_fingerprint=preview["plan_fingerprint"], work_bounds=preview["work_bounds"])
             await progress_callback(1, 2, json.dumps(event))
+            if name == self.interrupt_arm:
+                asyncio.current_task().cancel()
+                await asyncio.sleep(0)
             status = "partial" if name == self.fail_arm else "completed"
             result = {key: preview[key] for key in ("engine", "configuration", "revision", "plan_fingerprint", "plan_fingerprint_input")}
             result.update(status=status, bindings=dict(solver=dict(executable_sha256=campaign.transport.STOCK_SHA),
@@ -77,6 +85,9 @@ class CandidateTests(unittest.IsolatedAsyncioTestCase):
             yield SimpleNamespace(call_tool=call_tool)
         finally:
             self.lifetimes.append(("close", name))
+            if name == self.interrupt_cleanup:
+                asyncio.current_task().cancel()
+                await asyncio.sleep(0)
 
     def saved(self, path, preview, design, seen):
         self.publications.append((path.name, preview["work_bounds"]["cases"], design))
@@ -126,6 +137,46 @@ class CandidateTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(report["not_run"]), 7)
         self.assertEqual(report["attempts"][0]["status"], "partial")
         self.assertIn("result", report["attempts"][0]["artifacts"])
+
+    async def test_cancelled_submission_retains_received_progress_and_true_attempt(self):
+        self.interrupt_arm = "r"
+        report = await self.run_mock("interrupted")
+        self.assertFalse(report["completed"])
+        self.assertEqual(self.calls, ["d", "r"])
+        row = report["attempts"][1]
+        self.assertTrue(row["interrupted"])
+        self.assertEqual(row["status"], "transport_failed")
+        self.assertNotIn("result", row["artifacts"])
+        self.assertEqual(len(report["not_run"]), 6)
+        self.assertNotIn(row["id"], {slot["id"] for slot in report["not_run"]})
+        root = self.root / "interrupted"
+        frames = [json.loads(line) for line in (root / row["artifacts"]["capture"]["path"]).read_bytes().splitlines()]
+        self.assertEqual([frame["record"] for frame in frames], ["submission", "event", "transport_failed"])
+        self.assertEqual(frames[-1]["reason"], row["failure"])
+        original, = (root / row["wire_capture"]["path"]).read_bytes().splitlines()
+        self.assertEqual(json.loads(original)["raw_message"], frames[1]["raw_message"])
+        observed = [json.loads(line) for line in (root / "boundaries.jsonl").read_bytes().splitlines()]
+        terminal, = (event for event in observed if event.get("id") == row["id"] and event["event"] == "transport_failure")
+        self.assertEqual(terminal["at_ns"], frames[-1]["at_ns"])
+        self.assertEqual(self.lifetimes[-2:], [("close", "r"), ("close", "d")])
+
+    async def test_cancelled_startup_records_failure_before_any_submission(self):
+        self.interrupt_start = "d"
+        report = await self.run_mock("startup")
+        self.assertFalse(report["completed"])
+        self.assertEqual(report["attempts"], [])
+        self.assertEqual(len(report["not_run"]), 8)
+        rows = [json.loads(line)["event"] for line in (self.root / "startup/boundaries.jsonl").read_bytes().splitlines()]
+        self.assertIn("startup_failed", rows)
+        self.assertNotIn("submission", rows)
+
+    async def test_cancelled_cleanup_cannot_qualify_completed_receipts(self):
+        self.interrupt_cleanup = "r"
+        report = await self.run_mock("cleanup")
+        self.assertFalse(report["completed"])
+        self.assertTrue(report["cleanup_failed"])
+        self.assertEqual(len(report["attempts"]), 8)
+        self.assertEqual(self.lifetimes[-2:], [("close", "r"), ("close", "d")])
 
     def test_stock_reduction_is_only_enabled_on_r_server(self):
         slot = dict(designs_root="designs", catalog="catalog")

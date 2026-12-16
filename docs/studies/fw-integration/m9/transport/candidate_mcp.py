@@ -29,6 +29,24 @@ WINDOWS_C = Path("/mnt/c")
 WINDOWS_D = Path("/mnt/d")
 
 
+class CampaignInterrupted(RuntimeError):
+    """The controller stopped before receiving the ordinary structured response."""
+
+
+class CandidateCall:
+    def __init__(self, session):
+        self.session = session
+        self.interrupted = False
+
+    async def call_tool(self, *args, **kwargs):
+        try:
+            return await self.session.call_tool(*args, **kwargs)
+        except asyncio.CancelledError as error:
+            self.interrupted = True
+            # Let the ordinary client capture record the local transport failure and seal its raw bytes.
+            raise CampaignInterrupted("Controller interrupted an in-flight MCP request") from error
+
+
 def approved_inputs():
     sys.path.insert(0, str(HERE.parent / "candidate"))
     from preflight import load_slot, validate_plan
@@ -219,6 +237,9 @@ async def run_campaign(plan_path, expected_sha256, output, *, observer_alive, in
                         async with asyncio.timeout(60):
                             sessions[arm_name] = await stacks[arm_name].enter_async_context(
                                 server_factory(arm, slot, root, directory, preview["resources"]["cpu_slots"]))
+                    except asyncio.CancelledError:
+                        emit("startup_failed", **identity, reason="Controller interrupted server startup before submission")
+                        raise
                     except Exception as error:
                         sessions[arm_name] = None
                         emit("startup_failed", **identity, reason=str(error))
@@ -235,9 +256,14 @@ async def run_campaign(plan_path, expected_sha256, output, *, observer_alive, in
                     observer_alive()
 
                 path = base / f"{round_name}-{arm_name}"
-                row = await transport.capture(sessions[arm_name], path, request_raw, preview_raw, request, preview,
+                session = sessions[arm_name]
+                call = CandidateCall(session) if session is not None else None
+                row = await transport.capture(call, path, request_raw, preview_raw, request, preview,
                                               arm, workload, clock_id, plan["transport_timeout_s"], boundaries, label,
                                               before_dispatch=predispatch)
+                if call is not None and call.interrupted:
+                    row["interrupted"] = True
+                    emit("campaign_aborted", **label, reason=row["failure"])
                 if row["status"] in {"completed", "partial"}:
                     try:
                         row["publication"] = publication(path, preview, design, seen_runs)
@@ -266,7 +292,7 @@ async def run_campaign(plan_path, expected_sha256, output, *, observer_alive, in
                 emit("cleanup_start", **identity)
                 try:
                     await stack.aclose()
-                except Exception as error:
+                except (Exception, asyncio.CancelledError) as error:
                     cleanup_failed = True
                     emit("cleanup_failed", **identity, reason=str(error))
                 else:
