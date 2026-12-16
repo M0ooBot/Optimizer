@@ -1,0 +1,446 @@
+{
+  "kernel": {
+    "1": {
+      "checked_per_arm": 176,
+      "reversed_differences": 0
+    },
+    "1025": {
+      "checked_per_arm": 178350,
+      "reversed_differences": 147600
+    },
+    "129": {
+      "checked_per_arm": 22448,
+      "reversed_differences": 18576
+    },
+    "63": {
+      "checked_per_arm": 10964,
+      "reversed_differences": 9072
+    },
+    "64": {
+      "checked_per_arm": 11138,
+      "reversed_differences": 9216
+    },
+    "65": {
+      "checked_per_arm": 11312,
+      "reversed_differences": 9360
+    }
+  },
+  "public": {
+    "offset-negative": {
+      "private": {
+        "diagnostics": {
+          "factorizations": 1,
+          "line_counts": {
+            "Mass file  airplane.mass  open error": 1,
+            "Run case file  airplane.run  open error": 1
+          },
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "trim_history": []
+        },
+        "end": "2026-12-16T07:59:02.130502+00:00",
+        "exit": 0,
+        "host_snapshots": 2,
+        "input_sha256": {
+          "airplane.avl": "7e32a9d21867ad766f1d50914239ac5a9ed0ce98a85c55468cdfc44440f02969",
+          "commands.txt": "d3998271c70328e7a12851bd9a66a130aecc7ba632309e289bddaa569e85be5e"
+        },
+        "native_evidence": {
+          "state": {
+            "Alpha": 4.1,
+            "Beta": -2.2,
+            "aileron": -5.0,
+            "elevator": 3.0,
+            "pb/2V": -0.047,
+            "qc/2V": 0.034,
+            "rb/2V": -0.023,
+            "rudder": -4.0
+          },
+          "strip_force_body_n": [
+            3.0215841038183946,
+            2.8903914570091804,
+            -76.17816991311844
+          ],
+          "strip_moment_about_reference_body_nm": [
+            14.036002314918923,
+            -7.384793260165646,
+            0.15257412858694416
+          ],
+          "strips": 34,
+          "surfaces": [
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing",
+              "vertices": 80
+            },
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing (YDUP)",
+              "vertices": 80
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane (YDUP)",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 30,
+              "strips": 6,
+              "surface": "Canted fin",
+              "vertices": 42
+            }
+          ],
+          "total_body_force_n": [
+            1.0868850719999998,
+            2.9653662869999997,
+            -76.316245317
+          ],
+          "total_body_moment_nm": [
+            14.036316631739998,
+            -7.38510679764,
+            0.15251049332999997
+          ],
+          "vortices": 206
+        },
+        "output_sha256": {
+          "body-derivatives.txt": "8dfb5373706d88d3c06d6e0dc3ed9133b99ff4cd832ae2baff08f4b2c69f562d",
+          "body.txt": "c573eab720d8087005b7c251af1a988c5efa0218c216d25a361dc4e02db07d89",
+          "cpoml.dat": "6985d302f09d00b4b3cc64c7e2ff51ac7fe22f0eae1b0294407f03accbdc03a2",
+          "stability.txt": "6f0dcdf039ce785ace8ec7a0915ab30c781ec42d0818bc294b139f683c13c20d",
+          "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout.txt": "66ce5aa92fd8a32d348f5ec2e844df8d1d85e0ba9c850e6311e77333295dcb49",
+          "strips.txt": "30421af69223be4ba9f1ad385e5779c555861bf2a46c885328d8e4cd8dc775a4",
+          "totals.txt": "6a55a1fb2e0375efb619f165e1677b447188028df1ba497c537daebd38e540d0"
+        },
+        "rss_kib": 11992,
+        "seconds": 0.03190322298905812,
+        "start": "2026-12-16T07:59:02.098589+00:00",
+        "timeout": false
+      },
+      "stock": {
+        "diagnostics": {
+          "factorizations": 1,
+          "line_counts": {
+            "Mass file  airplane.mass  open error": 1,
+            "Run case file  airplane.run  open error": 1
+          },
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "trim_history": []
+        },
+        "end": "2026-12-16T07:59:02.173534+00:00",
+        "exit": 0,
+        "host_snapshots": 2,
+        "input_sha256": {
+          "airplane.avl": "7e32a9d21867ad766f1d50914239ac5a9ed0ce98a85c55468cdfc44440f02969",
+          "commands.txt": "d3998271c70328e7a12851bd9a66a130aecc7ba632309e289bddaa569e85be5e"
+        },
+        "native_evidence": {
+          "state": {
+            "Alpha": 4.1,
+            "Beta": -2.2,
+            "aileron": -5.0,
+            "elevator": 3.0,
+            "pb/2V": -0.047,
+            "qc/2V": 0.034,
+            "rb/2V": -0.023,
+            "rudder": -4.0
+          },
+          "strip_force_body_n": [
+            3.0215841038183946,
+            2.8903914570091804,
+            -76.17816991311844
+          ],
+          "strip_moment_about_reference_body_nm": [
+            14.036002314918923,
+            -7.384793260165646,
+            0.15257412858694416
+          ],
+          "strips": 34,
+          "surfaces": [
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing",
+              "vertices": 80
+            },
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing (YDUP)",
+              "vertices": 80
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane (YDUP)",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 30,
+              "strips": 6,
+              "surface": "Canted fin",
+              "vertices": 42
+            }
+          ],
+          "total_body_force_n": [
+            1.0868850719999998,
+            2.9653662869999997,
+            -76.316245317
+          ],
+          "total_body_moment_nm": [
+            14.036316631739998,
+            -7.38510679764,
+            0.15251049332999997
+          ],
+          "vortices": 206
+        },
+        "output_sha256": {
+          "body-derivatives.txt": "8dfb5373706d88d3c06d6e0dc3ed9133b99ff4cd832ae2baff08f4b2c69f562d",
+          "body.txt": "c573eab720d8087005b7c251af1a988c5efa0218c216d25a361dc4e02db07d89",
+          "cpoml.dat": "6985d302f09d00b4b3cc64c7e2ff51ac7fe22f0eae1b0294407f03accbdc03a2",
+          "stability.txt": "6f0dcdf039ce785ace8ec7a0915ab30c781ec42d0818bc294b139f683c13c20d",
+          "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout.txt": "66ce5aa92fd8a32d348f5ec2e844df8d1d85e0ba9c850e6311e77333295dcb49",
+          "strips.txt": "30421af69223be4ba9f1ad385e5779c555861bf2a46c885328d8e4cd8dc775a4",
+          "totals.txt": "6a55a1fb2e0375efb619f165e1677b447188028df1ba497c537daebd38e540d0"
+        },
+        "rss_kib": 11964,
+        "seconds": 0.03185334900626913,
+        "start": "2026-12-16T07:59:02.141671+00:00",
+        "timeout": false
+      }
+    },
+    "offset-positive": {
+      "private": {
+        "diagnostics": {
+          "factorizations": 1,
+          "line_counts": {
+            "Mass file  airplane.mass  open error": 1,
+            "Run case file  airplane.run  open error": 1
+          },
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "trim_history": []
+        },
+        "end": "2026-12-16T07:59:02.091816+00:00",
+        "exit": 0,
+        "host_snapshots": 2,
+        "input_sha256": {
+          "airplane.avl": "7e32a9d21867ad766f1d50914239ac5a9ed0ce98a85c55468cdfc44440f02969",
+          "commands.txt": "36f1af5682ceb3ee370603045615853197876d2ab64b6de49b6487a3dfae026f"
+        },
+        "native_evidence": {
+          "state": {
+            "Alpha": 4.1,
+            "Beta": 2.2,
+            "aileron": 5.0,
+            "elevator": -3.0,
+            "pb/2V": 0.047,
+            "qc/2V": -0.034,
+            "rb/2V": 0.023,
+            "rudder": 4.0
+          },
+          "strip_force_body_n": [
+            2.2328486957112252,
+            -3.8001540731598964,
+            -25.844537822330857
+          ],
+          "strip_moment_about_reference_body_nm": [
+            -13.201017212636538,
+            8.278653375808663,
+            0.4444433308923348
+          ],
+          "strips": 34,
+          "surfaces": [
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing",
+              "vertices": 80
+            },
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing (YDUP)",
+              "vertices": 80
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane (YDUP)",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 30,
+              "strips": 6,
+              "surface": "Canted fin",
+              "vertices": 42
+            }
+          ],
+          "total_body_force_n": [
+            0.29806159499999996,
+            -3.8748007349999996,
+            -25.984039419000002
+          ],
+          "total_body_moment_nm": [
+            -13.201522352459998,
+            8.27873704944,
+            0.4441533665399999
+          ],
+          "vortices": 206
+        },
+        "output_sha256": {
+          "body-derivatives.txt": "4a3fcd4c3ceb496ce5eb36c37e92e21954aabe5d01d12cf502b759181b6750c1",
+          "body.txt": "58f35dbdbd6b390798b8f05fe7581a9c98f16fb46b187612f7f703e424c6e09d",
+          "cpoml.dat": "edd3ed0019be919e2b5cd1015f3aa8b7e33be38f61527bdcd8964bb81ccce1c4",
+          "stability.txt": "f7884f5e72f8dbd07cffdfec2112b9c84407a3c3c6b7b71cd59a79076fc14fc1",
+          "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout.txt": "6da1a171e6bf618a80a4c01617c05fd37006a16c979ed1586a2c215ddc71d6f3",
+          "strips.txt": "605dcfa686832b8105770baa8be348f1f3457244f4cc2dffcce81daeb6077431",
+          "totals.txt": "6fea6279d713f93eef0ba8c6ae83fed7e837c13681fb91df73df81e9ac305679"
+        },
+        "rss_kib": 12024,
+        "seconds": 0.015660356992157176,
+        "start": "2026-12-16T07:59:02.076144+00:00",
+        "timeout": false
+      },
+      "stock": {
+        "diagnostics": {
+          "factorizations": 1,
+          "line_counts": {
+            "Mass file  airplane.mass  open error": 1,
+            "Run case file  airplane.run  open error": 1
+          },
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "trim_history": []
+        },
+        "end": "2026-12-16T07:59:02.068346+00:00",
+        "exit": 0,
+        "host_snapshots": 2,
+        "input_sha256": {
+          "airplane.avl": "7e32a9d21867ad766f1d50914239ac5a9ed0ce98a85c55468cdfc44440f02969",
+          "commands.txt": "36f1af5682ceb3ee370603045615853197876d2ab64b6de49b6487a3dfae026f"
+        },
+        "native_evidence": {
+          "state": {
+            "Alpha": 4.1,
+            "Beta": 2.2,
+            "aileron": 5.0,
+            "elevator": -3.0,
+            "pb/2V": 0.047,
+            "qc/2V": -0.034,
+            "rb/2V": 0.023,
+            "rudder": 4.0
+          },
+          "strip_force_body_n": [
+            2.2328486957112252,
+            -3.8001540731598964,
+            -25.844537822330857
+          ],
+          "strip_moment_about_reference_body_nm": [
+            -13.201017212636538,
+            8.278653375808663,
+            0.4444433308923348
+          ],
+          "strips": 34,
+          "surfaces": [
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing",
+              "vertices": 80
+            },
+            {
+              "chordwise": 7,
+              "pressure_elements": 63,
+              "strips": 9,
+              "surface": "Offset swept wing (YDUP)",
+              "vertices": 80
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 25,
+              "strips": 5,
+              "surface": "Raised tailplane (YDUP)",
+              "vertices": 36
+            },
+            {
+              "chordwise": 5,
+              "pressure_elements": 30,
+              "strips": 6,
+              "surface": "Canted fin",
+              "vertices": 42
+            }
+          ],
+          "total_body_force_n": [
+            0.29806159499999996,
+            -3.8748007349999996,
+            -25.984039419000002
+          ],
+          "total_body_moment_nm": [
+            -13.201522352459998,
+            8.27873704944,
+            0.4441533665399999
+          ],
+          "vortices": 206
+        },
+        "output_sha256": {
+          "body-derivatives.txt": "4a3fcd4c3ceb496ce5eb36c37e92e21954aabe5d01d12cf502b759181b6750c1",
+          "body.txt": "58f35dbdbd6b390798b8f05fe7581a9c98f16fb46b187612f7f703e424c6e09d",
+          "cpoml.dat": "edd3ed0019be919e2b5cd1015f3aa8b7e33be38f61527bdcd8964bb81ccce1c4",
+          "stability.txt": "f7884f5e72f8dbd07cffdfec2112b9c84407a3c3c6b7b71cd59a79076fc14fc1",
+          "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout.txt": "6da1a171e6bf618a80a4c01617c05fd37006a16c979ed1586a2c215ddc71d6f3",
+          "strips.txt": "605dcfa686832b8105770baa8be348f1f3457244f4cc2dffcce81daeb6077431",
+          "totals.txt": "6fea6279d713f93eef0ba8c6ae83fed7e837c13681fb91df73df81e9ac305679"
+        },
+        "rss_kib": 12040,
+        "seconds": 0.03244181702029891,
+        "start": "2026-12-16T07:59:02.035892+00:00",
+        "timeout": false
+      }
+    }
+  }
+}
