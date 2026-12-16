@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from time import sleep
 
-from .fw_successor_routine_bindings import CONFIGURATION, check_binaries
+from .fw_successor_routine_bindings import CONFIGURATION, STATIC_SCHEDULER, check_binaries, require_scheduler
 from .fw_successor_worker import read_message, write_message
 
 
@@ -24,6 +24,10 @@ def compute(directory, request):
         configuration = experiment["configuration"]
         if optional_policy(configuration).binding() != experiment:
             raise ValueError("Bound routine experiment differs from its reviewed policy")
+    scheduler = require_scheduler(request.get("scheduler", STATIC_SCHEDULER), configuration=configuration)
+    options = {"configuration": configuration, "avl_sha256": native["avl"]["sha256"]}
+    if scheduler != STATIC_SCHEDULER:
+        options["scheduler"] = scheduler
     check_binaries(native)
     flow = native.get("flow5")
     # Allow the reviewed libraries to take precedence over any operator-side
@@ -48,6 +52,6 @@ def compute(directory, request):
             cpu_slots=request["resources"]["cpu_slots"], memory_mib=request["resources"]["worker_memory_mib"],
             deadline=request["cutoff"], stopping=(directory / "stop-save").is_file, emit=emit,
             selected=request["selected"], prior=read_message(directory, "prior.json"),
-            options={"configuration": configuration, "avl_sha256": native["avl"]["sha256"]},
+            options=options,
         )
     write_message(directory, "routine-result.json", result)

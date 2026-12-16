@@ -16,6 +16,9 @@ ENGINE = "fw-successor-routine-v1"
 CONFIGURATION = "stock-direct-v1"
 STOCK_AVL_SHA256 = "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
 STOCK_AVL_METHOD = "avl-stock-3.52-v1"
+STATIC_SCHEDULER = "static-v1"
+PROMOTED_CG_SCHEDULER = "promoted-cg-v1"
+ROUTINE_SCHEDULERS = (STATIC_SCHEDULER, PROMOTED_CG_SCHEDULER)
 KNOWN_NONSTOCK_AVL = {
     "avl-velsum64-v1": "8ed4e54477d2a28cbcbb85b7a07ba660e1f950bdbcff127550a7df54bd7accab",
 }
@@ -55,6 +58,14 @@ def require_configuration(configuration, operator=None):
     raise ValueError(f"Unknown routine configuration {configuration!r}")
 
 
+def require_scheduler(scheduler, *, configuration=CONFIGURATION):
+    if not isinstance(scheduler, str) or scheduler not in ROUTINE_SCHEDULERS:
+        raise ValueError(f"Unknown routine scheduler {scheduler!r}")
+    if scheduler == PROMOTED_CG_SCHEDULER and configuration != CONFIGURATION:
+        raise ValueError(f"The promoted CG scheduler requires {CONFIGURATION}")
+    return scheduler
+
+
 @dataclass(frozen=True)
 class RoutineServerSettings:
     """Reviewed paths established by the server operator."""
@@ -64,11 +75,15 @@ class RoutineServerSettings:
     flow5_path: Path | None = None
     flow5_libraries: tuple[Path, ...] = ()
     experiments: tuple[str, ...] = ()
+    scheduler: str = STATIC_SCHEDULER
 
     def __post_init__(self):
+        require_scheduler(self.scheduler)
         if type(self.experiments) is not tuple:
             raise ValueError("Routine experiments must be an immutable tuple of approved configuration IDs")
         if self.experiments:
+            if self.scheduler != STATIC_SCHEDULER:
+                raise ValueError("The promoted CG scheduler cannot be combined with routine experiments")
             from .fw_successor_optional import optional_policy
 
             for name in self.experiments:

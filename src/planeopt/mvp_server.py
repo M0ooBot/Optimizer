@@ -918,6 +918,9 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 def main():
     import anyio
     from mcp.server.stdio import stdio_server
+    from .fw_successor_routine_bindings import (
+        ROUTINE_SCHEDULERS, STATIC_SCHEDULER, STOCK_AVL_SHA256, RoutineServerSettings,
+    )
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--designs-root", type=Path, default=Path("designs"))
@@ -932,13 +935,15 @@ def main():
                         help="One exact qualified flow5 library path (repeat for each library)")
     parser.add_argument("--routine-experiment", action="append", default=[], metavar="ID",
                         help="Enable an approved named experimental routine configuration (repeatable)")
+    parser.add_argument("--routine-scheduler", choices=ROUTINE_SCHEDULERS, default=STATIC_SCHEDULER,
+                        help="Operator-selected priority for the stock direct routine")
     args = parser.parse_args()
-    from .fw_successor_routine_bindings import RoutineServerSettings, STOCK_AVL_SHA256
     try:
         compute = ComputeSettings(args.compute_mode, args.cpu_limit, not args.no_accelerators)
         routine_settings = RoutineServerSettings(args.routine_avl, args.routine_avl_sha256 or STOCK_AVL_SHA256,
                                                  args.routine_flow5, tuple(args.routine_flow5_lib),
-                                                 experiments=tuple(args.routine_experiment))
+                                                 experiments=tuple(args.routine_experiment),
+                                                 scheduler=args.routine_scheduler)
     except ValueError as error:
         parser.error(str(error))
 

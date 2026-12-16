@@ -11,7 +11,8 @@ from uuid import uuid4
 from . import fingerprint
 from .fw_successor_mission import fingerprint as identity
 from .fw_successor_routine_bindings import (
-    ENGINE, POLICY, STOCK_AVL_METHOD, RoutineServerSettings, RoutineUnavailable, check_binaries, model_bindings,
+    ENGINE, POLICY, STATIC_SCHEDULER, STOCK_AVL_METHOD, RoutineServerSettings, RoutineUnavailable,
+    check_binaries, model_bindings,
     native_bindings, require_configuration, resource_limits,
 )
 from .fw_successor_routine_events import RoutineEvents
@@ -49,10 +50,11 @@ def _not_started(events, revision, configuration, phases, deadline, code, messag
 
 def _configuration(config_id, operator, native, models, experiment=None):
     flow = native.get("flow5")
+    policy = POLICY if experiment is None else {**POLICY, **experiment.binding(), "native_method": STOCK_AVL_METHOD}
+    if operator.scheduler != STATIC_SCHEDULER:
+        policy = {**policy, "scheduler": operator.scheduler}
     binding = {
-        "policy": POLICY if experiment is None else {
-            **POLICY, **experiment.binding(), "native_method": STOCK_AVL_METHOD,
-        },
+        "policy": policy,
         "stock_avl_sha256": operator.avl_sha256, "profile": models["profile"],
         "flow5": {
             "worker_sha256": flow["worker"]["sha256"],
@@ -173,6 +175,7 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
         bound = _read_bound_inputs(local, revision, None, None, catalog, "auto")
         models = model_bindings()
         method = _configuration(configuration, operator, native, models, experiment)
+        scheduler_binding = {"scheduler": operator.scheduler} if operator.scheduler != STATIC_SCHEDULER else {}
         plan = plan_routine(
             bound, revision, declaration=declaration, workers=resources["workers"],
             memory_mib=resources["worker_memory_mib"], flow5_available=native["flow5"] is not None,
@@ -198,6 +201,7 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
         preimage = {
             "planner_sha256": plan.preview["plan_fingerprint"], "mission_sha256": identity(plan.mission),
             "configuration": method, "resource_policy": resources, "cases": planned, "work_bounds": bounds,
+            **scheduler_binding,
         }
         public_plan = {
             **plan.preview, "cases": planned, "work_bounds": bounds,
@@ -271,6 +275,7 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
             "mission": plan.mission, "roster": plan.roster, "opening": public_plan["opening"],
             "resources": resources, "cutoff": deadline.cutoff if deadline else None, "selected": scope,
             **({"experiment": experiment.binding()} if experiment is not None else {}),
+            **scheduler_binding,
         }})
         runtime, process_metrics = _execute(directory, events, handoff, stopping, deadline, phases)
         status = "partial" if runtime["status"] in ("partial", "stopped") else "completed"

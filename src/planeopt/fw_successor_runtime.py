@@ -213,12 +213,14 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
     from .fw_m5_pool import RequestPool, memory_capacity_mib
     from .fw_m5_schedule import MEMORY_MIB, run_ready_queue
     from .fw_successor_mission import fingerprint, merge_mission_batches, run_mission
+    from .fw_successor_routine_bindings import PROMOTED_CG_SCHEDULER, STATIC_SCHEDULER, require_scheduler
     from .fw_successor_routine_plan import _aliases
     from .fw_successor_runtime_worker import WorkContext, describe_state, init_worker, run_case, run_flow, run_sweep
 
     mission, roster = json.loads(encoded([mission, roster]))
     options = {**(options or {})}
     configuration = options.pop("configuration", STOCK_CONFIGURATION)
+    scheduler = require_scheduler(options.pop("scheduler", STATIC_SCHEDULER), configuration=configuration)
     avl_sha256 = options.pop("avl_sha256", STOCK_AVL_SHA256)
     policy = None
     if configuration != STOCK_CONFIGURATION:
@@ -322,6 +324,7 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
             mission, roster=roster, opening=opening, scope=work, prior=base, routine=True,
             submit_case=submit_case, submit_sweep=submit_sweep, submit_flow=submit_flow,
             workers=workers, memory_mib=budget, switches=switches, emit=ledger.emit, drain=ledger.drain,
+            prioritize_cg=scheduler == PROMOTED_CG_SCHEDULER, earlier_cruise_parents=False,
             vsm_enabled=active_diagnostics["vsm"] is not None, flow_enabled=bool(allowances["flow5_phases"]),
             flow_phases=allowances["flow5_phases"], stopping=stop_requested, settle_gap=settle_gap,
             force_direct_cases=rechecked if policy is not None else (),
