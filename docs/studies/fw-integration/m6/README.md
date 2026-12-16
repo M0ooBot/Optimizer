@@ -24,6 +24,8 @@ Pass `/path/to/study/flying-wing-1` as the source design and `cold-immediate-ali
 
 ## Review and recovery
 
-Follow [the engineering review procedure](../../../FW_ENGINEERING_REVIEW.md) to inspect data beyond the warnings, propose bounded edits and compare separate revisions. The [operator rubric](review/RUBRIC.md) is for scoring only. Keep it outside a blind review. The controlled Tern sizing exercise demonstrates an edit and a comparison. Its analytical model has no authority over B19.
+Follow [the engineering review procedure](../../../FW_ENGINEERING_REVIEW.md) to inspect data beyond the warnings, propose bounded edits and compare separate revisions. The [operator rubric](review/RUBRIC.md) is for scoring only. Keep it outside a blind review. The [four scored exercises](review/README.md) include a controlled Tern edit, an independent reconstruction and a separate evaluation. Its analytical model has no authority over B19.
+
+The [six diagnostic checks](acceptance.md) show what the saved data can support. In particular the [independent B19 assessment](review/A-repeat.md) proposes checking load distribution and trimmed flight before changing the geometry. The [offline CFD exercise](cfd/rehearsal/README.md) shows how a later matched result could reopen one recommendation without revising an earlier saved verdict.
 
 The [compatibility rehearsal](compatibility.md) covers the opt-in direct cruise question, immutable parent and rollback. The MCP successor selection has **one** supported finned cruise case. Broader routine experiments run through the study harness. The [protocol](PROTOCOL.md), [test record](verification.md), [capture measurements](cost/README.md) and [shared findings](cfd/LEDGER.md) preserve the limits of each result.
