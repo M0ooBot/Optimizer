@@ -18,3 +18,9 @@ The [workbench main revision](https://github.com/M0ooBot/CFD/tree/55ca239dff4021
 | FW-CFD-08 | B19 alone cannot establish a ranking. | Optimizer team to compare the parent and edited revision with matched methods. |
 | FW-FLOW-01 | Historical warm aft cruise pitch residual −0.196716 N·m survives axial agreement. | Optimizer team to audit mesh, reference and pitch accounting. Keep diagnostic only. |
 | FW-FLOW-02 | Historical warm 8 m/s climb pitch residual −0.102029 N·m survives axial agreement. | Optimizer team to repeat eligible climb selection and report the pitch warning independently. |
+
+## 2026-12-16 09:14 UTC · DIRECT
+
+CFD main and lift-validation still match the entry above. Reuse M6's historical bare matched point for the same conditions only. The [public B19 comparison](../direct/b19-comparison.md) and [raw witness](../workflow/b19/raw-reader.json) at `f93ae544515f2b4c9e1af65f5cf47b224598d6df` add installed control evidence. They supply no matching CFD for the finned geometry. All ten entries remain open.
+
+For FW-FLOW-01 and FW-FLOW-02 the new eligible flow5 checks select the same cases and give −0.196697 and −0.102034 N·m respectively. Both high pitch warnings persist despite axial agreement. Keep the primary assessment and retain both meshes and 96-row distributions. FW-CFD-02 and FW-CFD-03 remain material given the high aft W6 and W12 warnings. First reuse the archived mesh and reference checks before requesting new work. The smallest new yaw comparison remains a matched finned baseline and two sideslip cases, three steady solves at one grid before refinement, subject to designer approval. No CFD solve requested or launched.
