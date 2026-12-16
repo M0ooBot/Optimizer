@@ -20,8 +20,15 @@ LABEL = "pressure-cold"
 SCHEMA = "fw-m6-pressure-release-v1"
 REVISION = "e0b8e9a0ac319bd0de7e3bff5228bb0f85ae5764"
 MISSION = "6b30eb251df49c324a8d347178616dcf743378c135107160d801a93b55e68eea"
-# SHA-256 of the encoded source-member hash map from the LF Git archive at REVISION.
-SOURCE_MEMBERS = "2dfaedaffae33e592585d7f32523feb4527842c92182aefd3fcc0f5fee1bfd7d"
+NOMINAL_REVISION = "4b82da0111121c573bc40477b3a13f21ed8573a7"
+NOMINAL_LABEL = "cold-promoted-stock"
+# Canonical SHA-256 maps of the source members selected by each frozen M5 harness.
+# The pressure extraction omitted docs/studies/fw-integration/m3/vsm-protocol.json.
+# It is an M3 standalone input, and every retained pressure member matches REVISION.
+SOURCE_MEMBERS = "e835a41fe110c78339f1af0a45aeddbe47cf6df9d152b28f2cf3ad0ddc82ddb3"
+NOMINAL_SOURCE_MEMBERS = "d771e789ed6ac66f431eee231d42771fc8feda6f2edbe9f5c8187d0487bd7b90"
+MODEL_SHA256 = "4639c538851e226a67e94b6a1a7570fdb9993c39d65065b47bdc1e476da1c59e"
+NOMINAL_MODEL_SHA256 = "d1380a5cb403fd447dc7bee720176a819d40fff39afb55d1e7fde525c142e6fd"
 FIXTURE_INPUTS = "5023be2ade9f23f0dd918107316c95bc15111363792b79df310ca83c0de4c06d"
 CPUS = [14, 15, 16, 17]
 WORKERS = 2
@@ -63,15 +70,21 @@ def check_provenance(folder, stamp, result, expected, cpus, workers):
             raise ValueError("Flow5 evidence does not bind to the committed AVL observation")
 
 
-def check_source(folder, result, stamp, sample):
+def check_source(folder, result, stamp, sample, *, nominal=False):
     hashes = stamp["source_sha256"].copy()
     if sample is not None:
         for name, (original, portable) in sample["source_changes"].items():
             if hashes.get(name) != portable:
                 raise ValueError("Portable source redaction does not match provenance")
             hashes[name] = original
-    if stamp["source_revision"] != REVISION or public.digest(encoded(hashes)) != SOURCE_MEMBERS:
+    revision = NOMINAL_REVISION if nominal else REVISION
+    source_pin = NOMINAL_SOURCE_MEMBERS if nominal else SOURCE_MEMBERS
+    if stamp["source_revision"] != revision or public.digest(encoded(hashes)) != source_pin:
         raise ValueError("Request source differs from the frozen LF archive")
+    expected_model = NOMINAL_MODEL_SHA256 if nominal else MODEL_SHA256
+    solver = result["mission_result"]["identity_data"]["solver"]
+    if solver.get("model_sha256") != expected_model:
+        raise ValueError("Request model fingerprint differs from the frozen LF package")
     members = public.source_members(lambda name: child(folder, name).read_bytes(), stamp)
     mission = m4.DEFAULT_MISSION.relative_to(public.ROOT).as_posix()
     if json.loads(members[mission]) != result["mission"]:
@@ -103,6 +116,7 @@ def report(folder, result, client, stamp):
     return dict(
         label=LABEL, arm=m5.PROMOTED_STOCK, result_sha256=client["result_sha256"],
         mission_identity=result["mission_result"]["identity"],
+        model_sha256=result["mission_result"]["identity_data"]["solver"]["model_sha256"],
         bindings={key: stamp[key] for key in (
             "source_revision", "mission_sha256", "inputs_sha256", "avl_sha256", "flow5_sha256",
             "flow5_runtime_sha256", "threads", "workers", "affinity", "scheduler", "switches")},
@@ -207,31 +221,81 @@ def verify(release, reference, python, *, original=None, output=None):
         return summary
 
 
+def case_work(result, case_id, row):
+    evidence = result["evidence"][case_id]
+    return dict(execution=row["execution"], shared_from=row.get("shared_from"),
+                counts={key: value for key, value in row["counts"].items() if value and not key.endswith("_s")},
+                archived_attempts=len(evidence["attempts"]), missing_native_attempts=len(evidence["missing_native"]))
+
+
+def case_work_comparison(nominal, constrained):
+    first, second = (run["mission_result"]["records"] for run in (nominal, constrained))
+    if first.keys() != second.keys():
+        raise ValueError("Case work comparison requires matching mission inventories")
+    changes = {}
+    for case_id in sorted(first):
+        before = case_work(nominal, case_id, first[case_id])
+        after = case_work(constrained, case_id, second[case_id])
+        changed = {key: {"nominal": value, "constrained": after[key]}
+                   for key, value in before.items() if value != after[key]}
+        if changed:
+            changes[case_id] = changed
+    return dict(case_count=len(first), changed_case_count=len(changes), changes=changes)
+
+
+def unresolved_cases(result):
+    return {case_id: dict(status=row["state"]["status"], execution=row["execution"], reason=row["state"].get("gap"))
+            for case_id, row in result["mission_result"]["records"].items() if row["state"]["status"] != "supported"}
+
+
+def comparison_inputs(nominal, constrained):
+    reports = []
+    for run in (nominal, constrained):
+        # Source and stock AVL executable digests are checked before replay.
+        mission = run["mission_result"]
+        identity = mission["identity_data"]
+        solver = identity["solver"]
+        common = solver | {"model_sha256": None, "solver": solver["solver"] | {"executable": None}}
+        reports.append(run | {"mission_result": mission | {"identity_data": identity | {"solver": common}}})
+    if (reports[0]["mission_result"]["identity_data"]["solver"]
+            != reports[1]["mission_result"]["identity_data"]["solver"]):
+        raise ValueError("Verified revisions carry different physical solver or policy bindings")
+    return reports
+
+
 def compare(release, reference, python, nominal):
-    result_label = "cold-promoted-stock"
+    base, baseline, stamp = load(nominal, label=NOMINAL_LABEL, cpus=list(range(8)), workers=5, memory=12288)
+    check_source(nominal, base, stamp, None, nominal=True)
+    nominal_events = [json.loads(line) for line in (nominal / "client-events.jsonl").read_bytes().splitlines()]
+    public.check_receipts(base, public.read_json(nominal / "client.json"), nominal_events,
+                          public.read_json(nominal / "work-reservations.json"))
+    base_replay = public.full_replay(nominal, python)
     with TemporaryDirectory(prefix="pressure-compare-") as scratch:
         pressure = Path(scratch) / LABEL
         report = verify(release, reference, python, output=pressure)
-        base, baseline, stamp = load(nominal, label=result_label, cpus=list(range(8)), workers=5, memory=12288)
-        nominal_events = [json.loads(line) for line in (nominal / "client-events.jsonl").read_bytes().splitlines()]
-        public.check_receipts(base, public.read_json(nominal / "client.json"), nominal_events,
-                              public.read_json(nominal / "work-reservations.json"))
-        base_replay = public.full_replay(nominal, python)
         candidate = m4.read_result(pressure)
-        pair = m5.audit_results([base, candidate], [read_vsm(nominal, base), read_vsm(pressure, candidate)],
-                                experiment=m5.M5_FOLLOWUP)
+        pair = m5.audit_results(comparison_inputs(base, candidate),
+                                [read_vsm(nominal, base), read_vsm(pressure, candidate)], experiment=m5.M5_FOLLOWUP)
         redaction = Redaction(stamp)
         redaction.observe(pair)
         return redaction.value(dict(
             schema="fw-m6-pressure-comparison-v1",
-            nominal={"label": result_label, "result_sha256": baseline["result_sha256"],
-                     "source_revision": stamp["source_revision"], "receipt_s": baseline["receipt_s"],
-                     "first_s": baseline["first_s"], "targets": baseline["targets"], "replay": base_replay},
+            comparison="cross-revision diagnostic",
+            timing_comparison=False,
+            comparison_only_fields=["solver.model_sha256", "solver.solver.executable"],
+            nominal={"label": NOMINAL_LABEL, "result_sha256": baseline["result_sha256"],
+                     "source_revision": stamp["source_revision"], "model_sha256": NOMINAL_MODEL_SHA256,
+                     "receipt_s": baseline["receipt_s"], "first_s": baseline["first_s"],
+                     "targets": baseline["targets"], "replay": base_replay,
+                     "counts": {"mission": base["counts"], "vsm": base["vsm"]["counts"], "flow5": base["flow5"]["counts"]},
+                     "unresolved_cases": unresolved_cases(base)},
             constrained={"label": LABEL, "result_sha256": report["result_sha256"],
                          "original_result_sha256": read_manifest(release)["sample"]["original"]["result.json.gz"],
-                         "source_revision": report["bindings"]["source_revision"], "receipt_s": report["receipt_s"],
-                         "first_s": report["first_s"], "targets": report["targets"]},
+                         "source_revision": report["bindings"]["source_revision"], "model_sha256": MODEL_SHA256,
+                         "receipt_s": report["receipt_s"], "first_s": report["first_s"], "targets": report["targets"],
+                         "counts": report["counts"], "unresolved_cases": unresolved_cases(candidate)},
             release_sha256=public.file_digest(release / "release.json"),
+            case_work=case_work_comparison(base, candidate),
             review=pair["review"], disagreements=pair["disagreements"], requirements=pair["requirements"],
             roll=pair["roll"], vsm=pair["vsm"], flow5=pair["flow5"],
         ))

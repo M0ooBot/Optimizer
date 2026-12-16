@@ -57,12 +57,14 @@ def test_frozen_source_and_mission_pins(tmp_path, monkeypatch):
     monkeypatch.setattr(pressure.public, "source_members", lambda *_: {name: published})
     stamp = {"source_revision": pressure.REVISION, "source_sha256": {name: published_digest}}
     sample = {"source_changes": {name: [original_digest, published_digest]}}
-    result = {"mission": json.loads(published)}
+    result = {"mission": json.loads(published), "mission_result": {
+        "identity_data": {"solver": {"model_sha256": pressure.MODEL_SHA256}},
+    }}
     pressure.check_source(tmp_path, result, stamp, sample)
     with pytest.raises(ValueError, match="differs from the frozen LF archive"):
         pressure.check_source(tmp_path, result, stamp, None)
     with pytest.raises(ValueError, match="Committed mission differs"):
-        pressure.check_source(tmp_path, {"mission": {}}, stamp, sample)
+        pressure.check_source(tmp_path, result | {"mission": {}}, stamp, sample)
     sample["source_changes"][name][1] = original_digest
     with pytest.raises(ValueError, match="redaction does not match"):
         pressure.check_source(tmp_path, result, stamp, sample)
@@ -91,3 +93,61 @@ def test_request_provenance_requires_frozen_affinity_and_binding(tmp_path):
     item["binding"]["state_sha256"] = "wrong"
     with pytest.raises(ValueError, match="does not bind"):
         pressure.check_provenance(tmp_path, stamp, result, expected, pressure.CPUS, pressure.WORKERS)
+
+
+def test_nominal_revision_source_and_model_required_before_replay(tmp_path, monkeypatch):
+    stamp = {"source_revision": pressure.REVISION, "source_sha256": {}}
+    solver = {"model_sha256": pressure.MODEL_SHA256}
+    result = {"mission_result": {"identity_data": {"solver": solver}}}
+    monkeypatch.setattr(pressure, "load", lambda *args, **kwargs: (result, {}, stamp))
+
+    def unexpected_replay(*_):
+        pytest.fail("Replay started with unverified nominal evidence")
+
+    monkeypatch.setattr(pressure.public, "full_replay", unexpected_replay)
+    with pytest.raises(ValueError, match="frozen LF archive"):
+        pressure.compare(tmp_path / "release", None, sys.executable, tmp_path / "nominal")
+
+    stamp["source_revision"] = pressure.NOMINAL_REVISION
+    monkeypatch.setattr(pressure, "NOMINAL_SOURCE_MEMBERS", pressure.public.digest(encoded({})))
+    with pytest.raises(ValueError, match="model fingerprint differs"):
+        pressure.compare(tmp_path / "release", None, sys.executable, tmp_path / "nominal")
+
+
+def test_comparison_normalizes_only_bound_source_metadata():
+    def declaration(model, executable, fin=True):
+        return {"mission_result": {"identity": model, "identity_data": {
+            "solver": {"model_sha256": model, "solver": {"executable": executable, "executable_sha256": "stock"},
+                       "fins": fin},
+        }}}
+
+    nominal = declaration("nominal-model", "/nominal/avl")
+    constrained = declaration("pressure-model", "<stock-avl-3.52>")
+    first, second = pressure.comparison_inputs(nominal, constrained)
+    assert first["mission_result"]["identity"] == "nominal-model"
+    assert second["mission_result"]["identity_data"] == first["mission_result"]["identity_data"]
+    assert constrained["mission_result"]["identity_data"]["solver"]["model_sha256"] == "pressure-model"
+    with pytest.raises(ValueError, match="physical solver or policy bindings"):
+        pressure.comparison_inputs(nominal, declaration("pressure-model", "<stock-avl-3.52>", fin=False))
+
+
+def test_attempt_ids_and_seconds_do_not_mask_case_work_changes():
+    def run(execution, shared_from, cases, counts, missing=()):
+        row = dict(execution=execution, shared_from=shared_from, counts=counts, state={"status": "unresolved"})
+        return dict(mission_result={"records": {"case": row}},
+                    evidence={"case": {"attempts": dict.fromkeys(cases), "missing_native": missing}})
+
+    first = run("dispatched", None, ["3"], {"native_s": 2.5, "process_starts": 1, "retries": 0})
+    second = run("dispatched", None, ["99"], {"native_s": 9.5, "process_starts": 1})
+    assert pressure.case_work_comparison(first, second)["changes"] == {}
+
+    changed = run("reused", "source", [], {}, missing=["100"])
+    comparison = pressure.case_work_comparison(first, changed)
+    assert comparison == {"case_count": 1, "changed_case_count": 1, "changes": {"case": {
+        "execution": {"nominal": "dispatched", "constrained": "reused"},
+        "shared_from": {"nominal": None, "constrained": "source"},
+        "counts": {"nominal": {"process_starts": 1}, "constrained": {}},
+        "archived_attempts": {"nominal": 1, "constrained": 0},
+        "missing_native_attempts": {"nominal": 0, "constrained": 1},
+    }}}
+    assert pressure.unresolved_cases(changed)["case"]["execution"] == "reused"
