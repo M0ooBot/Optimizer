@@ -249,6 +249,8 @@ def verified_pair(path, inputs, *, scheduling, experiment=None, native_folders=N
         exact = {"review": {"qualifies": True, "disqualifiers": []}}
         campaign.exact_native_pair(exact, raw, sweeps, fetch_blob)
         summary["offline_exact_native_pair"] = exact["review"]["exact_native_pair"]
+        summary["qualifies"] &= exact["review"]["qualifies"]
+        summary["disqualifiers"] = [*summary["disqualifiers"], *exact["review"]["disqualifiers"]]
     if (changes or any(missing)) and not followup:
         summary["qualifies"] = False
         summary["disqualifiers"] = [*summary["disqualifiers"],
