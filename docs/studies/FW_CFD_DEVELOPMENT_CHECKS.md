@@ -1,6 +1,6 @@
 # OpenFOAM cross-checks during optimizer development
 
-**Continue from the [M4 review ledger](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/LEDGER.md).** Keep optimizer development and the ongoing CFD workbench investigation independent. Use the [frozen M3 direct reference](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/README.md) at `ff8a8a5f`. Bind each comparison to the mission, geometry, solver settings and direct evidence. Use the archived centre trough to test the warning mechanism. Use current optimizer outputs to detect new errors.
+**Continue from the [sealed M5 register](#optimizer-closure-and-later-cfd-results).** Keep optimizer development and the ongoing CFD workbench investigation independent. Use the [frozen M3 direct reference](https://github.com/M0ooBot/Optimizer/blob/ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf/docs/studies/fw-integration/m3/README.md) at `ff8a8a5f`. Bind each comparison to the mission, geometry, solver settings and direct evidence. Use the archived centre trough to test the warning mechanism. Use current optimizer outputs to detect new errors.
 
 Use discrepancies to investigate assumptions and code. Agreement between simulations cannot validate the aircraft. Keep the existing [FW-4 acceptance review](../PLAN-FLYING-WING.md#8-fw-4-cfd-spot-check-cfd-repository) separate. The designer launches or approves new CFD solves in the CFD workbench. Routine optimizer requests, benchmark clocks, scores and requirement decisions stay independent of OpenFOAM.
 
@@ -23,11 +23,23 @@ At each batch and milestone review, check the CFD workbench’s current studies 
 
 ### M5 coordination with the CFD workbench
 
-Use one shared discrepancy register for both projects. Continue the M4 entries in `docs/studies/fw-integration/m5/cfd/LEDGER.md` on the M5 branch. Give each finding a stable ID and link the matching CFD study and optimizer cases in both directions when available. Keep the frozen M4 ledger intact. The workbench owns mesh, transition and validation changes. The optimizer owns matching, decision impact and regression tests. No fresh CFD solve is required for M5 completion.
+M5 carried the [M4 entries](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/LEDGER.md) into a shared discrepancy register. Preserve both archives. Give each finding a stable ID and link the matching CFD study and optimizer cases in both directions when available. The workbench owns mesh, transition and validation changes. The optimizer owns matching, decision impact and regression tests. No fresh CFD solve is required for M5 completion.
 
 - **Pin both sides.** Record the optimizer revision and case hash, CFD study and run IDs, solver build, turbulence and transition configuration, geometry and mesh hashes, controls, operating conditions and numerical support. Retain previous comparisons when a method changes.
 - **On either project's update**, repeat affected reference comparisons with the other side held fixed. If both methods change, separate the two effects where evidence permits. Otherwise report the change as unattributed. Carry the finding forward if evidence is missing or physically incompatible.
 - **Start with the open M4 questions.** The [matched bare-wing replay](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/README.md) covers one condition on two grids. The [prepared finned cases](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/PREPARATION.md) still need compatible evidence for sideslip and actual deflected trim. Check the two flow5 pitch discrepancies separately from OpenFOAM. Reuse the independent W12 equation reconstruction when inputs match. It leaves physical rate derivatives and inertia unvalidated.
+
+### Optimizer closure and later CFD results
+
+At the first follow-up checkpoint, carry all ten open IDs (FW-CFD-01 through FW-CFD-08 and FW-FLOW-01 through FW-FLOW-02) from `docs/studies/fw-integration/m5/cfd/LEDGER.md` at `6d179cbd8fedd8c78f88b3c87563ea59f6995aa6` into `docs/studies/fw-integration/m6/cfd/LEDGER.md`. Preserve the source revision, evidence references, owners and next checks. Use that single successor register for both the M5 follow-up and M6. Never add or change files inside the sealed M5 inventory. Once a later inventory is sealed, continue in a new version linked to it.
+
+**Close M6 against a dated evidence snapshot.** Perform the scheduled release review with available records. Record the last inspected workbench revision, matched runs, missing or incompatible cases and investigations still computing. For each open question retain its ID, affected predictions and recommendations, permitted use, owner and next check. M6 completion and adoption of eligible development methods do not require completion of the CFD campaign. Keep explicit adoption approval, optimizer acceptance tests and the separate FW-4 review in force.
+
+If a discrepancy could reverse a decision, leave that conclusion open and restrict the affected use. A confirmed defect requires correction and regression evidence or exclusion of the affected method from adoption. Unrelated work can proceed. Pending, failed and unmatched cases confer no validation.
+
+**Review later evidence.** At the next checkpoint inspect newly published, versioned results and repeat the affected comparisons. Record the review even if nothing matched. No automatic transfer is assumed. If the conclusion changes, append the finding, link the affected releases, runs and design recommendations, and reopen the relevant decision. Preserve earlier evidence. For an optimizer defect, add a regression case, verify the fix and revisit the affected variants before restoring the claim.
+
+Test this handoff offline with a pending case followed by a compatible result that challenges an earlier recommendation. Verify the release record preserves the original uncertainty, the affected advice is revisited and unrelated conclusions stay intact. Exercise a mismatched geometry as a negative control.
 
 ## 1. Prove the check can catch the old centre trough
 

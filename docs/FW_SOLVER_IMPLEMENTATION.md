@@ -2,7 +2,7 @@
 
 Draft for the successor development solver · 15 December 2026
 
-**M5 has completed its two B19 timing campaigns.** Review the [decision, evidence and open performance targets](studies/fw-integration/m5/README.md). The path remains experimental. The [original handoff](#4-m5-implementation-handoff) records the starting requirements. Measure each increment on the designer's machine before tuning the next one. Aim for the first useful aerodynamic observation within 60 seconds and a complete routine assessment in 180–300 seconds. Let valid work finish beyond five minutes.
+**M5 remains open after two B19 timing campaigns.** Use `codex/fw-solver-m5` at `6d179cbd` as the baseline for the [M5 follow-up](#m5-follow-up-still-open) and M6. Carry this specification, the [results contract](FW_RESULTS_AND_DIAGNOSTICS.md) and the [CFD review schedule](studies/FW_CFD_DEVELOPMENT_CHECKS.md) from the planning workspace into both efforts. Keep the [original M5 handoff](#4-m5-implementation-handoff) for provenance. Measure each increment on the designer's machine before tuning the next one. Aim for the first useful aerodynamic observation within 60 seconds and a complete routine assessment in 180–300 seconds. Let valid work finish beyond five minutes.
 
 The [architecture](FW_SOLVER_ARCHITECTURE.md) defines the engineering decisions. The [execution walkthrough](FW_ROUTINE_EXECUTION.md) defines the routine experiments. The [results contract](FW_RESULTS_AND_DIAGNOSTICS.md) defines what must survive every calculation. This document orders implementation and defines the evidence required to advance. Milestone numbers describe delivery order. At runtime independent calculations overlap.
 
@@ -159,13 +159,44 @@ Schedule ready primary work before lower-priority routine diagnostics. Stream pr
 
 **Exit evidence.** Report the paired results under §2, both CG milestones, full receipt, per-point AVL process identities, dependency timelines, resource peaks and fault traces. Compare eligible session preference on and off where applicable. Demonstrate no starvation, budget reset, hidden solver call, orphan worker or false completion. Include coverage changes, held-out results, open discrepancies and the next action for each missed target. Keep a change disabled if it loses a governing case, masks a failure or breaks the evidence contract.
 
+#### M5 follow-up still open
+
+Verify the sealed `docs/studies/fw-integration/m5/` inventory before and after the follow-up. Store new evidence in the sibling `docs/studies/fw-integration/m5-follow-up/` directory. Start M6 interface, review and compatibility work in parallel. Use the promoted five-worker queue, exact request-scoped power sharing, immediate verified matches, opt-in powered prediction and selective roll as the comparison configuration. Keep the direct and phase-order controls.
+
+| Outstanding work | Evidence required |
+|---|---|
+| Complete CG and stability | The warm median was 308.24 s against 90 s. Test earlier dispatch for long-waiting cruise cases that unlock powered cases. Record waits, complete nine-station and cruise evidence, time to first launch results and fairness. The 42.90 s provisional view cannot satisfy this target. |
+| Complete evaluation | The warm median was 714.51 s against a 300 s upper target. At unchanged costs, 3,337 summed AVL seconds need about 667 s on five workers even at perfect utilization. Measure one native cost change, starting with velocity summation, or one separately verified reduction in operating points. Compare the isolated change and eligible full requests with fresh stock AVL. Preserve the numerical and decision checks in the original handoff. |
+| Worker lifetime | Repeat the full routine with fresh versus retained workers under matched workloads. Both arms must start a fresh stock AVL process per point and retry. The private pivot change demonstrated numerical agreement on fresh B19 runs. Its speed and mission-level process reuse remain unproven. Keep process reuse disabled. |
+| Recovery across platforms | Complete the fault matrix on each supported platform. Include concurrent cancellation, deadlines, worker loss, resource pressure, stale inputs and publication failures. Record cleanup, partial evidence, retry accounting and proof of no false completion. Identify untested environments explicitly. |
+
+**Closure.** Publish paired results under §2, repeat affected cross-checks, resolve correctness and recovery gaps, and record a decision for each performance experiment. For any remaining miss, quantify the gap and document the next action or explicit disposition. Keep the target marked missed. M6.4 can supply shared evidence if it covers the same conditions. Account for outstanding M5 items in the adoption decision and keep unproven paths experimental.
+
 ### M6 · Complete the user experience and adoption review
 
-Include the [cross-check history](#5-recurring-cross-checks-after-m3) in the adoption review. Identify changes since the last reviewed revision, cases without suitable CFD coverage and unresolved findings that affect design decisions.
+The designer should be able to ask “What do you think of this aircraft, and what specifically would you change to make it better?” and get a critical assessment, concrete shape proposals and a way to test them. Deliver the following work within M6. Performance work and the CFD investigation can proceed in parallel.
+
+#### M6.1 · Inspect saved evaluations
 
 Finish Plane UI and read-only agent access using the M1 store. Deliver the [six diagnostics acceptance tests](FW_RESULTS_AND_DIAGNOSTICS.md#6-acceptance-tests), including the legacy B19 centre trough, matched replay, missing data, round trip, cost and low-speed bracket withdrawal. Confirm that a saved run can be inspected with Plane UI closed. Every read and plot makes zero solver calls. Check that an agent receives warnings, case identifiers, underlying arrays and plot links even when the summary is compact.
 
-Exercise selected child investigations, invalid and stale requests, deduplication, scoped prerequisites and immutable parent comparisons. Test engine switches and rollback in both directions. Verify compatible child requests succeed, incompatible requests make zero solver calls and both generations remain readable. Run the existing service, scheduling, aerodynamic, history and unrelated-aircraft regression suites. Repeat the complete routine matrix on the target device with capture, publication and client delivery enabled. Include cold and warm trials, difficult fixtures, clean early stops and adverse resource conditions. Separate fault and partial trials from normal timing claims.
+#### M6.2 · Engineering review and design recommendations
+
+Implement the [engineering review](FW_RESULTS_AND_DIAGNOSTICS.md#engineering-review-and-design-recommendations) as a repeatable agent workflow. Supply the agent with the modeled shape, editable dimensions, evidence and comparison tools. Require independent plausibility checks even with no alerts. Prioritize specific geometry changes, explain competing effects and compare evaluated variants against the original. Keep agent advice separate from saved verdicts and routine scoring.
+
+Pass the [agent acceptance exercises](FW_RESULTS_AND_DIAGNOSTICS.md#7-agent-acceptance-exercises) in addition to the six diagnostics tests. Deliver the reusable review instructions, blind test materials, evidence actually inspected, recommendations, variant comparisons and scored outcomes. A tool demonstration alone cannot close M6.2.
+
+#### M6.3 · Compatibility and rollback
+
+Exercise selected child investigations, invalid and stale requests, deduplication, scoped prerequisites and immutable parent comparisons. Test engine switches and rollback in both directions. Verify compatible child requests succeed, incompatible requests make zero solver calls and both generations remain readable. Run the existing service, scheduling, aerodynamic, history and unrelated-aircraft regression suites.
+
+#### M6.4 · Performance and recovery
+
+Repeat the complete routine matrix on the target device with capture, publication and client delivery enabled. Include cold and warm trials, difficult fixtures, clean early stops and adverse resource conditions. Separate fault and partial trials from normal timing claims. Link results to the [open M5 work](#m5-follow-up-still-open). Report provisional CG separately from complete CG.
+
+#### M6.5 · Adoption review
+
+Include the [cross-check history](#5-recurring-cross-checks-after-m3) and follow the [CFD review at release](studies/FW_CFD_DEVELOPMENT_CHECKS.md#optimizer-closure-and-later-cfd-results). M6 can close with a documented decision to adopt eligible methods, restrict their use or remain experimental while CFD is still running. Carry unresolved questions into the release record and identify the affected conclusions. No pending computation counts as agreement or physical validation.
 
 **Exit evidence.** Publish a release recommendation with changed decisions and coverage, timing distributions, current limitations, provenance, exact replay instructions and rollback rehearsal. List which methods are eligible for adoption and which remain diagnostic. A missed target requires an explicit performance finding and follow-up decision, never a timed abort. Keep the path experimental until correctness, complete workload, performance and compatibility have been reviewed and the switch is explicitly accepted.
 
@@ -181,4 +212,4 @@ Keep the VSM sweep and both eligible flow5 checks in the timed B19 request. Pres
 
 ## 5. Recurring cross-checks after M3
 
-Continue the [OpenFOAM review schedule](studies/FW_CFD_DEVELOPMENT_CHECKS.md#review-schedule) from the [M4 discrepancy ledger](https://github.com/M0ooBot/Optimizer/blob/e717be8c511b586253650d4dc3cea6f73b42ba0b/docs/studies/fw-integration/m4/cfd/LEDGER.md). CFD method development is already underway in the workbench. M5 uses the [shared discrepancy register](studies/FW_CFD_DEVELOPMENT_CHECKS.md#m5-coordination-with-the-cfd-workbench) and versioned evidence as it becomes available and can proceed with unresolved comparisons. Keep OpenFOAM outside routine dispatch, timing and scoring. Record any overlapping host load during benchmarks. Repeat affected comparisons when either method changes and carry open findings into M6 and each design batch.
+Continue the [OpenFOAM review schedule](studies/FW_CFD_DEVELOPMENT_CHECKS.md#review-schedule) using the [M6 successor register](studies/FW_CFD_DEVELOPMENT_CHECKS.md#optimizer-closure-and-later-cfd-results) for the M5 follow-up and M6. Keep OpenFOAM outside routine dispatch, timing and scoring. Record any overlapping host load during benchmarks. Repeat affected comparisons when either method changes and carry open findings into each design batch.
