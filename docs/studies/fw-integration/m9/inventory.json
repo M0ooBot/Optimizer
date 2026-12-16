@@ -11,10 +11,10 @@
   },
   "files": [
     {
-      "bytes": 15283,
+      "bytes": 15823,
       "encoding": "text-lf",
       "path": "README.md",
-      "sha256": "c5aa5cf26f330f09de637db6717786b05adf7af8f595d912cbb3ae7ded8a6b64"
+      "sha256": "00ffb08b84b74e67bdbd768aed41f93dbfc54b36e5db9508641317d26a964378"
     },
     {
       "bytes": 82,
@@ -233,10 +233,22 @@
       "sha256": "f41c5c0b67ec6f771bdb616d37556fc98d7d0442e7926936b1687a67babc7cd6"
     },
     {
-      "bytes": 5291,
+      "bytes": 2803,
+      "encoding": "text-lf",
+      "path": "pilot/AUDIT.md",
+      "sha256": "344b4c559226c5d31473efcf944f36e3ee2f4ec33e5e3f13b3eed427fa0b0ea6"
+    },
+    {
+      "bytes": 7252,
       "encoding": "text-lf",
       "path": "pilot/README.md",
-      "sha256": "c0c3558d8e19f8226efb3f58324ddc682cb0dc14ce38405105424793bf9d0aa3"
+      "sha256": "7816a2a1b20e4514d9809494174fb7aa2f7b8039f6c44743c448d49b2b883b02"
+    },
+    {
+      "bytes": 21314,
+      "encoding": "text-lf",
+      "path": "pilot/audit.py",
+      "sha256": "521d2a8a69236989ff319d2b3d0236c5e3e4da72294b24f6028e94c2541391c2"
     },
     {
       "bytes": 2949,
@@ -255,6 +267,18 @@
       "encoding": "stored-bytes",
       "path": "pilot/preview-01.tar.gz",
       "sha256": "5243cb1f60d20a040acf7856c451be347bdbd45f3a4ab37bd65f13b7da99f8d0"
+    },
+    {
+      "bytes": 24762,
+      "encoding": "stored-bytes",
+      "path": "pilot/preview-storage.tar.gz",
+      "sha256": "393949eacb9aad22d58853097fd9166926c418723187662006ae934e889f23c6"
+    },
+    {
+      "bytes": 13215,
+      "encoding": "text-lf",
+      "path": "pilot/test_audit.py",
+      "sha256": "bfb235fef83fa3ca7a76329b1ee9e1b8ce62864e083a8c4ac019e72d4124cd42"
     },
     {
       "bytes": 2564,
@@ -381,6 +405,24 @@
       "encoding": "text-lf",
       "path": "service-trials.md",
       "sha256": "14a057861e91a27dd7f9b9f5941af7b34add42b94be951681aaad16ece35eb95"
+    },
+    {
+      "bytes": 6425,
+      "encoding": "text-lf",
+      "path": "study/README.md",
+      "sha256": "d78d1246a81aac5e9ec10544cdb8403af6b7cf502a9c00c22bc793fcd5ac23cc"
+    },
+    {
+      "bytes": 26168,
+      "encoding": "text-lf",
+      "path": "study/api_driver.py",
+      "sha256": "9d1f77ae8cf0368f559005984dc7a5c45a6b2ce11d68d698e0ba21900ea5b996"
+    },
+    {
+      "bytes": 20887,
+      "encoding": "text-lf",
+      "path": "study/test_api_driver.py",
+      "sha256": "a291de566eb5bdc5a4e47a4bee4f64453d9ee80ee2c778fbc45fc1f557cbdf54"
     },
     {
       "bytes": 10562,
