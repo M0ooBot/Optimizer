@@ -4,7 +4,7 @@ The [rubric](RUBRIC.md) and baseline files were frozen at `be73cc6b`. The review
 
 ## Reproduce the reads
 
-Use Python 3.12.14 on Windows. Extract `src` and `tools/fw_m6_review_read.py` from `272a2685` for the initial reviews. The reader SHA-256 was `f18f98e91ae53955a0b5e71cabf59656c6a8255faabb70e0f68a5cfc684d8f3d`. The supplied guide's SHA-256 was `ef9f45d9641a64894fb1143787efc7a4925334436997f132b19f6ad88a6c0406`. Use LF source bytes. Prepare [A from Git history](../archive/README.md). Use the saved [Kite](inputs/kite/runs/k17/result.json) and [Tern](tern-sizing.md) inputs under a separate fixture root. Set the allowlist to the named runs for that session. An example for C follows.
+Use Python 3.12.14 on Windows. Extract `src` and `tools/fw_m6_review_read.py` from `272a2685` for the initial reviews. The reader SHA-256 was `f18f98e91ae53955a0b5e71cabf59656c6a8255faabb70e0f68a5cfc684d8f3d`. The supplied guide's SHA-256 was `ef9f45d9641a64894fb1143787efc7a4925334436997f132b19f6ad88a6c0406`. The guarded reader hashes use CRLF line endings from the Windows extraction. The supplied guide and the controlled fixture hashes use LF. Prepare [A from Git history](../archive/README.md). Use the saved [Kite](inputs/kite/runs/k17/result.json) and [Tern](tern-sizing.md) inputs under a separate fixture root. Set the allowlist to the named runs for that session. An example for C follows.
 
 ~~~powershell
 $env:PYTHONPATH = 'src'
@@ -35,3 +35,5 @@ Replay each trace entry using its design, run ID, action and key=value arguments
 ## Repeat protocol
 
 Use new reviewers with no feedback from the first sessions, the same guide, fixture hashes, proposals and scoring criteria. Use the guarded reader at `4fad5f1c` (SHA-256 `94f1ac754ee9e2c8d29b9da5f7b453a674105e932cb0d63c13eb143dbb2d12ed`). Repeat D with the same brief. For A, append a general reporting instruction to the original brief. “For each run be explicit about what is present and absent. Quantify distribution differences as both forces and percentages where supported.” Do not name the expected anomaly, methods, location, case, metric or threshold.
+
+**D repeat · Pass.** The [independent answer](D.md) and [31 successful reads](D.jsonl) cover all seven available four-row span tables. Initial requests with an unsupported page option were rejected before access. The reviewer retried with the normal reader syntax. The exact 130 × 100 mm trial raises conservative slow yaw support by 0.010308/rad while adding 3.60 g and 6.221 mN cruise fin drag and reducing down reserve by 0.077°. The reviewer identified the 140 × 95 mm alternative, withheld a preference for the cruise-only 125 × 100 mm variant and left the swept shape untested. The drag comparison remains limited to the modeled fin component. All four source hashes matched after review.

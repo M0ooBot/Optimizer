@@ -6,6 +6,10 @@ Use a new server and empty output directory on the Linux filesystem for one cold
 
 Check the frozen executable and input hashes before execution. Require the full routine marker, no temporary sessions or blobs after publication, matching client and worker records, a clean pool close, attempt accounting and replay. Compare the mission inventory, governing results, coverage, roll directions, VSM and both flow5 checks with the nominal stock result. Identify any altered work before interpreting elapsed time. Record time to the two endpoint CG estimate independently of all nine stations. Keep missed targets and unexpected failures. Partial trials do not qualify and a target miss alone never stops the run.
 
+### Execution note
+
+Run from an LF extraction of `e0b8e9a0`, with the Git checkout at that revision. For a separate source archive pass `--git-root` pointing at the clean checkout. The first invocation at 22:53:00 Toronto rejected a CRLF version of the mission before submitting a request. Re-extracting with `git -c core.autocrlf=false archive` restored the pinned SHA-256 `6b30eb251df49c324a8d347178616dcf743378c135107160d801a93b55e68eea`. The actual request campaign began at 22:53:22. Use a Linux temporary directory on disk. The VM's RAM-backed temporary filesystem was nearly full.
+
 ~~~sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 BLIS_NUM_THREADS=1
