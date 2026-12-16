@@ -48,9 +48,9 @@ def _run(route, record):
     design = route.parent.parent.name
     owners = [record[key] for key in ("design_owner", "design_folder") if record.get(key) is not None]
     run_id = record.get("run_id")
-    mission_data = adapters.mappings(record.get("mission_result"))
+    mission_data = adapters.mission_data(record)
     mission_run_id = adapters.mappings(mission_data.get("identity_data")).get("run_id")
-    legacy_mission = isinstance(record.get("mission_result"), dict)
+    legacy_mission = bool(mission_data) or isinstance(record.get("mission_result"), dict)
     standalone_flow5 = record.get("schema") == "fw-successor-flow5-v1"
     kind = record.get("kind", "mission" if legacy_mission else "flow5" if standalone_flow5 else None)
     if ((kind not in _KINDS and not (legacy_mission and kind == "mission")
@@ -101,7 +101,7 @@ def _catalog(route, path, record):
             raise EvidenceError(f"Unsupported successor index {route.name}")
         record["result_path"] = str(path)
         adapters.successor(record, catalog)
-    elif "mission_result" in record:
+    elif run["kind"] == "mission":
         adapters.mission(record, catalog)
         adapters.mission_inventory(record, catalog, route)
     elif run["kind"] == "evaluation":
@@ -123,7 +123,7 @@ def _catalog(route, path, record):
                         criterion=criterion, severity="high",
                         inspect=[row["evidence_id"] for row in catalog["series"] if row["case_id"] == case_id],
                     ))
-        if flow := adapters.bound_flow5_overview(record, flow5_overview):
+        if flow := adapters.bound_flow5_overview(record, route, flow5_overview):
             adapters.flow5(record, catalog, flow)
     if record.get("not_checked"):
         catalog["gaps"].extend(dict(quantity="evaluation evidence", status="unavailable", reason=reason)
@@ -157,7 +157,7 @@ def saved_mission_overview(design, run_id):
                    run_id_verified=run["run_id_verified"])
     if stability := cruise_stability_overview(record):
         summary["cruise_stability"] = stability
-    if flow := adapters.bound_flow5_overview(record, flow5_overview):
+    if flow := adapters.bound_flow5_overview(record, route, flow5_overview):
         summary["flow5"] = flow
         compared = [phase for phase in flow["phases"].values() if phase["status"] == "compared"]
         if compared:
@@ -287,7 +287,7 @@ def _cases(catalog):
     return [adapters.fields(case, ("case_id", "condition", "support", "state", "status", "method",
                                    "historical", "comparison_conditions", "solver", "phase", "speed_ms",
                                    "alpha_deg", "mass_kg", "controls_deg", "power", "panels_per_half",
-                                   "execution", "reason", "aero_status", "shared_from", "mode"))
+                                    "execution", "reason", "aero_status", "shared_from", "mode", "observation_verified"))
             for case in catalog.get("cases", [])]
 
 
@@ -357,7 +357,7 @@ def _rows(dataset, route, record, start, stop):
     if "_curve" in dataset:
         return _native_rows(dataset, record, start, stop)
     if "_mission_blob" in dataset:
-        return adapters.mission_rows(dataset, route)[start:stop]
+        return adapters.mission_rows(dataset, route, record)[start:stop]
     return dataset.get("rows", [])[start:stop]
 
 
@@ -366,7 +366,7 @@ def _data(catalog, route, record, *, evidence_id, case_id=None, cursor=None, lim
     _get(catalog.get("cases", []), "case_id", dataset["case_id"])
     if case_id is not None and case_id != dataset["case_id"]:
         raise EvidenceError("Evidence does not belong to the selected case")
-    batch = adapters.mission_rows(dataset, route) if dataset.get("_mission_blob") else None
+    batch = adapters.mission_rows(dataset, route, record) if dataset.get("_mission_blob") else None
     columns = _columns(dataset)
     if batch is not None:
         columns = {**dict.fromkeys(key for row in batch for key in row), **columns}
@@ -388,7 +388,7 @@ def _data(catalog, route, record, *, evidence_id, case_id=None, cursor=None, lim
 
 def _all_rows(dataset, route, record):
     if dataset.get("_mission_blob"):
-        rows = adapters.mission_rows(dataset, route)
+        rows = adapters.mission_rows(dataset, route, record)
         if len(rows) <= MAX_PLOT_ROWS:
             return rows
     count = _row_count(dataset)
@@ -541,7 +541,7 @@ def _raw(design, catalog, route, record, *, case_id, artifact_id, offset=0, leng
     if record.get("schema") == store.SCHEMA:
         result = store._read_raw_excerpt(record, case_id, artifact_id, offset=offset, length=length)
     elif "part" in descriptor:
-        raw = adapters.mission_blob(route, descriptor)
+        raw = adapters.mission_raw(route, record, descriptor)
         if offset > len(raw):
             raise EvidenceError("Invalid raw artifact offset")
         stop = min(offset + length, len(raw))
@@ -585,6 +585,10 @@ def _compare(design, catalog, route, record, *, case_id, evidence_id, other_case
     result = compare_distributions(
         case_a, {**_public_series(first), **meta_a, "rows": rows_a},
         case_b, {**_public_series(second), **meta_b, "rows": rows_b}, **options)
+    for meta in (meta_a, meta_b):
+        if gap := meta.get("comparison_gap"):
+            if gap not in result["gaps"]:
+                result["gaps"].append(gap)
     return dict(result, run_id=catalog["run"]["run_id"], other_run_id=other["run"]["run_id"],
                 case_id=case_id, other_case_id=other_case_id, evidence_id=evidence_id,
                 other_evidence_id=other_evidence_id)
@@ -602,9 +606,13 @@ def inspect_saved(design: Path, run_id: str, action: str, **kwargs) -> dict:
     if action == "get_operating_point":
         case = _get(catalog.get("cases", []), "case_id", kwargs["case_id"])
         case_id = case["case_id"]
+        bindings_gaps = []
+        if catalog["run"]["kind"] == "mission":
+            case, bindings_gaps = adapters.mission_point(record, route, case)
         return dict(run=catalog["run"], case=case,
-                    evidence_ids=[row["evidence_id"] for row in catalog.get("series", []) if row["case_id"] == case_id],
-                    gaps=[row for row in catalog.get("gaps", []) if row.get("case_id") == case_id])
+                    evidence_ids=[row["evidence_id"] for row in catalog.get("series", [])
+                                  if row["case_id"] == case_id and not bindings_gaps],
+                    gaps=[row for row in catalog.get("gaps", []) if row.get("case_id") == case_id] + bindings_gaps)
     if action == "get_solver_diagnostics":
         return _diagnostics(catalog, route, record, **kwargs)
     if action == "get_plot":

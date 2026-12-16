@@ -2,11 +2,13 @@
 
 from collections import Counter
 from hashlib import sha256
-from math import isfinite
+from math import isclose, isfinite
 import json
 from pathlib import Path
 import re
+from zlib import error as ZlibError
 
+from .fw_results_observation import observation_summary
 from .fw_successor_store import EvidenceError
 
 RUN_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
@@ -37,6 +39,12 @@ def fields(item, names):
 
 def mappings(value):
     return value if isinstance(value, dict) else {}
+
+
+def mission_data(record):
+    if record.get("schema") == "fw-direct-mission-m3-v1":
+        return record
+    return mappings(record.get("mission_result"))
 
 
 def strip_arrays(value):
@@ -305,18 +313,24 @@ def _mission_case(case_id, source):
     else:
         support = "partial" if has_aero else "unavailable"
         state_class = "unresolved" if execution == "dispatched" else status or "unresolved"
+    observation_verified = sparse_observation_status(source)
     reason = source.get("dispatch_gap") or state.get("gap")
+    if observation_verified is False:
+        support, status, state_class = "unavailable", "unavailable", "evidence-mismatch"
+        reason = "The saved case state does not match its observation checksum."
     if not reason and support != "available":
         reason = ("Reduced-model estimate only. Direct verification was not performed." if state_class == "estimate-only"
                   else "The saved operating point lacks support for its declared condition.")
     return dict(case_id=case_id, support=support, status=status, state=state_class, execution=execution,
-                reason=reason, aero_status=state.get("aero_status"), shared_from=source.get("shared_from"),
+                reason=reason, observation_verified=observation_verified,
+                aero_status=state.get("aero_status") if observation_verified is not False else None,
+                shared_from=source.get("shared_from"),
                 phase=source.get("phase"), mode=source.get("mode"), point=strip_arrays(source),
                 condition=source.get("condition", {}))
 
 
 def mission(record, catalog):
-    data = record["mission_result"]
+    data = mission_data(record)
     assessments = mappings(data.get("report"))
     summary = fields(assessments, ("status", "coverage", "eligibility", "warnings", "grid", "evidence_level",
                                    "launch_speed_criterion", "day_guards", "model_limits"))
@@ -355,7 +369,7 @@ def mission(record, catalog):
 
 
 _NATIVE_DERIVED = dict(y_m="m", y_left_m="m", y_right_m="m", lift_n="N", lift_per_span_n_m="N/m",
-                       source_index="index", side="name")
+                       source_index="index", side="name", span_region="name")
 _PROFILE_COLS = dict(strip_id="index", y_m="m", leading_edge_xyz_m="m", surface=None, side=None, source_index="index",
                      local_alpha_deg="deg", reynolds="1", matched_cl="1", section_cd="1", profile_drag_n="N",
                      confidence="1", area_m2="m^2", chord_m="m", support=None)
@@ -413,7 +427,7 @@ def _snapshot_geometry(geometry, route, record, revision, gaps):
         gaps.append(dict(quantity="candidate manifest", status="unavailable", reason=str(error)))
         return
     geometry["candidate"] = fields(manifest, ("source_revision", "revision", "export_mode", "wingbuilder_commit",
-                                               "tail_type", "study", "mass_geometry", "centre_section", "tip_fin",
+                                                "tail_type", "wing_key", "study", "mass_geometry", "centre_section", "tip_fin",
                                                "datum_offset_xyz_m", "sections_sha256", "definition_sha256"))
     geometry.setdefault("controls", manifest.get("elevons"))
     for name, key in (("sections", "sections"), ("definition", "design_definition"), ("controls", "controls")):
@@ -499,7 +513,7 @@ def mission_blob(route, descriptor):
             raise EvidenceError("Legacy evidence member exceeds the read limit")
         with gzip.GzipFile(fileobj=BytesIO(compressed)) as stream:
             raw = stream.read(_MAX_MISSION_BLOB + 1)
-    except (BadZipFile, EOFError, KeyError, OSError) as error:
+    except (BadZipFile, EOFError, KeyError, OSError, ZlibError) as error:
         raise EvidenceError("Saved benchmark evidence member is unavailable") from error
     if len(raw) > _MAX_MISSION_BLOB or sha256(raw).hexdigest() != key:
         raise EvidenceError("Benchmark evidence integrity check failed")
@@ -509,6 +523,108 @@ def mission_blob(route, descriptor):
 def saved_fingerprint(value):
     """Use the mission publisher's canonical observation digest."""
     return sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def sparse_observation_status(row):
+    """Return True for a checked state, False for a mismatch and None for an older unbound index."""
+    state = row.get("state")
+    hashes = mappings(row.get("observation_hashes"))
+    if not hashes or not isinstance(state, dict):
+        return None
+    full = hashes.get("full")
+    summary = hashes.get("summary")
+    if not isinstance(full, str) or not SHA256.fullmatch(full):
+        return False
+    digest = saved_fingerprint(state)
+    if digest == full:
+        return summary is None or saved_fingerprint(observation_summary(state)) == summary
+    if summary is None:
+        return None
+    return digest == summary
+
+
+def _reuse_condition(row):
+    condition = mappings(row.get("condition"))
+    return dict(mode=row.get("mode"), **fields(condition, ("speed_m_s", "mass_kg", "cg_xyz_m", "atmosphere")))
+
+
+def _checked_mission_case(record, route, case_id, descriptor=None):
+    """Resolve reuse to a verified dense source, then bind its complete sparse case."""
+    rows = mappings(mission_data(record).get("records"))
+    evidence = mappings(record.get("evidence"))
+    source_id, key, full = _check_source_case(rows, evidence, case_id)
+    descriptor = descriptor or _index_blob(mappings(record.get("blob_index")), key)
+    return _case_blob(route, descriptor, source_case_id=source_id, observation_sha256=full,
+                      indexed_case=rows[source_id])
+
+
+def mission_point(record, route, case):
+    """Hide numeric claims when a requested case cannot be bound to retained evidence."""
+    case_id = case["case_id"]
+    indexed = mappings(mission_data(record).get("records")).get(case_id)
+    if not isinstance(indexed, dict):
+        return case, []
+    evidence = mappings(record.get("evidence"))
+    try:
+        if case["observation_verified"] is False:
+            raise EvidenceError("The saved case state does not match its observation checksum.")
+        if evidence.get(case_id) or indexed.get("execution") == "reused":
+            _checked_mission_case(record, route, case_id)
+    except EvidenceError as error:
+        reason = str(error)
+        return (dict(case, support="unavailable", status="unavailable", state="evidence-mismatch",
+                     observation_verified=False, reason=reason, point={}, condition={}),
+                [dict(case_id=case_id, quantity="saved case binding", status="unavailable", reason=reason)])
+    return case, []
+
+
+def mission_raw(route, record, descriptor):
+    """Check the requested artifact against its captured state and owning case."""
+    case_id = descriptor["case_id"]
+    attempt_id, _, artifact = descriptor["artifact_id"].partition(":")
+    if not attempt_id.isascii() or not attempt_id.isdecimal() or len(attempt_id) > 10:
+        raise EvidenceError("Invalid saved attempt ID")
+    state_id = int(attempt_id)
+    case = _checked_mission_case(record, route, case_id)
+    attempt_book = mappings(mappings(mappings(record.get("evidence")).get(case_id)).get("attempts"))
+    declared_count = mappings(case.get("counts")).get("operating_points")
+    if declared_count is not None and len(attempt_book) != declared_count:
+        raise EvidenceError("Saved attempts do not match the owning case")
+    capture = mappings(attempt_book.get(attempt_id))
+    native = mappings(capture.get("native"))
+    raw_key = descriptor["sha256"]
+    if native.get(artifact) != raw_key:
+        raise EvidenceError("Saved raw artifact does not match its indexed attempt")
+
+    final = case["state"]
+    expected = final if final.get("state_id") == state_id else next(
+        (row for row in final.get("attempts", []) if row.get("state_id") == state_id), None)
+    if expected is None:
+        raise EvidenceError("Saved attempt is unbound to its owning case")
+    keys = [capture["state"]] if capture.get("state") else []
+    keys.extend(capture.get("intermediate_states") or [])
+    index = mappings(record.get("blob_index"))
+    for key in keys:
+        try:
+            saved = json.loads(mission_blob(route, _index_blob(index, key)))
+        except (UnicodeError, ValueError):
+            continue
+        if not isinstance(saved, dict) or type(saved.get("state_id")) is not int or saved["state_id"] != state_id:
+            continue
+        hashes = mappings(mappings(saved.get("avl")).get("source_sha256"))
+        if hashes.get(artifact) != raw_key or any(native.get(name) != digest for name, digest in hashes.items()):
+            continue
+        if expected is final:
+            final_hashes = mappings(mappings(final.get("avl")).get("source_sha256"))
+            if final_hashes.get(artifact) != raw_key:
+                continue
+        else:
+            compared = fields(expected, ("alpha_deg", "elevator_deg", "gamma_deg", "thrust_n",
+                                         "normal_residual_n", "pitch_residual_nm", "axial_excess_n"))
+            if not compared or fields(saved, compared) != compared or saved.get("condition") != final.get("condition"):
+                continue
+        return mission_blob(route, descriptor)
+    raise EvidenceError("Saved raw artifact does not match the captured AVL state and owning case")
 
 
 def _check_source_case(records, evidence, case_id):
@@ -522,7 +638,9 @@ def _check_source_case(records, evidence, case_id):
         source = mappings(records.get(source_id))
         if (not source_id or source_id == case_id or mappings(evidence.get(case_id)).get("case")
                 or not source or source.get("id") != source_id or source.get("execution") != "dispatched"
-                or source.get("observation_hashes") != observation):
+                or source.get("observation_hashes") != observation
+                or _reuse_condition(row) != _reuse_condition(source)
+                or observation_summary(row.get("state")) != observation_summary(source.get("state"))):
             raise EvidenceError("Saved reuse does not match its declared direct source and observation hashes")
     source_blob = mappings(evidence.get(source_id)).get("case")
     if source_blob is None:
@@ -533,7 +651,7 @@ def _check_source_case(records, evidence, case_id):
     return source_id, source_blob, full
 
 
-def _case_blob(route, descriptor, *, source_case_id, observation_sha256):
+def _case_blob(route, descriptor, *, source_case_id, observation_sha256, indexed_case):
     try:
         decoded = json.loads(mission_blob(route, descriptor))
         state = decoded.get("state") if isinstance(decoded, dict) else None
@@ -541,6 +659,10 @@ def _case_blob(route, descriptor, *, source_case_id, observation_sha256):
                 or mappings(decoded.get("observation_hashes")).get("full") != observation_sha256
                 or saved_fingerprint(state) != observation_sha256):
             raise EvidenceError("Dense operating point does not match its saved source case or observation hash")
+        if observation_summary(decoded) != observation_summary(indexed_case):
+            raise EvidenceError("Dense operating point does not match its indexed case, conditions or state")
+        if sparse_observation_status(decoded) is not True:
+            raise EvidenceError("Dense operating point does not match its saved summary observation hash")
     except (TypeError, ValueError) as error:
         if isinstance(error, EvidenceError):
             raise
@@ -548,14 +670,17 @@ def _case_blob(route, descriptor, *, source_case_id, observation_sha256):
     return decoded
 
 
-def mission_rows(dataset, route):
+def mission_rows(dataset, route, record):
     descriptor = dataset["_mission_blob"]
     kind = dataset["quantity"]
     if kind.startswith("vsm-"):
         data = json.loads(mission_blob(route, descriptor))
+        saved = mappings(record.get("vsm"))
+        if (not isinstance(data, dict) or not isinstance(data.get("samples"), list)
+                or data.get("counts") != saved.get("counts") or data.get("status") != saved.get("status")):
+            raise EvidenceError("The saved low-speed arrays do not match the indexed sweep")
     else:
-        data = _case_blob(route, descriptor, source_case_id=dataset["source_case_id"],
-                          observation_sha256=dataset["observation_sha256"])
+        data = _checked_mission_case(record, route, dataset["case_id"], descriptor)
     if kind == "vsm-lift-curve":
         return vsm_sample_rows(data["samples"])
     if kind == "vsm-strips":
@@ -566,7 +691,8 @@ def mission_rows(dataset, route):
     if not isinstance(rows, list):
         raise EvidenceError("Full benchmark operating point did not retain the requested strip rows")
     if kind == "native-strips":
-        return native_rows(rows)
+        regions = _profile_span_regions(state, rows)
+        return [dict(row, span_region=regions[row["strip_id"]]) if regions else row for row in native_rows(rows)]
     return profile_rows(rows)
 
 
@@ -576,7 +702,8 @@ def mission_inventory(record, catalog, route):
     index = mappings(record.get("blob_index"))
     evidence = mappings(record.get("evidence"))
     mission_spec = mappings(record.get("mission"))
-    records = mappings(record["mission_result"].get("records"))
+    data = mission_data(record)
+    records = mappings(data.get("records"))
     installation = mappings(mission_spec.get("installation"))
     parts = {}
 
@@ -607,14 +734,14 @@ def mission_inventory(record, catalog, route):
             "cutout": installation.get("required_cutout"),
         }
     catalog["summary"]["requirements"] = catalog["summary"].get("requirements") or mappings(
-        mappings(record["mission_result"].get("report")).get("requirements"))
+        mappings(data.get("report")).get("requirements"))
     for case in catalog["cases"]:
         case_id = case["case_id"]
         point = case.get("point", {})
         attempt_record = mappings(evidence.get(case_id))
         state = mappings(point.get("state"))
         loads, profile = mappings(state.get("loads")), mappings(state.get("profile"))
-        if loads.get("support") or profile.get("coverage"):
+        if (loads.get("support") or profile.get("coverage")) and evidence:
             try:
                 source_case_id, digest, observation = _check_source_case(records, evidence, case_id)
                 descriptor = indexed_blob(digest)
@@ -644,7 +771,7 @@ def mission_inventory(record, catalog, route):
                         gap(case_id, f"solver artifact {attempt_id}:{artifact_id}", error)
                     else:
                         catalog["raw_artifacts"].append(dict(case_id=case_id, artifact_id=f"{attempt_id}:{artifact_id}",
-                                                            content_type="text/plain", **descriptor))
+                                                            content_type="text/plain", verification="on_read", **descriptor))
             catalog["diagnostics"].setdefault("attempts", []).append(
                 dict(case_id=case_id, task_id=str(attempt_id), state_sha256=attempt.get("state"),
                      native_output_count=len(native)))
@@ -665,12 +792,12 @@ def mission_inventory(record, catalog, route):
 
 
 
-def bound_flow5_overview(record, read_overview):
+def bound_flow5_overview(record, route, read_overview):
     """Check phases against the mission index before exposing comparisons or their numeric claims."""
     overview = read_overview(record)
     if not overview:
         return {}
-    mission = mappings(record.get("mission_result"))
+    mission = mission_data(record)
     identity = mission.get("identity")
     # Legacy standalone receipts remain inspectable with their original summary.
     # They cannot advertise bound series without the associated mission.
@@ -692,9 +819,15 @@ def bound_flow5_overview(record, read_overview):
         mismatch = not identity_matches
         if selection:
             mismatch |= (case.get("id") != case_id or type(state_id) is not int
-                         or mappings(case.get("state")).get("state_id") != state_id)
+                         or mappings(case.get("state")).get("state_id") != state_id
+                         or sparse_observation_status(case) is False)
         if compare:
             mismatch |= compare.get("case_id") != case_id
+        if not mismatch and selection and mappings(record.get("evidence")).get(case_id):
+            try:
+                _checked_mission_case(record, route, case_id)
+            except EvidenceError:
+                mismatch = True
         if binding or saved["status"] == "compared":
             mismatch |= (binding.get("case_id") != case_id or binding.get("state_id") != state_id
                          or not isinstance(full, str) or not SHA256.fullmatch(full)
@@ -915,13 +1048,100 @@ def _native_surface(name):
     return None
 
 
+def _profile_span_regions(state, native):
+    profile = mappings(state.get("profile"))
+    avi = mappings(state.get("avl"))
+    source = mappings(profile.get("source_sha256")).get("strips.txt")
+    profile_rows = profile.get("strips")
+    if (not isinstance(source, str) or not SHA256.fullmatch(source)
+            or source != mappings(avi.get("source_sha256")).get("strips.txt")
+            or not isinstance(profile_rows, list) or len(profile_rows) != len(native)):
+        return {}
+    indexed = {row.get("strip_id"): row for row in profile_rows}
+    regions = {}
+    for row in native:
+        match = mappings(indexed.get(row["strip_id"]))
+        if (match.get("surface") != row["surface"] or match.get("leading_edge_xyz_m") != row["leading_edge_xyz_m"]
+                or match.get("region") not in ("wing", "tip_blend_or_fin")):
+            return {}
+        regions[row["strip_id"]] = match["region"]
+    return regions
+
+
+def _frozen_main_semispan(record):
+    result_path = record.get("result_path")
+    if not result_path:
+        return None
+    geometry, gaps = {}, []
+    try:
+        _snapshot_geometry(geometry, Path(result_path).parent, record, record.get("revision"), gaps)
+        manifest = geometry["candidate"]
+        main = geometry["sections"][manifest["wing_key"]]
+        # The WingBuilder starboard half uses -X for outboard. Validate the saved joint's x coordinate.
+        tip = main[-1][1]["le_mm"][0]
+        joint = manifest["tip_fin"]["joint_plane_right"]["point_mm"][0]
+        offset = manifest["datum_offset_xyz_m"][1]
+        if not all(map(_finite, (tip, joint, offset))) or abs(tip - joint) > .01 or abs(offset) > 1e-9:
+            return None
+        return -tip / 1000 if tip < 0 else None
+    except (AttributeError, EvidenceError, IndexError, KeyError, OSError, TypeError, ValueError):
+        return None
+
+
+def _split_joined_fin(rows, mission, record):
+    """Classify joined AVL surfaces against the saved main-wing boundary."""
+    tip = None if mission else _frozen_main_semispan(record)
+    classified = []
+    for row in rows:
+        if row["surface"] is None:
+            return None
+        if row["surface"] != "wing":
+            classified.append(row)
+            continue
+        left, right = row["y_left_m"], row["y_right_m"]
+        inner = 0.0 if left < 0 < right else min(abs(left), abs(right))
+        outer = max(abs(left), abs(right))
+        if mission:
+            region = row.get("span_region")
+        elif tip is not None and outer <= tip + 1e-8:
+            region = "wing"
+        elif tip is not None and inner >= tip - 1e-8:
+            region = "tip_blend_or_fin"
+        else:
+            region = None
+        if region == "tip_blend_or_fin":
+            side = "left" if right <= 0 else "right" if left >= 0 else None
+            if side is None:
+                return None
+            classified.append(dict(row, surface=f"tip_blend_or_fin {side}"))
+        elif region == "wing":
+            classified.append(row)
+        else:
+            return None
+    main = [(row["y_left_m"], row["y_right_m"]) for row in classified if row["surface"] == "wing"]
+    tail = [row for row in classified if row["surface"].startswith("tip_blend_or_fin ")]
+    if not main or {row["surface"] for row in tail} != {"tip_blend_or_fin left", "tip_blend_or_fin right"}:
+        return None
+    lo, hi = min(row[0] for row in main), max(row[1] for row in main)
+    if not (lo < 0 < hi and isclose(hi, -lo, rel_tol=0, abs_tol=1e-8)):
+        return None
+    # A saved fin may begin at a numerically rounded copy of the wing endpoint.
+    nearest = {"tip_blend_or_fin left": max(row["y_right_m"] for row in tail if row["y_right_m"] <= 0),
+               "tip_blend_or_fin right": min(row["y_left_m"] for row in tail if row["y_left_m"] >= 0)}
+    if abs(nearest["tip_blend_or_fin left"] - lo) > 1e-8 or abs(nearest["tip_blend_or_fin right"] - hi) > 1e-8:
+        return None
+    if any(row["y_left_m"] < hi - 1e-8 and row["y_right_m"] > lo + 1e-8 for row in tail):
+        return None
+    return classified
+
+
 def native_comparison(case, dataset, rows, record):
     """Adapt verified native strips and their declared AVL state to the force comparison."""
     if dataset["quantity"] != "native-strips" or not (dataset.get("_curve") or dataset.get("_mission_blob")):
         return case, rows, {}
     mission = bool(dataset.get("_mission_blob"))
     geometry = mappings(record.get("geometry"))
-    mission_identity = mappings(mappings(record.get("mission_result")).get("identity_data"))
+    mission_identity = mappings(mission_data(record).get("identity_data"))
     bindings = mappings(mission_identity.get("solver") if mission else record.get("bindings"))
     case_point = mappings(case.get("point"))
     state = mappings(case_point.get("state")) if mission else {}
@@ -953,16 +1173,27 @@ def native_comparison(case, dataset, rows, record):
         supported = bool(surface and permitted_axes and closed and _finite(row.get("lift_n"))
                          and row.get("support") in (None, "available", "supported")
                          and row.get("operating_supported") is not False)
-        normalized_rows.append(dict(row, surface=surface, support="available" if supported else "unsupported"))
+        normalized_rows.append(dict(row, surface=surface, native_surface=row.get("surface"),
+                                    support="available" if supported else "unsupported"))
     observed_surfaces = {row["surface"] for row in normalized_rows}
     verified = verified and surfaces is not None and set(surfaces) == observed_surfaces
+    fins = declared.get("fins", bindings.get("fins"))
+    comparison_gap = None
+    if fins is True and surfaces == ["wing"]:
+        split = _split_joined_fin(normalized_rows, mission, record)
+        if split is None:
+            verified = False
+            comparison_gap = dict(case_id=case["case_id"], reason="unverified_main_wing_fin_boundary",
+                                  detail="The joined native surface lacks a verified main-wing and tip/fin boundary.")
+        else:
+            normalized_rows = split
+            surfaces = sorted({row["surface"] for row in split})
     wing_edges = [y for row in normalized_rows if row["surface"] == "wing"
                   for y in (row["y_left_m"], row["y_right_m"])]
     lo, hi = (min(wing_edges), max(wing_edges)) if wing_edges else (0.0, 0.0)
     span = hi if hi > 0 and abs(hi + lo) <= 1e-8 else None
     geometry_hashes = mappings(bindings.get("input_hashes"))
     section_digest = geometry_hashes.get("sections.json")
-    fins = declared.get("fins", bindings.get("fins"))
     geometry_id = (saved_fingerprint(dict(sections=section_digest, controls=geometry_hashes.get("controls.json"),
                                           fins=fins))
                    if isinstance(section_digest, str) and SHA256.fullmatch(section_digest) and type(fins) is bool
@@ -987,7 +1218,8 @@ def native_comparison(case, dataset, rows, record):
         sideslip_deg=coeffs.get("Beta"), power=power, controls_deg=commands,
         trim_basis=f"AVL {mode} force and moment equilibrium" if mode else None,
         initialization=initialization, alpha_deg=load_state.get("alpha_deg"), lift_n=totals.get("lift_n"),
-        projected_semispan_m=span, span_basis="AVL CPOML projected strip domain",
+        projected_semispan_m=span if comparison_gap is None else None,
+        span_basis="AVL CPOML projected main-wing strip domain",
     )
     comparison_case = dict(case, status="supported" if verified and closed else "unavailable",
                            comparison_conditions=conditions, lift_n=totals.get("lift_n"),
@@ -996,4 +1228,6 @@ def native_comparison(case, dataset, rows, record):
                   units=dict(lift_n="N", y_left_m="m", y_right_m="m"),
                   support="available" if verified and closed and permitted_axes else "unsupported",
                   closure_tolerance_n=tolerance)
+    if comparison_gap:
+        series["comparison_gap"] = comparison_gap
     return comparison_case, normalized_rows, series

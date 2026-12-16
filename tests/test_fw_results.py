@@ -283,13 +283,16 @@ def test_mission_identity_and_truncated_result_are_scoped_to_the_selected_run(tm
     assert {row["run_id"] for row in list_saved_runs(design)["unavailable"]} == {"native", "copied"}
 
 
-@pytest.mark.parametrize("corruption", [None, "swapped", "full_hash", "missing_partition", "reuse"])
+@pytest.mark.parametrize("corruption", [
+    None, "swapped", "full_hash", "missing_partition", "reuse", "sparse_state", "sparse_condition",
+])
 def test_mission_dense_evidence_binding_is_scoped_and_independently_available(tmp_path, corruption):
     import gzip
     from hashlib import sha256
     from zipfile import ZipFile
 
     from planeopt.fw_results_adapters import saved_fingerprint
+    from planeopt.fw_results_observation import observation_summary
     from test_fw_successor_store import _strip
 
     design = tmp_path / "design"
@@ -299,13 +302,16 @@ def test_mission_dense_evidence_binding_is_scoped_and_independently_available(tm
     records, evidence, blob_index = {}, {}, {}
     with ZipFile(route / "evidence-000.zip", "w") as archive:
         for case_id in ("a", "b"):
-            state = dict(status="supported", loads=dict(support="direct", strips=[_strip(1)]))
+            state = dict(status="supported", loads=dict(support="direct", state={"alpha_deg": 5.22475},
+                                                        strips=[_strip(1)]))
             full = saved_fingerprint(state)
-            dense = dict(id=case_id, execution="dispatched", state=state, observation_hashes={"full": full})
+            summary = saved_fingerprint(observation_summary(state))
+            dense = dict(id=case_id, execution="dispatched", state=state, condition={"speed_m_s": 8.},
+                         observation_hashes={"full": full, "summary": summary})
             raw = json.dumps(dense, sort_keys=True).encode()
             key = sha256(raw).hexdigest()
             archive.writestr(key, gzip.compress(raw))
-            records[case_id] = dict(dense, state=dict(status="supported", loads=dict(support="direct")))
+            records[case_id] = observation_summary(dense)
             evidence[case_id] = dict(case=key)
             blob_index[key] = "evidence-000.zip"
     records["alias"] = dict(records["a"], id="alias", execution="reused", shared_from="a")
@@ -317,6 +323,10 @@ def test_mission_dense_evidence_binding_is_scoped_and_independently_available(tm
         blob_index.pop(evidence["a"]["case"])
     elif corruption == "reuse":
         records["alias"]["observation_hashes"] = {"full": "9"*64}
+    elif corruption == "sparse_state":
+        records["a"]["state"]["loads"]["state"]["alpha_deg"] = 5.254
+    elif corruption == "sparse_condition":
+        records["a"]["condition"]["speed_m_s"] = 9.
     saved = dict(run_id=run_id, mission={}, mission_result={"records": records}, evidence=evidence,
                  blob_index=blob_index)
     (route / "result.json").write_text(json.dumps(saved), "utf-8")
@@ -332,11 +342,20 @@ def test_mission_dense_evidence_binding_is_scoped_and_independently_available(tm
     elif corruption == "reuse":
         assert native("a")["total_rows"] == 1
         assert "declared direct source" in action("list_results", case_id="alias")["gaps"][0]["reason"]
+    elif corruption in ("sparse_state", "sparse_condition"):
+        with pytest.raises(EvidenceError, match="indexed case, conditions or state"):
+            native("a")
+        point = action("get_operating_point", case_id="a")
+        assert point["case"]["observation_verified"] is False and not point["evidence_ids"]
+        assert point["case"]["support"] == "unavailable"
     else:
         assert native("alias")["source_case_id"] == "a"
 
 
-def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_path):
+@pytest.mark.parametrize("layout", ["bare", "joined", "unknown_joint"])
+def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_path, layout):
+    from hashlib import sha256
+
     from planeopt.fw_successor_store import save_successor_run
     from test_fw_successor_store import _strip
 
@@ -344,18 +363,37 @@ def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_pa
     design.mkdir()
     case_id = "cruise"
     evidence_id = "cruise:native-strips"
-    rows = []
-    for index, (lo, hi, name) in enumerate(((-.5, 0., "wing left"), (0., .5, "wing right"))):
-        rows.append(dict(_strip(index + 1), surface=name, force_wind_n=[0, 0, -.5],
-                         edge_start_xyz_m=[0, lo, 0], edge_end_xyz_m=[0, hi, 0]))
+    intervals = [(-.5, 0., "wing left", .5), (0., .5, "wing right", .5)]
+    if layout != "bare":
+        intervals.extend([(-.6, -.5, "wing left", .1), (.5, .6, "wing right", .1)])
+    rows = [dict(_strip(index + 1), surface=name, force_wind_n=[0, 0, -lift],
+                 edge_start_xyz_m=[0, lo, 0], edge_end_xyz_m=[0, hi, 0])
+            for index, (lo, hi, name, lift) in enumerate(intervals)]
+    hashes = {"sections.json": "0"*64}
+    snapshot = None
+    if layout == "joined":
+        snapshot = tmp_path / "snapshot"
+        geometry = snapshot / "designs" / design.name / "geometry" / "b19"
+        geometry.mkdir(parents=True)
+        sections = {"main": [(i, dict(le_mm=[-i, 0, 0], chord_mm=100, chord_axis=[0, 0, -1]))
+                             for i in (0, 500)]}
+        sections_bytes = json.dumps(sections).encode()
+        hashes["sections.json"] = sha256(sections_bytes).hexdigest()
+        manifest = dict(revision="b19", tail_type="none", wing_key="main", datum_offset_xyz_m=[0, 0, 0],
+                        sections_sha256=hashes["sections.json"],
+                        tip_fin=dict(joint_plane_right={"point_mm": [-500, 0, 0]}))
+        manifest_bytes = json.dumps(manifest).encode()
+        hashes["candidate.json"] = sha256(manifest_bytes).hexdigest()
+        (geometry / "candidate.json").write_bytes(manifest_bytes)
+        (geometry / "sections.json").write_bytes(sections_bytes)
     loads = dict(
         support="available",
         condition=dict(power_mode="off", speed_ms=8., pressure_pa=100000., temperature_k=295.,
-                       density_kg_m3=1.2, thrust_n=0., fins=False),
+                       density_kg_m3=1.2, thrust_n=0., fins=layout != "bare"),
         axes=dict(wind=["along velocity", "right at zero sideslip", "down normal to velocity"],
                   geometry=["aft", "right", "up"]),
         state=dict(alpha_deg=3., pitch_deg=1., roll_deg=0., cg_xyz_m=[.2, 0, 0]),
-        totals=dict(lift_n=1., coefficients=dict(CLtot=.3, Beta=0.)),
+        totals=dict(lift_n=sum(row[3] for row in intervals), coefficients=dict(CLtot=.3, Beta=0.)),
         closure=dict(wind_strip_residual_n=[0., 0., 0.], tolerance_n=.0001),
         solver=dict(method="stock AVL direct trim"),
         strips=rows,
@@ -363,12 +401,12 @@ def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_pa
     fixture = dict(kind="fw_successor", revision="b19",
                    geometry=dict(reference_dimensions=dict(area_m2=.2, span_m=1., chord_m=.2),
                                  surfaces=[dict(name="wing left"), dict(name="wing right")]),
-                   bindings=dict(input_hashes={"sections.json": "0"*64}),
+                   bindings=dict(input_hashes=hashes),
                    cases=[dict(case_id=case_id, status="completed", loads=loads)])
     fields = dict(case_id=case_id, evidence_id=evidence_id)
     comparison = dict(before=dict(run_id="parent", **fields), after=dict(run_id="child", **fields))
     for run_id, extra in [("parent", {}), ("child", dict(parent_run_id="parent", comparison=comparison))]:
-        save_successor_run(design, dict(fixture, run_id=run_id, **extra), inputs=None, artifacts=None,
+        save_successor_run(design, dict(fixture, run_id=run_id, **extra), inputs=snapshot, artifacts=None,
                            check=lambda: None, run_id=run_id)
     filtered = inspect_saved(design, "child", "list_results", quantity="native-strips", support="available")
     assert [item["plot_id"] for item in filtered["plots"]] == [evidence_id]
@@ -376,4 +414,77 @@ def test_native_m1_and_successor_child_comparison_surfaces_matching_plots(tmp_pa
     assert item["other_run_id"] == "parent"
     result = inspect_saved(design, "child", "compare_distributions", **fields, other_run_id="parent",
                            other_case_id=case_id, other_evidence_id=evidence_id)
-    assert result["overlay_allowed"] and result["center_share_delta_pp"] == 0.
+    if layout == "unknown_joint":
+        assert not result["overlay_allowed"]
+        assert any(gap.get("reason") == "unverified_main_wing_fin_boundary" for gap in result["gaps"])
+    else:
+        assert result["overlay_allowed"] and result["center_share_delta_pp"] == 0.
+        assert result["a"]["native_wing_total_n"] == 1.
+        assert result["a"]["fin_loads_n"] == ({} if layout == "bare" else {
+            "tip_blend_or_fin left": .1, "tip_blend_or_fin right": .1,
+        })
+
+
+def test_direct_mission_stability_read_preserves_nested_id_binding(tmp_path):
+    from planeopt.mvp_server import mission_stability_summary
+
+    design = tmp_path / "design"
+    route = design / "runs" / "direct"
+    route.mkdir(parents=True)
+    fixture = dict(schema="fw-direct-mission-m3-v1", identity_data={"run_id": "direct"}, records={},
+                   omitted=["warm-expected.cruise.forward.off"])
+    index = route / "result.json"
+    index.write_text(json.dumps(fixture), "utf-8")
+    summary = mission_stability_summary(design, "direct")
+    assert summary["run_id_verified"] and not summary["owner_verified"]
+    assert summary["cruise_stability"]["W6"]["counts"]["unresolved"] == 1
+    assert inspect_saved(design, "direct", "list_results")["run"]["kind"] == "mission"
+    fixture["identity_data"]["run_id"] = "stale"
+    index.write_text(json.dumps(fixture), "utf-8")
+    with pytest.raises(EvidenceError, match="identity or owner"):
+        mission_stability_summary(design, "direct")
+
+
+@pytest.mark.parametrize("swap", [None, "raw_only", "captured_state"])
+def test_raw_mission_artifact_rejects_bytes_or_captured_state_from_another_case(tmp_path, swap):
+    import gzip
+    from hashlib import sha256
+    from zipfile import ZipFile
+
+    from planeopt.fw_results_adapters import saved_fingerprint
+
+    design = tmp_path / "design"
+    route = design / "runs" / "mission"
+    route.mkdir(parents=True)
+    records, evidence, blob_index = {}, {}, {}
+    with ZipFile(route / "evidence-000.zip", "w") as archive:
+        def put(raw):
+            content = json.dumps(raw).encode() if isinstance(raw, dict) else raw
+            key = sha256(content).hexdigest()
+            archive.writestr(key, gzip.compress(content))
+            blob_index[key] = "evidence-000.zip"
+            return key
+
+        for case_id in ("aft", "forward"):
+            raw = put(f"AVL totals for {case_id}".encode())
+            state = dict(status="supported", state_id=15, avl=dict(source_sha256={"totals.txt": raw}))
+            case = dict(id=case_id, execution="dispatched", counts=dict(operating_points=1), state=state,
+                        observation_hashes={"full": saved_fingerprint(state)})
+            records[case_id] = case
+            evidence[case_id] = dict(case=put(case), attempts={"15": dict(state=put(state), native={"totals.txt": raw})})
+    aft, forward = (evidence[key]["attempts"]["15"] for key in ("aft", "forward"))
+    if swap is not None:
+        aft["native"]["totals.txt"] = forward["native"]["totals.txt"]
+    if swap == "captured_state":
+        aft["state"] = forward["state"]
+    saved = dict(mission_result={"records": records}, evidence=evidence, blob_index=blob_index)
+    (route / "result.json").write_text(json.dumps(saved), "utf-8")
+    def read(case_id):
+        return inspect_saved(design, "mission", "get_raw_solver_output", case_id=case_id, artifact_id="15:totals.txt")
+
+    assert b64decode(read("forward")["data"]) == b"AVL totals for forward"
+    if swap:
+        with pytest.raises(EvidenceError, match="captured AVL state and owning case"):
+            read("aft")
+    else:
+        assert b64decode(read("aft")["data"]) == b"AVL totals for aft"

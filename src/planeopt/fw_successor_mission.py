@@ -6,6 +6,7 @@ import json
 from math import isclose
 from time import perf_counter
 
+from .fw_results_observation import observation_summary
 from .fw_successor_mission_roll import ROLL_CALL_LIMIT, coefficients, solve_roll
 from .fw_successor_roster import _finite, build_roster
 from .fw_successor_stability import summarize_cruise_stability
@@ -15,20 +16,10 @@ from .mvp_fw_screen import _normalized_margin
 
 
 LEVELS = ("low", "expected", "high")
-DENSE_EVIDENCE = {"strips", "strip_profile", "strip_rows"}
 
 
 def fingerprint(data):
     return sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest()
-
-
-def observation_summary(value):
-    """Retain the portable observation used by the benchmark batch transport."""
-    if isinstance(value, dict):
-        return {key: observation_summary(item) for key, item in value.items() if key not in DENSE_EVIDENCE}
-    if isinstance(value, (list, tuple)):
-        return [observation_summary(item) for item in value]
-    return value
 
 
 def _observation_hashes(state):
