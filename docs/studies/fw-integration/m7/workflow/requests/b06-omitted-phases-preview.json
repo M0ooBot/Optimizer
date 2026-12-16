@@ -1,0 +1,15 @@
+{
+  "name": "screen_design",
+  "arguments": {
+    "design_folder": "flying-wing-1",
+    "candidate_revision": "b06",
+    "engine": "fw-successor-routine-v1",
+    "configuration": "stock-direct-v1",
+    "compute": {
+      "mode": "custom",
+      "cpu_limit": 8,
+      "use_accelerators": false
+    },
+    "preview": true
+  }
+}
