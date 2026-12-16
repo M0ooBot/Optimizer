@@ -1,0 +1,486 @@
+{
+  "native_calls": 0,
+  "parent": {
+    "cruise_speed_m_s": 12.0,
+    "expected_atmosphere": {
+      "day": "warm",
+      "density_altitude_m": null,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05,
+      "input": "pressure_temperature",
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15
+    },
+    "fast_speed_m_s": 16.0,
+    "flow5_geometry_qualified": false,
+    "forward_and_aft": [
+      {
+        "battery_x_m": 0.105,
+        "battery_xyz_m": [
+          0.105,
+          0.0,
+          0.0
+        ],
+        "cg_xyz_m": [
+          0.23824579638711324,
+          2.230890305371929e-20,
+          0.003509832401928465
+        ],
+        "id": "pack_forward",
+        "inertia_kg_m2": [
+          [
+            0.04001055272052145,
+            -2.554279052911999e-21,
+            -0.00046673292378036327
+          ],
+          [
+            -2.554279052911999e-21,
+            0.009361166968419286,
+            -2.217499863680471e-22
+          ],
+          [
+            -0.00046673292378036327,
+            -2.217499863680471e-22,
+            0.049217196667834584
+          ]
+        ],
+        "mass_input_gaps": [],
+        "mass_kg": 0.8146415113098462
+      },
+      {
+        "battery_x_m": 0.15,
+        "battery_xyz_m": [
+          0.15,
+          0.0,
+          0.0
+        ],
+        "cg_xyz_m": [
+          0.24650403010906413,
+          2.230890305371929e-20,
+          0.003509832401928465
+        ],
+        "id": "pack_aft",
+        "inertia_kg_m2": [
+          [
+            0.04001055272052145,
+            -2.3072821566289165e-21,
+            -0.00044312052629638947
+          ],
+          [
+            -2.3072821566289165e-21,
+            0.007815525010666255,
+            -2.217499863680471e-22
+          ],
+          [
+            -0.00044312052629638947,
+            -2.217499863680471e-22,
+            0.047671554710081554
+          ]
+        ],
+        "mass_input_gaps": [],
+        "mass_kg": 0.8146415113098462
+      }
+    ],
+    "grid_placement_ids": [
+      "grid-0",
+      "grid-1",
+      "grid-2",
+      "grid-3",
+      "grid-4",
+      "grid-5",
+      "grid-6",
+      "grid-7",
+      "grid-8",
+      "grid-9",
+      "grid-10",
+      "grid-11",
+      "grid-12",
+      "grid-13",
+      "grid-14",
+      "grid-15",
+      "grid-16"
+    ],
+    "input_sha256": {
+      "candidate_manifest": "a27f20f31ffdd8af9959c35631270acd795d107455a33374903351dfe0a6773d",
+      "catalog": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+      "intent": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+      "workbook": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+    },
+    "launch_speed_m_s": [
+      8,
+      10
+    ],
+    "logical_case_count": 155,
+    "low_speed_m_s": 8,
+    "method": "stock-direct-v1",
+    "reference": {
+      "area_m2": 0.220856426573519,
+      "chord_m": 0.2483990362921582,
+      "coordinates": "geometry: x aft, y right, z up",
+      "moment_reference": "actual installed CG in geometry axes",
+      "span_m": 1.2040000006804754
+    },
+    "revision": "b06",
+    "sections_sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+    "solver_free_plan_sha256": "83252a0ffd314fa1812531081064ca2e1da629b2cbcff7e1cf0c361aab1ff8c3",
+    "uncut_installation": {
+      "W10": "open",
+      "W9": "open",
+      "cutout": {
+        "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+        "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+        "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+        "required_disc_clearance_mm": 15,
+        "state": "unresolved"
+      },
+      "frame": "geometry: x aft, y right, z up",
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "method": "root chord axial projection screen",
+        "motor": "possible_overlap",
+        "root_chord_x_bounds_m": [
+          0.0,
+          0.36400000858729237
+        ]
+      },
+      "model": "uncut",
+      "motor": {
+        "catalog_id": "tmotor-mn2806-evo-650",
+        "envelope_x_bounds_m": [
+          0.35290000000000005,
+          0.3789
+        ],
+        "part_id": "motor",
+        "rotation_xyz_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "station_xyz_m": [
+          0.3687,
+          0.0,
+          0.016
+        ],
+        "thrust_axis_xyz": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "thrust_point_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ]
+      },
+      "propeller_disc": {
+        "axis_xyz": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+        "diameter_mm": 254.0,
+        "geometry_basis": "nominal zero-thickness disc",
+        "part_id": "prop",
+        "rotation_xyz_deg": null,
+        "station_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ],
+        "sweep_endpoints_xyz_m": null,
+        "sweep_x_bounds_m": [
+          0.401,
+          0.401
+        ]
+      }
+    },
+    "washout_deg": 2.5
+  },
+  "planning_memory_mib": 8192,
+  "planning_workers": 5,
+  "schema": "fw-m7-b06-rebind-v1",
+  "source_commit": "0cc24c4a122885c07a5ffc4e9c1c4145e2b3c5ae",
+  "source_geometry_audit": {
+    "converter_commit": "d77bbdf45a8c0aa92efbc2a3d3007cfe4f904105",
+    "coupled_fin": {
+      "parent_fin_sections": 37,
+      "parent_joint": {
+        "cap": {
+          "id": "fin_cap",
+          "projected_semispan_mm": 602.0000003402378
+        },
+        "joint_plane_right": {
+          "point_mm": [
+            -466.0915558812185,
+            0.0,
+            -258.8635203014241
+          ],
+          "unit_normal": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "sections_key": "fin_right"
+      },
+      "variant_fin_sections": 37,
+      "variant_joint": {
+        "cap": {
+          "id": "fin_cap",
+          "projected_semispan_mm": 602.0000002305668
+        },
+        "joint_plane_right": {
+          "point_mm": [
+            -465.18920680640434,
+            0.0,
+            -258.46425079929395
+          ],
+          "unit_normal": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "sections_key": "fin_right"
+      }
+    },
+    "historical_parent_frame_max_delta": {
+      "millimetres": 0.0,
+      "unitless": 0.0
+    },
+    "parameter": "wing.washout_deg",
+    "parent_export_s": 34.17477588201291,
+    "parent_value": 2.5,
+    "proposal_commit": "eb60101e60a0ce74956dbdd58384872d18658292",
+    "proposal_path": "docs/studies/fw-integration/m7/workflow/B06-PROPOSAL.md",
+    "proposal_sha256": "f24b66f8abd32719eb0f826bf423efbf53d120f34f6dc15832c2e6cf8630a283",
+    "revised_value": 3.5,
+    "root_and_nominal_tip": {
+      "mirrored_incidence_change_deg": {
+        "left": [
+          0.0,
+          -1.0000000000000004
+        ],
+        "right": [
+          0.0,
+          -1.0000000000000004
+        ]
+      },
+      "panel_span_mm": 452.0,
+      "parent_incidence_deg": [
+        -0.0,
+        -2.5
+      ],
+      "variant_incidence_deg": [
+        -0.0,
+        -3.5000000000000004
+      ]
+    },
+    "section_sha256": {
+      "historical": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+      "replay": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+      "variant": "5b3cefc0da11f00e489565889de73a5035abcbea307631e50f06a6bc5627d384"
+    },
+    "variant_export_s": 35.32973147102166,
+    "wingbuilder_commit": "06946dcab3d137175d2a87506b2701c41cf45dd1"
+  },
+  "source_geometry_audit_sha256": "ee2b84f7ac011c095163bddfe6ba14336823a5085945963a5c086e0bdaef6165",
+  "variant": {
+    "cruise_speed_m_s": 12.0,
+    "expected_atmosphere": {
+      "day": "warm",
+      "density_altitude_m": null,
+      "density_kg_m3": 1.1828451563007547,
+      "dynamic_viscosity_pa_s": 1.8134058821488238e-05,
+      "input": "pressure_temperature",
+      "pressure_pa": 99535.95631091257,
+      "temperature_k": 293.15
+    },
+    "fast_speed_m_s": 16.0,
+    "flow5_geometry_qualified": false,
+    "forward_and_aft": [
+      {
+        "battery_x_m": 0.105,
+        "battery_xyz_m": [
+          0.105,
+          0.0,
+          0.0
+        ],
+        "cg_xyz_m": [
+          0.23800523333067677,
+          2.2338534210897282e-20,
+          0.0036795018205740978
+        ],
+        "id": "pack_forward",
+        "inertia_kg_m2": [
+          [
+            0.03967375342290121,
+            -2.55741133355182e-21,
+            -0.0004787445433039745
+          ],
+          [
+            -2.55741133355182e-21,
+            0.009321625786222384,
+            -2.1975333300281026e-22
+          ],
+          [
+            -0.0004787445433039745,
+            -2.1975333300281026e-22,
+            0.048841875323883635
+          ]
+        ],
+        "mass_input_gaps": [],
+        "mass_kg": 0.8135609224745428
+      },
+      {
+        "battery_x_m": 0.15,
+        "battery_xyz_m": [
+          0.15,
+          0.0,
+          0.0
+        ],
+        "cg_xyz_m": [
+          0.24627443581343308,
+          2.2338534210897282e-20,
+          0.0036795018205740978
+        ],
+        "id": "pack_aft",
+        "inertia_kg_m2": [
+          [
+            0.03967375342290121,
+            -2.3101570852784033e-21,
+            -0.0004539906948060622
+          ],
+          [
+            -2.3101570852784033e-21,
+            0.007779146812055386,
+            -2.1975333300281026e-22
+          ],
+          [
+            -0.0004539906948060622,
+            -2.1975333300281026e-22,
+            0.04729939634971663
+          ]
+        ],
+        "mass_input_gaps": [],
+        "mass_kg": 0.8135609224745428
+      }
+    ],
+    "grid_placement_ids": [
+      "grid-0",
+      "grid-1",
+      "grid-2",
+      "grid-3",
+      "grid-4",
+      "grid-5",
+      "grid-6",
+      "grid-7",
+      "grid-8",
+      "grid-9",
+      "grid-10",
+      "grid-11",
+      "grid-12",
+      "grid-13",
+      "grid-14",
+      "grid-15",
+      "grid-16"
+    ],
+    "input_sha256": {
+      "candidate_manifest": "21d8beed746cb1a0e9c0ffd08dba0422a607bb23b3bed1c50e696d578c846d45",
+      "catalog": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+      "intent": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+      "workbook": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+    },
+    "launch_speed_m_s": [
+      8,
+      10
+    ],
+    "logical_case_count": 155,
+    "low_speed_m_s": 8,
+    "method": "stock-direct-v1",
+    "reference": {
+      "area_m2": 0.2205413184922304,
+      "chord_m": 0.24850360616695724,
+      "coordinates": "geometry: x aft, y right, z up",
+      "moment_reference": "actual installed CG in geometry axes",
+      "span_m": 1.2040000004611335
+    },
+    "revision": "b06m7",
+    "sections_sha256": "5b3cefc0da11f00e489565889de73a5035abcbea307631e50f06a6bc5627d384",
+    "solver_free_plan_sha256": "887461f7bb47a24e569f883856db587d147fc404ce7ab1568877eed6c70a0dee",
+    "uncut_installation": {
+      "W10": "open",
+      "W9": "open",
+      "cutout": {
+        "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+        "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+        "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+        "required_disc_clearance_mm": 15,
+        "state": "unresolved"
+      },
+      "frame": "geometry: x aft, y right, z up",
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "method": "root chord axial projection screen",
+        "motor": "possible_overlap",
+        "root_chord_x_bounds_m": [
+          0.0,
+          0.36400000858729237
+        ]
+      },
+      "model": "uncut",
+      "motor": {
+        "catalog_id": "tmotor-mn2806-evo-650",
+        "envelope_x_bounds_m": [
+          0.35290000000000005,
+          0.3789
+        ],
+        "part_id": "motor",
+        "rotation_xyz_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "station_xyz_m": [
+          0.3687,
+          0.0,
+          0.016
+        ],
+        "thrust_axis_xyz": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "thrust_point_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ]
+      },
+      "propeller_disc": {
+        "axis_xyz": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+        "diameter_mm": 254.0,
+        "geometry_basis": "nominal zero-thickness disc",
+        "part_id": "prop",
+        "rotation_xyz_deg": null,
+        "station_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ],
+        "sweep_endpoints_xyz_m": null,
+        "sweep_x_bounds_m": [
+          0.401,
+          0.401
+        ]
+      }
+    },
+    "washout_deg": 3.5
+  }
+}
