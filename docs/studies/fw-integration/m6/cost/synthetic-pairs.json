@@ -1,0 +1,1457 @@
+{
+  "schema": "fw-m6-synthetic-capture-pair-v1",
+  "synthetic": true,
+  "rows_per_attempt": 8193,
+  "samples": [
+    {
+      "label": "cold",
+      "capture": "on",
+      "run_id": "cold-on",
+      "status": "completed",
+      "metrics": {
+        "publication_s": 0.8567482430080418,
+        "staging_s": 0.8543447679840028,
+        "evidence_bytes": 510281,
+        "publication_peak_python_bytes": 482927
+      },
+      "capture_timing": {
+        "elapsed_s": 0.8567482430080418,
+        "rss_before_bytes": 49344512,
+        "rss_after_bytes": 50159616
+      },
+      "bytes": {
+        "index_bytes": 50854,
+        "unique_object_bytes": 459427,
+        "unique_objects": 258,
+        "object_references": 387,
+        "evidence_bytes": 510281,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": {
+        "first_page": {
+          "repeated": [
+            {
+              "elapsed_s": 0.02074615698074922,
+              "rss_before_bytes": 50466816,
+              "rss_after_bytes": 50987008
+            },
+            {
+              "elapsed_s": 0.0009554389980621636,
+              "rss_before_bytes": 50987008,
+              "rss_after_bytes": 51081216
+            },
+            {
+              "elapsed_s": 0.0006551700062118471,
+              "rss_before_bytes": 51081216,
+              "rss_after_bytes": 51081216
+            },
+            {
+              "elapsed_s": 0.0005394740146584809,
+              "rss_before_bytes": 51081216,
+              "rss_after_bytes": 51085312
+            },
+            {
+              "elapsed_s": 0.0005467979935929179,
+              "rss_before_bytes": 51085312,
+              "rss_after_bytes": 51085312
+            }
+          ],
+          "median_elapsed_s": 0.0006551700062118471,
+          "rows": 64,
+          "total_rows": 8193,
+          "response_sha256": "7ee791f55807cd9425a7f8598a1ed5ed5697f7d910973babce91e442e420124d",
+          "page_sha256": "7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7",
+          "decoded_values_equal": true,
+          "peak_python_allocated_bytes": 8607226,
+          "files_opened": {
+            "result.json": 1,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50854,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1770
+          },
+          "content_bytes_read": 52624
+        },
+        "tail_page": {
+          "page_sha256": "f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae",
+          "rows": 1,
+          "peak_python_allocated_bytes": 8595774,
+          "files_opened": {
+            "result.json": 1,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50854,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 221
+          },
+          "content_bytes_read": 51075
+        },
+        "pages": 129,
+        "page_lengths": [
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          1
+        ],
+        "total_rows": 8193,
+        "lossless": true,
+        "full_series_elapsed_s": 0.09347662900108844,
+        "outlier": {
+          "strip_id": 38,
+          "lift_n": 1.2
+        }
+      },
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69771264,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    },
+    {
+      "label": "cold",
+      "capture": "off",
+      "run_id": "cold-off",
+      "status": "inconclusive",
+      "metrics": {
+        "publication_s": 0.0019325040047988296,
+        "staging_s": 0.0016276919923257083,
+        "evidence_bytes": 1190,
+        "publication_peak_python_bytes": 51294
+      },
+      "capture_timing": {
+        "elapsed_s": 0.0019325040047988296,
+        "rss_before_bytes": 49336320,
+        "rss_after_bytes": 49598464
+      },
+      "bytes": {
+        "index_bytes": 1190,
+        "unique_object_bytes": 0,
+        "unique_objects": 0,
+        "object_references": 0,
+        "evidence_bytes": 1190,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": null,
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69763072,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    },
+    {
+      "label": "warm-1",
+      "capture": "on",
+      "run_id": "warm-1-on",
+      "status": "completed",
+      "metrics": {
+        "publication_s": 0.8757472459983546,
+        "staging_s": 0.8732557040057145,
+        "evidence_bytes": 510283,
+        "publication_peak_python_bytes": 468044
+      },
+      "capture_timing": {
+        "elapsed_s": 0.8757472459983546,
+        "rss_before_bytes": 52318208,
+        "rss_after_bytes": 52318208
+      },
+      "bytes": {
+        "index_bytes": 50856,
+        "unique_object_bytes": 459427,
+        "unique_objects": 258,
+        "object_references": 387,
+        "evidence_bytes": 510283,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": {
+        "first_page": {
+          "repeated": [
+            {
+              "elapsed_s": 0.0007445450173690915,
+              "rss_before_bytes": 52318208,
+              "rss_after_bytes": 52383744
+            },
+            {
+              "elapsed_s": 0.0005918579990975559,
+              "rss_before_bytes": 52383744,
+              "rss_after_bytes": 52457472
+            },
+            {
+              "elapsed_s": 0.0005113479855936021,
+              "rss_before_bytes": 52457472,
+              "rss_after_bytes": 52457472
+            },
+            {
+              "elapsed_s": 0.0006078169972170144,
+              "rss_before_bytes": 52457472,
+              "rss_after_bytes": 52469760
+            },
+            {
+              "elapsed_s": 0.000519673980306834,
+              "rss_before_bytes": 52469760,
+              "rss_after_bytes": 52469760
+            }
+          ],
+          "median_elapsed_s": 0.0005918579990975559,
+          "rows": 64,
+          "total_rows": 8193,
+          "response_sha256": "e1a857f0c20edc71522ff6a9a06e05782b68ee64e4a2563c1b91ae8fba2f0e53",
+          "page_sha256": "7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7",
+          "decoded_values_equal": true,
+          "peak_python_allocated_bytes": 8597064,
+          "files_opened": {
+            "result.json": 1,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50856,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1770
+          },
+          "content_bytes_read": 52626
+        },
+        "tail_page": {
+          "page_sha256": "f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae",
+          "rows": 1,
+          "peak_python_allocated_bytes": 8593724,
+          "files_opened": {
+            "result.json": 1,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50856,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 221
+          },
+          "content_bytes_read": 51077
+        },
+        "pages": 129,
+        "page_lengths": [
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          1
+        ],
+        "total_rows": 8193,
+        "lossless": true,
+        "full_series_elapsed_s": 0.08941843098727986,
+        "outlier": {
+          "strip_id": 38,
+          "lift_n": 1.2
+        }
+      },
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69771264,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    },
+    {
+      "label": "warm-1",
+      "capture": "off",
+      "run_id": "warm-1-off",
+      "status": "inconclusive",
+      "metrics": {
+        "publication_s": 0.0016414560086559504,
+        "staging_s": 0.0013383759942371398,
+        "evidence_bytes": 1192,
+        "publication_peak_python_bytes": 48697
+      },
+      "capture_timing": {
+        "elapsed_s": 0.0016414560086559504,
+        "rss_before_bytes": 50905088,
+        "rss_after_bytes": 50905088
+      },
+      "bytes": {
+        "index_bytes": 1192,
+        "unique_object_bytes": 0,
+        "unique_objects": 0,
+        "object_references": 0,
+        "evidence_bytes": 1192,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": null,
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69763072,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    },
+    {
+      "label": "warm-2",
+      "capture": "off",
+      "run_id": "warm-2-off",
+      "status": "inconclusive",
+      "metrics": {
+        "publication_s": 0.001579652016516775,
+        "staging_s": 0.0012709360162261873,
+        "evidence_bytes": 1192,
+        "publication_peak_python_bytes": 44825
+      },
+      "capture_timing": {
+        "elapsed_s": 0.001579652016516775,
+        "rss_before_bytes": 51023872,
+        "rss_after_bytes": 51023872
+      },
+      "bytes": {
+        "index_bytes": 1192,
+        "unique_object_bytes": 0,
+        "unique_objects": 0,
+        "object_references": 0,
+        "evidence_bytes": 1192,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": null,
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69763072,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    },
+    {
+      "label": "warm-2",
+      "capture": "on",
+      "run_id": "warm-2-on",
+      "status": "completed",
+      "metrics": {
+        "publication_s": 0.8469920729985461,
+        "staging_s": 0.8441820649895817,
+        "evidence_bytes": 510283,
+        "publication_peak_python_bytes": 462780
+      },
+      "capture_timing": {
+        "elapsed_s": 0.8469920729985461,
+        "rss_before_bytes": 53440512,
+        "rss_after_bytes": 53612544
+      },
+      "bytes": {
+        "index_bytes": 50856,
+        "unique_object_bytes": 459427,
+        "unique_objects": 258,
+        "object_references": 387,
+        "evidence_bytes": 510283,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": {
+        "first_page": {
+          "repeated": [
+            {
+              "elapsed_s": 0.0007945809920784086,
+              "rss_before_bytes": 53612544,
+              "rss_after_bytes": 53673984
+            },
+            {
+              "elapsed_s": 0.00057991300127469,
+              "rss_before_bytes": 53673984,
+              "rss_after_bytes": 53673984
+            },
+            {
+              "elapsed_s": 0.0005322560027707368,
+              "rss_before_bytes": 53673984,
+              "rss_after_bytes": 53673984
+            },
+            {
+              "elapsed_s": 0.0005665790231432766,
+              "rss_before_bytes": 53673984,
+              "rss_after_bytes": 53673984
+            },
+            {
+              "elapsed_s": 0.0005221060127951205,
+              "rss_before_bytes": 53673984,
+              "rss_after_bytes": 53673984
+            }
+          ],
+          "median_elapsed_s": 0.0005665790231432766,
+          "rows": 64,
+          "total_rows": 8193,
+          "response_sha256": "d735cbfffa3ff9ec12f7829205cfdeaf11b2f2c1e177ace1ad9571ac0cc155dd",
+          "page_sha256": "7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7",
+          "decoded_values_equal": true,
+          "peak_python_allocated_bytes": 8596558,
+          "files_opened": {
+            "result.json": 1,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50856,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1770
+          },
+          "content_bytes_read": 52626
+        },
+        "tail_page": {
+          "page_sha256": "f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae",
+          "rows": 1,
+          "peak_python_allocated_bytes": 8593576,
+          "files_opened": {
+            "result.json": 1,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50856,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 221
+          },
+          "content_bytes_read": 51077
+        },
+        "pages": 129,
+        "page_lengths": [
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          1
+        ],
+        "total_rows": 8193,
+        "lossless": true,
+        "full_series_elapsed_s": 0.08947901800274849,
+        "outlier": {
+          "strip_id": 38,
+          "lift_n": 1.2
+        }
+      },
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69771264,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    },
+    {
+      "label": "warm-3",
+      "capture": "on",
+      "run_id": "warm-3-on",
+      "status": "completed",
+      "metrics": {
+        "publication_s": 0.8421982389991172,
+        "staging_s": 0.8394762639945839,
+        "evidence_bytes": 510283,
+        "publication_peak_python_bytes": 462756
+      },
+      "capture_timing": {
+        "elapsed_s": 0.8421982389991172,
+        "rss_before_bytes": 53719040,
+        "rss_after_bytes": 54333440
+      },
+      "bytes": {
+        "index_bytes": 50856,
+        "unique_object_bytes": 459427,
+        "unique_objects": 258,
+        "object_references": 387,
+        "evidence_bytes": 510283,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": {
+        "first_page": {
+          "repeated": [
+            {
+              "elapsed_s": 0.0007428819953929633,
+              "rss_before_bytes": 54333440,
+              "rss_after_bytes": 54394880
+            },
+            {
+              "elapsed_s": 0.0005967539909761399,
+              "rss_before_bytes": 54394880,
+              "rss_after_bytes": 54394880
+            },
+            {
+              "elapsed_s": 0.0005257000157143921,
+              "rss_before_bytes": 54394880,
+              "rss_after_bytes": 54394880
+            },
+            {
+              "elapsed_s": 0.0005151149816811085,
+              "rss_before_bytes": 54394880,
+              "rss_after_bytes": 54394880
+            },
+            {
+              "elapsed_s": 0.0005514149961527437,
+              "rss_before_bytes": 54394880,
+              "rss_after_bytes": 54394880
+            }
+          ],
+          "median_elapsed_s": 0.0005514149961527437,
+          "rows": 64,
+          "total_rows": 8193,
+          "response_sha256": "b6a0385a56101d82602bf092ddd5022508278cb34da41ccc257e4177a8073212",
+          "page_sha256": "7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7",
+          "decoded_values_equal": true,
+          "peak_python_allocated_bytes": 8596438,
+          "files_opened": {
+            "result.json": 1,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50856,
+            "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1770
+          },
+          "content_bytes_read": 52626
+        },
+        "tail_page": {
+          "page_sha256": "f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae",
+          "rows": 1,
+          "peak_python_allocated_bytes": 8594288,
+          "files_opened": {
+            "result.json": 1,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 1
+          },
+          "bytes_by_file": {
+            "result.json": 50856,
+            "objects/f62b94b45471cdd69a29f9c45ca7bb98290a597c90027bdace45678730ba93ae": 221
+          },
+          "content_bytes_read": 51077
+        },
+        "pages": 129,
+        "page_lengths": [
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          64,
+          1
+        ],
+        "total_rows": 8193,
+        "lossless": true,
+        "full_series_elapsed_s": 0.10226075298851356,
+        "outlier": {
+          "strip_id": 38,
+          "lift_n": 1.2
+        }
+      },
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69771264,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    },
+    {
+      "label": "warm-3",
+      "capture": "off",
+      "run_id": "warm-3-off",
+      "status": "inconclusive",
+      "metrics": {
+        "publication_s": 0.0022599080111831427,
+        "staging_s": 0.001958862994797528,
+        "evidence_bytes": 1191,
+        "publication_peak_python_bytes": 44801
+      },
+      "capture_timing": {
+        "elapsed_s": 0.0022599080111831427,
+        "rss_before_bytes": 51040256,
+        "rss_after_bytes": 51040256
+      },
+      "bytes": {
+        "index_bytes": 1191,
+        "unique_object_bytes": 0,
+        "unique_objects": 0,
+        "object_references": 0,
+        "evidence_bytes": 1191,
+        "input_snapshot_bytes": 102,
+        "input_snapshot_files": 1
+      },
+      "source_summary_sha256": "82dcbfef4d360bad613237f3e6e7c031b66a4e96a31bf7471f739f6c65ae8965",
+      "attempts": [
+        {
+          "attempt_id": "attempt-1",
+          "status": "failed"
+        },
+        {
+          "attempt_id": "attempt-2",
+          "status": "verified",
+          "retry_of": "attempt-1"
+        }
+      ],
+      "recorded_solver_counts": {
+        "native_invocations": 2,
+        "retries": 1
+      },
+      "pages": null,
+      "inspection_environment": {
+        "python": "3.12.14",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "affinity": [
+          19
+        ],
+        "math_threads": {
+          "OMP_NUM_THREADS": "1",
+          "OMP_THREAD_LIMIT": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "BLIS_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "versions": {
+          "matplotlib": "3.11.1",
+          "psutil": "7.2.2"
+        },
+        "implementation_sha256": {
+          "fw_results.py": "f2862d94bcaf68770920a5eb8e6008636ddbd68ae62c0ef1f330448269ca0f71",
+          "fw_results_adapters.py": "fef21f16585b359b278fda6d2b9d87d222c7982c6e3501379043b1e60e96691c",
+          "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+        },
+        "process_peak_rss_bytes": 69763072,
+        "harness_sha256": "9f8161adc19d5be2c77019dc6cbebd425b33fd6298b5bc8fd4a1a12d1c9107e3",
+        "solver_calls": 0,
+        "auxiliary_processes": []
+      }
+    }
+  ],
+  "startup": [
+    {
+      "capture": "on",
+      "startup_s": 0.34695454200846143,
+      "payload_sha256": "9fce03e75389255657826eb93be6626caea4096f8cd673e9bbb3ac41cce52221"
+    },
+    {
+      "capture": "off",
+      "startup_s": 0.34788858497631736,
+      "payload_sha256": "9fce03e75389255657826eb93be6626caea4096f8cd673e9bbb3ac41cce52221"
+    }
+  ],
+  "paired": [
+    {
+      "label": "cold",
+      "on_minus_off": {
+        "publication_s": 0.8548157390032429,
+        "staging_s": 0.8527170759916771,
+        "evidence_bytes": 509091,
+        "publication_peak_python_bytes": 431633
+      }
+    },
+    {
+      "label": "warm-1",
+      "on_minus_off": {
+        "publication_s": 0.8741057899896987,
+        "staging_s": 0.8719173280114774,
+        "evidence_bytes": 509091,
+        "publication_peak_python_bytes": 419347
+      }
+    },
+    {
+      "label": "warm-2",
+      "on_minus_off": {
+        "publication_s": 0.8454124209820293,
+        "staging_s": 0.8429111289733555,
+        "evidence_bytes": 509091,
+        "publication_peak_python_bytes": 417955
+      }
+    },
+    {
+      "label": "warm-3",
+      "on_minus_off": {
+        "publication_s": 0.839938330987934,
+        "staging_s": 0.8375174009997863,
+        "evidence_bytes": 509092,
+        "publication_peak_python_bytes": 417955
+      }
+    }
+  ],
+  "warm_on_minus_off": {
+    "publication_s": {
+      "count": 3,
+      "median": 0.8454124209820293,
+      "minimum": 0.839938330987934,
+      "maximum": 0.8741057899896987
+    },
+    "staging_s": {
+      "count": 3,
+      "median": 0.8429111289733555,
+      "minimum": 0.8375174009997863,
+      "maximum": 0.8719173280114774
+    },
+    "evidence_bytes": {
+      "count": 3,
+      "median": 509091,
+      "minimum": 509091,
+      "maximum": 509092
+    },
+    "publication_peak_python_bytes": {
+      "count": 3,
+      "median": 417955,
+      "minimum": 417955,
+      "maximum": 419347
+    }
+  },
+  "solver_calls": 0,
+  "timing_basis": "Store publication only, including Python allocation tracking in both arms. The first publication per fresh process is cold. File caches were not flushed."
+}

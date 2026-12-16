@@ -8,7 +8,9 @@ import tarfile
 
 import pytest
 
-from tools.fw_m6_cost import SolverGuard, _bound_trace_telemetry, _trace_sample, summarize, synthetic
+from tools.fw_m6_cost import (
+    SolverGuard, _bound_trace_telemetry, _trace_sample, summarize, synthetic, synthetic_paired,
+)
 from tools.fw_successor_benchmark import ORDER
 
 
@@ -102,3 +104,30 @@ def test_trace_sample_refuses_telemetry_mutations(cold_off_index, section, field
     tampered["result"][section][field] = value
     with pytest.raises(ValueError, match=error):
         _trace_sample(tampered, folder, SolverGuard(), page_repeats=1)
+
+
+def test_paired_synthetic_publication_replays_shared_retries_and_control(tmp_path):
+    report = synthetic_paired(tmp_path, count=129, page_repeats=2)
+    samples = report["samples"]
+    assert [(row["label"], row["capture"]) for row in samples] == list(ORDER)
+    assert len({arm["payload_sha256"] for arm in report["startup"]}) == 1
+    assert len({row["source_summary_sha256"] for row in samples}) == 1
+    assert report["solver_calls"] == 0
+    for row in samples:
+        assert row["metrics"]["publication_s"] > row["metrics"]["staging_s"] > 0
+        assert row["metrics"]["publication_peak_python_bytes"] > 0
+        assert [attempt["attempt_id"] for attempt in row["attempts"]] == ["attempt-1", "attempt-2"]
+        assert row["recorded_solver_counts"] == {"native_invocations": 2, "retries": 1}
+        if row["capture"] == "on":
+            assert row["status"] == "completed"
+            assert row["bytes"]["unique_objects"] == 6
+            pages = row["pages"]
+            assert pages["page_lengths"] == [64, 64, 1] and pages["lossless"]
+            assert pages["tail_page"]["files_opened"] == {
+                "result.json": 1, f"objects/{pages['tail_page']['page_sha256']}": 1,
+            }
+            assert pages["outlier"] == {"strip_id": 38, "lift_n": 1.2}
+        else:
+            assert row["status"] == "inconclusive"
+            assert row["bytes"]["unique_objects"] == 0 and row["pages"] is None
+    assert all(pair["on_minus_off"]["evidence_bytes"] > 0 for pair in report["paired"])

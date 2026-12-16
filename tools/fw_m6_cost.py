@@ -4,16 +4,17 @@ import argparse
 import base64
 import builtins
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 from importlib.metadata import version
 import io
 import json
-from math import isfinite
+from math import fsum, isfinite
 import os
 from pathlib import Path
 import platform
 from statistics import median
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -409,10 +410,8 @@ def _strip(i, count, *, retry=False):
                 force_body_n=[0, 0, -lift], force_wind_n=[0, 0, -lift])
 
 
-def synthetic(root, *, count=8193, page_repeats=5):
+def _synthetic_record(count):
     _require(count >= 2 * store.PAGE_ROWS + 1, "Synthetic capture needs at least three pages")
-    design = root / "synthetic-wing"
-    design.mkdir()
     first = [_strip(i, count) for i in range(count)]
     second = [_strip(i, count, retry=True) for i in range(count)]
     cases = [
@@ -421,11 +420,18 @@ def synthetic(root, *, count=8193, page_repeats=5):
         dict(case_id="shared-consumer", status="completed", attempt_id="attempt-2", shared_from="verified-retry",
              loads={"strips": second}),
     ]
-    record = dict(kind=store.KIND, run_id="shared-retry", revision="synthetic", status="completed",
+    return dict(kind=store.KIND, run_id="shared-retry", revision="synthetic", status="completed",
                   evidence_capture=True, cases=cases,
                   attempts=[dict(attempt_id="attempt-1", status="failed"),
                             dict(attempt_id="attempt-2", status="verified", retry_of="attempt-1")],
                   solver_counts=dict(native_invocations=2, retries=1))
+
+
+def synthetic(root, *, count=8193, page_repeats=5):
+    design = root / "synthetic-wing"
+    design.mkdir()
+    record = _synthetic_record(count)
+    second = record["cases"][1]["loads"]["strips"]
     guard = SolverGuard()
     captured, capture_timing = _timed(
         lambda: store.save_successor_run(design, record, inputs=None, artifacts={}, check=lambda: None,
@@ -452,6 +458,182 @@ def synthetic(root, *, count=8193, page_repeats=5):
                 inspection_environment=_environment(guard))
 
 
+def _synthetic_read_pages(design, run_id, case, strips, guard, *, page_repeats):
+    case_id = case["case_id"]
+    root = design / "runs" / run_id
+    curve, = case["curves"]
+    _, first_page = _page(design, run_id, case_id, guard=guard, samples=page_repeats)
+
+    def read(cursor):
+        return fw_results.inspect_saved(
+            design, run_id, "get_spanwise_data", case_id=case_id, evidence_id=f"{case_id}:{store.STRIP_CURVE}",
+            limit=store.PAGE_ROWS, cursor=cursor,
+        )
+
+    start, cursor, page_lengths = 0, None, []
+    peak = None
+    with guard.track():
+        before = perf_counter()
+        for descriptor in curve["pages"]:
+            last_cursor = cursor
+            page = read(cursor)
+            cursor = page["next_cursor"]
+            rows = page["rows"]
+            _require(page["first_row"] == start and len(rows) == descriptor["rows"], "Synthetic page range differs")
+            for row, expected in zip(rows, strips[start:start + len(rows)], strict=True):
+                _require(all(row[key] == value for key, value in expected.items()), "Synthetic replay changed a value")
+                if peak is None or row["lift_n"] > peak["lift_n"]:
+                    peak = dict(strip_id=row["strip_id"], lift_n=row["lift_n"])
+            page_lengths.append(len(rows))
+            start += len(rows)
+        series_elapsed = perf_counter() - before
+    _require(cursor is None and start == len(strips), "Synthetic series lost or repeated rows")
+    _require(peak == {"strip_id": 38, "lift_n": 1.2} and peak["strip_id"] not in range(1, start + 1, 2),
+             "Synthetic replay lost the decimation outlier")
+
+    tail, accessed = _read_probe(lambda: read(last_cursor), root, guard)
+    tail_digest = curve["pages"][-1]["sha256"]
+    expected_bytes = {"result.json": (root / "result.json").stat().st_size,
+                      f"objects/{tail_digest}": curve["pages"][-1]["stored_bytes"]}
+    _require(tail == page and accessed["bytes_by_file"] == expected_bytes
+             and accessed["files_opened"] == dict.fromkeys(expected_bytes, 1),
+             "Synthetic last page read accessed the wrong objects")
+    return dict(first_page=first_page, tail_page=dict(page_sha256=tail_digest, rows=len(tail["rows"]), **accessed),
+                pages=len(page_lengths), page_lengths=page_lengths, total_rows=start, lossless=True,
+                full_series_elapsed_s=series_elapsed, outlier=peak)
+
+
+def _synthetic_publication(design, inputs, record, label, arm, guard, *, page_repeats):
+    capture = arm == "on"
+    run_id = f"{label}-{arm}"
+    submitted = record | dict(run_id=run_id, evidence_capture=capture,
+                              status="completed" if capture else "inconclusive",
+                              reason_code=None if capture else "capture_disabled")
+    tracemalloc.start()
+    try:
+        captured, time = _timed(
+            lambda: store.save_successor_run(design, submitted, inputs=inputs, artifacts={}, check=lambda: None,
+                                             run_id=run_id), guard,
+        )
+        _, peak_alloc = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    saved = store.read_successor_run(design, run_id)
+    root = design / "runs" / run_id
+    _require(saved["attempts"] == record["attempts"] and saved["solver_counts"] == record["solver_counts"],
+             "Synthetic attempt identity changed during publication")
+    summary = []
+    for actual, expected in zip(saved["cases"], record["cases"], strict=True):
+        filtered = {key: value for key, value in expected.items() if key != "loads"}
+        filtered["loads"] = {key: value for key, value in expected["loads"].items() if key != "strips"}
+        _require({key: value for key, value in actual.items() if key != "curves"} == filtered,
+                 "Synthetic capture changed the numerical summary")
+        summary.append(filtered)
+    file_sizes = _bytes(root, saved)
+    _require((root / "inputs" / "conditions.json").read_bytes() == (inputs / "conditions.json").read_bytes(),
+             "Synthetic publication changed the input snapshot")
+    if capture:
+        initial, verified, shared = ([row["sha256"] for row in case["curves"][0]["pages"]]
+                                     for case in saved["cases"])
+        _require(shared == verified and set(initial).isdisjoint(verified)
+                 and file_sizes["unique_objects"] == len(initial) + len(verified),
+                 "Synthetic publication duplicated a shared output or merged retries")
+        _require(file_sizes["object_references"] == len(initial) + len(verified) + len(shared),
+                 "Synthetic shared reference count differs")
+        paged = _synthetic_read_pages(design, run_id, saved["cases"][-1],
+                                      record["cases"][-1]["loads"]["strips"], guard, page_repeats=page_repeats)
+    else:
+        with guard.track(profile=True):
+            listing = fw_results.inspect_saved(design, run_id, "list_results")
+        _require(not listing["series"] and file_sizes["unique_objects"] == 0
+                 and all(gap["status"] == "unrequested" for gap in listing["gaps"]),
+                 "Synthetic control retained capture objects or misclassified a gap")
+        paged = None
+    metrics = dict(publication_s=time["elapsed_s"], staging_s=captured["timing"]["evidence_staging_s"],
+                   evidence_bytes=file_sizes["evidence_bytes"], publication_peak_python_bytes=peak_alloc)
+    return dict(label=label, capture=arm, run_id=run_id, status=saved["status"], metrics=metrics,
+                capture_timing=time, bytes=file_sizes, source_summary_sha256=_sha(_json(summary)),
+                attempts=saved["attempts"], recorded_solver_counts=saved["solver_counts"], pages=paged)
+
+
+def _serve_synthetic_arm(root, arm, count, page_repeats):
+    design, inputs = root / "synthetic-wing", root / "inputs"
+    design.mkdir()
+    inputs.mkdir()
+    record = _synthetic_record(count)
+    for case in record["cases"]:
+        loads = case["loads"]
+        loads["totals"] = dict(lift_n=fsum(-row["force_wind_n"][2] for row in loads["strips"]),
+                               drag_n=.2, pitch_nm=0.)
+        loads["state"] = dict(speed_ms=12., alpha_deg=5.8, pitch_deg=4.9)
+    payload = _sha(_json(record))
+    (inputs / "conditions.json").write_bytes(_json(dict(synthetic=True, payload_sha256=payload)))
+    guard = SolverGuard()
+    print(json.dumps(dict(event="ready", payload_sha256=payload)), flush=True)
+    for line in sys.stdin:
+        label = json.loads(line)
+        sample = _synthetic_publication(design, inputs, record, label, arm, guard, page_repeats=page_repeats)
+        sample["inspection_environment"] = _environment(guard)
+        print(json.dumps(sample, allow_nan=False), flush=True)
+
+
+def _synthetic_reply(child):
+    line = child.stdout.readline()
+    _require(bool(line), "Synthetic publication host stopped before sending its result")
+    return json.loads(line)
+
+
+@contextmanager
+def _synthetic_host(root, arm, count, page_repeats):
+    root.mkdir()
+    command = [sys.executable, "-m", "tools.fw_m6_cost", "_synthetic-arm", str(root), arm,
+               "--rows", str(count), "--page-repeats", str(page_repeats)]
+    before = perf_counter()
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
+        try:
+            ready = _synthetic_reply(child)
+            _require(ready["event"] == "ready", "Synthetic publication host failed startup")
+            yield child, dict(capture=arm, startup_s=perf_counter() - before,
+                              payload_sha256=ready["payload_sha256"])
+            child.stdin.close()
+            _require(child.wait(timeout=30) == 0, "Synthetic publication host failed shutdown")
+        finally:
+            if child.poll() is None:
+                child.kill()
+
+
+def synthetic_paired(root, *, count=8193, page_repeats=5):
+    """Compare publication in fresh per-arm hosts and three subsequent warm pairs."""
+    _require(2 * store.PAGE_ROWS + 1 <= count <= 16385, "Synthetic paired fixture needs 129–16385 rows per attempt")
+    samples, startup = [], {}
+    with ExitStack() as stack:
+        hosts = {}
+        for label, arm in ORDER:
+            if arm not in hosts:
+                hosts[arm], startup[arm] = stack.enter_context(_synthetic_host(root / arm, arm, count, page_repeats))
+            child = hosts[arm]
+            print(json.dumps(label), file=child.stdin, flush=True)
+            result = _synthetic_reply(child)
+            _require((result["label"], result["capture"]) == (label, arm), "Synthetic reply order differs")
+            samples.append(result)
+    _require(startup["on"]["payload_sha256"] == startup["off"]["payload_sha256"], "Synthetic input payload differs")
+    _require(len({row["source_summary_sha256"] for row in samples}) == 1, "Synthetic published values differ")
+    _require(all(row["inspection_environment"]["solver_calls"] == 0 for row in samples), "Synthetic solver call detected")
+    by_key = {(row["label"], row["capture"]): row["metrics"] for row in samples}
+    pairs = []
+    for label in ("cold", "warm-1", "warm-2", "warm-3"):
+        a, b = (by_key[label, arm] for arm in ("on", "off"))
+        pairs.append(dict(label=label, on_minus_off={key: a[key] - b[key] for key in a}))
+    warm = {key: _stats([row["on_minus_off"][key] for row in pairs[1:]]) for key in pairs[0]["on_minus_off"]}
+    return dict(
+        schema="fw-m6-synthetic-capture-pair-v1", synthetic=True, rows_per_attempt=count, samples=samples,
+        startup=list(startup.values()), paired=pairs, warm_on_minus_off=warm, solver_calls=0,
+        timing_basis="Store publication only, including Python allocation tracking in both arms. "
+                     "The first publication per fresh process is cold. File caches were not flushed.",
+    )
+
+
 def _environment(guard):
     peak = getattr(psutil.Process().memory_info(), "peak_wset", None)
     if sys.platform == "linux":
@@ -476,15 +658,24 @@ def main():
     real = sub.add_parser("campaign")
     real.add_argument("campaign", type=Path)
     fixture = sub.add_parser("synthetic")
-    fixture.add_argument("--rows", type=int, default=8193)
-    for command in (real, fixture):
+    paired = sub.add_parser("synthetic-paired", help="Compare synthetic capture on and off with two fresh hosts")
+    worker = sub.add_parser("_synthetic-arm")
+    worker.add_argument("root", type=Path)
+    worker.add_argument("arm", choices=("on", "off"))
+    for command in (fixture, paired, worker):
+        command.add_argument("--rows", type=int, default=8193)
+    for command in (real, fixture, paired, worker):
         command.add_argument("--page-repeats", type=int, default=5, choices=range(1, 21))
     args = parser.parse_args()
+    if args.mode == "_synthetic-arm":
+        _serve_synthetic_arm(args.root, args.arm, args.rows, args.page_repeats)
+        return
     if args.mode == "campaign":
         report = analyze_campaign(args.campaign, page_repeats=args.page_repeats)
     else:
+        measure = synthetic_paired if args.mode == "synthetic-paired" else synthetic
         with TemporaryDirectory(prefix="fw-m6-cost-") as tmp:
-            report = synthetic(Path(tmp), count=args.rows, page_repeats=args.page_repeats)
+            report = measure(Path(tmp), count=args.rows, page_repeats=args.page_repeats)
     print(json.dumps(report, indent=2, allow_nan=False))
 
 
