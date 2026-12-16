@@ -114,7 +114,7 @@ def test_m5_resume_preserves_uncommitted_work_and_conditions_warm_service(tmp_pa
     folder = tmp_path / "warm-2-queue-direct"
     folder.mkdir()
     (folder / "result.json.gz").write_bytes(b"server result without client receipt")
-    args = Namespace(output=tmp_path, memory_mib=4096, retained=True)
+    args = Namespace(output=tmp_path, memory_mib=4096, retained=True, avl=tmp_path / "stock-avl")
     monkeypatch.setattr(m5.os, "sched_getaffinity", lambda _: {0}, raising=False)
     monkeypatch.setattr(m5, "service", lambda _: nullcontext(("fake service", 0.0)))
     monkeypatch.setattr(m5, "validate_sample", lambda path, **_: path.name)
@@ -185,3 +185,30 @@ def test_m5_rate_or_count_overrun_is_rejected_after_exact_limit_passes(tmp_path,
     counter[key] += 1
     with pytest.raises(ValueError, match="AVL allowance|VSM exceeded"):
         m4.verify_limits({"records": records}, {"counts": vsm})
+
+
+def test_m5_concurrent_rename_failure_cleans_only_failed_request(tmp_path, monkeypatch):
+    bad, good = [make_runtime(tmp_path / tag)[0] for tag in ("stale", "current")]
+    barrier = Barrier(2)
+    real_replace = type(tmp_path).replace
+
+    def replace(path, destination):
+        if path.suffix == ".pending":
+            barrier.wait(timeout=5)
+            if path.parent == bad.args.output:
+                raise PermissionError("injected rename failure")
+        return real_replace(path, destination)
+
+    monkeypatch.setattr(type(tmp_path), "replace", replace)
+    failed = bad.args.output / "result.json.gz"
+    committed = good.args.output / "result.json.gz"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        one = pool.submit(bad.publish, failed, b"bad")
+        two = pool.submit(good.publish, committed, b"good")
+        with pytest.raises(PermissionError, match="rename failure"):
+            one.result(timeout=8)
+        two.result(timeout=8)
+    assert not failed.exists()
+    assert not (bad.args.output / "client.json").exists()
+    assert committed.read_bytes() == b"good"
+    assert not list(tmp_path.glob("*/*.pending"))
