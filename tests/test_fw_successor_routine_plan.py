@@ -125,6 +125,8 @@ def test_repeated_speed_retains_named_roles_and_distinct_signed_settings(inputs)
     assert {row["condition"]["role"] for row in signed} == {"first", "second"}
     assert {row["condition"]["signed_helix_target"] for row in signed} == {-.055, .055}
     assert {row["condition"]["pitch_offset_deg"] for row in signed} == {-1.8, 0., 1.8}
+    assert {row["condition"]["power_mode"] for row in signed} == {"off"}
+    assert {row["condition"]["parent_power_mode"] for row in signed} == {"off", "level", "full", "steady"}
     public = {case["case_id"]: case for case in assessed.preview["cases"]}
     for case in public.values():
         assert set(case["depends_on"]) <= public.keys()

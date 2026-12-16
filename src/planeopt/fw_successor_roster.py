@@ -169,7 +169,9 @@ def build_roster(mission):
                                 if not band_known or not _finite(helix, positive=True):
                                     case["dispatch_gap"] = case["dispatch_gap"] or "Signed roll pitch band or helix target is missing"
                                 case["condition"] = dict(
-                                    case["condition"], pitch_setting=edge,
+                                    case["condition"], power_mode="off", parent_power_mode=rows[parent]["mode"],
+                                    diagnostic_basis="power-off aerodynamic response at the parent matched lift",
+                                    pitch_setting=edge,
                                     pitch_offset_deg={"low": -band, "nominal": 0., "high": band}[edge]
                                     if band_known else None,
                                     signed_helix_target=sign * helix if _finite(helix, positive=True) else None,
