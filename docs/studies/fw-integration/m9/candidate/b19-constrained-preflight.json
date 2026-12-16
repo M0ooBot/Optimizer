@@ -1,0 +1,90 @@
+{
+  "arms": {
+    "d": {
+      "configuration": {
+        "fingerprint": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
+        "id": "stock-direct-v1"
+      },
+      "plan_fingerprint": "aa0c39d43be461aa0ca4097d01ebf3546a5667ef1dc8078505be491ff28fd866",
+      "work_bounds": {
+        "direct_evaluations_per_roll": 9,
+        "flow5_selections": 2,
+        "logical_cases": 151,
+        "max_native_operating_points": 1356,
+        "native_processes_started": 1348,
+        "native_retries_started": 0,
+        "task_dispatches": 134,
+        "trim_states_per_case": 12,
+        "vsm_method_retries": 13,
+        "vsm_native_invocations": 104,
+        "vsm_operating_points": 13
+      }
+    },
+    "r": {
+      "configuration": {
+        "fingerprint": "683753ce83ac707cb756831db9aa2e2c6d5b2512bc5c37fd24bcd5f63dd3fec2",
+        "id": "stock-reduced-v1"
+      },
+      "plan_fingerprint": "9640e8227af136216d0d4a02726addfad639d1095a9a94454d8993278a8e454a",
+      "work_bounds": {
+        "direct_evaluations_per_roll": 9,
+        "flow5_selections": 2,
+        "logical_cases": 151,
+        "max_native_operating_points": 1014,
+        "native_processes_started": 1006,
+        "native_retries_started": 0,
+        "possible_roll_estimates": 48,
+        "powered_prediction": {
+          "direct_points": 114,
+          "electrical_lookups": 152,
+          "local_iterations": 2736
+        },
+        "task_dispatches": 134,
+        "trim_states_per_case": 12,
+        "vsm_method_retries": 13,
+        "vsm_native_invocations": 104,
+        "vsm_operating_points": 13
+      }
+    }
+  },
+  "contract_commit": "f8bf5a88701dc2564e90684ebcd1bf7e626f5edd",
+  "cpu_affinity": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "deployment_probe": {
+    "input_matches": {
+      "d": true,
+      "r": true
+    },
+    "model_sha256": "1bfe21780f626837606f393437315a5c46cfd68c5d70b26fd3d4be2b3668f6ce",
+    "models_sha256": "12851acb60715828259a9e9b99255f26e982ba5e421d56bb307887c1f54b5edd",
+    "plan_matches": {
+      "d": true,
+      "r": true
+    },
+    "vsm_sha256": "4f5203a6d8474d185fffd950db5a25fcb2e95caf696318142b2b8e937e6b441a",
+    "vsm_source": "a2a91cb02c05cef4c0201dfe2a666eba8e941f0f"
+  },
+  "eligible_service_timing_pairs": 0,
+  "handoff": "3f273682a0148bfa5d7cb1e445b33dde3f928593",
+  "model": "1bfe21780f626837606f393437315a5c46cfd68c5d70b26fd3d4be2b3668f6ce",
+  "operator_plan_sha256": "a08dcc765b5c67b4d355960f8f765e3bd47208b2525e53b6b6b515e91568fb9b",
+  "passed": true,
+  "purpose": "constrained",
+  "resources": {
+    "coordinator_memory_mib": 384,
+    "cpu_slots": 2,
+    "math_threads_per_worker": 1,
+    "memory_mib": 12288,
+    "worker_memory_mib": 11904,
+    "workers": 2
+  },
+  "schema": "fw-m9-stock-candidate-preflight-v1",
+  "source": "de3bd999c077e7c7dbba3ab9d10bd3a967fa283a",
+  "starting_arm": "d",
+  "wheel": "07b3c5265e29604fbbe16bacc003808d93f1b6120f8dc3fb291c9bff4f85bfb5",
+  "workload": "b19"
+}

@@ -12,6 +12,8 @@ The hook takes over `save_routine_run` after the case work and native cleanup ha
 
 `publication_delta_ns` subtracts the sink's recheck interval from the full publication interval. Timing starts after settled-work validation and stops before the additional parity audit reads scratch. The full result has already been published privately if the parity audit subsequently fails. Preserve that private result as failed study evidence. The pair gives a publication cost difference only. Neither arm contributes service timing or estimates savings from disabling worker-side evidence capture.
 
+The private `publication-control.json` includes a supplemental `forensics` record for each arm that produces an outcome. After the measured interval and the original parity checks, it retains the exact Flow5 `worker.json` and `worker.log` bytes and M7-formatted VSM evidence bytes in base64 with their SHA-256 digests and lengths. It also records the original public case source IDs, selected Flow5 source bindings, dense and native attempt hashes, and the relevant original source events. These fields are outside the parity facts. A changed Flow5 worker file still fails raw-byte parity even when its supplemental copy is available for diagnosis. The extra readback can delay the control's final receipt. A missing or oversized supplemental item is recorded in `forensics.issues`, with an 8 MiB aggregate limit on the raw byte payloads to keep the control wire record bounded. Keep the supplemental bytes and process/source identifiers private.
+
 Run the mocked test suite from the checkout root.
 
 ```sh
