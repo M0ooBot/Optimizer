@@ -17,13 +17,15 @@ This is session C for the [parallel plan](../../../FW_SOLVER_PARALLEL_PLAN.md). 
 
 Historical B19 delivery still missed complete CG by 61.42 s and committed delivery by 28.14 s. No aircraft disposition changes. Keep the original uncut mass and aerodynamic models and W9 open for CAD inspection, including the required 15 mm clearance after cutting.
 
+The public [M8 SPLIT](https://github.com/M0ooBot/Optimizer/blob/3d6d3fd7a2c591cc150ab3ce5be03ec82ba200fa/docs/studies/fw-integration/m8/SPLIT.md) allowed the scheduling experiment. The [retained-server wrapper](transport/README.md) and [resource observer](resources/README.md) have synthetic coverage only. M7 owns real dispatch, admission and server-side configuration. Keep the private executable out of stock-labelled runs. Timing requires actual resource observations and a reviewed client campaign.
+
 ## Recheck this study without a solver
 
 From the repository root, run `python -B docs/studies/fw-integration/m9/inventory.py --verify` against the [published inventory](inventory.json). It binds the study files including the tool itself. It excludes the rolling status log, its own inventory output and caches. Check the Git commit separately. Text hashes use LF line endings and archive hashes use stored bytes.
 
 See the [native replay steps](equivalence/README.md#commands) to check raw outputs, process records and both arms of three repeated pairs. Four synthetic public-deck invocations, 24 original B19 invocations and six supplemental B19 invocations are in the full archive. The smaller preflight archive repeats the same four public invocations. Three original pairs overlapped other-core activity. All six repeat invocations matched the archive, with no new overlap flagged. Substituting the clean warm trim pair leaves the warm median reduction at 52.62%. Both initial roll repeats ran after conditioning and remain separate.
 
-The recorded Windows run passed six [feasibility](feasibility/README.md) tests, 13 [client](client/README.md) tests, eight [native evidence](equivalence/README.md) tests and three inventory checks. From the repository root use `python -B -m unittest discover -s docs/studies/fw-integration/m9/client`, replacing `client` with `feasibility` and `equivalence` for the other two suites. Use `python -B docs/studies/fw-integration/m9/inventory.py --self-test` for the inventory checks. All four suites run offline.
+From the repository root use `python -B -m unittest discover -s docs/studies/fw-integration/m9/client`, replacing `client` with `feasibility`, `equivalence`, `schedule`, `transport` and `resources` for the other suites. Use `python -B docs/studies/fw-integration/m9/inventory.py --self-test` for the inventory checks. The [installed preview and cutoff checks](client/README.md#replay-the-installed-m7-captures) require the cited public M7 objects in local Git history. The [scheduling replay](schedule/README.md#clocks-controls-and-reproducibility) uses only the historical public data. None of these checks launches a solver.
 
 ## Reproduction protocol • 16 December 2026
 

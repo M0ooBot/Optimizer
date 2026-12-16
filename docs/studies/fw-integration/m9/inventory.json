@@ -11,10 +11,10 @@
   },
   "files": [
     {
-      "bytes": 12034,
+      "bytes": 12898,
       "encoding": "text-lf",
       "path": "README.md",
-      "sha256": "c3e2d491ecd7883219c51a4674d78e7784c9e7950406881a087b3b8edc9e77dc"
+      "sha256": "75bf936ffd735979360f602a2d3c5fc91b8d9c0ac3ccbb9d5429cc29697fda8e"
     },
     {
       "bytes": 82,
@@ -23,10 +23,10 @@
       "sha256": "9fddac111098807baed94725be2c6a7c4f96d86a3a88533c929d9cc7ded8fa71"
     },
     {
-      "bytes": 7201,
+      "bytes": 9462,
       "encoding": "text-lf",
       "path": "client/README.md",
-      "sha256": "31f1b3d61356f85e4322289ff2f2a5d5d31da250a751108dddac1a5c3fc4eaba"
+      "sha256": "29e5f8cca05dbc2eed4dbfcf167943c29c74b76dd3b00f91ed4391cd17a5f322"
     },
     {
       "bytes": 12246,
@@ -53,16 +53,34 @@
       "sha256": "948a9ad38ad6b0b1608af24bfc11eeefd2fc6d93a825cab75a5164f629c5cb3d"
     },
     {
-      "bytes": 37725,
+      "bytes": 46806,
       "encoding": "text-lf",
       "path": "client/measure.py",
-      "sha256": "cc01de04d15c6e8f523cb2251b884733f87dc3b8e1254b55773f61af9aa865c3"
+      "sha256": "d2aedeb611eba9296345f11a21b12d82406cbef7891a5939bbbcfbccfbb7a427"
     },
     {
-      "bytes": 15286,
+      "bytes": 7138,
+      "encoding": "text-lf",
+      "path": "client/public-m7-replay.json",
+      "sha256": "73999ec917542db63c222ec47a0b2531e70f5717bf419180a212a879fa36c715"
+    },
+    {
+      "bytes": 7288,
+      "encoding": "text-lf",
+      "path": "client/public_m7.py",
+      "sha256": "7634488ecda1e8656047cf7011bf11f8a32414c42a917b19ea35a29ccc850c11"
+    },
+    {
+      "bytes": 18332,
       "encoding": "text-lf",
       "path": "client/test_measure.py",
-      "sha256": "90fb0a5fd32d3ac2e77905b18c34b982106c474ea3747c1448b89c6609cba583"
+      "sha256": "a792d7b9c97e1de41a0b7484e1868b292e615fc6f31daa23afd359e7ee116c08"
+    },
+    {
+      "bytes": 5249,
+      "encoding": "text-lf",
+      "path": "client/test_public_m7.py",
+      "sha256": "e10519a91acd2a4f307dd599fb01021fdcce7c8c381a8908a0fa13b8c5d9c9d6"
     },
     {
       "bytes": 51,
@@ -197,10 +215,88 @@
       "sha256": "c758c2456b4c1b5321b87ddb5fbc619d0316485214257e0277f0b2450135f887"
     },
     {
+      "bytes": 4213,
+      "encoding": "text-lf",
+      "path": "resources/README.md",
+      "sha256": "02c5c100bbef5c61196ce25d4352dd951df67dc68598e0d69f9c9e6cb1b4ee88"
+    },
+    {
+      "bytes": 19027,
+      "encoding": "text-lf",
+      "path": "resources/sample.py",
+      "sha256": "b1f972e15e97c276c98fdc8da5930faf1da04cebea3ba3055621bc55ea36af77"
+    },
+    {
+      "bytes": 8634,
+      "encoding": "text-lf",
+      "path": "resources/test_sample.py",
+      "sha256": "beaff0c2b45d823d1b7cef6483b999093a058eb94fc72ccb2f38c40e5f3f712d"
+    },
+    {
+      "bytes": 7596,
+      "encoding": "text-lf",
+      "path": "schedule/README.md",
+      "sha256": "65a0741530ab10524fb5163871a9cfbfaee76490d827de671e4411399e3776ae"
+    },
+    {
+      "bytes": 3440,
+      "encoding": "text-lf",
+      "path": "schedule/policy.py",
+      "sha256": "db46901b8b9c4eed19bdb2a0894aba5d0080951b95885a1e64a4d83b9bc9e9ae"
+    },
+    {
+      "bytes": 4934,
+      "encoding": "text-lf",
+      "path": "schedule/protocol.md",
+      "sha256": "498da136c766099dbf5083b717b96fd3a55c5a81ccb545cb345683106466b343"
+    },
+    {
+      "bytes": 27216,
+      "encoding": "text-lf",
+      "path": "schedule/replay.py",
+      "sha256": "46e56a287168b69516a68835373e73fad56fafb95aee5ad2d2fea2189d47b9ca"
+    },
+    {
+      "bytes": 606281,
+      "encoding": "stored-bytes",
+      "path": "schedule/results.json.gz",
+      "sha256": "355a29d7ae5b5b96042ed932345bb6352c574eab5422031551dbd0794d55e64b"
+    },
+    {
+      "bytes": 6224,
+      "encoding": "text-lf",
+      "path": "schedule/test_policy.py",
+      "sha256": "9ace70ed21ea86b4bd8436ad24875abadf510fa3c2cb33d5fa63203ce82ed912"
+    },
+    {
+      "bytes": 5282,
+      "encoding": "text-lf",
+      "path": "schedule/test_replay.py",
+      "sha256": "e423d6933a4f56ef7e0cd2717d9b00e91891bca898cd778d99544be4f6d13968"
+    },
+    {
       "bytes": 6380,
       "encoding": "text-lf",
       "path": "service-trials.md",
       "sha256": "14a057861e91a27dd7f9b9f5941af7b34add42b94be951681aaad16ece35eb95"
+    },
+    {
+      "bytes": 5838,
+      "encoding": "text-lf",
+      "path": "transport/README.md",
+      "sha256": "bfe1a06113ff13bee887effc683b075f76d968ee28f2b39c4203452f7faa824f"
+    },
+    {
+      "bytes": 21919,
+      "encoding": "text-lf",
+      "path": "transport/persistent_mcp.py",
+      "sha256": "42c46ac8403f2b5bb2dbabae3bf59fc3c6e834fa7d31c23622dd8fd6053506f5"
+    },
+    {
+      "bytes": 12879,
+      "encoding": "text-lf",
+      "path": "transport/test_persistent_mcp.py",
+      "sha256": "e903de7d3d9d7b818b4c1709649ef1a3b76ad3538e9261f64dc2ca3ab4a44e17"
     }
   ],
   "schema": "fw-m9-inventory-v1"
