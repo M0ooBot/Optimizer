@@ -90,3 +90,11 @@ Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa
 **Keep R experimental.** All four matched pairs on the exact package failed the registered sign rule on the same 16 pitch residuals. Their duplicate body Y entries give 32 fields per pair. All 821 bounded magnitude comparisons per pair passed and the checked decision projections agreed. Preserve the sign failures and the original thresholds. D remains an independent evaluation arm. Legacy remains the default.
 
 **Keep FREEZE on hold.** Zero warm pairs qualify. The public 13-pair B19 scenario alone takes an estimated 24.20 hours before independent checks. The estimate applies only to the public B19 scenario. Await digest-verified original saved records for the remaining decision checks, B06, the CPU-only control and TIMED. Reassess the time budget and protected storage before any blind use. No M7 compute request.
+
+## B06 paired evidence · 2026-12-16 23:45 UTC
+
+Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa5d7cb1e445b33dde3f928593`. Reviewed [M9's exact-build B06 report](https://github.com/M0ooBot/Optimizer/blob/dd628e3fe6d484cd355da383cf98261c363f0d97/docs/studies/fw-integration/m9/timing/b06/report.json) with `git show dd628e3fe6d484cd355da383cf98261c363f0d97:docs/studies/fw-integration/m9/timing/b06/report.json`. M8 received the restricted local handoff for independent verification.
+
+**R remains experimental.** All four pairs matched 155 roles. Each recorded six changes in support for the high-pitch signed 8 m/s launch settings across level, full and steady power. Eight roll governor entries changed. The check for `design-high.launch.initial.level` changed, 94 metric comparisons were missing and 17 pitch-residual crossings appeared in 34 fields including duplicates. The report lists no changed top-level requirement assessment. That agreement does not establish interchangeable evidence. Keep D independent. Do not change the frozen thresholds or use R for a selection decision.
+
+Warm median complete CG was 678.65 s for D and 448.14 s for R. Warm median response was 2093.27 s and 1343.41 s respectively. Zero qualifying warm pairs. Keep FREEZE on hold for the independent saved-record review, CPU-only control, TIMED and capacity decision. M9 retains the lock.
