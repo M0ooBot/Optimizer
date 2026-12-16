@@ -1,0 +1,93 @@
+{
+  "absolute_operational_paths": [
+    "/home/m0obot/.cache/uv/archive-v0/F1wKtd252Ivqe6Bz",
+    "/home/m0obot/.venvs/optimizer-fw-qa/lib/python3.12/site-packages",
+    "/home/m0obot/fw-m7-coord/public-stage/b19/designs/flying-wing-1/runs/fw_routine-d619fc6cb38749a78fe510cf90aa75ae/result.json",
+    "/home/m0obot/fw-m7-coord/reduced-de3bd999/venv/bin/python",
+    "/home/m0obot/fw0-avl-build/AVL3.52rel09032025/bin/avl",
+    "/tmp/fw-m4-flow-build/worker/fw2_flow5_worker",
+    "/tmp/fw2-flow-build/XFoil-lib/libXFoil.so.1",
+    "/tmp/fw2-flow-build/XFoil-lib/libXFoil.so.1.1.0",
+    "/tmp/fw2-flow-build/flow5-io-lib/libflow5-io-lib.so.1",
+    "/tmp/fw2-flow-build/flow5-io-lib/libflow5-io-lib.so.1.0.0",
+    "/tmp/fw2-flow-build/flow5-lib/libflow5-lib.so.1",
+    "/tmp/fw2-flow-build/flow5-lib/libflow5-lib.so.1.0.0"
+  ],
+  "archive": {
+    "file": "b19-reduced-comparison.zip",
+    "length": 6330153,
+    "sha256": "5e8d53f760757e8fba08b0832a5abcd0fcca8e96fb1fad2f7f7dda2cc14370ee"
+  },
+  "client_captures": {
+    "preview03-b19-reduced": {
+      "client_received_s": 0.8623729030077811,
+      "events": 2,
+      "terminal_event": "plan_ready"
+    },
+    "reduced03-b19": {
+      "client_received_s": 1219.806053360022,
+      "events": 996,
+      "terminal_event": "committed"
+    }
+  },
+  "comparison_replay": {
+    "comparator_sha256": "6bab75aa409709568448e44d654cc4dfd81e4b4acd455c2a137c10190560457e",
+    "reports_sha256": {
+      "b19": "16f0b277db0101e6a08736d3ce494eabbef393cb64a47eb4d797f1873b4fe6fc",
+      "b19-current": "e94764d86860458a2b3fadd69fcd22936fc27ffb2f9aa8f9ed35d4cc78cfa688"
+    }
+  },
+  "direct_comparison_result_sha256": "54c154c16288e9915b44bed2d53b7d6aa7ba4b5c7cec7f0156e7cfe507ac0c9d",
+  "files": {
+    "designs/flying-wing-1/runs/fw_routine-d619fc6cb38749a78fe510cf90aa75ae/objects/fef8ecaf5647e69c95c8c5ec54fb3342b1558953310bdbea7e944bc477bc5be2": {
+      "length": 666953,
+      "sha256": "fef8ecaf5647e69c95c8c5ec54fb3342b1558953310bdbea7e944bc477bc5be2"
+    },
+    "designs/flying-wing-1/runs/fw_routine-d619fc6cb38749a78fe510cf90aa75ae/result.json": {
+      "length": 16112403,
+      "sha256": "635c8399f41576f355348f1f63983b1fcf28d9f75ca65c5136c7b7081307be2d"
+    },
+    "designs/flying-wing-1/runs/fw_routine-d619fc6cb38749a78fe510cf90aa75ae/scheduler.json": {
+      "length": 700024,
+      "sha256": "07bd3fa3b7978d87ea5c087772b7476022d01d8315e31e8c4b306acd7e6cc253"
+    },
+    "preview03-b19-reduced/events.jsonl": {
+      "length": 1483,
+      "sha256": "b8a1703facd1a31c1bdfaaf0ccdb4e8239a78e666a19e5ccfa10f837bdcf5fd8"
+    },
+    "preview03-b19-reduced/receipt.json": {
+      "length": 770,
+      "sha256": "ad45f8dc6e7193046551c2356b8f0bb66c0d0cbdcd3fcd54fca4729dd9c4aebc"
+    },
+    "preview03-b19-reduced/request.json": {
+      "length": 979,
+      "sha256": "dd844516d6dca7ea007c9b10079299d638dc78373e7b11db0c97cb481422cd60"
+    },
+    "preview03-b19-reduced/response.json": {
+      "length": 1009834,
+      "sha256": "db9199d7bf4ba764788b7349651d8818766b0d41dee7e7d4f27729785bfdd70f"
+    },
+    "reduced03-b19/events.jsonl": {
+      "length": 959828,
+      "sha256": "17e40bf21957f5b43aa77c033520c6a2e9f7cdb3c3456ca384b25d144b20f02c"
+    },
+    "reduced03-b19/receipt.json": {
+      "length": 1341,
+      "sha256": "d4493596cf29d8cf532512c3db4da7e1e13f9c8f5071180cebe452eec1df1e9c"
+    },
+    "reduced03-b19/request.json": {
+      "length": 958,
+      "sha256": "a4e74e2aab413ebc7c9f84161fdb29fead3c50ce4e28f1f3a3e863670b85dfd6"
+    },
+    "reduced03-b19/response.json": {
+      "length": 14098090,
+      "sha256": "e745f64d60ed7dfe5ec5ccfccaf5b3f08328ea8d92f8bd76805c6b38fa482feb"
+    }
+  },
+  "intake_sha256": "586ced82a86605803760b35360bf85f6f5fc3b4ef03bd3db847e5bda8524257b",
+  "native_dispatches_during_packaging": 0,
+  "plan_fingerprint": "f5d76390694fafc0df1843c753b29ea242ee0af5311128f21863b7012ea8e925",
+  "run_id": "fw_routine-d619fc6cb38749a78fe510cf90aa75ae",
+  "schema": "fw-m7-b19-reduced-comparison-supplement-v1",
+  "scope": "Comparison subset. Remaining saved-run objects and native raw output are retained separately."
+}
