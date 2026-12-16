@@ -120,6 +120,8 @@ def test_compact_full_mcp_reader_returns_same_data_with_native_plot(tmp_path, mo
 @pytest.mark.parametrize("stale", [
     None, "identity", "selected_state", "compared_case", "state_hash",
     "missing_partition", "corrupt_partition", "swapped_case",
+    "missing_case_entry", "missing_evidence_book", "missing_capture_indexes",
+    "reused", "missing_reuse_source",
 ])
 def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, stale):
     import gzip
@@ -127,11 +129,14 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
     from zipfile import ZipFile
 
     from planeopt.fw_results_adapters import saved_fingerprint
+    from planeopt.fw_results_observation import observation_summary
     from planeopt.mvp_server import mission_stability_summary
+    from test_fw_successor_store import _strip
 
     design = tmp_path / "design"
     source = {
-        "cruise": dict(id="cruise", execution="dispatched", phase="cruise", mode="off", state=dict(status="supported", state_id=7, loads=dict(support="direct")),
+        "cruise": dict(id="cruise", execution="dispatched", phase="cruise", mode="off",
+                       state=dict(status="supported", state_id=7, loads=dict(support="direct", strips=[_strip(1)])),
                        condition=dict(day="warm", mass_case="expected", placement="forward"),
                        checks=dict(W12=dict(assessment="fail"))),
         "gap": dict(execution="declared-gap", dispatch_gap="Not requested", state=dict(status="unresolved")),
@@ -140,19 +145,24 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
         "alias": dict(execution="reused", state=dict(status="supported"), shared_from="cruise"),
         "estimate": dict(execution="estimate-only", state=dict(status="estimate-only")),
     }
-    selection = dict(selected=dict(case_id="cruise", state_id=7), status="selected",
-                     metric="power_w", ties=[], coverage="complete", considered_cases=["cruise"],
-                     eligible=[dict(case_id="cruise")])
+    selected_id = "alias" if stale in ("reused", "missing_reuse_source") else "cruise"
+    selection = dict(selected=dict(case_id=selected_id, state_id=7), status="selected",
+                     metric="power_w", ties=[], coverage="complete", considered_cases=[selected_id],
+                     eligible=[dict(case_id=selected_id)])
     distribution = dict(columns=["left_m", "right_m", "lift_n", "induced_drag_n"],
                         projected_strips=[[-.5, .5, 1., .1]])
     identity_data = {"run_id": "mission"}
     identity = saved_fingerprint(identity_data)
-    state_hash = saved_fingerprint(source["cruise"]["state"])
-    source["cruise"]["observation_hashes"] = {"full": state_hash}
-    binding = dict(case_id="cruise", state_id=7, state_sha256=state_hash)
+    dense = source["cruise"]
+    state_hash = saved_fingerprint(dense["state"])
+    dense["observation_hashes"] = {"full": state_hash, "summary": saved_fingerprint(observation_summary(dense["state"]))}
+    source["cruise"] = observation_summary(dense)
+    if selected_id == "alias":
+        source[selected_id] = dict(source["cruise"], id="alias", phase="grid", execution="reused", shared_from="cruise")
+    binding = dict(case_id=selected_id, state_id=7, state_sha256=state_hash)
     flow = dict(schema="fw-successor-flow5-v1", mission_identity=identity, enabled=True,
                 selection={"cruise": selection},
-                comparisons=dict(cruise=dict(case_id="cruise", binding=binding, status="compared",
+                comparisons=dict(cruise=dict(case_id=selected_id, binding=binding, status="compared",
                                              pitch_discrepancy=True, pitch_difference_nm=-.19,
                                              hypothetical_pitch_residual_nm=-.2, distribution=distribution)))
     if stale == "identity":
@@ -163,19 +173,23 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
         flow["comparisons"]["cruise"]["case_id"] = "gap"
     elif stale == "state_hash":
         binding["state_sha256"] = "0"*64
-    archive = {}
-    if stale in ("missing_partition", "corrupt_partition", "swapped_case"):
-        dense = dict(source["cruise"], id="foreign" if stale == "swapped_case" else "cruise")
-        payload = json.dumps(dense).encode()
-        digest = sha256(payload).hexdigest()
-        archive.update(evidence={"cruise": {"case": digest}}, blob_index={digest: "evidence-000.zip"})
+    payload = json.dumps(dict(dense, id="foreign" if stale == "swapped_case" else "cruise")).encode()
+    digest = sha256(payload).hexdigest()
+    archive = dict(evidence={"cruise": {"case": digest}}, blob_index={digest: "evidence-000.zip"})
+    if stale in ("missing_case_entry", "missing_reuse_source"):
+        archive["evidence"] = {"gap": {"case": None}}
+    elif stale == "missing_evidence_book":
+        archive.pop("evidence")
+    elif stale == "missing_capture_indexes":
+        archive.clear()
+
     published = _write_result(design, "b19", "mission", kind="mission", mission={}, counts={"native_invocations": 8},
                               mission_result=dict(records=source, identity=identity, identity_data=identity_data,
                                                   report=dict(grid=dict(status="inconclusive"))), flow5=flow,
                               jobs=[dict(submitted=10., started=11.5)], **archive)
     if stale == "corrupt_partition":
         published.with_name("evidence-000.zip").write_bytes(b"invalid zip")
-    elif stale == "swapped_case":
+    elif stale != "missing_partition":
         with ZipFile(published.with_name("evidence-000.zip"), "w") as part:
             part.writestr(digest, gzip.compress(payload))
     index = inspect_saved(design, "mission", "list_results")
@@ -190,8 +204,9 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
     }
     assert next(c for c in index["cases"] if c["case_id"] == "alias")["shared_from"] == "cruise"
     flow_phase = mission_stability_summary(design, "mission")["flow5"]["phases"]["cruise"]
-    if stale == "missing_partition":
-        point = inspect_saved(design, "mission", "get_operating_point", case_id="cruise")
+    if stale in ("missing_partition", "missing_case_entry", "missing_evidence_book",
+                 "missing_capture_indexes", "missing_reuse_source"):
+        point = inspect_saved(design, "mission", "get_operating_point", case_id=selected_id)
         assert point["case"]["observation_verified"] and point["case"]["dense_binding"] == "incomplete"
         assert point["case"]["point"]["checks"]["W12"]["assessment"] == "fail"
         assert point["case"]["condition"]["day"] == "warm" and point["case"]["support"] == "available"
@@ -201,9 +216,10 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
         warning, = index["warnings"]
         assert warning["value"] == -.2 and warning["dense_binding"] == "incomplete"
         assert not warning["plot_ids"] and not index["plots"]
-        assert len(index["gaps"]) == 4 and all(gap["quantity"] != "flow5 cruise binding" for gap in index["gaps"])
+        assert len(index["gaps"]) == (5 if stale == "missing_reuse_source" else 4)
+        assert all(gap["quantity"] != "flow5 cruise binding" for gap in index["gaps"])
         return
-    if stale:
+    if stale and stale != "reused":
         assert not any("flow5" in plot["quantity"] for plot in index["plots"]) and not index["warnings"]
         assert len(index["gaps"]) == 4
         assert flow_phase["status"] == "unavailable" and "discrepancies" not in flow_phase
@@ -214,14 +230,22 @@ def test_mission_adapter_keeps_execution_support_and_flow5_provenance(tmp_path, 
         return
     assert len(index["gaps"]) == 3
     warning, = index["warnings"]
-    assert warning["case_id"] == "cruise" and warning["state_id"] == 7 and warning["diagnostic_only"]
+    assert warning["case_id"] == selected_id and warning["state_id"] == 7 and warning["diagnostic_only"]
     assert warning["warning"] == "flow5_pitch_discrepancy"
     assert warning["pitch_difference_nm"] == -.19
     assert warning["value"] == -.2 and warning["units"] == "N m"
     assert warning["evidence_links"]["Span loads and wake"] == "/flow5/comparisons/cruise/distribution"
-    assert warning["plot_ids"] == warning["inspect"] == ["cruise:flow5.cruise.projected_strips"]
-    row = inspect_saved(design, "mission", "get_spanwise_data", evidence_id=index["warnings"][0]["inspect"][0])
+    assert flow_phase["binding_verified"] and flow_phase["dense_binding"] == "verified"
+    projected = f"{selected_id}:flow5.cruise.projected_strips"
+    native = f"{selected_id}:native-strips"
+    assert warning["plot_ids"] == warning["inspect"] == [native, projected]
+    row = inspect_saved(design, "mission", "get_spanwise_data", evidence_id=projected)
     assert row["rows"][0]["lift_per_span_n_m"] == 1.
+    if stale == "reused":
+        series = next(item for item in index["series"] if item["evidence_id"] == native)
+        assert series["source_case_id"] == "cruise"
+        point = inspect_saved(design, "mission", "get_operating_point", case_id="alias")
+        assert point["case"]["observation_verified"] and not point["gaps"]
     diag = inspect_saved(design, "mission", "get_solver_diagnostics")
     assert diag["diagnostics"]["mission"]["worker_queue_wait_s"]["maximum"] == 1.5
 

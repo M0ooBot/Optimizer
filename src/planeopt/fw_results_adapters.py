@@ -578,6 +578,27 @@ def _checked_mission_case(record, route, case_id, descriptor=None):
                       indexed_case=rows[source_id])
 
 
+def _has_dense_case_claim(indexed):
+    state = mappings(indexed.get("state"))
+    return bool(mappings(state.get("loads")).get("support") or mappings(state.get("profile")).get("coverage"))
+
+
+def _has_verified_inline_strips(indexed):
+    state = mappings(indexed.get("state"))
+    strips = mappings(state.get("loads")).get("strips")
+    full = mappings(indexed.get("observation_hashes")).get("full")
+    return (isinstance(strips, list) and bool(strips)
+            and sparse_observation_status(indexed) is True and saved_fingerprint(state) == full)
+
+
+def _verify_mission_case(record, route, indexed, case_id):
+    evidence = mappings(record.get("evidence"))
+    if (case_id not in evidence and indexed.get("execution") != "reused"
+            and _has_verified_inline_strips(indexed)):
+        return
+    _checked_mission_case(record, route, case_id)
+
+
 def mission_point(record, route, case):
     """Hide numeric claims when a requested case cannot be bound to retained evidence."""
     case_id = case["case_id"]
@@ -588,8 +609,8 @@ def mission_point(record, route, case):
     try:
         if case["observation_verified"] is False:
             raise EvidenceError("The saved case state does not match its observation checksum.")
-        if evidence.get(case_id) or indexed.get("execution") == "reused":
-            _checked_mission_case(record, route, case_id)
+        if case_id in evidence or indexed.get("execution") == "reused" or _has_dense_case_claim(indexed):
+            _verify_mission_case(record, route, indexed, case_id)
     except EvidenceUnavailable as error:
         reason = str(error)
         retained = {"point": {}, "condition": {}} if case["observation_verified"] is not True else {}
@@ -779,7 +800,10 @@ def mission_inventory(record, catalog, route):
         attempt_record = mappings(evidence.get(case_id))
         state = mappings(point.get("state"))
         loads, profile = mappings(state.get("loads")), mappings(state.get("profile"))
-        if (loads.get("support") or profile.get("coverage")) and evidence:
+        indexed = mappings(records.get(case_id))
+        inline_only = (case_id not in evidence and indexed.get("execution") != "reused"
+                       and _has_verified_inline_strips(indexed))
+        if _has_dense_case_claim(indexed) and not inline_only:
             try:
                 source_case_id, digest, observation = _check_source_case(records, evidence, case_id)
                 descriptor = indexed_blob(digest)
@@ -863,18 +887,18 @@ def bound_flow5_overview(record, route, read_overview):
                          or checked_state is False)
         if compare:
             mismatch |= compare.get("case_id") != case_id
-        if not mismatch and selection and mappings(record.get("evidence")).get(case_id):
-            try:
-                _checked_mission_case(record, route, case_id)
-            except EvidenceUnavailable:
-                dense_binding = "incomplete"
-                mismatch = checked_state is not True
-            except EvidenceError:
-                mismatch = True
         if binding or saved["status"] == "compared":
             mismatch |= (binding.get("case_id") != case_id or binding.get("state_id") != state_id
                          or not isinstance(full, str) or not SHA256.fullmatch(full)
                          or binding.get("state_sha256") != full)
+            if not mismatch:
+                try:
+                    _verify_mission_case(record, route, case, case_id)
+                except EvidenceUnavailable:
+                    dense_binding = "incomplete"
+                    mismatch = checked_state is not True
+                except EvidenceError:
+                    mismatch = True
         if mismatch:
             saved["status"] = "unavailable"
             saved["reported_selection"] = saved["selected"]
