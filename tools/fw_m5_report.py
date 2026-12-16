@@ -405,6 +405,7 @@ def report(root, output, round_name):
     if manifest["schema"] != "fw-m5-comparison-v1":
         raise ValueError("Expected a frozen M5 campaign")
     samples, loaded, pairs = {}, {}, {}
+    followup = manifest.get("experiment") == campaign.M5_FOLLOWUP
     for name, order in campaign.comparison_order(manifest):
         round_data = {}
         for arm in order:
@@ -417,12 +418,12 @@ def report(root, output, round_name):
             samples[label] = summarize_sample(folder, result, client)
             samples[label]["mission_identity"] = result["mission_result"]["identity"]
             stamp = verify_provenance(folder, manifest, result, arm=arm_spec)
-            if manifest.get("experiment") == campaign.M5_FOLLOWUP:
+            if followup:
                 samples[label].update(followup_sample(folder, result, client))
             native = result["vsm"]["blob"]
             sweep = json.loads(m4.read_blob(folder, result["blob_index"], native))
             round_data[arm] = result, sweep, client
-            if name == round_name:
+            if followup or name == round_name:
                 loaded[label] = result, dict(result_sha256=client["result_sha256"],
                                              source_revision=stamp["source_revision"],
                                              source_hashes=stamp["source_sha256"],
@@ -439,7 +440,11 @@ def report(root, output, round_name):
                    timing=campaign.timing(samples, manifest), warm_resources=aggregate_resources(samples, manifest["arms"]),
                    target_outcomes=target_outcomes(samples, manifest), samples=samples, paired_decisions=pairs,
                    recurring_crosscheck=recurring(output, round_name, loaded, arms=manifest["arms"]), new_solver_calls=0)
-    if manifest.get("experiment") == campaign.M5_FOLLOWUP:
+    if followup:
+        summary["recurring_other_rounds"] = {
+            name: recurring(output, name, loaded, arms=manifest["arms"])
+            for name, _ in campaign.comparison_order(manifest) if name != round_name
+        }
         fields = ("last_grid_case_s", "last_cruise_case_s", "first_launch_case_s",
                   "first_launch_loading_control_s", "distinct_pool_worker_processes")
         summary["followup_warm"] = {}
