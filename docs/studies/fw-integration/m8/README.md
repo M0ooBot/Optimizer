@@ -4,6 +4,8 @@ Start with [STATUS](STATUS.md) for the current handoff. Only an explicit SPLIT e
 
 ## What the public checks establish
 
+The [B06 washout trial](edit/README.md) tests the predeclared edit decision against two public stock screens. The [separate strip replay](edit/strips.md) confirms reduced outer lift share. Five supported pitch-trim cases changed from marginal to fail. Withdraw preference for the edit.
+
 The [installed DIRECT checks](direct/README.md) extend the original controls below to two uninterrupted public missions. They include the stage 3 decision, measured times, failure cases, raw sample scope and candidate checks still required.
 
 | Question | Evidence and limit |

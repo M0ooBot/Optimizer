@@ -4,6 +4,8 @@
 
 ## Matched evidence
 
+The [independent raw strip replay](strips.md) reproduced all four regional changes below using the eight stock cruise points. It checks the original signed loads, fixed span boundaries and native attempt identities separately from the compact comparison.
+
 The proposal froze a symmetric outer-panel washout change from 2.5° to 3.5° with the original 452 mm panel half-span, 239/148 mm chords and 200 mm sweep. The public export definitions preserve the pinned Wing Builder version, fixed inboard incidence, profiles, hinge limits, fin parameters and installation inputs. The sampled main-wing section at the actual moving fin joint shifts from 466.092 to 465.189 mm and its incidence from −1.74829° to −2.44062°. That section is at the coupled fin joint. The proposal's separate reconstruction receipt records the prescribed −1° change at the nominal panel tip. Recomputed expected mass is 0.81464151 → 0.81356092 kg. Forward and aft CG x shift 0.23824580 → 0.23800523 m and 0.24650403 → 0.24627444 m at the fixed battery stations.
 
 Each receipt has 159 case entries, with 136 direct, 18 excluded and five unresolved. The reconstructed mission covers the 8 and 10 m/s launch roles, 12 m/s cruise, 16 m/s fast cases, signed roll and the diagnostic declarations. Of 155 mission roles, 138 have the same battery station, mode, speed, atmosphere and condition role. The 17 rebuilt CG grid stations move and are withheld from numerical pairing. Four high-mass launch settings remain unresolved in both arms. The 8 m/s VSM diagnostic has seven of nine supported samples and an unresolved peak. Both full-plane Flow5 diagnostics are excluded for unqualified geometry.
@@ -38,7 +40,7 @@ The signed high-pitch deterioration and supported W3 verdict crossings independe
 
 ## Reproduce
 
-From the Optimizer worktree with Windows Python, PyYAML and pytest available, run:
+Run these commands from the Optimizer worktree with Windows Python, PyYAML and pytest available.
 
 ```powershell
 python -B docs/studies/fw-integration/m8/edit/replay.py
