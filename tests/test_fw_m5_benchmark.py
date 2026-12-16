@@ -110,3 +110,41 @@ def test_new_followup_has_one_change_per_paired_arm():
     assert settings["native-avl"] == promoted
     assert arms["native-avl"]["avl_sha256"] == "candidate-pin"
     assert "native-avl" not in m5.followup_arms()
+
+
+def test_run_promoted_stock_uses_selected_resources_and_arm_validation(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    import sys
+    from tools import fw_m5_benchmark as m5
+
+    cpu_set = {16, 17, 18, 19}
+    output = tmp_path / "promoted"
+    configured, requested, validated = [], [], []
+    monkeypatch.setattr(m5.os, "sched_getaffinity", lambda pid: cpu_set, raising=False)
+    monkeypatch.setattr(m5.m4, "configure", configured.append)
+
+    @contextmanager
+    def service(options):
+        assert options is configured[0]
+        yield "client", 0.25
+
+    monkeypatch.setattr(m5, "service", service)
+    monkeypatch.setattr(m5.m4, "request", lambda options, *transport: requested.append((options, transport)))
+    monkeypatch.setattr(m5, "validate_sample", lambda folder, *, expected: validated.append((folder, expected)))
+    monkeypatch.setattr(sys, "argv", [
+        "benchmark", "run", "--inputs", str(tmp_path), "--avl", str(tmp_path / "avl"),
+        "--flow5-worker", str(tmp_path / "flow5"), "--output", str(output), "--arm", "promoted-stock",
+        "--cpus", "16,17,18,19", "--workers", "2", "--memory-mib", "4096",
+    ])
+
+    m5.main()
+    (options, transport), = requested
+    assert transport == ("client", 0.25)
+    assert options.workers == 2
+    assert options.m5_follow_up is True and options.native_avl_sha256 is None
+    assert options.avl_sha256 == m5.m4.SOURCE_AVL_SHA256
+    assert options.switches == ["powered", "roll"]
+    assert options.scheduler == dict(mode="queue", cpu_slots=4, memory_mib=4096, retained=True,
+                                     immediate_alias=True, prioritize_cg=True,
+                                     available_power_cache=m5.REQUEST_POWER_CACHE)
+    assert validated == [(output, options)]

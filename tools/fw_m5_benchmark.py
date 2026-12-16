@@ -531,7 +531,7 @@ def main():
             followups.add_argument("--cg-follow-up", action="store_true",
                                    help="Repeat phase versus queue and compare both CG improvements on powered plus roll")
         elif name == "run":
-            subparser.add_argument("--arm", choices=ARMS, default="queue-direct")
+            subparser.add_argument("--arm", choices=(*ARMS, PROMOTED_STOCK), default="queue-direct")
             subparser.add_argument("--prioritize-cg", action="store_true")
     for name in ("analyze", "replay", "seal", "verify-archive"):
         commands.add_parser(name).add_argument("output", type=Path)
@@ -550,10 +550,14 @@ def main():
             parser.error("CG follow-up requires the 12288 MiB request cap and the pinned flow5 worker")
         compare(args)
     elif args.command == "run":
+        if args.arm == PROMOTED_STOCK:
+            args.m5_follow_up = True
+            args.native_avl_sha256 = None
         m4.configure(args)
+        options = sample_options(args, args.output, args.arm)
         with service(args) as child:
-            m4.request(sample_options(args, args.output, args.arm), *child)
-        validate_sample(args.output)
+            m4.request(options, *child)
+        validate_sample(args.output, expected=options if args.arm == PROMOTED_STOCK else None)
     elif args.command == "analyze":
         analyze(args.output)
     elif args.command in ("seal", "verify-archive"):
