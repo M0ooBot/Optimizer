@@ -14,6 +14,13 @@ All 24 samples passed the numerical and diagnostic gates. The private build redu
 | roll-positive | 28.473 / 13.485 | 29.396 / 13.722 | 29.903 / 13.639 | 29.983 / 13.698 | 54.31% |
 | roll-negative | 28.596 / 13.665 | 29.242 / 13.305 | 30.090 / 13.586 | 29.489 / 13.667 | 54.50% |
 
+| Gate | Frozen criterion | Observed | Decision |
+| --- | --- | --- | --- |
+| Fresh process and captured evidence | One factorization and byte parity for every sample | 24 of 24 passed | Advance |
+| Median repeat reduction | At least 10% overall and 5% per state | 54.50% overall and at least 54.31% per state | Advance |
+| Worst paired reduction | Greater than −5% | 52.21% | Advance |
+| Largest candidate RSS change | At most +5% | +0.0135% | Advance |
+
 The run used WSL2 on an Intel Core Ultra 9 285, with CPU 16 and one thread per math library, on 16 December 2026 from 03:14 to 03:23 UTC. The host snapshots show concurrent Python development activity. No OpenFOAM process appeared in the snapshots. GNU time peak RSS ranged from 1,217,580 to 1,217,804 KiB. The installed stock executable retained its pinned hash after the trial.
 
 The [portable native evidence](velocity-evidence.tar.gz) has SHA-256 `b66a7d4c110a3bc1ec9188969444cce4b11a6f225096aa31d2455ca535b5b33e`. The isolated report inside it has SHA-256 `06c7aa273614bf1fe7dc7b268ab211d1da8f0e982b949e76dd4e6ae008dfa8b2`. Independent extraction and replay passed.
