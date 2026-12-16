@@ -44,7 +44,7 @@ def strip_arrays(value):
         return {key: strip_arrays(item) for key, item in value.items()
                 if not key.startswith("stations_") and key not in ("strips", "samples", "curves", "raw_outputs",
                                                                   "raw_artifacts", "argv", "command",
-                                                                  "avl_command", "result", "result_path")}
+                                                                  "avl_command", "executable", "result", "result_path")}
     if isinstance(value, (list, tuple)):
         return [strip_arrays(item) for item in value]
     return value

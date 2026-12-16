@@ -55,11 +55,20 @@ def _run(route, record):
         raise EvidenceError(f"Saved result identity or owner does not match {route.name}")
     if (kind == store.KIND or record.get("schema") == SCHEMA) and owner != design:
         raise EvidenceError(f"Saved run is missing its design owner: {route.name}")
+    provenance = adapters.mappings(record.get("provenance"))
+    bindings = adapters.mappings(record.get("bindings"))
+    mission_spec = adapters.mappings(record.get("mission"))
+    input_hashes = record.get("input_hashes") or bindings.get("input_hashes") or mission_spec.get("source_hashes")
     return dict(
         run_id=route.name, design_folder=design, kind=kind,
         revision=record.get("revision") or adapters.mappings(record.get("mission")).get("revision"),
         status=record.get("status"), parent_run_id=record.get("parent_run_id", record.get("parent_id")),
         completeness=record.get("coverage_complete", record.get("reason_code")),
+        input_hashes=input_hashes,
+        model_sha256=provenance.get("model_sha256") or bindings.get("model_sha256"),
+        solver=adapters.fields(adapters.mappings(bindings.get("solver")),
+                               ("method", "versions", "executable_sha256")),
+        solver_versions=provenance.get("solver_versions"),
         **adapters.fields(record, ("created_at", "schema", "schema_version", "engine", "policy_version")),
     )
 
@@ -96,6 +105,15 @@ def _catalog(route, path, record):
 
         if stability := cruise_stability_overview(record):
             catalog["summary"]["cruise_stability"] = stability
+            for criterion, assessment in stability.items():
+                governing = assessment.get("governing")
+                if assessment["assessment"] in ("fail", "marginal") and governing:
+                    case_id = governing["case_id"]
+                    catalog["warnings"].append(dict(
+                        governing, warning="cruise_stability_" + assessment["assessment"],
+                        criterion=criterion, severity="high",
+                        inspect=[row["evidence_id"] for row in catalog["series"] if row["case_id"] == case_id],
+                    ))
         if flow := flow5_overview(record):
             catalog["summary"]["flow5"] = flow
     if record.get("not_checked"):
@@ -170,8 +188,9 @@ def _limit(limit):
 
 
 def _scope(catalog, *keys):
-    run_id = catalog["run"]["run_id"]
-    key = json.dumps((run_id, *keys), separators=(",", ":"), ensure_ascii=False)
+    run = catalog["run"]
+    identity = (run.get("design_folder"), run["run_id"], run.get("revision"))
+    key = json.dumps((*identity, *keys), separators=(",", ":"), ensure_ascii=False)
     return sha256(key.encode()).hexdigest()[:24]
 
 
@@ -290,6 +309,7 @@ def _rows(dataset, route, record, start, stop):
 
 def _data(catalog, route, record, *, evidence_id, case_id=None, cursor=None, limit=DEFAULT_PAGE, fields=None):
     dataset = _get(catalog.get("series", []), "evidence_id", evidence_id)
+    _get(catalog.get("cases", []), "case_id", dataset["case_id"])
     if case_id is not None and case_id != dataset["case_id"]:
         raise EvidenceError("Evidence does not belong to the selected case")
     columns = _columns(dataset)
@@ -370,13 +390,19 @@ def _render(rows, plot, units):
     return b64encode(output.getvalue()).decode("ascii")
 
 
-def _get_plot(catalog, route, record, *, plot_id, case_id=None):
+def _get_plot(catalog, route, record, *, plot_id, case_id=None, x=None, y=None):
     dataset = _get(catalog.get("series", []), "evidence_id", plot_id)
     plot = _plot_descriptor(dataset)
     if plot is None or (case_id is not None and case_id != plot["case_id"]):
         raise EvidenceError("Plot is unavailable for the selected series or case")
-    rows = _all_rows(dataset, route, record)
     units = _columns(dataset)
+    axes = (x or plot["x"], y or plot["y"])
+    if any(key not in units for key in axes):
+        raise EvidenceError("Unknown plot column")
+    if axes != (plot["x"], plot["y"]):
+        plot = dict(plot, x=axes[0], y=axes[1], title=f"{dataset['quantity']} · {axes[1]} by {axes[0]}",
+                    caption=None, plot_style=None)
+    rows = _all_rows(dataset, route, record)
     case = _get(catalog.get("cases", []), "case_id", plot["case_id"])
     condition = case.get("condition") or case.get("comparison_conditions") or _cases({"cases": [case]})[0]
     warnings = [row for row in catalog.get("warnings", [])
@@ -401,8 +427,11 @@ def _diagnostics(catalog, *, case_id=None, limit=DEFAULT_PAGE, cursor=None):
         attempts = [attempt for attempt in attempts if attempt.get("case_id") == case_id
                     or attempt.get("id", attempt.get("task_id")) in task_ids]
     attempts, total, next_cursor = _page(attempts, limit, cursor, _scope(catalog, "attempts", case_id))
+    inventory = _inventory(catalog, case_id=case_id, limit=limit)
     return dict(run=catalog["run"], case_id=case_id, attempts=attempts, total_attempts=total, next_cursor=next_cursor,
-                diagnostics={key: value for key, value in diagnostics.items() if key != "attempts"})
+                diagnostics={key: value for key, value in diagnostics.items() if key != "attempts"},
+                warnings=inventory["warnings"], gaps=inventory["gaps"],
+                catalog_counts=inventory["counts"])
 
 
 def _raw(design, catalog, route, record, *, case_id, artifact_id, offset=0, length=store.MAX_RAW_READ):

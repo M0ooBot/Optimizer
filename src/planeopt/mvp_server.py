@@ -614,6 +614,7 @@ async def run_in_thread(work, stop=lambda: None, *, mark_cancelled=lambda: None)
 def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None):
     import anyio
     from mcp.server.fastmcp import FastMCP
+    from mcp.types import ImageContent, TextContent, ToolAnnotations
     from pydantic import BaseModel, ConfigDict, StrictBool, StrictFloat, StrictInt
     from .mvp_evaluate import evaluate
     from .mvp_screen_service import development_record, run_screen_request, validate_selections
@@ -776,7 +777,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         design = design_path(design_folder)
         return await run_in_thread(lambda: inspect_saved(design, run_id, action, **kwargs))
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def list_results(design_folder: str, run_id: str, case_id: str | None = None,
                            quantity: str | None = None, support: str | None = None,
                            section: str | None = None, limit: int = 64,
@@ -785,18 +786,22 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         return await saved_read(design_folder, run_id, "list_results", case_id=case_id, quantity=quantity,
                                 support=support, section=section, limit=limit, cursor=cursor)
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def get_design_geometry(design_folder: str, run_id: str) -> dict[str, Any]:
         """Read the saved model, installation, controls and known edit mapping for this run's revision."""
         return await saved_read(design_folder, run_id, "get_design_geometry")
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=False)
     async def get_plot(design_folder: str, run_id: str, plot_id: str,
-                       case_id: str | None = None) -> dict[str, Any]:
-        """Render a saved series to a PNG and return its units, conditions, warnings and underlying evidence IDs."""
-        return await saved_read(design_folder, run_id, "get_plot", plot_id=plot_id, case_id=case_id)
+                       case_id: str | None = None, x: str | None = None,
+                       y: str | None = None) -> list[TextContent | ImageContent]:
+        """Render a saved series as a PNG with its conditions, warnings and underlying evidence IDs."""
+        result = await saved_read(design_folder, run_id, "get_plot", plot_id=plot_id, case_id=case_id, x=x, y=y)
+        data = result.pop("image_base64")
+        return [TextContent(type="text", text=json.dumps(result, ensure_ascii=False)),
+                ImageContent(type="image", mimeType=result["format"], data=data)]
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def get_spanwise_data(design_folder: str, run_id: str, evidence_id: str,
                                 case_id: str | None = None, fields: list[str] | None = None,
                                 limit: int = 64, cursor: str | None = None) -> dict[str, Any]:
@@ -804,19 +809,19 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         return await saved_read(design_folder, run_id, "get_spanwise_data", evidence_id=evidence_id, case_id=case_id,
                                 fields=fields, limit=limit, cursor=cursor)
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def get_operating_point(design_folder: str, run_id: str, case_id: str) -> dict[str, Any]:
         """Read conditions, forces, moments, controls, residuals and observations for one saved case."""
         return await saved_read(design_folder, run_id, "get_operating_point", case_id=case_id)
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def get_solver_diagnostics(design_folder: str, run_id: str, case_id: str | None = None,
                                      limit: int = 64, cursor: str | None = None) -> dict[str, Any]:
         """Read saved attempts, coverage evidence, support gaps and numerical diagnostics."""
         return await saved_read(design_folder, run_id, "get_solver_diagnostics", case_id=case_id, limit=limit,
                                 cursor=cursor)
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def compare_distributions(design_folder: str, run_id: str, case_id: str, evidence_id: str,
                                     other_case_id: str, other_evidence_id: str, other_run_id: str | None = None,
                                     basis: Literal["fixed_angle", "matched_lift"] = "fixed_angle",
@@ -828,7 +833,7 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                 other_evidence_id=other_evidence_id, other_run_id=other_run_id, basis=basis,
                                 center_half_width_m=center_half_width_m, bin_edges_m=bin_edges_m)
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     async def get_raw_solver_output(design_folder: str, run_id: str, case_id: str, artifact_id: str,
                                     offset: int = 0, length: int = 65536) -> dict[str, Any]:
         """Read a bounded base64 excerpt of a retained, checksum-verified solver artifact."""
