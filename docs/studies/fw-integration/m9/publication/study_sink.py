@@ -1,5 +1,6 @@
 """Publication-only cost control for a dedicated M9 study process."""
 
+from base64 import b64encode
 from hashlib import file_digest, sha256
 import json
 from pathlib import Path
@@ -21,6 +22,8 @@ TIMING_KEYS = {"at", "started", "finished", "started_s", "finished_s", "complete
                "timing_s", "timings_s", "native_s", "elapsed_s_total", "wall_s", "reduction_s"}
 REQUEST_KEYS = {"run_id", "mission_run_id", "state_id", "observation_hashes"}
 RUN_PATTERN = re.compile(r"\bfw_routine-[0-9a-f]{32}\b")
+FORENSIC_BYTE_LIMIT = 8 * 1024 * 1024
+FLOW_WORKER_FILES = {"worker.json", "worker.log"}
 
 
 class _SinkFinished(BaseException):
@@ -190,6 +193,75 @@ def comparable_record(record, runtime, scratch):
                       "method_counts": physical(record["work"]["method_counts"], references)})
 
 
+def retain_forensics(record, runtime, scratch, facts, published):
+    """Capture diagnostic evidence without changing the timed interval or parity facts."""
+    remaining = FORENSIC_BYTE_LIMIT
+    issues, worker_files, lineage = [], {}, {}
+
+    def encode(data, expected=None):
+        nonlocal remaining
+        value = sha256(data).hexdigest()
+        require(len(data) <= remaining, "Private supplemental byte budget exhausted")
+        require(expected is None or value == expected, "Supplemental bytes differ from the original digest")
+        remaining -= len(data)
+        return {"encoding": "base64", "length": len(data), "sha256": value, "data": b64encode(data).decode("ascii")}
+
+    for phase, artifacts in sorted(facts["flow5_files"].items()):
+        worker_files[phase] = {}
+        folder = scratch / "flow5" / phase
+        for name, expected in artifacts.items():
+            if Path(name).name in FLOW_WORKER_FILES:
+                try:
+                    path = folder / name
+                    require(path.resolve(strict=True) == path and path.is_relative_to(folder),
+                            "Flow5 supplemental file leaves its checked path")
+                    with path.open("rb") as stream:
+                        raw = stream.read(remaining + 1)
+                    worker_files[phase][name] = encode(raw, expected)
+                except (OSError, ValueError) as error:
+                    issues.append({"channel": "flow5_worker_bytes", "phase": phase, "file": name,
+                                   "error_type": type(error).__name__})
+
+    vsm = None
+    if runtime.get("vsm") is not None:
+        try:
+            # Match M7's saved VSM JSON bytes, before the saver replaces its samples with the blob reference.
+            raw = (json.dumps(runtime["vsm"], ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n").encode()
+            expected = ((published or {}).get("vsm") or {}).get("blob")
+            vsm = encode(raw)
+            if expected is not None and vsm["sha256"] != expected:
+                issues.append({"channel": "vsm", "reason": "saved_blob_digest_differs"})
+        except (TypeError, ValueError) as error:
+            issues.append({"channel": "vsm", "error_type": type(error).__name__})
+
+    mission = runtime["mission"]["records"]
+    flow = runtime.get("flow5") or {}
+    for phase, selection in sorted(flow.get("selection", {}).items()):
+        selected = selection.get("selected")
+        if selected is None:
+            continue
+        key = selected["case_id"]
+        source = mission[key].get("shared_from") or key
+        scratch_source = runtime["evidence"][source]
+        lineage[phase] = {"selected": selected, "source_case_id": source,
+                          "comparison_binding": flow.get("comparisons", {}).get(phase, {}).get("binding"),
+                          "observation_hashes": mission[source]["observation_hashes"],
+                          "dense_object_sha256": scratch_source["case"]["sha256"],
+                          "native_attempts": [{"worker_attempt_ordinal": ordinal,
+                                               "native_sha256": {name: descriptor["sha256"] for name, descriptor
+                                                                 in attempt.get("native", {}).items()},
+                                               "state_sha256": [item["sha256"] for item in attempt.get("states", [])]}
+                                              for ordinal, attempt in sorted(scratch_source["attempts"].items(),
+                                                                             key=lambda row: int(row[0]))]}
+    related = {entry["source_case_id"] for entry in lineage.values()}
+    events = [event for event in runtime.get("trace", {}).get("native_and_observations", ())
+              if event["event"] == "vsm_progress" or (event["event"] in {"native_started", "native_finished"}
+              and (event.get("case_id") in related or event.get("method") == "flow5"))]
+    return dict(schema="fw-m9-publication-forensics-v1", issues=issues, flow5_worker_files=worker_files, vsm=vsm,
+                case_source_ids={case["case_id"]: case.get("source_ids", []) for case in record["cases"]},
+                flow5_source_lineage=lineage, native_source_events=events)
+
+
 async def run_arm(service, invoke, *, wheel, mode, design, study_root):
     """Invoke one direct routine through an injected callable in an isolated study process.
 
@@ -214,6 +286,7 @@ async def run_arm(service, invoke, *, wheel, mode, design, study_root):
         target = design / "runs" / run_id / "result.json"
         require(not target.parent.exists(), "Study result already exists")
         require_complete_record(record, runtime)
+        published = None
         started = monotonic_ns()
         if mode == PUBLISH:
             published = original(used_design, record, snapshot=snapshot, scratch=scratch, runtime=runtime,
@@ -224,6 +297,11 @@ async def run_arm(service, invoke, *, wheel, mode, design, study_root):
         facts = comparable_record(record, runtime, Path(scratch).resolve())
         outcome = dict(mode=mode, publication_or_check_ns=interval, facts=facts,
                        facts_sha256=sha256(canonical(facts)).hexdigest(), eligible_service_timing=False)
+        try:
+            outcome["forensics"] = retain_forensics(record, runtime, Path(scratch).resolve(), facts, published)
+        except Exception as error:
+            outcome["forensics"] = {"schema": "fw-m9-publication-forensics-v1",
+                                    "issues": [{"channel": "forensic_retention", "error_type": type(error).__name__}]}
         if mode == SINK:
             require(not target.parent.exists(), "The publication sink staged or committed a result")
             outcome.update(status="study_sink_incomplete", published=False, committed_receipt=None)

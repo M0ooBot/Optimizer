@@ -1,5 +1,6 @@
 """Mock the corrected routine's post-computation publication boundary."""
 
+from base64 import b64decode
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,6 +11,10 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import study_sink as study
+
+
+WORKER_JSON = b'{ "state" : "ok" }\r\n'
+WORKER_LOG = b"worker finished \xff\r\n"
 
 
 class PublicationTests(unittest.IsolatedAsyncioTestCase):
@@ -40,7 +45,8 @@ class PublicationTests(unittest.IsolatedAsyncioTestCase):
             target.write_text("published", encoding="utf-8")
 
         commit(persist)
-        return {"status": "completed", "result": str(target)}
+        raw_vsm = (json.dumps(runtime["vsm"], ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n").encode()
+        return {"status": "completed", "result": str(target), "vsm": {"blob": sha256(raw_vsm).hexdigest()}}
 
     def write_object(self, scratch, data):
         sha = sha256(data).hexdigest()
@@ -64,8 +70,12 @@ class PublicationTests(unittest.IsolatedAsyncioTestCase):
                 if corrupt:
                     (scratch / command["file"]).write_bytes(b"different bytes")
                 flow_artifact = b"mapped flow5 native strip data\n"
-                (scratch / "flow5" / "cruise").mkdir(parents=True)
-                (scratch / "flow5" / "cruise" / "strip.dat").write_bytes(flow_artifact)
+                phase = scratch / "flow5" / "cruise"
+                (phase / "bracket").mkdir(parents=True)
+                flow_files = {"strip.dat": flow_artifact, "bracket/worker.json": WORKER_JSON,
+                              "bracket/worker.log": b"different output\n" if mutation == "worker-log" else WORKER_LOG}
+                for name, raw in flow_files.items():
+                    (phase / name).write_bytes(raw)
                 status = "partial" if stop else "completed"
                 run_id = "fw_routine-" + f"{len(self.scratches):032x}"
                 state = dict(lift_n=lift, run_id=run_id, state_id=len(self.scratches),
@@ -82,7 +92,7 @@ class PublicationTests(unittest.IsolatedAsyncioTestCase):
                                                  native_processes_started=1, native_processes_reaped=1),
                                   "method_counts": {"avl": {"process_starts": 1, "native_s": float(len(self.scratches))}},
                               }, cases=[dict(case_id="wing-off", condition={"speed_m_s": 12}, category="cruise",
-                                             operation="off", depends_on=[], support="direct")])
+                                             operation="off", depends_on=[], support="direct", source_ids=[run_id + ":native"])])
                 runtime = dict(status=status, mission={"identity": sha256(run_id.encode()).hexdigest(),
                                "report": {"requirement": "changed" if mutation == "report" else "met"},
                                "records": {"wing-off": dict(row, state={"lift_n": lift})}},
@@ -96,9 +106,15 @@ class PublicationTests(unittest.IsolatedAsyncioTestCase):
                                                "case_id": "wing-off", "state_sha256": state_sha,
                                                "state_id": -1 if mutation == "flow-source" else state["state_id"]},
                                    "lift_n": lift + (2 if mutation == "flow" else 0),
-                                   "artifacts": {"strip.dat": sha256(flow_artifact).hexdigest()},
+                                   "artifacts": {name: sha256(raw).hexdigest() for name, raw in flow_files.items()},
                                }}}, vsm={"status": "unresolved", "samples": [0.1, None],
-                                         "events": ["changed" if mutation == "vsm" else "stall"]})
+                                         "events": ["changed" if mutation == "vsm" else "stall"]},
+                               trace={"native_and_observations": [
+                                   {"event": "native_started", "case_id": "wing-off", "attempt_id": run_id + ":native"},
+                                   {"event": "native_finished", "case_id": "wing-off", "attempt_id": run_id + ":native"},
+                                   {"event": "vsm_progress", "count": 1},
+                                   {"event": "native_started", "case_id": "unrelated"},
+                               ]})
 
                 def check():
                     self.events.append("recheck")
@@ -135,6 +151,66 @@ class PublicationTests(unittest.IsolatedAsyncioTestCase):
     async def test_changed_numerical_state_prevents_pair_qualification(self):
         full = await self.run_control(study.PUBLISH)
         sink = await self.run_control(study.SINK, lift=2.)
+        with self.assertRaisesRegex(ValueError, "Numerical work"):
+            study.compare(full, sink)
+
+    async def test_both_controls_retain_exact_diagnostics_and_source_lineage_after_the_interval(self):
+        real_retain = study.retain_forensics
+
+        def clock():
+            self.events.append("clock")
+            return self.events.count("clock") * 17
+
+        def retain(record, runtime, scratch, facts, published):
+            self.assertEqual(self.events[-1], "clock")
+            self.assertEqual(self.events.count("clock"), 2)
+            self.events.append("retention")
+            return real_retain(record, runtime, scratch, facts, published)
+
+        results = []
+        for mode in (study.PUBLISH, study.SINK):
+            self.events.clear()
+            with (patch.object(study, "monotonic_ns", side_effect=clock),
+                  patch.object(study, "retain_forensics", side_effect=retain)):
+                outcome = await self.run_control(mode)
+            self.assertEqual(outcome["publication_or_check_ns"], 17)
+            witness = outcome["forensics"]
+            self.assertEqual(witness["issues"], [])
+            entries = witness["flow5_worker_files"]["cruise"]
+            self.assertEqual(set(entries), {"bracket/worker.json", "bracket/worker.log"})
+            for name, expected in (("bracket/worker.json", WORKER_JSON), ("bracket/worker.log", WORKER_LOG)):
+                self.assertEqual(b64decode(entries[name]["data"], validate=True), expected)
+                self.assertEqual(entries[name]["sha256"], outcome["facts"]["flow5_files"]["cruise"][name])
+                self.assertEqual(entries[name]["length"], len(expected))
+            vsm = b64decode(witness["vsm"]["data"], validate=True)
+            self.assertEqual(vsm, b'{"status":"unresolved","samples":[0.1,null],"events":["stall"]}\n')
+            chosen = witness["flow5_source_lineage"]["cruise"]
+            self.assertEqual(chosen["source_case_id"], "wing-off")
+            self.assertEqual(chosen["selected"]["state_id"], len(self.scratches))
+            self.assertEqual(chosen["comparison_binding"]["state_sha256"], chosen["observation_hashes"]["full"])
+            native_event = witness["native_source_events"][0]
+            self.assertEqual(witness["case_source_ids"]["wing-off"], [native_event["attempt_id"]])
+            self.assertEqual([row["event"] for row in witness["native_source_events"]],
+                             ["native_started", "native_finished", "vsm_progress"])
+            self.assertNotIn("forensics", outcome["facts"])
+            results.append(outcome)
+        self.assertNotEqual(results[0]["forensics"], results[1]["forensics"])
+        self.assertEqual(study.compare(*results)["publication_delta_ns"], 0)
+
+    async def test_optional_retention_failure_does_not_change_parity(self):
+        full = await self.run_control(study.PUBLISH)
+        with patch.object(study, "FORENSIC_BYTE_LIMIT", 1):
+            sink = await self.run_control(study.SINK)
+        self.assertEqual(sink["forensics"]["vsm"], None)
+        self.assertEqual(len(sink["forensics"]["issues"]), 3)
+        self.assertEqual(sink["forensics"]["flow5_worker_files"], {"cruise": {}})
+        self.assertEqual(study.compare(full, sink)["compared_scope"], "publication-only")
+
+    async def test_distinct_raw_worker_log_is_retained_even_when_original_parity_rejects(self):
+        full = await self.run_control(study.PUBLISH)
+        sink = await self.run_control(study.SINK, mutation="worker-log")
+        entry = sink["forensics"]["flow5_worker_files"]["cruise"]["bracket/worker.log"]
+        self.assertEqual(b64decode(entry["data"]), b"different output\n")
         with self.assertRaisesRegex(ValueError, "Numerical work"):
             study.compare(full, sink)
 
