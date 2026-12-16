@@ -1,0 +1,299 @@
+{
+  "results": {
+    "b06": {
+      "contradictory_cruise": {
+        "findings": [],
+        "rejected": "Routine cruise speed conflicts with the bound export"
+      },
+      "duplicate_role": {
+        "findings": [],
+        "rejected": "Duplicate routine launch condition ID"
+      },
+      "missing_speed": {
+        "aliases": {},
+        "core_cases": 155,
+        "declared_core_gaps": 56,
+        "diagnostics": [
+          "flow5.climb",
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 17,
+          "launch": 48,
+          "roll": 48,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 17,
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        }
+      },
+      "no_launch": {
+        "aliases": {},
+        "core_cases": 59,
+        "declared_core_gaps": 0,
+        "diagnostics": [
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 17,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 17,
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        }
+      },
+      "original": {
+        "aliases": {},
+        "core_cases": 155,
+        "declared_core_gaps": 16,
+        "diagnostics": [
+          "flow5.climb",
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 17,
+          "launch": 48,
+          "roll": 48,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 17,
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        }
+      },
+      "repeated_speed": {
+        "aliases": {
+          "design-expected.launch.established.off": "design-expected.launch.initial.off",
+          "design-high.launch.established.off": "design-high.launch.initial.off",
+          "design-low.launch.established.off": "design-low.launch.initial.off",
+          "warm-expected.launch.established.off": "warm-expected.launch.initial.off",
+          "warm-high.launch.established.off": "warm-high.launch.initial.off",
+          "warm-low.launch.established.off": "warm-low.launch.initial.off"
+        },
+        "core_cases": 155,
+        "declared_core_gaps": 16,
+        "diagnostics": [
+          "flow5.climb",
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 17,
+          "launch": 48,
+          "roll": 48,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 17,
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        }
+      }
+    },
+    "b19": {
+      "contradictory_cruise": {
+        "findings": [],
+        "rejected": "Routine cruise speed conflicts with the bound export"
+      },
+      "duplicate_role": {
+        "findings": [],
+        "rejected": "Duplicate routine launch condition ID"
+      },
+      "missing_speed": {
+        "aliases": {
+          "warm-expected.grid.grid-0.off": "warm-expected.cruise.pack_forward.off"
+        },
+        "core_cases": 147,
+        "declared_core_gaps": 56,
+        "diagnostics": [
+          "flow5.climb",
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 9,
+          "launch": 48,
+          "roll": 48,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 9,
+        "interference": {
+          "disc": "possible_overlap",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.48000000863323267
+          ]
+        }
+      },
+      "no_launch": {
+        "aliases": {
+          "warm-expected.grid.grid-0.off": "warm-expected.cruise.pack_forward.off"
+        },
+        "core_cases": 51,
+        "declared_core_gaps": 0,
+        "diagnostics": [
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 9,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 9,
+        "interference": {
+          "disc": "possible_overlap",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.48000000863323267
+          ]
+        }
+      },
+      "original": {
+        "aliases": {
+          "warm-expected.grid.grid-0.off": "warm-expected.cruise.pack_forward.off"
+        },
+        "core_cases": 147,
+        "declared_core_gaps": 16,
+        "diagnostics": [
+          "flow5.climb",
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 9,
+          "launch": 48,
+          "roll": 48,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 9,
+        "historical_m0_grid": {
+          "design-expected": {
+            "changed_grid_stations": 0,
+            "maximum_battery_shift_mm": 0.0
+          },
+          "design-high": {
+            "changed_grid_stations": 9,
+            "maximum_battery_shift_mm": 3.779319
+          },
+          "design-low": {
+            "changed_grid_stations": 9,
+            "maximum_battery_shift_mm": 1.017667
+          },
+          "warm-expected": {
+            "changed_grid_stations": 0,
+            "maximum_battery_shift_mm": 0.0
+          },
+          "warm-high": {
+            "changed_grid_stations": 9,
+            "maximum_battery_shift_mm": 3.779319
+          },
+          "warm-low": {
+            "changed_grid_stations": 9,
+            "maximum_battery_shift_mm": 1.017667
+          }
+        },
+        "interference": {
+          "disc": "possible_overlap",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.48000000863323267
+          ]
+        }
+      },
+      "repeated_speed": {
+        "aliases": {
+          "design-expected.launch.established.off": "design-expected.launch.initial.off",
+          "design-high.launch.established.off": "design-high.launch.initial.off",
+          "design-low.launch.established.off": "design-low.launch.initial.off",
+          "warm-expected.grid.grid-0.off": "warm-expected.cruise.pack_forward.off",
+          "warm-expected.launch.established.off": "warm-expected.launch.initial.off",
+          "warm-high.launch.established.off": "warm-high.launch.initial.off",
+          "warm-low.launch.established.off": "warm-low.launch.initial.off"
+        },
+        "core_cases": 147,
+        "declared_core_gaps": 16,
+        "diagnostics": [
+          "flow5.climb",
+          "flow5.cruise",
+          "low-speed.vsm"
+        ],
+        "expected_by_phase": {
+          "cruise": 24,
+          "fast": 12,
+          "grid": 9,
+          "launch": 48,
+          "roll": 48,
+          "static": 6
+        },
+        "findings": [],
+        "grid_stations": 9,
+        "interference": {
+          "disc": "possible_overlap",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.48000000863323267
+          ]
+        }
+      }
+    }
+  },
+  "solver_dispatches": 0,
+  "subject_commit": "b412ebe318724a8d01f04ca16dceda4444bf2abf"
+}
