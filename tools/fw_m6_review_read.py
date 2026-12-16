@@ -1,13 +1,16 @@
 """Read an allowlisted saved run and record the evidence returned to a reviewer."""
 
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import sys
+from time import sleep
 
 
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
@@ -113,6 +116,43 @@ def _trace_row(design, run_id, action, args, response, encoded):
     }
 
 
+@contextmanager
+def _trace_lock(trace):
+    # Lock a stable sidecar so that opening and closing the append stream is
+    # inside the same critical section on Windows and Unix.
+    with trace.with_name(trace.name + ".lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+
+            lock.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as error:
+                    if error.errno not in (errno.EACCES, errno.EAGAIN):
+                        raise
+                    sleep(.01)
+            try:
+                yield
+            finally:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+
+def _append_trace(trace, entry):
+    line = (json.dumps(entry, separators=(",", ":")) + "\n").encode("utf8")
+    with _trace_lock(trace):
+        with trace.open("ab") as log:
+            if os.fstat(log.fileno()).st_nlink != 1:
+                raise ValueError("Read trace must have one filesystem link.")
+            log.write(line)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("design")
@@ -123,8 +163,6 @@ def main(argv=None):
     try:
         args = _typed_args(command.action, command.options)
         root, design, trace = _configured_paths(os.environ, command.design, command.run_id, args)
-        if trace.exists() and trace.stat().st_nlink != 1:
-            raise ValueError("Read trace must have one filesystem link.")
     except (ValueError, KeyError, OSError) as error:
         parser.exit(2, f"{error}\n")
 
@@ -138,8 +176,7 @@ def main(argv=None):
         if len(encoded) > MAX_RESPONSE_BYTES:
             raise ValueError("Review response exceeds the output cap. Request a smaller evidence page.")
         entry = _trace_row(command.design, command.run_id, command.action, args, response, encoded)
-        with trace.open("a", encoding="utf8") as log:
-            log.write(json.dumps(entry, separators=(",", ":")) + "\n")
+        _append_trace(trace, entry)
     except (OSError, TypeError, ValueError, RuntimeError) as error:
         parser.exit(2, f"{error}\n")
     sys.stdout.buffer.write(encoded + b"\n")

@@ -235,3 +235,36 @@ def test_blind_review_audit_blocks_processes_and_fixture_changes(tmp_path):
         guard("open", (source, "a", os.O_APPEND | os.O_WRONLY))
     with pytest.raises(PermissionError):
         guard("os.rename", (source, str(tmp_path / "other.json"), -1, -1))
+
+
+def test_review_trace_appends_complete_lines_from_concurrent_processes(tmp_path):
+    trace, gate = tmp_path / "trace.jsonl", tmp_path / "start"
+    code = """
+from pathlib import Path
+import sys
+from time import sleep
+from tools.fw_m6_review_read import _append_trace
+
+trace, gate = map(Path, sys.argv[1:3])
+worker = int(sys.argv[3])
+while not gate.exists():
+    sleep(.01)
+for entry in range(24):
+    _append_trace(trace, dict(worker=worker, entry=entry, payload=str(worker) * 24000))
+"""
+    children = []
+    try:
+        for worker in range(4):
+            children.append(subprocess.Popen([sys.executable, "-c", code, str(trace), str(gate), str(worker)]))
+        gate.touch()
+        assert all(child.wait(timeout=30) == 0 for child in children)
+    finally:
+        for child in children:
+            if child.poll() is None:
+                child.kill()
+                child.wait()
+
+    rows = [json.loads(line) for line in trace.read_text(encoding="utf8").splitlines()]
+    assert len(rows) == 96
+    assert {(row["worker"], row["entry"]) for row in rows} == {(w, i) for w in range(4) for i in range(24)}
+    assert all(row["payload"] == str(row["worker"]) * 24000 for row in rows)
