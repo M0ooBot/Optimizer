@@ -421,3 +421,7 @@ Following [B's planning review](https://github.com/M0ooBot/Optimizer/commit/b765
 ## Approval for one synthetic disk rehearsal · 2026-12-17 22:20:56 UTC
 
 I authorize one reservation for [the exact rehearsal](stock/witness/DISK-ROSTER.md) under `4e6882c08b4b75184abb544a2fe048aedd1b29c6` and [B's independent admission](https://github.com/M0ooBot/Optimizer/commit/3a304b9e0fc867b0334d78b66083841db5b77af0). Use the 600 s ceiling and every intermediate deadline. Require live protected identities, actual platform headroom and holder, original Windows approval by +60 s and separate owner, monitor, guest ticket and launch decisions. Require the four exact immutable acknowledgements, original publisher exit before settled readback, both late anchors and verified original exits and absence checks. Preserve first failure, retain control through cleanup and release promptly. No repetition or service authority.
+
+## Separate Windows evidence audit · 2026-12-17 22:28:35 UTC
+
+Accept the [supplemental audit](stock/audit_numbered_stock.py) and [its four focused controls](stock/test_audit_numbered_stock.py) at `b61fdf65c3f97e4b290526e437d3afc8ec91a8d1` for checking the new public cohort `1f744f70`. Independent review verified the exact arm registrations, same-boot and clean completion evidence, release and detached archive checks. Tests passed without relying on the pending comparator edits. The original Linux comparison still needs its exact launcher pins. There is no measured arm acceptance or timing result.
