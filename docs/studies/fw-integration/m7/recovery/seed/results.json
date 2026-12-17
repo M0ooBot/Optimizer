@@ -1,0 +1,1117 @@
+{
+  "arms": {
+    "stock-direct-v1": {
+      "binding": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
+      "bound": 48,
+      "cases": {
+        "design-high.launch.initial.level": {
+          "aero": "supported",
+          "counts": {
+            "operating_points": 3,
+            "process_starts": 3
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 7.42256,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 19.77053,
+            "gamma_deg": 0.0,
+            "lift_n": 9.871245051385332,
+            "modeled_drag_n": null,
+            "normal_residual_n": 2.0013272285623884e-05,
+            "pitch_residual_nm": -7.354596149783399e-06
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000005,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000005,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.010102782170258059,
+              1.5979881294197883e-20
+            ],
+            "thrust_n": 0.8,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Incomplete matched strip profile drag",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "fail",
+            "conditional": true,
+            "evidence_resolved": true,
+            "worst_margin": -15.103863333333335
+          }
+        },
+        "design-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.level": {
+          "aero": "unresolved",
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 10.0,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 5.0,
+            "gamma_deg": 0.0,
+            "lift_n": 8.171638090422105,
+            "modeled_drag_n": null,
+            "normal_residual_n": -1.6640172482885305,
+            "pitch_residual_nm": 0.15385988012422358
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000006,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000006,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.01010278217025806,
+              1.5979881294197886e-20
+            ],
+            "thrust_n": 0.8,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "State outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        }
+      },
+      "reaps": 6,
+      "starts": 6,
+      "w3": {
+        "assessment": "unresolved",
+        "governing_case": null
+      },
+      "w5": {
+        "assessment": "unresolved",
+        "governing_direct_setting": null,
+        "primary_matrix_assessment": "unresolved",
+        "requested_settings": 48,
+        "tested_settings": 0
+      },
+      "wall_s": 85.13,
+      "worker_plus_coordinator_peak_bytes": 1426112512
+    },
+    "stock-direct-v2": {
+      "binding": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+      "bound": 48,
+      "cases": {
+        "design-high.launch.initial.level": {
+          "aero": "supported",
+          "counts": {
+            "operating_points": 3,
+            "process_starts": 3
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 7.42256,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 19.77053,
+            "gamma_deg": 0.0,
+            "lift_n": 9.871245051385332,
+            "modeled_drag_n": null,
+            "normal_residual_n": 2.0013272285623884e-05,
+            "pitch_residual_nm": -7.354596149783399e-06
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000005,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000005,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.010102782170258059,
+              1.5979881294197883e-20
+            ],
+            "thrust_n": 0.8000000000000005,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Incomplete matched strip profile drag",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "fail",
+            "conditional": true,
+            "evidence_resolved": true,
+            "worst_margin": -15.103863333333335
+          }
+        },
+        "design-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.level": {
+          "aero": "unresolved",
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 10.0,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 5.0,
+            "gamma_deg": 0.0,
+            "lift_n": 8.171638090422105,
+            "modeled_drag_n": null,
+            "normal_residual_n": -1.6640172482885305,
+            "pitch_residual_nm": 0.15385988012422358
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000006,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000006,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.01010278217025806,
+              1.5979881294197886e-20
+            ],
+            "thrust_n": 0.8000000000000006,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "State outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        }
+      },
+      "reaps": 6,
+      "starts": 6,
+      "w3": {
+        "assessment": "unresolved",
+        "governing_case": null
+      },
+      "w5": {
+        "assessment": "unresolved",
+        "governing_direct_setting": null,
+        "primary_matrix_assessment": "unresolved",
+        "requested_settings": 48,
+        "tested_settings": 0
+      },
+      "wall_s": 90.13,
+      "worker_plus_coordinator_peak_bytes": 1432031232
+    },
+    "stock-powered-v2": {
+      "binding": "970bed4743b3db4eadb5e356b86143834527d325e1b2b2f3df0a6d0f2ba00a21",
+      "bound": 30,
+      "cases": {
+        "design-high.launch.initial.level": {
+          "aero": "supported",
+          "counts": {
+            "direct_evaluations": 3,
+            "operating_points": 3,
+            "process_starts": 3
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 7.42256,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 19.77053,
+            "gamma_deg": 0.0,
+            "lift_n": 9.871245051385332,
+            "modeled_drag_n": null,
+            "normal_residual_n": 2.0013272285623884e-05,
+            "pitch_residual_nm": -7.354596149783399e-06
+          },
+          "prediction": {
+            "local_iterations": 0,
+            "outcome": "direct-recovery",
+            "power_lookups": 2,
+            "seedless_recovery": true
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000005,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000005,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.010102782170258059,
+              1.5979881294197883e-20
+            ],
+            "thrust_n": 0.8000000000000005,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Incomplete matched strip profile drag",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "fail",
+            "conditional": true,
+            "evidence_resolved": true,
+            "worst_margin": -15.103863333333335
+          }
+        },
+        "design-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.level": {
+          "aero": "unresolved",
+          "counts": {
+            "direct_evaluations": 2,
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 10.0,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 5.0,
+            "gamma_deg": 0.0,
+            "lift_n": 8.171638090422105,
+            "modeled_drag_n": null,
+            "normal_residual_n": -1.6640172482885305,
+            "pitch_residual_nm": 0.15385988012422358
+          },
+          "prediction": {
+            "local_iterations": 0,
+            "outcome": "direct-recovery",
+            "power_lookups": 2,
+            "seedless_recovery": true
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000006,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000006,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.01010278217025806,
+              1.5979881294197886e-20
+            ],
+            "thrust_n": 0.8000000000000006,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "State outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        }
+      },
+      "reaps": 6,
+      "starts": 6,
+      "w3": {
+        "assessment": "unresolved",
+        "governing_case": null
+      },
+      "w5": {
+        "assessment": "unresolved",
+        "governing_direct_setting": null,
+        "primary_matrix_assessment": "unresolved",
+        "requested_settings": 48,
+        "tested_settings": 0
+      },
+      "wall_s": 105.34,
+      "worker_plus_coordinator_peak_bytes": 1434611712
+    },
+    "stock-reduced-v2": {
+      "binding": "b673b37ceafc19b17f8709b920c84198a0104847f2904052a123abcfa1557f46",
+      "bound": 30,
+      "cases": {
+        "design-high.launch.initial.level": {
+          "aero": "supported",
+          "counts": {
+            "direct_evaluations": 3,
+            "operating_points": 3,
+            "process_starts": 3
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 7.42256,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 19.77053,
+            "gamma_deg": 0.0,
+            "lift_n": 9.871245051385332,
+            "modeled_drag_n": null,
+            "normal_residual_n": 2.0013272285623884e-05,
+            "pitch_residual_nm": -7.354596149783399e-06
+          },
+          "prediction": {
+            "local_iterations": 0,
+            "outcome": "direct-recovery",
+            "power_lookups": 2,
+            "seedless_recovery": true
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000005,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000005,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.010102782170258059,
+              1.5979881294197883e-20
+            ],
+            "thrust_n": 0.8000000000000005,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Incomplete matched strip profile drag",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "fail",
+            "conditional": true,
+            "evidence_resolved": true,
+            "worst_margin": -15.103863333333335
+          }
+        },
+        "design-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.level": {
+          "aero": "unresolved",
+          "counts": {
+            "direct_evaluations": 2,
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 10.0,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 5.0,
+            "gamma_deg": 0.0,
+            "lift_n": 8.171638090422105,
+            "modeled_drag_n": null,
+            "normal_residual_n": -1.6640172482885305,
+            "pitch_residual_nm": 0.15385988012422358
+          },
+          "prediction": {
+            "local_iterations": 0,
+            "outcome": "direct-recovery",
+            "power_lookups": 2,
+            "seedless_recovery": true
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000006,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000006,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.01010278217025806,
+              1.5979881294197886e-20
+            ],
+            "thrust_n": 0.8000000000000006,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "State outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        }
+      },
+      "reaps": 6,
+      "starts": 6,
+      "w3": {
+        "assessment": "unresolved",
+        "governing_case": null
+      },
+      "w5": {
+        "assessment": "unresolved",
+        "governing_direct_setting": null,
+        "primary_matrix_assessment": "unresolved",
+        "requested_settings": 48,
+        "tested_settings": 0
+      },
+      "wall_s": 91.56,
+      "worker_plus_coordinator_peak_bytes": 1435181056
+    },
+    "stock-roll-v2": {
+      "binding": "de832b8c35959b296d0b4df1d38aea8af51273933c3e1a2d9a653c06430cd8f4",
+      "bound": 48,
+      "cases": {
+        "design-high.launch.initial.level": {
+          "aero": "supported",
+          "counts": {
+            "operating_points": 3,
+            "process_starts": 3
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 7.42256,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 19.77053,
+            "gamma_deg": 0.0,
+            "lift_n": 9.871245051385332,
+            "modeled_drag_n": null,
+            "normal_residual_n": 2.0013272285623884e-05,
+            "pitch_residual_nm": -7.354596149783399e-06
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000005,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000005,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.010102782170258059,
+              1.5979881294197883e-20
+            ],
+            "thrust_n": 0.8000000000000005,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Incomplete matched strip profile drag",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "fail",
+            "conditional": true,
+            "evidence_resolved": true,
+            "worst_margin": -15.103863333333335
+          }
+        },
+        "design-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.level": {
+          "aero": "unresolved",
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {
+            "alpha_deg": 10.0,
+            "axial_excess_n": null,
+            "climb_rate_m_s": null,
+            "elevator_deg": 5.0,
+            "gamma_deg": 0.0,
+            "lift_n": 8.171638090422105,
+            "modeled_drag_n": null,
+            "normal_residual_n": -1.6640172482885305,
+            "pitch_residual_nm": 0.15385988012422358
+          },
+          "propulsion": {
+            "catalog_delivered_n": 0.8000000000000006,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "explicit",
+            "requested_thrust_n": 0.8,
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": [
+              0.8000000000000006,
+              0.0,
+              -0.0
+            ],
+            "thrust_moment_body_nm": [
+              -0.0,
+              -0.01010278217025806,
+              1.5979881294197886e-20
+            ],
+            "thrust_n": 0.8000000000000006,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "State outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        },
+        "warm-high.launch.initial.off": {
+          "aero": null,
+          "counts": {
+            "operating_points": 1,
+            "process_starts": 1
+          },
+          "execution": "dispatched",
+          "metrics": {},
+          "propulsion": {
+            "catalog_delivered_n": null,
+            "electrical_equilibrium_supported": false,
+            "requested_setpoint_state": "absent",
+            "thrust_axis_geometry": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "thrust_body_n": null,
+            "thrust_moment_body_nm": null,
+            "thrust_n": null,
+            "thrust_point_geometry_m": [
+              0.401,
+              0.0,
+              0.016
+            ]
+          },
+          "reason": "Native solution outside attached-flow angle or combined command bounds",
+          "state": "unresolved",
+          "support": "unresolved",
+          "w3": {
+            "assessment": "unresolved",
+            "evidence_resolved": false
+          }
+        }
+      },
+      "reaps": 6,
+      "starts": 6,
+      "w3": {
+        "assessment": "unresolved",
+        "governing_case": null
+      },
+      "w5": {
+        "assessment": "unresolved",
+        "governing_direct_setting": null,
+        "primary_matrix_assessment": "unresolved",
+        "requested_settings": 48,
+        "tested_settings": 0
+      },
+      "wall_s": 92.64,
+      "worker_plus_coordinator_peak_bytes": 1433280512
+    }
+  },
+  "comparisons": [
+    {
+      "availability": [
+        {
+          "field": "requested_thrust_n",
+          "left": null,
+          "right": 0.8,
+          "role": "design-high.launch.initial.level"
+        },
+        {
+          "field": "requested_thrust_n",
+          "left": null,
+          "right": 0.8,
+          "role": "warm-high.launch.initial.level"
+        }
+      ],
+      "classification_change_roles": [
+        "design-high.launch.initial.level",
+        "warm-high.launch.initial.level"
+      ],
+      "exact_zero_transitions": [],
+      "left": "stock-direct-v1",
+      "nonzero_scalar_deltas": {
+        "thrust_n": {
+          "absolute_delta": 5.551115123125783e-16,
+          "left": 0.8,
+          "right": 0.8000000000000006,
+          "role": "warm-high.launch.initial.level"
+        }
+      },
+      "nonzero_vector_deltas": {},
+      "pitch_body_y_counted_once": true,
+      "pitch_crossings": [],
+      "right": "stock-direct-v2"
+    },
+    {
+      "availability": [],
+      "classification_change_roles": [],
+      "exact_zero_transitions": [],
+      "left": "stock-direct-v2",
+      "nonzero_scalar_deltas": {},
+      "nonzero_vector_deltas": {},
+      "pitch_body_y_counted_once": true,
+      "pitch_crossings": [],
+      "right": "stock-powered-v2"
+    },
+    {
+      "availability": [],
+      "classification_change_roles": [],
+      "exact_zero_transitions": [],
+      "left": "stock-direct-v2",
+      "nonzero_scalar_deltas": {},
+      "nonzero_vector_deltas": {},
+      "pitch_body_y_counted_once": true,
+      "pitch_crossings": [],
+      "right": "stock-roll-v2"
+    },
+    {
+      "availability": [],
+      "classification_change_roles": [],
+      "exact_zero_transitions": [],
+      "left": "stock-direct-v2",
+      "nonzero_scalar_deltas": {},
+      "nonzero_vector_deltas": {},
+      "pitch_body_y_counted_once": true,
+      "pitch_crossings": [],
+      "right": "stock-reduced-v2"
+    }
+  ],
+  "independent_readback": {
+    "exception": "KeyError",
+    "exit_code": 2,
+    "missing_field": "motor_operating_points",
+    "status": "incomplete",
+    "verifier_revision": "4fcec0ec7a44170c6c752a601220ca94321fe849"
+  },
+  "known_process_identities": 48,
+  "mission_sha256": "ec05201e9ce440b1cd2f4525fd6eabb0383b3660c717fb61240beb74dc41bf99",
+  "preflight_projection_sha256": "e94be9b8ce145d581aebfb09d6c75a097d895f06b7d0d90474bd3a45df3e3677",
+  "requested": [
+    "design-high.launch.initial.level",
+    "warm-high.launch.initial.level"
+  ],
+  "schema": "fw-m7-a-seed-01-public-summary-v1",
+  "scope": [
+    "design-high.launch.initial.level",
+    "design-high.launch.initial.off",
+    "warm-high.launch.initial.level",
+    "warm-high.launch.initial.off"
+  ],
+  "scope_memory_limit_mib": 6144,
+  "scope_sampled_peak_bytes": 1068818432,
+  "scoped_w9": "open",
+  "source_projection_sha256": "71369370a1f4f704de1e2b41ff27b5debd330039ec3c085c2f123eadc1fda832",
+  "survivors": 0,
+  "times_utc": {
+    "cleanup_check": "2026-12-17T05:24:25+00:00",
+    "dispatch_marker": "2026-12-17T05:16:28+00:00",
+    "plan_projection_closed": "2026-12-17T05:16:09+00:00",
+    "result_projection_closed": "2026-12-17T05:24:18+00:00"
+  },
+  "worker_groups": 5
+}
