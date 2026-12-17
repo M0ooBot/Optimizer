@@ -2,9 +2,11 @@ import copy
 import hashlib
 import io
 import json
+import os
 import stat
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -162,10 +164,29 @@ class ContinuityTest(unittest.TestCase):
     def test_report_requires_a_regular_file_before_opening(self):
         for mode in (stat.S_IFDIR, stat.S_IFIFO, stat.S_IFCHR, stat.S_IFLNK):
             with self.subTest(mode=mode), patch.object(ledger.Path, "lstat", return_value=SimpleNamespace(st_mode=mode)), \
-                    patch.object(ledger.Path, "open") as open_report:
+                    patch("builtins.open") as open_report:
                 with self.assertRaisesRegex(ValueError, "focused_report_regular_file"):
                     ledger.report_bytes("summary.json")
                 open_report.assert_not_called()
+
+    @unittest.skipUnless(all(hasattr(os, name) for name in ("mkfifo", "O_NONBLOCK", "O_NOFOLLOW")),
+                         "POSIX descriptor flags are unavailable")
+    def test_report_replaced_by_fifo_before_open_is_rejected_without_waiting(self):
+        original_open = os.open
+        with TemporaryDirectory() as root:
+            report = ledger.Path(root) / "summary.json"
+            report.write_bytes(b"{}")
+
+            def open_replacement(name, flags):
+                self.assertEqual(flags & os.O_NONBLOCK, os.O_NONBLOCK)
+                self.assertEqual(flags & os.O_NOFOLLOW, os.O_NOFOLLOW)
+                report.unlink()
+                os.mkfifo(report)
+                return original_open(name, flags)
+
+            with patch.object(os, "open", side_effect=open_replacement):
+                with self.assertRaisesRegex(ValueError, "focused_report_regular_file"):
+                    ledger.report_bytes(report)
 
     def test_incomplete_reports_and_source_tampering_fail_closed(self):
         raw = encoded(focus_report())

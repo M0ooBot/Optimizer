@@ -296,7 +296,9 @@ def report_bytes(path):
     source = Path(path)
     observed = source.lstat()
     require(stat.S_ISREG(observed.st_mode), "focused_report_regular_file")
-    with source.open("rb") as stream:
+    # A replacement FIFO must not block before the descriptor can be checked.
+    guard_flags = getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+    with open(source, "rb", opener=lambda name, flags: os.open(name, flags | guard_flags)) as stream:
         opened = os.fstat(stream.fileno())
         require(stat.S_ISREG(opened.st_mode) and os.path.samestat(observed, opened), "focused_report_regular_file")
         raw = stream.read(MAX_REPORT_BYTES + 1)
