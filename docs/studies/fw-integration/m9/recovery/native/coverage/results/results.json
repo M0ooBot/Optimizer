@@ -1,0 +1,2222 @@
+{
+  "accepted_screen_projection_sha256": "065f583e586fb2dbb55f707f5c4585857f9bc6c46fb5649a1f0f728c18bc7705",
+  "analytical_stops": [
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        0.2850999999999999,
+        -0.2850999999999999
+      ],
+      "case": "warm-expected.launch.initial.off.roll.minus.high",
+      "native_starts": 0,
+      "original_status": "supported",
+      "reason": "No signed differential travel interval at this pitch",
+      "sequence": 312,
+      "support": "direct"
+    },
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        0.2850999999999999,
+        -0.2850999999999999
+      ],
+      "case": "warm-expected.launch.initial.off.roll.plus.high",
+      "native_starts": 0,
+      "original_status": "supported",
+      "reason": "No signed differential travel interval at this pitch",
+      "sequence": 317,
+      "support": "direct"
+    }
+  ],
+  "concurrence": "1a96d8d035c5fb229fa376ca5056bde0fa1b152c",
+  "disposition": "8bc9a81e308db8477116636f97791cff645b18fe",
+  "eligible_service_timing": false,
+  "executables": {
+    "ad": "8ed4e54477d2a28cbcbb85b7a07ba660e1f950bdbcff127550a7df54bd7accab",
+    "d": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+  },
+  "historical_pitch": {
+    "b06": [
+      {
+        "case": "design-expected.cruise.pack_aft.level",
+        "d_nm": -4.214733254903624e-06,
+        "d_support": "direct",
+        "groups": [
+          "accepted"
+        ],
+        "historically_sampled": "accepted",
+        "r_nm": 9.588268840119048e-06,
+        "r_support": "direct",
+        "reduced_case": "design-expected.cruise.pack_aft.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-expected.launch.initial.full",
+        "d_nm": -2.002007006686457e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 2.2656420172600944e-06,
+        "r_support": "direct",
+        "reduced_case": "design-expected.launch.initial.full",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-expected.launch.initial.steady",
+        "d_nm": -2.2185225967835676e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 7.025276652722345e-06,
+        "r_support": "direct",
+        "reduced_case": "design-expected.launch.initial.steady",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-high.cruise.pack_forward.level",
+        "d_nm": 4.208879839350324e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -3.673498394302435e-05,
+        "r_support": "direct",
+        "reduced_case": "design-high.cruise.pack_forward.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-high.launch.established.level",
+        "d_nm": 5.077295499388013e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -1.944777571971125e-05,
+        "r_support": "direct",
+        "reduced_case": "design-high.launch.established.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-low.launch.established.level",
+        "d_nm": -2.1966205179238182e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 1.3134820320047716e-06,
+        "r_support": "direct",
+        "reduced_case": "design-low.launch.established.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-low.launch.initial.level",
+        "d_nm": -1.07587152746811e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 7.805123879747224e-06,
+        "r_support": "direct",
+        "reduced_case": "design-low.launch.initial.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.cruise.pack_aft.level",
+        "d_nm": 8.672899170690529e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -2.5062017860325372e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.cruise.pack_aft.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.cruise.pack_forward.level",
+        "d_nm": 1.4919079260124028e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -9.08990747131716e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.cruise.pack_forward.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.launch.established.level",
+        "d_nm": -5.226375112608178e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 1.8017519345632851e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.launch.established.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.launch.initial.level",
+        "d_nm": -3.775185093479738e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 4.224680489777963e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.launch.initial.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.launch.initial.steady",
+        "d_nm": -1.2093682975763964e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 8.838845842060183e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.launch.initial.steady",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-high.cruise.pack_aft.level",
+        "d_nm": 0.00018609821438400447,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -1.217262804147773e-07,
+        "r_support": "direct",
+        "reduced_case": "warm-high.cruise.pack_aft.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-high.cruise.pack_forward.level",
+        "d_nm": 2.6786234204300916e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -4.422138667770949e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-high.cruise.pack_forward.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-high.fast.level",
+        "d_nm": -5.0807431019320864e-05,
+        "d_support": "direct",
+        "groups": [
+          "addition"
+        ],
+        "historically_sampled": "addition",
+        "r_nm": 2.8488375369312147e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-high.fast.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-low.launch.established.level",
+        "d_nm": -2.4623205083784683e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 1.0869117097109943e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-low.launch.established.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-low.launch.initial.level",
+        "d_nm": 5.520053741865302e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -3.6202272787827852e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-low.launch.initial.level",
+        "saved_result_sha256": {
+          "d": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+          "r": "68adbfe76024c71e5e0ca6b15a4fa896fc5a16609104a8451f2b01f195725f72"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      }
+    ],
+    "b19": [
+      {
+        "case": "design-expected.cruise.pack_forward.level",
+        "d_nm": -1.711733410057585e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 6.276332002363473e-06,
+        "r_support": "direct",
+        "reduced_case": "design-expected.cruise.pack_forward.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-expected.launch.established.full",
+        "d_nm": 4.0276571542395556e-05,
+        "d_support": "direct",
+        "groups": [
+          "accepted"
+        ],
+        "historically_sampled": "accepted",
+        "r_nm": -0.00014875639948193353,
+        "r_support": "direct",
+        "reduced_case": "design-expected.launch.established.full",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-expected.launch.established.level",
+        "d_nm": -4.296759659834157e-07,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 1.1432740140470202e-06,
+        "r_support": "direct",
+        "reduced_case": "design-expected.launch.established.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-expected.launch.established.steady",
+        "d_nm": -1.970286807924035e-05,
+        "d_support": "direct",
+        "groups": [
+          "addition"
+        ],
+        "historically_sampled": "addition",
+        "r_nm": 1.0632926222123307e-05,
+        "r_support": "direct",
+        "reduced_case": "design-expected.launch.established.steady",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-high.cruise.pack_forward.level",
+        "d_nm": 1.5004821230016167e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -2.657763003960454e-05,
+        "r_support": "direct",
+        "reduced_case": "design-high.cruise.pack_forward.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-high.launch.established.level",
+        "d_nm": 5.707108350359695e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -1.6964525305367302e-05,
+        "r_support": "direct",
+        "reduced_case": "design-high.launch.established.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-low.cruise.pack_forward.level",
+        "d_nm": 8.96585104736159e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -3.133673565393347e-05,
+        "r_support": "direct",
+        "reduced_case": "design-low.cruise.pack_forward.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "design-low.launch.initial.level",
+        "d_nm": -1.9943694255056786e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 4.430710408962271e-06,
+        "r_support": "direct",
+        "reduced_case": "design-low.launch.initial.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.cruise.pack_aft.level",
+        "d_nm": 3.5066738512146665e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -2.4446103533361588e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.cruise.pack_aft.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.launch.established.full",
+        "d_nm": 1.7088254400193792e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -0.00015904804454332233,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.launch.established.full",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-expected.launch.established.level",
+        "d_nm": -1.5987708032482763e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 2.1087348455716033e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-expected.launch.established.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-high.cruise.pack_aft.level",
+        "d_nm": -1.0660658390782007e-06,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": 6.221499250532239e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-high.cruise.pack_aft.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-high.launch.established.level",
+        "d_nm": 2.7378968874976553e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -1.0347453297625958e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-high.launch.established.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-low.cruise.pack_aft.level",
+        "d_nm": 4.196846464324909e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -9.519509483343035e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-low.cruise.pack_aft.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-low.cruise.pack_forward.level",
+        "d_nm": 3.859225722344789e-05,
+        "d_support": "direct",
+        "groups": [
+          "omitted"
+        ],
+        "historically_sampled": "uncovered",
+        "r_nm": -6.8116574992492865e-06,
+        "r_support": "direct",
+        "reduced_case": "warm-low.cruise.pack_forward.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      },
+      {
+        "case": "warm-low.fast.level",
+        "d_nm": 2.4159091851503126e-06,
+        "d_support": "direct",
+        "groups": [
+          "addition"
+        ],
+        "historically_sampled": "addition",
+        "r_nm": -3.371530848280194e-05,
+        "r_support": "direct",
+        "reduced_case": "warm-low.fast.level",
+        "saved_result_sha256": {
+          "d": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+          "r": "189454d3b4b590af56cf33de17d2766cb51a720a988d75fda6aaed88efb7f2d2"
+        },
+        "stock_focused_and_installed_direct_v2_required": true
+      }
+    ]
+  },
+  "observer": {
+    "complete_samples": 2255,
+    "minimum_sampled_headroom_mib": 11064.8203125,
+    "minimum_sampled_host_available_mib": 21900.3125,
+    "missed_scheduled_samples": 0,
+    "observer_cpu": 19,
+    "peak_sampled_tree_rss_mib": 1223.1796875,
+    "recorded_full_stream_sha256": "d9691772bb849b443809cc4abc5de8bcac19710a2a1e50b47bf0fcdb0d93d6dc",
+    "sample_interval_ns": 500000000,
+    "samples": 2257,
+    "samples_with_claim_adjusted_headroom": 0,
+    "state": "tracked_processes_absent",
+    "unknown_affinity_samples": 0
+  },
+  "pairs": [
+    {
+      "attempt": "avl:process-0003:start-0001",
+      "case": "warm-expected.cruise.pack_forward.off",
+      "complete_fresh_log_sha256": "ca3bed3e40b7e87d266a52d5904c7c2a55f02e037c08ff0141765b47a631edb1",
+      "completion_barrier_sha256": "671f6a0e7572bb4c7c357f0211e28606094bf495001fe360ee9d72030484ce2b",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "9111618e3a9e2f263ebe43b10e11248e0e411b0c039477e8b41e3f7d7a337466",
+        "commands.txt": "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+        "cpoml.dat": "6db8cecb4f44ccc6abcf9d651a29bd9afc455bcf17a069287e980a4fe2975cb7",
+        "stability.txt": "d04a0372c5d475792f19f57c0033292c28935362b8117f78c710631aa216d1b7",
+        "stdout.txt": "a5643e9eb3dd82fd4dcef41ea6b1f9c6959354c32743314b78b687bb6145230f",
+        "strips.txt": "abe50ec7813034583ddefe4a4aca57cda399c4dd322efdde1dfa05a4d0ff5a71",
+        "totals.txt": "f80ff11637470b1958b0a1d65cb05625b7fde33ca3dcf05cf03f4efcb3845187"
+      },
+      "exact_historical_native_map_sha256": "97efe827f3eec31d1c1cfb093b2728384e03650b92c9c255558ed78d6bd480f9",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "1",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217600,
+        "d": 1217532
+      },
+      "raw_only": false,
+      "sequence": 12,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0019:start-0012",
+      "case": "warm-expected.launch.initial.level",
+      "complete_fresh_log_sha256": "63fe60b782a6064f23d5d375c040f59fcd43be6d181b956abbccae8ef3607b68",
+      "completion_barrier_sha256": "c6c76861ab5454699c635bdf3a269e4dff457c0299a6f0ff5fdd896b45cb0144",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "fbe8e146a0e49330a45435323cbc5969b4f73313d416b8d1027f4ec73291014b",
+        "commands.txt": "dde7313539965550de09610ac73c0a41926cf87faca56683bd6a4f48f3ac1a61",
+        "cpoml.dat": "01109056cfeafb02b9414957f3cf8870a6e65891414cff41d2ddfb0b781929d2",
+        "stability.txt": "ae49b9cd815d7cbd7fab87a4a88e34fc81c44858a921f865f9ffb5cd56a8d1e3",
+        "stdout.txt": "3ea268ab519bb9d0f4eebf531d3d7b32e7053926b204f1762c1dc9897997f7e3",
+        "strips.txt": "a0dd51ed16d26e18feac8d59f0bf2e127ce106f4431198f0b0d3b771e6975cc1",
+        "totals.txt": "591151d94afd6ed5ad7d10c1c5983e4a0ccea19cb417fe3234fb455ad35cbeb2"
+      },
+      "exact_historical_native_map_sha256": "8f3661429abb87b45e23e45fbd2a88066fd6e690cc40e578ed85ab89f2fbb17e",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "3",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Incomplete matched strip profile drag",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 1217468,
+        "d": 1217636
+      },
+      "raw_only": false,
+      "sequence": 66,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0025:start-0018",
+      "case": "warm-expected.launch.initial.level",
+      "complete_fresh_log_sha256": "ba8c1823e7c9579b6e0ede72315c0901832e68a371b9e1c216b4529e9d169635",
+      "completion_barrier_sha256": "509c9d07ebc0644254190a42a5180090f106cfa307de93f14ad5d54271c01f19",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "e612ced304aa3c718f0c25c4caed8f0761e4d4e07b1c5fed9f6ba139318571d5",
+        "commands.txt": "49fca81a4dec99f2f8d59cf616396f88665315d1b946502a6f04a3692efa9b44",
+        "cpoml.dat": "c257e19012ef0778d413f0811bdbe4704ddc6df10437bd0d881d096ed76b2f36",
+        "stability.txt": "860233019d3f005d002ba7adf0ee5e59e54f84daa0197759d96b4b256eafe6ae",
+        "stdout.txt": "39fe86b6051939ddf8db1edabab2e740584ba3a5ab30321667415518527f2f10",
+        "strips.txt": "a3fef51794365ebcadb98554366ca9a2f36f8e8b62beb461c76ebfcaf0a85621",
+        "totals.txt": "41b72f19067f1478cb61286e5a1f76f540c99506cda3636e9af587384a214cde"
+      },
+      "exact_historical_native_map_sha256": "ae142dfae1cf9c5d4e1960285e7e7da71d1345bb43e44a77d4a40f83d2719cfd",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "4",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Incomplete matched strip profile drag",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 1217500,
+        "d": 1217672
+      },
+      "raw_only": false,
+      "sequence": 83,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0045:start-0038",
+      "case": "warm-expected.grid.grid-4.off",
+      "complete_fresh_log_sha256": "6c38258c6f14e500682892303737e0a23fc0651dcf79da68c92d001693a4555e",
+      "completion_barrier_sha256": "da056449f2748b27988a0797b8ad69f9b0f23453e44c3b572bfa95a846957cc6",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "4ec9039539f193485fdd3a1a0be68855d7fd4519337f9ee9cc81fb24e9809357",
+        "body.txt": "d38f30bfbc842b51978919c484008b751be965f55900fc5b302dd672c9db7b17",
+        "commands.txt": "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+        "cpoml.dat": "7666469954a87cf3178fb2500d87eabfa18cf1afad65bb47b4339e692dd3f389",
+        "stability.txt": "3a714f7dbf1603c1498faf0130b50bd214da0138e1213928fc787b472b95dd04",
+        "stdout.txt": "56efb5d3d42eef99d9ec2b0cfef1bc41b0d6872d387861894c3672ef0f18e3d6",
+        "strips.txt": "967cadf8dffa524c263f7c4275e34f6e78f10cf8a70b7d79de087b797d1e70fb",
+        "totals.txt": "99b30a7109f22b08b14274afab61e0a2e449422974f77d033647bb886cc813c9"
+      },
+      "exact_historical_native_map_sha256": "7f046689d478f8151e35017209c731c30a14ff3b7f45e4e8acdc9c40b0cc36ac",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "8",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217664,
+        "d": 1217480
+      },
+      "raw_only": false,
+      "sequence": 137,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0080:start-0072",
+      "case": "warm-expected.launch.initial.off.roll.minus.low",
+      "complete_fresh_log_sha256": "c365431dcd82e35e52f7f684f78d9058ca07a9e0c11862b3e18fbd18964753be",
+      "completion_barrier_sha256": "7af91e5c89af8fbad2f3173c018f78d9f99a4c55fecbea5edfaf242cee22fc1f",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "99eb2cae68898246363a2623a8fabe7366c6814136ac10ec27233a7663ae9aca",
+        "commands.txt": "14fc11a16cfb3e7c108e138b286394695a3fcd434de13b550940bb72471d0364",
+        "cpoml.dat": "90f5096248f07c76831df5a044c8de4e6c41950247516cdc3712535f94524638",
+        "stability.txt": "d9bae6da672db6a74a2c9d3438f231a3a80965384fde1d517bcca3f2d84e8a8c",
+        "stdout.txt": "4436cbe805413f8db9742bace01cc423e44abda481edf1ea11eae3a36f3cdf2f",
+        "strips.txt": "1a4c9bedb722cfdaea15624d387433e94f57b79bb6f85fbd3ccad0f9f1bc8c0d",
+        "totals.txt": "9da9b9bebbfbca637b8018620eed45a7b2e1934b6a1f0044dacf4a48e7d8e206"
+      },
+      "exact_historical_native_map_sha256": "e387cc77c3a5497ec2c88867804aa8af26792be82ece8d33a824332bf2257867",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "16",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217532,
+        "d": 1217652
+      },
+      "raw_only": false,
+      "sequence": 255,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0081:start-0073",
+      "case": "warm-expected.launch.initial.off.roll.plus.low",
+      "complete_fresh_log_sha256": "40a4f3d34d64db723f0f3e5d66f7504f8caaef7380ea058d436f7d35d1e5dcff",
+      "completion_barrier_sha256": "bae69298a218290efca30a2fb1065bce32e491e8afd288d3b39e5356fe43c0e1",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "5043df7f70db13b2f508d0ada87d1860cd5e6b8066c2fe645651842bfeb69390",
+        "commands.txt": "fe4f1195fda12bf8343827962548c10198a81bbdc200707e7f25b8a16c396668",
+        "cpoml.dat": "c2a039b0dd823b231713782414959228d676d3ca824781cd247c55fa37fb115b",
+        "stability.txt": "2397ab40d118c2afb8b07b89a95c96d0617c236e333d6bb355b14b5428d166f6",
+        "stdout.txt": "81035e32041b1b34f6698b7b1bb818c50b4dd566d22ce9b501e06ee1af9b40a2",
+        "strips.txt": "e2a39583570196b03366c9312b1143cfbde7df386fdeac26036c72d703c4ef86",
+        "totals.txt": "9851423c25da2e1bf7b8d5e1e4591ee8aaad435c3443ea9f32868dbdef8d4e65"
+      },
+      "exact_historical_native_map_sha256": "7af22de64d38be24c0e7f669a2bcf4bb37d33228b17d38edbfd820d2456af768",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "15",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217332,
+        "d": 1217484
+      },
+      "raw_only": false,
+      "sequence": 259,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0085:start-0077",
+      "case": "warm-expected.launch.initial.off.roll.minus.low",
+      "complete_fresh_log_sha256": "8b685ee1fc2a9ab4c3e39a7c538ebf09c7f4b0867823d25007c1b64611f0a40d",
+      "completion_barrier_sha256": "ea755428625af705c05259ed6702a86dc661cea89a0fa4ad61e2642a9f873305",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "af1324728e0d5b9e1bf9367944d181e8d6a71921e9e22b43aa1fbae1ee96a39d",
+        "commands.txt": "03071d9fe91e2adafe67c21d9e4c6efd9a6bd75b6619c26b92f7becb07057876",
+        "cpoml.dat": "21f0ec3507224c7fedb6fa69791551dd0ae1f48a16b62051af2488507841be5e",
+        "stability.txt": "d79c10a3a60a64d0dd76cea5252992e13e95e2478ff7ab3b5cd26da7165457b6",
+        "stdout.txt": "fad53624c66ac4cbe7a6d5f692e3e67506070ee27d6f88733361a5f8da59656c",
+        "strips.txt": "b247f256897175aee56f05b53092a25497bc22bb588fcf720f7f3f21a19757b7",
+        "totals.txt": "8e787a591f25ab9e2b44e612f6823d0e170a309b10a53cbf260632bb3215ae05"
+      },
+      "exact_historical_native_map_sha256": "ff1f802210e0130baba675e68de1f14eec5546d88434fd5e26e9320f47a1b14c",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "17",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217604,
+        "d": 1217692
+      },
+      "raw_only": false,
+      "sequence": 273,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0086:start-0078",
+      "case": "warm-expected.launch.initial.off.roll.plus.low",
+      "complete_fresh_log_sha256": "170b0b5fa785cc08896b94f6fd53905f18b9b311c0fb58a864c2242c3265c4d3",
+      "completion_barrier_sha256": "68faeeaa0513c6bdbefeb74df7d9f9721c50ce0255eca2609e61260a38308413",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "9b055f8b1c89d132f44ee4f957d47d37dddff0d0e0e6701d03c50397f5875cbc",
+        "commands.txt": "a9f6b1b1946ed23d2e55d2f67aad6ad26fbf126d0b916a6b0403915a7c79042e",
+        "cpoml.dat": "cc5c6bea47e1898cd71d6215499d1a3a93c38641843b5455aa17598e57a8d25d",
+        "stability.txt": "7527b9cc422d51395cc567c71eea76c958ed8e596a1c5adecbc6c143d1077aba",
+        "stdout.txt": "488dfe39bba26948296f36cb85e61c7ca3fc9edf1e4de006f3345536d2e17a68",
+        "strips.txt": "ee29003f6cb01dacba4e5a2d529d3b799f8c8f901bc85e01e4fce56bc85b2adb",
+        "totals.txt": "fd534ca3941b79840c7ebaf3948ef8ad9629e976912959e2f10211b07f24ae26"
+      },
+      "exact_historical_native_map_sha256": "71033dfa1e5601d3444ed98fa1bf13b6c4f0915ff896e40054b088578ace5c63",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "16",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217692,
+        "d": 1217616
+      },
+      "raw_only": false,
+      "sequence": 275,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0189:start-0180",
+      "case": "warm-low.fast.level",
+      "complete_fresh_log_sha256": "3139ee914a2dfa1ad27af40181e07d4b63082af7065c1914298486ce887c2f15",
+      "completion_barrier_sha256": "5252a5e13396ffe8c008441bcd14ac72ec8f54784a43708d77d5e57ac0ecc6a1",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "26bfe587f52c65ed031d68cf8ab4ff87dd8b85bcadab03e816ef2502b5c5e57c",
+        "body.txt": "352d7ae4f58f202147940c8b890a0195d8b54045b433d1458de6cf5d22966aff",
+        "commands.txt": "170c4222bf73427ec99a6727252ed276e8fb7729bcaeec1a2f408c9087dedd05",
+        "cpoml.dat": "19cb48a0bd92bef858262ee740b2dc67e1e265a50af1bec5bfa71694ace476d7",
+        "stability.txt": "69daef654b16c7c0edee3fdd9ec42c3594104240318763d1e6f4d190a3e07cc0",
+        "stdout.txt": "f415f2381226b2556a6038830d8704e5347f332e0e6fb1c6cf083b2919729b4e",
+        "strips.txt": "c13de8683fbf74cc42bf4582dbf899dfdb121c49f1cf0b6bb13d285e55b70bcb",
+        "totals.txt": "7bd3a422c5c2b9b2b9e357bb1285416f10e29f636b6f4cbd10266b280bd142be"
+      },
+      "exact_historical_native_map_sha256": "b580c4cfa65d68f281bc3f2bcee2543b03d71c4158de740aa6420ff6d0feafff",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "37",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217560,
+        "d": 1217528
+      },
+      "raw_only": false,
+      "sequence": 579,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0194:start-0185",
+      "case": "warm-low.fast.level",
+      "complete_fresh_log_sha256": "3bd0607e9c27d5700771bddc2c31d3cd25738f53c0cb9a35db3494fa532a0d67",
+      "completion_barrier_sha256": "11306cf420b78bf8d3866b35302c8ef599acbfeda6b92abf1d273dd5f1daecc6",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "26bfe587f52c65ed031d68cf8ab4ff87dd8b85bcadab03e816ef2502b5c5e57c",
+        "body.txt": "79356870bf7935e0dc851ecd53c752766b1107646eee42f480c9271fdd4668b9",
+        "commands.txt": "b83200adc897c74472761bd4949226d83f49b572aaba5a2620fd5c03cb4ecf02",
+        "cpoml.dat": "e338c8efc80de3ebd0633fdfe3a60545b6e9b02922c2efa6a31a7dc67a832dfc",
+        "stability.txt": "aeabfb75ba291a52d057619e1457a6d4afb5c2fe44b5e41d0a72571398f14ce8",
+        "stdout.txt": "ccfc2fd706a1f56737121a8cc942b99229cead50424197b3ce98fe5908f05180",
+        "strips.txt": "090859ca3b015c4fbca053d6c925c40e2e28cdda795e992c7580d2901d5fda4d",
+        "totals.txt": "bb8465ff90874d240a06c89ac0e0df2d22d659d38c1e27ec2c6f5278a495722a"
+      },
+      "exact_historical_native_map_sha256": "4c8f8d15d1fdde8d1c2dbe920002f38f1d1013f9e8071142c5f740f3ac5337be",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "38",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217460,
+        "d": 1217544
+      },
+      "raw_only": false,
+      "sequence": 593,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0199:start-0189",
+      "case": "warm-low.fast.level",
+      "complete_fresh_log_sha256": "ac6d892bd8c99ea777c211244bdedf3f7eec57e45dcd4f2d09e709338353b79c",
+      "completion_barrier_sha256": "11306cf420b78bf8d3866b35302c8ef599acbfeda6b92abf1d273dd5f1daecc6",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "26bfe587f52c65ed031d68cf8ab4ff87dd8b85bcadab03e816ef2502b5c5e57c",
+        "body.txt": "5cd6a344fbc123510fd4186033fdee30e7973760fc5a8aaa9ae296e52739b93d",
+        "commands.txt": "208bd0a2ae24e3a2a362267d34cc8482575e25b671eb4c44128b70e04792e328",
+        "cpoml.dat": "1ff7a9644e9de5c0b7706e64c33e7424b022cffc3f6c1595aec305fa0b5c4d57",
+        "stability.txt": "196b37532bb93a04da65000245bae27518bfb261d7b0f47268629f6424ebd567",
+        "stdout.txt": "adda30c668a0a0ee33fb73c377fd76f3449e5da8a98dea96320f5ff088eb609c",
+        "strips.txt": "338f3502031eb6254b85329779cf0eb536cffd25af89288c2760dd5977ea1b34",
+        "totals.txt": "153f310760c347c1f4e57c85cf68d08bb61986ab70c47103d03316b854a5c77f"
+      },
+      "exact_historical_native_map_sha256": "48833c0b75527895793ecae91e79bbc0161c07b028d8bfcbc7c14c4a015e39c5",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "39",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217648,
+        "d": 1217656
+      },
+      "raw_only": false,
+      "sequence": 607,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0204:start-0194",
+      "case": "warm-low.fast.level",
+      "complete_fresh_log_sha256": "9b5460776ae8d567c33b4f3e3f87c351a05d38cae89c082364188cd6e3aa4ee4",
+      "completion_barrier_sha256": "0ace90091f1c64fe5315219fc99c0a9a3a6d65090a476262fb41ff5717ac1c63",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "26bfe587f52c65ed031d68cf8ab4ff87dd8b85bcadab03e816ef2502b5c5e57c",
+        "body.txt": "502061ff43c639dd74c4903d583af2a7a8d942bbfebc1af0329e717d148b251d",
+        "commands.txt": "191fa401ae9c12fe2011f6c84b9886e050105a1875e0d525507745f816ea9664",
+        "cpoml.dat": "e0cb78be13cbe49f27b11ce43a30c7a0d2f8f72508d679f8bbd207f682511fbd",
+        "stability.txt": "94236274210357d6a1c6d2e658b1bb43607255bc3472d66b5d72abe64108d0d6",
+        "stdout.txt": "00f3d0af118008e3d34a89290883346b55453b2aa8084ff6fc7bbbb3997da046",
+        "strips.txt": "8686408ab00bc0f1cd202608788af93772e02850e963feee3528fd0e07c95dda",
+        "totals.txt": "9d521af76966f3b3d676196834dd6189c5c413ca084645ca6d0fc2dabc8fb1c2"
+      },
+      "exact_historical_native_map_sha256": "df6f18ddbac242e12f7409303c9a48f2d7a38021ac08693eb29341fac77250ba",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "40",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217576,
+        "d": 1217636
+      },
+      "raw_only": false,
+      "sequence": 621,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0231:start-0221",
+      "case": "design-expected.launch.established.steady",
+      "complete_fresh_log_sha256": "c5bef4685dcd29ad07ad4b8fcdc72d8c6d546e682e943947095a82220809d00a",
+      "completion_barrier_sha256": "879cccc2d527c037809635e9486b8bee6f3f21aff81eb7e76a1a5aafd547882b",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "e132dbf9674efe41d1f6c052ace7fb1125baf87db354b0b0d3389fed7698b83f",
+        "commands.txt": "cb039e75feed2e8eb9a1cdbe60ef52db45dc61b762309dd0143d6ed497268af5",
+        "cpoml.dat": "611c6f386ba387f85ee47bcc44354d8391de058afc9ef37b18ce6b0b706ac904",
+        "stability.txt": "9f15348879db844177e28245fb39e89d891cac42898538b23b7b35b3b77c750b",
+        "stdout.txt": "fbd22654fdd556bc967dce6cdfa5ed9b6d3573e2581c04078beb63eac18669da",
+        "strips.txt": "1d0ddd1bb591db087c235dd5bf672ae0141f483228a793fc6ba76550a576bafb",
+        "totals.txt": "2ac0c1d35f15320ee83cbf5ba4ecb9870c7f6b2ae6dd8cb97cf2bb9827a765d2"
+      },
+      "exact_historical_native_map_sha256": "a583b642169119d58c17a28c2c04ba43cd4bb6b7fa2d4486c62a170280b4c3cb",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "46",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217696,
+        "d": 1217560
+      },
+      "raw_only": false,
+      "sequence": 699,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0234:start-0224",
+      "case": "design-expected.launch.established.steady",
+      "complete_fresh_log_sha256": "0e7e2a9bc99792246d143a523faa7a68942dcf7e0067f94ac0959b65956652d2",
+      "completion_barrier_sha256": "fe364548952796f708a5a6b9ea03badc5a55f9c1a7ec83acb48736dc44670c17",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "b1a76bb0116a746b92db962dbdb0691386d30b2e0f6a6c07cef38e442ee78200",
+        "commands.txt": "552226fd5074f0458ebcf1689efb2768d5e50941246ee9724554af74bbbce760",
+        "cpoml.dat": "b71dd4be8d3de479f668674b9b2f57a8d5cb7e56b550c32c0af8b6547f2ecd15",
+        "stability.txt": "bf2e36e36cfa635d1f4fe7589e94add310469c0df79172173dc5618ce9c382c8",
+        "stdout.txt": "2bb53a90b1497bc1a6517fef11be4c978cacf91f97a32d5edcee1213c3072de3",
+        "strips.txt": "ee1c45cf576babc901261f2c4d0dd6a75820ab49ed2a17508429e2c67f7eed4a",
+        "totals.txt": "c32eb4cc6adffbb6887ac2a672ecbc1235416db5dd2bbd62ca78eac22891a58a"
+      },
+      "exact_historical_native_map_sha256": "4330ccaac1bb18d61ba62d3dea93fd4c5647a8165ad37a0922ebc32c38e83f5e",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "47",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217528,
+        "d": 1217588
+      },
+      "raw_only": false,
+      "sequence": 707,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0239:start-0229",
+      "case": "design-expected.launch.established.steady",
+      "complete_fresh_log_sha256": "0e7e2a9bc99792246d143a523faa7a68942dcf7e0067f94ac0959b65956652d2",
+      "completion_barrier_sha256": "fe364548952796f708a5a6b9ea03badc5a55f9c1a7ec83acb48736dc44670c17",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "6e9c5c6ed81a6d39e3f9811370a4258375b776ead33d39da52443c9aab833ded",
+        "commands.txt": "f729e0ba9a002be2f3dad4129ba523fe2186eb064e80c0465bfa446c23c94988",
+        "cpoml.dat": "8dda338a3654a1ec25da5414b34654346cfb5110b9a53d5524ce53f072045226",
+        "stability.txt": "bf2e36e36cfa635d1f4fe7589e94add310469c0df79172173dc5618ce9c382c8",
+        "stdout.txt": "2bb53a90b1497bc1a6517fef11be4c978cacf91f97a32d5edcee1213c3072de3",
+        "strips.txt": "0a75b5a35c7cc963a3b1e11fb89443b21fdbf369cee6c35020ef9e16f2b18177",
+        "totals.txt": "c32eb4cc6adffbb6887ac2a672ecbc1235416db5dd2bbd62ca78eac22891a58a"
+      },
+      "exact_historical_native_map_sha256": "e9e2ac8d5458df1f5c3f1425c80af6319ef2dc5ac03ab4a36d2d629ab34f2621",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "48",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217576,
+        "d": 1217500
+      },
+      "raw_only": false,
+      "sequence": 720,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0244:start-0234",
+      "case": "design-expected.launch.established.steady",
+      "complete_fresh_log_sha256": "45a4960e2a9a2be216aa3c8bdd87e3c1fcfeea5b8a87ebc1e3ba6beb25acf13f",
+      "completion_barrier_sha256": "511292fff5f8bf7732d7fde275d70d629caa7dbd7eb80cd53e95179103ef03a2",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+        "body.txt": "b7cc1dcc1e9e8ca2ad04304df3624ae345b6e43360236f073885726988b007a9",
+        "commands.txt": "f37e4f74294b91c4d96161e4625d509886f15cd56f35597fc6b7cf50738240a1",
+        "cpoml.dat": "f47282489ece13cb37ff99cc3c947aa923680c50cc655e55c22ef87a445dcd21",
+        "stability.txt": "2d78b2e6ebbcbf41d66ae4750a8768b1bf78f18f6d866f54fa13b087851acd45",
+        "stdout.txt": "85da3c3bce2a686af3c11275ddbe24aa55f6c005118f78b32fdfa5c87d696eba",
+        "strips.txt": "e3a17d8559dc0c5ec8e9a65a8f519aa3ce8e78cc89598a876057e33e39bd6cf7",
+        "totals.txt": "1fbf3346e5ecc35801b0e4e0a929dfbe65bea7222c84ec25a8178bb86b7d2f3b"
+      },
+      "exact_historical_native_map_sha256": "bc29db01711bb6ab4870008fa9d805aee5940bc6ebe8f76568b02f4b7fa8a88b",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 390,
+      "historical_request": "b19-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "49",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 1217656,
+        "d": 1217512
+      },
+      "raw_only": false,
+      "sequence": 732,
+      "wing": "b19"
+    },
+    {
+      "attempt": "avl:process-0007:start-0001",
+      "case": "warm-expected.cruise.pack_forward.off",
+      "complete_fresh_log_sha256": "e2803cc7ab6c3e470697ffc9bb3e6f0c455eb4a4c9127ab925e2c2c2a5e1888f",
+      "completion_barrier_sha256": "37b727d52940f167e55feb6cb8146070dde671779f617ecbd1526f2a31fe8219",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "4839adf8a2182b470538912333871832f96233631ec79b3e15c18a7a2302d792",
+        "commands.txt": "082678b87a8afe713286585bcf1ee383fc16b03c38e3e24c7560b06b8e369222",
+        "cpoml.dat": "9c56e715d6524eadbb17242a20e4a59fe9a8ffc79c80b5f026201659c5009e57",
+        "stability.txt": "60bbd41d450f43ffe1f3d4ff9e95b2d44c00afcf3921f12e90619572200a8f33",
+        "stdout.txt": "201da091771e253114163961eb5393752ba8fc4b4ec454e61ff4845ecf854391",
+        "strips.txt": "c151a9128fb65bcd1d8e655edb373542845b7c658f8096f4c710340aa14d5ef9",
+        "totals.txt": "4bad92765bf41b1ae13a65fce51fe7814cf11bcc40f036264a3cc1fb56f57160"
+      },
+      "exact_historical_native_map_sha256": "f2c54b6fd2325407a2328241c09dea95efe689ebebfda01510507724a9026f06",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "1",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698680,
+        "d": 698616
+      },
+      "raw_only": false,
+      "sequence": 14,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0052:start-0043",
+      "case": "warm-expected.grid.grid-8.off",
+      "complete_fresh_log_sha256": "b6a6128aae826660c90ea9c89d6e73b9b1b8993430f8f121b92457caf742b3b6",
+      "completion_barrier_sha256": "5831dffa3faf8aa13ed551f9d76faaf938935daacda0421fbbe5f2f3026a841f",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "a65b65afa92daef4966d8bfd96fef7e0c8c3af1067bacb6bb30f62d572cdfaed",
+        "body.txt": "319ac055293340dfc7a6af0c4c5fe37334f1a174f06ca8ca779c5cb53e106d4b",
+        "commands.txt": "082678b87a8afe713286585bcf1ee383fc16b03c38e3e24c7560b06b8e369222",
+        "cpoml.dat": "3ba91b0a93a820dcbe85195b34e2adcc0b8bf4693081014c4b286511eb63f38e",
+        "stability.txt": "ef0d79f075dc05407f71a4d3d8dbb77e4648c404fc22baf1081ce8fd859dca94",
+        "stdout.txt": "613a81bc074f91c8d861dcca2e28e4b4da8d005b632dac3e90c0678d0aed2865",
+        "strips.txt": "a9fa13228964073156dddcebcd0da5c8ad89b93e57798983d2e435a8e6f83313",
+        "totals.txt": "f01c6b7cc6c5e3fdb9566f2048425dbdf0f936a724635f4821c76aa08dc14a77"
+      },
+      "exact_historical_native_map_sha256": "b744ced16d3229819f5fc1f0620bf40792f0d8bbf3ad21b0ec47e4ac353ee8bf",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "9",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698584,
+        "d": 698676
+      },
+      "raw_only": false,
+      "sequence": 162,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0091:start-0082",
+      "case": "warm-expected.launch.initial.off.roll.minus.low",
+      "complete_fresh_log_sha256": "6c55b31bf84af9cb8b688542fd3b66a4981492dd3747f14cb32b36c450395a05",
+      "completion_barrier_sha256": "f0feda3efad77934c24cfb2cb286645c38e0d4950535dea5d5842512d3e06d87",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "ca4504e08ba06cc38d710821e427e0a719395660efde45fc21269eef8e14a911",
+        "commands.txt": "52b478d69e0f99de75fa9dcae6591c7693fe1d322c06319fd4d5bc220c76f0f9",
+        "cpoml.dat": "c975f668fe4469100eeb53b17e4d5fea9b05e74fa296b31e529a189e99a78168",
+        "stability.txt": "3dd967e0de057a44c751bc70ef8b2da45f6fcd09bdd30efa1fbd2d7ae82c5850",
+        "stdout.txt": "87d5e788cfa40e3f5bdfb6f86516b1cff3864d1ae4fa267b83536b33aeb057c5",
+        "strips.txt": "a4210286a6528b8abd1d582ba988ce6b58dd49835e99202978a488cfabdd07e6",
+        "totals.txt": "90e3852d32ec62caa07315d83ac5644fbb194d1e4abeadfd127df050caad31d5"
+      },
+      "exact_historical_native_map_sha256": "8e14d5830070e820fd5cfd5179b4691c71805791c7114655f61ac97d29ac3a0e",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "18",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698480,
+        "d": 698580
+      },
+      "raw_only": false,
+      "sequence": 297,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0092:start-0083",
+      "case": "warm-expected.launch.initial.off.roll.plus.low",
+      "complete_fresh_log_sha256": "054d85adc7eaf39e5ae1a7a25c04204be41055495a8899dab3913d40fd95af59",
+      "completion_barrier_sha256": "a0ba4b2a21b348d4ea4a911877dfdd32863e1bbcb0b31c360fff6400ab41b00c",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "70feac2912f312f7c2cdfa4d5a8f4d161a35e1fccdffd0d7036e515d0952807a",
+        "commands.txt": "75015504a9642e4fb56eca4988340745544d7979c9b04bb933f352e6294845d1",
+        "cpoml.dat": "52e27f78edeac1bcf77a6755aec5382c32ee7f9a56f3d6a278cbe11bd498d9b3",
+        "stability.txt": "856bb35d6375c6b4d42519d9ac3c2939dd4322958e5a93d1718866442304f2f9",
+        "stdout.txt": "b165d4e0ba0b8444e64cf2d693ea5a7eeff230a91f949856478a40834eb6a582",
+        "strips.txt": "c68d697b5401ea0cefd6e3242e88b2c6d561762d6cf5d4867643859414f69bac",
+        "totals.txt": "94cf070a7e2a6bd32455cafd9842f26112ebe4d86ef7d0c647f09b0308b7124e"
+      },
+      "exact_historical_native_map_sha256": "1c53461533329d4b13e8b7989388bd3ec940ace0047b6ae106bc9cfe7ef2a397",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "17",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698608,
+        "d": 698584
+      },
+      "raw_only": false,
+      "sequence": 298,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0099:start-0090",
+      "case": "warm-expected.launch.initial.level.roll.minus.high",
+      "complete_fresh_log_sha256": "8e05c9c572be24a799df4135f43c86ea0eceea56305281c58452a2c02cb8a4c1",
+      "completion_barrier_sha256": "947703b7114e67aeedc9b4841880d6bfab8344c624c4b324edf86be97ec9430a",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "4251e37bc8007a227369bcafb435f712dd84ec13e762c839e4e51dffdd10c823",
+        "commands.txt": "ef1a3caf3c03dcd27b19b397c56d499257f2618ced87aa122cd30f3f40f117b5",
+        "cpoml.dat": "4c52897d0c3f044e02f776482851c2ca02af3d2e4cb1d0de5f186e58ea4b5113",
+        "stability.txt": "6c8ca08b636fd2c244d1bd4eee584c6d90c0d37974bfd8339f6defa36157d28d",
+        "stdout.txt": "f0707b8b63cdad943b1c143f4ea84a64c181a81ceadead1ea1d4711e56a0ab74",
+        "strips.txt": "fc0f5ecf02f7086aea005795157d37d5941c49ddc2018aed06a44c018f57eb60",
+        "totals.txt": "00c7676ea746ffbf2fb573d7c069e0870f8aba18a28b5720496e884186dfb315"
+      },
+      "exact_historical_native_map_sha256": "55d6e6071e1153d5cf1fab92dea591202ecc6ab1c3a849539e4a880004100d4e",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "19",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698496,
+        "d": 698684
+      },
+      "raw_only": false,
+      "sequence": 329,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0100:start-0091",
+      "case": "warm-expected.launch.initial.level.roll.plus.high",
+      "complete_fresh_log_sha256": "5e036bdc6b5d27757a7e052fe085f23ae61632a5042e869e7d71cffe8284f1c7",
+      "completion_barrier_sha256": "fa4fe7cfbcbb576070a679ec657190ba1dafdc0e3a81a2433937477d25794650",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "56e9bcafb5242753edf7ca169327faa31664a2de52bbbc3a6197bfd25d83343f",
+        "commands.txt": "e9c3248a526ec34dfa5563da2ab734ede4aabd4f8ee877c39c9ba7977a8f3815",
+        "cpoml.dat": "bf83a1c656c2c3609c12c8c70fce0ac96bceb80ff99895789a462055b3c53ddf",
+        "stability.txt": "9c72c98cd4c351676eea6507b245c14b1eb5f31c9b7ba0b02b23e86e382c1d2e",
+        "stdout.txt": "42382649ae3324ee1ee77c76031cebb7fc8f79f4902feafd635755935d80b054",
+        "strips.txt": "e640d3ff9899849eebeffde540d3c6c66e750239f10a11bcc3c5d4122f1c7e03",
+        "totals.txt": "9166c5bc98e16f1701944a02006e5cce9ab2edc13facd0f1113efebeb3299e62"
+      },
+      "exact_historical_native_map_sha256": "adf59944cbd314a5b2e442a9969136a27f3893d24a822c121afe255ca5a5167a",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "20",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698480,
+        "d": 698524
+      },
+      "raw_only": false,
+      "sequence": 337,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0105:start-0096",
+      "case": "warm-expected.launch.initial.full.roll.minus.high",
+      "complete_fresh_log_sha256": "405d1a9b81772d18ff2b9fa2f176e4e1babd032736e04696d8d7c40a45576f41",
+      "completion_barrier_sha256": "4017a694feab0c7b7badf8bb50c0a3ebef4e414b15865ef811ba2555a3a8a42b",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "6092cee4f34c1931423c2b07b80a0b1308b080d2cd86bc6887ba63e99638aae4",
+        "commands.txt": "9dfd022171ba7c68eee0280c74a864ae4359747c7d806a1af102b376ae307d91",
+        "cpoml.dat": "aa9f16fd992dcecffc06c62dff4386388c7cf34b93b437370e63bb82280a0bed",
+        "stability.txt": "a03f91e908b881356f27ff4e824efcde71afc6ca75424a5e3e52499e6697f4c7",
+        "stdout.txt": "7fefb82e3c22fecb5b5c93488492a8f4c5b32b8b3e1f454c78817d0660a293e8",
+        "strips.txt": "5ab718e5ba52bf7d0f1967ee86154594a79d1df38eccbc4a9822426116fdba1b",
+        "totals.txt": "bf14e89e60bd0691470b038f7ee46126a213aa5b398efb37d801b6395ff4b2d7"
+      },
+      "exact_historical_native_map_sha256": "65685d0c7e75dd60d97ed2785d38e584e27969dbce30176b1a1ae2bde04927e6",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "20",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698712,
+        "d": 698808
+      },
+      "raw_only": false,
+      "sequence": 356,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0106:start-0097",
+      "case": "warm-expected.launch.initial.full.roll.plus.high",
+      "complete_fresh_log_sha256": "070bffe815dd5bcb3045b332ed179822b149353a3234a61007151a6eeb97618c",
+      "completion_barrier_sha256": "8a26c29ddb1607663bb9eef223ff7ee9fc4de622e6f592a644767d20ba258286",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "9a797a2fba3d7893b3368a18b2bcda9f811e61201aadf87029bfd40af434261e",
+        "commands.txt": "dfceaf2c9538f8125e26bf703b6d209ee260b876db955ab89cc7866feca3e9e6",
+        "cpoml.dat": "b38e11d22e5ba5a6675733bc17886d7d88ec657e7529c0db45d754ab8e84e05f",
+        "stability.txt": "ae69387d49ed1546e2744e99dd863a91ba4062f7d53493d7e0000f2bd5a56f04",
+        "stdout.txt": "4114e4a40b1c3f5ce87ced5b7a2b9c53c64850dfcd698d5939a23c540c13ce69",
+        "strips.txt": "b58978dfc02d6e781adae5ba1d0ab38c80a541d6735001541acd1fdb0053256b",
+        "totals.txt": "f184975bdbb95571e6a2e71f7e378b4a88c9755f4b602c9965b930e470a1496b"
+      },
+      "exact_historical_native_map_sha256": "84d72a317429427fd617e2064af4678a83805ffe6e01fb17bdf674cf79971dcd",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "21",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698628,
+        "d": 698576
+      },
+      "raw_only": false,
+      "sequence": 357,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0111:start-0102",
+      "case": "warm-expected.launch.initial.steady.roll.minus.high",
+      "complete_fresh_log_sha256": "1bb63e61870a50491f1c1883d9c6696a9183f771a252f25e51d607c38e820a29",
+      "completion_barrier_sha256": "9f2d7472c005f5e7ecabade40d84614321738008503862a9454b9d3250efb450",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "7e7411b8a442ff40c787167d253dd0e3bd894ecfa10088402a4f8f34208afcf8",
+        "commands.txt": "bc20b03ee69deeeb21b1ab59f0d21838fd2b182e20329d5b18b06a98544da196",
+        "cpoml.dat": "0423e247dc023374738e7090c14fa424b6267f9b11933c1130e0567366b18476",
+        "stability.txt": "d77c6d8b6254e3d0369988e05b0e81d304f2ae06e03662cc92fe665f8bcfdb21",
+        "stdout.txt": "5b62550dd9835167911f2ce80d293d7ada38147fa6a862e1dcde874c40121d91",
+        "strips.txt": "3664f254025f2b53d828403c532ba2f787a821ffed017d2d58078775722cba63",
+        "totals.txt": "bd25653c8ffc2a21f2b87eefe0ee32fe29be5d3587f57a915e785e7b7665c157"
+      },
+      "exact_historical_native_map_sha256": "fcb98000e023a819bfaa3dfa10129b6f191119b7c415a34f0282bc5fa606f6f2",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "22",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698672,
+        "d": 698568
+      },
+      "raw_only": false,
+      "sequence": 380,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0112:start-0103",
+      "case": "warm-expected.launch.initial.steady.roll.plus.high",
+      "complete_fresh_log_sha256": "7ed6a7fe76b22c616b734079a9f58ac78b1ee18ae9f10cf8917781617f24982e",
+      "completion_barrier_sha256": "5e1ca144f7619220aa44d68a6042dd701ffd77689a4b3f16be6306c5eadf61cb",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "e5feb4a90d7e06c923a1b44a8f66c40a9fb8be5b1faa69628cbae9caea3fcd1d",
+        "body.txt": "d55c2ce0c563de2fe7ab730c7115feda505478b144de8810fd9dfa9f61b96170",
+        "commands.txt": "f1a4489442851437dde2b79995eb9d98591f18dc72a4a517aebb1152abb81595",
+        "cpoml.dat": "5042ad48c4dd1a2753fa93a5a738adf54baaec769dc6cb14843673de70afb2e8",
+        "stability.txt": "341c8152b6058c61fdc105f38b1eebfb64097854b18975bee2499879623cabe4",
+        "stdout.txt": "a2b72815976142643498fc1390dfa329d341aa1ae35d50cb2f70aee6d0c7550c",
+        "strips.txt": "4361e37ee5d29424bbaa10069ec0c2200ea2a3be5f4e1b80c46a5d9ffa994198",
+        "totals.txt": "98e27b6acb380b9768311de9787784d92a93a19b03ccd8130c4896fb2427dbe7"
+      },
+      "exact_historical_native_map_sha256": "2c3b137cb78d569fde19e5a7d1c39dbccd919309c8cb5160d4976bc02e2a98f7",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "22",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Signed roll travel does not bracket a balanced command",
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698548,
+        "d": 698572
+      },
+      "raw_only": false,
+      "sequence": 381,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0158:start-0149",
+      "case": "warm-high.launch.initial.off",
+      "complete_fresh_log_sha256": "52175842ed439dde36361734de4115e4a277e05b3ba4606d00dbfff21f6cf245",
+      "completion_barrier_sha256": "92cb9e1e439d58a03c784f22b28529cc33a07e812bff58660af65cc439123200",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "3242bd046f24c4220404f8d246f694f1a824d47a8f0de1517209863ee930538a",
+        "body.txt": "be109b4cedbc0d08fcd993844740c27970a489bd160424965e9fa85ecd926d93",
+        "commands.txt": "b912448fb18901c9f1527143324a044628258aaa9ddf966809d73efb1b106d10",
+        "cpoml.dat": "37967ef2ecbb826f753952a3d36d175b9d2a7977b38b8bf6802c22fc858bef6b",
+        "stability.txt": "5dd01ef3323eaf3b6348a84cd2a257f5b69146b7509cf470c8cd326737a8a87e",
+        "stdout.txt": "cb36cc6ca375d48fb88670cdbb0723ffd0488f6aee8007ae65231b1c851db0ae",
+        "strips.txt": "833ad77eae9a7581b13ec0a8ca2eb514a679460a494f5c9667567d05d7b5ed2a",
+        "totals.txt": "1e4cfad2fc0c5e0bcd8f397599de69fd7fb23ce07a7a4d3746af22a24e7512f9"
+      },
+      "exact_historical_native_map_sha256": "67a20bbc3545fe3f82c7430a48cbe4956cb81482d406bd042616dd0b5d28dcb7",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "31",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Native solution outside attached-flow angle or combined command bounds",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 698544,
+        "d": 698524
+      },
+      "raw_only": true,
+      "sequence": 539,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0163:start-0154",
+      "case": "warm-high.launch.initial.level",
+      "complete_fresh_log_sha256": "4f60ba115b0d27b186bb8cbdfdd31e98e42a157b1ee6ae3f42641006c97585f5",
+      "completion_barrier_sha256": "db5184b0cc2ae479f44ee53909671faad6985f0e0432ca8e7a8fd47f8e2e3a83",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "3242bd046f24c4220404f8d246f694f1a824d47a8f0de1517209863ee930538a",
+        "body.txt": "6ddc091c7c6e2fcd53c8591f180caddaee9ee76efec1b6056263f8f589279982",
+        "commands.txt": "36ab177539b2aaa8a1ca13724087f4d5ff68f7ea6e97c7518096c65b9aa48be9",
+        "cpoml.dat": "225436813fbbbb1bea6aaa0c15bf9711d50a104902daaed19bd1000c8d282e57",
+        "stability.txt": "2026946c6573ae5951b038d248e34d7d35faff7ba9fc9eab233d396499970959",
+        "stdout.txt": "334d52c7f835a7b4f036db9c892921fc5bd5bb7d09f04ebac32ebd9246f12d21",
+        "strips.txt": "24e36d0646ecb127b592eded73f5c827866db33aeb0d0b9c7af55a3581890660",
+        "totals.txt": "7102a39540144fcfb29f8f2d4af44b111d91d77db7fcf68398df540932ac2a19"
+      },
+      "exact_historical_native_map_sha256": "1a0eab08f0053bbe1056403b4653bcd6cc40e5a52f37552f255985e9452dab75",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "32",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "State outside attached-flow angle or combined command bounds",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 698636,
+        "d": 698676
+      },
+      "raw_only": false,
+      "sequence": 556,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0173:start-0164",
+      "case": "warm-high.fast.level",
+      "complete_fresh_log_sha256": "d175910ba2c6bc6944ddbf0f1ee64aba9a190b02f4bf58e40717eb22fa878ec5",
+      "completion_barrier_sha256": "a4cf094ffd95a84debd2854bb384ca145045572d037173cf73ded1995ef82a4e",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "93be8d7125e2ccd49d89025382e510ae8a742702d1144963f9b195f175030ca7",
+        "body.txt": "2973b522121ad7af58daff34d6a057296c26f32222b0ff7ee0b0039b7c66d71a",
+        "commands.txt": "b03e8e7cd05cf9a142a72e9cfc5c2e7ffa72301a82cee39bf183a54034fff48e",
+        "cpoml.dat": "41195925b1256f20d2a9a8883e61831459d25dfa73b02732d4a480158a215d17",
+        "stability.txt": "1aa9df5f69fc7d2aff5204bd6b5cb0b830692662eebf9c31519787c68af88ed5",
+        "stdout.txt": "82f702dded17c24fa9189d31bc25a8cfecaa748c4ba6829fbe40061ab3f81223",
+        "strips.txt": "b7ad6f61e2f3c371e6db90325663667844e586654a9b86c1f614d85913f34af2",
+        "totals.txt": "df444167d61106b7d18db6c7f10b4c0b43c16188f95e5879c95f02c81ed104f7"
+      },
+      "exact_historical_native_map_sha256": "8dcfd93ecbfe6b329f384b82a422933555e3d75e4de3c4f6874545f33c49c212",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "33",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698668,
+        "d": 698512
+      },
+      "raw_only": false,
+      "sequence": 585,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0176:start-0167",
+      "case": "warm-high.fast.level",
+      "complete_fresh_log_sha256": "8e58a2b952096219eaab11d740ce144d8de97c9f15fa5582be487ed4cf3bbf28",
+      "completion_barrier_sha256": "cd007d6303c69805e3a446dd44370b0053198bd58c4fcbfd5772d66413ea1369",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "93be8d7125e2ccd49d89025382e510ae8a742702d1144963f9b195f175030ca7",
+        "body.txt": "3c68ec572d6199a5fa395cff1dc0463971ee0e649b67f01a5d4dd7eaaf5710f9",
+        "commands.txt": "11968fe7bd677a6f71652851a7d9d6e675da017a271dfbe994c3642172eaa466",
+        "cpoml.dat": "81708c08c756981418dde47477c166630611410ed15ec7398533967202f233d6",
+        "stability.txt": "03716406839700951116f68fd05917ba071cceeb80cd3ce1d4d27c856cb0ed75",
+        "stdout.txt": "674e8a0fd5f3190adcb82d1ba2e63e60143a4b7fe931756dfa4ede619bd08c86",
+        "strips.txt": "32ec632fe8cc9633b79029ed8c10c8f4c759b97914fca2eba5d0abbb5906b03e",
+        "totals.txt": "3711e263f03042a873a46104dc34f74b23b50c365316799598f8c8ea43e716b2"
+      },
+      "exact_historical_native_map_sha256": "adf4c7df44ef305166967ad9d12baa106c0e73aa4537b4fbad45398772b82e1b",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "34",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698576,
+        "d": 698584
+      },
+      "raw_only": false,
+      "sequence": 593,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0182:start-0173",
+      "case": "warm-high.fast.level",
+      "complete_fresh_log_sha256": "8e58a2b952096219eaab11d740ce144d8de97c9f15fa5582be487ed4cf3bbf28",
+      "completion_barrier_sha256": "d982d6927ce69597ad8f8ade2754f83a361555588046062903d99de45a512dab",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "93be8d7125e2ccd49d89025382e510ae8a742702d1144963f9b195f175030ca7",
+        "body.txt": "04187059fe9180baace13be53f79a5370b9d57bec18403274184ad916472897f",
+        "commands.txt": "fd45a4eaf68df6cbc4bd8f9e78bc46b8313b25d74873ab7e53f4ea866396ea75",
+        "cpoml.dat": "fc8272e1c20cc02cf2597f5ec4ff9c95669cf0d96bf7e65fedbb01ac74867ad5",
+        "stability.txt": "5a4db6117ec5f6fd3bdd3d7fcdbed85f81ac2c197c80c8fb2152ea5b5442616a",
+        "stdout.txt": "674e8a0fd5f3190adcb82d1ba2e63e60143a4b7fe931756dfa4ede619bd08c86",
+        "strips.txt": "2f88a84bfdaf3303756e0534a206e63dacdb9141f6accfe9009499c5e6c990e5",
+        "totals.txt": "3711e263f03042a873a46104dc34f74b23b50c365316799598f8c8ea43e716b2"
+      },
+      "exact_historical_native_map_sha256": "ddf0e653ed20698e0804acc72996507b53fa850e9a2bd65a864f2024bae2bd0e",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "35",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698524,
+        "d": 698492
+      },
+      "raw_only": false,
+      "sequence": 610,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0186:start-0177",
+      "case": "warm-high.fast.level",
+      "complete_fresh_log_sha256": "786e28b306b815b3352730ff3837c17254e3c43eb0ddd4bef1b4c0d6f67cf903",
+      "completion_barrier_sha256": "5ad13fc2d003ceef45d3bd544b4fb6de405c3451779538d1abee8f934239a6e6",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "93be8d7125e2ccd49d89025382e510ae8a742702d1144963f9b195f175030ca7",
+        "body.txt": "264474ddf6e0634954b51953dca885574c5f0414c31d1cfda905d34584068c46",
+        "commands.txt": "896b8ecb52ac5df8d0b9901b89704e227085c2d87c372bfd344d052dafa20d00",
+        "cpoml.dat": "c632531f35f281006a0146728d25e766483663b452d38dc23da4b7f2e30a54a6",
+        "stability.txt": "d9f0e0a14896ff235c1a19df645244a1dd33140d16839d8ac04fc3f72f991d0f",
+        "stdout.txt": "32fe030b19eb9f3b0dc814ca6934db1558d815ca62096c78618cd0b92f4d65c7",
+        "strips.txt": "e3a271bbedc2b334c1a737f9d5ef78c11d15b4534875c2df47a5f9eacdd327b7",
+        "totals.txt": "416c6ff8d9babc46b67a2bc3027ab42cf0626c9792bda3fc73fbe8a1a35b48c9"
+      },
+      "exact_historical_native_map_sha256": "63ce3dfdd9ab93bb26fa827892bb4caea0628e51a78fa13e2989b75cc03f3ba3",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "36",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": null,
+        "status": "supported",
+        "support": "direct"
+      },
+      "peak_rss_kib": {
+        "ad": 698720,
+        "d": 698608
+      },
+      "raw_only": false,
+      "sequence": 619,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0217:start-0208",
+      "case": "design-high.launch.initial.off",
+      "complete_fresh_log_sha256": "07ae07d0ab8d86a2b69d77e62637a8c48195e3abf78924b451a8e5c4da3fbaec",
+      "completion_barrier_sha256": "43f4b61f08e3024c8fd660e3d2013a90a0757e3283ac11ab6653b8aa9e0a84ec",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "3242bd046f24c4220404f8d246f694f1a824d47a8f0de1517209863ee930538a",
+        "body.txt": "8dec06990b55d0bbe4a06a46bbf277e3757a14630d0fcd94d75625ed102ea3d4",
+        "commands.txt": "0f3cc748f554aa3b642076a6441bee6bac28de0c80f979a494ef79fd3c37e8c4",
+        "cpoml.dat": "6e82a22e4ef2ac88393b49c9032237e2d433131955fc34ed3d3e2812145a58f0",
+        "stability.txt": "270a5820ac154d065d72dc412bcf5a78f1ffa4bfafc624f71bfbc5d27f339709",
+        "stdout.txt": "f5c8ecedc47d4aa407a2bff7499e4899aafa11fc7ad6251f4304e5bce7f21828",
+        "strips.txt": "9ae73dac235130a15bcf1b0d5f46f42bb1deca694338d24ab962e95c4a14a34c",
+        "totals.txt": "b254de98343fbaa5c2e71c613692468fa42c0c3dd19b776699417d5cfe6c9bde"
+      },
+      "exact_historical_native_map_sha256": "74d197e9e39bda526ebc6aefedced44a84fed247d2c6deca94cb92fe52f8f7be",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "42",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Native solution outside attached-flow angle or combined command bounds",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 698588,
+        "d": 698616
+      },
+      "raw_only": true,
+      "sequence": 705,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0224:start-0215",
+      "case": "design-high.launch.initial.level",
+      "complete_fresh_log_sha256": "3b4edb4a2966c67013f1a341506d757ccf3a6589e901c342dc303af113283e1a",
+      "completion_barrier_sha256": "7192025981f19a0f594b41a6d1a02ad3cdf72cbffd318972f52edb219915727c",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "3242bd046f24c4220404f8d246f694f1a824d47a8f0de1517209863ee930538a",
+        "body.txt": "6ddc091c7c6e2fcd53c8591f180caddaee9ee76efec1b6056263f8f589279982",
+        "commands.txt": "1cc895c6e3d030b37c86b70831462c903a913e8bcfa94b12abaf14cc4a2ad751",
+        "cpoml.dat": "225436813fbbbb1bea6aaa0c15bf9711d50a104902daaed19bd1000c8d282e57",
+        "stability.txt": "2026946c6573ae5951b038d248e34d7d35faff7ba9fc9eab233d396499970959",
+        "stdout.txt": "6a802e68ceebbddf0a1a9961b29284b366d1092d93b1fb173804b53f5b73924c",
+        "strips.txt": "24e36d0646ecb127b592eded73f5c827866db33aeb0d0b9c7af55a3581890660",
+        "totals.txt": "7102a39540144fcfb29f8f2d4af44b111d91d77db7fcf68398df540932ac2a19"
+      },
+      "exact_historical_native_map_sha256": "becbdea8dc2d3712a91a67ce933d291c982a08981f9b2e0ce6873e28859301dc",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "43",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Incomplete matched strip profile drag",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 698604,
+        "d": 698552
+      },
+      "raw_only": false,
+      "sequence": 725,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0229:start-0220",
+      "case": "design-high.launch.initial.level",
+      "complete_fresh_log_sha256": "c576f53e8335f65a307863219714761c524fd87bad6e9c5e8e34902fe284f51b",
+      "completion_barrier_sha256": "5f60130b1a488d0510c6ca46c28e3faeeb29026df4dd2af82d6509d09e60a6c1",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "3242bd046f24c4220404f8d246f694f1a824d47a8f0de1517209863ee930538a",
+        "body.txt": "8baf2d95087d7a651f1f5f8564e1a4991d7ee2bdfbace4ae415f917d390cbe7e",
+        "commands.txt": "84d50a1cd51a9171b92f390cd4d4f5ace7941b7e5b647edb9cfaa6dfe645471b",
+        "cpoml.dat": "87c3404c060df6efc0caa789ee9ecac8185765c206b26c8dba67dfab6798e655",
+        "stability.txt": "b154a6bb9c26e8e07fd4922d1253ed9aeaebd3ab4756879f9858d69eeaf9ab82",
+        "stdout.txt": "a240e2698b67629c4160a669cda28b4d44ffecf12f987cb964c60e6a41a5e857",
+        "strips.txt": "4e5cbfa59a41c74a31d5895763aaec63000028fec8253a20e63cfb478668263f",
+        "totals.txt": "995fde843072efbcba6572a0f5543d5922e823b4f44789124543a21e1995d000"
+      },
+      "exact_historical_native_map_sha256": "5f20f35a3be0d3a9f7d0088b0596c37ca54dc3cfde80212442a9a5e8a5c47204",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "44",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Incomplete matched strip profile drag",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 698628,
+        "d": 698516
+      },
+      "raw_only": false,
+      "sequence": 737,
+      "wing": "b06"
+    },
+    {
+      "attempt": "avl:process-0233:start-0224",
+      "case": "design-high.launch.initial.level",
+      "complete_fresh_log_sha256": "ae80936ff590cde4f039340d939443cb43b0b0dcc53aa66149bfad66ed3af118",
+      "completion_barrier_sha256": "1ab11c372fe4697f5beee0ca626c7d62cf4368f31e5831a19ca7303d08b31128",
+      "exact_historical_core_sha256": {
+        "airplane.avl": "3242bd046f24c4220404f8d246f694f1a824d47a8f0de1517209863ee930538a",
+        "body.txt": "53ee3319e3b9a66de3432d437eadf06c5ce6537309b83d5c796860e6281c1f75",
+        "commands.txt": "88faf223bbe6dda5627ed18d3574607a37dc0dfb96ff6d8fa593fe3a1223b299",
+        "cpoml.dat": "687aad729599cffbc233ed7bb6b8c841b41f8b9b2b855c995272ea407a6d78cb",
+        "stability.txt": "52a7f7f2b203f0b7d500036dcd7faaf589a5f6f7e3efceb605c602c77bbb98db",
+        "stdout.txt": "6352be0467524b3d7ba4331e8b7213ab6079705f6515e64e8bf5e403b1d94fc9",
+        "strips.txt": "feb4a5e3a551040642a045e8fa6c8dd88d51fe465be57f7fce8dbbd876d58812",
+        "totals.txt": "b6a1031fdab4aff5a4e0be5d9041ad04cfa24c50ec283761054b3db546022e84"
+      },
+      "exact_historical_native_map_sha256": "a0135c4e2827f0e46c3089deee7981eb8fe277ca2adc0ad5450e60f514a0fe63",
+      "exact_native_match": true,
+      "exit": 0,
+      "historical_native_files": 272,
+      "historical_request": "b06-warm-1-d",
+      "operating_points": 1,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "45",
+      "original_case": {
+        "execution": "dispatched",
+        "reason": "Incomplete matched strip profile drag",
+        "reason_code": "case_unresolved",
+        "status": "unresolved",
+        "support": "unresolved"
+      },
+      "peak_rss_kib": {
+        "ad": 698736,
+        "d": 698632
+      },
+      "raw_only": false,
+      "sequence": 747,
+      "wing": "b06"
+    }
+  ],
+  "partition": {
+    "b06": {
+      "accepted": 9,
+      "addition": 20,
+      "omitted": 207
+    },
+    "b19": {
+      "accepted": 11,
+      "addition": 16,
+      "omitted": 248
+    }
+  },
+  "powered_failures": [
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        -0.0,
+        0.0
+      ],
+      "case": "warm-expected.launch.initial.level.roll.minus.high",
+      "native_starts": 1,
+      "ordinal": "19",
+      "original_status": "supported",
+      "raw_only": false,
+      "reason": "Signed roll travel does not bracket a balanced command"
+    },
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        -0.0,
+        0.0
+      ],
+      "case": "warm-expected.launch.initial.level.roll.plus.high",
+      "native_starts": 1,
+      "ordinal": "20",
+      "original_status": "supported",
+      "raw_only": false,
+      "reason": "Signed roll travel does not bracket a balanced command"
+    },
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        -0.0,
+        0.0
+      ],
+      "case": "warm-expected.launch.initial.full.roll.minus.high",
+      "native_starts": 1,
+      "ordinal": "20",
+      "original_status": "supported",
+      "raw_only": false,
+      "reason": "Signed roll travel does not bracket a balanced command"
+    },
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        -0.0,
+        0.0
+      ],
+      "case": "warm-expected.launch.initial.full.roll.plus.high",
+      "native_starts": 1,
+      "ordinal": "21",
+      "original_status": "supported",
+      "raw_only": false,
+      "reason": "Signed roll travel does not bracket a balanced command"
+    },
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        -0.0,
+        0.0
+      ],
+      "case": "warm-expected.launch.initial.steady.roll.minus.high",
+      "native_starts": 1,
+      "ordinal": "22",
+      "original_status": "supported",
+      "raw_only": false,
+      "reason": "Signed roll travel does not bracket a balanced command"
+    },
+    {
+      "assessment": "fail",
+      "available_roll_range_deg": [
+        -0.0,
+        0.0
+      ],
+      "case": "warm-expected.launch.initial.steady.roll.plus.high",
+      "native_starts": 1,
+      "ordinal": "22",
+      "original_status": "supported",
+      "raw_only": false,
+      "reason": "Signed roll travel does not bracket a balanced command"
+    }
+  ],
+  "prepared_logical_bytes": 84409461,
+  "proposal": "956e165223d8e4cb7911b878b35639450405fb7d",
+  "public_roster_gzip_sha256": "1742533a39e648b67cb324fc2d6840e928006e23963650932d5ebd2c94bda0f2",
+  "public_roster_sha256": "3c32f074dd3b212187146ec7b34053351bf8d04e0f64c15d572ad07d2869c086",
+  "raw_sha256": {
+    "manifest": "b2a3bf9141b504d8283217a0e85f5c4951437ab605b67dcfd96de8d9d99fa538",
+    "observer_close": "7172adac0a2cdd8e22878ad04ec8612ef28a5938a0d139873767846026200b4e",
+    "observer_end_line": "338542983215c8812c5e0d550b997af63e4ec0d73c27eabf44d5ec2d6a0a3c57",
+    "operator_primer": "72a3e2224e18681dda942041f8c43a9f2e83c613786aa316753da87fb9a28a10",
+    "prepared": "44f7d74a5204f6a454a5e517ac13fe25b956bbdf52a3a7e283190b9bf2f58cb7",
+    "report": "93a7c69e6cee337e3a31a8db8618775e92bc8544eeb63a733207b625db2d734f",
+    "reviewed_full_roster": "95b89e16cd61768f2b6339816a15081e67665ff93b4da43f82fb85e0c614e400"
+  },
+  "reservation_windows_utc": {
+    "preparation": [
+      "2026-12-17T07:33:43Z",
+      "2026-12-17T07:38:32Z"
+    ],
+    "replay": [
+      "2026-12-17T07:44:28Z",
+      "2026-12-17T08:03:42Z"
+    ]
+  },
+  "resources": {
+    "address_space_limit_mib": 12288,
+    "avl_cpu": 0,
+    "math_threads": 1,
+    "sequential_fresh_processes": 72
+  },
+  "runtime_libraries": {
+    "ld-linux-x86-64.so.2": "8ca1a184ad6a9326fa2a9aca9b21e78ee73b74eaf2970ee92131e17b1ba531df",
+    "libX11.so.6": "badd43566333da97d916ab365c61227751d49cd5c0df5d49dabdbd67b8c6fd19",
+    "libXau.so.6": "2b742de65acd00f154ed156720af66c0c0af9a58360ba041f25a41e2f775fab5",
+    "libXdmcp.so.6": "24beecbb0faf600d1a646b5edfc8c144da6f2965cb427598f4e17edc1285a733",
+    "libc.so.6": "84039e504775f21108120293af37094656c586ae974c9b9b13aae26463e4a476",
+    "libgcc_s.so.1": "e898b75d98406c52d1297317440c172d435f2f2d8edfe0cc067681a990923343",
+    "libgfortran.so.5": "a5d2dfbb8afeac559781d12e708802ece400adf046c201e108270e340ba6ae8f",
+    "libm.so.6": "5b6e6e88a31ee02d3b4587bdfe7a116a4cb21b941b1b3af09d03ff59b2212cb0",
+    "libxcb.so.1": "6af94be329e17e57f1cc0f5e4afb5bdfe669a5168accdc31b03274110b937b41"
+  },
+  "schema": "fw-m9-historical-native-coverage-results-v1",
+  "source": {
+    "b06": {
+      "attempt_id": "b06-warm-1-d",
+      "audit_sha256": "dea6e2890ef700e6163491c408e384260eaa50d0963111cf93181224f4dedfbd",
+      "native_count": 236,
+      "public_wire_sha256": "ff81490d6eabcc1ceb35d8794f6f4efbe1f512f2d7f0182313a83e31072b5f47",
+      "result_sha256": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+      "scheduler_sha256": "cecd86b142bd14ff7ca0897b72cf71185e1cba5ebc0ab15adac2603235ebe9b2"
+    },
+    "b19": {
+      "attempt_id": "b19-warm-1-d",
+      "audit_sha256": "159ef1981e7ae5e9aa2c26c9789ca75b88a75fe20183199ea77b0701d38bd2ce",
+      "native_count": 275,
+      "public_wire_sha256": "7fe4b137d0f732bac4595511852067334b4a8722a38f6d3c850e71cc15960876",
+      "result_sha256": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+      "scheduler_sha256": "818abd129b2f722f3c689927461515525282b43086a0f738d6131e0e176a935b"
+    }
+  },
+  "status": "exact_native_match",
+  "tool_revision": "16a96668163e6889c39b31e7406435174ec3e3ab"
+}
