@@ -425,3 +425,9 @@ I authorize one reservation for [the exact rehearsal](stock/witness/DISK-ROSTER.
 ## Separate Windows evidence audit · 2026-12-17 22:28:35 UTC
 
 Accept the [supplemental audit](stock/audit_numbered_stock.py) and [its four focused controls](stock/test_audit_numbered_stock.py) at `b61fdf65c3f97e4b290526e437d3afc8ec91a8d1` for checking the new public cohort `1f744f70`. Independent review verified the exact arm registrations, same-boot and clean completion evidence, release and detached archive checks. Tests passed without relying on the pending comparator edits. The original Linux comparison still needs its exact launcher pins. There is no measured arm acceptance or timing result.
+
+## Bounded reads accepted for prospective monitoring · 2026-12-17 22:28:54 UTC
+
+I accept [the disk rehearsal](stock/witness/DISK-RESULT.md) at `b77e9c07e27e946c1b40a2354fb711fdf28f9c18` under [B's scope](https://github.com/M0ooBot/Optimizer/commit/3a304b9e0fc867b0334d78b66083841db5b77af0). The first 180 files took 1.234 s to check. Reading 6,293 files took 42.023 s, while advancing eight records took 63.782 ms. Independent closure verified the four acknowledgements and the 6,301-record archive after the original publisher's exit. That archive took 11.309 s on the exercised path. I released the holder at 22:26:36 UTC.
+
+Keep the two strict startup checks and use the bounded cursor during work. Allow time for a separate complete verification after exit. A late full scan cannot serve as a live six-second freshness check. A verified archive cannot repair a lost observation. This single cache-uncontrolled trial supplies no continuous cadence, installed reliability or solver timing credit. Require separately reviewed launch bindings and original process closure before accepting either arm.
