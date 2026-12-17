@@ -8,6 +8,7 @@ from threading import Event
 import os
 from pathlib import Path
 import socket
+import stat
 import subprocess
 from types import SimpleNamespace
 from unittest import TestCase, skipUnless
@@ -399,6 +400,52 @@ class SupervisorControls(TestCase):
             outer.landlock_abi(libc)
         libc.syscall.assert_called_once_with(outer.LANDLOCK_CREATE, None, 0, outer.LANDLOCK_RULESET_VERSION)
         self.assertEqual(outer.ctypes.sizeof(outer.PathBeneath), 12)
+
+    def test_null_device_is_an_explicit_reader_only_plan_opt_in(self):
+        for entry in (plan("postcheck"), mcp_plan()):
+            entry["postcheck"]["allow_null_device"] = True
+            outer.validate_plan(entry)
+            entry["postcheck"]["allow_null_device"] = "/dev/null"
+            with self.assertRaisesRegex(outer.SupervisorError, "explicit Plane UI or MCP"):
+                outer.validate_plan(entry)
+        entry = plan("postcheck")
+        entry["postcheck"].update(kind="tree-capture", allow_null_device=True)
+        with self.assertRaisesRegex(outer.SupervisorError, "explicit Plane UI or MCP"):
+            outer.validate_plan(entry)
+
+    def test_landlock_null_device_grants_only_one_write_bit_on_the_verified_fd(self):
+        for opt_in, dev_type in ((False, stat.S_IFCHR), (True, stat.S_IFCHR), (True, stat.S_IFREG)):
+            with self.subTest(opt_in=opt_in, dev_type=dev_type):
+                rules = []
+
+                def syscall(code, *args):
+                    if code == outer.LANDLOCK_CREATE:
+                        return 31
+                    if code == outer.LANDLOCK_ADD:
+                        self.assertEqual((args[0], args[1], args[3]), (31, outer.LANDLOCK_PATH_BENEATH, 0))
+                        record = args[2]._obj
+                        rules.append((record.parent_fd, record.allowed_access))
+                    return 0
+
+                libc = SimpleNamespace(syscall=syscall, prctl=lambda *_: 0)
+                null = SimpleNamespace(st_uid=0, st_mode=dev_type, st_rdev=os.makedev(1, 3))
+                with (patch.object(outer.ctypes, "CDLL", return_value=libc),
+                      patch.object(outer, "landlock_abi", return_value=7),
+                      patch.object(outer.os, "open", side_effect=[4, 5, 6, 7]) as opened,
+                      patch.object(outer.os, "fstat", return_value=null), patch.object(outer.os, "close")):
+                    args = ([Path("/checked/python")], [Path("/private/scratch")])
+                    if dev_type != stat.S_IFCHR:
+                        with self.assertRaisesRegex(outer.SupervisorError, "character device 1:3"):
+                            outer.landlock_setup(*args, allow_null_device=opt_in)
+                    else:
+                        outer.landlock_setup(*args, allow_null_device=opt_in)
+                    if opt_in:
+                        self.assertEqual(opened.call_args.args[0], "null")
+                        self.assertEqual(opened.call_args.kwargs, {"dir_fd": 6})
+                    expected = [(4, outer.EXECUTE), (5, outer.WRITE_GUARD)]
+                    if opt_in and dev_type == stat.S_IFCHR:
+                        expected.append((7, 1 << 1))
+                    self.assertEqual(rules, expected)
 
     def test_go_frame_uses_the_single_packet_contract(self):
         channel = SimpleNamespace(send=Mock(return_value=3))

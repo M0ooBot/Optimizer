@@ -219,9 +219,13 @@ def validate_plan(value, *, probe_only=False, trusted_development=False):
         must(value["postcheck"] is None and not probe_only, "Solver-free probe is for a postcheck plan only")
     else:
         post = value["postcheck"]
-        preflight.require_keys(post, ("kind", "controller_capture", "controller_capture_sha256",
-                                      "submission_supervisor", "script", "linux_git", "inputs", "exec_files",
-                                      "storage_bytes", "storage_inodes"), "Unexpected read-only command fields")
+        fields = ("kind", "controller_capture", "controller_capture_sha256", "submission_supervisor", "script",
+                  "linux_git", "inputs", "exec_files", "storage_bytes", "storage_inodes")
+        if isinstance(post, dict) and "allow_null_device" in post:
+            must(post["allow_null_device"] is True and post.get("kind") in ("plane-ui", "mcp-reader"),
+                 "Only an explicit Plane UI or MCP reader plan can allow null-device writes")
+            fields += ("allow_null_device",)
+        preflight.require_keys(post, fields, "Unexpected read-only command fields")
         must(post["kind"] in READER_NAMES and isinstance(post["inputs"], dict) and isinstance(post["exec_files"], dict)
              and preflight.positive_int(post["storage_bytes"]) and preflight.positive_int(post["storage_inodes"]),
              "Require a sealed typed saved-reader command and executable list")
@@ -1332,6 +1336,7 @@ LANDLOCK_RULESET_VERSION = 1
 LANDLOCK_CREATE, LANDLOCK_ADD, LANDLOCK_RESTRICT = 444, 445, 446
 LANDLOCK_PATH_BENEATH = 1
 EXECUTE = 1
+WRITE_FILE = 1 << 1
 READ_ONLY_GUARD = ((1 << 15) - 1) & ~((1 << 2) | (1 << 3))
 WRITE_GUARD = READ_ONLY_GUARD & ~EXECUTE
 
@@ -1353,21 +1358,39 @@ def landlock_abi(libc):
     return abi
 
 
-def landlock_setup(executables, writable):
+def landlock_setup(executables, writable, *, allow_null_device=False):
     libc = ctypes.CDLL(None, use_errno=True)
     landlock_abi(libc)
     settings = Ruleset(READ_ONLY_GUARD)
     rules = libc.syscall(LANDLOCK_CREATE, ctypes.byref(settings), ctypes.sizeof(settings), 0)
     must(rules >= 0, "Could not make a Landlock postcheck ruleset")
+
+    def add_rule(opened, access):
+        binding = PathBeneath(access, opened)
+        must(libc.syscall(LANDLOCK_ADD, rules, LANDLOCK_PATH_BENEATH, ctypes.byref(binding), 0) == 0,
+             "Could not install an exact Landlock path rule")
+
     try:
+        flags = os.O_PATH | os.O_CLOEXEC | os.O_NOFOLLOW
         for path, access in [(path, EXECUTE) for path in executables] + [(path, WRITE_GUARD) for path in writable]:
-            opened = os.open(path, os.O_PATH | os.O_CLOEXEC | os.O_NOFOLLOW)
+            opened = os.open(path, flags)
             try:
-                binding = PathBeneath(access, opened)
-                must(libc.syscall(LANDLOCK_ADD, rules, LANDLOCK_PATH_BENEATH, ctypes.byref(binding), 0) == 0,
-                     "Could not install an exact Landlock path rule")
+                add_rule(opened, access)
             finally:
                 os.close(opened)
+        if allow_null_device:
+            dev = os.open("/dev", flags | os.O_DIRECTORY)
+            try:
+                null = os.open("null", flags, dir_fd=dev)
+                try:
+                    info = os.fstat(null)
+                    must(info.st_uid == 0 and stat.S_ISCHR(info.st_mode) and info.st_rdev == os.makedev(1, 3),
+                         "Expected the root-owned /dev/null character device 1:3")
+                    add_rule(null, WRITE_FILE)
+                finally:
+                    os.close(null)
+            finally:
+                os.close(dev)
         must(libc.prctl(38, 1, 0, 0, 0) == 0 and libc.syscall(LANDLOCK_RESTRICT, rules, 0) == 0,
              "Could not enforce the Landlock child restriction")
     finally:
@@ -1379,7 +1402,7 @@ def become_subreaper():
     must(libc.prctl(36, 1, 0, 0, 0) == 0, "Cannot adopt orphaned descendants for cleanup")
 
 
-def probe_arguments(python_args, output, writable, *, ui_startup=None):
+def probe_arguments(python_args, output, writable, *, ui_startup=None, allow_null_device=False):
     denied_exe = output / "probe-unlisted-executable"
     denied_write = output / "probe-unlisted-write"
     permitted = writable / "probe-write-control"
@@ -1405,6 +1428,22 @@ expect_denied(lambda: Path(sys.argv[2]).write_bytes(b'forbidden'))
 Path(sys.argv[3]).write_bytes(b'permitted')
 """
     arguments = [str(denied_exe), str(denied_write), str(permitted)]
+    if allow_null_device:
+        command += """
+import os
+import stat
+
+with open("/dev/null", "r+b", buffering=0, opener=lambda path, flags: os.open(path, flags | os.O_NOFOLLOW)) as null:
+    info = os.fstat(null.fileno())
+    if (info.st_uid != 0 or not stat.S_ISCHR(info.st_mode) or info.st_rdev != os.makedev(1, 3)
+            or null.read(1) != b"" or null.write(b"\\0") != 1 or null.read(1) != b""):
+        raise RuntimeError("null-device write and EOF control failed")
+zero = os.stat("/dev/zero", follow_symlinks=False)
+if (zero.st_uid != 0 or not stat.S_ISCHR(zero.st_mode) or zero.st_rdev != os.makedev(1, 5)
+        or not zero.st_mode & stat.S_IWOTH):
+    raise RuntimeError("unrelated device control is not a world-writable /dev/zero")
+expect_denied(lambda: os.close(os.open("/dev/zero", os.O_WRONLY | os.O_CLOEXEC | os.O_NOFOLLOW)))
+"""
     if ui_startup is not None:
         command += """
 import importlib.util
@@ -1710,14 +1749,17 @@ def postcheck_mode(plan, prepared, preview, installed, arm, output, scope, disk,
                               "PYTHONPYCACHEPREFIX": str(bytecode), "NUMBA_CACHE_DIR": str(home / "numba"),
                               "QT_QPA_PLATFORM": "offscreen", "NO_PROXY": "127.0.0.1,localhost"}
     entry = [str(python), "-I", "-B", "-X", f"pycache_prefix={bytecode}"]
-    probe, denied, permitted = probe_arguments(entry, output, scratch, ui_startup=ui_startup)
+    allow_null_device = plan["postcheck"].get("allow_null_device", False)
+    probe, denied, permitted = probe_arguments(entry, output, scratch, ui_startup=ui_startup,
+                                               allow_null_device=allow_null_device)
 
     def restricted(argv, label):
         with (output / (label + "-stdout.log")).open("xb") as stdout, (
                 output / (label + "-stderr.log")).open("xb") as stderr:
             def launch():
                 return subprocess.Popen(argv, cwd=REPO, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
-                                        start_new_session=True, preexec_fn=lambda: landlock_setup(executables, writable))
+                                        start_new_session=True, preexec_fn=lambda: landlock_setup(
+                                            executables, writable, allow_null_device=allow_null_device))
 
             return run_leader(launch, name=label, channel=None, scope=scope, disk=disk, monitor=monitor, lease=lease,
                               plan=plan, stream=stream, window=window, ceiling=0)
@@ -1728,6 +1770,10 @@ def postcheck_mode(plan, prepared, preview, installed, arm, output, scope, disk,
     window.check()
     evidence = dict(schema="fw-m7-stock-postcheck-restriction-v1", landlock_abi=abi, prohibited_exec=True,
                     prohibited_write=True, permitted_scratch_write=True)
+    if allow_null_device:
+        evidence["null_device_write"] = {"major": 1, "minor": 3, "write_rule_mask": WRITE_FILE,
+                                         "read_write_reopen": True, "write_discard_and_eof": True,
+                                         "unrelated_device_write_open_denied": True}
     if ui_startup is not None:
         evidence.update(ui_environment_sha256=plan["postcheck"]["inputs"]["ui_environment"]["sha256"],
                         ui_isolated_startup_verified=True)
