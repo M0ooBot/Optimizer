@@ -48,6 +48,8 @@ TERMINAL_FIELDS = (*REF_FIELDS, "closure_sha256")
 UI_APPROVAL_FIELDS = ("ui_environment_sha256", "ui_runtime_sha256")
 POSTCHECKS = ("tree-capture", "mcp-reader", "plane-ui", "tree-recheck")
 NULL_DEVICE_READERS = {"mcp-reader", "plane-ui"}
+CHROMIUM_SOCKET_SUFFIX = Path("org.chromium.Chromium.XXXXXX/SingletonSocket")
+CHROMIUM_SOCKET_PATH_LIMIT = 95
 READER_OUTPUT = {"tree-capture": "reader/tree-receipt.json", "tree-recheck": "reader/tree-receipt.json",
                  "mcp-reader": "reader/mcp/mcp-readback.json", "plane-ui": "reader/ui/readback.json"}
 WHEEL = "6cee0a6d229fa53dd622e8ee1a36fa5712d4512880e1517378c4f7f307859522"
@@ -363,6 +365,29 @@ def reviewed_sources(document):
             and document.get("observer_sha256") == OBSERVER_SHA)
 
 
+def reviewed_ui_socket_budget(output, arm, request, unit):
+    parent = absolute(request["arm_attempt_parent"])
+    identity = request["ui_attempt_parent_identity"]
+    owner = parent.stat()
+    require(set(identity) == {"device", "inode"} and all(type(value) is int and value > 0 for value in identity.values())
+            and parent.is_dir() and owner.st_uid == os.geteuid() and stat.S_IMODE(owner.st_mode) == 0o700
+            and (owner.st_dev, owner.st_ino) == (identity["device"], identity["inode"])
+            and owner.st_dev == arm.stat().st_dev
+            and not parent.is_relative_to(arm) and not arm.is_relative_to(parent),
+            "Compact UI attempt parent differs from the request or arm device")
+    token = re.fullmatch(r"fw-m7-stock-([a-f0-9]{32})[.]service", unit)
+    require(token and output == parent / token[1][:16] / "supervisor",
+            "Plane UI output does not belong to the approved compact attempt")
+    # The pinned supervisor uses this private directory as TMPDIR and XDG_RUNTIME_DIR.
+    scratch = absolute(output / "tmp")
+    info = scratch.stat()
+    require(scratch.is_dir() and info.st_uid == owner.st_uid and stat.S_IMODE(info.st_mode) == 0o700
+            and info.st_dev == owner.st_dev, "Plane UI scratch is not the private directory below the approved output")
+    predicted = len(os.fsencode(scratch / CHROMIUM_SOCKET_SUFFIX))
+    require(predicted <= CHROMIUM_SOCKET_PATH_LIMIT, "Predicted Chromium socket pathname exceeds 95 bytes")
+    return dict(predicted_socket_path_bytes=predicted, socket_path_limit_bytes=CHROMIUM_SOCKET_PATH_LIMIT)
+
+
 def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing, configuration):
     """Join the A pre-release decision with the operator's independent terminal evidence."""
     output = path.parent
@@ -432,8 +457,8 @@ def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing,
             and request["arm_root"] == str(arm) and request["arm_attempt_parent"] == str(attempt.parent)
             and request["stock_revision"] == SUPERVISOR and request["preflight_sha256"] == PREFLIGHT_SHA
             and request["registration_sha256"] == registration
-            and all(request[k] == plan[k] for k in ("holder", "limits"))
-            and request.get("postcheck") == plan["postcheck"],
+            and all(encode(request[k]) == encode(plan[k]) for k in ("holder", "limits"))
+            and encode(request.get("postcheck")) == encode(plan["postcheck"]),
             "Operator request differs from the approved launch plan")
 
     outside_sha = binding["operator_closure_sha256"]
@@ -455,13 +480,14 @@ def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing,
         pin = digest(content)
         require(ui_tool.bound_file(attempt / name, pin, len(content)) == content, "Outside terminal stdout chain differs")
         stdout_shas[name.removesuffix(".stdout") + "_stdout_sha256"] = pin
+    socket_budget = reviewed_ui_socket_budget(output, arm, request, approval["unit"]) if kind == "plane-ui" else {}
     return plan["postcheck"], request, stamp, dict(
         approval_sha256=approved["sha256"], launcher_sha256=launcher["sha256"], operator_request_sha256=request_sha,
         plan_sha256=plan_sha, observer_admission_sha256=admission_sha, operator_closure_sha256=outside_sha,
         observer_sha256=OBSERVER_SHA, supervisor_sha256=CLOSURE_HELPER_SHA,
         invocation_identity_sha256=digest(encode(approval["invocation_id"])),
         affinity_policy=profile.get("affinity_policy"), timing_eligible=receipt.get("timing_eligible"),
-        **affinity_pins, **stdout_shas)
+        **affinity_pins, **stdout_shas, **socket_budget)
 
 
 def reviewed_restriction(tree_tool, output, receipt, post, kind):

@@ -5,6 +5,7 @@ from importlib.util import cache_from_source
 from io import BytesIO
 import itertools
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -674,6 +675,41 @@ class ComparisonTests(unittest.TestCase):
                 with self.subTest(reason=args[-1]), self.assertRaisesRegex(compare.ComparisonError, args[-1]):
                     compare.reviewed_ui_runtime(tree, *args[:-1])
 
+    @unittest.skipUnless(sys.platform == "linux", "The compact reader uses Linux path and device evidence.")
+    def test_compact_ui_socket_budget_uses_actual_attempt_and_filesystem_byte_count(self):
+        with TemporaryDirectory(dir="/tmp", prefix="") as directory:
+            root = Path(directory)
+            arm = root / "arm"
+            arm.mkdir()
+            token = "a" * 32
+            unit = f"fw-m7-stock-{token}.service"
+            suffix = Path(token[:16]) / "supervisor" / "tmp" / compare.CHROMIUM_SOCKET_SUFFIX
+            allowance = compare.CHROMIUM_SOCKET_PATH_LIMIT - len(os.fsencode(root / "x" / suffix)) + 1
+            self.assertGreater(allowance, 0)
+
+            def fixture(name):
+                parent = root / name
+                parent.mkdir(mode=0o700)
+                output = parent / token[:16] / "supervisor"
+                (output / "tmp").mkdir(mode=0o700, parents=True)
+                info = parent.stat()
+                return output, {"arm_attempt_parent": str(parent), "ui_attempt_parent_identity": {
+                    "device": info.st_dev, "inode": info.st_ino}}
+
+            output, request = fixture("x" * allowance)
+            budget = compare.reviewed_ui_socket_budget(output, arm, request, unit)
+            self.assertEqual(budget, {"predicted_socket_path_bytes": 95, "socket_path_limit_bytes": 95})
+            compare.public_bytes(budget)
+            with self.assertRaisesRegex(compare.ComparisonError, "approved compact attempt"):
+                compare.reviewed_ui_socket_budget(output, arm, request, f"fw-m7-stock-{'b' * 32}.service")
+            wrong_id = request["ui_attempt_parent_identity"] | {"inode": request["ui_attempt_parent_identity"]["inode"] + 1}
+            with self.assertRaisesRegex(compare.ComparisonError, "parent differs"):
+                compare.reviewed_ui_socket_budget(output, arm, request | {"ui_attempt_parent_identity": wrong_id}, unit)
+            # One more encoded byte for the same number of characters.
+            output, request = fixture("x" * (allowance - 1) + "\u00e9")
+            with self.assertRaisesRegex(compare.ComparisonError, "exceeds 95 bytes"):
+                compare.reviewed_ui_socket_budget(output, arm, request, unit)
+
     @unittest.skipUnless(sys.platform == "linux", "The reviewed operator output uses Linux lexical paths.")
     def test_independent_launch_approval_and_outside_terminal_join(self):
         for phase in ("submit", "plane-ui"):
@@ -683,10 +719,15 @@ class ComparisonTests(unittest.TestCase):
     def check_independent_launch_approval(self, phase):
         submit = phase == "submit"
         mode = "submit" if submit else "postcheck"
-        postcheck = None if submit else {"kind": phase}
-        with TemporaryDirectory() as folder:
+        postcheck = None if submit else {"kind": phase, "allow_null_device": True,
+                                         "inputs": {"runtime": [{"isolated": True}]}}
+        with TemporaryDirectory(dir="/tmp", prefix="") as folder:
             root = Path(folder)
-            attempt = root / "attempt"
+            parent = root if submit else root / "a"
+            if not submit:
+                parent.mkdir(mode=0o700)
+            token = "2" * 32
+            attempt = parent / ("attempt" if submit else token[:16])
             output, observer = attempt / "supervisor", attempt / "observer"
             output.mkdir(parents=True)
             observer.mkdir()
@@ -694,7 +735,7 @@ class ComparisonTests(unittest.TestCase):
             terminal = output / "supervisor-receipt.json"
             process = {"pid": 41, "start_ticks": 310}
             holder = {"pid": 31, "start_ticks": 160}
-            unit, invocation = "synthetic.service", "1" * 32
+            unit, invocation = f"fw-m7-stock-{token}.service", "1" * 32
             cgroup = {"path": "/synthetic", "cpu_affinity": list(range(8))}
 
             def seal(path, value):
@@ -722,12 +763,16 @@ class ComparisonTests(unittest.TestCase):
             plan_sha = seal(attempt / "plan.json", plan)
             self.assertEqual(seal(output / "operator-plan.json", plan), plan_sha)
             schema = f"fw-m7-private-stock-{'' if submit else 'postcheck-'}operator-v1"
-            req = dict(schema=schema, arm_root=str(arm), arm_attempt_parent=str(root),
+            req = dict(schema=schema, arm_root=str(arm), arm_attempt_parent=str(parent),
                        wing="b19", configuration="stock-direct-v2", registration_sha256=COMMAND, holder=holder,
                        limits={}, stock_revision=compare.SUPERVISOR, preflight_sha256=compare.PREFLIGHT_SHA,
                        supervisor_sha256=compare.CLOSURE_HELPER_SHA, observer_sha256=compare.OBSERVER_SHA)
             if not submit:
-                req.update(phase=phase, postcheck=postcheck)
+                arm.mkdir()
+                (output / "tmp").mkdir(mode=0o700)
+                info = parent.stat()
+                req.update(phase=phase, postcheck=postcheck,
+                           ui_attempt_parent_identity={"device": info.st_dev, "inode": info.st_ino})
             req_sha = seal(attempt / "operator-request.json", req)
             launcher = root / ("launch_direct.py" if submit else "launch_postcheck.py")
             launcher.write_bytes(b"synthetic launcher")
@@ -756,8 +801,8 @@ class ComparisonTests(unittest.TestCase):
                            approval={"path": str(approval_path), "sha256": approved_sha},
                            operator_closure_sha256=outside_sha)
 
-            def review(reference=binding):
-                return compare.reviewed_launch(tree, ui, terminal, receipt, reference, phase, arm,
+            def review(reference=binding, terminal_receipt=receipt):
+                return compare.reviewed_launch(tree, ui, terminal, terminal_receipt, reference, phase, arm,
                                                "b19", "stock-direct-v2")
 
             self.assertEqual(review()[:3], (postcheck, req, 3.))
@@ -787,6 +832,28 @@ class ComparisonTests(unittest.TestCase):
                     with self.subTest(source=name, missing=missing), self.assertRaisesRegex(
                             compare.ComparisonError, "Operator request does not bind"):
                         review(reference)
+            mismatches = [("limits", {"window_s": [1]}, {"window_s": [1.0]})]
+            if not submit:
+                mismatches.extend([
+                    ("postcheck", postcheck, dict(postcheck, allow_null_device=1)),
+                    ("postcheck", postcheck, dict(postcheck, inputs={"runtime": [{"isolated": 1}]})),
+                ])
+            for field, first, second in mismatches:
+                for request_value, plan_value in ((first, second), (second, first)):
+                    with self.subTest(field=field, request_value=request_value, plan_value=plan_value):
+                        changed_request = seal(attempt / "operator-request.json", req | {field: request_value})
+                        changed_plan = plan | {field: plan_value}
+                        changed_plan_sha = seal(attempt / "plan.json", changed_plan)
+                        self.assertEqual(seal(output / "operator-plan.json", changed_plan), changed_plan_sha)
+                        changed_receipt = dict(receipt, plan_sha256=changed_plan_sha, files={"operator-plan.json": {
+                            "sha256": changed_plan_sha, "bytes": len(compare.encode(changed_plan))}})
+                        pin = seal(approval_path, approval | {"operator_request_sha256": changed_request,
+                                                              "plan_sha256": changed_plan_sha})
+                        reference = binding | {"approval": {"path": str(approval_path), "sha256": pin}}
+                        with self.assertRaisesRegex(compare.ComparisonError, "Operator request differs"):
+                            review(reference, changed_receipt)
+            self.assertEqual(seal(attempt / "plan.json", plan), plan_sha)
+            self.assertEqual(seal(output / "operator-plan.json", plan), plan_sha)
             self.assertEqual(seal(attempt / "operator-request.json", req), req_sha)
             self.assertEqual(seal(approval_path, approval), approved_sha)
             bad_outside = seal(outside_path, outside | {"operator_request_sha256": DECK})
