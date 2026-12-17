@@ -130,7 +130,7 @@ The separate five-arm registration uses group SHA-256 faeb21f4b85c66f918e3cfa04f
 | Stock direct v2 | Authenticated interim | 16 of 16 | 75 / 75 |
 | Stock powered v2 | Authenticated interim | 16 of 16 | 30 / 30 |
 | Stock roll v2 | Authenticated interim | 16 of 16 | 75 / 75 |
-| Stock reduced v2 | Pending | | |
+| Stock reduced v2 | Authenticated in full group | 16 of 16 | 30 / 30 |
 
 After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated D1 at 09:11 UTC, D2 at 09:26 UTC, P2 at 09:33 UTC and R2 at 09:48 UTC on 17 December 2026. Each readback checked 29 pool jobs, three observed slots, a peak queue-job overlap of three and the start and reap totals above. Each set of 16 selected pitch observations matches the sealed historical role roster, with zero unavailable or rejected observations. Each attempt ledger recorded zero raw-only starts and zero failed native invocations. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 15 Git children exited with zero survivors and every scope was inactive. The readbacks launched zero solver processes. [B19 D1 interim projection](b19-sign-direct-v1-interim.json) [B19 D2 interim projection](b19-sign-direct-v2-interim.json) [B19 P2 interim projection](b19-sign-powered-v2-interim.json) [B19 R2 interim projection](b19-sign-roll-v2-interim.json)
 
@@ -140,6 +140,7 @@ After native cleanup and separate readback GOs, the independent reader at 3629f6
 | Stock direct v2 configuration | bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78 |
 | Stock powered v2 configuration | 970bed4743b3db4eadb5e356b86143834527d325e1b2b2f3df0a6d0f2ba00a21 |
 | Stock roll v2 configuration | de832b8c35959b296d0b4df1d38aea8af51273933c3e1a2d9a653c06430cd8f4 |
+| Stock reduced v2 configuration | b673b37ceafc19b17f8709b920c84198a0104847f2904052a123abcfa1557f46 |
 | Applied B19 storage calibration | 1c4e823fae085b73ed265a36e4722d28a3d48d241965802254b39817014a7046 |
 | B19 D1 durable native compact | cd9139ef85752d80e8a9d2be209f64937b7dae8cdfde5b3a5c6c4cbd05cff673 |
 | B19 D1 path-free interim projection | 176971d6a770cde472be55a8e6409bb01a591a39d73c4da9416ef8e5895ec942 |
@@ -149,5 +150,27 @@ After native cleanup and separate readback GOs, the independent reader at 3629f6
 | B19 P2 path-free interim projection | c269def67d85f634582be21d4b57fb92038d9c6f1eff38c50bdcba4689333479 |
 | B19 R2 durable native compact | d0b3b20c7b288be4f913282917a9566a2d29488d595473f728ae08a61a837505 |
 | B19 R2 path-free interim projection | 087336ed7f501c82c6c471bb3ac3f26ae90024fb8b2972c566b3bc57b265e4c3 |
+| B19 X2 durable native compact | 2323cfd9ef91ed663860fbed95797b4075763850440370055490ab32ae917a2a |
+| Full B19 sign projection | 5eab74c76543f9929a8ac0fdead8880b04442ee92fa51a51fe403140f5fd39f5 |
+| Complete 33-role focused sign continuity | d8222ab8a7ab325d24ca139fe58ed9c521223002c5e6738063bf237910883831 |
 
-The published interim projections match the verified reader outputs byte for byte and contain zero cross-arm comparisons. A five-arm comparison requires all five authenticated checkpoints.
+The published interim projections match the verified reader outputs byte for byte and contain zero cross-arm comparisons. The complete readback below authenticated all five checkpoints.
+
+### Completed B19 historical sign group
+
+After X2 native cleanup and a separate readback GO, the independent reader authenticated all five arms at 09:57 UTC on 17 December 2026. It verified 285 native starts and reaps across 145 pool jobs and launched zero solver processes. Each arm used three slots with a peak queue-job overlap of three. The readback used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Its reader and 15 Git children exited with zero survivors and the scope was inactive. The full projection matches the verified reader output byte for byte, and the four earlier arm records match their interim projections. [Full B19 sign projection](b19-sign-group.json)
+
+| Focused contrast | Comparable roles | Nonzero reversals | Exact-zero transitions | Maximum absolute pitch delta (N m) |
+| --- | ---: | ---: | ---: | ---: |
+| Stock direct v1 to stock direct v2 | 16 of 16 | 0 | 0 | 2.5153490401663703e-16 |
+| Stock direct v2 to stock powered v2 | 16 of 16 | 16 | 0 | 0.0001890329710243291 |
+| Stock direct v2 to stock roll v2 | 16 of 16 | 0 | 0 | 0 |
+| Stock direct v2 to stock reduced v2 | 16 of 16 | 16 | 0 | 0.0001890329710243291 |
+
+All 16 roles contributed to each comparison, with zero unavailable or rejected observations. The fresh stock direct v1 values exactly match the archived cold direct v1 observations. The largest direct v1 to direct v2 change occurred at warm-high.launch.established.level, from 2.7378968874976553e-05 to 2.7378968874725018e-05 N m. Stock powered v2 and stock reduced v2 had identical pitch values on the observed roles. Each contrast reproduced ten positive-to-negative and six negative-to-positive historical reversals. Their largest change occurred at design-expected.launch.established.full, from 4.0276571542395556e-05 to -0.00014875639948193353 N m. [Full B19 sign projection](b19-sign-group.json)
+
+## Continuity across all 33 historical pitch roles
+
+The continuity generator at 8bc5f8c639cc2f1717bedcfa3bbfbb83dae56411 used the B06 sign projection committed at ced3c1f64b558a0c39dec81481302238fe393b6c and the verified B19 full projection, with both exact report digests. It authenticated and counted 17 B06 and 16 B19 physical roles for every registered contrast. The earlier B06-only snapshot remains byte-identical and the complete ledger retains its exact B06 entries. [Continuity procedure](../continuity/README.md) [Earlier B06-only continuity projection](b06-sign-continuity.json) [Complete 33-role continuity projection](historical-sign-continuity.json)
+
+Both powered contrasts reproduce all 33 historical reversal directions across all four archived pairs for each wing. Each has 17 positive-to-negative and 16 negative-to-positive reversals, with zero transitions to or from exact zero. The direct v1 to direct v2 and direct v2 to roll v2 contrasts have zero sign changes across both wings. The signed pitch residual and its modeled body-axis Y alias count once. The historical replay retains the separate AVL Y moment. Full installed stock and corrected installed D/AD observations remain pending on every role. The focused sign results cover the 33 historical roles. The broader mission, signed-roll and method decisions use their own registered evidence.
