@@ -36,4 +36,4 @@ These checks confirm the original B19 decision. The indexes expose the physical 
 
 ## Next evidence
 
-Review B06 and the separate CPU-only control, then require M9 TIMED and an explicit M7 disposition on the failed sign gate and standalone D. Do not pool workloads or reset the sign threshold. Check the frozen deployment and secure execution path before accepting any reservation for private work. The [registered protocol](../PROTOCOL.md) and [split](../SPLIT.md) remain unchanged.
+The [B06 review](B06.md) finds a separate loss of direct failure evidence and changed governors. Review the CPU-only control separately, then require M9 TIMED and an explicit M7 disposition on the failed gates and standalone D. Do not pool workloads or reset the sign threshold. Check the frozen deployment and secure execution path before accepting any reservation for private work. The [registered protocol](../PROTOCOL.md) and [split](../SPLIT.md) remain unchanged.
