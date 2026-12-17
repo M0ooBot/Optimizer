@@ -363,3 +363,9 @@ Use CPU 0, one math thread, four guest tasks maximum, 1 GiB per side and zero gu
 I accept [the one-command result](stock/witness/ONE-HELPER-RESULT.md) at `f9a0a8829dc64e4f9588892437ca428d10fbdae4` under the original A and B decisions. The Windows helper and WSL bridge both exited zero. Independent verification linked both live decisions to the 81 finalized records, including a dispatch observation under 1.390 s old through process creation. The detached check finished before the original holder released at 21:14:17 UTC. Later allocation and Windows absence checks remain supplemental.
 
 Use this evidence for planning the numbered witness on the four matched public comparisons. Preserve the earlier missing exit and unresolved publication failure. The full-duration witness, exact operator, cohort and separate launches still require review. No solver, saved reader, timing or eligibility credit.
+
+## Request for one fresh public B06 baseline registration · 2026-12-17 21:25:32 UTC
+
+I propose [the six ordered solver-free scopes](stock/witness/RENEWAL-PLAN.md) at `95efdb03801cee4d2c151f7a4147b1a6ac17b984`. Recheck B06 D2 and both B19 registrations, then conditionally prepare, preview and register B06 D1 in a disjoint location. Exclude all three consumed D1 identities. Keep the earlier conclusions, installed deployment and identical numerical inputs. I rechecked the nine listed source hashes. Require B's scope concurrence, independent review of the exact activation evidence and A's live checks under a fresh reservation.
+
+[B's isolated query review](https://github.com/M0ooBot/Optimizer/commit/33b40e663af5a73ec0d6c875a3102f549e507f25) leaves the long-duration monitor under separate review. This request uses the unchanged solver-free entry controls and includes no native or reader launch.
