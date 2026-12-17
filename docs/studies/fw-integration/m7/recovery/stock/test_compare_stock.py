@@ -223,6 +223,7 @@ class ComparisonTests(unittest.TestCase):
                 patch.object(compare.sys, "stdout", SimpleNamespace(buffer=output)), \
                 patch.object(compare, "absolute"), patch.object(compare, "helper", side_effect=(tree, ui)), \
                 patch.object(compare, "blob"), patch.object(compare, "pinned_arm"), \
+                patch.object(compare, "reviewed_registration_cohort", return_value={"b19-d1": {}, "b19-d2": {}}), \
                 patch.object(compare, "compare_pair", return_value=report):
             compare.main()
         self.assertEqual(json.loads(output.getvalue()), report | {"input_manifest_sha256": COMMAND})
@@ -439,30 +440,36 @@ class ComparisonTests(unittest.TestCase):
                           affinity_policy=compare.PROCESS_AFFINITY, cpu_bandwidth=bandwidth,
                           thread_affinity={"observer": cpu_row | {"cpu_affinity": [7]},
                                            "scope_members": {"101": cpu_row, "103": cpu_row}},
-                          thread_census=census)
-            gate = dict(sample, at_ns=3)
+                          thread_census=census, memory_events={k: 0 for k in compare.MEMORY_LIMIT_EVENTS})
+            first = dict(sample, at_ns=2, thread_census=dict(census, observed_tids=[101], retired_tids=[],
+                                                             members=[supervisor], observed_pids=[101]),
+                         thread_affinity={"observer": sample["thread_affinity"]["observer"],
+                                          "scope_members": {"101": cpu_row}})
+            sample["at_ns"] = 3
+            gate = dict(sample, at_ns=6)
             watch = seal("watch.json", compare.encode(gate))
             receipt = dict(schema="fw-m7-stock-supervisor-result-v1", resource_profile=compare.TRUSTED,
                            observer=profile, independent_closure_required=True, timing_eligible=False,
-                           scope={"path": identity["group"], "cpu_affinity": cpus}, at_ns=4, utc_ns=104,
+                           scope={"path": identity["group"], "cpu_affinity": cpus}, at_ns=7, utc_ns=107,
                            result=dict(status="completed", cleanup_verified=True,
                                        final_resource_sample={"independent_observer": gate}))
             terminal_sha = seal(path, compare.encode(receipt))["sha256"]
             cleared = dict(scope_present=False, known_remaining=[], scope_remaining=[],
                            unresolved_tids=[], unresolved_pids=[])
 
-            def review(first, closing):
-                ledger = seal("observations.jsonl", compare.encode(first) + compare.encode(gate))
+            def review(samples, closing):
+                ledger = seal("observations.jsonl", b"".join(compare.encode(row) for row in (*samples, gate)))
                 closed = dict(schema="fw-m7-stock-observer-closure-v1", status="observed_clear", issue=None,
                               processes_remaining=[], admission_sha256=admission_sha, terminal_path=str(path),
                               terminal_sha256=terminal_sha, evidence={"admission.json": admission, "watch.json": watch,
                                                                       "observations.jsonl": ledger},
-                              thread_closure=closing, at_ns=5, utc_ns=105, **identity, **policy)
+                              thread_closure=closing, at_ns=8, utc_ns=108, **identity, **policy)
                 pin = seal("closure.json", compare.encode(closed))["sha256"]
                 return compare.reviewed_phase_terminal(receipt, dict(sha256=terminal_sha, closure_sha256=pin),
                                                        path, compare.review_closure)
 
-            self.assertEqual(review(sample, cleared), (compare.TRUSTED, {"at_ns": 5, "utc_ns": 105}))
+            expected = (compare.TRUSTED, {"at_ns": 8, "utc_ns": 108})
+            self.assertEqual(review([first, sample], cleared), expected)
             for altered in (
                     {key: value for key, value in sample.items() if key != "thread_census"},
                     dict(sample, thread_census=dict(census, retired_tids=[])),
@@ -472,12 +479,77 @@ class ComparisonTests(unittest.TestCase):
                     dict(sample, thread_census=dict(census, members=[dict(supervisor, start_ticks=71, leader_start_ticks=71),
                                                                      sibling]))):
                 with self.subTest(altered=altered), self.assertRaisesRegex(compare.ComparisonError, "census"):
-                    review(altered, cleared)
+                    review([first, altered], cleared)
+            with self.assertRaisesRegex(compare.ComparisonError, "only the admitted waiting bootstrap"):
+                review([sample], cleared)
+            with self.assertRaisesRegex(compare.ComparisonError, "admitted supervisor"):
+                review([first, dict(sample, thread_census=dict(census, observed_pids=[103]))], cleared)
+            conflicting = dict(sibling, tid=103, tgid=101, leader_start_ticks=70)
+            conflict = dict(census, members=[supervisor, conflicting, sibling], observed_tids=[101, 102, 103, 104])
+            with self.assertRaisesRegex(compare.ComparisonError, "nonleader"):
+                review([first, dict(sample, thread_census=conflict)], cleared)
+            changed_owner = dict(sibling, tgid=106)
+            moving = dict(sample, at_ns=4, thread_census=dict(census, members=[supervisor, changed_owner],
+                                                             observed_pids=[101, 106]),
+                          thread_affinity={"observer": sample["thread_affinity"]["observer"],
+                                           "scope_members": {"101": cpu_row, "106": cpu_row}})
+            with self.assertRaisesRegex(compare.ComparisonError, "persistent thread identity"):
+                review([first, sample, moving], cleared)
+            retired = dict(first, at_ns=4, thread_census=dict(first["thread_census"],
+                                                              observed_tids=[101, 104], retired_tids=[104]))
+            with self.assertRaisesRegex(compare.ComparisonError, "retired thread identity"):
+                review([first, sample, retired], cleared)
+            old_incarnation = dict(sibling, start_ticks=80, leader_start_ticks=79)
+            before_reuse = dict(sample, thread_census=dict(census, members=[supervisor, old_incarnation]))
+            # The same numeric TID and leader PID now have different start ticks.
+            self.assertEqual(review([first, before_reuse, retired], cleared), expected)
+            self.assertEqual(review([first, before_reuse], cleared), expected)
+            with self.assertRaisesRegex(compare.ComparisonError, "memory event counters"):
+                review([first, dict(sample, memory_events={"max": 0, "oom": 1, "oom_kill": 0})], cleared)
             for key in ("known_remaining", "scope_remaining", "unresolved_tids", "unresolved_pids"):
                 with self.subTest(key=key), self.assertRaisesRegex(compare.ComparisonError, "unresolved survivors"):
-                    review(sample, cleared | {key: [104]})
+                    review([first, sample], cleared | {key: [104]})
             with self.assertRaisesRegex(compare.ComparisonError, "unresolved survivors"):
-                review(sample, {key: value for key, value in cleared.items() if key != "unresolved_pids"})
+                review([first, sample], {key: value for key, value in cleared.items() if key != "unresolved_pids"})
+
+    def test_terminal_resource_replay_checks_freshness_and_memory_limit_counters(self):
+        memory = {k: 0 for k in compare.MEMORY_LIMIT_EVENTS}
+        gate = dict(at_ns=1_000_000_000, memory_events=memory | {"high": 4})
+        final = dict(at_ns=7_000_000_000, utc_ns=80, independent_observer=gate, memory_event_deltas=memory,
+                     swap_current_bytes=0)
+        receipt = dict(at_ns=8_000_000_000, utc_ns=90)
+
+        def verify(sample):
+            return compare.verify_terminal_resources(receipt | {"result": {"final_resource_sample": sample}})
+
+        self.assertEqual(verify(final), dict(observer_gate_age_ns=6_000_000_000, memory_event_deltas=memory,
+                                             observed_memory_events=gate["memory_events"], swap_current_bytes=0))
+        for sample, reason in (
+                (dict(final, at_ns=7_000_000_001), "fresh independent observation"),
+                (dict(final, utc_ns=91), "fresh independent observation"),
+                (dict(final, memory_event_deltas=memory | {"oom": 1}), "memory event and swap evidence"),
+                (dict(final, swap_current_bytes=3), "memory event and swap evidence"),
+                (dict(final, independent_observer=gate | {"memory_events": {"max": 0, "oom": 0}}), "memory event counters")):
+            with self.subTest(reason=reason), self.assertRaisesRegex(compare.ComparisonError, reason):
+                verify(sample)
+
+    def test_reviewed_registrations_bind_each_arm_to_the_published_deployment(self):
+        raw = (compare.ROOT / compare.STUDY / compare.REGISTRATIONS[1]).read_bytes()
+        self.assertEqual(compare.digest(raw), compare.REGISTRATIONS[2])
+        with patch.object(compare, "blob", return_value=raw) as load:
+            registrations = compare.reviewed_registration_cohort("pinned-git", json.loads)
+        load.assert_called_once_with("pinned-git", compare.REGISTRATIONS)
+        self.assertEqual(len(registrations), 4)
+        self.assertEqual(len({item["deployment_sha256"] for item in registrations.values()}), 1)
+        for wing in ("b06", "b19"):
+            direct, corrected = (registrations[f"{wing}-{mode}"] for mode in ("d1", "d2"))
+            compare.verify_registration(direct, direct)
+            with self.assertRaisesRegex(compare.ComparisonError, "reviewed registration"):
+                compare.verify_registration(corrected, direct)
+            for field in compare.REGISTRATION_FIELDS:
+                with self.subTest(wing=wing, field=field), self.assertRaisesRegex(compare.ComparisonError,
+                                                                                  "reviewed registration"):
+                    compare.verify_registration(direct | {field: DECK}, direct)
 
     def test_comparison_rejects_legacy_manifest_before_output(self):
         tree = SimpleNamespace(bound=lambda *_: {"schema": "fw-m7-stock-compare-input-v1", "wing": "b19",
@@ -785,7 +857,8 @@ class ComparisonTests(unittest.TestCase):
                       bindings=dict(snapshot_hashes={}, mission_sha256=DECK, mission_declaration_sha256=COMMAND, methods={}))
         p1, p2 = (
             dict(deployment_sha256=DECK, result_sha256=seal, ui_runtime={"ui_environment_sha256": DECK},
-                 launch_proofs={kind: dict(invocation_identity_sha256=f"{seal}-{kind}", affinity_policy=None)
+                 launch_proofs={kind: dict(invocation_identity_sha256=f"{seal}-{kind}", affinity_policy=None,
+                                           launcher_sha256=TOTALS if kind == "submit" else OBSERVATION)
                                 for kind in ("submit", *compare.POSTCHECKS)})
             for seal in (TOTALS, STABILITY)
         )
@@ -800,6 +873,15 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(compare.ComparisonError, "different trusted affinity policies"):
             compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1),
                                  (fields | {"run_id": "2"}, {}, [], p2 | {"launch_proofs": drift}), {})
+        for field in ("launcher_sha256", "affinity_launcher_sha256"):
+            left_launches, right_launches = (deepcopy(proof["launch_proofs"]) for proof in (p1, p2))
+            for phases in (left_launches, right_launches):
+                for proof in phases.values():
+                    proof.update(affinity_policy=compare.PROCESS_AFFINITY, affinity_launcher_sha256=COMMAND)
+            right_launches["plane-ui"][field] = DENSE
+            with self.subTest(launcher=field), self.assertRaisesRegex(compare.ComparisonError, "launcher versions differ"):
+                compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1 | {"launch_proofs": left_launches}),
+                                     (fields | {"run_id": "2"}, {}, [], p2 | {"launch_proofs": right_launches}), {})
         with patch.object(compare, "compare_roles", return_value=dict(roles={}, findings=[], exact_sign_changes=[])), \
                 patch.object(compare, "cg_evidence", return_value=dict(grid_status={}, grid_cases={})), \
                 patch.object(compare, "signed_governors", return_value=dict(groups=[])):

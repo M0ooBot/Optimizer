@@ -24,6 +24,9 @@ UI = ("c658e3b23a74e39d192924a181ba5e6a406e0fb5", "stock/ui_readback.py",
       "a98ae85318a10f52b899374064f064e090afb3cacaf1828f941af39a33484113")
 HISTORY = ("dfc2aa1bcc943b7ecd5aec059adae9a13cf7f8c2", "checkpoints/historical-sign-continuity.json",
            "d8222ab8a7ab325d24ca139fe58ed9c521223002c5e6738063bf237910883831")
+REGISTRATIONS = ("e1b14f43e3345a24a38975052009c923b17abd3b", "stock/previews/review.json",
+                 "9a23e6c5011b40fbe7e3d6d16d56dbe14c98bfbac89e00a7629c012aaeb040a1")
+REGISTRATION_FIELDS = ("registration_sha256", "prepared_sha256", "preview_receipt_sha256", "deployment_sha256")
 POLICY = "a9cf3ddfd53b094db65d0f715af649589aecbd1a"
 CONFIGS = {
     "stock-direct-v1": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
@@ -63,6 +66,8 @@ PHYSICAL_FIELDS = ("day", "mass_case", "phase", "role", "placement", "speed_m_s"
 SUPPORT_FIELDS = ("assessment", "conditional", "conditional_assessment", "evidence_resolved", "worst_status")
 BALANCE_LIMITS = {"normal_residual_n": .003, "pitch_residual_nm": .0003, "axial_excess_n": .01}
 CLOCKS = ("at_ns", "utc_ns")
+MEMORY_LIMIT_EVENTS = ("max", "oom", "oom_kill", "oom_group_kill")
+OBSERVER_GATE_MAX_AGE_NS = 6 * 10**9
 
 
 class ComparisonError(ValueError):
@@ -186,7 +191,7 @@ def census_ids(values):
     return set(values)
 
 
-def verify_thread_census(sample, supervisor, cpus):
+def verify_thread_census(sample, supervisor, cpus, *, first=False):
     census = sample.get("thread_census")
     require(isinstance(census, dict) and set(census) == {"attempts", "observed_tids", "retired_tids",
                                                           "members", "observed_pids"}
@@ -213,11 +218,49 @@ def verify_thread_census(sample, supervisor, cpus):
         scope["minimum_seccomp_filters"] = min(scope["minimum_seccomp_filters"], filters)
     require(list(tids) == sorted(tids) and observed == tids.keys() | retired and not retired.intersection(tids)
             and pids <= by_leader.keys(), "Observer census did not reconcile the observed processes and threads")
-    baseline = tids.get(supervisor["pid"])
-    require(baseline is not None and baseline["tgid"] == supervisor["pid"]
-            and baseline["start_ticks"] == supervisor["start_ticks"]
+    require(all(tids[leader]["tgid"] == leader for leader in by_leader.keys() & tids.keys()),
+            "Observer census assigns a live nonleader as another thread group's leader")
+    supervisor_pid = supervisor["pid"]
+    baseline = tids.get(supervisor_pid)
+    require(supervisor_pid in pids and supervisor_pid in by_leader and baseline is not None
+            and baseline["tgid"] == supervisor_pid and baseline["start_ticks"] == supervisor["start_ticks"]
             and rollup == sample["thread_affinity"]["scope_members"],
             "Observer census does not match the admitted supervisor and per-process affinity evidence")
+    if first:
+        require(observed == pids == {supervisor_pid},
+                "First observer census must record only the admitted waiting bootstrap")
+    return {(member["tid"], member["start_ticks"]): (member["tgid"], member["leader_start_ticks"])
+            for member in tids.values()}
+
+
+def verify_thread_transitions(previous, current, departed):
+    require(all(previous.get(identity, owner) == owner for identity, owner in current.items()),
+            "Observer census changes the owner of a persistent thread identity")
+    require(not departed.intersection(current), "Observer census restores a retired thread identity")
+    # Earlier thread identities are known absent even when a later process reuses their numeric ID.
+    departed.update(previous.keys() - current.keys())
+
+
+def verify_memory_counters(counters):
+    require(isinstance(counters, dict) and set(MEMORY_LIMIT_EVENTS[:-1]) <= counters.keys()
+            and all(type(amount) is int and amount >= 0 for amount in counters.values())
+            and all(counters.get(event, 0) == 0 for event in MEMORY_LIMIT_EVENTS),
+            "Observer sample lacks clean kernel memory event counters")
+
+
+def verify_terminal_resources(receipt):
+    terminal = receipt["result"]["final_resource_sample"]
+    gate = terminal["independent_observer"]
+    require(ordered_clocks(terminal, receipt) and type(gate["at_ns"]) is int and 0 <= gate["at_ns"]
+            and 0 <= terminal["at_ns"] - gate["at_ns"] <= OBSERVER_GATE_MAX_AGE_NS,
+            "Final supervisor gate does not bind a fresh independent observation")
+    deltas = terminal["memory_event_deltas"]
+    require(set(deltas) == set(MEMORY_LIMIT_EVENTS) and all(type(value) is int and value == 0 for value in deltas.values())
+            and type(terminal["swap_current_bytes"]) is int and terminal["swap_current_bytes"] == 0,
+            "Final supervisor gate lacks clean memory event and swap evidence")
+    verify_memory_counters(gate["memory_events"])
+    return dict(observer_gate_age_ns=terminal["at_ns"] - gate["at_ns"], memory_event_deltas=deltas,
+                observed_memory_events=gate["memory_events"], swap_current_bytes=terminal["swap_current_bytes"])
 
 
 def verify_thread_closure(profile, receipt, closure):
@@ -233,19 +276,24 @@ def verify_thread_closure(profile, receipt, closure):
     source = absolute(Path(profile["observer_dir"]) / "observations.jsonl")
     flags = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
     digest_check, size, gate_seen = sha256(), 0, False
+    previous, departed = {}, set()
     gate = receipt["result"]["final_resource_sample"]["independent_observer"]
     with os.fdopen(os.open(source, flags), "rb") as stream:
         info = os.fstat(stream.fileno())
         require(stat.S_ISREG(info.st_mode) and info.st_size == meta["bytes"],
                 "Sealed observer thread ledger is not the expected regular file")
         while raw := stream.readline(2**20 + 1):
+            first = size == 0
             size += len(raw)
             require(len(raw) <= 2**20 and size <= meta["bytes"], "Observer census ledger exceeds its seal")
             digest_check.update(raw)
             sample = json.loads(raw)
             require(encode(sample) == raw and sample["admission_sha256"] == profile["admission_sha256"],
                     "Observer census sample does not bind the exact admission")
-            verify_thread_census(sample, closure["supervisor"], receipt["scope"]["cpu_affinity"])
+            verify_memory_counters(sample.get("memory_events"))
+            current = verify_thread_census(sample, closure["supervisor"], receipt["scope"]["cpu_affinity"], first=first)
+            verify_thread_transitions(previous, current, departed)
+            previous = current
             gate_seen |= sample == gate
     require(gate_seen and size == meta["bytes"] and digest_check.hexdigest() == meta["sha256"],
             "Sealed observer thread ledger differs from the reviewed closure or misses the terminal sample")
@@ -439,6 +487,7 @@ def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_
     post, request, outside_stamp, launch = reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind,
                                                            arm, wing, configuration)
     require(outside_stamp >= admitted["at_ns"] / 1e9, "Outside terminal review preceded observer closure")
+    launch["terminal_resources"] = verify_terminal_resources(receipt)
     span.update(resource_profile=profile, admitted=admitted, launch=launch)
     if submit:
         require(post is None, "Submission plan contains a saved-reader input")
@@ -555,12 +604,32 @@ def reviewed_ui_runtime(tree_tool, post, restriction, ui, deployment, expected):
     return dict(expected, verified_runtime_origins_sha256=digest(encode(origins)))
 
 
-def pinned_arm(tree_tool, ui_tool, spec, wing, configuration, ui_approval):
+def reviewed_registration_cohort(git, decode):
+    registered = decode(blob(git, REGISTRATIONS))
+    require(registered["schema"] == "fw-m7-stock-public-preview-handoff-v1"
+            and set(registered["arms"]) == {f"{wing}-{method}" for wing in WINGS for method in ("d1", "d2")},
+            "Reviewed registration cohort does not contain the four approved stock arms")
+    seals = {name: pick(arm, REGISTRATION_FIELDS[:-1]) | {"deployment_sha256": registered["deployment_sha256"]}
+             for name, arm in registered["arms"].items()}
+    require(all(all(sha_pin(value) for value in arm.values()) for arm in seals.values())
+            and len({arm["registration_sha256"] for arm in seals.values()}) == len(seals),
+            "Reviewed registrations or deployment digest are invalid")
+    return seals
+
+
+def verify_registration(seals, expected):
+    require(all(seals.get(key) == expected[key] for key in REGISTRATION_FIELDS),
+            "Saved arm differs from its reviewed registration, preparation, preview or deployment")
+
+
+def pinned_arm(tree_tool, ui_tool, spec, wing, configuration, ui_approval, registration_approval):
     require(set(spec) == {"run", "arm", "capture", "capture_sha256", "supervision"}, "Unexpected arm manifest fields")
     run, arm, capture = (absolute(spec[k]) for k in ("run", "arm", "capture"))
     capture_sha = spec["capture_sha256"]
     index = ui_tool.decode(ui_tool.bound_file(capture / "capture-index.json", capture_sha))
     registration = index["registration_sha256"]
+    require(registration == registration_approval["registration_sha256"],
+            "Controller capture does not use the reviewed registration for this wing and arm")
     supervision = spec["supervision"]
     require(set(supervision) == {"submit", *POSTCHECKS}, "Exact submission and four postcheck receipts required")
     evidence = {kind: supervised_binding(tree_tool, ui_tool, supervision[kind], kind, registration, capture_sha,
@@ -575,6 +644,7 @@ def pinned_arm(tree_tool, ui_tool, spec, wing, configuration, ui_approval):
     _, ui_path, ui_sha = evidence["plane-ui"]
     expected, saved, wire, tree, deployment, seals = ui_tool.receipt_sources(
         run, arm, capture, capture_sha, tree_path, tree_sha)
+    verify_registration(seals, registration_approval)
     completed = index["capture"]
     require(completed["cleanup_verified"] is True and completed["service_status"] == "completed"
             and completed["saved_result_sha256"] == expected["result_sha256"] and not index["unverified_candidates"]
@@ -1149,11 +1219,18 @@ def compare_pair(wing, first, second, history):
     require(left["run_id"] != right["run_id"] and proof1["deployment_sha256"] == proof2["deployment_sha256"]
             and proof1["result_sha256"] != proof2["result_sha256"], "Pair must be distinct runs on one reviewed deployment")
     require(proof1["ui_runtime"] == proof2["ui_runtime"], "Pair uses different approved Plane UI runtime or origins")
-    launches = [item["invocation_identity_sha256"] for proof in (proof1, proof2)
-                for item in proof["launch_proofs"].values()]
-    policies = {item["affinity_policy"] for proof in (proof1, proof2)
-                for item in proof["launch_proofs"].values()}
+    phases = ("submit", *POSTCHECKS)
+    first_launches, second_launches = (proof["launch_proofs"] for proof in (proof1, proof2))
+    require(first_launches.keys() == second_launches.keys() == set(phases),
+            "Pair must include each corresponding reviewed launch phase")
+    policies = {item["affinity_policy"] for arms in (first_launches, second_launches) for item in arms.values()}
     require(len(policies) == 1, "Comparison phases use different trusted affinity policies")
+    launcher_keys = ("launcher_sha256", "affinity_launcher_sha256") if PROCESS_AFFINITY in policies else ("launcher_sha256",)
+    require(all(sha_pin(first_launches[phase].get(key))
+                and first_launches[phase][key] == second_launches[phase].get(key)
+                for phase in phases for key in launcher_keys),
+            "Corresponding outer or waiting launcher versions differ across arms")
+    launches = [item["invocation_identity_sha256"] for arms in (first_launches, second_launches) for item in arms.values()]
     require(len(launches) == len(set(launches)) == 2 * (1 + len(POSTCHECKS)),
             "Registered comparison phases do not have distinct launch identities")
     require(all(encode(left[key]) == encode(right[key]) for key in ("input_hashes", "mission", "mission_declaration"))
@@ -1174,6 +1251,7 @@ def compare_pair(wing, first, second, history):
     if cg["d1"]["grid_status"] != cg["d2"]["grid_status"] or cg["d1"]["grid_cases"] != cg["d2"]["grid_cases"]:
         report["findings"].append(dict(kind="cg_disposition_changed"))
     return dict(schema="fw-m7-stock-direct-comparison-v2", wing=wing, policy_revision=POLICY,
+                registration_cohort_revision=REGISTRATIONS[0], registration_cohort_sha256=REGISTRATIONS[2],
                 historical_ledger_sha256=HISTORY[2], supervisor_protocol_revision=SUPERVISOR,
                 supervisor_source_sha256=CLOSURE_HELPER_SHA, observer_source_sha256=OBSERVER_SHA,
                 observer_closure_verifier_sha256=(CLOSURE_HELPER_SHA if any(
@@ -1202,7 +1280,8 @@ def main():
         wing = manifest["wing"]
         history = ui.decode(blob(args.git, HISTORY))["wings"][wing]["roles"]
         ui_approval = pick(manifest, UI_APPROVAL_FIELDS)
-        d1, d2 = [pinned_arm(tree, ui, manifest[arm], wing, config, ui_approval)
+        registrations = reviewed_registration_cohort(args.git, ui.decode)
+        d1, d2 = [pinned_arm(tree, ui, manifest[arm], wing, config, ui_approval, registrations[f"{wing}-{arm}"])
                   for arm, config in zip(("d1", "d2"), CONFIGS, strict=True)]
         report = compare_pair(wing, d1, d2, history)
         sys.stdout.buffer.write(public_bytes(dict(report, input_manifest_sha256=args.manifest_sha256)))
