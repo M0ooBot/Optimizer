@@ -8,6 +8,7 @@ from threading import Event
 import os
 from pathlib import Path
 import socket
+import subprocess
 from types import SimpleNamespace
 from unittest import TestCase, skipUnless
 from unittest.mock import Mock, patch
@@ -79,6 +80,72 @@ class SupervisorControls(TestCase):
             mutated["trusted_development"][key] = invalid
             with self.subTest(field=key), self.assertRaisesRegex(ValueError, "fresh bound systemd user service"):
                 outer.validate_plan(mutated, trusted_development=True)
+
+    def test_taskset_policy_is_explicit_and_requires_an_authenticated_launcher(self):
+        value = trusted_plan()
+        profile = value["trusted_development"]
+        profile["affinity_policy"] = outer.TASKSET_POLICY
+        with self.assertRaisesRegex(ValueError, "launcher and guard digests"):
+            outer.validate_plan(value, trusted_development=True)
+        profile["affinity_launcher_sha256"] = PIN
+        profile["affinity_guard_sha256"] = PIN
+        outer.validate_plan(value, trusted_development=True)
+        with self.assertRaisesRegex(ValueError, "explicit CLI opt-in"):
+            outer.validate_plan(value)
+        profile["affinity_policy"] = None
+        with self.assertRaisesRegex(ValueError, "Unknown affinity policy"):
+            outer.validate_plan(value, trusted_development=True)
+
+    def test_no_cpuset_fallback_preserves_full_ancestor_quota_chain(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent = root / "slice"
+            node = parent / "service"
+            node.mkdir(parents=True)
+            for path in (root, parent, node):
+                (path / "cgroup.subtree_control").write_text("")
+            with self.assertRaises(FileNotFoundError):
+                outer.verify_cpuset(node, None)
+            outer.verify_cpuset(node, outer.TASKSET_POLICY)
+            effective = node / "cpuset.cpus.effective"
+            effective.write_text("0-7")
+            outer.verify_cpuset(node, None)
+            with self.assertRaisesRegex(ValueError, "unavailable leaf cpuset"):
+                outer.verify_cpuset(node, outer.TASKSET_POLICY)
+            (root / "cgroup.subtree_control").write_text("cpu memory")
+            with self.assertRaisesRegex(ValueError, "Delegated CPU bandwidth"):
+                outer.cpu_bandwidth(node, root)
+            parent_limit = parent / "cpu.max"
+            parent_limit.write_text("800000 100000")
+            chain = outer.cpu_bandwidth(node, root)
+            self.assertEqual(chain, [{"cpu_max": None, "delegates_cpu": True},
+                                     {"cpu_max": {"quota_us": 800000, "period_us": 100000}, "delegates_cpu": False},
+                                     {"cpu_max": None, "delegates_cpu": False}])
+            outer.valid_cpu_bandwidth(chain, "/slice/service")
+            parent_limit.write_text("799999 100000")
+            with self.assertRaisesRegex(ValueError, "below the registered eight slots"):
+                outer.cpu_bandwidth(node, root)
+
+    def test_each_live_thread_must_keep_affinity_and_filter_floor(self):
+        proc_root = Path("/proc/241/task")
+        paths = [proc_root / str(tid) for tid in (241, 242)]
+        status = {"Tgid": 241, "NoNewPrivs": 1, "Seccomp": 2, "Seccomp_filters": 3}
+        cpus = set(outer.CPUS)
+        with (patch.object(Path, "iterdir", return_value=paths),
+              patch.object(outer, "live_process", return_value=(73, "S")),
+              patch.object(outer, "task_state", return_value=status) as state,
+              patch.object(outer.os, "sched_getaffinity", return_value=cpus, create=True) as affinity):
+            self.assertEqual(outer.locked_threads(241, cpus, 3, start_ticks=73)["sampled_threads"], 2)
+            affinity.side_effect = lambda tid: cpus | {8} if tid == 242 else cpus
+            with self.assertRaisesRegex(ValueError, "Observed live thread"):
+                outer.locked_threads(241, cpus, 3)
+            affinity.side_effect = None
+            for change in ({"NoNewPrivs": 0}, {"Seccomp_filters": 2}, {"Tgid": 242}):
+                state.side_effect = lambda _pid, tid: status | change if tid == 242 else status
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Observed live thread"):
+                    outer.locked_threads(241, cpus, 3)
+            with self.assertRaises(ProcessLookupError):
+                outer.locked_threads(241, cpus, 3, start_ticks=74)
 
     def test_trusted_missions_require_matching_registered_d1_or_d2(self):
         class RegistrationAccepted(Exception):
@@ -927,3 +994,86 @@ class SupervisorControls(TestCase):
                 with self.assertRaises(ValueError):
                     helper.require_reservation(lock, "example", "/usr/bin/git")
             self.assertTrue(all(argv[:2] == ("/usr/bin/git", f"--git-dir={common}") for argv in calls))
+
+
+@skipUnless(sys.platform == "linux" and os.environ.get("FW_M7_TEST_KERNEL_AFFINITY") == "1",
+            "Run separately under the reviewed 0-7 taskset without a workload")
+class KernelAffinityControls(TestCase):
+    def test_valid_setter_before_guard_and_denied_in_fork_exec_and_threads(self):
+        cpus = set(outer.CPUS)
+        self.assertEqual(os.sched_getaffinity(0), cpus)
+        script = r"""
+import errno, importlib.util, os, subprocess, sys
+from pathlib import Path
+from threading import Event, Thread
+
+cpus = set(range(8))
+def denied():
+    if os.sched_getaffinity(0) != cpus:
+        raise RuntimeError("initial thread or process affinity changed")
+    for mask in (cpus, cpus | {8}):
+        try:
+            os.sched_setaffinity(0, mask)
+        except OSError as error:
+            if error.errno != errno.EPERM:
+                raise
+        else:
+            raise RuntimeError("affinity setter unexpectedly succeeded")
+
+# Baseline setter is a normally valid operation on a copy of the task's current mask.
+os.sched_setaffinity(0, cpus)
+spec = importlib.util.spec_from_file_location("stock_affinity_control", Path(sys.argv[1]))
+supervisor = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(supervisor)
+guard = supervisor.lock_taskset(cpus)
+denied()
+
+child_check = "import errno,os\n" + sys.argv[2]
+subprocess.run([sys.executable, "-I", "-B", "-S", "-c", child_check], check=True, timeout=10)
+pid = os.fork()
+if pid == 0:
+    try:
+        denied()
+    except Exception:
+        os._exit(1)
+    os._exit(0)
+_, status = os.waitpid(pid, 0)
+if os.waitstatus_to_exitcode(status) != 0:
+    raise RuntimeError("fork-only child did not inherit the guard")
+
+entered = Event()
+leave = Event()
+errors = []
+def check_thread():
+    try:
+        denied()
+    except Exception as error:
+        errors.append(error)
+    finally:
+        entered.set()
+        leave.wait(4)
+
+thread = Thread(target=check_thread)
+thread.start()
+try:
+    if not entered.wait(4) or errors:
+        raise RuntimeError("new thread did not inherit the guard")
+    sample = supervisor.locked_threads(os.getpid(), cpus, guard["minimum_seccomp_filters"])
+    if sample["sampled_threads"] != 2:
+        raise RuntimeError("thread observation omitted a live thread")
+finally:
+    leave.set()
+    thread.join()
+"""
+        child = """
+cpus = set(range(8))
+assert os.sched_getaffinity(0) == cpus
+try:
+    os.sched_setaffinity(0, cpus | {8})
+except OSError as error:
+    assert error.errno == errno.EPERM
+else:
+    raise RuntimeError('exec child affinity setter unexpectedly succeeded')
+"""
+        subprocess.run([sys.executable, "-I", "-B", "-S", "-c", script, str(Path(outer.__file__)), child],
+                       check=True, timeout=20)

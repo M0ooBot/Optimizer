@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import ctypes
+import errno
 from importlib.util import module_from_spec, spec_from_file_location
 import json
 from math import isfinite
@@ -40,6 +41,7 @@ MCP_TRANSCRIPT = {"public.json", "server.stderr", "server-start.json", "client.j
 PLAN = "fw-m7-stock-supervisor-plan-v1"
 REPORT = "fw-m7-stock-supervisor-result-v1"
 TRUSTED_PROFILE = "trusted-development"
+TASKSET_POLICY = "inherited-taskset-seccomp-v1"
 OBSERVER_ADMISSION = "fw-m7-stock-observer-admission-v1"
 OBSERVER_WATCH = "fw-m7-stock-observer-watch-v1"
 OBSERVER_CLOSURE = "fw-m7-stock-observer-closure-v1"
@@ -182,8 +184,13 @@ def validate_plan(value, *, probe_only=False, trusted_development=False):
          "Require the private reviewed non-root 12 GiB cgroup with zero swap and CPUs 0–7")
     if trusted_development:
         profile = value["trusted_development"]
-        preflight.require_keys(profile, ("unit", "invocation_id", "cgroup_device", "cgroup_inode",
-                                         "observer_dir", "admission_sha256"), "Unexpected trusted development fields")
+        profile_fields = ("unit", "invocation_id", "cgroup_device", "cgroup_inode", "observer_dir", "admission_sha256")
+        if "affinity_policy" in profile:
+            profile_fields += ("affinity_policy", "affinity_launcher_sha256", "affinity_guard_sha256")
+            must(profile["affinity_policy"] == TASKSET_POLICY and all(preflight.seal(profile.get(key))
+                 for key in ("affinity_launcher_sha256", "affinity_guard_sha256")),
+                 "Unknown affinity policy or missing exact affinity launcher and guard digests")
+        preflight.require_keys(profile, profile_fields, "Unexpected trusted development fields")
         must(UNIT_NAME.fullmatch(profile["unit"]) and INVOCATION_ID.fullmatch(profile["invocation_id"])
              and profile["invocation_id"] != "0" * 32 and path.name == profile["unit"]
              and all(preflight.positive_int(profile[key]) for key in ("cgroup_device", "cgroup_inode"))
@@ -474,7 +481,152 @@ def identity_live(identity):
     return (observed := live_process(identity["pid"])) is not None and observed[0] == identity["start_ticks"] and observed[1] != "Z"
 
 
+def verify_cpuset(path, policy):
+    cpuset = path / "cpuset.cpus.effective"
+    if policy == TASKSET_POLICY:
+        try:
+            cpuset.lstat()
+        except FileNotFoundError:
+            return
+        raise SupervisorError("Inherited affinity requires an unavailable leaf cpuset controller")
+    must(policy is None and cpuset.read_text().strip() == "0-7", "Kernel cpuset affinity changed")
+
+
+def cpu_bandwidth(path, root=Path("/sys/fs/cgroup")):
+    must(path.is_relative_to(root), "CPU quota chain is outside cgroup v2")
+    nodes = list(reversed((path, *(parent for parent in path.parents if parent.is_relative_to(root)))))
+    result = []
+    delegated = False
+    for node in nodes:
+        controller = node / "cpu.max"
+        try:
+            quota, period = controller.read_text().split()
+        except FileNotFoundError:
+            must(not delegated, "Delegated CPU bandwidth evidence is missing")
+            cap = None
+        else:
+            must(period.isdecimal() and int(period) > 0
+                 and (quota == "max" or quota.isdecimal() and int(quota) >= len(CPUS) * int(period)),
+                 "An effective CPU quota is below the registered eight slots or is unreadable")
+            cap = {"quota_us": None if quota == "max" else int(quota), "period_us": int(period)}
+        delegated = "cpu" in (node / "cgroup.subtree_control").read_text().split()
+        result.append({"cpu_max": cap, "delegates_cpu": delegated})
+    return result
+
+
+def valid_cpu_bandwidth(chain, group):
+    must(isinstance(chain, list) and len(chain) == len(PurePosixPath(group).parts),
+         "Incomplete effective CPU quota chain")
+    delegated = False
+    for row in chain:
+        cap = row["cpu_max"]
+        must(type(row["delegates_cpu"]) is bool and (cap is not None or not delegated),
+             "Delegated CPU quota omitted from evidence")
+        if cap is not None:
+            must(preflight.positive_int(cap["period_us"]) and (cap["quota_us"] is None
+                 or preflight.positive_int(cap["quota_us"]) and cap["quota_us"] >= len(CPUS) * cap["period_us"]),
+                 "Observed CPU quota is below the registered slots")
+        delegated = row["delegates_cpu"]
+
+
+def task_state(pid, tid):
+    status = Path(f"/proc/{pid}/task/{tid}/status")
+    fields = ("Tgid", "NoNewPrivs", "Seccomp", "Seccomp_filters")
+    values = {}
+    for line in status.read_text().splitlines():
+        key, _, value = line.partition(":")
+        if key in fields:
+            values[key] = int(value)
+    return values
+
+
+def locked_threads(pid, cpus, minimum_filters, *, start_ticks=None):
+    root = Path(f"/proc/{pid}/task")
+    leader = live_process(pid)
+    if leader is None or leader[1] == "Z" or (start_ticks is not None and leader[0] != start_ticks):
+        raise ProcessLookupError
+    minimum = None
+    seen, vanished = 0, 0
+    for tid in sorted(int(path.name) for path in root.iterdir()):
+        before = live_process(tid)
+        if before is None or before[1] == "Z":
+            vanished += 1
+            continue
+        try:
+            state = task_state(pid, tid)
+            mask = os.sched_getaffinity(tid)
+        except (FileNotFoundError, ProcessLookupError):
+            vanished += 1
+            continue
+        after = live_process(tid)
+        if after is None or after[0] != before[0] or after[1] == "Z":
+            vanished += 1
+            continue
+        must(mask == cpus and state.get("Tgid") == pid and state.get("NoNewPrivs") == 1
+             and state.get("Seccomp") == 2 and state.get("Seccomp_filters", 0) >= minimum_filters,
+             "Observed live thread differs from reviewed affinity or inherited filter")
+        count = state["Seccomp_filters"]
+        minimum = count if minimum is None else min(minimum, count)
+        seen += 1
+    final = live_process(pid)
+    if final is None or final[0] != leader[0] or final[1] == "Z":
+        raise ProcessLookupError
+    must(seen > 0, "No live thread verified for the observed process")
+    return {"sampled_threads": seen, "vanished_threads": vanished, "minimum_seccomp_filters": minimum,
+            "cpu_affinity": sorted(cpus)}
+
+
+def valid_thread_evidence(observation, cpus, minimum_filters):
+    must(observation["cpu_affinity"] == sorted(cpus) and preflight.positive_int(observation["sampled_threads"])
+         and type(observation["vanished_threads"]) is int and observation["vanished_threads"] >= 0
+         and preflight.positive_int(observation["minimum_seccomp_filters"])
+         and observation["minimum_seccomp_filters"] >= minimum_filters,
+         "Thread affinity or no-new-privileges filter evidence is invalid")
+
+
+class SockFilter(ctypes.Structure):
+    _fields_ = [("code", ctypes.c_ushort), ("jt", ctypes.c_ubyte), ("jf", ctypes.c_ubyte), ("k", ctypes.c_uint32)]
+
+
+class SockFprog(ctypes.Structure):
+    _fields_ = [("len", ctypes.c_ushort), ("filter", ctypes.POINTER(SockFilter))]
+
+
+def confirm_affinity_locked(cpus):
+    must(os.sched_getaffinity(0) == cpus, "Start under the exact approved taskset CPU mask")
+    try:
+        os.sched_setaffinity(0, cpus)
+    except OSError as error:
+        must(error.errno == errno.EPERM, "The inherited filter did not return the expected affinity denial")
+    else:
+        raise SupervisorError("The inherited filter did not deny an affinity change")
+
+
+def lock_taskset(cpus):
+    """Enter the reviewed unprivileged affinity guard before starting children or threads."""
+    must(sys.platform == "linux" and platform.machine() == "x86_64" and os.geteuid() != 0
+         and cpus and cpus <= set(CPUS) and os.sched_getaffinity(0) == cpus
+         and list(Path("/proc/self/task").iterdir()) == [Path(f"/proc/self/task/{os.getpid()}")],
+         "Set the reviewed taskset mask first in the single-threaded, unprivileged x86-64 launcher")
+    previous = task_state(os.getpid(), os.getpid()).get("Seccomp_filters", 0)
+    # Linux seccomp_data loads the architecture at offset 4 and syscall number at offset 0.
+    # Deny non-x86-64 and x32 syscalls before comparing the x86-64 sched_setaffinity number.
+    return_errno, return_allow = 0x00050000, 0x7fff0000
+    code = (SockFilter * 9)(
+        (0x20, 0, 0, 4), (0x15, 1, 0, 0xc000003e), (0x06, 0, 0, return_errno | errno.ENOSYS),
+        (0x20, 0, 0, 0), (0x45, 0, 1, 0x40000000), (0x06, 0, 0, return_errno | errno.ENOSYS),
+        (0x15, 0, 1, 203), (0x06, 0, 0, return_errno | errno.EPERM), (0x06, 0, 0, return_allow))
+    program = SockFprog(len(code), code)
+    libc = ctypes.CDLL(None, use_errno=True)
+    must(libc.prctl(38, 1, 0, 0, 0) == 0 and libc.prctl(22, 2, ctypes.byref(program), 0, 0) == 0,
+         "Could not apply the no-new-privileges affinity filter")
+    confirm_affinity_locked(cpus)
+    return locked_threads(os.getpid(), cpus, previous + 1)
+
+
 class TrustedObserver:
+    affinity_policy = None
+
     def __init__(self, plan, supervisor, output):
         profile = plan["trusted_development"]
         root = Path(profile["observer_dir"])
@@ -498,6 +650,15 @@ class TrustedObserver:
         must(all(self.binding[key] == value for key, value in expected.items())
              and os.environ.get("INVOCATION_ID") == profile["invocation_id"],
              "Observer admission or systemd invocation differs from the reviewed scope")
+        self.affinity_policy = profile.get("affinity_policy")
+        must(self.affinity_policy == self.binding.get("affinity_policy"), "Observer CPU affinity policy differs from plan")
+        if self.affinity_policy == TASKSET_POLICY:
+            must(all(preflight.positive_int(self.binding[key])
+                     for key in ("supervisor_affinity_filters", "observer_affinity_filters"))
+                 and self.binding["affinity_launcher_sha256"] == profile["affinity_launcher_sha256"]
+                 and self.binding["affinity_guard_sha256"] == profile["affinity_guard_sha256"] == preflight.checksum(Path(__file__)),
+                 "Observed affinity launcher or filter bindings differ from plan")
+            valid_cpu_bandwidth(self.binding["cpu_bandwidth"], self.group)
         self.observer = self.binding["observer"]
         self.cpu = self.binding["observer_cpu"]
         must(type(self.cpu) is int and self.cpu in CPUS, "Observer requires one CPU in the reviewed mask")
@@ -511,6 +672,12 @@ class TrustedObserver:
              and os.sched_getaffinity(self.observer["pid"]) == {self.cpu},
              "Independent observer exited, changed identity or affinity, or entered the scope")
         status = preflight.owned_json(self.root, "watch.json", None)
+        if self.affinity_policy == TASKSET_POLICY:
+            locked_threads(self.observer["pid"], {self.cpu}, self.binding["observer_affinity_filters"],
+                           start_ticks=self.observer["start_ticks"])
+            must(status.get("affinity_policy") == TASKSET_POLICY
+                 and status.get("cpu_bandwidth") == self.binding["cpu_bandwidth"],
+                 "Independent observer CPU quota or affinity evidence is missing")
         age = monotonic_ns() - status["at_ns"]
         must(status["schema"] == OBSERVER_WATCH and status["admission_sha256"] == self.pin
              and type(status["at_ns"]) is int and 0 <= age <= WATCH_MAX_AGE_NS and status["status"] == "observed",
@@ -519,6 +686,8 @@ class TrustedObserver:
 
 
 class Scope:
+    affinity_policy = None
+
     def __init__(self, plan, monitor, output=None):
         self.group = plan["cgroup"]
         self.path = Path("/sys/fs/cgroup") / self.group["path"].lstrip("/")
@@ -537,6 +706,9 @@ class Scope:
                  and self.inode == (profile["cgroup_device"], profile["cgroup_inode"]),
                  "Trusted unit inode differs or supervisor is privileged")
             self.trusted = TrustedObserver(plan, self.supervisor, output)
+            self.affinity_policy = self.trusted.affinity_policy
+            if self.affinity_policy == TASKSET_POLICY:
+                confirm_affinity_locked(set(CPUS))
         self.validate()
         must(self.list_pids() == {self.supervisor.pid} and member_group(self.holder) != self.group["path"],
              "Start in a dedicated scope containing only this supervisor, with the holder outside it")
@@ -569,9 +741,13 @@ class Scope:
 
     def validate_limits(self):
         must(sorted(os.sched_getaffinity(0)) == CPUS
-             and (self.path / "cpuset.cpus.effective").read_text().strip() == "0-7"
              and integer(self.path / "memory.max") == MEMORY and integer(self.path / "memory.swap.max") == 0,
              "Own resource scope limits or affinity changed")
+        verify_cpuset(self.path, self.affinity_policy)
+        if self.affinity_policy == TASKSET_POLICY:
+            must(cpu_bandwidth(self.path) == self.trusted.binding["cpu_bandwidth"], "Effective CPU quota chain changed")
+            locked_threads(self.supervisor.pid, set(CPUS), self.trusted.binding["supervisor_affinity_filters"],
+                           start_ticks=self.supervisor.start_ticks)
 
     def list_pids(self):
         values = (self.path / "cgroup.procs").read_text().split()
@@ -591,8 +767,17 @@ class Scope:
             must(ranges is not None and all(0 <= start <= end <= 7 for start, end in ranges),
                  "Observed process escaped the reviewed CPU mask")
         rss = self.monitor.key_kib(status, "VmRSS")
-        return dict(pid=pid, start_ticks=before.identity.start_ticks, ppid=before.parent_pid, state=after.state,
-                    rss_bytes=None if rss is None else rss * 1024, affinity=ranges)
+        row = dict(pid=pid, start_ticks=before.identity.start_ticks, ppid=before.parent_pid, state=after.state,
+                   rss_bytes=None if rss is None else rss * 1024, affinity=ranges)
+        if self.affinity_policy == TASKSET_POLICY:
+            try:
+                row["thread_affinity"] = locked_threads(pid, set(CPUS), self.trusted.binding["supervisor_affinity_filters"],
+                                                        start_ticks=before.identity.start_ticks)
+            except SupervisorError as error:
+                if not cleanup:
+                    raise
+                self.limit_fault = self.limit_fault or str(error)
+        return row
 
     def escaped(self, members):
         retired = set()
@@ -655,6 +840,9 @@ class Scope:
                       if before == after == set(rows) and all(row["rss_bytes"] is not None for row in rows.values()) else None)
         if self.trusted is not None:
             sample["limit_fault"] = self.limit_fault
+        if self.affinity_policy == TASKSET_POLICY:
+            sample["affinity_policy"] = self.affinity_policy
+            sample["cpu_bandwidth"] = self.trusted.binding["cpu_bandwidth"]
         return sample
 
     def signal_owned(self, pid, sig):
@@ -863,6 +1051,9 @@ def previous_supervision(binding, plan, kind):
              and isinstance(final_sample, dict) and "independent_observer" not in final_sample,
              "Strict prior supervisor receipt contains observer evidence")
     must(("closure_sha256" in binding) == trusted, "Trusted prior supervision requires an independent closure SHA")
+    prior_policy = prior["observer"].get("affinity_policy") if trusted else None
+    current_policy = plan.get("trusted_development", {}).get("affinity_policy")
+    must(prior_policy == current_policy, "The selected CPU affinity policy must match across submission and readers")
     if trusted:
         review_observer_closure(prior["observer"], path, binding["sha256"], binding["closure_sha256"])
     return path.parent, prior["result"]
@@ -890,6 +1081,19 @@ def review_observer_closure(profile, terminal, terminal_sha, closure_sha):
          and all(admission[key] == profile[key] for key in identity[:4])
          and closed["at_ns"] >= receipt["at_ns"] >= gate["at_ns"] >= admission["at_ns"],
          "Trusted developmental receipt needs independent observer closure for the exact scope")
+    policy = profile.get("affinity_policy")
+    must(policy in (None, TASKSET_POLICY) and closed.get("affinity_policy") == admission.get("affinity_policy") == policy,
+         "Trusted developmental closure CPU affinity policy differs from admission")
+    if policy == TASKSET_POLICY:
+        must(receipt.get("timing_eligible") is False
+             and all(preflight.positive_int(admission[key])
+                     for key in ("supervisor_affinity_filters", "observer_affinity_filters"))
+             and preflight.seal(profile["affinity_launcher_sha256"])
+             and admission["affinity_launcher_sha256"] == closed["affinity_launcher_sha256"] == profile["affinity_launcher_sha256"]
+             and admission["affinity_guard_sha256"] == closed["affinity_guard_sha256"] == profile["affinity_guard_sha256"]
+             == preflight.checksum(Path(__file__)),
+             "Inherited-affinity closure lacks verified launcher, filters or timing exclusion")
+        valid_cpu_bandwidth(admission["cpu_bandwidth"], admission["group"])
     evidence = closed["evidence"]
     preflight.require_keys(evidence, ("admission.json", "observations.jsonl", "watch.json"),
                            "Independent observer evidence inventory differs")
@@ -909,6 +1113,16 @@ def review_observer_closure(profile, terminal, terminal_sha, closure_sha):
                  and row["unknown"] == [] and row["escaped"] == []
                  and 0 < row["at_ns"] - (admission if last is None else last)["at_ns"] <= WATCH_MAX_AGE_NS,
                  "Observer ledger has a gap or a held sample")
+            if policy == TASKSET_POLICY:
+                must(row.get("affinity_policy") == policy and row.get("cpu_bandwidth") == admission["cpu_bandwidth"]
+                     and row.get("thread_affinity", {}).keys()
+                     == {"observer", "scope_members"}
+                     and str(admission["supervisor"]["pid"]) in row["thread_affinity"]["scope_members"],
+                     "Independent inherited-affinity ledger is missing thread observations")
+                valid_thread_evidence(row["thread_affinity"]["observer"], {admission["observer_cpu"]},
+                                      admission["observer_affinity_filters"])
+                for item in row["thread_affinity"]["scope_members"].values():
+                    valid_thread_evidence(item, set(CPUS), admission["supervisor_affinity_filters"])
             gate_seen |= row == gate
             last = row
     must(gate_seen and last == watch and watch["at_ns"] <= closed["at_ns"],
@@ -1685,6 +1899,8 @@ def seal_terminal(output, plan, plan_sha, result, window, *, final_gate=None):
                    live_claim_adjusted_proof=False, approved_deadline_ns=window.deadline, **clocks())
     if profile := plan.get("trusted_development"):
         receipt.update(resource_profile=TRUSTED_PROFILE, observer=profile, independent_closure_required=True)
+        if profile.get("affinity_policy") == TASKSET_POLICY:
+            receipt["timing_eligible"] = False
     staged = output / ".supervisor-receipt.pending"
     terminal = output / "supervisor-receipt.json"
     sha = preflight.write_json(staged, receipt)

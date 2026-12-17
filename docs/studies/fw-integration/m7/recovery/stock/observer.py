@@ -17,14 +17,21 @@ FIELDS = ("Id", "InvocationID", "ControlGroup", "MainPID", "Delegate", "KillMode
 INTERVAL = 1
 
 
+class InactiveUnit(stock.SupervisorError):
+    """The queried unit is shutting down or inactive with no main PID."""
+
+
 def unit_state(unit):
     received = subprocess.check_output(("/usr/bin/systemctl", "--user", "--no-pager", "show",
                                         *(f"--property={key}" for key in FIELDS), "--", unit),
                                        timeout=3, text=True)
     pairs = [line.split("=", 1) for line in received.splitlines()]
     value = dict(pairs)
-    stock.must(len(pairs) == len(FIELDS) and set(value) == set(FIELDS) and value["Id"] == unit
-               and value["Delegate"] == "no" and value["KillMode"] == "process"
+    stock.must(len(pairs) == len(FIELDS) and set(value) == set(FIELDS) and value["Id"] == unit,
+               "Unexpected transient service response")
+    if value["ActiveState"] in {"inactive", "deactivating"} and value["MainPID"] == "0":
+        raise InactiveUnit("Trusted observer requires the unique active transient service policy")
+    stock.must(value["Delegate"] == "no" and value["KillMode"] == "process"
                and value["ActiveState"] == "active" and value["Transient"] == "yes" and value["Restart"] == "no",
                "Trusted observer requires the unique active transient service policy")
     return value
@@ -40,14 +47,14 @@ def read_members(path):
     return {int(pid) for pid in (path / "cgroup.procs").read_text().split()}
 
 
-def scope_limits(path, device, inode):
+def scope_limits(path, device, inode, affinity_policy=None):
     info = path.stat()
     stock.must(path.resolve(strict=True) == path and (info.st_dev, info.st_ino) == (device, inode)
                and not any(node.is_dir() for node in path.iterdir())
                and stock.integer(path / "memory.max") == stock.MEMORY
-               and stock.integer(path / "memory.swap.max") == 0
-               and (path / "cpuset.cpus.effective").read_text().strip() == "0-7",
-               "Observed cgroup identity, children, CPU mask or memory limits changed")
+               and stock.integer(path / "memory.swap.max") == 0,
+               "Observed cgroup identity, children or memory limits changed")
+    stock.verify_cpuset(path, affinity_policy)
 
 
 def record_member(pid, group):
@@ -68,6 +75,15 @@ def watch_members(path, binding, known):
     root = binding["supervisor"]
     rows = {pid: row for pid in read_members(path) if (row := record_member(pid, group)) is not None}
     still = read_members(path)
+    if binding.get("affinity_policy") == stock.TASKSET_POLICY:
+        # New or briefly unreadable members get bounded, fresh identity observations.
+        for _ in range(2):
+            missing = still - rows.keys()
+            if not missing:
+                break
+            rows.update((pid, row) for pid in missing if (row := record_member(pid, group)) is not None)
+            still = read_members(path)
+        stock.must(not still - rows.keys(), "Observed live scope member could not be identified")
     rows = {pid: row for pid, row in rows.items() if pid in still}
     owned = stock.own_lineage(rows, known, (root["pid"], root["start_ticks"]))
     known.update((pid, rows[pid]["start_ticks"]) for pid in owned)
@@ -84,7 +100,16 @@ def watch_members(path, binding, known):
                 escaped.append(identity)
         except (FileNotFoundError, ProcessLookupError):
             continue
-    return unknown, escaped
+    affinity = {}
+    if binding.get("affinity_policy") == stock.TASKSET_POLICY:
+        for pid, row in rows.items():
+            try:
+                affinity[str(pid)] = stock.locked_threads(pid, set(stock.CPUS), binding["supervisor_affinity_filters"],
+                                                          start_ticks=row["start_ticks"])
+            except (FileNotFoundError, ProcessLookupError):
+                if stock.identity_live({"pid": pid, "start_ticks": row["start_ticks"]}):
+                    raise
+    return unknown, escaped, affinity
 
 
 def monitor_memory(path):
@@ -101,11 +126,16 @@ def monitor_memory(path):
 
 
 def watch_sample(unit, path, binding, baseline, known):
-    live = unit_state(unit)
+    try:
+        live = unit_state(unit)
+    except (InactiveUnit, subprocess.CalledProcessError) as error:
+        if binding.get("affinity_policy") == stock.TASKSET_POLICY and not stock.identity_live(binding["supervisor"]):
+            raise ProcessLookupError from error
+        raise
     stock.must((live["InvocationID"], live["ControlGroup"], live["MainPID"]) ==
                (binding["invocation_id"], binding["group"], str(binding["supervisor"]["pid"])),
                "Systemd unit invocation, cgroup or main PID changed")
-    scope_limits(path, binding["cgroup_device"], binding["cgroup_inode"])
+    scope_limits(path, binding["cgroup_device"], binding["cgroup_inode"], binding.get("affinity_policy"))
     stock.must(stock.member_group(binding["observer"]["pid"]) != binding["group"]
                and os.sched_getaffinity(0) == {binding["observer_cpu"]}
                and stock.identity_live(binding["holder"])
@@ -114,8 +144,21 @@ def watch_sample(unit, path, binding, baseline, known):
     events = stock.cgroup_events(path / "memory.events")
     stock.must(not any(events.get(key, 0) - baseline.get(key, 0) for key in stock.LIMIT_EVENTS)
                and stock.integer(path / "memory.swap.current") == 0, "Observed swap, memory charge limit or OOM event")
-    unknown, escaped = watch_members(path, binding, known)
-    return {"unknown": unknown, "escaped": escaped, "memory_events": events, **monitor_memory(path)}
+    unknown, escaped, affinity = watch_members(path, binding, known)
+    sample = {"unknown": unknown, "escaped": escaped, "memory_events": events, **monitor_memory(path)}
+    if binding.get("affinity_policy") == stock.TASKSET_POLICY:
+        quota = stock.cpu_bandwidth(path)
+        stock.must(quota == binding["cpu_bandwidth"], "Observed effective CPU quota chain changed")
+        independent = stock.locked_threads(binding["observer"]["pid"], {binding["observer_cpu"]},
+                                           binding["observer_affinity_filters"],
+                                           start_ticks=binding["observer"]["start_ticks"])
+        if str(binding["supervisor"]["pid"]) not in affinity:
+            if not stock.identity_live(binding["supervisor"]):
+                raise ProcessLookupError
+            raise stock.SupervisorError("Supervisor thread affinity was not observed")
+        sample.update(affinity_policy=stock.TASKSET_POLICY, cpu_bandwidth=quota,
+                      thread_affinity={"observer": independent, "scope_members": affinity})
+    return sample
 
 
 def publish_watch(root, ledger, pin, issue, details):
@@ -139,7 +182,9 @@ def closure(root, path, binding, pin, known, baseline, issue):
         stock.must(not stock.identity_live(supervisor), "Observer stopped before the supervisor exited")
         remaining.extend(pid for pid, ticks in known if stock.identity_live({"pid": pid, "start_ticks": ticks}))
         if path.exists():
-            scope_limits(path, binding["cgroup_device"], binding["cgroup_inode"])
+            scope_limits(path, binding["cgroup_device"], binding["cgroup_inode"], binding.get("affinity_policy"))
+            if binding.get("affinity_policy") == stock.TASKSET_POLICY:
+                stock.must(stock.cpu_bandwidth(path) == binding["cpu_bandwidth"], "Final effective CPU quota chain changed")
             unknown = sorted(read_members(path))
             events = stock.cgroup_events(path / "memory.events")
             stock.must(not any(events.get(key, 0) - baseline.get(key, 0) for key in stock.LIMIT_EVENTS)
@@ -154,6 +199,8 @@ def closure(root, path, binding, pin, known, baseline, issue):
         result = receipt["result"]
         stock.must(receipt["schema"] == stock.REPORT and receipt["resource_profile"] == stock.TRUSTED_PROFILE
                    and receipt["observer"]["admission_sha256"] == pin and result["status"] == "completed"
+                   and receipt["observer"].get("affinity_policy") == binding.get("affinity_policy")
+                   and (binding.get("affinity_policy") != stock.TASKSET_POLICY or receipt.get("timing_eligible") is False)
                    and result["cleanup_verified"] is True
                    and result["final_resource_sample"]["independent_observer"]["admission_sha256"] == pin,
                    "Supervisor terminal receipt is held or has a different observer")
@@ -171,10 +218,23 @@ def closure(root, path, binding, pin, known, baseline, issue):
             "evidence": evidence, "status": "observed_clear" if issue is None else "held", "issue": issue,
             **{key: binding[key] for key in ("unit", "invocation_id", "cgroup_device", "cgroup_inode",
                                              "group", "supervisor", "observer")}, **stock.clocks()}
+    if binding.get("affinity_policy") == stock.TASKSET_POLICY:
+        body.update({key: binding[key] for key in ("affinity_policy", "affinity_launcher_sha256", "affinity_guard_sha256")})
     return stock.preflight.write_json(root / "closure.json", body), issue is None
 
 
-def observe(root, unit, output, holder, duration):
+def authenticated_waiting_launcher(supervisor, binding):
+    launcher = stock.preflight.artifact(binding)
+    proc = Path("/proc") / str(supervisor["pid"])
+    argv = (proc / "cmdline").read_bytes().split(b"\0")
+    interpreter = Path("/usr/bin/python3")
+    must_match = [os.fsencode(interpreter), b"-I", b"-B", b"-S", os.fsencode(launcher), b"_waiting-bootstrap"]
+    stock.must(launcher.resolve(strict=True) == launcher and argv[:len(must_match)] == must_match
+               and (proc / "exe").resolve(strict=True) == interpreter.resolve(strict=True)
+               and stock.identity_live(supervisor), "Waiting process does not match the exact reviewed affinity launcher")
+
+
+def observe(root, unit, output, holder, duration, *, affinity_policy=None, affinity_launcher=None):
     stock.must(os.geteuid() != 0 and stock.UNIT_NAME.fullmatch(unit) and 10 <= duration <= 86400
                and root != output and not root.is_relative_to(output) and not output.is_relative_to(root),
                "Use a nonprivileged external observer with unique unit and disjoint paths")
@@ -184,6 +244,10 @@ def observe(root, unit, output, holder, duration):
     stock.must(len(cpus) == 1 and cpus[0] in stock.CPUS
                and stock.preflight.filesystem(root.parent) == stock.preflight.filesystem(output.parent),
                "Observer requires one CPU in the reviewed mask and storage on the arm ext4 device")
+    stock.must(affinity_policy in (None, stock.TASKSET_POLICY) and
+               (affinity_policy == stock.TASKSET_POLICY) == (affinity_launcher is not None),
+               "Explicit inherited affinity requires its reviewed waiting launcher")
+    self_affinity = stock.lock_taskset(set(cpus)) if affinity_policy == stock.TASKSET_POLICY else None
     direct = unit_state(unit)
     name = direct["ControlGroup"]
     parsed = PurePosixPath(name)
@@ -192,7 +256,7 @@ def observe(root, unit, output, holder, duration):
                "Unexpected kernel group path or systemd invocation ID")
     path = CGROUP / name.lstrip("/")
     info = path.stat()
-    scope_limits(path, info.st_dev, info.st_ino)
+    scope_limits(path, info.st_dev, info.st_ino, affinity_policy)
     supervisor = process_identity(int(direct["MainPID"]))
     observer = process_identity(os.getpid())
     stock.must(len({supervisor["pid"], observer["pid"], holder["pid"]}) == 3
@@ -206,7 +270,18 @@ def observe(root, unit, output, holder, duration):
     binding = {"schema": stock.OBSERVER_ADMISSION, "unit": unit, "invocation_id": direct["InvocationID"], "group": name,
                "cgroup_device": info.st_dev, "cgroup_inode": info.st_ino, "output": str(output),
                "holder": holder, "supervisor": supervisor, "observer": observer,
-               "address_cap_bytes": stock.OBSERVER_ADDRESS_CAP, "observer_cpu": cpus[0], **stock.clocks()}
+               "address_cap_bytes": stock.OBSERVER_ADDRESS_CAP, "observer_cpu": cpus[0]}
+    if affinity_policy == stock.TASKSET_POLICY:
+        authenticated_waiting_launcher(supervisor, affinity_launcher)
+        main_affinity = stock.locked_threads(supervisor["pid"], set(stock.CPUS), 1, start_ticks=supervisor["start_ticks"])
+        stock.must(main_affinity["sampled_threads"] == 1 and main_affinity["vanished_threads"] == 0,
+                   "Trusted waiting bootstrap must be one locked thread at independent admission")
+        binding.update(affinity_policy=affinity_policy, supervisor_affinity_filters=main_affinity["minimum_seccomp_filters"],
+                       observer_affinity_filters=self_affinity["minimum_seccomp_filters"],
+                       affinity_launcher_sha256=affinity_launcher["sha256"],
+                       affinity_guard_sha256=stock.preflight.checksum(Path(stock.__file__)),
+                       cpu_bandwidth=stock.cpu_bandwidth(path))
+    binding.update(stock.clocks())
     pin = stock.preflight.digest(stock.preflight.canonical(binding))
     known = {(supervisor["pid"], supervisor["start_ticks"])}
     end = monotonic_ns() + duration * stock.NS
@@ -228,7 +303,8 @@ def observe(root, unit, output, holder, duration):
                 if details["unknown"] or details["escaped"]:
                     issue = issue or "Unknown or migrated process observed"
             except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
-                if not stock.identity_live(supervisor):
+                if not stock.identity_live(supervisor) and (affinity_policy is None or
+                                                             isinstance(error, (FileNotFoundError, ProcessLookupError))):
                     break
                 issue = issue or (str(error) if isinstance(error, stock.SupervisorError) else type(error).__name__)
             publish_watch(root, ledger, pin, issue, details)
@@ -243,13 +319,21 @@ def main():
     parser.add_argument("--holder-pid", type=int, required=True)
     parser.add_argument("--holder-start-ticks", type=int, required=True)
     parser.add_argument("--timeout-s", type=int, required=True)
+    parser.add_argument("--affinity-policy", choices=(stock.TASKSET_POLICY,))
+    parser.add_argument("--affinity-launcher", type=Path)
+    parser.add_argument("--affinity-launcher-sha256")
     args = parser.parse_args()
     os.umask(0o077)
     try:
         os.environ.update(stock.preflight.THREADS)
         resource.setrlimit(resource.RLIMIT_AS, (stock.OBSERVER_ADDRESS_CAP, stock.OBSERVER_ADDRESS_CAP))
+        stock.must((args.affinity_launcher is not None) == (args.affinity_launcher_sha256 is not None),
+                   "The waiting launcher path and digest must be supplied together")
+        launcher = ({"path": str(args.affinity_launcher), "sha256": args.affinity_launcher_sha256}
+                    if args.affinity_launcher is not None else None)
         pin, clean = observe(args.directory, args.unit, args.supervisor_output,
-                             {"pid": args.holder_pid, "start_ticks": args.holder_start_ticks}, args.timeout_s)
+                             {"pid": args.holder_pid, "start_ticks": args.holder_start_ticks}, args.timeout_s,
+                             affinity_policy=args.affinity_policy, affinity_launcher=launcher)
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Stock observer held ({type(error).__name__}): {error}\n")
     print(pin)

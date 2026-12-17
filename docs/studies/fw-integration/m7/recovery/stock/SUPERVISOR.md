@@ -37,6 +37,18 @@ On stop, expiry, observer loss, migration or an unknown identity, the delegated 
 
 Run the observer controls with `python -B -m unittest discover -s docs/studies/fw-integration/m7/recovery/stock -p test_observer.py -v`. These fixtures exercise only synthetic identity, migration, cap and closure data.
 
+### Explicit inherited taskset profile
+
+Select `trusted_development.affinity_policy = "inherited-taskset-seccomp-v1"` only for an independently approved developmental scope with no leaf `cpuset.cpus.effective`. Both existing profiles still require the kernel cpuset. Keep the exact same selected CPU policy across each submission and its readers. Memory, swap, holder, observer and cleanup checks still apply. This profile is ineligible for timing or production qualification.
+
+Start the reviewed, single-threaded Python launcher on CPUs 0–7. Its command prefix is `/usr/bin/python3 -I -B -S LAUNCHER _waiting-bootstrap`. Before releasing the gate, authenticate the launcher and supervisor files, set the inherited guard with `lock_taskset(set(range(8)))` and bind the waiting PID, start time, unit and cgroup. The waiting process executes the supervisor under the same PID after the gate.
+
+Seal `affinity_launcher_sha256` and `affinity_guard_sha256` in the trusted profile. The guard digest is the raw supervisor source digest. Use the observer's `--affinity-policy inherited-taskset-seccomp-v1`, `--affinity-launcher LAUNCHER` and `--affinity-launcher-sha256 SHA256`. The independent observer verifies the waiting command and bytes, uses a single CPU with the same guard, and seals both source digests, the CPU quota chain and filter floors. Each observer verifies the affinity and filter state of sampled threads and records thread churn. A finite ancestor quota below eight CPUs or a changed quota chain holds the run.
+
+The inherited guard denies affinity setters in the x86-64 task tree. External same-user changes and between-sample migration remain outside this evidence. The distinct compatibility review must exercise actual installed startup, browser confinement and Windows helper execution without native work. Account for Windows helper processes separately from observed Linux interop processes. Require independently reviewed compatibility and operating admission before native work.
+
+In a solver-free test window, enable `FW_M7_TEST_KERNEL_AFFINITY=1` and run the `test_supervisor.py` unit suite with `-k KernelAffinityControls` under `nice -n 19 taskset -c 0-7`. This control verifies a valid unfiltered setter, then a denied guarded setter in the parent, a fork-only child, an exec child and a new thread. It also observes both threads while live. [Linux seccomp filter inheritance](https://docs.kernel.org/userspace-api/seccomp_filter.html) · [Linux thread affinity](https://man7.org/linux/man-pages/man2/sched_setaffinity.2.html)
+
 ## Solver-free readers
 
 The `postcheck` record has exactly `kind`, `controller_capture`, `controller_capture_sha256`, `submission_supervisor`, `script`, `linux_git`, `inputs`, `exec_files`, `storage_bytes` and `storage_inodes`. Each file binding has an absolute `path` and a review `sha256`. Use `tree-capture`, `tree-recheck`, `plane-ui` or `mcp-reader`. The `submission_supervisor` binding identifies the original completed supervisor receipt. The controller index must own the exact expected-tree record and agree with the approved run, configuration and installed input hashes. Use measured scratch and output estimates for the separate postcheck budget.
