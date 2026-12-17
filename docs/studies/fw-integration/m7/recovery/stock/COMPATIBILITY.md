@@ -74,3 +74,52 @@ The supervisor held at 14:47:31.714 UTC with cleanup verified. Independent closu
 | Independent held closure | `36cf69979adbb9e8c21f57b08947ec862124c369458f1c085cb823f0e83618dc` |
 
 Attempt 02 was not retried and supports no installed-service claim. A corrected control requires a newly reviewed private helper, fresh protected evidence, a separate reservation and independent release approval. Retain the original held attempt.
+
+## 17 December 2026 — A-MCP-COMPAT-03 installed handshake completed
+
+This separate B06 D1 solver-free reservation began at 14:51:01 UTC with an approved latest boundary of 15:04:00 UTC. The arm, registered deployment, MCP settings and scope limits matched the preceding compatibility attempts. The exact corrected private helper is `be53591df1cc462d04971ec24df80887c0ad1158fb30ce98bff6242c1916aa12`. It supplied the missing syscall rule-type argument from attempt 02 and retained the narrow response to attempt 01's null-device denial. The only added Landlock write rule targeted the root-owned null character device, major 1 and minor 3, with `WRITE_FILE` alone. A separate tiny disposable kernel control passed before the installed operation. In the admitted scope the device proof also recorded successful reopen, discarded writes and EOF, and denial on an unrelated world-writable device. The kernel control qualified that rule behavior. The installed operation supplied the separate MCP handshake evidence.
+
+Independent admission was recorded at 14:51:52.079 UTC and the exact plan received separate launch approval. The fresh installed server received `initialize`, `notifications/initialized` and `tools/list` in order, with two matching replies. The server reported protocol `2025-11-25` and the complete advertised `screen_design` tool schema matched the registered preview SHA-256 `31118a680098be37dc6915dc1335ec11832a1cf69da4fab141c3308a6122e8a5`. The complete initialization and tool roster were sealed as new observations. An earlier complete metadata baseline was unavailable. Zero tool evaluations ran and the registration remains available for its separately authorized use. [Exact registered schema](previews/screen-design.schema.json) · [Original registration evidence](previews/b06-d1.json)
+
+The server exited 0 with clean EOF and was reaped at 14:52:35.353 UTC. The completed supervisor terminal at 14:52:35.695 UTC recorded verified cleanup. Independent closure at 14:52:36.462 UTC observed the original scope absent with zero remaining or unresolved process and thread identities. The outside observer recorded 44 samples. The Linux scope peaked at 454,713,344 B. The observer's own peak RSS was 34,062,336 B and its completed status-query peak RSS was 33,837,056 B. Memory-max and OOM events remained zero.
+
+| Retained MCP attempt 03 records | SHA-256 |
+| --- | --- |
+| Exact operator request | `cbfd7355d853c150c1b5c95eef6819069282977a7c2bb38319e7a62a8f6dbb69` |
+| Scope plan | `d2bef33e1372250be07a3ebfc60abbaa560595f49078a457b5984c967c8351e9` |
+| Independent admission | `bd17426dd937b9fc09c21881301ceae8d68644a8baa5a9dce60afc9b1c9a8ad9` |
+| Exact launch approval | `5a3c9d0b7648b4766ebcc5ec387da9643e365f98ab5ede79cfab1db14c0cc383` |
+| Admitted-scope device proof | `9f737bf22f194d5a55686589e35aa1ec32babae21776313912b2d5ef8e9db1e3` |
+| Handshake receipt | `f9899f3d692128eab53d88cc91ba51573056152689a95249810196d155388c9a` |
+| Complete initialization | `c6c096c4ef56f3b2e74b81d9ad40334f563d9a88c7663bc29de897a94c6300ed` |
+| Complete advertised tool roster | `fbf71539c97fcd45d0fb30177e93cd139cda52293a0e57ee99d640c9d58bef7d` |
+| Completed supervisor terminal | `74f7807c124efc759fa08e332fef9b549630a14d94b29a98333876aa3c40699e` |
+| Independent closure | `1bff77967e061e86c445a0d949d0b8e0d192d2cea9520859a9340259bceda4ba` |
+| Operator closure recheck | `4f3f40fb1f0b437da595c8e9700150838854cbc6a4d589ba7b52ad47b5c4209d` |
+
+The completed evidence records a successful installed handshake under this exact compatibility scope. Attempts 01 and 02 remain held. Saved-run reads, UI or browser behavior, native dispatch and delivery performance require separate evidence.
+
+## 17 December 2026 — Chromium loopback compatibility held
+
+This separate solver-free reservation began at 14:54:58 UTC with an approved latest boundary of 15:10:00 UTC. Independent admission was recorded at 14:55:48.256 UTC and the exact browser compatibility plan received separate launch approval. The scope retained CPUs 0–7, one math thread, 12 GiB aggregate memory and zero swap. The browser plan sealed a 450 s occupation allowance, 120 s bootstrap, 210 s supervisor window and 60 s outside clearance interval. Its startup, hard receipt and cleanup fields were 20 s, 100 s and 45 s respectively, with one-second supervision samples. Admission required 384 MiB scope reserve, 768 MiB host reserve plus 256 MiB for the outside observer, and full memory PSI avg10 at most 0.5.
+
+The admitted Landlock ABI 7 control passed denial checks for unlisted execution and out-of-tree writing and allowed the private scratch write. The exact null-device control also passed. Chromium then actually launched under the reviewed compatibility driver. Startup aborted when the Chromium ProcessSingleton UNIX socket exceeded the socket pathname limit under the deep private temporary directory. The driver exited 1. It produced no loopback receipt or browser product and earned no loopback or installed UI readback credit. The scope performed no saved-run or native solver work.
+
+The supervisor held at 14:56:34.817 UTC with cleanup verified. Independent closure at 14:56:35.654 UTC found the original scope absent and zero remaining or unresolved process and thread identities. The outside observer recorded 47 samples. The scope peaked at 1,732,976,640 B, the outside observer's own peak RSS was 34,152,448 B, and its completed status-query peak RSS was 34,041,856 B. Memory-max and OOM events remained zero. Preserve the held attempt and its original disposition.
+
+| Retained browser compatibility records | SHA-256 |
+| --- | --- |
+| Exact operator request | `15e5b2a418747a3e513c2eebe1eadbbe92ff860ae00bb5e6bb4cf0aef53a62df` |
+| Reviewed browser compatibility driver | `69fd1237853c0ecd261bb691c8059970124e8985f4a41ee6e27fc33c6a1a89ff` |
+| Exact operation settings | `e830c61c40e9d5d8c759b1e039bb298d6c9acb4e63b6dd49c2008ea53c9f5cf1` |
+| Scope plan | `646e11926e6da42c003caaa29c736540ae13d7c07a184908b93da933a8cd6c87` |
+| Independent admission | `c71a39641153a97c0eebd3d91b0c7e52717b65e5078cea75a6dea114285d093f` |
+| Exact launch approval | `516ee7a36ade004a2b5da20a7077b2a4c0b7d4599c5cd7925435d71a0d15ae17` |
+| Browser runtime and isolated environment | `f3af5f0be99c25fa0f98e1714f8660b314ebdf8d1f377d43480066cf1ad19d06` · `c4dee030e0b715db343378430b9054b4ae2719242d6cd22c857a5c8bff9a182e` |
+| Bound Chromium executable | `eee6647fcd39aee31cbc3e343fc9bf36193baf72d7d984bd6cbf4d131711fcf9` |
+| Executable and write restriction proof | `301d13b3419347533f158523aa550c1f83213d34b1417f7c96022d3c43c4a1a4` |
+| Admitted-scope null-device proof | `9f737bf22f194d5a55686589e35aa1ec32babae21776313912b2d5ef8e9db1e3` |
+| Held supervisor terminal | `a736a7167525b1fe4c45f6f1e4b99272fcee721392e6c6bc2abec406e006c576` |
+| Independent held closure | `7399d3d24870c3dcc1284c4ad484a6912a40305186621fb40eeafb3472558576` |
+
+Both the compatibility control and the real supervised Plane UI postcheck need a shorter private Chromium temporary root. The real postcheck also derives its temporary and runtime directories beneath the supervisor output. Bind a fresh short, owned ext4 root with the reviewed device and inode, verify pathname byte headroom including Chromium-generated socket suffixes before launch, and keep the temporary root disjoint from the saved tree. Bind its exact writable scope, reader capacity and independent cleanup. Verify the correction through a separately approved browser control before claiming a successful loopback or relying on the real postcheck. [Reader runtime and confinement](SUPERVISOR.md#solver-free-readers) · [Plane UI readback](UI-READBACK.md)
