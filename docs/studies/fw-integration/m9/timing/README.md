@@ -1,5 +1,7 @@
 # CANDIDATE timing and evidence audit
 
+[TIMED disposition](../TIMED.md) · [B19](b19/README.md) · [B06](b06/README.md) · [Two-worker B19](constrained/report.json) · [Delivery phases](ATTRIBUTION.md) · [Original saved records](SAVED_RESULT_EXCHANGE.md) · [Client traces](WIRE.md)
+
 Replay each captured campaign separately. The audit binds the [registered stock D/R CANDIDATE](../service-trials.md) to the reviewed operator plan, ordinary MCP progress, client receipt clock, public saved runs and the sibling observer. It covers the nominal B19 and B06 cold pair and three alternating warm pairs per wing. The B19 CPU-only control uses CPUs 14–17, two slots, two workers and 12,288 MiB admission. Its single D→R cold pair contributes no nominal observation or timing claim.
 
 The installed source is `de3bd999c077e7c7dbba3ab9d10bd3a967fa283a` and the exact wheel SHA-256 is `07b3c5265e29604fbbe16bacc003808d93f1b6120f8dc3fb291c9bff4f85bfb5`. Both arms use the same installed model, stock AVL, static priority and eligible diagnostics. B06 retains both planned `flow5_geometry_unqualified` gaps and permits no Flow5 process events. B19 records observed Flow5 processes and operating points separately. In-process VSM calls come from the bound method ledger and remain separate from external subprocess counts. The audit does not assume the number of provisional R estimates, final direct probes, retries or method calls.
