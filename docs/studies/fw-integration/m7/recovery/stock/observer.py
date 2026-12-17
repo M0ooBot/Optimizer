@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path, PurePosixPath
 import resource
+import select
 import subprocess
 from time import monotonic_ns, sleep
 from importlib.util import module_from_spec, spec_from_file_location
@@ -15,6 +16,9 @@ SPEC.loader.exec_module(stock)
 CGROUP = Path("/sys/fs/cgroup")
 FIELDS = ("Id", "InvocationID", "ControlGroup", "MainPID", "Delegate", "KillMode", "ActiveState", "Transient", "Restart")
 INTERVAL = 1
+CENSUS_SCHEMA = "fw-m7-stock-thread-census-v2"
+CENSUS_ATTEMPTS = 3
+DIAGNOSTIC_IDS = 24
 
 
 class InactiveUnit(stock.SupervisorError):
@@ -31,6 +35,10 @@ class ObservedMembershipViolation(stock.SupervisorError):
     def __init__(self, details):
         super().__init__("Unknown or migrated process observed")
         self.details = details
+
+
+class MembershipReadFailure(stock.SupervisorError):
+    """A census could not be reconciled within its observation window."""
 
 
 def unit_state(unit):
@@ -69,12 +77,18 @@ def scope_limits(path, device, inode, affinity_policy=None):
     stock.verify_cpuset(path, affinity_policy)
 
 
-def record_member(pid, group):
+def record_member(pid, group, pending=None):
     try:
         path = Path(f"/proc/{pid}/stat")
         first = path.read_text().rsplit(")", 1)[1].split()
+        if pending is not None:
+            pending.identity("process", pid, int(first[19]), first[0])
         observed = stock.member_group(pid)
+        if pending is not None:
+            pending.require(observed == group, "Observed process left the bound scope", "process", pid)
         last = path.read_text().rsplit(")", 1)[1].split()
+        if pending is not None:
+            pending.identity("process", pid, int(last[19]), last[0])
         if first[19] == last[19] and first[1] == last[1] and observed == group:
             return {"start_ticks": int(first[19]), "ppid": int(first[1])}
     except (FileNotFoundError, ProcessLookupError):
@@ -88,8 +102,12 @@ def read_threads(path):
     return {int(value) for value in values}
 
 
-def record_thread(tid, binding):
+def record_thread(tid, binding, pending=None):
     before = stock.live_process(tid)
+    prior_owner = None
+    if before is not None and pending is not None:
+        pending.identity("thread", tid, *before)
+        prior_owner = pending.owners.get(tid, pending.active_owners.get((tid, before[0])))
     if before is None or before[1] == "Z":
         return None
     try:
@@ -99,18 +117,41 @@ def record_thread(tid, binding):
             if key in ("Tgid", "NoNewPrivs", "Seccomp", "Seccomp_filters"):
                 status[key] = int(value)
         tgid = status.get("Tgid", 0)
+        if pending is not None:
+            pending.require(tgid > 1 and (not prior_owner or prior_owner[0] == tgid),
+                            "Observed thread identity has invalid or changed ownership", "thread", tid)
+            pending.require(status.get("NoNewPrivs") == 1 and status.get("Seccomp") == 2
+                            and status.get("Seccomp_filters", 0) >= binding["supervisor_affinity_filters"],
+                            "Observed live thread has invalid inherited filter", "thread", tid)
         leader = stock.live_process(tgid) if tgid > 1 else None
+        if pending is not None and leader is not None:
+            pending.require(leader[0] <= before[0] and (not prior_owner or prior_owner[1] == leader[0]),
+                            "Observed thread identity has invalid or changed ownership", "thread", tid)
         group = stock.member_group(tid)
+        if pending is not None:
+            pending.require(group == binding["group"], "Observed thread left the bound scope", "thread", tid)
+        paired = stock.live_process(tid) if pending is not None else before
+        if paired is not None and pending is not None:
+            pending.identity("thread", tid, *paired)
         affinity = os.sched_getaffinity(tid)
+        if pending is not None:
+            pending.require(affinity == set(stock.CPUS), "Observed live thread has invalid affinity", "thread", tid)
     except (FileNotFoundError, ProcessLookupError):
         return None
     after = stock.live_process(tid)
+    if after is not None and pending is not None:
+        pending.identity("thread", tid, *after)
+        pending.require(paired is not None, "Observed thread returned after an incomplete identity read", "thread", tid)
     if after is None or after[0] != before[0] or after[1] == "Z":
         return None
-    stock.must(group == binding["group"] and leader is not None and leader[0] <= after[0]
-               and affinity == set(stock.CPUS) and status.get("NoNewPrivs") == 1 and status.get("Seccomp") == 2
-               and status.get("Seccomp_filters", 0) >= binding["supervisor_affinity_filters"],
-               "Observed live thread has uncertain ownership or invalid affinity, scope or filter")
+    valid = (group == binding["group"] and leader is not None and leader[0] <= after[0]
+             and affinity == set(stock.CPUS) and status.get("NoNewPrivs") == 1 and status.get("Seccomp") == 2
+             and status.get("Seccomp_filters", 0) >= binding["supervisor_affinity_filters"])
+    reason = "Observed live thread has uncertain ownership or invalid affinity, scope or filter"
+    if pending is None:
+        stock.must(valid, reason)
+    else:
+        pending.require(valid, reason, "thread", tid)
     return {"tid": tid, "start_ticks": after[0], "tgid": tgid, "leader_start_ticks": leader[0],
             "cpu_affinity": sorted(affinity), "seccomp_filters": status["Seccomp_filters"]}
 
@@ -126,16 +167,89 @@ class PendingMembers:
     def __init__(self):
         self.tids = set()
         self.pids = set()
+        self.identities = {}
+        self.live_sightings = set()
+        self.owned_processes = set()
+        self.sightings = {}
+        self.owners = {}
+        self.active_owners = {}
+        self.active_processes = set()
+        self.departed = {}
+        self.attempt = 0
+        self.phase = ""
+        self.failure = None
+
+    def mark(self, kind, ids):
+        seen = self.sightings
+        for member in ids:
+            key = (kind, member)
+            if key not in seen and len(seen) >= DIAGNOSTIC_IDS:
+                continue
+            seen.setdefault(key, set()).add((self.attempt, self.phase))
 
     def threads(self, path):
         tids = read_threads(path)
         self.tids.update(tids)
+        self.mark("thread", tids)
         return tids
 
     def processes(self, path):
         pids = read_members(path)
         self.pids.update(pids)
+        self.mark("process", pids)
         return pids
+
+    def identity(self, kind, member, ticks, state):
+        key = (kind, member)
+        past = self.identities.get(key)
+        self.require(past is None or past[0] == ticks, "Observed membership ID changed generation", kind, member)
+        self.require(state is None or past is None or past[1] != "Z" or state == "Z",
+                     "Observed zombie identity returned to a live state", kind, member)
+        proof = self.departed.get((kind, member, ticks))
+        current_state = state if state is not None or past is None else past[1]
+        self.require(proof is None or (proof != "absent" and current_state == "Z"),
+                     "A retired membership identity returned", kind, member)
+        self.identities[key] = (ticks, current_state)
+        if state is not None and state != "Z":
+            self.live_sightings.add((kind, member, ticks))
+
+    def owner(self, row):
+        tid = row["tid"]
+        owner = (row["tgid"], row["leader_start_ticks"])
+        self.require(self.owners.setdefault(tid, owner) == owner,
+                     "Observed thread identity changed owner", "thread", tid)
+
+    def require(self, valid, reason, kind=None, member=None):
+        if not valid:
+            affected = ((kind, member),) if kind is not None else ()
+            self.diagnose(reason, affected)
+            raise MembershipReadFailure(reason)
+
+    def diagnose(self, reason, affected=()):
+        if self.failure is not None:
+            return
+        keys = list(dict.fromkeys([*affected, *sorted(self.sightings)]))[:DIAGNOSTIC_IDS]
+        rows = []
+        for kind, member in keys:
+            ticks, state = self.identities.get((kind, member), (None, None))
+            seen = self.sightings.get((kind, member), set())
+            row = {"kind": kind, "id": member, "start_ticks": ticks, "state": state,
+                   "sightings": [{"attempt": attempt, "phase": phase} for attempt, phase in sorted(seen)]}
+            if kind == "thread" and member in self.owners:
+                row["owner_pid"], row["owner_start_ticks"] = self.owners[member]
+            rows.append(row)
+        self.failure = {"schema": "fw-m7-stock-membership-failure-v1", "reason": reason,
+                        "attempt": self.attempt, "phase": self.phase, "members": rows,
+                        "process_id_count": len(self.pids), "thread_id_count": len(self.tids)}
+
+    def clear(self):
+        self.tids.clear()
+        self.pids.clear()
+        self.identities.clear()
+        self.live_sightings.clear()
+        self.owned_processes.clear()
+        self.sightings.clear()
+        self.owners.clear()
 
     def unresolved(self):
         # A zombie TID cannot execute, but a zombie process leader can have live siblings.
@@ -143,32 +257,163 @@ class PendingMembers:
                 "unresolved_pids": sorted(pid for pid in self.pids if stock.live_process(pid) is not None)}
 
 
-def thread_census(path, binding, known_threads, pending):
-    observed = set()
-    for attempt in range(3):
+def group_pidfd_exited(pid, ticks, pending=None):
+    """Require readiness on a whole-thread-group pidfd and recheck its generation."""
+    before = stock.live_process(pid)
+    if before is not None and pending is not None:
+        pending.identity("process", pid, *before)
+    if before != (ticks, "Z") or not hasattr(os, "pidfd_open"):
+        return False
+    try:
+        fd = os.pidfd_open(pid, 0)
+    except ProcessLookupError:
+        return False
+    try:
+        poll = select.poll()
+        poll.register(fd, select.POLLIN)
+        ready = poll.poll(0)
+        if not any(source == fd and flags & select.POLLIN and not flags & (select.POLLERR | select.POLLNVAL)
+                   for source, flags in ready):
+            return False
+        after = stock.live_process(pid)
+        if after is not None and pending is not None:
+            pending.identity("process", pid, *after)
+        return after == before
+    finally:
+        os.close(fd)
+
+
+def retirement(pending, kind, member, *, still_listed=False, group=None):
+    found = stock.live_process(member)
+    previous = pending.identities.get((kind, member))
+    field = "tid" if kind == "thread" else "pid"
+    if found is None:
+        if still_listed:
+            return None
+        return {field: member, "start_ticks": previous[0] if previous else None, "proof": "absent"}
+    pending.identity(kind, member, *found)
+    if kind == "process":
+        pending.require((member, found[0]) in pending.owned_processes,
+                        "Unknown process observed in the bound scope", kind, member)
+    if previous is None:
+        pending.require(found[1] == "Z", "Live membership could not be attributed", kind, member)
+        return None
+    if group is not None:
+        try:
+            observed_group = stock.member_group(member)
+        except (FileNotFoundError, ProcessLookupError):
+            return None
+        pending.require(observed_group == group, "Observed member left the bound scope", kind, member)
+        after = stock.live_process(member)
+        if after is None:
+            return None
+        pending.identity(kind, member, *after)
+        found = after
+    if found[1] != "Z":
+        return None
+    if kind == "thread":
+        return {field: member, "start_ticks": found[0], "proof": "zombie"}
+    if group_pidfd_exited(member, found[0], pending):
+        return {field: member, "start_ticks": found[0], "proof": "group-pidfd-exited"}
+    return None
+
+
+def prior_retirements(pending, kind, missing, final, group):
+    retired = {}
+    for member, ticks in sorted(missing):
+        if (kind, member) not in pending.identities:
+            pending.identity(kind, member, ticks, None)
+        pending.require(pending.identities[(kind, member)][0] == ticks,
+                        "Previously active membership ID changed generation", kind, member)
+        retired[member] = retirement(pending, kind, member, still_listed=member in final, group=group)
+    return retired
+
+
+def census_members(tids, pids, binding, pending, known, thread_owners):
+    threads = {tid: row for tid in sorted(tids) if (row := record_thread(tid, binding, pending)) is not None}
+    for tid, row in threads.items():
+        pending.identity("thread", tid, row["start_ticks"], None)
+        pending.owner(row)
+        owner = (row["tgid"], row["leader_start_ticks"])
+        pending.require(thread_owners.get((tid, row["start_ticks"]), owner) == owner,
+                        "Observed thread identity changed owner", "thread", tid)
+    leaders = {row["tgid"] for row in threads.values()}
+    rows = {pid: row for pid in sorted(pids | leaders)
+            if (row := record_member(pid, binding["group"], pending)) is not None}
+    for pid, row in rows.items():
+        pending.identity("process", pid, row["start_ticks"], None)
+    root = binding["supervisor"]
+    owned = stock.own_lineage(rows, known, (root["pid"], root["start_ticks"]))
+    for pid in sorted(rows.keys() - owned):
+        pending.require(False, "Unknown process observed in the bound scope", "process", pid)
+    known.update((pid, rows[pid]["start_ticks"]) for pid in owned)
+    pending.owned_processes.update(known)
+    for (kind, member), (ticks, _) in sorted(pending.identities.items()):
+        if kind == "process":
+            pending.require((member, ticks) in pending.owned_processes,
+                            "Observed process lineage could not be attributed", kind, member)
+    for kind, member, ticks in sorted(pending.live_sightings):
+        if kind == "thread":
+            pending.require(member in pending.owners or (member, ticks) in thread_owners,
+                            "Live membership could not be attributed", kind, member)
+    return threads, rows
+
+
+def thread_census(path, binding, known_threads, pending, known=None):
+    known = set() if known is None else known
+    pending.owned_processes.update(known)
+    thread_owners = pending.active_owners
+    for attempt in range(1, CENSUS_ATTEMPTS + 1):
+        pending.attempt = attempt
+        pending.phase = "initial"
         tids = pending.threads(path)
         pids = pending.processes(path)
-        observed.update(tids)
-        threads = {tid: row for tid in tids if (row := record_thread(tid, binding)) is not None}
+        early_threads, _ = census_members(tids, pids, binding, pending, known, thread_owners)
+        known_threads.update((row["tid"], row["start_ticks"]) for row in early_threads.values())
+        pending.phase = "final"
+        final_tids, final_pids = pending.threads(path), pending.processes(path)
+        pending.phase = "reconcile"
+        threads, rows = census_members(final_tids, final_pids, binding, pending, known, thread_owners)
         known_threads.update((row["tid"], row["start_ticks"]) for row in threads.values())
         leaders = {row["tgid"] for row in threads.values()}
-        rows = {pid: row for pid in pids | leaders if (row := record_member(pid, binding["group"])) is not None}
-        final_tids, final_pids = pending.threads(path), pending.processes(path)
-        observed.update(final_tids)
-        threads = {tid: row for tid, row in threads.items() if tid in final_tids}
-        if final_tids == threads.keys() and final_pids <= {row["tgid"] for row in threads.values()} and all(
-                row["tgid"] in rows and row["leader_start_ticks"] == rows[row["tgid"]]["start_ticks"] for row in threads.values()):
-            retired = observed - final_tids
-            if all(not_alive(tid) for tid in retired):
-                break
+        group = binding["group"]
+        retired_threads = {tid: retirement(pending, "thread", tid, still_listed=tid in final_tids, group=group)
+                           for tid in sorted(pending.tids - threads.keys())}
+        retired_processes = {pid: retirement(pending, "process", pid, still_listed=pid in final_pids, group=group)
+                             for pid in sorted(pending.pids - leaders)}
+        current = {(row["tid"], row["start_ticks"]) for row in threads.values()}
+        current_processes = {(pid, rows[pid]["start_ticks"]) for pid in leaders & rows.keys()}
+        missing_threads = prior_retirements(pending, "thread", known_threads - current, final_tids, group)
+        missing_processes = prior_retirements(pending, "process", known - current_processes, final_pids, group)
+        pending.require(all(threads[leader]["tgid"] == leader for leader in leaders & threads.keys()),
+                        "A live nonleader was observed as another thread group's leader")
+        if (final_tids <= tids and final_pids <= pids
+                and all(value is not None for value in (*retired_threads.values(), *retired_processes.values(),
+                                                        *missing_threads.values(), *missing_processes.values()))
+                and all(row["tgid"] in rows and row["leader_start_ticks"] == rows[row["tgid"]]["start_ticks"]
+                        for row in threads.values())):
+            break
     else:
-        raise stock.SupervisorError("Observed live scope member or thread could not be identified")
+        unresolved = [("process", pid) for source in (retired_processes, missing_processes)
+                      for pid, row in source.items() if row is None]
+        unresolved.extend(("thread", tid) for source in (retired_threads, missing_threads)
+                          for tid, row in source.items() if row is None)
+        reason = "An observed live process or thread could not be reconciled"
+        pending.diagnose(reason, unresolved)
+        raise MembershipReadFailure(reason)
 
-    current = {(row["tid"], row["start_ticks"]) for row in threads.values()}
-    for tid, ticks in known_threads - current:
-        stock.must(not stock.identity_live({"pid": tid, "start_ticks": ticks}),
-                   "Previously observed thread is missing from the bound scope")
-        known_threads.remove((tid, ticks))
+    prior_threads = [missing_threads[tid] for tid, _ in sorted(thread_owners.keys() - current)]
+    prior_processes = [missing_processes[pid] for pid, _ in sorted(pending.active_processes - current_processes)]
+    for kind, key, intra, prior in (("thread", "tid", retired_threads, missing_threads),
+                                    ("process", "pid", retired_processes, missing_processes)):
+        for row in (*intra.values(), *prior.values()):
+            if row["start_ticks"] is not None:
+                pending.departed[(kind, row[key], row["start_ticks"])] = row["proof"]
+    known_threads.intersection_update(current)
+    known.intersection_update(current_processes)
+    pending.active_processes = current_processes
+    thread_owners.clear()
+    thread_owners.update({(row["tid"], row["start_ticks"]): pending.owners[tid] for tid, row in threads.items()})
     affinity = {}
     for tid in sorted(threads):
         row = threads[tid]
@@ -177,15 +422,13 @@ def thread_census(path, binding, known_threads, pending):
             "cpu_affinity": row["cpu_affinity"]})
         counts["sampled_threads"] += 1
         counts["minimum_seccomp_filters"] = min(counts["minimum_seccomp_filters"], row["seccomp_filters"])
-    census = {"attempts": attempt + 1, "observed_tids": sorted(observed), "retired_tids": sorted(retired),
-              "members": [threads[tid] for tid in sorted(threads)], "observed_pids": sorted(final_pids)}
+    census = {"schema": CENSUS_SCHEMA, "attempts": attempt, "observed_tids": sorted(pending.tids),
+              "retired_tids": sorted(retired_threads), "members": [threads[tid] for tid in sorted(threads)],
+              "observed_pids": sorted(final_pids & leaders), "process_sightings": sorted(pending.pids),
+              "retired_processes": list(retired_processes.values()), "thread_retirements": list(retired_threads.values()),
+              "prior_retirements": {"processes": prior_processes, "threads": prior_threads}}
     owners = {pid: rows[pid] for pid in map(int, affinity)}
-    pending.tids.difference_update(final_tids | retired)
-    pending.pids.difference_update(owners)
-    unresolved = pending.unresolved()
-    pending.tids.intersection_update(unresolved["unresolved_tids"])
-    pending.pids.intersection_update(unresolved["unresolved_pids"])
-    stock.must(not any(unresolved.values()), "An observed live process or thread could not be reconciled")
+    pending.clear()
     return owners, affinity, census
 
 
@@ -195,7 +438,7 @@ def watch_members(path, binding, known, known_threads=None, pending=None):
     affinity, census = {}, None
     if binding.get("affinity_policy") == stock.TASKSET_POLICY:
         stock.must(known_threads is not None, "Missing cross-sample thread identities")
-        rows, affinity, census = thread_census(path, binding, known_threads, pending or PendingMembers())
+        rows, affinity, census = thread_census(path, binding, known_threads, pending or PendingMembers(), known)
     else:
         rows = {pid: row for pid in read_members(path) if (row := record_member(pid, group)) is not None}
         still = read_members(path)
@@ -205,7 +448,7 @@ def watch_members(path, binding, known, known_threads=None, pending=None):
     unknown = [{"pid": pid, "start_ticks": rows[pid]["start_ticks"]} for pid in sorted(rows.keys() - owned)]
     escaped = []
     for pid, ticks in tuple(known):
-        if pid in rows:
+        if pid in rows and (binding.get("affinity_policy") != stock.TASKSET_POLICY or rows[pid]["start_ticks"] == ticks):
             continue
         identity = {"pid": pid, "start_ticks": ticks}
         try:
@@ -292,7 +535,11 @@ def watch_sample(unit, path, binding, baseline, known, known_threads=None, pendi
         independent = stock.locked_threads(binding["observer"]["pid"], {binding["observer_cpu"]},
                                            binding["observer_affinity_filters"],
                                            start_ticks=binding["observer"]["start_ticks"])
-        if str(binding["supervisor"]["pid"]) not in affinity or not stock.identity_live(binding["supervisor"]):
+        supervisor = binding["supervisor"]
+        if (supervisor["pid"] not in census["observed_pids"]
+                or not any(row["tid"] == row["tgid"] == supervisor["pid"]
+                           and row["start_ticks"] == supervisor["start_ticks"] for row in census["members"])
+                or not stock.identity_live(supervisor)):
             if verified_shutdown(path, binding, known, known_threads, pending):
                 raise VerifiedShutdown
             raise stock.SupervisorError("Supervisor thread affinity was not observed")
@@ -316,10 +563,14 @@ def supervised_watch(unit, path, binding, baseline, known, known_threads, pendin
     pending = pending or PendingMembers()
     try:
         return watch_sample(unit, path, binding, baseline, known, known_threads, pending)
-    except FileNotFoundError as error:
-        if (binding.get("affinity_policy") == stock.TASKSET_POLICY and leaf_read_disappeared(error, path, binding)
-                and verified_shutdown(path, binding, known, known_threads, pending)):
-            raise VerifiedShutdown from error
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        if binding.get("affinity_policy") == stock.TASKSET_POLICY:
+            if (isinstance(error, FileNotFoundError) and leaf_read_disappeared(error, path, binding)
+                    and verified_shutdown(path, binding, known, known_threads, pending)):
+                raise VerifiedShutdown from error
+            if pending.tids or pending.pids:
+                reason = str(error) if isinstance(error, MembershipReadFailure) else type(error).__name__
+                pending.diagnose(reason)
         raise
 
 
@@ -464,6 +715,7 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
     known_threads = set()
     end = monotonic_ns() + duration * stock.NS
     issue = None
+    failure_recorded = False
     root.mkdir(mode=0o700)
     with (root / "observations.jsonl").open("xb") as ledger:
         try:
@@ -471,7 +723,16 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
         except ObservedMembershipViolation as error:
             publish_watch(root, ledger, pin, str(error), error.details)
             raise
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            if pending.failure is not None:
+                reason = str(error) if isinstance(error, stock.SupervisorError) else type(error).__name__
+                publish_watch(root, ledger, pin, reason, {"membership_failure": pending.failure})
+            raise
         stock.must(not details["unknown"] and not details["escaped"], "Unexpected process at independent admission")
+        if affinity_policy == stock.TASKSET_POLICY:
+            first = details["thread_census"]
+            stock.must(first["observed_tids"] == first["observed_pids"] == first["process_sightings"] == [supervisor["pid"]],
+                       "First observer census must record only the admitted waiting bootstrap")
         publish_watch(root, ledger, pin, None, details)
         stock.preflight.write_json(root / "admission.json", binding)
         print(pin, flush=True)
@@ -490,6 +751,9 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
                 elif isinstance(error, VerifiedShutdown) or (affinity_policy is None and not stock.identity_live(supervisor)):
                     break
                 issue = issue or (str(error) if isinstance(error, stock.SupervisorError) else type(error).__name__)
+                if pending.failure is not None and not failure_recorded:
+                    details["membership_failure"] = pending.failure
+                    failure_recorded = True
             publish_watch(root, ledger, pin, issue, details)
     return closure(root, path, binding, pin, known, baseline, issue, known_threads, pending)
 

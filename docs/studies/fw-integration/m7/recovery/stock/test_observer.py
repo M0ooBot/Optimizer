@@ -115,12 +115,13 @@ class ObserverControls(TestCase):
                    104: {"tid": 104, "tgid": 103, "start_ticks": 80, "leader_start_ticks": 79}}
         with (patch.object(observer, "read_members", return_value={101}),
               patch.object(observer, "read_threads", return_value={101, 104}),
-              patch.object(observer, "record_member", side_effect=lambda pid, _: procs[pid]),
-              patch.object(observer, "record_thread", side_effect=lambda tid, _: threads[tid] |
+              patch.object(observer, "record_member", side_effect=lambda pid, _, _pending: procs[pid]),
+              patch.object(observer, "record_thread", side_effect=lambda tid, _, _pending: threads[tid] |
                            {"cpu_affinity": observer.stock.CPUS, "seccomp_filters": 3})):
             unknown, escaped, seen, census = observer.watch_members(Path("/synthetic"), binding, known, known_threads, pending)
             self.assertEqual((unknown, escaped, set(seen)), ([], [], {"101", "103"}))
             self.assertEqual(census["observed_pids"], [101])
+            self.assertEqual(census["retired_processes"], [])
             self.assertEqual({item["tid"] for item in census["members"]}, {101, 104})
             self.assertEqual(known_threads, {(101, 77), (104, 80)})
             self.assertEqual((pending.tids, pending.pids), (set(), set()))
@@ -138,7 +139,7 @@ class ObserverControls(TestCase):
         with (patch.object(observer, "read_members", return_value={101}),
               patch.object(observer, "read_threads", side_effect=[{101, 102}, {101, 103}, {101, 103}, {101, 103}]),
               patch.object(observer, "record_member", return_value=row),
-              patch.object(observer, "record_thread", side_effect=lambda tid, b: thread(tid, b) if tid != 102 else None),
+              patch.object(observer, "record_thread", side_effect=lambda tid, b, _: thread(tid, b) if tid != 102 else None),
               patch.object(observer.stock, "live_process", return_value=None)):
             unknown, escaped, affinity, census = observer.watch_members(Path("/synthetic"), binding, {(101, 77)}, set())
             self.assertEqual((unknown, escaped, set(affinity)), ([], [], {"101"}))
@@ -147,8 +148,9 @@ class ObserverControls(TestCase):
         with (patch.object(observer, "read_members", return_value={101}),
               patch.object(observer, "read_threads", return_value={101, 103}),
               patch.object(observer, "record_member", return_value=row),
-              patch.object(observer, "record_thread", side_effect=lambda tid, b: thread(tid, b) if tid == 101 else None)):
-            with self.assertRaisesRegex(ValueError, "could not be identified"):
+              patch.object(observer.stock, "live_process", return_value=None),
+              patch.object(observer, "record_thread", side_effect=lambda tid, b, _: thread(tid, b) if tid == 101 else None)):
+            with self.assertRaisesRegex(ValueError, "could not be reconciled"):
                 observer.watch_members(Path("/synthetic"), binding, {(101, 77)}, set())
 
     def test_direct_tid_check_does_not_depend_on_the_leader_task_directory(self):
@@ -194,20 +196,215 @@ class ObserverControls(TestCase):
         for live_state in ("S", "Z", None):
             pending = observer.PendingMembers()
             with (patch.object(observer, "read_threads", return_value={101}),
-                  patch.object(observer, "read_members", side_effect=[{101, 103}, {101}]),
+                  patch.object(observer, "read_members", side_effect=[{101, 103}, {101}] * observer.CENSUS_ATTEMPTS),
                   patch.object(observer, "record_thread", return_value=thread),
-                  patch.object(observer, "record_member", side_effect=lambda pid, _: {"start_ticks": 77, "ppid": 1}
+                  patch.object(observer, "record_member", side_effect=lambda pid, _, _pending: {"start_ticks": 77, "ppid": 1}
                                if pid == 101 else None),
-                  patch.object(stock, "live_process", return_value=(80, live_state) if live_state else None)):
+                  patch.object(stock, "live_process", side_effect=lambda pid: (80, live_state) if live_state and pid == 103 else None)):
                 with self.subTest(live_state=live_state):
                     if live_state:
-                        with self.assertRaisesRegex(ValueError, "could not be reconciled"):
+                        with self.assertRaisesRegex(ValueError, "could not be reconciled|could not be attributed|Unknown process"):
                             observer.thread_census(path, binding, set(), pending)
-                        self.assertEqual(pending.pids, {103})
+                        self.assertIn(103, pending.pids)
+                        self.assertEqual(pending.failure["members"][0]["id"], 103)
                     else:
-                        owners, _, _ = observer.thread_census(path, binding, set(), pending)
+                        owners, _, census = observer.thread_census(path, binding, set(), pending)
                         self.assertEqual(set(owners), {101})
                         self.assertEqual(pending.pids, set())
+                        self.assertEqual(census["retired_processes"], [{"pid": 103, "start_ticks": None, "proof": "absent"}])
+
+    def test_whole_group_pidfd_requires_readiness_and_stable_zombie_generation(self):
+        with (patch.object(observer.stock, "live_process", side_effect=[(80, "Z"), (80, "Z")]) as proc,
+              patch.object(observer.os, "pidfd_open", return_value=9, create=True) as opened,
+              patch.object(observer.os, "close") as closed,
+              patch.object(observer.select, "poll") as poll):
+            result = poll.return_value.poll
+            result.return_value = [(9, observer.select.POLLIN)]
+            self.assertTrue(observer.group_pidfd_exited(103, 80))
+            opened.assert_called_once_with(103, 0)
+            result.assert_called_once_with(0)
+            closed.assert_called_once_with(9)
+            for signals, last in (([], (80, "Z")), ([(9, observer.select.POLLIN)], (81, "Z")),
+                                  ([(9, observer.select.POLLIN | observer.select.POLLERR)], (80, "Z"))):
+                with self.subTest(signals=signals, last=last):
+                    proc.side_effect = [(80, "Z"), last]
+                    result.return_value = signals
+                    self.assertFalse(observer.group_pidfd_exited(103, 80))
+            pending = observer.PendingMembers()
+            pending.identity("process", 103, 80, "Z")
+            proc.side_effect = [(80, "Z"), (81, "Z")]
+            result.return_value = [(9, observer.select.POLLIN)]
+            with self.assertRaisesRegex(ValueError, "changed generation"):
+                observer.group_pidfd_exited(103, 80, pending)
+
+    def test_census_retires_bound_whole_group_but_never_zombie_state_alone(self):
+        stock = observer.stock
+        root = {"pid": 101, "start_ticks": 77}
+        binding = {"supervisor": root, "group": "/job"}
+        leader = {"tid": 101, "start_ticks": 77, "tgid": 101, "leader_start_ticks": 77,
+                  "cpu_affinity": stock.CPUS, "seccomp_filters": 2}
+
+        def member(pid, _group, pending):
+            ticks, state = (77, "S") if pid == 101 else (80, "Z")
+            pending.identity("process", pid, ticks, state)
+            return {"start_ticks": ticks, "ppid": 101 if pid == 103 else 1}
+
+        for ready in (True, False):
+            with (patch.object(observer, "read_members", return_value={101, 103}),
+                  patch.object(observer, "read_threads", return_value={101}),
+                  patch.object(observer, "record_member", side_effect=member),
+                  patch.object(observer, "record_thread", return_value=leader),
+                  patch.object(stock, "live_process", side_effect=lambda pid: (80, "Z") if pid == 103 else None),
+                  patch.object(stock, "member_group", return_value="/job"),
+                  patch.object(observer, "group_pidfd_exited", return_value=ready)):
+                pending = observer.PendingMembers()
+                if ready:
+                    _, _, census = observer.thread_census(Path("/synthetic"), binding, set(), pending)
+                    self.assertEqual(census["schema"], observer.CENSUS_SCHEMA)
+                    self.assertEqual(census["observed_pids"], [101])
+                    self.assertEqual(census["process_sightings"], [101, 103])
+                    self.assertEqual(census["retired_processes"],
+                                     [{"pid": 103, "start_ticks": 80, "proof": "group-pidfd-exited"}])
+                else:
+                    with self.assertRaisesRegex(ValueError, "could not be reconciled"):
+                        observer.thread_census(Path("/synthetic"), binding, set(), pending)
+                    self.assertEqual(pending.failure["attempt"], observer.CENSUS_ATTEMPTS)
+                    self.assertEqual(pending.failure["members"][0]["state"], "Z")
+
+    def test_live_unknown_is_held_in_first_roster_even_if_final_roster_would_drop_it(self):
+        stock = observer.stock
+        binding = {"group": "/job", "supervisor": {"pid": 101, "start_ticks": 77}}
+        pending = observer.PendingMembers()
+        rows = {101: {"start_ticks": 77, "ppid": 1}, 103: {"start_ticks": 80, "ppid": 1}}
+        with (patch.object(observer, "read_members", side_effect=[{101, 103}, {101}]) as reads,
+              patch.object(observer, "read_threads", return_value={101}),
+              patch.object(observer, "record_member", side_effect=lambda pid, *_: rows[pid]),
+              patch.object(observer, "record_thread", return_value=None),
+              patch.object(stock, "live_process", return_value=None)):
+            with self.assertRaisesRegex(ValueError, "Unknown process"):
+                observer.thread_census(Path("/synthetic"), binding, set(), pending)
+        self.assertEqual(reads.call_count, 1)
+        self.assertEqual(pending.failure["members"][0]["id"], 103)
+        self.assertEqual(pending.failure["members"][0]["start_ticks"], 80)
+        first_failure = pending.failure.copy()
+        with patch.object(stock, "live_process", return_value=None):
+            self.assertEqual(pending.unresolved(), {"unresolved_tids": [], "unresolved_pids": []})
+        pending.diagnose("later reason")
+        self.assertEqual(pending.failure, first_failure)
+
+    def test_foreign_zombie_cannot_gain_admission_from_a_ready_group_pidfd(self):
+        stock = observer.stock
+        binding = {"group": "/job", "supervisor": {"pid": 101, "start_ticks": 77}}
+        pending = observer.PendingMembers()
+
+        def member(pid, _, tracking):
+            ticks, state = (77, "S") if pid == 101 else (80, "Z")
+            tracking.identity("process", pid, ticks, state)
+            return {"start_ticks": ticks, "ppid": 1}
+
+        with (patch.object(observer, "read_members", return_value={101, 103}),
+              patch.object(observer, "read_threads", return_value={101}),
+              patch.object(observer, "record_member", side_effect=member),
+              patch.object(observer, "record_thread", return_value=None),
+              patch.object(observer, "group_pidfd_exited", return_value=True) as ready):
+            with self.assertRaisesRegex(ValueError, "Unknown process"):
+                observer.thread_census(Path("/synthetic"), binding, set(), pending)
+        ready.assert_not_called()
+        self.assertEqual(pending.failure["members"][0]["state"], "Z")
+        self.assertEqual(pending.failure["members"][0]["id"], 103)
+
+    def test_thread_violation_latches_before_trailing_disappearance(self):
+        stock = observer.stock
+        binding = {"group": "/job", "supervisor_affinity_filters": 2}
+        for scenario, reason in (("affinity", "invalid affinity"), ("scope", "left the bound scope"),
+                                 ("filter", "invalid inherited filter"), ("owner", "changed ownership"),
+                                 ("valid", None)):
+            pending = observer.PendingMembers()
+            pending.active_owners[(103, 80)] = (101, 77)
+            tgid = 104 if scenario == "owner" else 101
+            filters = 1 if scenario == "filter" else 2
+            status = f"Tgid: {tgid}\nNoNewPrivs: 1\nSeccomp: 2\nSeccomp_filters: {filters}\n"
+            samples = iter(((80, "S"), (80, "S"), None))
+            with (self.subTest(scenario=scenario),
+                  patch.object(Path, "read_text", return_value=status),
+                  patch.object(stock, "live_process", side_effect=lambda pid: next(samples) if pid == 103 else (77, "S")),
+                  patch.object(stock, "member_group", return_value="/foreign" if scenario == "scope" else "/job"),
+                  patch.object(observer.os, "sched_getaffinity", return_value={0} if scenario == "affinity" else set(stock.CPUS),
+                               create=True)):
+                if reason is None:
+                    self.assertIsNone(observer.record_thread(103, binding, pending))
+                    self.assertIsNone(pending.failure)
+                else:
+                    with self.assertRaisesRegex(ValueError, reason):
+                        observer.record_thread(103, binding, pending)
+                    self.assertEqual(pending.failure["members"][0]["id"], 103)
+                    self.assertEqual(pending.failure["members"][0]["start_ticks"], 80)
+
+    def test_process_scope_violation_latches_before_trailing_disappearance(self):
+        pending = observer.PendingMembers()
+        stat = "103 (synthetic) S 101 " + "0 " * 17 + "80"
+        missing = FileNotFoundError(errno.ENOENT, "simulated exit")
+        with (patch.object(Path, "read_text", side_effect=[stat, missing]) as process_stat,
+              patch.object(observer.stock, "member_group", return_value="/foreign")):
+            with self.assertRaisesRegex(ValueError, "left the bound scope"):
+                observer.record_member(103, "/job", pending)
+        process_stat.assert_called_once()
+        self.assertEqual(pending.failure["members"][0]["start_ticks"], 80)
+
+    def test_retirement_holds_reuse_of_a_captured_generation(self):
+        pending = observer.PendingMembers()
+        pending.identity("process", 103, 80, "Z")
+        pending.owned_processes.add((103, 80))
+        with (patch.object(observer.stock, "live_process", return_value=(81, "Z")),
+              patch.object(observer, "group_pidfd_exited") as exited):
+            with self.assertRaisesRegex(ValueError, "changed generation"):
+                observer.retirement(pending, "process", 103)
+        exited.assert_not_called()
+
+    def test_retirement_latches_an_escape_before_trailing_disappearance(self):
+        pending = observer.PendingMembers()
+        pending.identity("thread", 104, 80, "S")
+        with (patch.object(observer.stock, "live_process", side_effect=[(80, "S"), None]) as proc,
+              patch.object(observer.stock, "member_group", return_value="/foreign")):
+            with self.assertRaisesRegex(ValueError, "left the bound scope"):
+                observer.retirement(pending, "thread", 104, group="/job")
+        proc.assert_called_once_with(104)
+        self.assertEqual(pending.failure["members"][0]["start_ticks"], 80)
+        self.assertEqual(pending.failure["members"][0]["id"], 104)
+
+    def test_prior_retirements_match_previous_census_and_require_group_proof(self):
+        stock = observer.stock
+        binding = {"group": "/job", "supervisor": {"pid": 101, "start_ticks": 77}}
+        rows = {101: {"ppid": 1, "start_ticks": 77}, 103: {"ppid": 101, "start_ticks": 80}}
+
+        def thread(tid, *_):
+            return {"tid": tid, "tgid": tid, "start_ticks": rows[tid]["start_ticks"],
+                    "leader_start_ticks": rows[tid]["start_ticks"], "cpu_affinity": stock.CPUS, "seccomp_filters": 2}
+
+        for group_exited in (True, False):
+            pending, known, known_threads = observer.PendingMembers(), set(), set()
+            with (patch.object(observer, "read_members", return_value={101, 103}) as pids,
+                  patch.object(observer, "read_threads", return_value={101, 103}) as tids,
+                  patch.object(observer, "record_member", side_effect=lambda pid, *_: rows[pid]),
+                  patch.object(observer, "record_thread", side_effect=thread),
+                  patch.object(stock, "live_process", side_effect=lambda pid: (80, "Z") if pid == 103 else None),
+                  patch.object(stock, "member_group", return_value="/job"),
+                  patch.object(observer, "group_pidfd_exited", return_value=group_exited)):
+                _, _, before = observer.thread_census(Path("/synthetic"), binding, known_threads, pending, known)
+                self.assertEqual(before["prior_retirements"], {"processes": [], "threads": []})
+                pids.return_value = tids.return_value = {101}
+                if not group_exited:
+                    with self.assertRaisesRegex(ValueError, "could not be reconciled"):
+                        observer.thread_census(Path("/synthetic"), binding, known_threads, pending, known)
+                    continue
+                _, _, after = observer.thread_census(Path("/synthetic"), binding, known_threads, pending, known)
+            self.assertEqual(after, {
+                "schema": "fw-m7-stock-thread-census-v2",
+                "attempts": 1, "observed_tids": [101], "retired_tids": [], "members": [thread(101)],
+                "observed_pids": [101], "process_sightings": [101], "retired_processes": [], "thread_retirements": [],
+                "prior_retirements": {"processes": [{"pid": 103, "start_ticks": 80, "proof": "group-pidfd-exited"}],
+                                      "threads": [{"tid": 103, "start_ticks": 80, "proof": "zombie"}]},
+            })
 
     def test_leaf_disappearance_preserves_raw_members_until_resolved(self):
         stock = observer.stock
