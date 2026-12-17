@@ -26,12 +26,12 @@ HISTORY = ("dfc2aa1bcc943b7ecd5aec059adae9a13cf7f8c2", "checkpoints/historical-s
            "d8222ab8a7ab325d24ca139fe58ed9c521223002c5e6738063bf237910883831")
 ORIGINAL_REGISTRATIONS = ("e1b14f43e3345a24a38975052009c923b17abd3b", "stock/previews/review.json",
                  "9a23e6c5011b40fbe7e3d6d16d56dbe14c98bfbac89e00a7629c012aaeb040a1")
-REGISTRATIONS = ("2f787594b58932bc3718bfbd8b31904c28e34f06", "stock/renewal/renewal.json",
-                 "b38af538354c786f081e48e96773155bfe850277cfd81527622285e325253416")
+REGISTRATIONS = ("2bca0cb4bfc454c2f5e26c9fa5c37b73dddc8c8a", "stock/sameboot/renewal.json",
+                 "a9f14dfc08fb790f465d05a5742702a48a754a110413777d34f444d9c86deef8")
 SUPERVISOR = "d74b10552bf2e38e4d563c1f3eda427458bea0a4"
 LAUNCHER_SHA256 = {
-    "submit": "3dc88a5de7fa5c5242538bf6a86237aa9dbef4e2a3ee3a22fa3d103e90c741db",
-    "postcheck": "ccb99e2a17b548c44f805ab2b505fee8bff6452e8292c43576123cd8ea67a134",
+    "submit": "474adecae0b8e7806aec9069aeac73ec147de07bcc2e8530febfd092a05f1948",
+    "postcheck": "6c1e9d296cf47cf73eb516fb1c3c4c7a5375807c025e4acb7974acde646678f9",
 }
 # Both reviewed operators execute a waiting bootstrap defined in the same source file.
 WAITING_LAUNCHER_SHA256 = LAUNCHER_SHA256.copy()

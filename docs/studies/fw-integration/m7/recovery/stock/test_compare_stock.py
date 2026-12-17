@@ -761,15 +761,18 @@ class ComparisonTests(unittest.TestCase):
         with patch.object(compare, "blob", side_effect=blobs):
             registrations = compare.reviewed_registration_cohort("pinned-git", json.loads)
         self.assertEqual({arm: row["registration_sha256"] for arm, row in registrations.items()}, {
-            "b06-d1": "db295908ee6ef98d13be4d6460188acfc275d4330a967956b48171dc4fc26f1c",
+            "b06-d1": "f4baf37f0b7577f20ec4e9497bf96dba3b86f2d6a75c94538bd93f6cb20ba7d3",
             "b06-d2": "7cb07d10b9b4ad2a5c77ffd3beac2b81e8ed77e0edb9cb390568120b6e4819c6",
             "b19-d1": "5e60c9251477291def0dd87b1c22e49e727696a91922f6747c72a2774f9f6aa4",
             "b19-d2": "b00d65b2a3185495c88833678055feb1fa1717e408d1ea9dfe050a208e4e3bf9",
         })
         original_b06_d1 = json.loads(blobs[0])["arms"]["b06-d1"]
-        restored = registrations["b06-d1"] | {key: original_b06_d1[key] for key in compare.REGISTRATION_FIELDS[:-1]}
-        with self.assertRaisesRegex(compare.ComparisonError, "differs from its reviewed registration"):
-            compare.verify_registration(restored, registrations["b06-d1"])
+        superseded = compare.ROOT / compare.STUDY / "stock/renewal/renewal.json"
+        superseded_b06_d1 = json.loads(superseded.read_bytes())["arms"]["b06-d1"]
+        for retired in (original_b06_d1, superseded_b06_d1):
+            restored = registrations["b06-d1"] | {key: retired[key] for key in compare.REGISTRATION_FIELDS[:-1]}
+            with self.assertRaisesRegex(compare.ComparisonError, "differs from its reviewed registration"):
+                compare.verify_registration(restored, registrations["b06-d1"])
 
     def test_cli_holds_incomplete_revised_pins_before_any_read(self):
         with patch.object(compare, "REGISTRATIONS", None), patch.object(compare, "blob") as read:
