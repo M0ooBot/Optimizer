@@ -457,3 +457,9 @@ The [revised audit](stock/audit_numbered_stock.py) and [comparison procedure](st
 ## Reader launch dependency corrected · 2026-12-17 23:09:10 UTC
 
 The earlier reader launcher still required the previous cohort helper and would have rejected the new registration. I accepted the [narrow comparator change](stock/COMPARE-STOCK.md) at `ce5f09c752ce74ad23cd99804eac127430c52942` after independent review and 51 passing tests. The revised postcheck launcher `8116e46c` uses the same current cohort helper `37bf93ed` as native launcher `ab8d2b37`. Both postcheck stages require those exact bytes. The comparator digest is now `1a9be446cbdd984aba4fac4d7f7a9814918c067767c21f16e0561e0ace9bdbfc`. The arm inputs and numerical limits are unchanged. [B's separate checker evidence review](https://github.com/M0ooBot/Optimizer/commit/427535a0df1118abe87b5ed1da37f8b3c869f7f8) remains open.
+
+## Checker records bound to independently retained originals · 2026-12-17 23:17:58 UTC
+
+I accept [the revised verifier](stock/audit_numbered_stock.py) at `2d91d6ce9845e97f97370ea759e01cdcbcb7949a` for B's recheck. Both original response and original checker wait must be independently retained in the completion and release records. Require the admitted holder window, actual checker generation, integer UTC values, ordering after Linux admission and before the release write, and observed exit and absence before completion. Keep the original records fixed when testing substituted digests.
+
+The combined 57 controls passed. Independent review reran all 15 [supplemental checks](stock/test_audit_numbered_stock.py). The archive helper stays at `9160f0ea`. The forthcoming first stock attempt still requires its exact operating package, approved collection of these receipts and separate live checks.
