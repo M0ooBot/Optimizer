@@ -50,3 +50,28 @@ After X2 native cleanup and the separate readback GO, the same independent reade
 All 17 measured roles are in the common five-arm roster, with zero unavailable or rejected observations. Stock direct v1 reproduced the archived cold stock direct v1 pitch values exactly. Its largest change to stock direct v2 occurred at warm-expected.launch.established.level, from -5.226375112608178e-06 to -5.226375112941245e-06 N m. Stock powered v2 and stock reduced v2 had identical pitch values on these roles. Both reproduced the directions of the 17 archived cold reversals against stock direct v2, with seven positive-to-negative and ten negative-to-positive reversals in each contrast. Their largest change occurred at warm-high.cruise.pack_aft.level, from 0.00018609821438400447 to -1.217262804147773e-07 N m. The signed pitch residual and its modeled body-axis Y alias count once. The historical replay retains the separate AVL Y moment. [Continuity projection](b06-sign-continuity.json)
 
 The continuity projection was calculated with the ledger generator at 8bc5f8c639cc2f1717bedcfa3bbfbb83dae56411 from the exact full B06 report and the pinned historical replay. It keeps all 33 historical roles, including the 16 B19 roles whose focused group is pending. Full installed stock and corrected installed D/AD stay pending on every role. These observations cover the registered historical pitch residuals. The signed-roll matrix, support and governor decisions, qualification and delivery timing require their own evidence. [Continuity procedure](../continuity/README.md)
+
+## B06 signed-roll matrix
+
+The separate five-arm signed group uses SHA-256 bbb0afb87b83ac949b7c83c63012d44adb6ce3fa7ea9ab07d3b870d6c4650b03. Each arm includes 48 signed settings and 24 prerequisite roles. The native checkpoint uses three workers, 7,168 MiB, CPU affinity 0-7 and one math thread per worker. [Signed scope](../focused/SIGNED.md) [Independent reader](../focused/CHECKPOINT-READBACK.md)
+
+| Arm | Independent readback | Signed settings checked | Native starts and reaps verified |
+| --- | --- | ---: | ---: |
+| Stock direct v1 | Authenticated interim | 48 of 48 | 110 / 110 |
+| Stock direct v2 | Pending | | |
+| Stock powered v2 | Pending | | |
+| Stock roll v2 | Pending | | |
+| Stock reduced v2 | Pending | | |
+
+After the D1 native cleanup and a separate readback GO, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the interim report at 08:14 UTC on 17 December 2026. It checked 72 pool jobs, three observed slots, peak queue-job overlap of three and 110 starts and reaps. The reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. The reader and its 12 Git children exited with zero survivors. The scope was inactive. The readback launched zero solver processes and made zero cross-arm comparisons.
+
+Both signs at warm-expected.launch.initial.off, high pitch, stopped at an inverted travel interval of [0.2850999999999999, -0.2850999999999999] degrees. These two analytical stops used zero native starts and each had a -0.5701999999999998-degree margin. The other 46 settings returned native balance failures with one native start per setting. An endpoint balance failure is a measured trim outcome. The attempt ledger recorded zero raw-only starts and zero failed native invocations. The other 64 starts came from prerequisites. All 48 settings had numeric margins and parent authority, and each had a W5 failure assessment within this arm's focused matrix. The projection retains the outcome basis, numerical value, state and gap digests, and diagnostic and authority-qualified governors. [Signed D1 interim projection](b06-signed-direct-v1-interim.json)
+
+| Binding | SHA-256 |
+| --- | --- |
+| Stock direct v1 configuration | e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c |
+| Applied B06 storage calibration | 3b2fc6a14eae877c9cacaf420033fc82e75f99eeb538a88bfac0fd6d2e9d03e9 |
+| Signed D1 durable native compact | e036a741415347dacb53c1695dfbe0de450ef7467bfdb47aa2c0ab6816422063 |
+| Signed D1 path-free interim projection | 0b681f84eec851239a5020469a030d8f3b7b3dd75d403e06546dbebcf0d5fa4a |
+
+The published interim projection matches the verified reader output byte for byte. Signed cross-arm comparisons require the other four authenticated checkpoints.
