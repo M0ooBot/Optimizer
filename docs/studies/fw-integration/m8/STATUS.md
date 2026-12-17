@@ -119,3 +119,11 @@ Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, CANDIDATE `3f273682a0148bfa
 All four pairs reproduce the same checked governors, 16 pitch sign crossings, unresolved W5 and 24 cruise failures for each of W6 and W12. The lateral reconstruction covers 192 sensitivity rows per run. Nine saved warnings and four additional reader findings account for 13 client warnings. The exchange omits dense objects, scheduled worker traces and raw client streams. The [B19 decision](timed/README.md) stands.
 
 B06 review is underway against `dd628e3fe6d484cd355da383cf98261c363f0d97`. M9 retains the reservation for the separate CPU control. No private campaign or change to the registration.
+
+## Original B06 saved results · 2026-12-17 00:01 UTC
+
+Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, SPLIT `3d6d3fd7a2c591cc150ab3ce5be03ec82ba200fa`, CANDIDATE `3f273682a0148bfa5d7cb1e445b33dde3f928593`. M9 B06 audit `dd628e3fe6d484cd355da383cf98261c363f0d97`, STATUS `b03a7121edfcde379aaff21dadd0da07dedce70c`, launch supplement `8aa8f28fa7863820ff7e4ac25715e4ffa967c253`. M8 [decision and commands](timed/B06.md), [identity](timed/b06_saved.md), [case evidence](timed/b06_decisions.md) and [numerical replay](timed/b06_physics.md) at `a9cf3ddfd53b094db65d0f715af649589aecbd1a`. All eight original B06 indexes authenticated. All 26 B06 controls passed, including the final local VSM support fault. The earlier 29 B19 tests passed separately.
+
+**Reject R as equivalent to D.** All four B06 pairs lose six direct roll failures to estimate-only results. No affected forecast passes. Both signs change governing parents at the low and high edges. One conditional W3 failure becomes unresolved, while overall W3 fails and overall W5 remains unresolved. Each pair retains 17 pitch sign crossings and 94 missing comparisons. All attempts miss the CG and delivery targets. Preserve the denominator and D as a separate unqualified arm.
+
+Review the two-worker control separately after release and await M9 TIMED. No default change, private execution or FREEZE. M9 retains the lock.
