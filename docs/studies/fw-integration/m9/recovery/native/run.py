@@ -18,6 +18,8 @@ from capture import (BINDINGS, CASE, HASH, OWNERS, PRIVATE, RECOVERY, REQUIRED_O
                      input_files, raw_hash, require, write_new)  # noqa: E402
 from operate import (DISK_FLOOR, MIB, THREAD_SETTINGS, available_memory, group_exists, mount, process_stat, repository_common,
                      stop_group, verify_holder)  # noqa: E402
+sys.path.insert(0, str(RECOVERY.parent / "transport"))
+from launch_pilot import launch_gate, supervise  # noqa: E402
 
 
 REPORT = "fw-m9-direct-native-equivalence-v1"
@@ -183,30 +185,22 @@ def compare_pair(first, second):
     require(second["peak_rss_kib"] <= 1.05 * first["peak_rss_kib"], "Private AVL exceeded the registered 105% RSS bound")
 
 
-def require_screen(path, expected, manifest, pins):
+def require_screen(path, expected, observed_sha, manifest, pins):
     raw = path.read_bytes()
     require(raw_hash(raw) == expected, "Screen report differs from the reviewed digest")
     report = json.loads(raw)
     require(report["schema"] == REPORT and report["mode"] == "screen" and report["status"] == "exact_native_match"
             and report["wings"] == manifest["wings"] and report["executables"] == pins,
             "The fixed captured workload needs an accepted exact native screen first")
+    observed = json.loads(bound_bytes(path.parent, "observer.json", observed_sha))
+    require(observed["status"] == "tracked_processes_absent" and observed["report_sha256"] == expected,
+            "The accepted native screen lacks its independently verified observer close")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("reference", "output", "stock", "private", "rebuild-report", "common", "holder", "backing-root"):
-        parser.add_argument(f"--{name}", required=True, type=Path)
-    parser.add_argument("--manifest-sha256", required=True)
-    parser.add_argument("--screen-report", type=Path)
-    parser.add_argument("--screen-sha256")
-    args = parser.parse_args()
-    common = args.common.resolve(strict=True)
-    bound = json.loads(args.holder.read_bytes())
-    require(common == repository_common() and bound.get("owner") in OWNERS.values(),
-            "Native execution requires this repository's shared lock and registered owner")
-
+def execute(args, common, bound, observer_alive):
     def check():
         require(not STOP, "Native replay was interrupted")
+        observer_alive()
         verify_holder(common, bound)
 
     check()
@@ -216,8 +210,9 @@ def main():
     binaries = {"d": args.stock.resolve(strict=True), "ad": args.private.resolve(strict=True)}
     pins, libraries = verify_binaries(binaries, args.rebuild_report)
     if manifest["mode"] == "full":
-        require(args.screen_report is not None and args.screen_sha256, "Full native replay requires the reviewed screen")
-        require_screen(args.screen_report, args.screen_sha256, manifest, pins)
+        require(args.screen_report is not None and args.screen_sha256 and args.screen_observer_sha256,
+                "Full native replay requires the reviewed screen and observer close")
+        require_screen(args.screen_report.resolve(strict=True), args.screen_sha256, args.screen_observer_sha256, manifest, pins)
     backing, out_parent = args.backing_root.resolve(strict=True), args.output.parent.resolve(strict=True)
     require(args.output.resolve() == args.output and not args.output.is_relative_to(RECOVERY.parents[4])
             and not args.output.is_relative_to(ref) and not ref.is_relative_to(args.output),
@@ -255,7 +250,40 @@ def main():
     return int(report["status"] != "exact_native_match")
 
 
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("reference", "output", "stock", "private", "rebuild-report", "common", "holder", "backing-root",
+                 "samples", "disk-tmp"):
+        parser.add_argument(f"--{name}", required=True, type=Path)
+    parser.add_argument("--observer-cpu", type=int, required=True)
+    parser.add_argument("--manifest-sha256", required=True)
+    parser.add_argument("--screen-report", type=Path)
+    parser.add_argument("--screen-sha256")
+    parser.add_argument("--screen-observer-sha256")
+    parser.add_argument("--native-gate-fd", type=int, help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    common = args.common.resolve(strict=True)
+    bound = json.loads(args.holder.read_bytes())
+    require(common == repository_common() and bound.get("owner") in OWNERS.values(),
+            "Native execution requires this repository's shared lock and registered owner")
+    verify_holder(common, bound)
+    if args.native_gate_fd is not None:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(sig, stopped)
+        with launch_gate(args.native_gate_fd) as observer_alive:
+            return execute(args, common, bound, observer_alive)
+
+    require(args.samples.resolve() == args.samples and args.disk_tmp.resolve(strict=True) == args.disk_tmp
+            and mount(args.samples.parent)[1] == "ext4" and mount(args.disk_tmp)[1] == "ext4"
+            and not args.samples.is_relative_to(RECOVERY.parents[4]) and not args.samples.is_relative_to(args.output),
+            "Keep observer output and temporary files in fresh local ext4 storage outside the checkout")
+    supervise(args, Path(__file__).resolve(), sys.argv[1:], "--native-gate-fd")
+    verify_holder(common, bound)
+    record = dict(status="tracked_processes_absent", report_sha256=hash_path(args.output / "report.json"),
+                  samples_sha256=hash_path(args.samples), observer_cpu=args.observer_cpu)
+    write_new(args.output / "observer.json", encode(record))
+    return 0
+
+
 if __name__ == "__main__":
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(sig, stopped)
     raise SystemExit(main())
