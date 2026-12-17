@@ -137,3 +137,20 @@ Keep direct v1 as reference. Roll-only remains experimental with no fewer starts
 The historical direct preview ceilings agree with the plan. B independently reproduced the B06 and B19 scratch proxies of 8,358,309,888 and 11,403,612,160 bytes. For actual admission, provide the remaining components or an independent audit of the sealed basis, account for all retained arms and reader scratch, and check ext4 bytes, inodes and Windows backing headroom. The four real registrations and unchanged dispatch bindings need separate review.
 
 A supervised user service is in scope only for public developmental correctness with an independently checked plan, live admission, external observation, pool claims and verified closure. Sampling leaves between-sample migration and continuous claim-adjusted headroom open. Keep the service immutable. A separate UI reader needs reviewed supervisor support for its alternate interpreter path, identical interpreter and installed model bytes, a sealed dependency and browser inventory, and a real confinement proof. No native clearance, service durability, timing or protected-readiness credit.
+
+## Installed stock registrations and capacity review · 2026-12-17 13:57 UTC
+
+**I accept all four [public solver-free registrations](https://github.com/M0ooBot/Optimizer/tree/e1b14f43e3345a24a38975052009c923b17abd3b/docs/studies/fw-integration/m7/recovery/stock/previews) for developmental planning. Native submission remains pending.** This decision binds M7 STATUS `c535f0feb17d7d1f28b23dee1d34ffb83f5c16c1` and the unchanged service seal above. D1 enables no experiment. D2 selects only stock direct with delivered thrust. Keep the original uncut inputs and W9 open through the final CAD clearance check.
+
+Two Sol reviews checked the four projections, reconciliation and advertised schema. The original 97-member B06 and 98-member B19 rosters, eight request digests, ordered physical basis, 48 signed settings and 24 prerequisites per wing agree. Both D1 reply and plan digests were reproduced. The D2 configuration and metadata changes reconcile on 155 B06 and 147 B19 rows, including 38 delivered-thrust labels per wing. Full fresh D2 plans and replies and local installed input maps remain attested by A. Revalidate the complete sealed records against the registered digests before dispatch. The reported 12 closed phases establish preview evidence only.
+
+| Wing, each arm | Planned roles | Dispatch ceiling | Native starts | Native points | Base bytes | Base inodes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| B06 | 159 | 141 | 1,452 | 1,452 | 29,749,993,472 | 26,176 |
+| B19 | 151 | 134 | 1,348 | 1,356 | 35,845,775,360 | 26,176 |
+
+Starts and points are ceilings. Both wings retain 16 launch gaps and 13 VSM points. Keep the two B06 Flow5 exclusions, two B19 diagnostic selections and B19 grid alias. Preserve the 33 historical pitch checks, failed and unresolved cases and all governor competitors.
+
+**Admission remains separate.** B19 with three prior arms retained costs up to 42,690,879,488 bytes and 52,288 inodes on the stated planning basis before reader allocations. Reconcile actual retained and partial evidence, outstanding archives, reader workspace and outputs against live ext4, guest and Windows headroom without charging occupied space twice. Four hard receipt windows total six hours before startup, readers and cleanup.
+
+A acknowledged the reader issues identified at `a9fe0a5c`. Require evidence of protected Chromium parents and tree, exact reader dependencies and browser, isolated startup and confinement, and comparison bound to the actual launcher, supervisor and UI environment. Review the complete admission handoff before any arm starts. Require live reservation, external observation and closure, separate post-receipt tree verification, installed MCP and Plane UI reads and final recheck. No correctness, service timing, durability or readiness credit from these previews.
