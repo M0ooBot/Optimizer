@@ -231,27 +231,45 @@ class SavedReadControls(unittest.TestCase):
 
 
 class PinControls(unittest.TestCase):
-    def test_checked_git_package_content_detects_modified_working_copy(self):
+    def test_raw_git_tree_is_separate_from_deployed_package_and_checkout_bytes(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            content = {"plane_ui/__init__.py": b"", "plane_ui/optimizer_results.py": b"importer",
-                       "plane_ui/static/optimizer/evidence.js": b"renderer"}
+            repo, exported = root / "repo", root / "export"
+            content = {"plane_ui/__init__.py": b"", "plane_ui/optimizer_results.py": b"importer\n",
+                       "plane_ui/static/optimizer/evidence.js": b"renderer\n"}
             members = []
             for name, raw in content.items():
-                path = root / name
-                path.parent.mkdir(exist_ok=True, parents=True)
-                path.write_bytes(raw)
+                source, deployed = repo / name, exported / name
+                for path in (source, deployed):
+                    path.parent.mkdir(exist_ok=True, parents=True)
+                source.write_bytes(raw.replace(b"\n", b"\r\n"))
+                deployed.write_bytes(raw)
                 object_id = sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
                 members.append(f"100644 blob {object_id}\t{name}\0".encode())
 
             def git(command, **_kwargs):
-                return SimpleNamespace(stdout=(ui.UI_REV.encode() + b"\n" if command[3] == "rev-parse" else b"".join(members)))
+                self.assertEqual(command[1:4], ["--no-replace-objects", "-C", str(repo)])
+                if command[4] == "rev-parse":
+                    self.assertEqual(command[5], f"{ui.UI_REV}^{{commit}}")
+                    return SimpleNamespace(stdout=ui.UI_REV.encode() + b"\n")
+                self.assertEqual(command[4:], ["ls-tree", "-rz", ui.UI_REV, "--", "plane_ui"])
+                return SimpleNamespace(stdout=b"".join(members))
 
             with patch.object(ui.subprocess, "run", side_effect=git):
-                self.assertEqual(ui.ui_source(root, "git"), {name: ui.git_blob(raw) for name, raw in content.items()})
-                (root / "plane_ui/static/optimizer/evidence.js").write_bytes(b"tampered")
-                with self.assertRaisesRegex(ui.CheckError, "bytes differ"):
-                    ui.ui_source(root, "git")
+                identity = ui.ui_source(repo, "git")
+            self.assertFalse((exported / ".git").exists())
+            self.assertEqual(identity, {name: ui.git_blob(raw) for name, raw in content.items()})
+            ui.deployed_members(exported, identity)
+            with self.assertRaisesRegex(ui.CheckError, "approved raw Git blob"):
+                ui.deployed_members(repo, identity)
+            renderer = exported / "plane_ui/static/optimizer/evidence.js"
+            renderer.write_bytes(b"renderer\r\n")
+            with self.assertRaisesRegex(ui.CheckError, "approved raw Git blob"):
+                ui.deployed_members(exported, identity)
+            renderer.write_bytes(content["plane_ui/static/optimizer/evidence.js"])
+            (exported / "plane_ui/unreviewed.py").write_bytes(b"")
+            with self.assertRaisesRegex(ui.CheckError, "unreviewed package file"):
+                ui.deployed_members(exported, identity)
 
     def test_registered_build_importer_and_driver_cover_the_loaded_package(self):
         with TemporaryDirectory() as directory:
@@ -284,12 +302,16 @@ class PinControls(unittest.TestCase):
             with self.assertRaisesRegex(ui.CheckError, "driver differs"):
                 ui.deployment_pins(spec, checkout, members, substitute)
 
-            build(b"other source")
+            build(b"real source\r\n")
             with self.assertRaisesRegex(ui.CheckError, "bytes changed"):
                 ui.deployment_pins(spec, checkout, members, driver)
             spec["plane_ui_build"] = pinned(artifact)
             with self.assertRaisesRegex(ui.CheckError, "payload differs"):
                 ui.deployment_pins(spec, checkout, members, driver)
+            lookalike = root / "optimizer_results.py"
+            lookalike.write_bytes(importer.read_bytes())
+            with self.assertRaisesRegex(ui.CheckError, "canonical deployed"):
+                ui.deployed_ui_root({"plane_ui_importer": pinned(lookalike)})
 
     def test_registration_chain_rejects_modified_prepared_and_unlinked_controller_inputs(self):
         with TemporaryDirectory() as directory:

@@ -505,11 +505,13 @@ def collect(read, saved, trace):
             "warnings": scopes["warnings"], "catalog_counts": {name: len(rows) for name, rows in scopes.items()}}
 
 
-def ui_source(root, git):
+def ui_source(repository, git):
     def call(*args):
-        return subprocess.run([git, "-C", str(root), *args], check=True, capture_output=True).stdout
+        return subprocess.run([git, "--no-replace-objects", "-C", str(repository), *args],
+                              check=True, capture_output=True).stdout
 
-    require(call("rev-parse", f"{UI_REV}^{{commit}}").decode().strip() == UI_REV, "approved Plane UI revision is missing")
+    require(call("rev-parse", f"{UI_REV}^{{commit}}").decode().strip() == UI_REV,
+            "approved Plane UI revision is missing")
     members = {}
     for record in call("ls-tree", "-rz", UI_REV, "--", "plane_ui").split(b"\0"):
         if not record:
@@ -517,19 +519,46 @@ def ui_source(root, git):
         metadata, name = record.split(b"\t", 1)
         mode, kind, sha = metadata.decode().split()
         relative = name.decode()
-        require(mode in {"100644", "100755"} and kind == "blob" and relative.startswith("plane_ui/"),
-                "approved UI package has an unexpected source member")
-        path = root / relative
-        require(path.resolve(strict=True) == path and path.is_file(), "UI package source was moved or linked")
-        raw = path.read_bytes()
-        require(git_blob(raw) == sha, "UI package bytes differ from the approved Git revision")
+        parts = relative.split("/")
+        require(mode in {"100644", "100755"} and kind == "blob" and len(parts) >= 2 and parts[0] == "plane_ui"
+                and not {"", ".", ".."}.intersection(parts) and relative not in members
+                and re.fullmatch(r"[a-f0-9]{40}", sha), "approved UI package has an unexpected source member")
         members[relative] = sha
-    current = {path.relative_to(root).as_posix() for path in (root / "plane_ui").rglob("*")
-               if "__pycache__" not in path.parts and (path.is_file() or path.is_symlink())}
-    require(current == members.keys() and {"plane_ui/__init__.py", "plane_ui/optimizer_results.py",
-                                          "plane_ui/static/optimizer/evidence.js"} <= members.keys(),
-            "UI package contains missing or unreviewed files")
+    require({"plane_ui/__init__.py", "plane_ui/optimizer_results.py",
+             "plane_ui/static/optimizer/evidence.js"} <= members.keys(), "approved Git tree lacks required UI sources")
     return members
+
+
+def deployed_ui_root(deployment):
+    importer = Path(deployment["plane_ui_importer"]["path"])
+    require(importer.is_absolute() and importer.parts[-2:] == ("plane_ui", "optimizer_results.py")
+            and importer.resolve(strict=True) == importer and importer.is_file(),
+            "registered importer must be the canonical deployed Plane UI package file")
+    return importer.parent.parent
+
+
+def deployed_members(root, members):
+    package = root / "plane_ui"
+    expected_dirs = {path for name in members for path in Path(name).parents}
+    seen = set()
+    total = 0
+    for path in package.rglob("*"):
+        relative = path.relative_to(root)
+        info = path.lstat()
+        if stat.S_ISDIR(info.st_mode):
+            require(relative in expected_dirs, "deployed UI contains an unreviewed package directory")
+            continue
+        name = relative.as_posix()
+        require(stat.S_ISREG(info.st_mode) and name in members,
+                "deployed UI contains a linked or unreviewed package file")
+        total += info.st_size
+        require(total <= BYTES, "deployed UI package exceeds its verification bound")
+        with path.open("rb") as stream:
+            raw = stream.read(info.st_size + 1)
+        require(len(raw) == info.st_size and git_blob(raw) == members[name],
+                "deployed UI package bytes differ from the approved raw Git blob")
+        seen.add(name)
+    require(seen == members.keys(), "deployed UI package omits a reviewed source file")
 
 
 def git_blob(raw):
@@ -565,9 +594,9 @@ def deployment_pins(deployment, ui, members, driver):
         require(source.is_absolute() and hash_file(source.resolve(strict=True)) == pin["sha256"],
                 "registered UI build, importer or driver bytes changed")
         observed[name] = pin["sha256"]
-    require(hash_file(ui / "plane_ui" / "optimizer_results.py") == observed["plane_ui_importer"]
-            and hash_file(driver) == observed["plane_ui_driver"],
+    require(ui == deployed_ui_root(deployment) and hash_file(driver) == observed["plane_ui_driver"],
             "loaded UI importer or driver differs from its registered artifact")
+    deployed_members(ui, members)
     build_members(Path(deployment["plane_ui_build"]["path"]), members)
     return observed
 
@@ -596,20 +625,20 @@ def loaded_origin(module, expected):
             and module.__spec__.origin == str(expected), "loaded readback module has an unexpected origin")
 
 
-def runtime_pins(runtime, ui, deployment):
+def runtime_pins(runtime, ui_sources, deployment):
     require(set(runtime) == RUNTIME_FIELDS and runtime["schema"] == RUNTIME, "unreviewed UI readback runtime")
     python = Path(sys.executable).resolve(strict=True)
     chromium = Path(runtime["chromium"])
     require(chromium.is_absolute() and hash_file(python) == runtime["python_sha256"] == deployment["python"]["sha256"]
             and importlib.metadata.version("playwright") == runtime["playwright_version"]
             and hash_file(chromium) == runtime["chromium_sha256"], "installed UI runtime differs from the sealed pins")
-    require(not any(Path(entry).resolve().is_relative_to(ui) for entry in sys.path),
-            "UI checkout is exposed as an import search root")
+    require(not any(Path(entry).resolve().is_relative_to(root) for entry in sys.path for root in ui_sources),
+            "UI source repository or deployed package is exposed as an import search root")
     origins = {}
     for name in ("cfd", "playwright"):
         expected = Path(runtime[f"{name}_origin"])
         require(expected.is_absolute() and expected.name == "__init__.py" and expected.parent.name == name
-                and not expected.is_relative_to(ui) and name not in sys.modules,
+                and not any(expected.is_relative_to(root) for root in ui_sources) and name not in sys.modules,
                 "unverified dependency package is already loaded or shadows the sealed runtime")
         package_origin(name, importlib.util.find_spec(name), expected)
         require(package_hash(expected.parent) == runtime[f"{name}_package_sha256"],
@@ -900,15 +929,17 @@ def private_output(output, protected):
 def run(args):
     require(sys.platform == "linux" and sys.flags.isolated and sys.dont_write_bytecode,
             "use the approved Linux interpreter in isolated no-bytecode mode")
-    root, arm, capture, ui, output = (path.absolute() for path in
-                                     (args.run, args.arm_root, args.capture, args.ui_source, args.output))
-    require(all(path.resolve(strict=True) == path and path.is_dir() for path in (root, arm, capture, ui)),
+    root, arm, capture, repository, output = (path.absolute() for path in
+                                             (args.run, args.arm_root, args.capture, args.ui_source, args.output))
+    require(all(path.resolve(strict=True) == path and path.is_dir() for path in (root, arm, capture, repository)),
             "readback needs canonical source directories")
     expected, saved, wire, tree, deployment, seals = receipt_sources(
         root, arm, capture, args.capture_sha256, args.tree_receipt, args.tree_sha256)
+    ui = deployed_ui_root(deployment)
     runtime = canonical_value(bound_file(args.runtime, args.runtime_sha256))
     require(set(runtime) == RUNTIME_FIELDS and runtime["schema"] == RUNTIME, "unreviewed UI readback runtime")
-    protected = [arm, capture, ui, args.tree_receipt.resolve(strict=True), args.runtime.resolve(strict=True).parent,
+    protected = [arm, capture, repository, ui, Path(deployment["plane_ui_build"]["path"]).resolve(strict=True),
+                 args.tree_receipt.resolve(strict=True), args.runtime.resolve(strict=True).parent,
                  Path(sys.prefix).resolve(strict=True), Path(runtime["chromium"]).resolve(strict=True).parent]
     for name in ("cfd", "playwright"):
         protected.append(Path(runtime[f"{name}_origin"]).resolve(strict=True).parent.parent)
@@ -918,8 +949,8 @@ def run(args):
     sys.pycache_prefix = str(output / "unused-bytecode")
     mark = monotonic_ns()
     trace = progress_evidence(saved, wire)
-    chromium, origins = runtime_pins(runtime, ui, deployment)
-    members = ui_source(ui, args.git)
+    chromium, origins = runtime_pins(runtime, (repository, ui), deployment)
+    members = ui_source(repository, args.git)
     manifest = digest(encode(members))
     ui_artifacts = deployment_pins(deployment, ui, members, Path(__file__).resolve())
     check_model(expected["model_sha256"])
@@ -989,7 +1020,8 @@ def main(argv=None):
     parser.add_argument("--capture-sha256", required=True)
     parser.add_argument("--tree-receipt", type=Path, required=True)
     parser.add_argument("--tree-sha256", required=True)
-    parser.add_argument("--ui-source", type=Path, required=True)
+    parser.add_argument("--ui-source", type=Path, required=True,
+                        help="canonical Git repository supplying the pinned raw Plane UI object tree")
     parser.add_argument("--runtime", type=Path, required=True)
     parser.add_argument("--runtime-sha256", required=True)
     parser.add_argument("--git", default="git")

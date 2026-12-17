@@ -578,6 +578,28 @@ class SupervisorControls(TestCase):
                     "path": str(substitute), "sha256": outer.preflight.checksum(substitute),
                 }})
 
+    def test_registered_ui_importer_uses_its_canonical_export_file(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            importer = root / "export/plane_ui/optimizer_results.py"
+            importer.parent.mkdir(parents=True)
+            importer.write_bytes(b"raw canonical importer\n")
+            pin = {"path": str(importer), "sha256": outer.preflight.checksum(importer)}
+            self.assertEqual(outer.reviewed_ui_importer(pin), importer)
+
+            alias = root / "alias/plane_ui/optimizer_results.py"
+            alias.parent.mkdir(parents=True)
+            alias.symlink_to(importer)
+            with self.assertRaisesRegex(ValueError, "canonical file"):
+                outer.reviewed_ui_importer(pin | {"path": str(alias)})
+            bad_owner = root / "optimizer_results.py"
+            bad_owner.write_bytes(importer.read_bytes())
+            with self.assertRaisesRegex(ValueError, "canonical file"):
+                outer.reviewed_ui_importer(pin | {"path": str(bad_owner)})
+            importer.write_bytes(b"raw canonical importer\r\n")
+            with self.assertRaisesRegex(ValueError, "artifact bytes changed"):
+                outer.reviewed_ui_importer(pin)
+
     def test_mcp_admission_binds_reviewed_protocol_to_original_startup_bytes(self):
         with TemporaryDirectory() as directory:
             arm = Path(directory)
@@ -585,7 +607,7 @@ class SupervisorControls(TestCase):
             capture.mkdir()
             value = mcp_plan()
             prepared = {"deployment": {"plane_ui_driver": {
-                "path": str(outer.HERE / "ui_readback.py"), "sha256": "813506e2628551aa77b8f4c258dd5a946979667dd4cd9c4c900a4bcbee4398c2",
+                "path": str(outer.HERE / "ui_readback.py"), "sha256": "a98ae85318a10f52b899374064f064e090afb3cacaf1828f941af39a33484113",
             }}, "deployment_sha256": PIN}
             value["registration_sha256"] = outer.preflight.write_json(
                 arm / "registration.json", {"prepared_sha256": PIN, "preview_receipt_sha256": PIN},

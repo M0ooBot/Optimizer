@@ -962,6 +962,13 @@ def mcp_reader_inputs(plan, arm, prepared, captured):
     return path
 
 
+def reviewed_ui_importer(binding):
+    importer = preflight.artifact(binding)
+    must(importer.parts[-2:] == ("plane_ui", "optimizer_results.py") and importer.resolve(strict=True) == importer,
+         "Plane UI importer must be the canonical file in its registered export")
+    return importer
+
+
 def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
     post, deployment = plan["postcheck"], prepared["deployment"]
     kind = post["kind"]
@@ -978,16 +985,16 @@ def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
     if kind == "plane-ui":
         must(post["script"] == deployment["plane_ui_driver"] and deployment["plane_ui_revision"]
              == "ab64350cd9e9277579e2417f2d2068f5659f8c9e", "Plane UI driver or revision differs from registration")
-        for key in ("plane_ui_build", "plane_ui_importer", "plane_ui_driver"):
+        for key in ("plane_ui_build", "plane_ui_driver"):
             preflight.artifact(deployment[key])
+        reviewed_ui_importer(deployment["plane_ui_importer"])
         runtime, settings = reviewed_document(post["inputs"]["runtime"])
         source = Path(post["inputs"]["ui_source"])
         must(real_directory(source) and settings["schema"] == "fw-m7-stock-ui-runtime-v1"
              and settings["python_sha256"] == deployment["python"]["sha256"]
              and post["exec_files"]["linux_git"] == post["linux_git"]
-             and preflight.checksum(source / "plane_ui/optimizer_results.py") == deployment["plane_ui_importer"]["sha256"]
              and post["exec_files"]["chromium"] == {"path": settings["chromium"], "sha256": settings["chromium_sha256"]},
-             "Plane UI runtime, exact Git, Chromium or importer pins differ from registration")
+             "Plane UI runtime, Git source or Chromium pins differ from registration")
         chromium = Path(settings["chromium"])
         reference |= {"linux_git": linux_git.resolve(strict=True), "chromium": chromium,
                       "chromium_crashpad": chromium.with_name("chrome_crashpad_handler"),
