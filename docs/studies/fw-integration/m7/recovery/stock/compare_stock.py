@@ -33,12 +33,12 @@ CONFIGS = {
     "stock-direct-v2": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
 }
 CONTROLLER = "77b5f6d828de687138a4f37643c4a15aa6ce4f636c7ca0af26e9b27a25ee248c"
-SUPERVISOR = "885eab1b2fc2a2563c3944ccfd328116ca7ae1c5"
+SUPERVISOR = "c18f3aef725d976c469d6a5731a636cc29e567c4"
 TRUSTED = "trusted-development"
 PROCESS_AFFINITY = "inherited-taskset-seccomp-v1"
 AFFINITY_PINS = ("affinity_launcher_sha256", "affinity_guard_sha256")
 PREFLIGHT_SHA = "82401fc4775f03441bb7371bf11f862b7d92874b572d3d1d7321083965f4d9d4"
-CLOSURE_HELPER_SHA = "0caa60697031e5d843106b600ffc0418a0b2db2fd363ac71040b4e0cb366afd1"
+CLOSURE_HELPER_SHA = "1d04fafa8143deb0faa00919a778ef35027c24389d14b0d034c9dcedd2b8d0e3"
 OBSERVER_SHA = "e10195c3a91b8691312b3cba808873231092cf38995c94bfb84b815f161171bf"
 MCP_DRIVER = "27569adb4caa98a6d343da0e02b49989e1fbe8f30caab76f66968b8ef3c31d37"
 COMPARE_INPUT = "fw-m7-stock-compare-input-v2"
@@ -47,6 +47,7 @@ REF_FIELDS = ("path", "sha256")
 TERMINAL_FIELDS = (*REF_FIELDS, "closure_sha256")
 UI_APPROVAL_FIELDS = ("ui_environment_sha256", "ui_runtime_sha256")
 POSTCHECKS = ("tree-capture", "mcp-reader", "plane-ui", "tree-recheck")
+NULL_DEVICE_READERS = {"mcp-reader", "plane-ui"}
 READER_OUTPUT = {"tree-capture": "reader/tree-receipt.json", "tree-recheck": "reader/tree-receipt.json",
                  "mcp-reader": "reader/mcp/mcp-readback.json", "plane-ui": "reader/ui/readback.json"}
 WHEEL = "6cee0a6d229fa53dd622e8ee1a36fa5712d4512880e1517378c4f7f307859522"
@@ -463,6 +464,28 @@ def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing,
         **affinity_pins, **stdout_shas)
 
 
+def reviewed_restriction(tree_tool, output, receipt, post, kind):
+    restriction = receipt["files"]["restriction-proof.json"]
+    proof = sealed_terminal_file(tree_tool, output / "restriction-proof.json", restriction)
+    require(receipt["result"]["restriction_proof_sha256"] == restriction["sha256"]
+            and proof["schema"] == "fw-m7-stock-postcheck-restriction-v1" and proof["landlock_abi"] >= 3
+            and all(proof[k] is True for k in ("prohibited_exec", "prohibited_write", "permitted_scratch_write")),
+            "Reader confinement proof is absent or disagrees with its supervisor")
+    if kind not in NULL_DEVICE_READERS:
+        require("allow_null_device" not in post and "null_device_write" not in proof,
+                "This phase must omit the null-device grant and proof")
+        return proof, restriction["sha256"]
+    require(post.get("allow_null_device") is True, "Reader plan lacks explicit null-device write approval")
+    numbers = {"major": 1, "minor": 3, "write_rule_mask": 2}
+    controls = {"read_write_reopen", "write_discard_and_eof", "unrelated_device_write_open_denied"}
+    device = proof.get("null_device_write")
+    require(isinstance(device, dict) and set(device) == numbers.keys() | controls
+            and all(type(device[key]) is int and device[key] == value for key, value in numbers.items())
+            and all(device[key] is True for key in controls),
+            "Reader proof lacks the exact null-device write and unrelated-device denial controls")
+    return proof, restriction["sha256"]
+
+
 def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_sha, *,
                        arm, wing, configuration, capture, supervision, reviewer=review_closure):
     require(set(binding) == {*TERMINAL_FIELDS, "approval", "operator_closure_sha256"},
@@ -490,7 +513,9 @@ def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_
     launch["terminal_resources"] = verify_terminal_resources(receipt)
     span.update(resource_profile=profile, admitted=admitted, launch=launch)
     if submit:
-        require(post is None, "Submission plan contains a saved-reader input")
+        require(post is None and "restriction-proof.json" not in receipt["files"]
+                and not {"restriction_proof_sha256", "null_device_write"}.intersection(result),
+                "Submission must omit saved-reader inputs and restriction proof")
     else:
         require(post["kind"] == kind and post["controller_capture"] == str(capture)
                 and post["controller_capture_sha256"] == capture_sha
@@ -504,13 +529,9 @@ def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_
         span["postcheck"] = post
     if submit:
         return span, path.parent / "controller", capture_sha
-    restriction = receipt["files"]["restriction-proof.json"]
-    proof = sealed_terminal_file(tree_tool, path.parent / "restriction-proof.json", restriction)
-    require(result["restriction_proof_sha256"] == restriction["sha256"]
-            and proof["schema"] == "fw-m7-stock-postcheck-restriction-v1" and proof["landlock_abi"] >= 3
-            and all(proof[k] is True for k in ("prohibited_exec", "prohibited_write", "permitted_scratch_write")),
-            "Reader confinement proof is absent or disagrees with its supervisor")
+    proof, restriction_sha = reviewed_restriction(tree_tool, path.parent, receipt, post, kind)
     span["restriction"] = proof
+    launch["restriction_proof_sha256"] = restriction_sha
     output = READER_OUTPUT[kind]
     sealed = result["reader_files"][output]
     output_path = absolute(path.parent / output)

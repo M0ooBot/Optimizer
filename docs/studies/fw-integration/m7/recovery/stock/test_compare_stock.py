@@ -563,6 +563,62 @@ class ComparisonTests(unittest.TestCase):
         read.assert_not_called()
         self.assertIn("Invalid stock comparison input manifest", stop.call_args.args[1])
 
+    def test_reader_null_device_grant_and_controls_must_match_the_terminal_seal(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            artifact = root / "restriction-proof.json"
+            general = dict(schema="fw-m7-stock-postcheck-restriction-v1", landlock_abi=7, prohibited_exec=True,
+                           prohibited_write=True, permitted_scratch_write=True)
+            device = dict(major=1, minor=3, write_rule_mask=2, read_write_reopen=True,
+                          write_discard_and_eof=True, unrelated_device_write_open_denied=True)
+            restricted = dict(general, null_device_write=device)
+
+            def read(path, sha):
+                raw = path.read_bytes()
+                compare.require(compare.digest(raw) == sha, "Restriction proof changed after sealing")
+                return json.loads(raw)
+
+            tree = SimpleNamespace(bound=read)
+
+            def check(phase, post, proof, *, bound=True, terminal_match=True):
+                raw = compare.encode(proof)
+                artifact.write_bytes(raw)
+                sha = compare.digest(raw) if bound else COMMAND
+                receipt = {"files": {"restriction-proof.json": {"sha256": sha, "bytes": len(raw)}},
+                           "result": {"restriction_proof_sha256": sha if terminal_match else TOTALS}}
+                return compare.reviewed_restriction(tree, root, receipt, post, phase)
+
+            for phase in ("mcp-reader", "plane-ui"):
+                self.assertEqual(check(phase, {"allow_null_device": True}, restricted),
+                                 (restricted, compare.digest(compare.encode(restricted))))
+                for post in ({}, {"allow_null_device": False}, {"allow_null_device": 1}):
+                    with self.subTest(phase=phase, post=post), self.assertRaisesRegex(compare.ComparisonError,
+                                                                                  "explicit null-device"):
+                        check(phase, post, restricted)
+                for bad in (
+                        general, dict(general, null_device_write=None),
+                        dict(general, null_device_write=dict(device, major=True)),
+                        dict(general, null_device_write=dict(device, minor=5)),
+                        dict(general, null_device_write=dict(device, write_rule_mask=3)),
+                        dict(general, null_device_write=dict(device, read_write_reopen=1)),
+                        dict(general, null_device_write=dict(device, write_discard_and_eof=False)),
+                        dict(general, null_device_write=dict(device, unrelated_device_write_open_denied=False)),
+                        dict(general, null_device_write=dict(device, extra=True))):
+                    with self.subTest(phase=phase, proof=bad), self.assertRaisesRegex(compare.ComparisonError,
+                                                                                   "exact null-device"):
+                        check(phase, {"allow_null_device": True}, bad)
+                with self.assertRaisesRegex(compare.ComparisonError, "changed after sealing"):
+                    check(phase, {"allow_null_device": True}, restricted, bound=False)
+                with self.assertRaisesRegex(compare.ComparisonError, "disagrees with its supervisor"):
+                    check(phase, {"allow_null_device": True}, restricted, terminal_match=False)
+
+            for phase in ("tree-capture", "tree-recheck"):
+                self.assertEqual(check(phase, {}, general), (general, compare.digest(compare.encode(general))))
+                for post, proof in (({"allow_null_device": True}, general), ({"allow_null_device": False}, general),
+                                    ({}, restricted), ({}, dict(general, null_device_write=None))):
+                    with self.subTest(phase=phase), self.assertRaisesRegex(compare.ComparisonError, "must omit"):
+                        check(phase, post, proof)
+
     @unittest.skipUnless(sys.platform == "linux", "The reviewed UI environment uses Linux lexical paths.")
     def test_reviewed_ui_runtime_checks_environment_isolation_and_observed_origins(self):
         with TemporaryDirectory() as folder:
