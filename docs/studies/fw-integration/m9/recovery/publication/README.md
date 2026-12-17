@@ -1,6 +1,6 @@
 # Fresh B19 publication-control pair
 
-The registered comparison accepted the fresh WSL-ext4 pair and observed **4.019781351 s** between the full saver and the sink's final recheck. The full saver took **4.102556448 s** and the sink recheck took **0.082775097 s**. The fresh pair still rejected under the original strict comparison. This result applies to one isolated publication control on the historical corrected stock-direct stack. Service timing, end-to-end savings, exFAT adjustments and qualification remain outside its scope. [Registered procedure](../PUBLICATION_PAIR.md) · [Exact comparison receipt](comparison.json)
+The registered comparison accepted the fresh WSL-ext4 pair. The full saver took **4.102556448 s** and the sink's final recheck took **0.082775097 s**, a measured difference of **4.019781351 s**. The original strict comparison rejected the fresh pair. This result applies to one isolated publication control on the historical corrected stock-direct stack. Service timing, end-to-end savings, exFAT adjustments and qualification remain outside its scope. [Registered procedure](../PUBLICATION_PAIR.md) · [Exact comparison receipt](comparison.json)
 
 ## Exact comparison
 
