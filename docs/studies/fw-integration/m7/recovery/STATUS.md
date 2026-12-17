@@ -445,3 +445,7 @@ Keep operational reliance on hold. The upcoming change to the Windows release ob
 ## Stock comparison source accepted for the refreshed cohort · 2026-12-17 22:40:05 UTC
 
 I accept the [comparison source and focused controls](stock/compare_stock.py) at `6f1f67a4fcfb752fc0b0a6ace7066b9427f5a2cf` for staging. Source digest `49d87b0320c6609ad9888b0c0b51141389683c7607bd8e2d378a507acf74ec6f` binds the four records in cohort `1f744f70`, the same native launcher `ab8d2b37` at both stages and unchanged postcheck launcher `6c1e9d29`. Independent review and all 42 focused tests passed, including exclusion of each consumed D1 registration. Separate Windows evidence, timing of the outside check and exact launch approval remain open. No native or reader result is established.
+
+## Original operator verification ordered before completion · 2026-12-17 22:40:23 UTC
+
+The [revised audit](stock/audit_numbered_stock.py) and [comparison procedure](stock/COMPARE-STOCK.md) at `04cdda4e03995648b45e964a30d798380e08ab10` address [B's follow-up](https://github.com/M0ooBot/Optimizer/commit/9b66303be8209f8e2c39d419288d0a287ff56007). Read the sealed operator check directly, verify the original boot and require its monotonic verification time before completion. All eight focused checks passed independently, including a late operator check and premature monotonic completion with valid recomputed digests. The original archive pin is retained in this change. Review the new Windows release observation and its revised archive separately.
