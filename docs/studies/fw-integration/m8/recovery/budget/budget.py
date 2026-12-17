@@ -130,9 +130,14 @@ def corrected(plan):
     require_object(plan, "public plan")
     if plan.get("evidence") != "public-timed-2":
         raise ValueError("corrected budgeting requires public TIMED 2 evidence")
-    digest(plan, "candidate_binding_sha256")
-    digest(plan, "timed_2_sha256")
-    digest(plan, "independent_budget_review_sha256")
+    evidence_bindings = {
+        field: digest(plan, field)
+        for field in (
+            "candidate_binding_sha256",
+            "timed_2_sha256",
+            "independent_budget_review_sha256",
+        )
+    }
     bindings = require_object(plan.get("role_bindings"), "role_bindings")
     if set(bindings) != set(ROLES):
         raise ValueError("provide bindings for all D/R/F roles")
@@ -191,7 +196,8 @@ def corrected(plan):
     storage = require_object(plan.get("storage"), "storage")
     if storage.get("path_kind") != "isolated_encrypted":
         raise ValueError("budget credit requires an isolated encrypted path")
-    digest(storage, "public_dummy_custody_recovery_sha256")
+    custody_field = "public_dummy_custody_recovery_sha256"
+    evidence_bindings[custody_field] = digest(storage, custody_field)
     if storage.get("verification") != "independent_public_dummy_pass":
         raise ValueError("budget credit requires independent public dummy verification")
     available = min(
@@ -199,6 +205,10 @@ def corrected(plan):
         measure(storage, "physical_backing_free_bytes", integer=True),
     )
     return {
+        "result_scope": "arithmetic_on_supplied_inputs",
+        "evidence_authenticated": False,
+        "readiness_assessed": False,
+        "supplied_evidence_bindings": evidence_bindings,
         "role_to_execution": role_map,
         "registered_designs": designs,
         "exact_review_edits": REVIEW_EDITS,
@@ -214,6 +224,7 @@ def corrected(plan):
         "host_reserve_bytes": reserve,
         "required_storage_bytes": required_bytes,
         "available_storage_bytes": available,
+        "storage_capacity_scope": "supplied_protected_and_physical_backing_capacity_pair",
         "storage_capacity_ok": available >= required_bytes,
     }
 
@@ -224,7 +235,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.public_plan:
-            output = corrected(read_public_plan(args.public_plan.read_text(encoding="utf-8")))
+            raw = args.public_plan.read_bytes()
+            output = corrected(read_public_plan(raw.decode("utf-8")))
+            output["input_sha256"] = hashlib.sha256(raw).hexdigest()
         else:
             output = historical()
         serialized = json.dumps(output, indent=2, allow_nan=False)

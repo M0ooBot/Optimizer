@@ -1,5 +1,11 @@
 import copy
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from budget import HOST_S, MISSION_S, corrected, historical, read_public_plan
 
@@ -66,6 +72,43 @@ class BudgetTests(unittest.TestCase):
         self.assertTrue(output["storage_capacity_ok"])
         self.assertTrue(output["host_time_limit_ok"])
         self.assertTrue(output["mission_limits_ok"])
+
+    def test_cli_seals_exact_public_plan_bytes_and_labels_result(self):
+        plan = public_dummy()
+        plan["candidate_binding_sha256"] = "1" * 64
+        plan["timed_2_sha256"] = "2" * 64
+        plan["independent_budget_review_sha256"] = "3" * 64
+        plan["storage"]["public_dummy_custody_recovery_sha256"] = "4" * 64
+        raw = (json.dumps(plan, indent=2) + "\n").replace("\n", "\r\n").encode("utf-8")
+        calculator = Path(__file__).with_name("budget.py")
+        with tempfile.TemporaryDirectory() as directory:
+            plan_path = Path(directory, "public-plan.json")
+            plan_path.write_bytes(raw)
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", str(calculator), str(plan_path)],
+                capture_output=True,
+                check=True,
+                text=True,
+            )
+        output = json.loads(result.stdout)
+        self.assertEqual(output.pop("input_sha256"), hashlib.sha256(raw).hexdigest())
+        self.assertEqual(output, corrected(plan))
+        self.assertEqual(output["result_scope"], "arithmetic_on_supplied_inputs")
+        self.assertFalse(output["evidence_authenticated"])
+        self.assertFalse(output["readiness_assessed"])
+        self.assertEqual(
+            output["supplied_evidence_bindings"],
+            {
+                "candidate_binding_sha256": "1" * 64,
+                "timed_2_sha256": "2" * 64,
+                "independent_budget_review_sha256": "3" * 64,
+                "public_dummy_custody_recovery_sha256": "4" * 64,
+            },
+        )
+        self.assertEqual(
+            output["storage_capacity_scope"], "supplied_protected_and_physical_backing_capacity_pair"
+        )
+        self.assertTrue(output["storage_capacity_ok"])
 
     def test_collapsed_and_extra_parent_counts(self):
         plan = public_dummy()
