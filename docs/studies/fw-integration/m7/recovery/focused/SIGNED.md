@@ -2,6 +2,8 @@
 
 Use the registered 48 signed settings and their 24 prerequisite roles on each public wing. Each of the five configurations gets fresh parents. Compare stock-direct-v1 with stock-direct-v2 first. Then compare the powered, roll and combined switches separately against stock-direct-v2. Use the registered physical cases at 8 and 10 m/s, both signs, low, nominal and high pitch, and OFF, LEVEL, FULL and STEADY parents. A projection or a focused partial mission offers no full-screen qualification. [Recovery decisions](../STATUS.md), [pinned focused plan](README.md)
 
+For separately approved one-arm executions of the signed or sign-control stage, use the [checkpoint procedure](CHECKPOINTS.md).
+
 ## Before a dispatch window
 
 Both sealed previews independently yield 48 signed settings, 24 prerequisites and these maximum total starts per arm.

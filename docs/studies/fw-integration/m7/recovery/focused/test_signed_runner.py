@@ -25,7 +25,7 @@ def test_signed_admission_checks_calibrated_destination_before_staging(tmp_path,
         filesystem=calibration.filesystem_binding(output),
     )
     stub = tmp_path / "calibration.json"
-    args = SimpleNamespace(wing="b06", output=output, signed_calibration=stub)
+    args = SimpleNamespace(wing="b06", stage="signed", arm=None, output=output, signed_calibration=stub)
     direct = {str(index): 9 if index < 48 else 12 for index in range(72)}
     ceilings = {arm: direct.copy() for arm in ARMS}
     ceilings[ARMS[2]]["48"] = 3
@@ -41,7 +41,8 @@ def test_signed_admission_checks_calibrated_destination_before_staging(tmp_path,
         admit(changed)
     assert list(output.iterdir()) == []
     monkeypatch.setattr("signed_admission.shutil.disk_usage", lambda _path: SimpleNamespace(free=9 * GiB))
-    assert admit(reviewed)["filesystem"] == reviewed["filesystem"]
+    _, filesystem = admit(reviewed)
+    assert filesystem == reviewed["filesystem"]
     receipt = json.loads((output / "signed-admission.json").read_bytes())
     assert receipt["free_before_staging"] == 9 * GiB and receipt["calibration"] == reviewed
     assert receipt["conservative_prestage_estimate"]["arms"][ARMS[2]]["starts_bound"] == 720
@@ -179,3 +180,115 @@ def test_signed_projection_reports_native_failure_without_parent_authority():
     assert "outcome" not in baseline["roll"]
     assert signed["roll"]["outcome"] == "native_balance_failure"
     assert signed["roll"]["assessment"] == "unresolved"
+
+
+def test_three_slot_real_ready_queue_accepts_reversed_completion_without_overclaim(tmp_path, monkeypatch):
+    from concurrent.futures import Future
+    from time import perf_counter
+
+    from planeopt import fw_m5_pool, fw_m5_schedule, fw_successor_mission
+
+    output = tmp_path / "arm"
+    output.mkdir()
+    roles = ["first", "second", "third", "fourth"]
+    roster = [dict(id=key, phase="fast", mode="level", primary=True, dispatch_gap=None,
+                   w4_nominal=False, seed=None, condition={}) for key in roles]
+    plan = SimpleNamespace(
+        mission=dict(launch=[{"speed_m_s": 8.}], forward="forward"), roster=roster,
+        preview=dict(aliases={}, opening=[], cases=[dict(case_id=key, max_native_invocations=12) for key in roles]),
+    )
+    options = dict(budget=6784, diagnostics=dict(vsm=None, flow5=False), configuration=ARMS[0],
+                   design=tmp_path, catalog_dir=tmp_path, avl_command="never")
+    storage = dict(filesystem=calibration.filesystem_binding(output), reserve_bytes=2 * GiB,
+                   estimated_case_bytes=4096, estimated_attempt_bytes=4096)
+    policy = dict(workers=3, cpu_slots=8, worker_memory_mib=6784)
+    starts, finishes, outstanding = [], [], {}
+    monkeypatch.setattr("signed_admission.shutil.disk_usage", lambda _path: SimpleNamespace(free=9 * GiB))
+
+    class Slot:
+        def __init__(self, pid):
+            self._pid = pid
+            self.closed = False
+
+        @property
+        def pid(self):
+            if self.closed:
+                raise ValueError("process object is closed")
+            return self._pid
+
+    class Pool:
+        def __init__(self, _methods, _initializer, args, *, workers, cpu_slots, memory_mib, **_kwargs):
+            assert (workers, cpu_slots, memory_mib) == (3, 8, 6784)
+            assert args[0]["mission_run_id"] == "focused-" + "a" * 32
+            self._slots = [(Slot(pid), None) for pid in (101, 102, 103)]
+            self.events = []
+            self.peak_rss_bytes = self.peak_idle_rss_bytes = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, kind, *_args):
+            assert not outstanding
+            self.events.append(dict(event="pool_cleanup", interrupted=kind is not None, forced=False))
+            for process, _ in self._slots:
+                process.closed = True
+
+        def submit(self, scope, operation, *_args, memory_mib):
+            assert operation == "case" and memory_mib == 1792
+            key, = scope
+            slot = next(pid for pid in (101, 102, 103) if pid not in outstanding.values())
+            job = str(scope)
+            self.events.append(dict(event="pool_submit", job=job, memory_mib=memory_mib, cpus=1))
+            future = Future()
+            outstanding[future] = slot
+            starts.append(key)
+            claim = len(outstanding) * memory_mib
+            self.events.append(dict(event="pool_start", job=job, slot_pid=slot, reserved_cpus=len(outstanding),
+                                    reserved_memory_mib=claim, idle_memory_mib=0, total_accounted_memory_mib=claim,
+                                    outstanding_host_memory_mib=claim, available_host_memory_mib=12000))
+            future.case = key
+            future.job = job
+            future.events = self.events
+            return future
+
+    def finish_last(in_flight, *_args, **_kwargs):
+        future = next(reversed(in_flight))
+        key = future.case
+        finish = dict(event="pool_finish", job=future.job, slot_pid=outstanding.pop(future), worker_pid=201)
+        future.events.append(finish)
+        finishes.append(key)
+        row = dict(execution="dispatched", phase="fast", counts={}, state={"status": "supported"})
+        future.set_result((dict(identity="worker-identity", identity_data={}, records={key: row}),
+                           {key: {"attempts": {}}}, dict(started=perf_counter(), finished=perf_counter())))
+        return {future}, set(in_flight) - {future}
+
+    monkeypatch.setattr(fw_m5_pool, "RequestPool", Pool)
+    monkeypatch.setattr(fw_m5_schedule, "wait", finish_last)
+    monkeypatch.setattr(fw_m5_schedule, "run_flow5", lambda *args, **kwargs: {})
+    monkeypatch.setattr(fw_successor_mission, "merge_mission_batches", lambda _mission, batches, **_kwargs: {
+        "records": {key: row for batch in batches for key, row in batch["records"].items()},
+    })
+    result = invoke_cases(plan, set(roles), None, options, output, 5, lambda: True, signed_storage=storage,
+                          reservation={"holder_pid": 10}, worker_policy=policy,
+                          worker_mission_run_id="focused-" + "a" * 32)
+    assert set(result.mission["records"]) == set(roles)
+    assert starts == roles and finishes == ["third", "fourth", "second", "first"]
+    receipt = json.loads((output / "pool-exit.json").read_bytes())
+    readback = json.loads((output / "pool-readback.json").read_bytes())
+    assert receipt["cleanup_confirmed"] and receipt["pool_slot_pids"] == [101, 102, 103]
+    assert readback["peak_active_jobs"] == readback["declared_workers"] == 3
+    assert readback["peak_reserved_memory_mib"] == readback["peak_accounted_memory_mib"] == 5376
+    assert readback["started_and_finished"] == len(roles) and readback["cleanup_confirmed"]
+    events = [json.loads(line) for line in (output / "events.jsonl").read_text().splitlines()]
+    admissions = [event for event in events if event["event"] == "signed_storage_admitted"]
+    assert len(admissions) == 4 and all(
+        event["concurrent_cases"] == 3 and event["required_bytes"] == 2 * GiB + 39 * 4096
+        for event in admissions
+    )
+
+    from signed_admission import verify_pool_execution
+    pool_events = receipt["pool_events"]
+    rejected = [dict(event, available_host_memory_mib=1) if event["event"] == "pool_start" else event
+                for event in pool_events]
+    with pytest.raises(ValueError, match="exceeded admitted CPU or memory"):
+        verify_pool_execution(rejected, receipt["pool_slot_pids"], policy)
