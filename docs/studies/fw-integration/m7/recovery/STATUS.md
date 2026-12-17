@@ -99,3 +99,11 @@ I accept the [B06 focused signed evidence](checkpoints/README.md) at `e58a201fd9
 Direct v1 to direct v2 and direct v2 to roll-only v2 preserved every signed margin and governor on this matrix. There was no reduction in starts for roll-only. Keep direct v2 and the isolated roll control in the public review pending B19. Each powered contrast changed 36 margins by up to 0.001326933° and changed four of eight historical governor identities relative to direct v2. Four former differences no longer occur. Preserve the exact-sign hold at `7a81f41b` on powered and combined v2.
 
 Git automatic repacking overlapped the B06 combined signed run. Memory checks recorded no limit event, and the complete readback and cleanup passed. Exclude that run from speed estimates. Keep all focused data separate from service timing. B19 is next.
+
+## Both pitch groups · 2026-12-17 10:02:29 UTC
+
+The [B19 pitch report and 33-role ledger](checkpoints/README.md) at `dfc2aa1bcc943b7ecd5aec059adae9a13cf7f8c2` close the two focused pitch groups. Independent review reconciled all 285 B19 attempts and all four contrasts. B19 repeated all 16 archived reversals on powered-only and combined v2, with maximum absolute pitch change 0.000189033 N·m at design-expected established launch FULL. Across both wings each powered contrast reproduced all 33 directions, 17 positive to negative and 16 negative to positive, in agreement with all four historical pairs per wing. No transition involved an exact zero. Keep both switches off.
+
+B19 direct v1 to direct v2 changed no signs and differed by at most 2.516 × 10⁻¹⁶ N·m. Roll-only v2 matched all 16 direct-v2 pitch observations exactly. All 33 focused roles now have five observations. The wider installed roles, signs, support and delivery remain open. Finish B19 signed evidence before determining eligibility for complete public screens.
+
+For developmental correctness checks only, permit the pinned wheel's ordinary atomic loose-file saver on private Linux storage plus a separately measured post-receipt tree verification and both client readbacks. Keep the ordinary committed event, reply, flush, verified reopening and client reads separate. Require reviewed admission and deployment bindings, capacity and monitored cleanup. No in-service durability, performance or adoption credit follows from this choice.
