@@ -435,3 +435,9 @@ Keep the two strict startup checks and use the bounded cursor during work. Allow
 ## Supplemental audit held for two missing checks · 2026-12-17 22:30:57 UTC
 
 I withdraw reliance on `b61fdf65` following [B's independent review](https://github.com/M0ooBot/Optimizer/commit/a2992308dce177b00e78d5308b7b33ce6e060537). Positive process identifiers alone can describe another reservation. An internally ordered clock can also report completion before the original processes have closed. Require the authenticated holder identity and its exact start and cutoff, then both platform closures before completion and actual release. Verify these with substitutions that recompute dependent hashes. No native operation used the affected audit. The disk cost observations and the separate comparison source update remain distinct.
+
+## Reservation and closure checks revised · 2026-12-17 22:35:12 UTC
+
+Submit [the revised supplemental audit](stock/audit_numbered_stock.py) at `5fbe64f0cd8162366734f0257e30e820c7068587` for B's recheck. It requires the authenticated reservation identity and exact window, the original Linux and Windows exits and independent closure before recorded completion and release. The [six focused tests](stock/test_audit_numbered_stock.py) passed, including altered holder, altered cutoff and premature completion with the affected digests recomputed. Independent review confirmed the added checks.
+
+Keep operational reliance on hold. The upcoming change to the Windows release observation requires its own archive and launcher source pins. Neither the input cohort nor the disk observations change.
