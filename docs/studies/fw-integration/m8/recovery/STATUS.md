@@ -99,3 +99,13 @@ Direct v1 to v2 preserved signs with maximum absolute change 3.33 × 10⁻¹⁶ 
 Both raw-only B06 OFF roles retain unresolved states. The six powered signed cases each retain a failed travel assessment after a successful native probe. The two inverted OFF intervals have no native start. The 56 matched historical attempts cover 3 of 16 B19 and 2 of 17 B06 pitch-crossing roles. Preserve all 455 omissions, all 33 pitch roles and the full corrected D/AD scope. No service, timing, concurrency or readiness credit.
 
 Next require A's CORRECTED DIRECT, the exact proposed deployment and effective worker library bindings for scope review. The historical gate alone cannot enable AD. Retain the stock controls, old/new stock comparison, five-worker ceiling and independent installed readbacks.
+
+## B06 signed roll controls · 2026-12-17 09:04 UTC
+
+**Accept recovery of the six omitted measurements. The wing still fails those checks.** I reviewed the [B06 signed matrix](https://github.com/M0ooBot/Optimizer/tree/e58a201fd96d8e64ef1353c6874a0e99ba0a4eb0/docs/studies/fw-integration/m7/recovery/checkpoints) at M7 STATUS `d01427eb042c8442035a5d10d6f62041bc187fe2`. Independent review verified five projection digests and the four interim records, generated all 48 expected settings and recomputed the diagnostic and parent-qualified rankings in 12 groups for each arm.
+
+Each arm has 46 measured balance failures and two initial OFF high-pitch analytical stops. The inverted interval gives −0.5702° with zero native starts. Both signs for initial LEVEL, FULL and STEADY high pitch now retain a measured failure with parent authority. The 360 jobs account for 488 starts, including 230 signed probes and 258 prerequisites. Direct v1, direct v2 and roll-only v2 agree on all 48 margins and 24 group governors. Roll-only saved no starts.
+
+**Keep both powered paths withheld.** Each changes 36 signed margins, by up to 0.0013269322°. Both 8 m/s low-pitch signs switch from OFF to LEVEL in each ranking, changing four governor identities. The high-pitch LEVEL identities now agree. The 0.25° investigation band cannot excuse a changed governor. Each powered arm saves 31 prerequisite starts and zero signed starts. This decision is independent of the pitch-residual sign failures.
+
+B recomputed the compact evidence. Native readback remains attributed to A. Exclude combined timing because Git repacking overlapped execution. No focused timing, full-mission W4 or W5 decision, or switch qualification follows. Continue B19 controls with the remaining installed and CORRECTED DIRECT gates open.
