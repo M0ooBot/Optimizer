@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[6]
 STUDY = "docs/studies/fw-integration/m7/recovery"
 TREE = ("dff9b075663cfed8020e7e8de3652e3a7ba42962", "stock/verify_tree.py",
         "0d75f13402f05d4be1e459e52577ca4a8dabd1bc8a567d56f3581cba6c872ff2")
-UI = ("598f7da5ba05b252c1c27f4c0596127ff8a2cd7d", "stock/ui_readback.py",
-      "813506e2628551aa77b8f4c258dd5a946979667dd4cd9c4c900a4bcbee4398c2")
+UI = ("c658e3b23a74e39d192924a181ba5e6a406e0fb5", "stock/ui_readback.py",
+      "a98ae85318a10f52b899374064f064e090afb3cacaf1828f941af39a33484113")
 HISTORY = ("dfc2aa1bcc943b7ecd5aec059adae9a13cf7f8c2", "checkpoints/historical-sign-continuity.json",
            "d8222ab8a7ab325d24ca139fe58ed9c521223002c5e6738063bf237910883831")
 POLICY = "a9cf3ddfd53b094db65d0f715af649589aecbd1a"
@@ -30,7 +30,7 @@ CONTROLLER = "77b5f6d828de687138a4f37643c4a15aa6ce4f636c7ca0af26e9b27a25ee248c"
 SUPERVISOR = "43c7c3a2696c88a631ebe6449040b535bbcc2496"
 TRUSTED = "trusted-development"
 PREFLIGHT_SHA = "79eef65677328690e22aa9e2bd89db591c7f028110c046638158e8894ce3a4bd"
-CLOSURE_HELPER_SHA = "12253d4547a98649d0f7ad7e746d12085549b02d92c96d2835345df756bc31a3"
+CLOSURE_HELPER_SHA = "8400ac2211c4ec59fdc2839ce78163e53a3b1375fb2aeb1d3dbe62047b798dee"
 MCP_DRIVER = "27569adb4caa98a6d343da0e02b49989e1fbe8f30caab76f66968b8ef3c31d37"
 POSTCHECKS = ("tree-capture", "mcp-reader", "plane-ui", "tree-recheck")
 READER_OUTPUT = {"tree-capture": "reader/tree-receipt.json", "tree-recheck": "reader/tree-receipt.json",
