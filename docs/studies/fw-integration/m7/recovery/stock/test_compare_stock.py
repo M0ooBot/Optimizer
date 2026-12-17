@@ -465,7 +465,7 @@ class ComparisonTests(unittest.TestCase):
             cleared = dict(scope_present=False, known_remaining=[], scope_remaining=[],
                            unresolved_tids=[], unresolved_pids=[])
 
-            def review(samples, closing, closing_gate=gate):
+            def review(samples, closing, closing_gate=gate, *, closure_extras=None):
                 watched = seal("watch.json", compare.encode(closing_gate))
                 result = dict(receipt["result"], final_resource_sample={"independent_observer": closing_gate})
                 terminal = dict(receipt, result=result)
@@ -476,7 +476,7 @@ class ComparisonTests(unittest.TestCase):
                               terminal_sha256=bound_terminal, evidence={"admission.json": admission, "watch.json": watched,
                                                                       "observations.jsonl": ledger},
                               thread_closure=closing, at_ns=8, utc_ns=108, **identity, **policy)
-                pin = seal("closure.json", compare.encode(closed))["sha256"]
+                pin = seal("closure.json", compare.encode(closed | (closure_extras or {})))["sha256"]
                 return compare.reviewed_phase_terminal(terminal, dict(sha256=bound_terminal, closure_sha256=pin),
                                                        path, compare.review_closure)
 
@@ -490,11 +490,28 @@ class ComparisonTests(unittest.TestCase):
                     dict(tid=108, start_ticks=78, proof="zombie", thread_owner=None)],
                 new_process_owners=[dict(pid=106, start_ticks=76, parent_pid=101, parent_start_ticks=70)]))
             self.assertEqual(review([first, ephemeral, dict(sample, at_ns=4)], cleared), expected)
-            with self.assertRaisesRegex(compare.ComparisonError, "contradictory retired thread ownership"):
-                wrong = deepcopy(ephemeral)
-                wrong["thread_census"]["thread_retirements"][0]["thread_owner"] = {
-                    "tgid": 101, "leader_start_ticks": 70}
+            for diagnostic in (None, {"reason": "synthetic held membership"}):
+                with self.subTest(diagnostic=diagnostic), self.assertRaisesRegex(
+                        compare.ComparisonError, "closure carries a membership failure"):
+                    review([first, sample], cleared, closure_extras={"membership_failure": diagnostic})
+            wrong = deepcopy(ephemeral)
+            wrong["thread_census"]["thread_retirements"][0]["thread_owner"] = {
+                "tgid": 101, "leader_start_ticks": 70}
+            with self.assertRaisesRegex(compare.ComparisonError, "exact thread witness"):
                 review([first, wrong, dict(sample, at_ns=4)], cleared)
+            wrong["thread_census"]["process_sightings"].append(106)
+            with self.assertRaisesRegex(compare.ComparisonError, "contradictory retired thread ownership"):
+                review([first, wrong, dict(sample, at_ns=4)], cleared)
+            missing = deepcopy(ephemeral)
+            missing["thread_census"].update(observed_tids=[101, 108], retired_tids=[108],
+                                            thread_retirements=missing["thread_census"]["thread_retirements"][1:])
+            with self.assertRaisesRegex(compare.ComparisonError, "exact thread witness"):
+                review([first, missing, dict(sample, at_ns=4)], cleared)
+            missing["thread_census"]["process_sightings"].append(106)
+            self.assertEqual(review([first, missing, dict(sample, at_ns=4)], cleared), expected)
+            through_live_thread = dict(sample, thread_census=dict(census, observed_pids=[101],
+                                                                 process_sightings=[101, 107]))
+            self.assertEqual(review([first, through_live_thread], cleared), expected)
             for altered in (
                     {key: value for key, value in sample.items() if key != "thread_census"},
                     dict(sample, thread_census=dict(census, retired_tids=[])),
@@ -610,21 +627,21 @@ class ComparisonTests(unittest.TestCase):
         leader = {(103, 81): (103, 81)}
         replay = compare.CensusReplay(supervisor)
         replay.join(first | leader, start, empty, empty, parents)
-        replay.join(first, start, empty, dict(threads={103: (81, (103, 81))}, processes={}), {})
+        replay.join(first, start, empty, dict(threads={103: (81, (103, 81), "zombie")}, processes={}), {})
         with self.assertRaisesRegex(compare.ComparisonError, "restores a retired"):
             replay.join(first | leader, start, empty, empty, {})
 
-        shutdown = dict(threads={104: (84, (103, 81))}, processes={103: (81, None)})
+        shutdown = dict(threads={104: (84, (103, 81), "zombie")}, processes={103: (81, None, "group-pidfd-exited")})
         for prior, intra, current, groups, owner_rows, expected in (
                 (shutdown, empty, root | {(104, 89): (104, 89)}, {(101, 70), (104, 89)},
                  {(104, 89): (101, 70)}, "contradictory task ID"),
-                (empty, dict(threads={}, processes={104: (84, None)}), first, start, {(104, 84): (101, 70)},
+                (empty, dict(threads={}, processes={104: (84, None, "group-pidfd-exited")}), first, start, {(104, 84): (101, 70)},
                  "contradictory process and thread"),
-                (empty, dict(threads={103: (79, None)}, processes={}), first, start, {}, "contradictory task ID"),
+                (empty, dict(threads={103: (79, None, "zombie")}, processes={}), first, start, {}, "contradictory task ID"),
                 (empty, empty, root | {(104, 84): (101, 70)}, start, {}, "changes the owner"),
-                (dict(threads={104: (84, (101, 70))}, processes={103: (81, None)}), empty, root, set(root), {},
+                (dict(threads={104: (84, (101, 70), "zombie")}, processes={103: (81, None, "group-pidfd-exited")}), empty, root, set(root), {},
                  "prior retirements"),
-                (shutdown, dict(threads={104: (84, (101, 70))}, processes={}), root, set(root), {},
+                (shutdown, dict(threads={104: (84, (101, 70), "zombie")}, processes={}), root, set(root), {},
                  "conflicting same-sample and prior thread ownership")):
             with self.subTest(prior=prior, intra=intra), self.assertRaisesRegex(compare.ComparisonError, expected):
                 initial().join(current, groups, intra, prior, owner_rows)
@@ -642,8 +659,9 @@ class ComparisonTests(unittest.TestCase):
         parent, child = (107, 72), (109, 74)
         live = {origin: origin}
         empty = dict(threads={}, processes={})
-        exited = dict(processes={107: (72, None), 109: (74, None)},
-                      threads={109: (74, child), 111: (80, None)})
+        exited = dict(processes={107: (72, None, "group-pidfd-exited"),
+                                 109: (74, None, "group-pidfd-exited")},
+                      threads={109: (74, child, "zombie"), 111: (80, None, "zombie")})
 
         def initial():
             replay = compare.CensusReplay({"pid": origin[0], "start_ticks": origin[1]})
@@ -658,7 +676,45 @@ class ComparisonTests(unittest.TestCase):
             with self.subTest(forged=forged), self.assertRaisesRegex(compare.ComparisonError, "process lineage"):
                 initial().join(live, {origin}, exited, empty, forged)
         with self.assertRaisesRegex(compare.ComparisonError, "retired thread ownership"):
-            initial().join(live, {origin}, exited | {"threads": {111: (80, (104, 72))}}, empty, valid)
+            initial().join(live, {origin}, exited | {"threads": {111: (80, (104, 72), "zombie")}}, empty, valid)
+
+    def test_v2_replay_keeps_absence_after_repeated_unreaped_observations(self):
+        root, task = (101, 70), (105, 80)
+        empty = dict(threads={}, processes={})
+        for role, owner, exited_proof in (("threads", root, "zombie"),
+                                          ("processes", None, "group-pidfd-exited")):
+            with self.subTest(role=role):
+                replay = compare.CensusReplay({"pid": root[0], "start_ticks": root[1]})
+                live = {root: root}
+                groups = {root}
+                witness = {task: root} if role == "processes" else {}
+                unreaped = empty | {role: {105: (80, owner, exited_proof)}}
+                absent = empty | {role: {105: (80, owner, "absent")}}
+                replay.join(live, groups, unreaped, empty, witness)
+                replay.join(live, groups, unreaped, empty, {})
+                replay.join(live, groups, absent, empty, {})
+                with self.assertRaisesRegex(compare.ComparisonError, "absent task generation"):
+                    replay.join(live, groups, unreaped, empty, {})
+                reused = (105, 85)
+                new_live = live | {reused: reused if role == "processes" else root}
+                if role == "processes":
+                    groups = groups | {reused}
+                    witness = {reused: root}
+                replay.join(new_live, groups, empty, empty, witness)
+
+    def test_v2_replay_includes_retired_thread_owner_in_generation_conflicts(self):
+        root, prior_group, new_group = (101, 70), (106, 76), (106, 86)
+        live = {root: root}
+        empty = dict(threads={}, processes={})
+        retired = dict(processes={106: (76, None, "group-pidfd-exited")},
+                       threads={107: (77, prior_group, "zombie")})
+        replay = compare.CensusReplay({"pid": root[0], "start_ticks": root[1]})
+        replay.join(live, {root}, retired, empty, {prior_group: root})
+        repeated_thread = empty | {"threads": retired["threads"]}
+        replay.join(live, {root}, repeated_thread, empty, {})
+        with self.assertRaisesRegex(compare.ComparisonError, "contradictory task ID generations"):
+            replay.join(live | {new_group: new_group}, {root, new_group}, repeated_thread, empty, {new_group: root})
+        replay.join(live | {new_group: new_group}, {root, new_group}, empty, empty, {new_group: root})
 
     def test_reviewed_registrations_bind_the_exact_renewal_and_lineage(self):
         original_pin = compare.ORIGINAL_REGISTRATIONS

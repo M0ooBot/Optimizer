@@ -232,7 +232,7 @@ def retirement_rows(rows, name, *, prior=False):
                         and (owner["tgid"] != member or owner["leader_start_ticks"] == ticks),
                         "Observer census has malformed thread retirement ownership")
                 owner = (owner["tgid"], owner["leader_start_ticks"])
-        proven[member] = (ticks, owner)
+        proven[member] = (ticks, owner, row["proof"])
     require(list(proven) == sorted(proven), "Observer census retirement proofs must be ordered")
     return proven
 
@@ -302,6 +302,10 @@ def verify_thread_census(sample, supervisor, cpus, *, first=False):
     require(isinstance(prior, dict) and set(prior) == {"processes", "threads"},
             "Observer census lacks both prior retirement partitions")
     prior = {name: retirement_rows(rows, name, prior=True) for name, rows in prior.items()}
+    thread_groups = set(by_leader.items()) | {owner for part in (intra, prior)
+                                               for _, owner, _ in part["threads"].values() if owner is not None}
+    require(all(pid in sightings or (pid, ticks) in thread_groups for pid, ticks in parents),
+            "Observer census lacks the exact thread witness for a newly resolved group")
     if first:
         require(observed == pids == sightings == {supervisor_pid} and not any(intra.values())
                 and not any(prior.values()) and not parents,
@@ -316,8 +320,8 @@ class CensusReplay:
         self.root = (supervisor["pid"], supervisor["start_ticks"])
         self.active_threads = {}
         self.active_processes = set()
-        self.departed_threads = set()
-        self.departed_processes = set()
+        self.departed_threads = {}
+        self.departed_processes = {}
         self.owners = {}
         self.leaders = set()
         self.generations = {}
@@ -326,32 +330,35 @@ class CensusReplay:
         missing_threads = {tid: (ticks, self.active_threads[tid, ticks])
                            for tid, ticks in self.active_threads.keys() - threads.keys()}
         missing_processes = {pid: (ticks, None) for pid, ticks in self.active_processes - processes}
-        require(missing_threads == prior["threads"] and missing_processes == prior["processes"],
+        require(missing_threads == {tid: entry[:2] for tid, entry in prior["threads"].items()}
+                and missing_processes == {pid: entry[:2] for pid, entry in prior["processes"].items()},
                 "Observer census prior retirements differ from the previous active identities")
         require(all(self.owners.get(identity, owner) == owner for identity, owner in threads.items()),
                 "Observer census changes the owner of a persistent thread identity")
-        require(not self.departed_threads.intersection(threads)
-                and not self.departed_processes.intersection(processes | threads.keys()),
+        require(not self.departed_threads.keys() & threads.keys()
+                and not self.departed_processes.keys() & (processes | threads.keys()),
                 "Observer census restores a retired process or thread identity")
 
-        retired_processes = {(pid, tick) for part in (intra, prior) for pid, (tick, _) in part["processes"].items()
-                             if tick is not None}
-        retired_threads = {(tid, tick): owner for tid, (tick, owner) in intra["threads"].items() if tick is not None}
-        for tid, (tick, owner) in prior["threads"].items():
+        process_proofs = self.retirement_proofs(intra, prior, "processes", self.departed_processes)
+        thread_proofs = self.retirement_proofs(intra, prior, "threads", self.departed_threads)
+        retired_threads = {(tid, tick): owner for tid, (tick, owner, _) in intra["threads"].items()
+                           if tick is not None}
+        for tid, (tick, owner, _) in prior["threads"].items():
             require(retired_threads.setdefault((tid, tick), owner) == owner,
                     "Observer census reports conflicting same-sample and prior thread ownership")
-        leaders = processes | retired_processes
+        leaders = processes | process_proofs.keys()
         self.check_lineage(leaders, parents)
 
         # A retired leader thread may still name a group which has living siblings.
         # One reconciled sample may only bind one generation of a numeric task ID.
         identities = {}
-        for member, tick in (*leaders, *threads, *retired_threads, *parents.values()):
+        retired_owners = {owner for owner in retired_threads.values() if owner is not None}
+        for member, tick in (*leaders, *threads, *retired_threads, *retired_owners, *parents.values()):
             require(identities.setdefault(member, tick) == tick and tick >= self.generations.get(member, 0),
                     "Observer census has contradictory task ID generations")
         require(all(threads.get(identity, self.owners.get(identity, identity)) == identity for identity in leaders)
                 and all(identity == owner or identity not in self.leaders for identity, owner in threads.items())
-                and not retired_processes.intersection(processes | threads.keys())
+                and not process_proofs.keys() & (processes | threads.keys())
                 and not threads.keys() & retired_threads.keys(),
                 "Observer census has contradictory process and thread ownership or retirement")
         for identity, owner in retired_threads.items():
@@ -364,14 +371,29 @@ class CensusReplay:
         self.generations.update(identities)
         self.owners.update(threads)
         self.leaders.update(leaders)
-        self.departed_processes.update(retired_processes)
-        self.departed_threads.update(retired_threads)
+        self.departed_processes.update(process_proofs)
+        self.departed_threads.update(thread_proofs)
         self.active_processes = processes
         self.active_threads = threads
 
+    @staticmethod
+    def retirement_proofs(intra, prior, name, history):
+        sealed = {}
+        for partition in (intra, prior):
+            for member, (tick, _, proof) in partition[name].items():
+                if tick is None:
+                    continue
+                identity = (member, tick)
+                require(history.get(identity) != "absent" or proof == "absent",
+                        "Observer census observes an absent task generation after retirement")
+                # If both partitions record a generation, retain its strongest evidence.
+                if sealed.get(identity) != "absent":
+                    sealed[identity] = proof
+        return sealed
+
     def check_lineage(self, leaders, parents):
         anchored = self.active_processes | {self.root}
-        require(parents.keys() == leaders - anchored - self.departed_processes,
+        require(parents.keys() == leaders - anchored - self.departed_processes.keys(),
                 "Observer census lacks the exact new process lineage witnesses")
         children = {}
         for identity, parent in parents.items():
@@ -405,12 +427,18 @@ def verify_terminal_resources(receipt):
                 observed_memory_events=gate["memory_events"], swap_current_bytes=terminal["swap_current_bytes"])
 
 
-def verify_thread_closure(profile, receipt, closure):
+def verify_membership_closure(closure):
+    require(closure["status"] == "observed_clear" and closure["issue"] is None
+            and "membership_failure" not in closure, "Observer closure carries a membership failure or hold")
     closing = closure.get("thread_closure")
     remaining = {"known_remaining", "scope_remaining", "unresolved_tids", "unresolved_pids"}
     require(isinstance(closing, dict) and set(closing) == {"scope_present", *remaining}
             and type(closing["scope_present"]) is bool and all(closing[key] == [] for key in remaining)
             and closure["processes_remaining"] == [], "Independent observer closure has unresolved survivors")
+
+
+def verify_thread_closure(profile, receipt, closure):
+    verify_membership_closure(closure)
     meta = closure["evidence"]["observations.jsonl"]
     require(set(meta) == {"sha256", "bytes"} and sha_pin(meta["sha256"])
             and type(meta["bytes"]) is int and 0 < meta["bytes"] <= 128 * 2**20,
