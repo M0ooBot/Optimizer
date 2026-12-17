@@ -255,6 +255,38 @@ class ObserverControls(TestCase):
                 observer.thread_census(path, binding, set(), pending)
             self.assertEqual(pending.tids, {104})
 
+    def test_membership_violation_preempts_a_later_verified_shutdown(self):
+        path = Path("/synthetic-retired-cgroup")
+        stock = observer.stock
+        binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "observer": {"pid": 105, "start_ticks": 91},
+                   "holder": {"pid": 109}, "observer_cpu": 7, "group": "/job", "invocation_id": PIN[:32],
+                   "affinity_policy": stock.TASKSET_POLICY, "cgroup_device": 1, "cgroup_inode": 2}
+        unit = {"InvocationID": PIN[:32], "ControlGroup": "/job", "MainPID": "101"}
+        census = {"observed_tids": [101, 103]}
+        member = {"pid": 103, "start_ticks": 80}
+        missing = FileNotFoundError(errno.ENOENT, "scope disappeared", str(path / "memory.current"))
+        with (patch.object(observer, "unit_state", return_value=unit),
+              patch.object(observer, "scope_limits"),
+              patch.object(stock, "member_group", return_value="/external"),
+              patch.object(stock, "identity_live", return_value=True),
+              patch.object(observer.os, "sched_getaffinity", return_value={7}, create=True),
+              patch.object(stock, "cgroup_events", return_value={}), patch.object(stock, "integer", return_value=0),
+              patch.object(observer, "watch_members") as members,
+              patch.object(observer, "monitor_memory", side_effect=missing) as memory,
+              patch.object(observer, "verified_shutdown", return_value=True) as shutdown):
+            for unknown, escaped in (([member], []), ([], [member])):
+                with self.subTest(unknown=unknown, escaped=escaped):
+                    members.return_value = (unknown, escaped, {}, census)
+                    with self.assertRaises(observer.ObservedMembershipViolation) as seen:
+                        observer.supervised_watch(UNIT, path, binding, {}, set(), set())
+                    self.assertEqual(seen.exception.details, {"unknown": unknown, "escaped": escaped, "memory_events": {},
+                                                              "thread_census": census})
+            memory.assert_not_called()
+            shutdown.assert_not_called()
+            members.return_value = ([], [], {}, census)
+            with self.assertRaises(observer.VerifiedShutdown):
+                observer.supervised_watch(UNIT, path, binding, {}, set(), set())
+
     def test_fallback_unit_query_exit_is_a_race_only_after_exact_main_identity_is_gone(self):
         binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "affinity_policy": observer.stock.TASKSET_POLICY}
         with (patch.object(observer, "unit_state", side_effect=observer.InactiveUnit("inactive unit")),

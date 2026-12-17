@@ -25,6 +25,14 @@ class VerifiedShutdown(ProcessLookupError):
     """The bound scope and its known processes and threads have stopped."""
 
 
+class ObservedMembershipViolation(stock.SupervisorError):
+    """An inherited-affinity observation found unknown or migrated members."""
+
+    def __init__(self, details):
+        super().__init__("Unknown or migrated process observed")
+        self.details = details
+
+
 def unit_state(unit):
     received = subprocess.check_output(("/usr/bin/systemctl", "--user", "--no-pager", "show",
                                         *(f"--property={key}" for key in FIELDS), "--", unit),
@@ -273,8 +281,12 @@ def watch_sample(unit, path, binding, baseline, known, known_threads=None, pendi
     stock.must(not any(events.get(key, 0) - baseline.get(key, 0) for key in stock.LIMIT_EVENTS)
                and stock.integer(path / "memory.swap.current") == 0, "Observed swap, memory charge limit or OOM event")
     unknown, escaped, affinity, census = watch_members(path, binding, known, known_threads, pending)
-    sample = {"unknown": unknown, "escaped": escaped, "memory_events": events, **monitor_memory(path)}
-    if binding.get("affinity_policy") == stock.TASKSET_POLICY:
+    sample = {"unknown": unknown, "escaped": escaped, "memory_events": events}
+    inherited = binding.get("affinity_policy") == stock.TASKSET_POLICY
+    if inherited and (unknown or escaped):
+        raise ObservedMembershipViolation(sample | {"thread_census": census})
+    sample.update(monitor_memory(path))
+    if inherited:
         quota = stock.cpu_bandwidth(path)
         stock.must(quota == binding["cpu_bandwidth"], "Observed effective CPU quota chain changed")
         independent = stock.locked_threads(binding["observer"]["pid"], {binding["observer_cpu"]},
@@ -454,7 +466,11 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
     issue = None
     root.mkdir(mode=0o700)
     with (root / "observations.jsonl").open("xb") as ledger:
-        details = supervised_watch(unit, path, binding, baseline, known, known_threads, pending)
+        try:
+            details = supervised_watch(unit, path, binding, baseline, known, known_threads, pending)
+        except ObservedMembershipViolation as error:
+            publish_watch(root, ledger, pin, str(error), error.details)
+            raise
         stock.must(not details["unknown"] and not details["escaped"], "Unexpected process at independent admission")
         publish_watch(root, ledger, pin, None, details)
         stock.preflight.write_json(root / "admission.json", binding)
@@ -469,7 +485,9 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
                 if details["unknown"] or details["escaped"]:
                     issue = issue or "Unknown or migrated process observed"
             except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
-                if isinstance(error, VerifiedShutdown) or (affinity_policy is None and not stock.identity_live(supervisor)):
+                if isinstance(error, ObservedMembershipViolation):
+                    details = error.details
+                elif isinstance(error, VerifiedShutdown) or (affinity_policy is None and not stock.identity_live(supervisor)):
                     break
                 issue = issue or (str(error) if isinstance(error, stock.SupervisorError) else type(error).__name__)
             publish_watch(root, ledger, pin, issue, details)
