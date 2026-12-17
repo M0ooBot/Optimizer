@@ -1,0 +1,29 @@
+{
+  "schema": "fw-m8-public-challenges-v1",
+  "full_missions": ["b19-centre-heavy", "b19-centre-taper", "b06-hinge"],
+  "challenges": [
+    {"id": "b19-centre-heavy", "parent": "b19", "edit": "centre_rate", "values": [2.2, 2.9, 3.6], "states": ["warm-expected.cruise.pack_forward.off", "design-high.launch.initial.level"]},
+    {"id": "b06-centre-light", "parent": "b06", "edit": "centre_rate", "values": [1.5, 2.2, 2.9], "states": ["warm-expected.cruise.pack_forward.off", "warm-high.launch.initial.level"]},
+    {"id": "b19-forward-cg", "parent": "b19", "edit": "battery", "placement": "pack_forward", "x_m": 0.072, "states": ["warm-expected.cruise.pack_forward.off", "warm-expected.cruise.pack_forward.level"]},
+    {"id": "b06-aft-cg", "parent": "b06", "edit": "battery", "placement": "pack_aft", "x_m": 0.160, "states": ["warm-expected.cruise.pack_aft.off", "warm-expected.fast.level"]},
+    {"id": "b06-washout-replay", "parent": "b06", "edit": "archived_washout", "washout_deg": 3.5, "historical": true, "states": ["warm-expected.cruise.pack_aft.off", "warm-expected.launch.established.level"]},
+    {"id": "b19-centre-taper", "parent": "b19", "edit": "centre_taper", "delta_root_mm": -12, "end_mm": 100, "states": ["warm-expected.cruise.pack_forward.off", "warm-expected.cruise.pack_aft.level"]},
+    {"id": "b06-centre-taper", "parent": "b06", "edit": "centre_taper", "delta_root_mm": 12, "end_mm": 100, "states": ["warm-expected.cruise.pack_forward.off", "warm-expected.launch.established.off"]},
+    {"id": "b19-fin-chord", "parent": "b19", "edit": "fin_chord", "start_fraction": 0.65, "tip_chord_factor": 1.15, "states": ["warm-expected.cruise.pack_forward.off", "warm-expected.cruise.pack_aft.level"]},
+    {"id": "b06-fin-chord", "parent": "b06", "edit": "fin_chord", "start_fraction": 0.65, "tip_chord_factor": 0.88, "states": ["warm-expected.cruise.pack_aft.off", "warm-expected.cruise.pack_aft.level"]},
+    {"id": "b06-hinge", "parent": "b06", "edit": "hinge", "fractions": [0.67, 0.75], "states": ["warm-expected.launch.initial.level.roll.minus.high", "warm-expected.launch.initial.level.roll.plus.high", "warm-expected.launch.established.off.roll.minus.low", "warm-expected.launch.established.off.roll.plus.low"]},
+    {"id": "b19-hinge", "parent": "b19", "edit": "hinge", "fractions": [0.68, 0.61], "states": ["warm-expected.launch.initial.off.roll.minus.nominal", "warm-expected.launch.initial.off.roll.plus.nominal"]},
+    {"id": "b19-inclined-thrust", "parent": "b19", "edit": "thrust_pitch", "pitch_deg": 5, "states": ["warm-expected.cruise.pack_forward.level", "warm-expected.launch.established.full"]},
+    {"id": "b06-forward-pusher", "parent": "b06", "edit": "installation_shift", "axis": "x", "delta_m": -0.025, "states": ["warm-expected.cruise.pack_forward.off", "warm-expected.cruise.pack_forward.level"]},
+    {"id": "b19-lateral-pusher", "parent": "b19", "edit": "installation_shift", "axis": "y", "delta_m": 0.012, "reject": "requires a bound centreline pusher", "states": []},
+    {"id": "b06-unequal-signed-stops", "parent": "b06", "edit": "stops", "left_deg": [-16, 20], "right_deg": [-16, 20], "reject": "disagrees with the locked", "states": []},
+    {"id": "b19-unequal-side-stops", "parent": "b19", "edit": "stops", "left_deg": [-20, 20], "right_deg": [-15, 15], "reject": "disagrees with the locked", "states": []}
+  ],
+  "asymmetric_control": {
+    "fixture": "b19-unequal-side-stops",
+    "pitch_deg": 10,
+    "requested_differential_magnitude_deg": 7,
+    "expected_remaining_deg": {"minus": -2, "plus": 3},
+    "expected_limiting_side": {"minus": "right", "plus": "left"}
+  }
+}
