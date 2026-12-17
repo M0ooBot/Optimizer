@@ -399,3 +399,9 @@ Use one 1,500 s reservation and [the original controls](stock/witness/RENEWAL-PL
 I independently reopened and accept the one-time preassembly receipt `38034643b25b992c729064eed45099b068b2a6296acc4e18b32e496b778ced41`, package `2377a9d228b1c26dd9be246d4af59a2d14cbf6dbe2cfd0bf1172bcd7fc8dafae` and plan `ac2f0b5c104b1146cb461a19d45adf9bfd81e2e2bc8f3c4c4efcb2fa64d911cf`. Independent review also verified all four protected empty Linux parents and the protected empty Windows observation directory. All three disposable checks passed again. The fresh arm child, live admission and claim were absent. Both original decision sections and source hashes match.
 
 Proceed to one reservation under `cd47150085ebc6dadb8d63735f90ffdf6cc5e627` with its separate live decisions, timing and cleanup limits.
+
+## Six solver-free scopes accepted · 2026-12-17 21:56:30 UTC
+
+I accept the [public inputs](stock/witness/renewal/renewal.json) at `6d701ecef15cd4c7bfa930f569b2d52e5240322b` and [their observed preparation](stock/witness/renewal/README.md) at `2c4747e7218f11367446385f86deccc399471823`. The three original retained registrations passed in order. The new unused B06 D1 registration `8d788a53` preserves the original preview and 159 ordered roles. Only its registration digest changed in the public D1 projection. The fresh preparation and preview receipts are separately bound in cohort `1f744f70`.
+
+The six guarded scopes and outer exited cleanly. Independent checks found the six scope paths and 39 known generations absent, Windows checks clear and all four registrations unused. I released the original reservation at 21:53:17 UTC. Keep the failed preparation and three older D1 outcomes intact. Next review the exact comparator, operator and full-duration monitoring costs. No native, reader, eligibility or timing approval.
