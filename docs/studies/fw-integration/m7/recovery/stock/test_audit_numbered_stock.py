@@ -39,7 +39,9 @@ class AuditTests(TestCase):
             "archive_input": {"roots": {"attempt": {"path": "/attempt"}, "watch": {"path": "/watch"},
                                         "outside": {"path": "/outside"}},
                               "refs": {"operator_request": "request", "accounting": "accounting", "finish": "finish",
-                                       "closure": "windows-close", "host_exit": "host-exit", "outside_teardown": "windows-outside"}},
+                                       "closure": "windows-close", "host_exit": "host-exit", "outside_teardown": "windows-outside",
+                                       "observer_admission": "admission", "operators_release": "release-response",
+                                       "release_checker_wait": "release-checker-wait"}},
             "approval": dict(phase="submit", wing="b06", configuration="stock-direct-v1",
                              registration_sha256="registration", observer_admission_sha256="admission",
                              operator_request_sha256="request", plan_sha256="plan", supervisor=supervisor,
@@ -90,6 +92,11 @@ class AuditTests(TestCase):
                             observer_wait_observed_utc_ns=8_000_000,
                             samples=[dict(utc_ns=value, known_pid_present=[], unreadable_candidates=0)
                                      for value in (9_000_000, 10_000_000)]),
+            "release-checker-wait": dict(schema="fw-m7-stock-numbered-native-release-check-wait-v1",
+                                         registration_sha256="registration", response_sha256="release-response",
+                                         actual_tool_exit_code=0, tool_wait_observed_utc_ns=3_000_000,
+                                         samples=[dict(utc_ns=value, original_absent=True, possible_survivor=False)
+                                                  for value in (3_100_000, 3_200_000)]),
             "native_completion_clock": dict(schema="fw-m7-native-outside-completion-clock-v1", utc_ns=11_000_000,
                                            monotonic_before_ns=11_000_000, monotonic_after_ns=11_200_000, holder_start_utc="start",
                                            holder_cutoff_utc="cutoff", holder_pid=31, holder_start_ticks=7,
@@ -108,7 +115,8 @@ class AuditTests(TestCase):
                               scope_plan_sha256="plan", launch_approval_sha256="approval",
                               windows_accounting_check_sha256="accounting", native_power_shell_helpers=3,
                               native_git_sessions=11, heartbeat_archive={"ordered_sha256": "ordered", "count": 81},
-                              detached_clock={"before": {"utc_ns": 13_000_000}})
+                              detached_clock={"before": {"utc_ns": 13_000_000}},
+                              windows_release_rendezvous={"checker_wait_sha256": "release-checker-wait"})
         self.archive = SimpleNamespace(
             parse=self.parse, review=Mock(return_value=archive_result),
             utc_ns=lambda key: {"start": 1_000_000, "other start": 1_100_000, "release time": 12_000_000,
@@ -204,6 +212,16 @@ class AuditTests(TestCase):
         clock["monotonic_after_ns"] = 10_350_000
         self.reseal_current_clock_and_release()
         with self.assertRaisesRegex(ValueError, "operator closure.*after outside completion"):
+            self.review()
+        self.archive.review.assert_not_called()
+
+    def test_late_windows_checker_absence_cannot_follow_a_completion(self):
+        poll = self.documents["release-checker-wait"]
+        poll["samples"][-1]["utc_ns"] = 11_500_000
+        pin = sha256(audit.canonical(poll)).hexdigest()
+        self.documents[pin] = poll
+        self.documents["archive_input"]["refs"]["release_checker_wait"] = pin
+        with self.assertRaisesRegex(ValueError, "original Windows release checker wait"):
             self.review()
         self.archive.review.assert_not_called()
 
