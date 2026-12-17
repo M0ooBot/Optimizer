@@ -129,16 +129,17 @@ The separate five-arm registration uses group SHA-256 faeb21f4b85c66f918e3cfa04f
 | Stock direct v1 | Authenticated interim | 16 of 16 | 75 / 75 |
 | Stock direct v2 | Authenticated interim | 16 of 16 | 75 / 75 |
 | Stock powered v2 | Authenticated interim | 16 of 16 | 30 / 30 |
-| Stock roll v2 | Pending | | |
+| Stock roll v2 | Authenticated interim | 16 of 16 | 75 / 75 |
 | Stock reduced v2 | Pending | | |
 
-After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated D1 at 09:11 UTC, D2 at 09:26 UTC and P2 at 09:33 UTC on 17 December 2026. Each readback checked 29 pool jobs, three observed slots, a peak queue-job overlap of three and the start and reap totals above. Each set of 16 selected pitch observations matches the sealed historical role roster, with zero unavailable or rejected observations. Each attempt ledger recorded zero raw-only starts and zero failed native invocations. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 15 Git children exited with zero survivors and every scope was inactive. The readbacks launched zero solver processes. [B19 D1 interim projection](b19-sign-direct-v1-interim.json) [B19 D2 interim projection](b19-sign-direct-v2-interim.json) [B19 P2 interim projection](b19-sign-powered-v2-interim.json)
+After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated D1 at 09:11 UTC, D2 at 09:26 UTC, P2 at 09:33 UTC and R2 at 09:48 UTC on 17 December 2026. Each readback checked 29 pool jobs, three observed slots, a peak queue-job overlap of three and the start and reap totals above. Each set of 16 selected pitch observations matches the sealed historical role roster, with zero unavailable or rejected observations. Each attempt ledger recorded zero raw-only starts and zero failed native invocations. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 15 Git children exited with zero survivors and every scope was inactive. The readbacks launched zero solver processes. [B19 D1 interim projection](b19-sign-direct-v1-interim.json) [B19 D2 interim projection](b19-sign-direct-v2-interim.json) [B19 P2 interim projection](b19-sign-powered-v2-interim.json) [B19 R2 interim projection](b19-sign-roll-v2-interim.json)
 
 | Binding | SHA-256 |
 | --- | --- |
 | Stock direct v1 configuration | e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c |
 | Stock direct v2 configuration | bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78 |
 | Stock powered v2 configuration | 970bed4743b3db4eadb5e356b86143834527d325e1b2b2f3df0a6d0f2ba00a21 |
+| Stock roll v2 configuration | de832b8c35959b296d0b4df1d38aea8af51273933c3e1a2d9a653c06430cd8f4 |
 | Applied B19 storage calibration | 1c4e823fae085b73ed265a36e4722d28a3d48d241965802254b39817014a7046 |
 | B19 D1 durable native compact | cd9139ef85752d80e8a9d2be209f64937b7dae8cdfde5b3a5c6c4cbd05cff673 |
 | B19 D1 path-free interim projection | 176971d6a770cde472be55a8e6409bb01a591a39d73c4da9416ef8e5895ec942 |
@@ -146,5 +147,7 @@ After native cleanup and separate readback GOs, the independent reader at 3629f6
 | B19 D2 path-free interim projection | 564c2e64116b86872b542b267e1f3fd9df55720e1911e6fbb25136a34694b251 |
 | B19 P2 durable native compact | 853c7a54b32b30b4ba9a3525aef432d978a0dbd0d90f77da311d5a7a59e68f5f |
 | B19 P2 path-free interim projection | c269def67d85f634582be21d4b57fb92038d9c6f1eff38c50bdcba4689333479 |
+| B19 R2 durable native compact | d0b3b20c7b288be4f913282917a9566a2d29488d595473f728ae08a61a837505 |
+| B19 R2 path-free interim projection | 087336ed7f501c82c6c471bb3ac3f26ae90024fb8b2972c566b3bc57b265e4c3 |
 
 The published interim projections match the verified reader outputs byte for byte and contain zero cross-arm comparisons. A five-arm comparison requires all five authenticated checkpoints.
