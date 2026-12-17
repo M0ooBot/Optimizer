@@ -119,3 +119,26 @@ The historical comparison changed eight governor identities at 8 m/s, covering b
 | 8 m/s high, minus and plus, diagnostic and parent-qualified (4) | LEVEL to OFF after the native checks were omitted | LEVEL in both arms, with the measured margin change above |
 
 All other governor identities and governor margin values stay the same in the powered contrasts. Both direct v1 to direct v2 and direct v2 to roll v2 preserve every governor identity and margin. This readback covers the focused B06 signed matrix. B19 signed evidence, full installed stock screens, qualified method decisions and delivery timing remain pending.
+
+## B19 historical sign controls
+
+The separate five-arm registration uses group SHA-256 faeb21f4b85c66f918e3cfa04f449536294148c1bb19645f39d57c4fcf51e135. It covers 16 historical sign-crossing roles and a 29-role dependency closure. The native checkpoint uses three workers, a 7,168 MiB total ceiling, CPU affinity 0-7 and one math thread per worker. [Group registration](../STATUS.md) [Checkpoint reader](../focused/CHECKPOINT-READBACK.md)
+
+| Arm | Independent readback | Requested roles checked | Native starts and reaps verified |
+| --- | --- | ---: | ---: |
+| Stock direct v1 | Authenticated interim | 16 of 16 | 75 / 75 |
+| Stock direct v2 | Pending | | |
+| Stock powered v2 | Pending | | |
+| Stock roll v2 | Pending | | |
+| Stock reduced v2 | Pending | | |
+
+After native cleanup and a separate readback GO, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated D1 at 09:11 UTC on 17 December 2026. It checked 29 pool jobs, three observed slots, a peak queue-job overlap of three and 75 starts and reaps. The 16 selected pitch observations match the sealed historical role roster, with zero unavailable or rejected observations. The attempt ledger recorded zero raw-only starts and zero failed native invocations. The reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. The reader and its 15 Git children exited with zero survivors and the scope was inactive. The readback launched zero solver processes. [B19 D1 interim projection](b19-sign-direct-v1-interim.json)
+
+| Binding | SHA-256 |
+| --- | --- |
+| Stock direct v1 configuration | e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c |
+| Applied B19 storage calibration | 1c4e823fae085b73ed265a36e4722d28a3d48d241965802254b39817014a7046 |
+| B19 D1 durable native compact | cd9139ef85752d80e8a9d2be209f64937b7dae8cdfde5b3a5c6c4cbd05cff673 |
+| B19 D1 path-free interim projection | 176971d6a770cde472be55a8e6409bb01a591a39d73c4da9416ef8e5895ec942 |
+
+The published interim projection matches the verified reader output byte for byte. It contains zero cross-arm comparisons. The remaining four authenticated checkpoints are required for a five-arm comparison.
