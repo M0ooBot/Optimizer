@@ -1,0 +1,398 @@
+{
+  "eligible_service_timing": false,
+  "executables": {
+    "ad": "8ed4e54477d2a28cbcbb85b7a07ba660e1f950bdbcff127550a7df54bd7accab",
+    "d": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+  },
+  "mode": "screen",
+  "observer": {
+    "cpu": 19,
+    "retained_samples_sha256": "f4ede2af18f1052e95abb5269987ed33246bec511f036ef104b71a1a2b517468",
+    "status": "tracked_processes_absent"
+  },
+  "pairs": [
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 25.728771845024312,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "11",
+      "peak_rss_kib": {
+        "ad": 1217648,
+        "d": 1217604
+      },
+      "role": "cruise",
+      "wing": "b19"
+    },
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 25.43268449397874,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "12",
+      "peak_rss_kib": {
+        "ad": 1217552,
+        "d": 1217744
+      },
+      "role": "cruise",
+      "wing": "b19"
+    },
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 25.718818449997343,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "13",
+      "peak_rss_kib": {
+        "ad": 1217684,
+        "d": 1217672
+      },
+      "role": "cruise",
+      "wing": "b19"
+    },
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 25.79699273800361,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "14",
+      "peak_rss_kib": {
+        "ad": 1217580,
+        "d": 1217600
+      },
+      "role": "cruise",
+      "wing": "b19"
+    },
+    {
+      "case": "warm-expected.launch.established.full.roll.minus.high",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 32.972767458006274,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "32",
+      "peak_rss_kib": {
+        "ad": 1217536,
+        "d": 1217572
+      },
+      "role": "roll-minus",
+      "wing": "b19"
+    },
+    {
+      "case": "warm-expected.launch.established.full.roll.plus.high",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 32.771200630028034,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "31",
+      "peak_rss_kib": {
+        "ad": 1217604,
+        "d": 1217476
+      },
+      "role": "roll-plus",
+      "wing": "b19"
+    },
+    {
+      "case": "warm-expected.launch.established.full.roll.minus.high",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 32.64254809700651,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "33",
+      "peak_rss_kib": {
+        "ad": 1217608,
+        "d": 1217636
+      },
+      "role": "roll-minus",
+      "wing": "b19"
+    },
+    {
+      "case": "warm-expected.launch.established.full.roll.plus.high",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 32.1328562660201,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "32",
+      "peak_rss_kib": {
+        "ad": 1217572,
+        "d": 1217540
+      },
+      "role": "roll-plus",
+      "wing": "b19"
+    },
+    {
+      "case": "design-expected.launch.established.full",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 26.98434311998426,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "43",
+      "peak_rss_kib": {
+        "ad": 1217564,
+        "d": 1217756
+      },
+      "role": "launch",
+      "wing": "b19"
+    },
+    {
+      "case": "design-expected.launch.established.full",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 27.169548315985594,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "44",
+      "peak_rss_kib": {
+        "ad": 1217600,
+        "d": 1217624
+      },
+      "role": "launch",
+      "wing": "b19"
+    },
+    {
+      "case": "design-expected.launch.established.full",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 27.72631185501814,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "45",
+      "peak_rss_kib": {
+        "ad": 1217632,
+        "d": 1217476
+      },
+      "role": "launch",
+      "wing": "b19"
+    },
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 12.53503346000798,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "12",
+      "peak_rss_kib": {
+        "ad": 698660,
+        "d": 698508
+      },
+      "role": "cruise",
+      "wing": "b06"
+    },
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 12.644850540993502,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "13",
+      "peak_rss_kib": {
+        "ad": 698664,
+        "d": 698668
+      },
+      "role": "cruise",
+      "wing": "b06"
+    },
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 12.814094007975655,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "14",
+      "peak_rss_kib": {
+        "ad": 698484,
+        "d": 698524
+      },
+      "role": "cruise",
+      "wing": "b06"
+    },
+    {
+      "case": "design-expected.cruise.pack_aft.level",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 12.564265138003975,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "15",
+      "peak_rss_kib": {
+        "ad": 698500,
+        "d": 698628
+      },
+      "role": "cruise",
+      "wing": "b06"
+    },
+    {
+      "case": "warm-expected.launch.established.full.roll.minus.high",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 14.978531228989596,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "25",
+      "peak_rss_kib": {
+        "ad": 698708,
+        "d": 698504
+      },
+      "role": "roll-minus",
+      "wing": "b06"
+    },
+    {
+      "case": "warm-expected.launch.established.full.roll.plus.high",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 15.718953997013159,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "26",
+      "peak_rss_kib": {
+        "ad": 698636,
+        "d": 698544
+      },
+      "role": "roll-plus",
+      "wing": "b06"
+    },
+    {
+      "case": "design-expected.launch.established.full",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 12.965330684994115,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "35",
+      "peak_rss_kib": {
+        "ad": 698552,
+        "d": 698560
+      },
+      "role": "launch",
+      "wing": "b06"
+    },
+    {
+      "case": "design-expected.launch.established.full",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 13.460644423001213,
+      "order": [
+        "d",
+        "ad"
+      ],
+      "ordinal": "36",
+      "peak_rss_kib": {
+        "ad": 698688,
+        "d": 698636
+      },
+      "role": "launch",
+      "wing": "b06"
+    },
+    {
+      "case": "design-expected.launch.established.full",
+      "exact_native_match": true,
+      "historical_retry": false,
+      "historical_stock_seconds": 13.276877508993493,
+      "order": [
+        "ad",
+        "d"
+      ],
+      "ordinal": "37",
+      "peak_rss_kib": {
+        "ad": 698648,
+        "d": 698692
+      },
+      "role": "launch",
+      "wing": "b06"
+    }
+  ],
+  "raw_sha256": {
+    "observer_close": "606463d2b6825f1128008630818da706361ab9c15bf85571b7a503480cf4e54c",
+    "reference_manifest": "c97c6753fc53c7a6f8b17fb8d47ea524da32e1629c9526989cfb34a09e5416e5",
+    "report": "9986b2edc2a719278c98af9be300e7e103e1d934b14de7c24808bdbd83b2343e",
+    "screen_review": "402afffd6ab6aea3b44981180b25ee51a7f00217b39d9f4fdcc96b7a04c8a795"
+  },
+  "runtime_libraries": {
+    "ld-linux-x86-64.so.2": "8ca1a184ad6a9326fa2a9aca9b21e78ee73b74eaf2970ee92131e17b1ba531df",
+    "libX11.so.6": "badd43566333da97d916ab365c61227751d49cd5c0df5d49dabdbd67b8c6fd19",
+    "libXau.so.6": "2b742de65acd00f154ed156720af66c0c0af9a58360ba041f25a41e2f775fab5",
+    "libXdmcp.so.6": "24beecbb0faf600d1a646b5edfc8c144da6f2965cb427598f4e17edc1285a733",
+    "libc.so.6": "84039e504775f21108120293af37094656c586ae974c9b9b13aae26463e4a476",
+    "libgcc_s.so.1": "e898b75d98406c52d1297317440c172d435f2f2d8edfe0cc067681a990923343",
+    "libgfortran.so.5": "a5d2dfbb8afeac559781d12e708802ece400adf046c201e108270e340ba6ae8f",
+    "libm.so.6": "5b6e6e88a31ee02d3b4587bdfe7a116a4cb21b941b1b3af09d03ff59b2212cb0",
+    "libxcb.so.1": "6af94be329e17e57f1cc0f5e4afb5bdfe669a5168accdc31b03274110b937b41"
+  },
+  "source": {
+    "b06": {
+      "native_count": 236,
+      "result_sha256": "6f30b5f0aec55c872fed66fe8e239822a3d267f351ab442fe760fc78402a24cf",
+      "scheduler_sha256": "cecd86b142bd14ff7ca0897b72cf71185e1cba5ebc0ab15adac2603235ebe9b2",
+      "screen_roles": {
+        "cruise": "design-expected.cruise.pack_aft.level",
+        "launch": "design-expected.launch.established.full",
+        "roll-minus": "warm-expected.launch.established.full.roll.minus.high",
+        "roll-plus": "warm-expected.launch.established.full.roll.plus.high"
+      }
+    },
+    "b19": {
+      "native_count": 275,
+      "result_sha256": "8b4cbc9ea4457b1246309798399874ccd530bca0809fe4d50996049368f9e9cc",
+      "scheduler_sha256": "818abd129b2f722f3c689927461515525282b43086a0f738d6131e0e176a935b",
+      "screen_roles": {
+        "cruise": "design-expected.cruise.pack_aft.level",
+        "launch": "design-expected.launch.established.full",
+        "roll-minus": "warm-expected.launch.established.full.roll.minus.high",
+        "roll-plus": "warm-expected.launch.established.full.roll.plus.high"
+      }
+    }
+  },
+  "status": "exact_native_match",
+  "tool_revision": "82918575452bb96f035585de64bb810cba43bd6b"
+}
