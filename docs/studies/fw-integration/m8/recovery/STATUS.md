@@ -323,3 +323,16 @@ First establishing ownership and retiring the process in one census remains synt
 **The additional [distribution comparison](https://github.com/M0ooBot/Optimizer/blob/e54435dfebc5afa764dc46e28ec9193e510553b9/docs/studies/fw-integration/m7/recovery/INSTALLED-STOCK.md) is in scope for separate planning.** After both same-wing final tree checks, use a dedicated installed read-only protocol on verified disjoint copies. Preserve the original design name, distinct run IDs, exact relative files and bytes. No aliases to source files or writes to the copied payloads. Keep the single-arm allowlists unchanged. Recheck both copies and original trees after the read.
 
 Preselect case and evidence IDs, basis and region options. Require compatible saved conditions, supported strip forces and verified main-wing boundaries. Check the reported values independently from native strips. Preserve any incompatibility or missing overlay. Budget measured copy blocks and inodes, checks, client evidence, retention and cleanup separately from the earlier per-arm allowances. No launch or timing credit.
+
+## Comparator v3 review and Windows rehearsal hold · 2026-12-17 16:48 UTC
+
+**Accept the [v3 registration and launch bindings](https://github.com/M0ooBot/Optimizer/commit/b95c41f18789ca876870605bf0389df0f63bc9b4) for the reviewed sources. Hold reliance on thread replay.** Three Sol reviewers checked public Git records and fixtures. The renewed cohort, supervisor, observer and preflight digests reproduce. The new comparison requires B06 D1 `db295908` and the three unchanged controls. It rejects the consumed registration. Use `d74b1055` for observer and supervisor verification. The invocation paragraph still cites the older `c18f3aef` observer. Match actual launcher bytes again if the Windows remedy changes them.
+
+Sol identified four consistency checks for the comparator to match the observer. These are static findings. No contradiction in an actual attempt has been established.
+
+- Preserve retirement proof kinds across samples. Once confirmed absent, the same generation cannot reappear as an observed zombie or exited group. Allow repeated unreaped sightings followed by absence, and numeric ID reuse with a fresh start time.
+- Include retired threads' recorded owners when checking for conflicting generations in one sample.
+- If a new process first appeared through a thread and has no raw process sighting, require that exact owner generation in the sample's current or retired threads.
+- Reject a clear closure carrying a membership-failure diagnostic.
+
+[The renewed Windows rehearsal](https://github.com/M0ooBot/Optimizer/blob/d8c1718ad2ff903003370aa7b3217cf44cd56348/docs/studies/fw-integration/m7/recovery/STATUS.md) missed one PowerShell identity. The 67 Linux observations and eventual cleanup cannot fill that gap. Capturing a limited-rights handle before optional metrics is in scope for a fresh solver-free rehearsal with unchanged commands, independent attribution and all three verified exits. No registration consumption, native approval or timing credit.
