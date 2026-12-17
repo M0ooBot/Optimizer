@@ -58,20 +58,23 @@ The separate five-arm signed group uses SHA-256 bbb0afb87b83ac949b7c83c63012d44a
 | Arm | Independent readback | Signed settings checked | Native starts and reaps verified |
 | --- | --- | ---: | ---: |
 | Stock direct v1 | Authenticated interim | 48 of 48 | 110 / 110 |
-| Stock direct v2 | Pending | | |
+| Stock direct v2 | Authenticated interim | 48 of 48 | 110 / 110 |
 | Stock powered v2 | Pending | | |
 | Stock roll v2 | Pending | | |
 | Stock reduced v2 | Pending | | |
 
-After the D1 native cleanup and a separate readback GO, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the interim report at 08:14 UTC on 17 December 2026. It checked 72 pool jobs, three observed slots, peak queue-job overlap of three and 110 starts and reaps. The reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. The reader and its 12 Git children exited with zero survivors. The scope was inactive. The readback launched zero solver processes and made zero cross-arm comparisons.
+After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the D1 report at 08:14 UTC and the D2 report at 08:26 UTC on 17 December 2026. Each readback checked 72 pool jobs, three observed slots, peak queue-job overlap of three and 110 starts and reaps. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Both readers and their 12 Git children per readback exited with zero survivors. Both scopes were inactive. The readbacks launched zero solver processes and made zero cross-arm comparisons.
 
-Both signs at warm-expected.launch.initial.off, high pitch, stopped at an inverted travel interval of [0.2850999999999999, -0.2850999999999999] degrees. These two analytical stops used zero native starts and each had a -0.5701999999999998-degree margin. The other 46 settings returned native balance failures with one native start per setting. An endpoint balance failure is a measured trim outcome. The attempt ledger recorded zero raw-only starts and zero failed native invocations. The other 64 starts came from prerequisites. All 48 settings had numeric margins and parent authority, and each had a W5 failure assessment within this arm's focused matrix. The projection retains the outcome basis, numerical value, state and gap digests, and diagnostic and authority-qualified governors. [Signed D1 interim projection](b06-signed-direct-v1-interim.json)
+Each arm recorded two analytical stops at warm-expected.launch.initial.off, one in each direction at high pitch, with an inverted travel interval of [0.2850999999999999, -0.2850999999999999] degrees. The analytical stops used zero native starts and each had a -0.5701999999999998-degree margin. In each arm the other 46 settings returned native balance failures with one native start per setting. An endpoint balance failure is a measured trim outcome. Both attempt ledgers recorded zero raw-only starts and zero failed native invocations. The other 64 starts per arm came from prerequisites. All 48 settings per arm had numeric margins, parent authority and a W5 failure assessment within the focused matrix. Each projection retains the outcome basis, numerical value, state and gap digests, and diagnostic and authority-qualified governors. [Signed D1 interim projection](b06-signed-direct-v1-interim.json) [Signed D2 interim projection](b06-signed-direct-v2-interim.json)
 
 | Binding | SHA-256 |
 | --- | --- |
 | Stock direct v1 configuration | e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c |
+| Stock direct v2 configuration | bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78 |
 | Applied B06 storage calibration | 3b2fc6a14eae877c9cacaf420033fc82e75f99eeb538a88bfac0fd6d2e9d03e9 |
 | Signed D1 durable native compact | e036a741415347dacb53c1695dfbe0de450ef7467bfdb47aa2c0ab6816422063 |
 | Signed D1 path-free interim projection | 0b681f84eec851239a5020469a030d8f3b7b3dd75d403e06546dbebcf0d5fa4a |
+| Signed D2 durable native compact | 9357fcf87fb5b31807c5594e7ebb78065734c400cb13002442fd11f909bc116c |
+| Signed D2 path-free interim projection | 87e86011df75fcbc9d213dd01dba34cbede789ec5f45cbc1f5afb56e894afe1b |
 
-The published interim projection matches the verified reader output byte for byte. Signed cross-arm comparisons require the other four authenticated checkpoints.
+The published interim projections match their verified reader outputs byte for byte. Signed cross-arm comparisons require all five authenticated checkpoints.
