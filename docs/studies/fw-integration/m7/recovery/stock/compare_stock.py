@@ -37,7 +37,7 @@ REGISTRATIONS = ("6d701ecef15cd4c7bfa930f569b2d52e5240322b", "stock/witness/rene
 SUPERVISOR = "d74b10552bf2e38e4d563c1f3eda427458bea0a4"
 LAUNCHER_SHA256 = {
     "submit": "ab8d2b37d109ccef46cd604ba37c7e4ba333c963d47bd4906edbef0cc36796c0",
-    "postcheck": "6c1e9d296cf47cf73eb516fb1c3c4c7a5375807c025e4acb7974acde646678f9",
+    "postcheck": "8116e46cb06333a41f54545549e779ce37655d83cef464ea5b3092066c00381b",
 }
 # Both reviewed operators execute a waiting bootstrap defined in the same source file.
 WAITING_LAUNCHER_SHA256 = LAUNCHER_SHA256.copy()
