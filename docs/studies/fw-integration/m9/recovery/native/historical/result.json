@@ -1,0 +1,317 @@
+{
+  "archive_member_sha256": {
+    "original-host-review.json": "a51f3a0b6ea625c2d4bd451640e51d727fee56714116725d8de449d8cfca5d66",
+    "preflight/report.json": "ca2da2788712a7a13a558fcefa6f8ed59e4a102ecdc4a12ad6309dab2fff990e",
+    "replacement/report.json": "dcc56e14cd10770c60e67fbf1027f642b3b41f023d139d016608b8cd71a0147c",
+    "replacement/run.json": "3ae98007a381ab27e07a87870c4a2038a478e6e801605240d9dfe0fabc628e29",
+    "run.json": "9fad190a920164e7bc3662446ad69c26a66975f9f2a870fa98af924374e169f7",
+    "screen-binding.json": "cbfa7b305b1423aa06a32c5f19f817d7e6c24024d461bbb7c663bb9a6726fbec",
+    "screen/report.json": "0b7ae4f3bd05d0e8e290ed01b8136d98cdf1b919c6282808804753b7b81b4085"
+  },
+  "archive_sha256": "074a18d292dbc05a46b959e502d7d59861b97dae35a42f71b01782fbdc35be98",
+  "build_record_raw_sha256": "e0eca184839a367ef8bb3c6cdf3c2ef05eb3a7542f8f4f1b3960c91eb88ed8e2",
+  "eligible_service_timing": false,
+  "executables": {
+    "private": "8ed4e54477d2a28cbcbb85b7a07ba660e1f950bdbcff127550a7df54bd7accab",
+    "stock": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
+  },
+  "historical_harness": {
+    "gate_commit": "b7c1b982fada12b1907cfab39cf6da03a036830f",
+    "source_commit": "207be434e37dc52659b9a07418b27f47a39cae16",
+    "source_sha256": "0a2c60855472af7a4ca49605a6e6887352a5fc11de8e59c9ca6f28b9adac8ef4"
+  },
+  "kernel": {
+    "1": {
+      "checked_per_arm": 176,
+      "reversed_differences": 0
+    },
+    "1025": {
+      "checked_per_arm": 178350,
+      "reversed_differences": 147600
+    },
+    "129": {
+      "checked_per_arm": 22448,
+      "reversed_differences": 18576
+    },
+    "63": {
+      "checked_per_arm": 10964,
+      "reversed_differences": 9072
+    },
+    "64": {
+      "checked_per_arm": 11138,
+      "reversed_differences": 9216
+    },
+    "65": {
+      "checked_per_arm": 11312,
+      "reversed_differences": 9360
+    }
+  },
+  "native_cpu": 16,
+  "original_gate_metrics": {
+    "case_median_reduction": {
+      "roll-negative": 0.5217802496523972,
+      "roll-positive": 0.5261939261736639,
+      "trim-repeat": 0.6390973233087762
+    },
+    "frozen_isolated_gates_passed": true,
+    "max_rss_ratio": 1.000078851138906,
+    "warm_median_reduction": 0.5261939261736639,
+    "worst_reduction": 0.5018947611298412
+  },
+  "original_pairs": [
+    {
+      "case": "trim-repeat",
+      "pair": 0,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217656,
+      "private_s": 14.716929072019411,
+      "reduction": 0.596687855421949,
+      "rss_ratio": 1.000022995529012,
+      "stock_rss_kib": 1217628,
+      "stock_s": 36.490170876000775
+    },
+    {
+      "case": "roll-positive",
+      "pair": 0,
+      "potentially_contaminated": true,
+      "private_rss_kib": 1217580,
+      "private_s": 14.212400281016016,
+      "reduction": 0.5018947611298412,
+      "rss_ratio": 1.000078851138906,
+      "stock_rss_kib": 1217484,
+      "stock_s": 28.532926722982666
+    },
+    {
+      "case": "roll-negative",
+      "pair": 0,
+      "potentially_contaminated": true,
+      "private_rss_kib": 1217472,
+      "private_s": 13.40963545901468,
+      "reduction": 0.5464389227612583,
+      "rss_ratio": 0.9998948751642576,
+      "stock_rss_kib": 1217600,
+      "stock_s": 29.565225351019762
+    },
+    {
+      "case": "trim-repeat",
+      "pair": 1,
+      "potentially_contaminated": true,
+      "private_rss_kib": 1217612,
+      "private_s": 14.211522246012464,
+      "reduction": 0.6433713014032405,
+      "rss_ratio": 1.0000689922531556,
+      "stock_rss_kib": 1217528,
+      "stock_s": 39.84963156899903
+    },
+    {
+      "case": "roll-positive",
+      "pair": 1,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217624,
+      "private_s": 13.313079286017455,
+      "reduction": 0.530628401712903,
+      "rss_ratio": 0.9999474413807149,
+      "stock_rss_kib": 1217688,
+      "stock_s": 28.363623479992384
+    },
+    {
+      "case": "roll-negative",
+      "pair": 1,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217684,
+      "private_s": 13.659794517006958,
+      "reduction": 0.5138152774562013,
+      "rss_ratio": 1.0,
+      "stock_rss_kib": 1217684,
+      "stock_s": 28.095894180994947
+    },
+    {
+      "case": "trim-repeat",
+      "pair": 2,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217656,
+      "private_s": 14.15930868301075,
+      "reduction": 0.6312188922839548,
+      "rss_ratio": 0.9999408734955589,
+      "stock_rss_kib": 1217728,
+      "stock_s": 38.39488625299418
+    },
+    {
+      "case": "roll-positive",
+      "pair": 2,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217600,
+      "private_s": 13.31105821399251,
+      "reduction": 0.5261939261736639,
+      "rss_ratio": 1.0000558506881134,
+      "stock_rss_kib": 1217532,
+      "stock_s": 28.093895264988532
+    },
+    {
+      "case": "roll-negative",
+      "pair": 2,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217612,
+      "private_s": 13.561391817987897,
+      "reduction": 0.5217802496523972,
+      "rss_ratio": 0.999957295280143,
+      "stock_rss_kib": 1217664,
+      "stock_s": 28.358075566997286
+    },
+    {
+      "case": "trim-repeat",
+      "pair": 3,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217660,
+      "private_s": 14.109573219990125,
+      "reduction": 0.6390973233087762,
+      "rss_ratio": 0.9999868602156896,
+      "stock_rss_kib": 1217676,
+      "stock_s": 39.09523018600885
+    },
+    {
+      "case": "roll-positive",
+      "pair": 3,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217608,
+      "private_s": 13.763182007009163,
+      "reduction": 0.518894149268196,
+      "rss_ratio": 0.9999704347083384,
+      "stock_rss_kib": 1217644,
+      "stock_s": 28.607388553005876
+    },
+    {
+      "case": "roll-negative",
+      "pair": 3,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217664,
+      "private_s": 13.359924532996956,
+      "reduction": 0.5256178470663218,
+      "rss_ratio": 1.0000361360687242,
+      "stock_rss_kib": 1217620,
+      "stock_s": 28.162789115012856
+    }
+  ],
+  "public_multi_control": {
+    "offset-negative": {
+      "common_output_sha256": {
+        "body-derivatives.txt": "8dfb5373706d88d3c06d6e0dc3ed9133b99ff4cd832ae2baff08f4b2c69f562d",
+        "body.txt": "c573eab720d8087005b7c251af1a988c5efa0218c216d25a361dc4e02db07d89",
+        "cpoml.dat": "6985d302f09d00b4b3cc64c7e2ff51ac7fe22f0eae1b0294407f03accbdc03a2",
+        "stability.txt": "6f0dcdf039ce785ace8ec7a0915ab30c781ec42d0818bc294b139f683c13c20d",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.txt": "66ce5aa92fd8a32d348f5ec2e844df8d1d85e0ba9c850e6311e77333295dcb49",
+        "strips.txt": "30421af69223be4ba9f1ad385e5779c555861bf2a46c885328d8e4cd8dc775a4",
+        "totals.txt": "6a55a1fb2e0375efb619f165e1677b447188028df1ba497c537daebd38e540d0"
+      },
+      "cpoml_elements": 206,
+      "input_sha256": {
+        "airplane.avl": "7e32a9d21867ad766f1d50914239ac5a9ed0ce98a85c55468cdfc44440f02969",
+        "commands.txt": "d3998271c70328e7a12851bd9a66a130aecc7ba632309e289bddaa569e85be5e"
+      },
+      "original_startup_messages": {
+        "Mass file  airplane.mass  open error": 1,
+        "Run case file  airplane.run  open error": 1
+      },
+      "state": {
+        "Alpha": 4.1,
+        "Beta": -2.2,
+        "aileron": -5.0,
+        "elevator": 3.0,
+        "pb/2V": -0.047,
+        "qc/2V": 0.034,
+        "rb/2V": -0.023,
+        "rudder": -4.0
+      },
+      "strips": 34,
+      "surfaces": 5,
+      "vortices": 206
+    },
+    "offset-positive": {
+      "common_output_sha256": {
+        "body-derivatives.txt": "4a3fcd4c3ceb496ce5eb36c37e92e21954aabe5d01d12cf502b759181b6750c1",
+        "body.txt": "58f35dbdbd6b390798b8f05fe7581a9c98f16fb46b187612f7f703e424c6e09d",
+        "cpoml.dat": "edd3ed0019be919e2b5cd1015f3aa8b7e33be38f61527bdcd8964bb81ccce1c4",
+        "stability.txt": "f7884f5e72f8dbd07cffdfec2112b9c84407a3c3c6b7b71cd59a79076fc14fc1",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.txt": "6da1a171e6bf618a80a4c01617c05fd37006a16c979ed1586a2c215ddc71d6f3",
+        "strips.txt": "605dcfa686832b8105770baa8be348f1f3457244f4cc2dffcce81daeb6077431",
+        "totals.txt": "6fea6279d713f93eef0ba8c6ae83fed7e837c13681fb91df73df81e9ac305679"
+      },
+      "cpoml_elements": 206,
+      "input_sha256": {
+        "airplane.avl": "7e32a9d21867ad766f1d50914239ac5a9ed0ce98a85c55468cdfc44440f02969",
+        "commands.txt": "36f1af5682ceb3ee370603045615853197876d2ab64b6de49b6487a3dfae026f"
+      },
+      "original_startup_messages": {
+        "Mass file  airplane.mass  open error": 1,
+        "Run case file  airplane.run  open error": 1
+      },
+      "state": {
+        "Alpha": 4.1,
+        "Beta": 2.2,
+        "aileron": 5.0,
+        "elevator": -3.0,
+        "pb/2V": 0.047,
+        "qc/2V": -0.034,
+        "rb/2V": 0.023,
+        "rudder": 4.0
+      },
+      "strips": 34,
+      "surfaces": 5,
+      "vortices": 206
+    }
+  },
+  "recapture_harness_sha256": "100c38cde7ca93ef8033e9156e14a81675ea3b3c47c928d94624b53ea3cf56bf",
+  "recaptured_pairs": [
+    {
+      "case": "roll-positive",
+      "initial_after_conditioning": true,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217372,
+      "private_s": 13.359618065995164,
+      "reduction": 0.5265095974493775,
+      "round": 0,
+      "rss_ratio": 0.9998357386667893,
+      "stock_rss_kib": 1217572,
+      "stock_s": 28.21518238601857
+    },
+    {
+      "case": "roll-negative",
+      "initial_after_conditioning": true,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217652,
+      "private_s": 13.76364069498959,
+      "reduction": 0.5094656350893467,
+      "round": 0,
+      "rss_ratio": 1.0000361364248593,
+      "stock_rss_kib": 1217608,
+      "stock_s": 28.058463747991482
+    },
+    {
+      "case": "trim-repeat",
+      "initial_after_conditioning": false,
+      "potentially_contaminated": false,
+      "private_rss_kib": 1217540,
+      "private_s": 14.312614499009214,
+      "reduction": 0.6381423569593676,
+      "round": 1,
+      "rss_ratio": 1.000009856036165,
+      "stock_rss_kib": 1217528,
+      "stock_s": 39.5531634450017
+    }
+  ],
+  "runtime_libraries": {
+    "ld-linux-x86-64.so.2": "8ca1a184ad6a9326fa2a9aca9b21e78ee73b74eaf2970ee92131e17b1ba531df",
+    "libX11.so.6": "badd43566333da97d916ab365c61227751d49cd5c0df5d49dabdbd67b8c6fd19",
+    "libXau.so.6": "2b742de65acd00f154ed156720af66c0c0af9a58360ba041f25a41e2f775fab5",
+    "libXdmcp.so.6": "24beecbb0faf600d1a646b5edfc8c144da6f2965cb427598f4e17edc1285a733",
+    "libc.so.6": "84039e504775f21108120293af37094656c586ae974c9b9b13aae26463e4a476",
+    "libgcc_s.so.1": "e898b75d98406c52d1297317440c172d435f2f2d8edfe0cc067681a990923343",
+    "libgfortran.so.5": "a5d2dfbb8afeac559781d12e708802ece400adf046c201e108270e340ba6ae8f",
+    "libm.so.6": "5b6e6e88a31ee02d3b4587bdfe7a116a4cb21b941b1b3af09d03ff59b2212cb0",
+    "libxcb.so.1": "6af94be329e17e57f1cc0f5e4afb5bdfe669a5168accdc31b03274110b937b41"
+  },
+  "trim_median_with_clean_trim": 0.6381423569593676,
+  "warm_median_with_clean_trim": 0.5261939261736639
+}
