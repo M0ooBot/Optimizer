@@ -68,6 +68,56 @@ class GuardTests(unittest.TestCase):
             self.assertEqual(child.returncode, -signal.SIGTERM)
             self.assertFalse(operate.group_exists(child.pid))
 
+    def test_block_orders_gate_and_verified_input_before_independent_arms(self):
+        with TemporaryDirectory() as root:
+            base = Path(root)
+            old, prepare, scratch, backing, logs = (base / name for name in ("old", "prep", "new", "backing", "logs"))
+            for path in (old, prepare, scratch, backing, logs):
+                path.mkdir()
+            source = old / operate.DESTINATION / "wing" / "runs" / "run"
+            calls = []
+
+            def launch(label, tail, expected, *, native=False):
+                calls.append((label, tail, native))
+                return {"status": expected, "method": label}
+
+            self.assertEqual(operate.dispatch_block(source, old, prepare, scratch, backing, logs, launch), 0)
+            self.assertEqual([label for label, _, _ in calls], ["gate", "prepare", *operate.METHODS])
+            self.assertTrue(calls[0][2])
+            self.assertFalse(calls[1][2])
+            for method, tail, native in calls[2:]:
+                self.assertTrue(native)
+                self.assertEqual(tail[tail.index("--source") + 1], str(prepare / "block-input" / "wing" / "runs" / "run"))
+                self.assertEqual(tail[tail.index("--prepare-root") + 1], str(prepare / method))
+                self.assertEqual(tail[tail.index("--scratch-root") + 1], str(scratch / method))
+
+    def test_gate_and_prior_seal_faults_dispatch_no_methods(self):
+        for failure in ("gate", "prepare"):
+            with self.subTest(failure=failure), TemporaryDirectory() as root:
+                base = Path(root)
+                scratch = base / "new"
+                scratch.mkdir()
+                calls = []
+
+                def launch(label, _tail, expected, **_options):
+                    calls.append(label)
+                    return {"status": "failed" if label == failure else expected}
+
+                with self.assertRaises(ValueError):
+                    operate.dispatch_block(base / "old" / "wing" / "runs" / "run", base / "old", base / "prep",
+                                           scratch, base / "backing", base / "logs", launch)
+                self.assertEqual(calls, ["gate"] if failure == "gate" else ["gate", "prepare"])
+
+    def test_ambiguous_windows_outcome_blocks_dispatch(self):
+        with TemporaryDirectory() as root:
+            logs = Path(root)
+            (logs / "stdout.json").write_text(json.dumps({
+                "schema": "fw-m9-public-storage-variants-v1", "attempt": "b19-warm-1-d",
+                "status": "failed", "operator_reconciliation_required": True,
+            }))
+            with self.assertRaisesRegex(ValueError, "reconcile before releasing"):
+                operate.child_report(logs, "verified_offline", 1)
+
 
 if __name__ == "__main__":
     unittest.main()
