@@ -21,4 +21,13 @@ M9 recorded 16 nonzero residual sign crossings per B19 pair and 17 per B06 pair.
 
 B06 recorded two R launch initialization gaps before any native attempt and six R estimate-only omissions where D retained signed-roll native failures. The two high-offset OFF roles stopped at the inverted travel precheck in both arms. The D design-high LEVEL launch retained a conditional W3 failure despite unresolved matched strip drag. The complete direct grid and cruise stability observation supersedes provisional CG. Low-speed progress carries an unresolved bare-neutral VSM diagnostic, with seven of nine supported angles on B06 and four of nine on B19. Neither wing qualified a low-speed milestone. These are historical reports. The pinned sources are `docs/studies/fw-integration/m9/timing/b06/LAUNCH_ROLL.md`, `docs/studies/fw-integration/m9/timing/WIRE.md` and each nominal wing's `report.json` and `README.md`.
 
-The first local check verified the exact B06 cold indexes, all 155 physical joins and the 17 paired crossings. The replay stopped at a wire event without a milestone. The extraction now accepts that event shape and the synthetic controls exercise it. Both complete cold replays and the two nominal four-pair replays still need verification after the active storage measurement window. Preserve any uncovered low-speed support limits and verify all prior failures individually before a corrected direct handoff.
+## A-REPLAY-01
+
+All eight nominal pairs completed on 2026-12-17 at 04:36 UTC. The two wing replays ran sequentially under the shared reservation on one WSL CPU, with peak RSS of 224,300 KiB for B06 and 304,004 KiB for B19. Both runners and their Git children exited. The compact projections bind the exact saved indexes, scheduler references, M9 audit, detail and wire digests.
+
+| Wing | Saved indexes | Identical crossing roles in all four pairs | Projection SHA-256 |
+| --- | ---: | ---: | --- |
+| B06 | 8 | 17 | `f04d0933a4c50f3be9670b53f9b4318ae5fd6c140d1f0630a4634d462b506a31` |
+| B19 | 8 | 16 | `582a09e0705d1cfa3f94dff008d53f5551f2dea597e900a38b22fae9973e5e83` |
+
+B06 reproduced the two initialization gaps, six omitted native roll failures and two OFF travel prechecks in each pair. In all eight B06 attempts the provisional CG view had 15 grid roles and 21–22 cruise roles still pending. B19 had seven grid and 22 cruise roles pending in every attempt. Complete CG superseded the provisional view with 41 B06 or 33 B19 sources. Every low-speed diagnostic remained unqualified for the milestone at seven of nine supported VSM angles on B06 and four of nine on B19. [B06 replay](replay-b06.json) · [B19 replay](replay-b19.json)
