@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 
 from build import (B06_TREE, B19_SHA256, HERE, _git, canonical, digest, geometry_hashes, inventory,
                    make_request, require)
+from installation import registered_fields, verify_installation
 from tools.fw_m8.mass import FILES, compare_mission, reconstruct_model
 
 REVISION = "2743cd0a0140d47bff9e032e54ac2a1eb6c6c818"
@@ -47,14 +48,18 @@ for root in map(Path, sys.argv[2:]):
 """
 
 
-def check_report(root, recipe, result):
+def check_report(root, recipe, result, reference):
     if "reject" in recipe:
         if recipe["reject"] not in result.get("rejected", ""):
             raise ValueError(f"{root.name}: expected {recipe['reject']!r}, observed {result.get('rejected')!r}")
+        require(result["rejected"] == reference["rejected"], f"{root.name}: registered rejection differs")
         return {"rejected": result["rejected"]}
     if "rejected" in result:
         raise ValueError(f"{root.name}: {result['rejected']}")
     mission, preview = result["mission"], result["preview"]
+    installation = mission["installation"]
+    require(mission["reference"]["coordinates"] == installation["frame"] == reference["reference"]["coordinates"],
+            "mission reference frame differs from the registered installation frame")
     cases = {row["case_id"]: row for row in preview["cases"]}
     if missing := set(recipe["states"]) - cases.keys():
         raise ValueError(f"{root.name}: selected states absent {sorted(missing)}")
@@ -67,10 +72,7 @@ def check_report(root, recipe, result):
                               {p.name: p.read_bytes() for p in (root / "catalog").glob("*.json")})
     # The preflight records recomputed installed surfaces and inertia from independent mass accounting.
     mass = compare_mission(model, mission)
-    installation = mission["installation"]
-    if (installation["model"], installation["W9"], installation["cutout"]["state"],
-            installation["cutout"]["required_disc_clearance_mm"]) != ("uncut", "open", "unresolved", 15):
-        raise ValueError(f"{root.name}: W9 or the uncut installation contract changed")
+    verify_installation(installation, reference, model)
     return dict(plan_fingerprint=preview["plan_fingerprint"], independent_mass_check=mass,
                 reference=mission["reference"], installation=installation, grid_stations=len(mission["grid"]),
                 expected_endpoints=[row for row in mission["primary"]["placements"]
@@ -154,7 +156,8 @@ def preflight(destination, git_dir, temporary_parent, reference):
     failures = []
     for root in paths:
         try:
-            output[root.name] = check_report(root, recipes[root.name], observed[root.name])
+            output[root.name] = check_report(root, recipes[root.name], observed[root.name],
+                                             reference["records"][root.name])
         except (ValueError, KeyError) as exc:
             failures.append(f"{root.name}: {exc}")
     if failures:
@@ -202,16 +205,7 @@ def summarize(reference, report):
         else:
             observed.update({key: result[key] for key in ("case_count", "grid_stations", "independent_mass_check",
                                                            "plan_fingerprint", "reference")})
-            installation = result["installation"]
-            observed.update(
-                motor_xyz_m=installation["motor"]["station_xyz_m"],
-                thrust_point_xyz_m=installation["motor"]["thrust_point_xyz_m"],
-                thrust_axis_xyz=installation["motor"]["thrust_axis_xyz"],
-                disc_xyz_m=installation["propeller_disc"]["station_xyz_m"],
-                interference={key: installation["interference"][key] for key in ("motor", "disc")},
-                W9=installation["W9"], clearance_required_mm=installation["cutout"]["required_disc_clearance_mm"],
-                states=sorted(result["selected_states"]),
-            )
+            observed.update(registered_fields(result["installation"]), states=sorted(result["selected_states"]))
         changes = {key for key in observed.keys() | pinned.keys() if observed.get(key) != pinned.get(key)}
         require(changes <= {"plan_fingerprint"}, f"{revision}: evidence changed at {sorted(changes)}")
         refreshed["records"][revision] = observed
