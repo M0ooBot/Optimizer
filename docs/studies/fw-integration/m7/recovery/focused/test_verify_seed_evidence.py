@@ -14,7 +14,7 @@ import verify_seed_evidence as verifier
 
 from verify_seed_evidence import (
     ARMS, FLOW5, EvidenceError, Objects, SEEDS, audit_case, audit_configuration,
-    audit_force, audit_w3, configuration_pins, paired_native, requested_setpoint, selected_power,
+    audit_force, audit_power, audit_w3, configuration_pins, paired_native, requested_setpoint, selected_power,
 )
 from fw_m7_evidence_audit import _summary, fingerprint
 
@@ -43,6 +43,13 @@ def power(request=1.505, delivered=1.5):
     if request is not None:
         values["requested_thrust_n"] = request
     return values
+
+
+def flat_power(request=1.505, delivered=1.5):
+    # Mirrors the production uniform single-motor record seen in B06.
+    point = power(request=request, delivered=delivered)
+    channel, = point.pop("motor_operating_points")
+    return dict(point, motor_current_a=channel["motor_current_a"], rpm=3600., j=.524, re_75=43700.)
 
 
 def state_of(power_value=None, request=1.505, *, balanced=False):
@@ -113,7 +120,7 @@ def saved_case(root, snapshot, totals, *, assert_w3=True):
     )
     state = dict(deepcopy(snapshot), attempts=[{field: snapshot[field] for field in (
         "state_id", "alpha_deg", "elevator_deg", "gamma_deg", "thrust_n", "pitch_residual_nm",
-        "normal_residual_n", "axial_excess_n", "requested_thrust_n")}])
+        "normal_residual_n", "axial_excess_n", "requested_thrust_n") if field in snapshot}])
     w3 = w3_failure(state["elevator_deg"]) if assert_w3 else dict(assessment="unresolved", evidence_resolved=False)
     case = dict(id=SEEDS[0], mode="level", phase="launch", shared_from=None, state=state,
                 checks={"W3": w3}, condition=CONDITION, counts={"process_starts": 1, "operating_points": 1},
@@ -125,8 +132,8 @@ def saved_case(root, snapshot, totals, *, assert_w3=True):
     return _summary(case), entry, paired_native(events)
 
 
-def verify_saved(root, record, index, ledger):
-    return audit_case(ARMS[1], SEEDS[0], record, index, dict(condition=CONDITION, mode="level"),
+def verify_saved(root, record, index, ledger, *, arm=ARMS[1]):
+    return audit_case(arm, SEEDS[0], record, index, dict(condition=CONDITION, mode="level"),
                       Objects(root), ledger, MOTOR, W3)
 
 
@@ -216,6 +223,45 @@ class ReaderTests(unittest.TestCase):
         changed["power"]["motor_operating_points"][0]["electrical_power_w"] = 8.
         changed["installed_propulsion"]["power"] = deepcopy(changed["power"])
         self.check_fault("channel_total_power", lambda: verify(changed))
+
+    def test_reconstructs_flat_single_motor_power_and_preserves_missing_reported_watts(self):
+        source = flat_power()
+        audited = audit_power(source, CONDITION)
+        self.assertEqual(audited["delivered_n"], 1.5)
+        self.assertEqual(audited["channel_current_a"], 18 / 11)
+        self.assertEqual(audited["channel_power_record"], "flat_single_motor")
+        self.assertIsNone(audited["reported_channel_electrical_w"])
+        self.assertAlmostEqual(audited["reconstructed_channel_electrical_w"], 9.)
+        self.check_fault("channel_total_power", lambda:
+                         audit_power(dict(source, motor_current_a=1.5), CONDITION))
+        self.check_fault("delivered_channel_scalar_mismatch", lambda:
+                         audit_power(dict(source, motor_thrusts_n=[1.505]), CONDITION))
+        self.check_fault("single_motor_channel_evidence", lambda:
+                         audit_power(dict(source, motor_operating_points=None), CONDITION))
+        missing_current = {key: value for key, value in source.items() if key != "motor_current_a"}
+        self.check_fault("missing_flat_motor_evidence", lambda: audit_power(missing_current, CONDITION))
+
+    def test_reads_flat_power_in_historical_and_corrected_attempts(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "objects").mkdir()
+            for arm in ARMS[:2]:
+                with self.subTest(arm=arm):
+                    if arm == ARMS[0]:
+                        snapshot = state_of(flat_power(request=None), balanced=True)
+                        snapshot.pop("requested_thrust_n")
+                        snapshot["installed_propulsion"].pop("requested_thrust_n")
+                        snapshot["thrust_n"] = snapshot["installed_propulsion"]["thrust_n"] = 1.505
+                    else:
+                        snapshot = state_of(flat_power(), balanced=True)
+                    record, entry, ledger = saved_case(root, snapshot, BALANCED_NATIVE)
+                    result = verify_saved(root, record, entry, ledger, arm=arm)
+                    self.assertEqual(result["selected"]["channel_power_record"], "flat_single_motor")
+                    self.assertEqual(result["selected"]["delivered_n"], 1.5)
+                    self.assertIsNone(result["selected"]["reported_channel_electrical_w"])
+                    self.assertAlmostEqual(result["selected"]["reconstructed_channel_electrical_w"], 9.)
+                    self.assertEqual("requested_n" in result["selected"], arm.endswith("-v2"))
+                    self.assertEqual(result["attempt_objects"][0]["state_objects"][0]["channel_current_a"], 18 / 11)
 
     def test_attempted_only_and_gated_maximum_are_distinct(self):
         state = state_of()

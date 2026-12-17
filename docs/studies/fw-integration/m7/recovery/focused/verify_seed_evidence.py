@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from collections import Counter
 from hashlib import sha256
 import json
-from math import cos, fsum, hypot, isclose, isfinite, radians, sin
+from math import cos, hypot, isclose, isfinite, radians, sin
 from pathlib import Path
 import re
 import subprocess
@@ -225,21 +225,47 @@ def read_attempts(objects, role, entry, native):
 
 def audit_power(power, condition):
     values = power["motor_thrusts_n"]
-    channels = power["motor_operating_points"]
-    require(len(values) == len(channels) == 1 and numeric(values[0]) and values[0] > 0
-            and power["thrust_n"] == channels[0]["thrust_n"] == values[0], "delivered_channel_scalar_mismatch")
-    require(power["violations"] == [] and 0 < power["duty_fraction"] <= 1 + 1e-7, "invalid_electrical_point")
+    require(isinstance(values, list) and len(values) == 1 and numeric(values[0]) and values[0] > 0
+            and numeric(power["thrust_n"]) and power["thrust_n"] == values[0], "delivered_channel_scalar_mismatch")
+    duty = power["duty_fraction"]
+    require(power["violations"] == [] and numeric(duty) and 0 < duty <= 1 + 1e-7, "invalid_electrical_point")
     number(power["speed_ms"], condition["speed_m_s"], "power_point_speed")
-    watts = power["electrical_power_w"]
-    current = power["pack_current_a"]
-    number(watts, power["pack_voltage_v"] * current, "pack_terminal_power")
-    number(watts, power["auxiliary_power_w"] + fsum(row["electrical_power_w"] for row in channels),
-           "channel_total_power")
+
+    watts, voltage, current = (power[field] for field in ("electrical_power_w", "pack_voltage_v", "pack_current_a"))
+    auxiliary = power["auxiliary_power_w"]
+    require(all(numeric(value) and value > 0 for value in (watts, voltage, current))
+            and numeric(auxiliary) and auxiliary >= 0, "invalid_pack_power_values")
+    number(watts, voltage * current, "pack_terminal_power")
     number(power["chemical_power_w"], power["open_circuit_v"] * current, "battery_chemical_power")
     number(power["chemical_power_w"], watts + power["pack_loss_w"], "battery_internal_loss")
-    number(channels[0]["electrical_power_w"],
-           channels[0]["motor_current_a"] * power["duty_fraction"] * power["pack_voltage_v"], "channel_terminal_power")
-    return values[0]
+
+    if "motor_operating_points" in power:
+        channels = power["motor_operating_points"]
+        require(isinstance(channels, list) and len(channels) == 1, "single_motor_channel_evidence")
+        channel, = channels
+        require(numeric(channel["thrust_n"]) and channel["thrust_n"] == values[0],
+                "delivered_channel_scalar_mismatch")
+        channel_current = channel["motor_current_a"]
+        reported_channel_w = channel["electrical_power_w"]
+        number(watts, auxiliary + reported_channel_w, "channel_total_power")
+        shape = "nested_motor_operating_point"
+    else:
+        # The production uniform single-motor record saves channel current and
+        # thrust at the top level. It has no separately published channel watts.
+        require(all(numeric(power.get(field)) for field in ("motor_current_a", "rpm", "j", "re_75")),
+                "missing_flat_motor_evidence")
+        channel_current = power["motor_current_a"]
+        reported_channel_w = None
+        shape = "flat_single_motor"
+
+    require(numeric(channel_current) and channel_current > 0, "invalid_motor_current")
+    reconstructed_channel_w = voltage * duty * channel_current
+    if reported_channel_w is not None:
+        number(reported_channel_w, reconstructed_channel_w, "channel_terminal_power")
+    number(watts, auxiliary + reconstructed_channel_w, "channel_total_power")
+    return dict(delivered_n=values[0], channel_current_a=channel_current, channel_power_record=shape,
+                reconstructed_channel_electrical_w=reconstructed_channel_w,
+                reported_channel_electrical_w=reported_channel_w)
 
 
 def selected_power(state, installed, condition, arm, attempt):
@@ -260,14 +286,16 @@ def selected_power(state, installed, condition, arm, attempt):
         return dict(source="off" if mode == "off" else "zero", delivered_n=0.,
                     saved_scalar_n=state["thrust_n"], electrical_w=None)
     require(mode in ("level", "full", "steady"), "powered_off_point")
-    delivered = sources[source]
+    applied = sources[source]
+    delivered = applied["delivered_n"]
     number(installed["electrical_power_w"], power["electrical_power_w"], "published_electrical_power")
     number(installed["duty_fraction"], power["duty_fraction"], "published_duty_fraction")
     require(installed["electrical_equilibrium_supported"] == (state["status"] == "supported" and source == "power"),
             "electrical_support_mismatch")
-    result = dict(source=source, delivered_n=delivered, saved_scalar_n=state["thrust_n"],
-                  electrical_w=power["electrical_power_w"], max_saved_n=sources.get("available_power"),
-                  attempted_saved_n=sources.get("attempted_power"), channel_current_a=power["motor_operating_points"][0]["motor_current_a"])
+    maximum = sources.get("available_power", {}).get("delivered_n")
+    attempted = sources.get("attempted_power", {}).get("delivered_n")
+    result = dict(source=source, saved_scalar_n=state["thrust_n"], electrical_w=power["electrical_power_w"],
+                  max_saved_n=maximum, attempted_saved_n=attempted, **applied)
     if corrected:
         require(state["thrust_n"] == delivered, "corrected_delivered_scalar_mismatch")
         request = requested_setpoint(mode, (state, installed, attempt), "selected_request_mismatch")
@@ -277,7 +305,7 @@ def selected_power(state, installed, condition, arm, attempt):
             requested_setpoint(mode, (state, power), "power_point_request_mismatch")
         if mode != "full":
             number(request, delivered, "lookup_request_tolerance", tolerance=REQUEST_TOL_N)
-            require(request <= sources.get("available_power", request), "request_exceeds_maximum")
+            require(maximum is None or request <= maximum, "request_exceeds_maximum")
         return dict(result, requested_n=request)
     require(all(REQUEST_FIELD not in row for row in (state, installed, attempt, power)),
             "historical_request_relabelled")
@@ -410,13 +438,15 @@ def audit_attempt_snapshots(arm, attempts, condition, motor):
             if not corrected_powered:
                 require(all(REQUEST_FIELD not in row for row in (state, installed, power or {})),
                         "unexpected_native_snapshot_request")
+            motor_power = {}
             if power is None:
                 require(thrust == 0., "native_snapshot_thrust_without_power")
                 delivered = 0.
             else:
                 mode = condition["power_mode"]
                 require(mode in ("level", "full", "steady"), "powered_off_snapshot")
-                delivered = audit_power(power, condition)
+                motor_power = audit_power(power, condition)
+                delivered = motor_power["delivered_n"]
                 if corrected_powered:
                     require(thrust == delivered, "native_snapshot_corrected_thrust")
                     request = requested_setpoint(mode, (state, installed, power), "invalid_native_snapshot_request")
@@ -425,7 +455,7 @@ def audit_attempt_snapshots(arm, attempts, condition, motor):
                 else:
                     number(thrust, delivered, "native_snapshot_historical_thrust", tolerance=REQUEST_TOL_N)
             audit_force(state, condition, motor, raw, delivered)
-            row = dict(state_sha256=digest, applied_scalar_n=thrust, delivered_n=delivered)
+            row = dict(state_sha256=digest, applied_scalar_n=thrust, delivered_n=delivered) | motor_power
             if corrected_powered:
                 row["requested_n"] = request
             rows.append(row)
