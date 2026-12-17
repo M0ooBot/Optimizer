@@ -312,12 +312,22 @@ class TightenedBindings(TestCase):
             origin.write_text("# synthetic client")
             spec = dict(python={"path": str(python)},
                         client_mcp={"path": str(origin), "sha256": operator.checksum(origin)})
-            context = SimpleNamespace(platform="linux", version_info=(3, 12, 14), flags=SimpleNamespace(isolated=1, safe_path=True),
+            context = SimpleNamespace(platform="linux", implementation=SimpleNamespace(name="cpython"),
+                                      version_info=(3, 12, 14, "final", 0), flags=SimpleNamespace(isolated=1, safe_path=True),
                                       dont_write_bytecode=True, pycache_prefix=str(cache), executable=str(python),
                                       prefix=str(prefix), base_prefix=str(root / "base"), path=[str(origin.parent.parent)])
             with (patch.object(operator, "sys", context),
                   patch.object(operator, "find_spec", return_value=SimpleNamespace(origin=str(origin))) as import_origin):
                 operator.verify_python_context(spec, cache)
+                context.implementation.name = "pypy"
+                with self.assertRaisesRegex(operator.PreflightError, "pinned isolated"):
+                    operator.verify_python_context(spec, cache)
+                context.implementation.name = "cpython"
+                for version in ((3, 12, 13, "final", 0), (3, 12, 14, "candidate", 1)):
+                    context.version_info = version
+                    with self.subTest(version=version), self.assertRaisesRegex(operator.PreflightError, "pinned isolated"):
+                        operator.verify_python_context(spec, cache)
+                context.version_info = (3, 12, 14, "final", 0)
                 context.executable = str(root / "foreign")
                 with self.assertRaisesRegex(operator.PreflightError, "pinned isolated"):
                     operator.verify_python_context(spec, cache)
@@ -332,6 +342,63 @@ class TightenedBindings(TestCase):
                 (cache / "injected.pyc").write_bytes(b"test")
                 with self.assertRaisesRegex(operator.PreflightError, "not empty"):
                     operator.verify_python_context(spec, cache)
+
+    def test_uv_venv_allows_only_exact_reviewed_startup_pair(self):
+        with TemporaryDirectory() as directory:
+            prefix = Path(directory)
+            site = prefix / "lib/python3.12/site-packages"
+            site.mkdir(parents=True)
+            config = prefix / "pyvenv.cfg"
+            config.write_text("include-system-site-packages = false\n")
+            (site / "package.py").write_bytes(b"synthetic dependency")
+            spec = {"python": {"path": str(prefix / "bin/python")}}
+            hook_free = operator.isolated_inventory(spec)
+
+            metadata = ("include-system-site-packages = false\nuv = 0.12.17\n"
+                        "implementation = CPython\nversion_info = 3.12\n")
+            config.write_text(metadata)
+            pth = site / "_virtualenv.pth"
+            module = site / "_virtualenv.py"
+            pth.write_bytes(b"import _virtualenv")
+            payload = b"#" * 5246
+            module.write_bytes(payload)
+            test_files = operator.UV_STARTUP_FILES | {"_virtualenv.py": (len(payload), operator.digest(payload))}
+            with patch.object(operator, "UV_STARTUP_FILES", test_files):
+                reviewed = operator.isolated_inventory(spec)
+                self.assertEqual(reviewed["file_count"], hook_free["file_count"] + 2)
+                self.assertNotEqual(reviewed["files_sha256"], hook_free["files_sha256"])
+                pth.write_bytes(b"import _virtualenv\n")
+                with self.assertRaisesRegex(operator.PreflightError, "startup file length or SHA"):
+                    operator.isolated_inventory(spec)
+                pth.write_bytes(b"import _virtualenv")
+                module.write_bytes(b"!" * 5246)
+                with self.assertRaisesRegex(operator.PreflightError, "startup file length or SHA"):
+                    operator.isolated_inventory(spec)
+                module.write_bytes(payload)
+                for key, wrong in (("0.12.17", "0.12.18"), ("CPython", "PyPy"), ("3.12", "3.13")):
+                    config.write_text(metadata.replace(key, wrong))
+                    with self.subTest(metadata=key), self.assertRaisesRegex(operator.PreflightError, "startup files or uv"):
+                        operator.isolated_inventory(spec)
+                config.write_text(metadata)
+                for extra, message in (("third.pth", "startup files or uv"), ("_virtualenv.so", "startup files or uv"),
+                                       ("sitecustomize.py", "site customization"), ("usercustomize.py", "site customization")):
+                    unexpected = site / extra
+                    unexpected.touch()
+                    with self.subTest(extra=extra), self.assertRaisesRegex(operator.PreflightError, message):
+                        operator.isolated_inventory(spec)
+                    unexpected.unlink()
+                (site / "sitecustomize").mkdir()
+                with self.assertRaisesRegex(operator.PreflightError, "site customization"):
+                    operator.isolated_inventory(spec)
+                (site / "sitecustomize").rmdir()
+                pth.unlink()
+                with self.assertRaisesRegex(operator.PreflightError, "startup files or uv"):
+                    operator.isolated_inventory(spec)
+                pth.write_bytes(b"import _virtualenv")
+                module.rename(prefix / "unowned.py")
+                module.symlink_to(prefix / "unowned.py")
+                with self.assertRaisesRegex(operator.PreflightError, "symlink or non-regular"):
+                    operator.isolated_inventory(spec)
 
     def test_backing_rejects_a_separate_guest_ext4_device(self):
         expected = dict(type="ext4", device=12, fragment_size_bytes=4096)

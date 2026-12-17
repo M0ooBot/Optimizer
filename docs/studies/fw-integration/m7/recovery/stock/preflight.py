@@ -25,6 +25,10 @@ SOURCE = "8a795b22a04e0728ea89ebef56c839b43b492f2c"
 WHEEL = "6cee0a6d229fa53dd622e8ee1a36fa5712d4512880e1517378c4f7f307859522"
 MODEL = "45db869c8666cc55272638b849597e649f94cb7026b3851e24674ae1b7e7cdb4"
 MODEL_BINDINGS = "12851acb60715828259a9e9b99255f26e982ba5e421d56bb307887c1f54b5edd"
+UV_STARTUP_FILES = {
+    "_virtualenv.pth": (18, "69ac3d8f27e679c81b94ab30b3b56e9cd138219b1ba94a1fa3606d5a76a1433d"),
+    "_virtualenv.py": (5246, "cfb3db86aaa53bb62b5ff764970bec2d71c9228590a0ebec57f6ec926cc0bf1a"),
+}
 AVL = "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a"
 FLOW5 = "81baaa552947b28ef28917190967eff3c4000c7bddc31f5939ef8ff15765af75"
 LIBRARIES = {
@@ -418,7 +422,8 @@ def verify_python_context(spec, bytecode):
     python = Path(spec["python"]["path"])
     prefix = python.parent.parent
     site = prefix / "lib/python3.12/site-packages"
-    require(sys.platform == "linux" and sys.version_info[:3] == (3, 12, 14)
+    require(sys.platform == "linux" and sys.implementation.name == "cpython"
+            and sys.version_info[:5] == (3, 12, 14, "final", 0)
             and sys.flags.isolated == 1 and sys.flags.safe_path and sys.dont_write_bytecode
             and sys.pycache_prefix == str(bytecode)
             and Path(sys.executable) == python and Path(sys.prefix) == prefix
@@ -489,14 +494,23 @@ def isolated_inventory(spec):
     site = prefix / "lib/python3.12/site-packages"
     native_lib = prefix / "lib64"
     require(settings.resolve(strict=True) == settings and site.resolve(strict=True) == site
-            and not any(site.glob("*.pth")) and not any(site.glob("sitecustomize.*"))
             and (not (native_lib.exists() or native_lib.is_symlink())
                  or native_lib.resolve(strict=True) == site.parent.parent),
             "Expected an isolated CPython 3.12 venv without dependency overrides")
     config = dict(tuple(part.strip() for part in line.split("=", 1))
                   for line in settings.read_text().splitlines() if "=" in line)
     require(config.get("include-system-site-packages") == "false", "System packages are enabled in the venv")
+    names = {path.name for path in site.iterdir()}
+    require(not any(name in ("sitecustomize", "usercustomize") or name.startswith(("sitecustomize.", "usercustomize."))
+                    for name in names), "Python site customization is forbidden in the isolated venv")
+    startup = {name for name in names if name.endswith(".pth") or name == "_virtualenv" or name.startswith("_virtualenv.")}
+    require(not startup or (startup == UV_STARTUP_FILES.keys() and config.get("uv") == "0.12.17"
+                            and config.get("implementation") == "CPython" and config.get("version_info") == "3.12"),
+            "Unexpected isolated venv startup files or uv 0.12.17 metadata")
     files = folder_inventory(site)
+    if startup:
+        require(all(files.get(name) == sha and (site / name).stat().st_size == size
+                    for name, (size, sha) in UV_STARTUP_FILES.items()), "Reviewed uv startup file length or SHA-256 differs")
     require(not any(name.endswith(".pyc") and "__pycache__" not in Path(name).parts for name in files),
             "Isolated runtime contains legacy standalone bytecode")
     return dict(pyvenv_cfg_sha256=checksum(settings), files_sha256=digest(canonical(files)),
