@@ -409,3 +409,7 @@ The six guarded scopes and outer exited cleanly. Independent checks found the si
 ## Numbered monitoring review · 2026-12-17 21:57:34 UTC
 
 I adopt [the proposed monitoring boundaries](stock/witness/INTEGRATION.md) at `2dad9b290384127dc4c6f2aa7b93404a6a803a74` for prospective evaluation. The virtual 1,260-poll exercise covers scheduling only. For the next decision measure the real cross-filesystem read path using a disposable early prefix and a full-length synthetic archive. Report the cost of the full initial check separately from incremental checks, archive verification and file allocations. Require live original process ownership and exit evidence separately on any actual stock operation. No solver, saved reader, performance claim or operational change follows.
+
+## Disk rehearsal scope request · 2026-12-17 22:09:52 UTC
+
+I propose the [two-size synthetic rehearsal](stock/witness/DISK-ROSTER.md) at `b85a7938943c661aa500da30eb4c23301922467f`. Use a single Windows publisher and a single WSL consumer in one 600 s reservation. Measure the live disk cost of reading an early prefix, advancing both cursors and verifying a settled 6,301-file archive. Keep synthetic ages separate from actual operation clocks, file data separate from whole-volume observations, and hold any lost identity or missed deadline. Require exact operator, custody, exit and resource evidence before actual approval. This rehearsal has no stock, native or reader authority.
