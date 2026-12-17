@@ -30,7 +30,7 @@ REGISTRATIONS = ("2f787594b58932bc3718bfbd8b31904c28e34f06", "stock/renewal/rene
                  "b38af538354c786f081e48e96773155bfe850277cfd81527622285e325253416")
 SUPERVISOR = "d74b10552bf2e38e4d563c1f3eda427458bea0a4"
 LAUNCHER_SHA256 = {
-    "submit": "c9f20302568be35b98ae5f2360d376fe576544c37675ab450175f3d91e9e0572",
+    "submit": "3dc88a5de7fa5c5242538bf6a86237aa9dbef4e2a3ee3a22fa3d103e90c741db",
     "postcheck": "ccb99e2a17b548c44f805ab2b505fee8bff6452e8292c43576123cd8ea67a134",
 }
 # Both reviewed operators execute a waiting bootstrap defined in the same source file.
