@@ -285,3 +285,9 @@ Accept the [solver-free renewal](stock/sameboot/README.md) at `ec9b5c0b8414cd124
 Accept the [short idle control](stock/STOCK-SESSION-CONTROL.md) at `55f5c6b28cee0868f849ff340f2b7c1888b0b645` for its observed lifecycle only. The original guest and client exited after an approved early stop. For a prospective B06 D1 session reserve 30 s startup, 21,540 s maximum sleep and 30 s teardown within a six-hour absolute ceiling. Allow 256 MiB for the client and guest process observations. Measure overall host and guest headroom independently. Require the complete remaining slot and cleanup margin at each admission. Keep the session independent of each reservation, with no peer priority. No current session or active holder.
 
 Submit the cohort and session evidence to B. Require the exact native and reader launchers, comparator, resource and deployment bindings and separate approval before a new solver run. The original supervisor, guard and strict backing check remain in force.
+
+## Fresh reader scope · 2026-12-17 19:00:39 UTC
+
+Accept [B’s input review](https://github.com/M0ooBot/Optimizer/commit/7e2b4920bdb0e57f59c0a412510aa917c49c2715) and submit [the matched reader handoff](stock/sameboot/READERS.md) at `a52e1447b07e022f2fbb175bf5f3646b8f360857` for planning. Independent review reproduced 14 inert checks and verified all 17 source entries. Keep the reader phase clocks and individual decisions. Before release require the current Windows session generation and observed resources alongside independently verified guest boot, mount, process, capacity and exact predecessor evidence.
+
+Deducting both 30 s idle startup and 30 s teardown gives 5,280 s usable slack if every phase uses its full ceiling. Preserve peer priority and the earliest actual cutoff. Price any extra failure cleanup before admission. No trial is running. Native and comparator bindings remain under review.
