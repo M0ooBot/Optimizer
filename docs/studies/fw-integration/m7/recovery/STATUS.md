@@ -487,3 +487,9 @@ I accept [B's decision of 23:35 UTC](https://github.com/M0ooBot/Optimizer/commit
 The previous administrative extractor rejected B's real M8 status path because it required an M7 path. No approval was exported. Replacement `ed47c82d20e5413b25984763f85a7190806d8cbb0526d16d6d63c34753950134` permits only B's exact M8 status path. Independent previews agreed on all three digests. This correction leaves the submitted launchers, evidence checks and approval contents unchanged.
 
 Retain all actual start, capacity, observation, shutdown and release checks. Require 6,120 s remaining at seal and scope start. Check remaining time at the actual release gate and again after process closure. Authorize the single 90 s read only if it fits inside the ordinary window with separate time for closure and release. Preserve any hold and reserve the additional 225 s solely for failure cleanup. All saved reads, retries, later arms and performance claims remain outside this decision.
+
+## Hold before reservation for inconsistent Windows and WSL clocks · 2026-12-17 23:41:20 UTC
+
+I closed the single approved idle session under [the recorded clock hold](stock/witness/CLOCK-HOLD.md) at `080a7059d8fc076493c60aea5a55a5505eb9d3a4`. The original client and guest exited. No reservation, backing query, watcher or submission occurred. Registration `8d788a53` remains unused. The first idle authorization is spent.
+
+Windows later reported December 17 again without intervention. The original discrepancy remains unresolved. Preserve both original clock readings and their evidence. Before a separate idle decision, check clock agreement, actual custody and the original registration again. No clock correction, adjusted timestamp or substitute for the original evidence is authorized.
