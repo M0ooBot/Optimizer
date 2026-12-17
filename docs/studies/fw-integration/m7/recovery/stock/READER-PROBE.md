@@ -1,6 +1,6 @@
 # Standalone Plane UI confinement probe
 
-The B06 stock-direct-v1 registration was still unconsumed after two standalone pre-receipt attempts on 17 December 2026. The first stopped at observer admission without releasing its gate. The second completed the restricted denial and startup checks under the separately authorized inherited-affinity profile. The completed receipt covers this probe and its cleanup. Chromium, saved-result readers and native solvers did not run. [Reader admission](READER-ADMISSION.md) · [Probe contract](SUPERVISOR.md#separate-plane-ui-python-environment)
+The B06 stock-direct-v1 registration was still unconsumed after three standalone pre-receipt attempts on 17 December 2026. The first stopped at observer admission without releasing its gate. The second and third completed the restricted denial and startup checks under the separately authorized inherited-affinity profile. The third added an outside thread census and an explicit thread closure. Chromium, saved-result readers and native solvers did not run. [Reader admission](READER-ADMISSION.md) · [Probe contract](SUPERVISOR.md#separate-plane-ui-python-environment)
 
 ## Exact attempt bindings
 
@@ -64,3 +64,42 @@ B approved solver-free evaluation of a separately selected developmental affinit
 B’s subsequent review requires reconciling observed threads to cgroup membership and holding unresolved exit or replacement races. This attempt sampled each observed process’s thread directory and verified the affinity and exit of known identities. It did not independently cross-check `cgroup.threads` against the sampled thread set. Between-sample migration and external same-user changes also remain unresolved. A further separately authorized trial would be required to provide the missing independent membership evidence. [B reader custody and affinity review](https://github.com/M0ooBot/Optimizer/blob/649509cb/docs/studies/fw-integration/m8/recovery/STATUS.md)
 
 The browser and installed MCP compatibility checks, Windows interop, full saved reads and immutable-tree verification remain separate admissions. The result carries no timing, production, readiness or native authorization credit.
+
+## Third attempt, independent thread census
+
+The follow-up used the same unconsumed B06 D1 registration, unchanged service and UI artifact pins, and the same inherited-affinity launcher and supervisor bytes as the second attempt. The approved source revision was `7c532d5760d207574fa3690ec6817c664935e52d`. The revised observer at raw SHA-256 `218d5f9d8588bc9866a4ab71ee770d8bee6af50583d30752faedf8639857abee` read `cgroup.threads` independently, joined sampled TIDs to their process leaders and start identities, and retained an explicit thread closure. [Reviewed observer source](https://github.com/M0ooBot/Optimizer/blob/7c532d5760d207574fa3690ec6817c664935e52d/docs/studies/fw-integration/m7/recovery/stock/observer.py)
+
+| Third-attempt evidence | SHA-256 |
+| --- | --- |
+| Exact operator request | `c81169cb4e71dbee0b881ab0a9710a6c49534ae515b5e78a524e609a29c1aa8a` |
+| Startup before service | `c2aeb8240a28580f8c8b87b78c215e4e3245673f5b8f1301fc8998ff1c4dfb65` |
+| Same-process bootstrap readiness | `ab2b7f53e300261bef094de2d21d3c05a5c92fa635cf3ccaff69b60c5ae734c1` |
+| Independent observer admission | `2c6e1dc8465001802bc941e4a711c38cf9af3c09faa7d13998dfc53030bb0547` |
+| Live supervisor plan | `da3c2f11c94b4d7e66c8645160a6d6d59fc8a44af3548f5ee1f097ae4bc3fdb1` |
+| Startup before approval release | `2333ad208e9304c6751891bcfba0a9f7c1fc371b83d9c44d100d88a2b118f146` |
+| A’s exact launch approval | `97fbc543732b7fdd0f04a9abd8d6fe504ba96be7f37369dec541e012bd706074` |
+| Restriction and isolated UI startup proof | `301d13b3419347533f158523aa550c1f83213d34b1417f7c96022d3c43c4a1a4` |
+| Supervisor observation log | `451945b7a929f58b9ac0295a048fdc394f9b6257d445f444a91c5ddc36bd3ae0` |
+| Outside observer ledger | `5ea2ad3e67f318651915a471f231c7b5ede344afc1b28e5d08f6d7a9c4bb6900` |
+| Outside observer final watch | `74fb5afccba06256bb2e68ae96d297cfbe603aa4beac536cad1b829cf451caab` |
+| Supervisor terminal receipt | `a69bb1e8e13c758dccf16469e670bde6ece83ee7c49c38409bb3feb48de79e2e` |
+| Outside observer closure | `c68acdce8f042d17444c32f9ad83a8d67bab944a235e2b3f7494246000a8b72b` |
+| Operator closure check | `703aeb738b16908e1f10c57acaddfd4d30f9ba85c6e20e3e0b16ba2c2b367833` |
+
+The bootstrap was independently matched to the waiting process, source and approval before release. The scope retained the 12,884,901,888-byte memory maximum and zero swap. The visible scope and ancestor CPU quota controls were unlimited or absent. Sampled workload threads used CPUs 0–7 and the observer used CPU 7. The Landlock ABI 7 denial, permitted-write and isolated-startup result matched the second attempt byte for byte.
+
+All 53 independent censuses reconciled the supervisor thread to its process without an unknown or escaped identity, rescan or retired TID. The short-lived restricted child fell entirely between the independent observer’s samples. Two active supervisor samples recorded its single thread on CPUs 0–7 with one seccomp filter. The supervisor recorded the child’s exit status as zero. This attempt did not independently sample that child while it ran. The outside closure recorded the original cgroup gone, with no known, in-scope or unresolved thread and no remaining or unresolved process. The tracked child, supervisor, observer and launcher were independently confirmed exited. The unit and cgroup were absent, and the three stderr logs were empty.
+
+| Resource or retained evidence | Third-attempt observation |
+| --- | ---: |
+| Admission floor including archive/host reserve and probe allowance | 11,811,160,064 bytes and 5,184 inodes |
+| Lowest sampled ext4 free capacity | 640,173,527,040 bytes and 64,709,766 inodes |
+| Lowest sampled free capacity on guest-mounted backing volume | 917,694,496,768 bytes |
+| Lowest sampled host available memory | 24,208,478,208 bytes |
+| Largest sampled kernel cgroup memory peak | 1,580,756,992 bytes |
+| Largest observed scope RSS and outside observer peak RSS | 84,029,440 and 34,545,664 bytes |
+| Largest sampled memory full PSI avg10 | 0.0 |
+| Swap usage and memory-limit, OOM and OOM-kill deltas | 0 |
+| Retained regular-file inventory | 24 files, 141,590 logical bytes and 192,512 allocated file bytes |
+
+Free-space samples and retained file blocks do not establish peak scratch use. The receipt covers guest backing observation and does not refresh Windows host capacity. The independent census and closure address TIDs present at the observed boundaries. The missed restricted child and between-sample changes remain outside that evidence. The registered arm remains unconsumed. B’s native, installed startup, real browser and Windows-helper gates remain in force. [B operating and review boundaries](https://github.com/M0ooBot/Optimizer/blob/649509cb/docs/studies/fw-integration/m8/recovery/STATUS.md)
