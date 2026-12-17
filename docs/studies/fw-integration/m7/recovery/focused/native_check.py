@@ -2,7 +2,7 @@
 
 import argparse
 from collections import Counter
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 import gzip
 import hashlib
 import json
@@ -133,7 +133,8 @@ def write(path, payload):
         stream.write("\n")
 
 
-def invoke_cases(plan, scope, policy, kwargs, output, seconds, lease_live):
+def invoke_cases(plan, scope, policy, kwargs, output, seconds, lease_live, *,
+                 signed_storage=None, reservation=None):
     from resource import RUSAGE_SELF, getrusage
 
     from planeopt.fw_m5_pool import RequestPool
@@ -190,11 +191,26 @@ def invoke_cases(plan, scope, policy, kwargs, output, seconds, lease_live):
             finally:
                 context.evaluator.close()
 
-        with RequestPool({"case": run_case}, init_worker, (options, mission, roster, journal, deadline),
-                         workers=1, cpu_slots=1, memory_mib=budget, cutoff=deadline, work_dir=output) as pool:
+        def new_pool():
+            return RequestPool({"case": run_case}, init_worker, (options, mission, roster, journal, deadline),
+                               workers=1, cpu_slots=1, memory_mib=budget, cutoff=deadline, work_dir=output)
+
+        if signed_storage is None:
+            pool_context = new_pool()
+        else:
+            from signed_admission import calibrated_free_bytes, record_pool_exit, require_case_space
+
+            pool_context = record_pool_exit(new_pool, ledger, output / "pool-exit.json", reservation=reservation)
+        with pool_context as pool:
             def submit(scope, prior, evidence, *, memory_mib):
                 if stopping():
                     raise TimeoutError("Focused dispatch stopped before case admission")
+                if signed_storage is not None:
+                    key, = scope
+                    free = calibrated_free_bytes(signed_storage, output)
+                    required = require_case_space(free, signed_storage, published[key])
+                    emit(event="signed_storage_admitted", case_id=key, free_bytes=free,
+                         required_bytes=required, at=perf_counter())
                 return pool.submit(tuple(scope), "case", scope, prior, evidence, switches, memory_mib=memory_mib)
 
             queued = run_ready_queue(
@@ -206,9 +222,10 @@ def invoke_cases(plan, scope, policy, kwargs, output, seconds, lease_live):
             )
             if queued["stopped"]:
                 pool.shutdown(cancel=True)
-        ledger.drain()
-        if queued["stopped"]:
-            ledger.account_group_cleanup()
+        if signed_storage is None:
+            ledger.drain()
+            if queued["stopped"]:
+                ledger.account_group_cleanup()
         coordinator_rss = getrusage(RUSAGE_SELF).ru_maxrss * 1024
         write(output / "queue.json", dict(trace=queued["trace"], jobs=queued["jobs"], pool=pool.events,
                                           peak_rss_bytes=pool.peak_rss_bytes, coordinator_rss_bytes=coordinator_rss,
@@ -235,6 +252,40 @@ def invoke_cases(plan, scope, policy, kwargs, output, seconds, lease_live):
                            wall_s=perf_counter() - start)
 
 
+def signed_storage_plan(args, ceilings, stock_sha256):
+    from signed_admission import calibrated_free_bytes, durable_receipt, signed_storage_budget
+
+    path = args.signed_calibration
+    require(path.is_absolute() and path.resolve(strict=True) == path and path.is_file() and path.stat().st_size <= 65536,
+            "Use a bounded local signed storage calibration file")
+    raw = path.read_bytes()
+    require(digest(raw) == args.signed_calibration_sha256, "Signed storage calibration differs from the reviewed digest")
+    data = json.loads(raw)
+    require(data["schema"] == "fw-m7-signed-storage-calibration-v1" and data["wing"] == args.wing
+            and data["chordwise_panels"] == 12 and data["avl_sha256"] == stock_sha256,
+            "Signed storage calibration does not match this wing, mesh and stock solver")
+    sources = data["source_sha256"]
+    require(isinstance(sources, list) and sources
+            and all(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in sources),
+            "Signed storage calibration needs public source digests")
+    keys = ("largest_attempt_bytes", "largest_case_bytes", "input_bytes")
+    sizes = {name: data[name] for name in keys}
+    result = signed_storage_budget(ceilings, **sizes)
+    result["filesystem"] = data.get("filesystem")
+    # Before staging, price all five arms at the registered direct ceiling.
+    direct = ceilings[ARMS[0]]
+    require(sum(direct.values()) == 720, "The sealed signed direct ceiling differs from its registration")
+    prestage = signed_storage_budget({arm: direct for arm in ARMS}, **sizes)
+    free = calibrated_free_bytes(result, args.output)
+    durable_receipt(args.output / "signed-admission.json", dict(
+        calibration_sha256=args.signed_calibration_sha256, calibration=data,
+        free_before_staging=free, conservative_prestage_estimate=prestage, exact_scope_estimate=result,
+    ))
+    require(free >= prestage["minimum_free_before_staging"],
+            "Private evidence storage cannot admit the full signed-stage block")
+    return result
+
+
 def run(args):
     from fw_m7_faults import require_reservation
     from fw_m7_workflow import stage_b06, stage_b19
@@ -242,7 +293,8 @@ def run(args):
     from planeopt.fw_m5_pool import memory_capacity_mib
     from planeopt.fw_successor_mission import fingerprint as identity
     from planeopt.fw_successor_routine_bindings import (
-        RoutineServerSettings, check_binaries, model_bindings, native_bindings, require_configuration,
+        STOCK_AVL_SHA256, RoutineServerSettings, check_binaries, model_bindings, native_bindings,
+        require_configuration,
     )
     from planeopt.fw_successor_routine_plan import plan_routine
     from planeopt.fw_successor_routine_service import _configuration
@@ -265,6 +317,16 @@ def run(args):
     budget = memory - COORDINATOR_MIB
 
     request, preview = read_seals(args.git, args.wing)
+    signed_storage = signed_plan = input_allocation = None
+    if args.stage == "signed":
+        from audit_signed import classify_roll, derive_scope
+        from signed_admission import (
+            calibrated_free_bytes, durable_receipt, record_arm_storage, record_input_allocation,
+        )
+
+        signed_plan = derive_scope(preview)
+        if args.execute:
+            signed_storage = signed_storage_plan(args, signed_plan[2], STOCK_AVL_SHA256)
     declaration = request["arguments"]["mission_declaration"]
     config = RoutineServerSettings(avl_path=args.avl, flow5_path=args.flow5,
                                    flow5_libraries=tuple(args.flow5_library), experiments=ARMS[1:])
@@ -328,23 +390,41 @@ def run(args):
             if closed == scope:
                 break
             scope = closed
+        ceilings = {
+            arm: {row["case_id"]: row["max_native_invocations"] for row in plan.preview["cases"]
+                  if row["case_id"] in scope}
+            for arm, (plan, _) in plans.items()
+        }
+        if signed_plan is not None:
+            require((requested, scope, ceilings) == signed_plan[:3],
+                    "Bound signed scope or caps differ from independent sealed preview replay")
+            durable_receipt(args.output / "bound_mission.json", direct.mission)
         write(args.output / "scope.json", dict(requested=sorted(requested), cases=sorted(scope),
                                               dependencies={arm: sorted(value - requested) for arm, value in scopes.items()},
-                                              ceilings={arm: {row["case_id"]: row["max_native_invocations"]
-                                                              for row in plan.preview["cases"] if row["case_id"] in scope}
-                                                        for arm, (plan, _) in plans.items()}))
+                                              ceilings=ceilings))
         if not args.execute:
             return dict(schema="fw-m7-focused-plan-v1", wing=args.wing, stage=args.stage,
                         requested=sorted(requested), scope=sorted(scope), mission_sha256=mission_sha)
 
+        if signed_storage is not None:
+            input_allocation = record_input_allocation(
+                inputs, snapshot, signed_storage, args.output / "storage-inputs.json",
+            )
         summaries = {}
         for arm, (plan, policy) in plans.items():
             require(require_reservation(args.reservation, args.reservation_owner, args.git) == reservation
                     and not poller.poll(0), "Reservation changed during focused preflight")
             require(memory_capacity_mib()[1] >= 1792 + COORDINATOR_MIB,
                     "Host memory ran below safe single-case admission")
-            require(shutil.disk_usage(args.output).free >= MIN_FREE_BYTES,
-                    "Private evidence storage ran below the admission reserve")
+            if signed_storage is None:
+                free, required = shutil.disk_usage(args.output).free, MIN_FREE_BYTES
+            else:
+                remaining = signed_storage["arms"].keys() - summaries.keys()
+                required = signed_storage["reserve_bytes"] + sum(
+                    signed_storage["arms"][key]["estimated_bytes"] for key in remaining
+                )
+                free = calibrated_free_bytes(signed_storage, args.output)
+            require(free >= required, "Private evidence storage cannot admit the remaining focused arms")
             check_source()
             fingerprint.require_unchanged_package()
             check_binaries(native)
@@ -354,25 +434,30 @@ def run(args):
                     and not poller.poll(0), "Reservation changed after focused preflight")
             output = args.output / arm
             output.mkdir()
-            result = invoke_cases(
-                plan, scope, policy, dict(design=local, catalog_dir=catalog, avl_command=native["avl"]["path"],
-                                          configuration=arm, budget=budget, diagnostics=diagnostics),
-                output, args.timeout, lambda: not poller.poll(0),
-            )
-            require(require_reservation(args.reservation, args.reservation_owner, args.git) == reservation,
-                    "Reservation changed before focused evidence was closed")
-            check_source()
-            fingerprint.require_unchanged_package()
-            check_binaries(native)
-            require(_snapshot_hashes(snapshot) == snapshot_hashes and model_bindings() == models,
-                    "Frozen inputs or model bindings changed during dispatch")
-            arm_binding = _configuration(arm, config, native, models, policy)
-            write(output / "measurement.json", dict(binding=arm_binding, starts_bound=result.allowance["avl_points"],
-                                                   counts=result.work, peak_rss_bytes=result.peak_rss_bytes,
-                                                   coordinator_rss_bytes=result.coordinator_rss_bytes,
-                                                   wall_s=result.wall_s))
-            summaries[arm] = project(plan, result, requested, arm_binding)
-            (output / "projection.json").write_text(safe_json(summaries[arm]) + "\n", encoding="utf-8")
+            storage = (nullcontext() if signed_storage is None
+                       else record_arm_storage(output, signed_storage, arm, required, input_allocation))
+            with storage:
+                result = invoke_cases(
+                    plan, scope, policy, dict(design=local, catalog_dir=catalog, avl_command=native["avl"]["path"],
+                                              configuration=arm, budget=budget, diagnostics=diagnostics),
+                    output, args.timeout, lambda: not poller.poll(0), signed_storage=signed_storage,
+                    reservation=json.loads(reservation[2]) if signed_storage is not None else None,
+                )
+                require(require_reservation(args.reservation, args.reservation_owner, args.git) == reservation,
+                        "Reservation changed before focused evidence was closed")
+                check_source()
+                fingerprint.require_unchanged_package()
+                check_binaries(native)
+                require(_snapshot_hashes(snapshot) == snapshot_hashes and model_bindings() == models,
+                        "Frozen inputs or model bindings changed during dispatch")
+                arm_binding = _configuration(arm, config, native, models, policy)
+                write(output / "measurement.json", dict(binding=arm_binding, starts_bound=result.allowance["avl_points"],
+                                                       counts=result.work, peak_rss_bytes=result.peak_rss_bytes,
+                                                       coordinator_rss_bytes=result.coordinator_rss_bytes,
+                                                       wall_s=result.wall_s))
+                summaries[arm] = project(plan, result, requested, arm_binding,
+                                         classify_signed=classify_roll if signed_plan is not None else None)
+                (output / "projection.json").write_text(safe_json(summaries[arm]) + "\n", encoding="utf-8")
 
     return dict(schema="fw-m7-focused-check-v1", wing=args.wing, stage=args.stage, mission_sha256=mission_sha,
                 scope="focused_bound_avl_cases", requested=sorted(requested), arms=summaries,
@@ -402,7 +487,14 @@ def main():
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--signed-calibration", type=Path)
+    parser.add_argument("--signed-calibration-sha256")
     args = parser.parse_args()
+    if args.stage == "signed" and args.execute:
+        if args.signed_calibration is None or not re.fullmatch("[0-9a-f]{64}", args.signed_calibration_sha256 or ""):
+            parser.error("An executing signed stage needs the reviewed storage calibration file and digest")
+    elif args.signed_calibration is not None or args.signed_calibration_sha256 is not None:
+        parser.error("Signed storage calibration applies to the executing signed stage")
     if sys.platform != "linux":
         parser.error("Use the reviewed Linux or WSL environment")
     if args.stage == "seed" and args.wing != "b06":

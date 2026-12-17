@@ -1,10 +1,13 @@
 """Storage admission and failure receipts for the focused signed-roll stage."""
 
+from collections import Counter
 from contextlib import contextmanager
 import json
 import os
-from collections import Counter
+import shutil
+import stat
 
+from calibrate_signed_storage import allocated, require_calibrated_filesystem
 from native_check import ARMS
 
 
@@ -54,6 +57,104 @@ def require_case_space(free_bytes, plan, maximum_starts):
     if free_bytes < required:
         raise ValueError("Signed-stage storage cannot admit this case without crossing the protected floor")
     return required
+
+
+def calibrated_free_bytes(plan, destination):
+    """Verify the live filesystem before relying on its calibrated free space."""
+    if not stat.S_ISDIR(destination.lstat().st_mode):
+        raise ValueError("Signed storage destination must be a non-linked directory")
+    require_calibrated_filesystem(plan, destination)
+    return shutil.disk_usage(destination).free
+
+
+def measure_private_allocation(root, plan):
+    """Count file and directory blocks without following links or crossing devices."""
+    info = root.lstat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise ValueError("Signed allocation root must be a non-linked directory")
+    require_calibrated_filesystem(plan, root)
+    device = plan["filesystem"]["device"]
+    block = plan["filesystem"]["fragment_size_bytes"]
+    totals = dict(allocated_bytes=0, directory_bytes=0, charged_bytes=0, files=0, directories=0)
+    seen = set()
+
+    def walk(name, info, parent_fd=None):
+        identity = info.st_dev, info.st_ino
+        if info.st_dev != device:
+            raise ValueError("Signed allocation leaves the calibrated filesystem")
+        is_directory = stat.S_ISDIR(info.st_mode)
+        if not is_directory and not stat.S_ISREG(info.st_mode):
+            raise ValueError("Signed allocation contains a link or special file")
+        if identity in seen:
+            return
+        seen.add(identity)
+        actual = info.st_blocks * 512
+        totals["allocated_bytes"] += actual
+        totals["charged_bytes"] += allocated(info, block)
+        if not is_directory:
+            totals["files"] += 1
+            return
+        totals["directories"] += 1
+        totals["directory_bytes"] += actual
+        fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        try:
+            opened = os.fstat(fd)
+            if (opened.st_dev, opened.st_ino) != identity:
+                raise ValueError("Signed allocation directory changed during measurement")
+            with os.scandir(fd) as children:
+                for child in children:
+                    walk(child.name, child.stat(follow_symlinks=False), fd)
+        finally:
+            os.close(fd)
+
+    walk(root, info)
+    return totals
+
+
+def record_input_allocation(staged, frozen, plan, destination):
+    sizes = dict(staged_inputs=measure_private_allocation(staged, plan),
+                 frozen_inputs=measure_private_allocation(frozen, plan))
+    charged = sum(size["charged_bytes"] for size in sizes.values())
+    receipt = dict(**sizes, allocated_bytes=sum(size["allocated_bytes"] for size in sizes.values()),
+                   charged_bytes=charged, estimate_bytes=plan["input_copies_bytes"],
+                   estimate_exceeded=charged > plan["input_copies_bytes"])
+    durable_receipt(destination, receipt)
+    return receipt
+
+
+@contextmanager
+def record_arm_storage(output, plan, arm, required, inputs):
+    free = calibrated_free_bytes(plan, output)
+    durable_receipt(output / "storage-before.json", dict(free_bytes=free, required_bytes=required))
+    failure = None
+    try:
+        if free < required:
+            raise ValueError("Private evidence storage changed during focused preflight")
+        yield
+    except BaseException as error:
+        failure = type(error).__name__
+        raise
+    finally:
+        try:
+            usage = measure_private_allocation(output, plan)
+            free = calibrated_free_bytes(plan, output)
+        except (OSError, ValueError) as error:
+            durable_receipt(output / "storage-after.json", dict(
+                failure=failure, measurement_error=type(error).__name__,
+            ))
+            if failure is None:
+                raise
+        else:
+            reserve = plan["reserve_bytes"]
+            estimate = plan["arms"][arm]["estimated_bytes"]
+            durable_receipt(output / "storage-after.json", dict(
+                failure=failure, free_bytes=free, reserve_bytes=reserve, reserve_intact=free >= reserve,
+                arm=usage, shared_inputs_allocated_bytes=inputs["allocated_bytes"],
+                combined_allocated_bytes=usage["allocated_bytes"] + inputs["allocated_bytes"],
+                estimate_bytes=estimate, estimate_exceeded=usage["charged_bytes"] > estimate,
+            ))
+            if failure is None and free < reserve:
+                raise ValueError("Signed block crossed its protected storage floor")
 
 
 def durable_receipt(destination, receipt):

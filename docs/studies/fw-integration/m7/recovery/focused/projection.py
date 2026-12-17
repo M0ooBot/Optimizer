@@ -110,7 +110,7 @@ def roll_basis(state, native_starts):
     return "missing_parent_authority"
 
 
-def case_projection(case, record, evidence, installation, targeted):
+def case_projection(case, record, evidence, installation, targeted, *, classify_signed=None):
     state = record["state"]
     w3 = record["checks"].get("W3", {})
     starts = record["counts"].get("process_starts", 0)
@@ -135,7 +135,12 @@ def case_projection(case, record, evidence, installation, targeted):
     if record["phase"] == "roll":
         row["roll"] = choose(state, ("assessment", "parent_supported", "available_roll_range_deg",
                                      "endpoint_residuals", "authority_basis", "parent_state_sha256"))
-        row["roll"].update(parent=record["parent"], basis=roll_basis(state, starts))
+        row["roll"]["parent"] = record["parent"]
+        if classify_signed is None:
+            row["roll"]["basis"] = roll_basis(state, starts)
+        else:
+            basis, outcome, reason = classify_signed(record, starts)
+            row["roll"].update(basis=basis, outcome=outcome, unprobed_reason=reason)
     elif record["phase"] != "static":
         row["propulsion"] = propulsion(state, record["condition"], installation["motor"])
     prediction = state.get("powered_prediction")
@@ -145,7 +150,7 @@ def case_projection(case, record, evidence, installation, targeted):
     return row
 
 
-def project(plan, result, requested, binding):
+def project(plan, result, requested, binding, *, classify_signed=None):
     from planeopt.fw_successor_routine_report import routine_cases
 
     planned = [row for row in plan.preview["cases"] if row["case_id"] in result.evidence]
@@ -154,7 +159,7 @@ def project(plan, result, requested, binding):
     records = result.mission["records"]
     rows = {case["case_id"]: case_projection(case, records[case["case_id"]],
                                            result.evidence[case["case_id"]], installation,
-                                           case["case_id"] in requested)
+                                           case["case_id"] in requested, classify_signed=classify_signed)
             for case in public}
     requirements = result.mission["report"]["requirements"]
     return dict(binding=binding, outcomes="focused_partial_mission",
@@ -216,7 +221,7 @@ def compare(left, right):
         fields = ("support", "state", "aero", "execution")
         disposition = lambda row: choose(row, fields) | {
             "W3": choose(row["w3"], ("assessment", "conditional", "evidence_resolved")),
-            "roll": choose(row.get("roll") or {}, ("assessment", "basis")),
+            "roll": choose(row.get("roll") or {}, ("assessment", "basis", "outcome", "unprobed_reason")),
             "requested_setpoint": row.get("propulsion", {}).get("requested_setpoint_state"),
         }
         if disposition(a) != disposition(b):
