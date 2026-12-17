@@ -60,18 +60,19 @@ The separate five-arm signed group uses SHA-256 bbb0afb87b83ac949b7c83c63012d44a
 | Stock direct v1 | Authenticated interim | 48 of 48 | 110 / 110 |
 | Stock direct v2 | Authenticated interim | 48 of 48 | 110 / 110 |
 | Stock powered v2 | Authenticated interim | 48 of 48 | 79 / 79 |
-| Stock roll v2 | Pending | | |
+| Stock roll v2 | Authenticated interim | 48 of 48 | 110 / 110 |
 | Stock reduced v2 | Pending | | |
 
-After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the D1 report at 08:14 UTC, the D2 report at 08:26 UTC and the P2 report at 08:35 UTC on 17 December 2026. Each readback checked 72 pool jobs, three observed slots, a peak queue-job overlap of three and the start and reap totals above. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 12 Git children exited with zero survivors. All scopes were inactive. The readbacks launched zero solver processes and made zero cross-arm comparisons.
+After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the D1 report at 08:14 UTC, the D2 report at 08:26 UTC, the P2 report at 08:35 UTC and the R2 report at 08:47 UTC on 17 December 2026. Each readback checked 72 pool jobs, three observed slots, a peak queue-job overlap of three and the start and reap totals above. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 12 Git children exited with zero survivors. All scopes were inactive. The readbacks launched zero solver processes and made zero cross-arm comparisons.
 
-Each arm recorded two analytical stops at warm-expected.launch.initial.off, one in each direction at high pitch, with an inverted travel interval of [0.2850999999999999, -0.2850999999999999] degrees. The analytical stops used zero native starts and each had a -0.5701999999999998-degree margin. In each arm the other 46 settings returned native balance failures with one native start per setting. An endpoint balance failure is a measured trim outcome. The attempt ledgers recorded zero raw-only starts and zero failed native invocations. Prerequisites accounted for 64 starts each in D1 and D2 and 33 in P2. All 48 settings per arm had numeric margins, parent authority and a W5 failure assessment within the focused matrix. Each projection retains the outcome basis, numerical value, state and gap digests, and diagnostic and authority-qualified governors. [Signed D1 interim projection](b06-signed-direct-v1-interim.json) [Signed D2 interim projection](b06-signed-direct-v2-interim.json) [Signed P2 interim projection](b06-signed-powered-v2-interim.json)
+Each arm recorded two analytical stops at warm-expected.launch.initial.off, one in each direction at high pitch, with an inverted travel interval of [0.2850999999999999, -0.2850999999999999] degrees. The analytical stops used zero native starts and each had a -0.5701999999999998-degree margin. In each arm the other 46 settings returned native balance failures with one native start per setting. An endpoint balance failure is a measured trim outcome. The attempt ledgers recorded zero raw-only starts and zero failed native invocations. Prerequisites accounted for 64 starts each in D1, D2 and R2 and 33 in P2. All 48 settings per arm had numeric margins, parent authority and a W5 failure assessment within the focused matrix. Each projection retains the outcome basis, numerical value, state and gap digests, and diagnostic and authority-qualified governors. [Signed D1 interim projection](b06-signed-direct-v1-interim.json) [Signed D2 interim projection](b06-signed-direct-v2-interim.json) [Signed P2 interim projection](b06-signed-powered-v2-interim.json) [Signed R2 interim projection](b06-signed-roll-v2-interim.json)
 
 | Binding | SHA-256 |
 | --- | --- |
 | Stock direct v1 configuration | e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c |
 | Stock direct v2 configuration | bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78 |
 | Stock powered v2 configuration | 970bed4743b3db4eadb5e356b86143834527d325e1b2b2f3df0a6d0f2ba00a21 |
+| Stock roll v2 configuration | de832b8c35959b296d0b4df1d38aea8af51273933c3e1a2d9a653c06430cd8f4 |
 | Applied B06 storage calibration | 3b2fc6a14eae877c9cacaf420033fc82e75f99eeb538a88bfac0fd6d2e9d03e9 |
 | Signed D1 durable native compact | e036a741415347dacb53c1695dfbe0de450ef7467bfdb47aa2c0ab6816422063 |
 | Signed D1 path-free interim projection | 0b681f84eec851239a5020469a030d8f3b7b3dd75d403e06546dbebcf0d5fa4a |
@@ -79,5 +80,7 @@ Each arm recorded two analytical stops at warm-expected.launch.initial.off, one 
 | Signed D2 path-free interim projection | 87e86011df75fcbc9d213dd01dba34cbede789ec5f45cbc1f5afb56e894afe1b |
 | Signed P2 durable native compact | 7035ea6edbac140b93d623ebe3dd262bcb0e9c95c4b55ffa3ac646aa5f523324 |
 | Signed P2 path-free interim projection | aec66258f96a6aada3fff667d0006915aa0de89f2f080ad7ea6dc85c3693e2cc |
+| Signed R2 durable native compact | 9ac9a8ab54a7241130f50c536cad5cdd9a6b00a22ef5e69d28d766082f0ac82d |
+| Signed R2 path-free interim projection | 5217393bdb4ea5ce0ea67b6c389b21700da2692765ad1d75850ad21342ab3978 |
 
 The published interim projections match their verified reader outputs byte for byte. Signed cross-arm comparisons require all five authenticated checkpoints.
