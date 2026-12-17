@@ -1,5 +1,7 @@
 """Synthetic joins for the detached numbered Windows comparison audit."""
 
+from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 import json
 from types import SimpleNamespace
@@ -16,7 +18,7 @@ def binding(name, digest):
 class AuditTests(TestCase):
     def setUp(self):
         self.refs = {name: binding(name, name) for name in
-                     ("archive_input", "native_completion_clock", "native_release")}
+                     ("archive_input", "native_completion_clock", "native_release", "native_pidfd_exit", "native_linux_postexit")}
         self.proof = {
             "launch_proofs": {"submit": {
                 "approval_sha256": "approval", "plan_sha256": "plan", "operator_request_sha256": "request",
@@ -29,25 +31,60 @@ class AuditTests(TestCase):
             "attempt/supervisor/supervisor-receipt.json", "terminal"
         ) | {"closure_sha256": "closure", "approval": binding("approval", "approval"), "operator_closure_sha256": "outside"}}}
         evidence = dict(windows_accounting="accounting", observer_closure="closure", controller_capture="capture",
-                        native_sameboot="sameboot",
+                        native_sameboot="sameboot", pidfd_exit="native_pidfd_exit", linux_postexit="native_linux_postexit",
                         supervisor_terminal="terminal", operator="outside")
+        holder = dict(pid=31, start_ticks=7, start_utc="start")
+        supervisor = dict(pid=41, start_ticks=9)
         self.documents = {
-            "archive_input": {"roots": {"attempt": {"path": "/attempt"}},
-                              "refs": {"operator_request": "request", "accounting": "accounting"}},
+            "archive_input": {"roots": {"attempt": {"path": "/attempt"}, "watch": {"path": "/watch"},
+                                        "outside": {"path": "/outside"}},
+                              "refs": {"operator_request": "request", "accounting": "accounting", "finish": "finish",
+                                       "closure": "windows-close", "host_exit": "host-exit", "outside_teardown": "outside"}},
             "approval": dict(phase="submit", wing="b06", configuration="stock-direct-v1",
                              registration_sha256="registration", observer_admission_sha256="admission",
-                             operator_request_sha256="request", plan_sha256="plan"),
+                             operator_request_sha256="request", plan_sha256="plan", supervisor=supervisor, invocation_id="invocation"),
             "accounting": dict(status="observed_clear", linux_supervisor_terminal_sha256="terminal",
                                linux_observer_closure_sha256="closure"),
             "request": dict(phase="submit", wing="b06", configuration="stock-direct-v1",
-                            registration_sha256="registration", cohort={"sha256": "private-cohort"}),
+                            registration_sha256="registration", cohort={"sha256": "private-cohort"},
+                            holder=holder.copy(), reservation_not_after_utc="cutoff"),
             "sameboot": dict(schema="fw-m7-stock-private-native-continuity-check-v1",
                              operator_request_sha256="request", approval_sha256="approval", plan_sha256="plan",
                              supervisor_terminal_sha256="terminal", observer_closure_sha256="closure",
                              cohort_sha256="private-cohort", registration_sha256="registration",
                              windows_accounting_check_sha256="accounting"),
-            "native_completion_clock": dict(schema="fw-m7-native-outside-completion-clock-v1", utc_ns=11,
-                                           monotonic_before_ns=17, monotonic_after_ns=18, holder_start_utc="start",
+            "plan": dict(holder=holder.copy(), schema="fw-m7-stock-supervisor-plan-v1", mode="submit",
+                         registration_sha256="registration", cgroup={"path": "/scope"},
+                         trusted_development={"admission_sha256": "admission"}),
+            "admission": dict(schema="fw-m7-stock-observer-admission-v1", holder={"pid": 31, "start_ticks": 7},
+                              supervisor=supervisor, invocation_id="invocation", group="/scope"),
+            "terminal": dict(mode="submit", plan_sha256="plan", registration_sha256="registration", utc_ns=2_000_000,
+                             at_ns=2_000_000, result=dict(status="completed", cleanup_verified=True, exit_code=0)),
+            "closure": dict(status="observed_clear", issue=None, processes_remaining=[], supervisor=supervisor,
+                            invocation_id="invocation", terminal_sha256="terminal", admission_sha256="admission",
+                            utc_ns=3_000_000, at_ns=3_000_000),
+            "native_pidfd_exit": dict(schema="fw-m7-exit-watch-observed-v1", supervisor=supervisor,
+                                     invocation_id="invocation", admission_sha256="admission", plan_sha256="plan",
+                                     boot_id="boot", clock=dict(utc_ns=3_000_000, monotonic_before_ns=3_000_000,
+                                                                monotonic_after_ns=3_010_000)),
+            "native_linux_postexit": dict(schema="fw-m7-stock-renewed-native-outside-linux-cleanup-v1", boot_id="boot",
+                                          status="scope-and-known-generations-absent", observer_reported_status="observed_clear",
+                                          supervisor_generation=supervisor, invocation_id="invocation", source_scope="/scope",
+                                          observer_admission_sha256="admission", supervisor_terminal_sha256="terminal",
+                                          observer_closure_sha256="closure", pidfd_observed_sha256="native_pidfd_exit",
+                                          scans=[dict(group_present=False, known_remaining=[],
+                                                      at_utc_ns=value, at_monotonic_ns=value)
+                                                 for value in (4_000_000, 4_500_000)]),
+            "finish": dict(linux_observer_exit=0, linux_supervisor_terminal_sha256="terminal",
+                           linux_observer_closure_sha256="closure", at_unix_ms=4),
+            "windows-close": dict(status="observed_clear", linux_finish_sha256="finish", at_unix_ms=5),
+            "host-exit": dict(exit_code=0, exit_unix_ms=6),
+            "outside": dict(observer_actual_exit_code=0, observer_actual_exit_utc_ns=7_000_000,
+                            observer_wait_observed_utc_ns=8_000_000,
+                            samples=[dict(utc_ns=value, known_pid_present=[], unreadable_candidates=0)
+                                     for value in (9_000_000, 10_000_000)]),
+            "native_completion_clock": dict(schema="fw-m7-native-outside-completion-clock-v1", utc_ns=11_000_000,
+                                           monotonic_before_ns=11_000_000, monotonic_after_ns=11_200_000, holder_start_utc="start",
                                            holder_cutoff_utc="cutoff", holder_pid=31, holder_start_ticks=7,
                                            evidence_sha256=evidence),
             "native_release": dict(schema="fw-m7-stock-native-outside-joined-review-v1", registration_consumed=True,
@@ -64,11 +101,27 @@ class AuditTests(TestCase):
                               scope_plan_sha256="plan", launch_approval_sha256="approval",
                               windows_accounting_check_sha256="accounting", native_power_shell_helpers=3,
                               native_git_sessions=11, heartbeat_archive={"ordered_sha256": "ordered", "count": 81},
-                              detached_clock={"before": {"utc_ns": 13}})
+                              detached_clock={"before": {"utc_ns": 13_000_000}})
         self.archive = SimpleNamespace(
-            parse=lambda path, pin: self.documents[pin], review=Mock(return_value=archive_result),
-            utc_ns=lambda key: {"start": 1, "release time": 12, "cutoff": 15}[key]
+            parse=self.parse, review=Mock(return_value=archive_result),
+            utc_ns=lambda key: {"start": 1_000_000, "other start": 1_100_000, "release time": 12_000_000,
+                                "cutoff": 15_000_000, "other cutoff": 16_000_000}[key]
         )
+
+    def parse(self, path, pin):
+        value = self.documents[pin]
+        if len(pin) == 64:
+            self.assertEqual(sha256(audit.canonical(value)).hexdigest(), pin)
+        return value
+
+    def reseal_current_clock_and_release(self):
+        for name in ("native_completion_clock", "native_release"):
+            value = deepcopy(self.documents[name])
+            if name == "native_release":
+                value["outside_completion_clock_sha256"] = self.refs["native_completion_clock"]["sha256"]
+            pin = sha256(audit.canonical(value)).hexdigest()
+            self.documents[pin] = value
+            self.refs[name]["sha256"] = pin
 
     def review(self):
         return audit.review_arm(self.archive, "b06", "d1", self.refs, self.proof, self.source)
@@ -98,6 +151,30 @@ class AuditTests(TestCase):
                 with self.assertRaises(ValueError):
                     self.review()
                 self.documents[document][key] = original
+        self.archive.review.assert_not_called()
+
+    def test_resealed_foreign_holder_or_changed_slot_bound_is_rejected(self):
+        clock = self.documents["native_completion_clock"]
+        scenarios = (("holder_pid", 42), ("holder_start_ticks", 8), ("holder_start_utc", "other start"),
+                     ("holder_cutoff_utc", "other cutoff"))
+        for key, replacement in scenarios:
+            with self.subTest(key=key):
+                old = clock[key]
+                clock[key] = replacement
+                self.reseal_current_clock_and_release()
+                with self.assertRaisesRegex(ValueError, "holder generation or slot"):
+                    self.review()
+                clock[key] = old
+        self.archive.review.assert_not_called()
+
+    def test_resealed_premature_completion_compared_to_each_original_closure(self):
+        clock = self.documents["native_completion_clock"]
+        for utc, message in ((4_200_000, "original Linux"), (9_500_000, "original Windows")):
+            with self.subTest(utc=utc):
+                clock["utc_ns"] = utc
+                self.reseal_current_clock_and_release()
+                with self.assertRaisesRegex(ValueError, message):
+                    self.review()
         self.archive.review.assert_not_called()
 
     def test_declared_new_cohort_cannot_relabel_an_old_b06_d1(self):

@@ -92,9 +92,81 @@ def comparison_inputs(archive, manifest):
     return report, source
 
 
+def original_completion(archive, refs, scope, plan, approval, request, terminal, observer, observer_sha,
+                        terminal_sha, clock, release, archive_manifest):
+    holder = plan["holder"]
+    require(holder == request["holder"] and scope["holder"]["pid"] == holder["pid"] == clock["holder_pid"]
+         and scope["holder"]["start_ticks"] == holder["start_ticks"] == clock["holder_start_ticks"]
+         and type(holder["pid"]) is int and holder["pid"] > 1
+         and type(holder["start_ticks"]) is int and holder["start_ticks"] > 0
+         and archive.utc_ns(clock["holder_start_utc"]) == archive.utc_ns(holder["start_utc"])
+         and archive.utc_ns(clock["holder_cutoff_utc"]) == archive.utc_ns(request["reservation_not_after_utc"]),
+         "Outside clock holder generation or slot differs from the exact approved request and plan")
+    phase_clock = clock["evidence_sha256"]
+    proof_path, proof_pin = ref(refs["native_pidfd_exit"])
+    cleanup_path, cleanup_pin = ref(refs["native_linux_postexit"])
+    require(proof_pin == phase_clock["pidfd_exit"] and cleanup_pin == phase_clock["linux_postexit"],
+         "A outside clock does not bind the original Linux exit and absence proofs")
+    exited = archive.parse(proof_path, proof_pin)
+    cleanup = archive.parse(cleanup_path, cleanup_pin)
+    require(plan["schema"] == "fw-m7-stock-supervisor-plan-v1" and plan["mode"] == "submit"
+            and plan["registration_sha256"] == approval["registration_sha256"]
+            and plan["cgroup"]["path"] == scope["group"]
+            and plan["trusted_development"]["admission_sha256"] == approval["observer_admission_sha256"]
+            and scope["schema"] == "fw-m7-stock-observer-admission-v1"
+         and scope["supervisor"] == approval["supervisor"] == observer["supervisor"] == exited["supervisor"]
+         == cleanup["supervisor_generation"]
+         and scope["invocation_id"] == approval["invocation_id"] == observer["invocation_id"] == exited["invocation_id"]
+         == cleanup["invocation_id"]
+         and observer["status"] == "observed_clear" and observer["issue"] is None and observer["processes_remaining"] == []
+         and observer["terminal_sha256"] == terminal_sha == cleanup["supervisor_terminal_sha256"]
+         and observer["admission_sha256"] == approval["observer_admission_sha256"] == exited["admission_sha256"]
+         == cleanup["observer_admission_sha256"]
+         and terminal["mode"] == "submit" and terminal["plan_sha256"] == approval["plan_sha256"] == exited["plan_sha256"]
+         and terminal["registration_sha256"] == approval["registration_sha256"]
+         and terminal["result"]["status"] == "completed" and terminal["result"]["cleanup_verified"] is True
+         and terminal["result"]["exit_code"] == 0 and exited["schema"] == "fw-m7-exit-watch-observed-v1"
+         and cleanup["schema"] == "fw-m7-stock-renewed-native-outside-linux-cleanup-v1"
+         and cleanup["status"] == "scope-and-known-generations-absent" and cleanup["observer_reported_status"] == "observed_clear"
+         and cleanup["observer_closure_sha256"] == observer_sha and cleanup["pidfd_observed_sha256"] == proof_pin
+         and cleanup["boot_id"] == exited["boot_id"] and cleanup["source_scope"] == scope["group"],
+         "Original Linux native terminal, admission, observer and outside exit/absence do not join")
+    exit_clock = exited["clock"]
+    scans = cleanup["scans"]
+    require(type(scans) is list and len(scans) == 2
+         and all(row["group_present"] is False and row["known_remaining"] == [] for row in scans)
+         and terminal["utc_ns"] <= min(observer["utc_ns"], exit_clock["utc_ns"])
+         and max(observer["utc_ns"], exit_clock["utc_ns"]) <= scans[0]["at_utc_ns"] < scans[1]["at_utc_ns"] <= clock["utc_ns"]
+         and terminal["at_ns"] <= min(observer["at_ns"], exit_clock["monotonic_before_ns"])
+         and exit_clock["monotonic_before_ns"] <= exit_clock["monotonic_after_ns"]
+         and max(observer["at_ns"], exit_clock["monotonic_after_ns"]) <= scans[0]["at_monotonic_ns"]
+         < scans[1]["at_monotonic_ns"] <= clock["monotonic_before_ns"],
+         "Completion predates an authenticated original Linux terminal, exit or physical absence")
+    watch_root = Path(archive_manifest["roots"]["watch"]["path"])
+    windows_root = Path(archive_manifest["roots"]["outside"]["path"])
+    archive_refs = archive_manifest["refs"]
+    finish = archive.parse(watch_root / "linux-finish.json", archive_refs["finish"])
+    closed = archive.parse(watch_root / "windows-watch-closure.json", archive_refs["closure"])
+    host = archive.parse(watch_root / "windows-watch-host-exit.json", archive_refs["host_exit"])
+    outside = archive.parse(windows_root / "native-windows-outside-teardown.json", archive_refs["outside_teardown"])
+    shots = outside["samples"]
+    require(finish["linux_observer_exit"] == 0 and finish["linux_supervisor_terminal_sha256"] == terminal_sha
+         and finish["linux_observer_closure_sha256"] == observer_sha
+         and closed["status"] == "observed_clear" and closed["linux_finish_sha256"] == archive_refs["finish"]
+         and host["exit_code"] == 0 and outside["observer_actual_exit_code"] == 0
+         and observer["utc_ns"] // 10**6 <= finish["at_unix_ms"] <= closed["at_unix_ms"] <= host["exit_unix_ms"]
+         <= outside["observer_actual_exit_utc_ns"] // 10**6
+         and type(shots) is list and len(shots) == 2
+         and all(row["known_pid_present"] == [] and row["unreadable_candidates"] == 0 for row in shots)
+         and outside["observer_actual_exit_utc_ns"] <= outside["observer_wait_observed_utc_ns"]
+         < shots[0]["utc_ns"] < shots[1]["utc_ns"] <= clock["utc_ns"] <= archive.utc_ns(release["holder_release_utc"]),
+         "Completion or release predates an original Windows closure, exit or outside absence")
+    return cleanup_pin, proof_pin
+
 def review_arm(archive, wing, role, refs, proof, source):
-    require(type(refs) is dict and set(refs) == {"archive_input", "native_completion_clock", "native_release"},
-            "Exact detached input, native outside completion and A release are required per arm")
+    require(type(refs) is dict and set(refs) == {"archive_input", "native_completion_clock", "native_release",
+                                                "native_pidfd_exit", "native_linux_postexit"},
+            "Exact detached input, native exit, outside completion and A release are required per arm")
     archived_input = ref(refs["archive_input"])
     archive_manifest = archive.parse(*archived_input)
     submit = proof["launch_proofs"]["submit"]
@@ -166,6 +238,13 @@ def review_arm(archive, wing, role, refs, proof, source):
             and clock_evidence["operator"] == submit_ref["operator_closure_sha256"] == submit["operator_closure_sha256"],
             "The clean numbered Windows archive and independent A native completion or release differ")
 
+    plan = archive.parse(attempt / "plan.json", plan_sha)
+    scope = archive.parse(attempt / "observer" / "admission.json", admission_sha)
+    closed = archive.parse(attempt / "observer" / "closure.json", linux_closure_sha)
+    terminal_receipt = archive.parse(terminal, terminal_sha)
+    linux_postexit_sha, pidfd_sha = original_completion(
+        archive, refs, scope, plan, approval, request, terminal_receipt, closed, linux_closure_sha,
+        terminal_sha, clock, release, archive_manifest)
     number = archive.review(*archived_input)
     require(number["schema"] == "fw-m7-stock-numbered-native-detached-archive-v1"
             and number["status"] == "verified_numbered_windows_evidence"
@@ -181,7 +260,7 @@ def review_arm(archive, wing, role, refs, proof, source):
                 scope_plan_sha256=plan_sha, launch_approval_sha256=approval_sha,
                 observer_admission_sha256=admission_sha, supervisor_terminal_sha256=terminal_sha,
                 observer_closure_sha256=linux_closure_sha, windows_accounting_check_sha256=accounting_sha,
-                native_sameboot_sha256=sameboot_sha,
+                native_sameboot_sha256=sameboot_sha, linux_postexit_sha256=linux_postexit_sha, pidfd_exit_sha256=pidfd_sha,
                 archive_input_sha256=archived_input[1], archive_ordered_sha256=publication["ordered_sha256"],
                 archive_records=publication["count"], native_power_shell_helpers=number["native_power_shell_helpers"],
                 native_git_sessions=number["native_git_sessions"], native_release_sha256=refs["native_release"]["sha256"])
