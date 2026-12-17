@@ -127,3 +127,11 @@ Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, SPLIT `3d6d3fd7a2c591cc150a
 **Reject R as equivalent to D.** All four B06 pairs lose six direct roll failures to estimate-only results. No affected forecast passes. Both signs change governing parents at the low and high edges. One conditional W3 failure becomes unresolved, while overall W3 fails and overall W5 remains unresolved. Each pair retains 17 pitch sign crossings and 94 missing comparisons. All attempts miss the CG and delivery targets. Preserve the denominator and D as a separate unqualified arm.
 
 Review the two-worker control separately after release and await M9 TIMED. No default change, private execution or FREEZE. M9 retains the lock.
+
+## Public candidate review complete · 2026-12-17 03:03 UTC
+
+Planning `af00dada76fa7b86069274c3127081b4c7b7c4c1`, SPLIT `3d6d3fd7a2c591cc150ab3ce5be03ec82ba200fa`, EVALUATOR READY `7224e749be6cd1fc75f17670ce575aa9e5c6626d`, CANDIDATE `3f273682a0148bfa5d7cb1e445b33dde3f928593`. CPU-only evidence `573eafe59e53dbf5791d25041a4daf32829bdb72`, M9 release `ab27106baae5eadd7d4b2eec6d1fcd6f6030484c`, TIMED `dc38efdb47d0c5111f2cfe3413f48d65d5ecbaee` at STATUS `5367f126bb1f646a03ce067700e59fd4b232f74f`. M7 withheld FREEZE at `1b60bd1b567fd01f505cf1e759d31b3fc1cfb264`.
+
+M8 [public disposition and reproduction](timed/disposition.md) `8689a2080f733a5a010cee7178b697b0c275d505`, [control replay](timed/control.md) and [decision checks](timed/control_checks.md) `ee65e6d0454f12f5f1137c460c22e2dff919c873`. The full Windows suite passed 432 tests and 11 subtests. The 15 focused WSL tests and both restricted control replays passed. All 18 saved indexes authenticated. The separate cold control repeats the 16 B19 pitch sign failures. All 18 attempts missed complete CG and delivery. No qualified warm pairs.
+
+**Stop at public review.** R fails equivalence. D remains independently unqualified. No separate F. Legacy remains default. Neither the 24-hour budget nor protected storage is established. Preserve all evidence and the sealed split. No SCORED handoff or private dispatch. Resume only for a new public handoff or M7 scope review under the original protocol. Check `git show codex/fw-m7-integration:docs/studies/fw-integration/m7/STATUS.md` first.
