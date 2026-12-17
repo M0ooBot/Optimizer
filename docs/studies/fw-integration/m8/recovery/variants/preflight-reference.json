@@ -1,0 +1,906 @@
+{
+  "b06_parent_geometry_tree": "3b928e8d57d06a04003e93242e72e6a19a5d3f82",
+  "b19_parent_archive_sha256": "170576000436dcd8c06dc44837729d69726936da0dc85816e167ea2d6520e4e8",
+  "catalog_members": {
+    "b06": {
+      "aero-naut-camcarbon-10x8-folding.json": "7894fa099f8a4cc996b2177ba377712510a7b454f41f295fd8114e421084145f",
+      "aero-naut-camcarbon-11x6-folding.json": "0f0b6d99d89dd805b193dced8882f83b1f1bd2c50945b134b1c835e3c8dd1305",
+      "aero-naut-camcarbon-8x4-folding.json": "7604e2d7492e9f3f28f7215b160308cf79526ace7fdc8d923f38ba3dcddca436",
+      "aero-naut-camcarbon-9x6-folding.json": "f9235b3438db5c352874b9d6d44c4d5a9e3fc8cbbd3b5042590dcc7f1b10023a",
+      "aero-naut-camcarbon-z-10x6-folding.json": "cbcde6a305d48695ecd4837a29cd34b001bc2dda762fb9e5271990e31e605c0f",
+      "aero-naut-camcarbon-z-9x5-folding.json": "332cafa34864948cf5988eb056d486f106fe7bc8f81f29d1520553ed41bbce4d",
+      "apc-10x5e.json": "08d4523ed9a7da9ea7846918465202e9f0e029968b104e547dd6800259e18403",
+      "apc-8x4e.json": "7006130201673247a1f277c29b631cffa26fb56acca316e97670f2a44d584d23",
+      "apc-9x6e.json": "f6104c42aa19cd61c86985bbbce13c798ea18045337a1b49a6371427421abc9b",
+      "cnhl-3000.json": "0d884b9bc982896f8f8ef2b76fa63d57c7a2c6a58fcfc94156c1bd9f34eea27e",
+      "cobra-2808-30.json": "9b157f46bcd6eb4812c28f2ba3b8a9fdd13e3ca889b86fa5652130eae4040149",
+      "cobra-2814-16.json": "7883b8eac124acdedd1f4f227b63b1a6bfd5272030d572be0ae282b09f2bf1f3",
+      "cobra-2814-20.json": "dc74938fda1648358272a1230b7bfce06deede5b31932b06767d959f192d10a1",
+      "gens-ace-2200.json": "7b8ef3ece33df85d0637f01b4213a4e54d6111cc1e1d17c8fb11efa943349d68",
+      "kde2315xf-965.json": "cc162d603b94e8293ce71e12eb4daf95df269606fe2e2fc2a5f8cdc069b6caa5",
+      "modalai-m0184.json": "7a09fcf293454c8f02b489470d7b370a658813b2d1f4bf1eeb08107ea8cc402e",
+      "radiomaster-er4.json": "8bc0a77893674f04f6fa4af6fe3af8dba895d14525faefdaf7e456bc42b35d4c",
+      "sg90.json": "1974fcfe9bd840867b8f44ae72f77f48926ce4d4a89320e45a02eb8d55e60e05",
+      "skywalker-20-mini.json": "5738e17e3f950afbb1ea9973e84d3151933af59fd4f1cf4310b9271ab7392973",
+      "skywalker-30-mini.json": "145bd11606218c40c0ad8be4c939eb39a37ed71bdbe31ff39b73eb13ec4c7885",
+      "skywalker-40.json": "439205a60c52864290e825ef28cf8c8bdc9d0ec0cb9afb5a233815c9616e4382",
+      "tattu-funfly-1300.json": "c364df60757de4c346511e33ad67f13358da4581190308e26e2449b0116f8ffb",
+      "tmotor-mn2806-evo-650.json": "034eb2007433f4c64c51669dd40ee7bac291a80679dafc22d0b14ac54ea4fb3c"
+    },
+    "b19": {
+      "aero-naut-camcarbon-10x8-folding.json": "7894fa099f8a4cc996b2177ba377712510a7b454f41f295fd8114e421084145f",
+      "aero-naut-camcarbon-11x6-folding.json": "0f0b6d99d89dd805b193dced8882f83b1f1bd2c50945b134b1c835e3c8dd1305",
+      "aero-naut-camcarbon-8x4-folding.json": "7604e2d7492e9f3f28f7215b160308cf79526ace7fdc8d923f38ba3dcddca436",
+      "aero-naut-camcarbon-9x6-folding.json": "f9235b3438db5c352874b9d6d44c4d5a9e3fc8cbbd3b5042590dcc7f1b10023a",
+      "aero-naut-camcarbon-z-10x6-folding.json": "cbcde6a305d48695ecd4837a29cd34b001bc2dda762fb9e5271990e31e605c0f",
+      "aero-naut-camcarbon-z-9x5-folding.json": "332cafa34864948cf5988eb056d486f106fe7bc8f81f29d1520553ed41bbce4d",
+      "apc-10x5e.json": "08d4523ed9a7da9ea7846918465202e9f0e029968b104e547dd6800259e18403",
+      "apc-8x4e.json": "7006130201673247a1f277c29b631cffa26fb56acca316e97670f2a44d584d23",
+      "apc-9x6e.json": "f6104c42aa19cd61c86985bbbce13c798ea18045337a1b49a6371427421abc9b",
+      "cnhl-3000.json": "0d884b9bc982896f8f8ef2b76fa63d57c7a2c6a58fcfc94156c1bd9f34eea27e",
+      "cobra-2808-30.json": "9b157f46bcd6eb4812c28f2ba3b8a9fdd13e3ca889b86fa5652130eae4040149",
+      "cobra-2814-16.json": "7883b8eac124acdedd1f4f227b63b1a6bfd5272030d572be0ae282b09f2bf1f3",
+      "cobra-2814-20.json": "dc74938fda1648358272a1230b7bfce06deede5b31932b06767d959f192d10a1",
+      "gens-ace-2200.json": "7b8ef3ece33df85d0637f01b4213a4e54d6111cc1e1d17c8fb11efa943349d68",
+      "kde2315xf-965.json": "cc162d603b94e8293ce71e12eb4daf95df269606fe2e2fc2a5f8cdc069b6caa5",
+      "modalai-m0184.json": "7a09fcf293454c8f02b489470d7b370a658813b2d1f4bf1eeb08107ea8cc402e",
+      "radiomaster-er4.json": "8bc0a77893674f04f6fa4af6fe3af8dba895d14525faefdaf7e456bc42b35d4c",
+      "sg90.json": "1974fcfe9bd840867b8f44ae72f77f48926ce4d4a89320e45a02eb8d55e60e05",
+      "skywalker-20-mini.json": "5738e17e3f950afbb1ea9973e84d3151933af59fd4f1cf4310b9271ab7392973",
+      "skywalker-30-mini.json": "145bd11606218c40c0ad8be4c939eb39a37ed71bdbe31ff39b73eb13ec4c7885",
+      "skywalker-40.json": "439205a60c52864290e825ef28cf8c8bdc9d0ec0cb9afb5a233815c9616e4382",
+      "tattu-funfly-1300.json": "c364df60757de4c346511e33ad67f13358da4581190308e26e2449b0116f8ffb",
+      "tmotor-mn2806-evo-650.json": "034eb2007433f4c64c51669dd40ee7bac291a80679dafc22d0b14ac54ea4fb3c"
+    }
+  },
+  "inventory_note": "Asymmetric command labels corrected against the pinned M7 mixer after registration. Candidate files, preview inputs, edit values and every selected case ID were unchanged.",
+  "inventory_sha256": "709c9a68d4408c7ad7fbcbd6e345bbae294d7c5260652c0c5bb0bb3e17482aa1",
+  "planning_limits": {
+    "flow5_available": false,
+    "vsm_available": true,
+    "worker_memory_mib": 8192,
+    "workers": 1
+  },
+  "records": {
+    "b06-aft-cg": {
+      "W9": "open",
+      "case_count": 160,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 19,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 63
+      },
+      "input_bindings": {
+        "analysis_sha256": "8bc42159fdc8a0af3ddbcec21491430f8c23b4a293793bcccdabc9fa853eced7",
+        "candidate_sha256": "867ac27443ba8393b22828cca2eb8af5c254317de11fa87545795fd657575984",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "6550136009606bcc768f42ed4c1bcccee0b5e797750afc4ec0bee0c664de7530",
+        "definition_sha256": "520e70b0e349ded74c07576ca160af95733d9b1d4f02a7f8981cb158c3f07ddf",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "344ba7e615d509c28178c404184a3c7bededafc7f5144d44cf10042b6d8b47ff",
+        "sections_sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+        "workbook_sha256": "9cf9583827a719fb3c588ff5e573188e84807bb3b21d52149017954a070c8af0"
+      },
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "7bdd04cbd4327d185c901ce478297fb5f17709fb1d3b85dabe262cd828af05bf",
+      "reference": {
+        "area_m2": 0.220856426573519,
+        "chord_m": 0.2483990362921582,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "states": [
+        "warm-expected.cruise.pack_aft.off",
+        "warm-expected.fast.level"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "b06-centre-light": {
+      "W9": "open",
+      "case_count": 156,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 15,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 51
+      },
+      "input_bindings": {
+        "analysis_sha256": "dc24dad86e74684c028624047614095346762c50c7ba198f06e7e60354d6b617",
+        "candidate_sha256": "1852249cf72d82a5a21f1dd6182793d00b5bc1816acdd6fdc9dc6acd7c5f62e6",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "6550136009606bcc768f42ed4c1bcccee0b5e797750afc4ec0bee0c664de7530",
+        "definition_sha256": "520e70b0e349ded74c07576ca160af95733d9b1d4f02a7f8981cb158c3f07ddf",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "f27115eb217c10476e7f54a4265ffda3a9b7bfe70638f90ab5ced11b962d0522",
+        "sections_sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+        "workbook_sha256": "c3028b28fc48f77c7ea477e1039e4942dbaab58278ce91654470dee3dd33e212"
+      },
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "e5a27d0154c2cb4d2f0a85abc355cb79d9a8306cd3c7361d7a5da68b70ee1fb0",
+      "reference": {
+        "area_m2": 0.220856426573519,
+        "chord_m": 0.2483990362921582,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "states": [
+        "warm-expected.cruise.pack_forward.off",
+        "warm-high.launch.initial.level"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "b06-centre-taper": {
+      "W9": "open",
+      "case_count": 158,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 17,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 57
+      },
+      "input_bindings": {
+        "analysis_sha256": "8a99c2dea49c317a9b050f0628561d72e6decda755898a4eee8561087ce67dba",
+        "candidate_sha256": "2811e6b780d6ea312d497a38a07be65cb5e72234baebe1f57b1ad49d4d25b7e6",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "64a445a44a8e846ef01c8b6afddab74e6473b631e5581ea78fdc8c7de46346e0",
+        "definition_sha256": "1e5fb7307e8966204dbee5aa0f6db27d42a84fa747c21961adf6879b638d3b1a",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "830783a1d9ea03b1adc9a78b84135b272454d95b59647faa91d4c50a5d485127",
+        "sections_sha256": "94f27914d70fb4ca41ef474425fe1af316dcf8cef7ce6c72ffba7c61050c8306",
+        "workbook_sha256": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+      },
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "381f187803ba232ddc04a0569b608b4d54995cca20fa9c8b800249d2a0c4782a",
+      "reference": {
+        "area_m2": 0.22205643112756157,
+        "chord_m": 0.25080324097587925,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "states": [
+        "warm-expected.cruise.pack_forward.off",
+        "warm-expected.launch.established.off"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "b06-fin-chord": {
+      "W9": "open",
+      "case_count": 158,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 17,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 57
+      },
+      "input_bindings": {
+        "analysis_sha256": "98cfc85d21496c05964a986dd8ea214004fa02e619f7347f128c81b38d17d8b6",
+        "candidate_sha256": "c9808fe1ca7463e756eb5401eecd94c2f35d42763b1be9ddf96337b4eb8bd5d3",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "64a445a44a8e846ef01c8b6afddab74e6473b631e5581ea78fdc8c7de46346e0",
+        "definition_sha256": "e0cc40d8cfa1b7090d439ef790423e5416150636eb19bebb7fc699380d3aa49a",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "7d4da48de4d19155adfee63f0980cd989d0bd47944c8c12d4976efb68b550c94",
+        "sections_sha256": "196744b9f2ac885251f5a47838a1faa94d5711a174d2d419b2731b8d37a0fd30",
+        "workbook_sha256": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+      },
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "0f5ab829d7c8941873ed808b6d1c77322d6251b9e1a7d825129a3feb06b52f5e",
+      "reference": {
+        "area_m2": 0.220856426573519,
+        "chord_m": 0.2483990362921582,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "states": [
+        "warm-expected.cruise.pack_aft.level",
+        "warm-expected.cruise.pack_aft.off"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "b06-forward-pusher": {
+      "W9": "open",
+      "case_count": 158,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.376,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 17,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 57
+      },
+      "input_bindings": {
+        "analysis_sha256": "54bcd879604e2ba62a886ee257f0484893248295d6b949463187cbbee636f5e6",
+        "candidate_sha256": "bd381991c934cc44072bbee223b1e20435fc2ba0a222b7f6c3ea4d6898e76ad2",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "6550136009606bcc768f42ed4c1bcccee0b5e797750afc4ec0bee0c664de7530",
+        "definition_sha256": "520e70b0e349ded74c07576ca160af95733d9b1d4f02a7f8981cb158c3f07ddf",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "dccc8f77ddb55042a8eb72bc433be980d794299a29f8a6d47c26432361a0f468",
+        "sections_sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+        "workbook_sha256": "a1f518b407ade020c0c5b55982281c14692306269afb5fe2bf72e2573ca4ef10"
+      },
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3437,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "70b57eda5dbd0cbef9d6b5006545ea99a82c6bbc6a9687cd2c86fdd4eae318dd",
+      "reference": {
+        "area_m2": 0.220856426573519,
+        "chord_m": 0.2483990362921582,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "states": [
+        "warm-expected.cruise.pack_forward.level",
+        "warm-expected.cruise.pack_forward.off"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.376,
+        0.0,
+        0.016
+      ]
+    },
+    "b06-hinge": {
+      "W9": "open",
+      "case_count": 158,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 17,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 57
+      },
+      "input_bindings": {
+        "analysis_sha256": "da7fca059ecec8a0515b3d61a1203af672d69cadf5ec93fb8e62ab5ae6ae74ff",
+        "candidate_sha256": "6f0f4b2dca224b00124278efa126e964d6f81857ea495c5e9d8064e140ca5a04",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "e1a353f7ebd98248905c08c2d74d091e5f5422b1b768f6dc7ef429334da43e08",
+        "definition_sha256": "2edc1fc65f52e6bd1e44c113ad007fa9d89db0c8be86ccfa2bf06aeba3eaa9c5",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "6cd2ecd3394fb34fce9e146b71582711cc6b926768d3787220baef0e916b91e2",
+        "sections_sha256": "7f97f422cf33899373d5dbd51ddfc2a87239113551bb6c61fabb57cb9423e58a",
+        "workbook_sha256": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+      },
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "e190fe6cf42a766e1eb71f5528f4715f6dcbeaac9402395ccd97b827cca4ca81",
+      "reference": {
+        "area_m2": 0.220856426573519,
+        "chord_m": 0.2483990362921582,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "states": [
+        "warm-expected.launch.established.off.roll.minus.low",
+        "warm-expected.launch.established.off.roll.plus.low",
+        "warm-expected.launch.initial.level.roll.minus.high",
+        "warm-expected.launch.initial.level.roll.plus.high"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "b06-unequal-signed-stops": {
+      "input_bindings": {
+        "analysis_sha256": "0d9e34dd02bd308e486fb98b05c2e3856b13cd4e17bf158c88e86b138f8e83eb",
+        "candidate_sha256": "5d8d4e9d0582e112e07e1758c9fb6d0dd85cbafd6b73018915bbe156a8e96c77",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "d30064c1e812079b880ef4e808006c0701a37de9a9936c66f33d87d2663e6d7a",
+        "definition_sha256": "0799f957d789bb566448ede5e9e69f5f4e885541b6a0774c43ba87e31f779310",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "ad5d33f70eb93d55c55d70d92e442e7ed3ab18e43c0bcc20880616b653e20158",
+        "sections_sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+        "workbook_sha256": "c296a5239fec7be7b5b6c8d2fed5a6f385c58fd4ce90b464edc2d78eaf81144d"
+      },
+      "rejected": "Installed travel for elevon_right disagrees with the locked \u00b120\u00b0 throw"
+    },
+    "b06-washout-replay": {
+      "W9": "open",
+      "case_count": 158,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 17,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 57
+      },
+      "input_bindings": {
+        "analysis_sha256": "22a12ae004aae4e3bcee3f57fb4460c8e57bd9524ab6740f1fde3b8898306865",
+        "candidate_sha256": "b09c0d9b4c8f542ab0aa7bd212c54311bc410b14bfb60fbcf4f19d35a86520ab",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "1b1a43c3fa377f392bf4c980e2f937d0859c8629a5f6e6668c1c2ac8b86cf2fc",
+        "definition_sha256": "2f8df0123acea28f7150ae88bd90e2162b0e046ff26f8402d994f14bfad6cb53",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "397c5b5d2b9a564665516cd6eef756202150ee3c8fb0e8ff04674f2022bd2dfd",
+        "sections_sha256": "5b3cefc0da11f00e489565889de73a5035abcbea307631e50f06a6bc5627d384",
+        "workbook_sha256": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+      },
+      "interference": {
+        "disc": "separate_at_root_chord",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3687,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "150582b7f6320f81609914844042bcb809442590652db9a1244a6b17d04c8c4b",
+      "reference": {
+        "area_m2": 0.2205413184922304,
+        "chord_m": 0.24850360616695724,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000004611335
+      },
+      "states": [
+        "warm-expected.cruise.pack_aft.off",
+        "warm-expected.launch.established.level"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.401,
+        0.0,
+        0.016
+      ]
+    },
+    "b19-centre-heavy": {
+      "W9": "open",
+      "case_count": 150,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 9,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 33
+      },
+      "input_bindings": {
+        "analysis_sha256": "9cd83be7a123451a7aa83d81a9ff259e9fb32a2e2e83f1221773fd92088f2793",
+        "candidate_sha256": "e026ca7b023fbbda98c51809f0c845ed471a67b165e560e4cd8c3f1f4b78fcef",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "d4fd0c8a5cf7476092e26b0b05750e87ce8ad176a6082618ea61108ab35979fe",
+        "definition_sha256": "406019809e9b6454976b117a5149f929b6de8c53bc5b5a486c6636346bb59aa4",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "0ef4a3915737c8a47ea324233c877d1143fbea6fbf80c9146e663006b34694a0",
+        "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+        "workbook_sha256": "980ef09565f3338678a3d5e541be4d6598bc6fa44bc20c34bcf08455c5e30eb4"
+      },
+      "interference": {
+        "disc": "possible_overlap",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3947,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "6675ea7304123e44d6e32001082bfabd3bc8b58ea13a6be33c970dcccb4851c1",
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.294000000134966
+      },
+      "states": [
+        "design-high.launch.initial.level",
+        "warm-expected.cruise.pack_forward.off"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ]
+    },
+    "b19-centre-taper": {
+      "W9": "open",
+      "case_count": 150,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 9,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 33
+      },
+      "input_bindings": {
+        "analysis_sha256": "039601cfe2cf0cd7d6ac39abeceae72ec91d55ab0539056b968bebd3a4b07c24",
+        "candidate_sha256": "ebb1946567807eebc808163bcb1c0fb3f15bbaeecc5ecdff1752285115bbdb25",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "cdb879903906ce2454defcacfd4a966d1c121fabe00eb2fa2c3328753830f040",
+        "definition_sha256": "c1557bf7d125240c7c0b0961c894dd1e43797975c77737c202a5f07d83389268",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "4de4139824784d9170ce4ec4843fb1d157ad8f106871cd600cc1843508394b6f",
+        "sections_sha256": "8937c892e2dab059c05cbafce70f562984b16dfc34bce3723b356cc0f8392044",
+        "workbook_sha256": "7d3521f2a675730fe4dd937872e95524de18db5848ea1af1d94f2a98ba4af294"
+      },
+      "interference": {
+        "disc": "possible_overlap",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3947,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "eaaaa3025a740a06a7fbd24c7d6cb0dcf76ad3ca1e6160a5c94b7f535033bee2",
+      "reference": {
+        "area_m2": 0.2545684695648698,
+        "chord_m": 0.28838256040859733,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.294000000134966
+      },
+      "states": [
+        "warm-expected.cruise.pack_aft.level",
+        "warm-expected.cruise.pack_forward.off"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ]
+    },
+    "b19-fin-chord": {
+      "W9": "open",
+      "case_count": 150,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 9,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 33
+      },
+      "input_bindings": {
+        "analysis_sha256": "9b89d235e77424427240931253fff4da7a3cb1ce85aec9f11fc129884ac523e9",
+        "candidate_sha256": "94569b47026df70035d364f6733c1cb1958fd51b21a182c2605cd0ad3edb29e0",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "cdb879903906ce2454defcacfd4a966d1c121fabe00eb2fa2c3328753830f040",
+        "definition_sha256": "a6a0607df9306eba55ff09c3a7516dc6f8d979a7f3305c26d8a290d056ceba6c",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "6add82770b48c6083b399172713480b050ff6ac06e29b8e562f03b9659abd157",
+        "sections_sha256": "7a98212baa0a0ca9375498cd155382e97c2b401a7994917323901bae54519ef3",
+        "workbook_sha256": "7d3521f2a675730fe4dd937872e95524de18db5848ea1af1d94f2a98ba4af294"
+      },
+      "interference": {
+        "disc": "possible_overlap",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3947,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "ef3b1b598ff9d64857051c61a66ed51573020aca65c6823f09778939385e5acc",
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.294000000134966
+      },
+      "states": [
+        "warm-expected.cruise.pack_aft.level",
+        "warm-expected.cruise.pack_forward.off"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ]
+    },
+    "b19-forward-cg": {
+      "W9": "open",
+      "case_count": 152,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 11,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 39
+      },
+      "input_bindings": {
+        "analysis_sha256": "03d6371bef989759d5baa554b822f1a42157dd5290f10477acb61d595713ecb2",
+        "candidate_sha256": "c5ec3a26c1686e0392288399ae8731be83212675b320fa32268abd49909f987f",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "d4fd0c8a5cf7476092e26b0b05750e87ce8ad176a6082618ea61108ab35979fe",
+        "definition_sha256": "406019809e9b6454976b117a5149f929b6de8c53bc5b5a486c6636346bb59aa4",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "0c1cec0b892751eaffb80971d7e1b4d1721ff9935682a2d112b5e4d77c4c6a3b",
+        "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+        "workbook_sha256": "9622f73fdfa7dafa9842f3709c6ac56964d35914126f56c3a23a3b0e52d60f81"
+      },
+      "interference": {
+        "disc": "possible_overlap",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3947,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "e5a5c498613aefc78968e09ca0b014d12896a327da4627c7af4cbc9ab2aaa8eb",
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.294000000134966
+      },
+      "states": [
+        "warm-expected.cruise.pack_forward.level",
+        "warm-expected.cruise.pack_forward.off"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ]
+    },
+    "b19-hinge": {
+      "W9": "open",
+      "case_count": 150,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ],
+      "grid_stations": 9,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 33
+      },
+      "input_bindings": {
+        "analysis_sha256": "d2d29174b4ed790b02b42a9758dd84554c61070a7a1f2787d1d0c8110605aed6",
+        "candidate_sha256": "cc3eeb2f1461bd149fb6fca5db9e6ab54ebfe7eceb9ee3a005eddbf962fc7434",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "77ca451204ecb8a9a5d90ba3f3fed3b55fdcd1a1e1bca54755c11f779486f9b2",
+        "definition_sha256": "71bc9c98741fa2832687a9a424653fc2363264510962a6ec12c2bd08a1c82a5c",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "27239683e72d47983c1f473eea0f54915662c934475d04b6de3b24ac8f019f56",
+        "sections_sha256": "e91ccd590562626bb429972eba3d64c4479c9b612a295da1eacddafb6e9b11fe",
+        "workbook_sha256": "7d3521f2a675730fe4dd937872e95524de18db5848ea1af1d94f2a98ba4af294"
+      },
+      "interference": {
+        "disc": "possible_overlap",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3947,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "44a644d64e74e8d0229b502456424dc4f371349b6e2c15f86ea1eaae594134e0",
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.294000000134966
+      },
+      "states": [
+        "warm-expected.launch.initial.off.roll.minus.nominal",
+        "warm-expected.launch.initial.off.roll.plus.nominal"
+      ],
+      "thrust_axis_xyz": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "thrust_point_xyz_m": [
+        0.427,
+        0.0,
+        0.016
+      ]
+    },
+    "b19-inclined-thrust": {
+      "W9": "open",
+      "case_count": 150,
+      "clearance_required_mm": 15,
+      "disc_xyz_m": [
+        0.4268770887483634,
+        0.0,
+        0.013184869509250642
+      ],
+      "grid_stations": 9,
+      "independent_mass_check": {
+        "levels": [
+          "expected",
+          "high",
+          "low"
+        ],
+        "unique_level_placements": 33
+      },
+      "input_bindings": {
+        "analysis_sha256": "10b8cfd4b92ebd5fd734358fcbf6313fc0be59c6ade92073e0a2ec713fe09f8a",
+        "candidate_sha256": "b79fd85da738e949b1fa20f369155cbe3044018f92849120db957e022c0b6fa4",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "d4fd0c8a5cf7476092e26b0b05750e87ce8ad176a6082618ea61108ab35979fe",
+        "definition_sha256": "406019809e9b6454976b117a5149f929b6de8c53bc5b5a486c6636346bb59aa4",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "b52b4bad4919f96c6c359550d28f68f01ea05ca5af99bf7f99b1bcf274ee4081",
+        "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+        "workbook_sha256": "3f7d6a35608424045e058bca544dd4cb85492682b7260f2bfe1a24ed6eb02b71"
+      },
+      "interference": {
+        "disc": "possible_overlap",
+        "motor": "possible_overlap"
+      },
+      "motor_xyz_m": [
+        0.3947,
+        0.0,
+        0.016
+      ],
+      "plan_fingerprint": "b2424efd9b147a6f48dcf0f01fe047726071f40bdac924ecc5f56070b480d501",
+      "reference": {
+        "area_m2": 0.25576847416923915,
+        "chord_m": 0.291101177674866,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.294000000134966
+      },
+      "states": [
+        "warm-expected.cruise.pack_forward.level",
+        "warm-expected.launch.established.full"
+      ],
+      "thrust_axis_xyz": [
+        -0.9961946980917455,
+        0.0,
+        0.08715574274765817
+      ],
+      "thrust_point_xyz_m": [
+        0.4268770887483634,
+        0.0,
+        0.013184869509250642
+      ]
+    },
+    "b19-lateral-pusher": {
+      "input_bindings": {
+        "analysis_sha256": "9943071b2fa779dca90e9985ccc6acf7ce3bda464f4c03ece482a0241aebf10d",
+        "candidate_sha256": "6ac8a2657e2f4f23d27b550ecb45fd96f8d2041fca79d6a7a2bd1aa7e7fd92d3",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "d4fd0c8a5cf7476092e26b0b05750e87ce8ad176a6082618ea61108ab35979fe",
+        "definition_sha256": "406019809e9b6454976b117a5149f929b6de8c53bc5b5a486c6636346bb59aa4",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "980e4accb330f193ae74995b01c9292cad38c6427be0830f3cb7e8ddf2e65f02",
+        "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+        "workbook_sha256": "c54851ebe8b03613e658103523fe43c8cb6e3c559ce6ccb6ab38b6d6a4cd78c6"
+      },
+      "rejected": "Routine flying-wing work requires a bound centreline pusher and propeller disc"
+    },
+    "b19-unequal-side-stops": {
+      "input_bindings": {
+        "analysis_sha256": "afab8e63ba6ff3321ed06c824d68c9d97029f2036af9a1f3a334a9dfdbd085d5",
+        "candidate_sha256": "f755b226f0ff0cb1fd9d1c04e0ebcc048ad8d8729df8775fb39baaa2b9c3fa04",
+        "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+        "controls_sha256": "0bd4ed82a9015bb58f5f20e9f4ccabe69282804728618a5c118ba4c3b73e1687",
+        "definition_sha256": "76d433e804a5a7df5a59ff15a0e93156312585f71a4a515b6ca3330276a26d05",
+        "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+        "request_sha256": "1d298ec54326780661c8ed7f36996a377dfe352475d76779671fe3b85877cda7",
+        "sections_sha256": "beebb555e44a272a3266bcb33aaa7a2f5f381c6ee3502d46c06f886f9da2c267",
+        "workbook_sha256": "a77d779e644b1e9a6f198c5bcedd6dcc1d157f60db35d6636b59577be88effbf"
+      },
+      "rejected": "Installed travel for elevon_right disagrees with the locked \u00b120\u00b0 throw"
+    }
+  },
+  "schema": "fw-m8-public-challenge-preflight-v1",
+  "solver_and_network_calls": "blocked in subject",
+  "subject_commit": "2743cd0a0140d47bff9e032e54ac2a1eb6c6c818"
+}

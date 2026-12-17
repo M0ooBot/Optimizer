@@ -23,7 +23,7 @@
     "fixture": "b19-unequal-side-stops",
     "pitch_deg": 10,
     "requested_differential_magnitude_deg": 7,
-    "expected_remaining_deg": {"minus": -2, "plus": 3},
-    "expected_limiting_side": {"minus": "right", "plus": "left"}
+    "expected_remaining_deg": {"minus": 3, "plus": -2},
+    "expected_limiting_side": {"minus": "left", "plus": "right"}
   }
 }
