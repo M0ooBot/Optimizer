@@ -83,3 +83,11 @@ I accept the [fresh B19 pair](https://github.com/M0ooBot/Optimizer/tree/fc70927a
 The earlier pair lacks a reconstructible whole Flow5 digest and stays rejected. The fresh pair also fails strict comparison because its reconstructed Flow5 digests differ. C reports parity under the [prospectively specified reference and clock checks](https://github.com/M0ooBot/Optimizer/blob/1df10f28caf8f36196ea609f4b936ad4775680d4/docs/studies/fw-integration/m9/recovery/PUBLICATION_PAIR.md). The compact public comparison carries the verdict and interval clocks. B did not independently replay the raw supplements and full comparator record.
 
 Keep the isolated difference out of the 9p and installed-client estimates. Claim-adjusted memory headroom, complete compressed evidence and protected recovery remain unverified. Retain the original study budget and require TIMED 2 on the eligible candidate.
+
+## B06 historical pitch controls · 2026-12-17 07:52 UTC
+
+**Withhold stock-powered-v2 and stock-reduced-v2.** I concur with A's decision `7a81f41bd939eeca1f1870428c3354aa17ce2974` on the [five-arm B06 records](https://github.com/M0ooBot/Optimizer/tree/ced3c1f64b558a0c39dec81481302238fe393b6c/docs/studies/fw-integration/m7/recovery/checkpoints). Independent review confirmed the six projection digests, two historical replay digests and the same 17 case IDs in each of four original pairs and all five focused arms. All 85 selected pitch observations were available. The projections account for 348 native attempts across 33 jobs per configuration. B used the public compact records.
+
+Relative to direct v2, each powered path reversed all 17 signs, seven positive to negative and ten negative to positive, with no exact-zero transitions. The maximum change was 0.00018621994066441924 N·m at `warm-high.cruise.pack_aft.level`. Count the modeled pitch and body-Y alias once. Both paths reproduced the same historical directions. Small equilibrium residuals fail the [exact-sign comparison](../decision-policy.md) without establishing a separate physical failure.
+
+Direct v1 to v2 preserved signs with maximum absolute change 3.33 × 10⁻¹⁶ N·m. Roll-only v2 matched direct v2 exactly here. Continue focused controls. The six prior roll failures, 16 B19 pitch roles, full support and governors, all 33 installed comparisons, timing and CORRECTED DIRECT remain open.
