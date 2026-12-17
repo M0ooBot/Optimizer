@@ -22,7 +22,12 @@ AXIAL_TOL_N = .01
 THRUST_TOL_N = .015
 MAX_TRIM_STATES = 12
 ANGLE_LIMIT_DEG = 20.
+SIGNED_PITCH_STOP_GAP = "Installed signed control stop exceeded"
 _MODE_ALIASES = {"power-off": "off", "steady-cap": "steady", "steady-level": "level"}
+
+
+def signed_pitch_travel_margins(command, travel):
+    return {side: min(command - stops["min"], stops["max"] - command) for side, stops in travel.items()}
 
 
 class DirectEvaluator:
@@ -242,7 +247,9 @@ class DirectEvaluator:
                     moment_omissions=["Profile and installation drag moments, propeller torque and slipstream"],
                     modeled_drag_n=drag, lift_n=lift, normal_residual_n=normal,
                     pitch_residual_nm=float(total_moment[1]), axial_excess_n=axial,
-                    climb_rate_m_s=None)
+                    climb_rate_m_s=None,
+                    **({"requested_thrust_n": power["requested_thrust_n"]}
+                       if power and "requested_thrust_n" in power else {}))
 
     def evaluate(self, condition, alpha_deg, elevator_deg, aileron_deg=0., throttle=0.,
                  p_rad_s=0., q_rad_s=0., beta_deg=0., r_rad_s=0., gamma_deg=0.,
@@ -280,18 +287,24 @@ class DirectEvaluator:
                     thrust_moment_body_nm=(moments.sum(axis=0) * [-1, 1, -1]).tolist(),
                     counts=dict(native_invocations=0, operating_points=0, lifting_line_attempts=0))
 
-    def trim(self, condition, mode="level", initial=None, gamma_deg=None):
+    def trim(self, condition, mode="level", initial=None, gamma_deg=None, *,
+             max_states=None, power_lookup=None, travel=None, delivered_thrust=False):
         """Solve every longitudinal iteration using direct attached-flow loads."""
         mode = _MODE_ALIASES.get(mode, mode)
         if mode == "static":
             return self.static(condition)
         if mode not in ("off", "full", "level", "steady"):
             raise ValueError(f"Unknown direct trim mode {mode}")
+        if max_states is not None and (type(max_states) is not int or not 1 <= max_states <= MAX_TRIM_STATES):
+            raise ValueError("Invalid direct trim allowance")
+        state_limit = self.max_trim_states if max_states is None else min(self.max_trim_states, max_states)
+        lookup_power = self._power if power_lookup is None else power_lookup
         speed, mass, cg, _ = self._inputs(condition)
         weight = mass * GRAVITY
         cap = condition.get("climb_path_limit_deg")
         gamma = (cap if mode in ("full", "steady") else 0.) if gamma_deg is None else gamma_deg
         result, attempts = {}, []
+        pending = None
         initial = {} if initial is None else initial
         alpha = initial.get("alpha_deg", 5. if speed >= 12. else 10.)
         pitch = initial.get("elevator_deg", 5.)
@@ -303,9 +316,10 @@ class DirectEvaluator:
                 raise ValueError("Airborne trim requires positive speed")
             if not all(map(isfinite, (alpha, pitch))) or max(abs(alpha), abs(pitch)) > ANGLE_LIMIT_DEG:
                 raise ValueError("Initial command outside attached-flow bounds")
-            available = self._power(condition) if mode != "off" else None
+            available = lookup_power(condition) if mode != "off" else None
             maximum = available["thrust_n"] if available else 0.
-            if available and (available["violations"] or maximum <= 0):
+            if available and (available["violations"] or maximum <= 0
+                              or delivered_thrust and not isfinite(maximum)):
                 raise ValueError("Installed full-power operating point invalid")
             guess = min(maximum, .8 + weight * sin(radians(gamma))) if available else 0.
             thrust = (maximum if mode in ("off", "full") else guess if initial.get("mode") in ("off", "full")
@@ -313,23 +327,41 @@ class DirectEvaluator:
             if not isfinite(thrust) or not 0 <= thrust <= maximum:
                 raise ValueError("Initial thrust outside supported bounds")
             powered_at_thrust = {}
-            for _ in range(self.max_trim_states):
+            for _ in range(state_limit):
                 if thrust and thrust not in powered_at_thrust:
-                    powered_at_thrust[thrust] = available if thrust == maximum else self._power(condition, required=thrust)
+                    powered_at_thrust[thrust] = available if thrust == maximum else lookup_power(condition, required=thrust)
                 power = powered_at_thrust.get(thrust)
-                if power and (power["violations"] or abs(power["thrust_n"] - thrust) > THRUST_TOL_N):
+                applied = power["thrust_n"] if delivered_thrust and power else thrust
+                if power and (power["violations"] or abs(power["thrust_n"] - thrust) > THRUST_TOL_N
+                              or delivered_thrust and (not isfinite(applied) or applied <= 0)):
                     raise ValueError("Installed electrical or requested thrust limit violated")
-                result, alpha, pitch = self._trim_state(condition, mode, alpha, pitch, gamma, thrust, power)
-                attempts.append({name: result[name] for name in (
+                if delivered_thrust and power:
+                    power = dict(power, requested_thrust_n=None if mode == "full" else thrust)
+                if max_states is not None or delivered_thrust:
+                    pending = dict(alpha_deg=alpha, elevator_deg=pitch, gamma_deg=gamma, thrust_n=applied)
+                    if delivered_thrust and power:
+                        pending["requested_thrust_n"] = power["requested_thrust_n"]
+                    native_before = self.session.operating_points
+                result, alpha, pitch = self._trim_state(condition, mode, alpha, pitch, gamma, applied, power)
+                attempt = {name: result[name] for name in (
                     "state_id", "alpha_deg", "elevator_deg", "gamma_deg", "thrust_n", "normal_residual_n",
                     "pitch_residual_nm", "axial_excess_n", "counts",
-                )})
+                )}
+                if delivered_thrust and power:
+                    attempt["requested_thrust_n"] = power["requested_thrust_n"]
+                attempts.append(attempt)
+                pending = None
                 normal, moment = result["normal_residual_n"], result["pitch_residual_nm"]
                 if abs(normal) > NORMAL_TOL_N or abs(moment) > PITCH_TOL_NM:
                     alpha, pitch = self._correct_angles(result)
                     continue
                 if mode == "off":
                     return dict(result, mode=mode, attempts=attempts)
+                if travel:
+                    margins = signed_pitch_travel_margins(result["elevator_deg"], travel)
+                    result["signed_pitch_travel_margin_deg"] = margins
+                    if min(margins.values()) < -1e-12:
+                        raise ValueError(SIGNED_PITCH_STOP_GAP)
                 axial = result["axial_excess_n"]
                 if axial is None:
                     raise ValueError("Incomplete matched strip profile drag")
@@ -341,7 +373,7 @@ class DirectEvaluator:
                     return dict(result, mode=mode, attempts=attempts, available_power=available,
                                 climb_rate_m_s=speed * sin(radians(gamma)))
                 projection = self._projection(result, cg, available)
-                required = thrust - axial / projection
+                required = applied - axial / projection
                 if required < 0:
                     raise ValueError("Steady balance requires negative thrust")
                 if required > maximum and thrust == maximum:
@@ -354,6 +386,12 @@ class DirectEvaluator:
                 thrust = min(maximum, required)
             raise ValueError("Bounded direct trim allowance exhausted")
         except (ValueError, np.linalg.LinAlgError) as error:
+            if pending is not None:
+                pending["gap"] = str(error)
+                if self.session.operating_points > native_before:
+                    # A rejected point can have saved native files without an accepted load state.
+                    pending["native_operating_point"] = self.session.operating_points
+                attempts.append(pending)
             if mode in ("steady", "level") and result.get("power") is not None:
                 result = dict(result, attempted_power=result["power"], power=None, electrical_power_w=None,
                               throttle=None)

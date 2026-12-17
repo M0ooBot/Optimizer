@@ -5,7 +5,8 @@ from math import cos, isfinite, radians, sin
 import numpy as np
 
 from .fw_successor_direct import (
-    ANGLE_LIMIT_DEG, AXIAL_TOL_N, GRAVITY, NORMAL_TOL_N, PITCH_TOL_NM, THRUST_TOL_N,
+    ANGLE_LIMIT_DEG, AXIAL_TOL_N, GRAVITY, NORMAL_TOL_N, PITCH_TOL_NM, SIGNED_PITCH_STOP_GAP,
+    THRUST_TOL_N, signed_pitch_travel_margins,
 )
 from .fw_successor_mission_roll import coefficients
 from .mvp_flight import _forward_up
@@ -17,6 +18,8 @@ POWER_LOOKUP_LIMIT = 1 + DIRECT_CHECK_LIMIT
 # A steady check can predict cap thrust, then path at maximum thrust,
 # then re-trim normal force and pitch at a clamped path.
 TOTAL_LOCAL_ITERATION_LIMIT = 3 * DIRECT_CHECK_LIMIT * LOCAL_ITERATION_LIMIT
+SEED_GAP = "Compatible mission seed with supported aerodynamic loads unavailable"
+PREDICTION_ERRORS = (AttributeError, KeyError, TypeError, ValueError, np.linalg.LinAlgError)
 
 
 def _support(state):
@@ -80,19 +83,21 @@ def _local_state(evaluator, reference, weight, cg, channels, variable, fixed, in
             float(vector[2]) if variable == "path" else fixed[1])
 
 
-def trim_powered(evaluator, row, seed, *, fallback=None, travel=None):
-    """Use the compatible mission parent and directly verify at most three states."""
+def trim_powered(evaluator, row, seed, *, fallback=None, travel=None, recover_seedless=False):
+    """Verify the local prediction or recover directly within the same work allowance."""
     condition, mode = row["condition"], row["mode"]
     attempts, predictions = [], []
     result = {}
     direct_checks = power_lookups = local_iterations = 0
     prediction_solves = []
     initialization = "mission parent"
+    recovery_reason = None
+    recovery_from = None
     if not _support(seed) and _support(fallback):
         seed, initialization = fallback, "power-off ancestor"
     power_points = {}
 
-    def lookup_power(required=None):
+    def lookup_power(condition, required=None):
         nonlocal power_lookups
         if power_lookups >= POWER_LOOKUP_LIMIT:
             raise ValueError("Bounded powered electrical lookup allowance exhausted")
@@ -112,6 +117,27 @@ def trim_powered(evaluator, row, seed, *, fallback=None, travel=None):
 
         return _local_state(evaluator, reference, weight, cg, unit_channels, variable, fixed, initial, iteration)
 
+    def predict_next(check):
+        fixed = (maximum, cap)
+        if mode == "full":
+            predicted = predict(None, fixed)
+        elif reference.get("modeled_drag_n") is None and check == 0:
+            # Use the ordinary initial thrust to check aerodynamic support across a drag gap.
+            support_thrust = min(maximum, .8 + weight * sin(radians(cap)))
+            predicted = predict(None, (support_thrust, cap))
+        else:
+            predicted = predict("thrust", fixed)
+            if predicted[2] > maximum:
+                if mode == "steady" and cap > 0:
+                    predicted = predict("path", fixed)
+                    fixed = (maximum, max(0., min(cap, predicted[3])))
+                if mode == "level" or not 0. <= predicted[3] <= cap:
+                    predicted = predict(None, fixed)
+        alpha, pitch, thrust, gamma = predicted
+        if max(abs(alpha), abs(pitch)) > ANGLE_LIMIT_DEG or not 0 < thrust <= maximum:
+            raise ValueError("Local powered command or thrust outside supported bounds")
+        return predicted
+
     def outcome(status, gap=None, **fields):
         output = dict(result, mode=mode, status=status, gap=gap, attempts=attempts,
                       direct_evaluation_allowance=DIRECT_CHECK_LIMIT, direct_evaluations=direct_checks,
@@ -123,79 +149,97 @@ def trim_powered(evaluator, row, seed, *, fallback=None, travel=None):
                                               local_iteration_allowance_per_solve=LOCAL_ITERATION_LIMIT,
                                               prediction_solves=prediction_solves),
                       **fields)
+        if recovery_reason:
+            output["powered_prediction"].update(recovery_reason=recovery_reason, recovery_from=recovery_from)
         if status != "supported" and mode in ("level", "steady") and output.get("power") is not None:
             output.update(attempted_power=output["power"], power=None, electrical_power_w=None, throttle=None)
         return output
+
+    def recover(reason, available=None):
+        nonlocal result, attempts, direct_checks, initialization, recovery_reason, recovery_from
+        recovery_from = initialization
+        initialization = "bounded direct recovery"
+        recovery_reason = reason
+
+        def recovery_lookup(condition, required=None):
+            if required is None and available is not None:
+                return available
+            return lookup_power(condition, required)
+
+        result = evaluator.trim(condition, mode=mode, max_states=DIRECT_CHECK_LIMIT,
+                                power_lookup=recovery_lookup, travel=travel, delivered_thrust=True)
+        attempts = result["attempts"]
+        direct_checks = len(attempts)
+        gap = result["gap"]
+        return outcome(result["status"], gap, outcome="control-limit" if gap == SIGNED_PITCH_STOP_GAP
+                       else "direct-recovery")
 
     try:
         speed, mass, cg, _ = evaluator._inputs(condition)
         cap = condition.get("climb_path_limit_deg") if mode in ("full", "steady") else 0.
         if speed <= 0 or cap is None or not isfinite(cap) or not 0 <= cap < 90:
             raise ValueError("Missing or invalid path angle or speed")
-        available = lookup_power()
+        seed_supported = bool(seed and seed.get("aero_status") == "supported")
+        if recover_seedless and not seed_supported:
+            return recover(SEED_GAP)
+        available = lookup_power(condition)
         maximum = available["thrust_n"]
         if available["violations"] or not isfinite(maximum) or maximum <= 0:
             raise ValueError("Installed full-power operating point invalid")
         power_points[maximum] = available
-        if not seed or seed.get("aero_status") != "supported":
-            raise ValueError("Compatible mission seed with supported aerodynamic loads unavailable")
+        if not seed_supported:
+            raise ValueError(SEED_GAP)
         if not _support(seed):
             initialization += " with incomplete drag"
         reference = seed
-        initial = [seed["alpha_deg"], seed["elevator_deg"], maximum, cap]
+        try:
+            initial = [seed["alpha_deg"], seed["elevator_deg"], maximum, cap]
+        except PREDICTION_ERRORS as error:
+            if recover_seedless:
+                return recover(str(error), available)
+            raise
         weight = mass * GRAVITY
         channels = available.get("motor_thrusts_n", maximum)
 
         for check in range(DIRECT_CHECK_LIMIT):
-            unit_channels = np.asarray(channels, dtype=float) / np.sum(channels)
-            fixed = (maximum, cap)
-            if mode == "full":
-                predicted = predict(None, fixed)
-            elif reference.get("modeled_drag_n") is None and check == 0:
-                # One support check at the ordinary M3 initial thrust. There is
-                # no supported drag prediction across the parent lookup gap.
-                support_thrust = min(maximum, .8 + weight * sin(radians(cap)))
-                fixed = (support_thrust, cap)
-                predicted = predict(None, fixed)
-            else:
-                predicted = predict("thrust", fixed)
-                if predicted[2] > maximum:
-                    if mode == "steady" and cap > 0:
-                        predicted = predict("path", fixed)
-                        fixed = (maximum, max(0., min(cap, predicted[3])))
-                    if mode == "level" or not 0. <= predicted[3] <= cap:
-                        predicted = predict(None, fixed)
-            alpha, pitch, thrust, gamma = predicted
-            if max(abs(alpha), abs(pitch)) > ANGLE_LIMIT_DEG or not 0 < thrust <= maximum:
-                raise ValueError("Local powered command or thrust outside supported bounds")
+            try:
+                unit_channels = np.asarray(channels, dtype=float) / np.sum(channels)
+                alpha, pitch, thrust, gamma = predict_next(check)
+            except PREDICTION_ERRORS as error:
+                if recover_seedless and check == 0:
+                    return recover(str(error), available)
+                raise
             if thrust not in power_points:
-                power_points[thrust] = lookup_power(thrust)
+                power_points[thrust] = lookup_power(condition, thrust)
             power = power_points[thrust]
-            if power["violations"] or abs(power["thrust_n"] - thrust) > THRUST_TOL_N:
+            applied = power["thrust_n"]
+            if (power["violations"] or abs(applied - thrust) > THRUST_TOL_N
+                    or recover_seedless and (not isfinite(applied) or applied <= 0)):
                 raise ValueError("Installed electrical or requested thrust limit violated")
-            # Evaluate the actual delivered thrust and per-channel load for every check.
-            thrust = power["thrust_n"]
+            requested = {"requested_thrust_n": None if mode == "full" else thrust} if recover_seedless else {}
+            if requested:
+                power = dict(power, **requested)
+            thrust = applied
             predictions.append(dict(alpha_deg=alpha, elevator_deg=pitch, thrust_n=thrust, gamma_deg=gamma,
                                     purpose="support" if reference.get("modeled_drag_n") is None and mode != "full"
-                                    else "verification" if check == 0 else "correction"))
+                                    else "verification" if check == 0 else "correction", **requested))
             direct_checks += 1
             captured = evaluator._capture(condition, alpha, pitch, 0., 0., 0., 0., 0., None, None)
             result = evaluator._forces(condition, captured, gamma, thrust, power, True)
-            attempts.append({name: result[name] for name in (
+            attempt = {name: result[name] for name in (
                 "state_id", "alpha_deg", "elevator_deg", "gamma_deg", "thrust_n", "normal_residual_n",
                 "pitch_residual_nm", "axial_excess_n", "counts",
-            )})
+            )}
+            attempts.append(dict(attempt, **requested))
             balanced = (abs(result["normal_residual_n"]) <= NORMAL_TOL_N
                         and abs(result["pitch_residual_nm"]) <= PITCH_TOL_NM)
             result["aero_status"] = "supported" if balanced else "unresolved"
             axial = result["axial_excess_n"]
             if balanced and travel:
-                command = result["elevator_deg"]
-                margins = {side: min(command - stops["min"], stops["max"] - command)
-                           for side, stops in travel.items()}
+                margins = signed_pitch_travel_margins(result["elevator_deg"], travel)
                 result["signed_pitch_travel_margin_deg"] = margins
                 if min(margins.values()) < -1e-12:
-                    return outcome("unresolved", "Installed signed control stop exceeded", outcome="control-limit")
+                    return outcome("unresolved", SIGNED_PITCH_STOP_GAP, outcome="control-limit")
             if axial is None and (balanced or mode != "full"):
                 return outcome("unresolved", "Incomplete matched strip profile drag", outcome="support-gap")
             if balanced and (mode == "full" or abs(axial) <= AXIAL_TOL_N):
@@ -210,7 +254,7 @@ def trim_powered(evaluator, row, seed, *, fallback=None, travel=None):
             initial = [result["alpha_deg"], result["elevator_deg"], thrust, gamma]
             channels = power.get("motor_thrusts_n", thrust)
         return outcome("unresolved", "Bounded local powered allowance exhausted", outcome="exhausted")
-    except (AttributeError, KeyError, TypeError, ValueError, np.linalg.LinAlgError) as error:
+    except PREDICTION_ERRORS as error:
         if direct_checks > len(attempts):
             attempts.append(dict(predictions[-1], gap=str(error)))
             return outcome("unresolved", str(error), outcome="direct-check-gap")

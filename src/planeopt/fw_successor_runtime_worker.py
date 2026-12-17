@@ -37,6 +37,7 @@ def installed_propulsion(state, mode, *, equilibrium=False, installation=None):
         electrical_equilibrium_supported=equilibrium and state.get("status") == "supported" and state.get("power") is not None,
         thrust_axis_geometry=motor.get("thrust_axis_xyz"), thrust_point_geometry_m=motor.get("thrust_point_xyz_m"),
         basis="Power off; no propulsion loads or electrical trim modeled" if mode == "off" else "Applied installed thrust",
+        **({"requested_thrust_n": state["requested_thrust_n"]} if "requested_thrust_n" in state else {}),
     )
 
 
