@@ -26,11 +26,17 @@ HISTORY = ("dfc2aa1bcc943b7ecd5aec059adae9a13cf7f8c2", "checkpoints/historical-s
            "d8222ab8a7ab325d24ca139fe58ed9c521223002c5e6738063bf237910883831")
 ORIGINAL_REGISTRATIONS = ("e1b14f43e3345a24a38975052009c923b17abd3b", "stock/previews/review.json",
                  "9a23e6c5011b40fbe7e3d6d16d56dbe14c98bfbac89e00a7629c012aaeb040a1")
-REGISTRATIONS = ("2bca0cb4bfc454c2f5e26c9fa5c37b73dddc8c8a", "stock/sameboot/renewal.json",
-                 "a9f14dfc08fb790f465d05a5742702a48a754a110413777d34f444d9c86deef8")
+SUPERSEDED_REGISTRATIONS = (
+    ("2f787594b58932bc3718bfbd8b31904c28e34f06", "stock/renewal/renewal.json",
+     "b38af538354c786f081e48e96773155bfe850277cfd81527622285e325253416"),
+    ("2bca0cb4bfc454c2f5e26c9fa5c37b73dddc8c8a", "stock/sameboot/renewal.json",
+     "a9f14dfc08fb790f465d05a5742702a48a754a110413777d34f444d9c86deef8"),
+)
+REGISTRATIONS = ("6d701ecef15cd4c7bfa930f569b2d52e5240322b", "stock/witness/renewal/renewal.json",
+                 "1f744f70989694a57a771697347dc819d2d1d2869f792a3c2e83cd57c3c48b1e")
 SUPERVISOR = "d74b10552bf2e38e4d563c1f3eda427458bea0a4"
 LAUNCHER_SHA256 = {
-    "submit": "474adecae0b8e7806aec9069aeac73ec147de07bcc2e8530febfd092a05f1948",
+    "submit": "ab8d2b37d109ccef46cd604ba37c7e4ba333c963d47bd4906edbef0cc36796c0",
     "postcheck": "6c1e9d296cf47cf73eb516fb1c3c4c7a5375807c025e4acb7974acde646678f9",
 }
 # Both reviewed operators execute a waiting bootstrap defined in the same source file.
@@ -866,21 +872,24 @@ def reviewed_registration_cohort(git, decode):
     deployment = original["deployment_sha256"]
     original = {name: pick(arm, REGISTRATION_FIELDS[:-1]) | {"deployment_sha256": deployment}
                 for name, arm in original["arms"].items()}
-    raw = blob(git, REGISTRATIONS)
-    renewal = decode(raw)
-    require(encode(renewal) == raw and set(renewal) == {"schema", "prior_cohort_sha256", "arms"}
-            and renewal["schema"] == RENEWAL_SCHEMA and renewal["prior_cohort_sha256"] == ORIGINAL_REGISTRATIONS[2]
-            and renewal["arms"].keys() == arms, "Renewed registration handoff must bind all four arms to their lineage")
-    seals = renewal["arms"]
-    require(all(arm.keys() == set(REGISTRATION_FIELDS) and all(map(sha_pin, arm.values()))
-                and arm["deployment_sha256"] == deployment for arm in seals.values())
-            and all(len({arm[key] for arm in seals.values()}) == len(arms) for key in REGISTRATION_FIELDS[:-1]),
-            "Renewed arm pins or deployment digest are invalid")
     renewed = "b06-d1"
-    require(all(seals[arm] == original[arm] for arm in arms - {renewed})
-            and all(seals[renewed][key] not in {arm[key] for arm in original.values()}
-                    for key in REGISTRATION_FIELDS[:-1]),
-            "Renewal must replace B06 D1 and preserve the three untouched registered inputs")
+    excluded = {key: {arm[key] for arm in original.values()} for key in REGISTRATION_FIELDS[:-1]}
+    for pin in (*SUPERSEDED_REGISTRATIONS, REGISTRATIONS):
+        raw = blob(git, pin)
+        renewal = decode(raw)
+        require(encode(renewal) == raw and set(renewal) == {"schema", "prior_cohort_sha256", "arms"}
+                and renewal["schema"] == RENEWAL_SCHEMA
+                and renewal["prior_cohort_sha256"] == ORIGINAL_REGISTRATIONS[2]
+                and renewal["arms"].keys() == arms, "Renewed registration handoff must bind all four arms to their lineage")
+        seals = renewal["arms"]
+        require(all(arm.keys() == set(REGISTRATION_FIELDS) and all(map(sha_pin, arm.values()))
+                    and arm["deployment_sha256"] == deployment for arm in seals.values()),
+                "Renewed arm pins or deployment digest are invalid")
+        require(all(seals[arm] == original[arm] for arm in arms - {renewed})
+                and all(seals[renewed][key] not in excluded[key] for key in excluded),
+                "Renewal must replace B06 D1, exclude consumed inputs and preserve the three untouched registrations")
+        for key, prior in excluded.items():
+            prior.add(seals[renewed][key])
     return seals
 
 

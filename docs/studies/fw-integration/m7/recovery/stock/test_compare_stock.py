@@ -728,12 +728,16 @@ class ComparisonTests(unittest.TestCase):
         renewal["arms"]["b06-d1"].update(registration_sha256=TOTALS, prepared_sha256=DENSE,
                                         preview_receipt_sha256=STABILITY)
 
+        history = [(compare.ROOT / compare.STUDY / pin[1]).read_bytes()
+                   for pin in compare.SUPERSEDED_REGISTRATIONS]
+
         def verify(value):
             with patch.object(compare, "REGISTRATIONS", renewal_pin), \
-                    patch.object(compare, "blob", side_effect=[raw, compare.encode(value)]) as load:
+                    patch.object(compare, "blob", side_effect=[raw, *history, compare.encode(value)]) as load:
                 registrations = compare.reviewed_registration_cohort("pinned-git", json.loads)
             self.assertEqual([call.args for call in load.call_args_list],
-                             [("pinned-git", original_pin), ("pinned-git", renewal_pin)])
+                             [("pinned-git", pin) for pin in
+                              (original_pin, *compare.SUPERSEDED_REGISTRATIONS, renewal_pin)])
             return registrations
 
         registrations = verify(renewal)
@@ -755,24 +759,29 @@ class ComparisonTests(unittest.TestCase):
                 verify(value)
 
     def test_pinned_renewal_reconciles_all_four_published_registrations(self):
-        pins = (compare.ORIGINAL_REGISTRATIONS, compare.REGISTRATIONS)
+        pins = (compare.ORIGINAL_REGISTRATIONS, *compare.SUPERSEDED_REGISTRATIONS, compare.REGISTRATIONS)
         blobs = [(compare.ROOT / compare.STUDY / pin[1]).read_bytes() for pin in pins]
         self.assertEqual([compare.digest(raw) for raw in blobs], [pin[2] for pin in pins])
         with patch.object(compare, "blob", side_effect=blobs):
             registrations = compare.reviewed_registration_cohort("pinned-git", json.loads)
         self.assertEqual({arm: row["registration_sha256"] for arm, row in registrations.items()}, {
-            "b06-d1": "f4baf37f0b7577f20ec4e9497bf96dba3b86f2d6a75c94538bd93f6cb20ba7d3",
+            "b06-d1": "8d788a53391aff1123d88d470b319117a708c1c5aba30aa0109485f4fb861369",
             "b06-d2": "7cb07d10b9b4ad2a5c77ffd3beac2b81e8ed77e0edb9cb390568120b6e4819c6",
             "b19-d1": "5e60c9251477291def0dd87b1c22e49e727696a91922f6747c72a2774f9f6aa4",
             "b19-d2": "b00d65b2a3185495c88833678055feb1fa1717e408d1ea9dfe050a208e4e3bf9",
         })
-        original_b06_d1 = json.loads(blobs[0])["arms"]["b06-d1"]
-        superseded = compare.ROOT / compare.STUDY / "stock/renewal/renewal.json"
-        superseded_b06_d1 = json.loads(superseded.read_bytes())["arms"]["b06-d1"]
-        for retired in (original_b06_d1, superseded_b06_d1):
-            restored = registrations["b06-d1"] | {key: retired[key] for key in compare.REGISTRATION_FIELDS[:-1]}
-            with self.assertRaisesRegex(compare.ComparisonError, "differs from its reviewed registration"):
-                compare.verify_registration(restored, registrations["b06-d1"])
+        for raw in blobs[:-1]:
+            retired = json.loads(raw)["arms"]["b06-d1"]
+            for key in compare.REGISTRATION_FIELDS[:-1]:
+                with self.subTest(key=key, old=retired[key]), self.assertRaisesRegex(
+                        compare.ComparisonError, "differs from its reviewed registration"):
+                    compare.verify_registration(registrations["b06-d1"] | {key: retired[key]}, registrations["b06-d1"])
+
+            substituted = json.loads(blobs[-1])
+            substituted["arms"]["b06-d1"].update({key: retired[key] for key in compare.REGISTRATION_FIELDS[:-1]})
+            with patch.object(compare, "blob", side_effect=[*blobs[:-1], compare.encode(substituted)]), \
+                    self.assertRaisesRegex(compare.ComparisonError, "exclude consumed inputs"):
+                compare.reviewed_registration_cohort("pinned-git", json.loads)
 
     def test_cli_holds_incomplete_revised_pins_before_any_read(self):
         with patch.object(compare, "REGISTRATIONS", None), patch.object(compare, "blob") as read:
