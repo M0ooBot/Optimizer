@@ -6,6 +6,7 @@ import json
 from math import isfinite
 import os
 from pathlib import Path
+import re
 import stat
 import sys
 from types import ModuleType
@@ -13,6 +14,9 @@ from types import ModuleType
 
 COHORT_REVISION = "6d701ecef15cd4c7bfa930f569b2d52e5240322b"
 COHORT_SHA = "1f744f70989694a57a771697347dc819d2d1d2869f792a3c2e83cd57c3c48b1e"
+PRIOR_COHORT_SHA = "9a23e6c5011b40fbe7e3d6d16d56dbe14c98bfbac89e00a7629c012aaeb040a1"
+CENSUS_SCHEMA = "fw-m7-stock-thread-census-v2"
+UI_APPROVAL_FIELDS = ("ui_environment_sha256", "ui_runtime_sha256")
 ARCHIVE_SHA = "9160f0eaa756eaa4abe27486934f5e97521c77a3c97de755f298333cdbdcc3d5"
 MANIFEST = "fw-m7-stock-numbered-comparison-audit-input-v1"
 REPORT = "fw-m7-stock-numbered-comparison-audit-v1"
@@ -25,6 +29,8 @@ REGISTRATIONS = {
             "d2": "b00d65b2a3185495c88833678055feb1fa1717e408d1ea9dfe050a208e4e3bf9"},
 }
 REPORT_LIMIT = 128 * 1024**2
+FILETIME_UNIX_EPOCH = 116_444_736_000_000_000
+ORDINARY_RESERVATION_NS = 6_300 * 10**9
 
 
 def require(value, reason):
@@ -80,10 +86,16 @@ def comparison_inputs(archive, manifest):
     raw = archive.read_bound(report_path, report_sha, REPORT_LIMIT)
     report = json.loads(raw, object_pairs_hook=archive.unique)
     source = archive.parse(*ref(manifest["comparison_input"]))
-    require(report["schema"] == "fw-m7-stock-direct-comparison-v3"
+    require(type(report) is dict and raw == canonical(report)
+            and report["schema"] == "fw-m7-stock-direct-comparison-v3"
             and report["registration_cohort_revision"] == COHORT_REVISION
             and report["registration_cohort_sha256"] == source["registration_cohort_sha256"] == COHORT_SHA
+            and report.get("prior_registration_cohort_sha256") == PRIOR_COHORT_SHA
+            and report.get("observer_census_schema") == source.get("observer_census_schema") == CENSUS_SCHEMA
+            and set(source) == {"schema", "wing", *ARMS, "registration_cohort_sha256",
+                                "observer_census_schema", *UI_APPROVAL_FIELDS}
             and source["schema"] == "fw-m7-stock-compare-input-v3"
+            and all(type(source[key]) is str and re.fullmatch("[0-9a-f]{64}", source[key]) for key in UI_APPROVAL_FIELDS)
             and report["input_manifest_sha256"] == manifest["comparison_input"]["sha256"]
             and report["wing"] == source["wing"] and report["wing"] in GIT_COUNTS
             and set(report["proofs"]) == set(ARMS)
@@ -93,15 +105,78 @@ def comparison_inputs(archive, manifest):
     return report, source
 
 
+def original_release_checker(archive, archive_manifest, approval, scope, clock, release_utc_ns, attempt, windows_root):
+    pins = archive_manifest["refs"]
+    evidence = clock["evidence_sha256"]
+    response_pin = evidence.get("windows_release_checker_response")
+    wait_pin = evidence.get("windows_release_checker_wait")
+    require(response_pin == pins["operators_release"] and wait_pin == pins["release_checker_wait"],
+            "The archive substitutes the independently retained Windows release checker response or wait")
+    armed = archive.parse(windows_root / "native-windows-release-armed.json", pins["release_armed"])
+    ready = archive.parse(windows_root / "native-linux-release-ready.json", pins["release_ready"])
+    response = archive.parse(windows_root / "native-windows-release-operators.json", response_pin)
+    wait = archive.parse(windows_root / "native-windows-release-check-wait.json", wait_pin)
+    anchors = archive.parse(attempt / "native-numbered-anchors.json", pins["anchors"])
+    checker = armed["checker"]
+    samples = wait["samples"]
+    require(armed["schema"] == "fw-m7-stock-numbered-native-release-check-armed-v1"
+            and ready["schema"] == "fw-m7-stock-numbered-native-release-ready-v1"
+            and response["schema"] == "fw-m7-stock-numbered-native-operators-live-v1" and response["stage"] == "release"
+            and wait["schema"] == "fw-m7-stock-numbered-native-release-check-wait-v1"
+            and anchors["schema"] == "fw-m7-stock-numbered-native-anchor-v1"
+            and all(armed[key] == ready[key] == approval[key] for key in
+                    ("operator_request_sha256", "observer_admission_sha256", "registration_sha256"))
+            and armed["scope_plan_sha256"] == ready["scope_plan_sha256"] == approval["plan_sha256"]
+            and pins["observer_admission"] == approval["observer_admission_sha256"]
+            and response["registration_sha256"] == wait["registration_sha256"] == approval["registration_sha256"]
+            and response["release_ready_sha256"] == pins["release_ready"]
+            and response["release_check_armed_sha256"] == ready["armed_sha256"] == pins["release_armed"]
+            and wait["response_sha256"] == response_pin
+            and anchors["windows_release_rendezvous"] == {
+                "armed_sha256": pins["release_armed"], "ready_sha256": pins["release_ready"],
+                "response_sha256": response_pin, "checker": checker}
+            and all(type(row) is dict and set(row) == {"pid", "start_filetime_100ns"}
+                    and type(row["pid"]) is int and row["pid"] > 1
+                    and type(row["start_filetime_100ns"]) is int and row["start_filetime_100ns"] > FILETIME_UNIX_EPOCH
+                    and row == checker for row in (checker, response["checker"], wait["checker"]))
+            and type(wait["actual_tool_exit_code"]) is int and wait["actual_tool_exit_code"] == 0
+            and type(samples) is list and len(samples) == 2
+            and all(shot["original_absent"] is True and shot["possible_survivor"] is False for shot in samples),
+            "The original Windows release checker generation, scope, response and exit evidence do not join")
+    admission, armed_at, ready_at, check_start, observed, ready_end, armed_end, fifo_lower, fifo_upper, fifo_fence, wait_at, first, last = (
+        scope["utc_ns"], armed["at_utc_ns"], ready["ready_utc_ns"], response["started_utc_ns"],
+        response["observed_utc_ns"], ready["not_after_utc_ns"], armed["not_after_utc_ns"],
+        anchors["fifo"]["write_lower"]["utc_ns"], anchors["fifo"]["write_upper"]["utc_ns"],
+        anchors["fifo"]["fence_after"]["utc_ns"], wait["tool_wait_observed_utc_ns"],
+        samples[0]["utc_ns"], samples[1]["utc_ns"])
+    require(all(type(stamp) is int and stamp > 0 for stamp in
+                (admission, armed_at, ready_at, check_start, observed, ready_end, armed_end,
+                 fifo_lower, fifo_upper, fifo_fence, wait_at, first, last)),
+            "The original Windows release checker requires positive integer UTC nanoseconds")
+    holder_start = archive.utc_ns(clock["holder_start_utc"])
+    cutoff = archive.utc_ns(clock["holder_cutoff_utc"])
+    checker_birth = (checker["start_filetime_100ns"] - FILETIME_UNIX_EPOCH) * 100
+    require(holder_start <= admission <= checker_birth <= armed_at <= ready_at <= check_start <= observed
+            < ready_end <= armed_end < cutoff
+            and observed <= fifo_lower <= fifo_upper <= fifo_fence < clock["utc_ns"]
+            and fifo_fence - observed <= 6 * 10**9
+            and observed <= wait_at <= first < last < clock["utc_ns"] <= release_utc_ns <= cutoff,
+            "Original Windows release checker, FIFO and absence are out of order or outside the approved reservation")
+    return response_pin, wait_pin
+
+
 def original_completion(archive, refs, scope, plan, approval, request, terminal, observer, observer_sha,
-                        terminal_sha, clock, release, archive_manifest, operator_closure, sameboot):
+                        terminal_sha, clock, release, archive_manifest, operator_closure, sameboot, attempt):
     holder = plan["holder"]
+    holder_start = archive.utc_ns(holder["start_utc"])
+    cutoff = archive.utc_ns(request["reservation_not_after_utc"])
     require(holder == request["holder"] and scope["holder"]["pid"] == holder["pid"] == clock["holder_pid"]
          and scope["holder"]["start_ticks"] == holder["start_ticks"] == clock["holder_start_ticks"]
          and type(holder["pid"]) is int and holder["pid"] > 1
          and type(holder["start_ticks"]) is int and holder["start_ticks"] > 0
-         and archive.utc_ns(clock["holder_start_utc"]) == archive.utc_ns(holder["start_utc"])
-         and archive.utc_ns(clock["holder_cutoff_utc"]) == archive.utc_ns(request["reservation_not_after_utc"]),
+         and archive.utc_ns(clock["holder_start_utc"]) == holder_start
+         and archive.utc_ns(clock["holder_cutoff_utc"]) == cutoff
+         and cutoff - holder_start == ORDINARY_RESERVATION_NS,
          "Outside clock holder generation or slot differs from the exact approved request and plan")
     phase_clock = clock["evidence_sha256"]
     proof_path, proof_pin = ref(refs["native_pidfd_exit"])
@@ -163,19 +238,9 @@ def original_completion(archive, refs, scope, plan, approval, request, terminal,
     closed = archive.parse(watch_root / "windows-watch-closure.json", archive_refs["closure"])
     host = archive.parse(watch_root / "windows-watch-host-exit.json", archive_refs["host_exit"])
     outside = archive.parse(windows_root / "native-windows-outside-teardown.json", archive_refs["outside_teardown"])
-    checker_pin = archive_refs["release_checker_wait"]
-    checker_wait = archive.parse(windows_root / "native-windows-release-check-wait.json", checker_pin)
-    checker_shots = checker_wait["samples"]
-    require(archive_refs["observer_admission"] == approval["observer_admission_sha256"]
-            and checker_wait["schema"] == "fw-m7-stock-numbered-native-release-check-wait-v1"
-            and checker_wait["registration_sha256"] == approval["registration_sha256"]
-            and checker_wait["response_sha256"] == archive_refs["operators_release"]
-            and type(checker_wait["actual_tool_exit_code"]) is int and checker_wait["actual_tool_exit_code"] == 0
-            and type(checker_shots) is list and len(checker_shots) == 2
-            and all(shot["original_absent"] is True and shot["possible_survivor"] is False for shot in checker_shots)
-            and checker_wait["tool_wait_observed_utc_ns"] <= checker_shots[0]["utc_ns"] < checker_shots[1]["utc_ns"]
-            <= clock["utc_ns"] <= archive.utc_ns(release["holder_release_utc"]),
-            "A outside completion or release predates the original Windows release checker wait and absence")
+    release_utc_ns = archive.utc_ns(release["holder_release_utc"])
+    response_pin, checker_pin = original_release_checker(
+        archive, archive_manifest, approval, scope, clock, release_utc_ns, attempt, windows_root)
     shots = outside["samples"]
     require(finish["linux_observer_exit"] == 0 and finish["linux_supervisor_terminal_sha256"] == terminal_sha
          and finish["linux_observer_closure_sha256"] == observer_sha
@@ -191,7 +256,7 @@ def original_completion(archive, refs, scope, plan, approval, request, terminal,
     require(terminal["utc_ns"] <= after_close["utc_ns"] <= clock["utc_ns"]
             and terminal["at_ns"] <= after_close["monotonic_before_ns"] <= after_close["monotonic_after_ns"]
             <= clock["monotonic_before_ns"], "Original same-boot close is after A outside completion")
-    return cleanup_pin, proof_pin, checker_pin
+    return cleanup_pin, proof_pin, response_pin, checker_pin
 
 def review_arm(archive, wing, role, refs, proof, source):
     require(type(refs) is dict and set(refs) == {"archive_input", "native_completion_clock", "native_release",
@@ -273,9 +338,9 @@ def review_arm(archive, wing, role, refs, proof, source):
     closed = archive.parse(attempt / "observer" / "closure.json", linux_closure_sha)
     terminal_receipt = archive.parse(terminal, terminal_sha)
     operator_closure = archive.parse(attempt / "operator-closure-check.json", clock_evidence["operator"])
-    linux_postexit_sha, pidfd_sha, checker_wait_sha = original_completion(
+    linux_postexit_sha, pidfd_sha, checker_response_sha, checker_wait_sha = original_completion(
         archive, refs, scope, plan, approval, request, terminal_receipt, closed, linux_closure_sha,
-        terminal_sha, clock, release, archive_manifest, operator_closure, sameboot)
+        terminal_sha, clock, release, archive_manifest, operator_closure, sameboot, attempt)
     number = archive.review(*archived_input)
     require(number["schema"] == "fw-m7-stock-numbered-native-detached-archive-v1"
             and number["status"] == "verified_numbered_windows_evidence"
@@ -283,6 +348,7 @@ def review_arm(archive, wing, role, refs, proof, source):
             and number["scope_plan_sha256"] == plan_sha and number["registration_sha256"] == registration
             and number["launch_approval_sha256"] == approval_sha and number["operator_request_sha256"] == request_sha
             and number["windows_accounting_check_sha256"] == accounting_sha
+            and number["windows_release_rendezvous"]["response_sha256"] == checker_response_sha
             and number["windows_release_rendezvous"]["checker_wait_sha256"] == checker_wait_sha
             and release_utc_ns <= number["detached_clock"]["before"]["utc_ns"]
             and number["native_power_shell_helpers"] == 3 and number["native_git_sessions"] == GIT_COUNTS[wing],
@@ -293,6 +359,7 @@ def review_arm(archive, wing, role, refs, proof, source):
                 observer_admission_sha256=admission_sha, supervisor_terminal_sha256=terminal_sha,
                 observer_closure_sha256=linux_closure_sha, windows_accounting_check_sha256=accounting_sha,
                 native_sameboot_sha256=sameboot_sha, linux_postexit_sha256=linux_postexit_sha, pidfd_exit_sha256=pidfd_sha,
+                windows_release_checker_response_sha256=checker_response_sha,
                 windows_release_checker_wait_sha256=checker_wait_sha,
                 archive_input_sha256=archived_input[1], archive_ordered_sha256=publication["ordered_sha256"],
                 archive_records=publication["count"], native_power_shell_helpers=number["native_power_shell_helpers"],

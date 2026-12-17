@@ -32,15 +32,20 @@ class AuditTests(TestCase):
         ) | {"closure_sha256": "closure", "approval": binding("approval", "approval"), "operator_closure_sha256": "outside"}}}
         evidence = dict(windows_accounting="accounting", observer_closure="closure", controller_capture="capture",
                         native_sameboot="sameboot", pidfd_exit="native_pidfd_exit", linux_postexit="native_linux_postexit",
+                        windows_release_checker_response="release-response", windows_release_checker_wait="release-checker-wait",
                         supervisor_terminal="terminal", operator="outside")
         holder = dict(pid=31, start_ticks=7, start_utc="start")
         supervisor = dict(pid=41, start_ticks=9)
+        checker = dict(pid=51, start_filetime_100ns=audit.FILETIME_UNIX_EPOCH + 12_000)
+        waiting = dict(operator_request_sha256="request", observer_admission_sha256="admission",
+                       scope_plan_sha256="plan", registration_sha256="registration")
         self.documents = {
             "archive_input": {"roots": {"attempt": {"path": "/attempt"}, "watch": {"path": "/watch"},
                                         "outside": {"path": "/outside"}},
                               "refs": {"operator_request": "request", "accounting": "accounting", "finish": "finish",
                                        "closure": "windows-close", "host_exit": "host-exit", "outside_teardown": "windows-outside",
-                                       "observer_admission": "admission", "operators_release": "release-response",
+                                       "anchors": "anchors", "observer_admission": "admission", "operators_release": "release-response",
+                                       "release_armed": "release-armed", "release_ready": "release-ready",
                                        "release_checker_wait": "release-checker-wait"}},
             "approval": dict(phase="submit", wing="b06", configuration="stock-direct-v1",
                              registration_sha256="registration", observer_admission_sha256="admission",
@@ -66,7 +71,7 @@ class AuditTests(TestCase):
                          registration_sha256="registration", cgroup={"path": "/scope"},
                          trusted_development={"admission_sha256": "admission"}),
             "admission": dict(schema="fw-m7-stock-observer-admission-v1", holder={"pid": 31, "start_ticks": 7},
-                              supervisor=supervisor, invocation_id="invocation", group="/scope"),
+                              supervisor=supervisor, invocation_id="invocation", group="/scope", utc_ns=1_100_000),
             "terminal": dict(mode="submit", plan_sha256="plan", registration_sha256="registration", utc_ns=2_000_000,
                              at_ns=2_000_000, result=dict(status="completed", cleanup_verified=True, exit_code=0)),
             "closure": dict(status="observed_clear", issue=None, processes_remaining=[], supervisor=supervisor,
@@ -92,7 +97,19 @@ class AuditTests(TestCase):
                             observer_wait_observed_utc_ns=8_000_000,
                             samples=[dict(utc_ns=value, known_pid_present=[], unreadable_candidates=0)
                                      for value in (9_000_000, 10_000_000)]),
-            "release-checker-wait": dict(schema="fw-m7-stock-numbered-native-release-check-wait-v1",
+            "release-armed": dict(schema="fw-m7-stock-numbered-native-release-check-armed-v1",
+                                  checker=checker.copy(), at_utc_ns=1_300_000, not_after_utc_ns=2_500_000, **waiting),
+            "release-ready": dict(schema="fw-m7-stock-numbered-native-release-ready-v1", armed_sha256="release-armed",
+                                  ready_utc_ns=1_400_000, not_after_utc_ns=2_000_000, **waiting),
+            "release-response": dict(schema="fw-m7-stock-numbered-native-operators-live-v1", stage="release",
+                                     checker=checker.copy(), registration_sha256="registration", started_utc_ns=1_500_000,
+                                     observed_utc_ns=1_600_000, release_check_armed_sha256="release-armed",
+                                     release_ready_sha256="release-ready"),
+            "anchors": dict(schema="fw-m7-stock-numbered-native-anchor-v1", windows_release_rendezvous=dict(
+                armed_sha256="release-armed", ready_sha256="release-ready", response_sha256="release-response",
+                checker=checker.copy()), fifo={name: {"utc_ns": stamp} for name, stamp in
+                    (("write_lower", 1_700_000), ("write_upper", 1_800_000), ("fence_after", 1_900_000))}),
+            "release-checker-wait": dict(schema="fw-m7-stock-numbered-native-release-check-wait-v1", checker=checker.copy(),
                                          registration_sha256="registration", response_sha256="release-response",
                                          actual_tool_exit_code=0, tool_wait_observed_utc_ns=3_000_000,
                                          samples=[dict(utc_ns=value, original_absent=True, possible_survivor=False)
@@ -116,11 +133,13 @@ class AuditTests(TestCase):
                               windows_accounting_check_sha256="accounting", native_power_shell_helpers=3,
                               native_git_sessions=11, heartbeat_archive={"ordered_sha256": "ordered", "count": 81},
                               detached_clock={"before": {"utc_ns": 13_000_000}},
-                              windows_release_rendezvous={"checker_wait_sha256": "release-checker-wait"})
+                              windows_release_rendezvous={"response_sha256": "release-response",
+                                                          "checker_wait_sha256": "release-checker-wait"})
         self.archive = SimpleNamespace(
             parse=self.parse, review=Mock(return_value=archive_result),
             utc_ns=lambda key: {"start": 1_000_000, "other start": 1_100_000, "release time": 12_000_000,
-                                "cutoff": 15_000_000, "other cutoff": 16_000_000}[key]
+                                "cutoff": 1_000_000 + audit.ORDINARY_RESERVATION_NS,
+                                "other cutoff": 1_000_001 + audit.ORDINARY_RESERVATION_NS}[key]
         )
 
     def parse(self, path, pin):
@@ -137,6 +156,33 @@ class AuditTests(TestCase):
             pin = sha256(audit.canonical(value)).hexdigest()
             self.documents[pin] = value
             self.refs[name]["sha256"] = pin
+
+    def reseal(self, value):
+        pin = sha256(audit.canonical(value)).hexdigest()
+        self.documents[pin] = deepcopy(value)
+        return pin
+
+    def approve_checker_fixture(self, *, armed=None, ready=None, response=None, wait=None, anchors=None):
+        rows = self.documents["archive_input"]["refs"]
+        armed = deepcopy(armed or self.documents["release-armed"])
+        ready = deepcopy(ready or self.documents["release-ready"])
+        response = deepcopy(response or self.documents["release-response"])
+        wait = deepcopy(wait or self.documents["release-checker-wait"])
+        anchors = deepcopy(anchors or self.documents["anchors"])
+        rows["release_armed"] = ready["armed_sha256"] = response["release_check_armed_sha256"] = self.reseal(armed)
+        rows["release_ready"] = response["release_ready_sha256"] = self.reseal(ready)
+        rows["operators_release"] = wait["response_sha256"] = self.reseal(response)
+        rows["release_checker_wait"] = self.reseal(wait)
+        anchors["windows_release_rendezvous"].update(armed_sha256=rows["release_armed"], ready_sha256=rows["release_ready"],
+                                                     response_sha256=rows["operators_release"], checker=armed["checker"])
+        rows["anchors"] = self.reseal(anchors)
+        for name, key in (("response", "operators_release"), ("wait", "release_checker_wait")):
+            evidence_key = "windows_release_checker_" + name
+            self.documents["native_completion_clock"]["evidence_sha256"][evidence_key] = rows[key]
+            self.documents["native_release"]["verified_evidence_sha256"][evidence_key] = rows[key]
+        self.reseal_current_clock_and_release()
+        self.archive.review.return_value["windows_release_rendezvous"] = {
+            "response_sha256": rows["operators_release"], "checker_wait_sha256": rows["release_checker_wait"]}
 
     def review(self):
         return audit.review_arm(self.archive, "b06", "d1", self.refs, self.proof, self.source)
@@ -182,6 +228,14 @@ class AuditTests(TestCase):
                 clock[key] = old
         self.archive.review.assert_not_called()
 
+    def test_agreeing_request_and_completion_cannot_extend_the_ordinary_slot(self):
+        self.documents["request"]["reservation_not_after_utc"] = "other cutoff"
+        self.documents["native_completion_clock"]["holder_cutoff_utc"] = "other cutoff"
+        self.reseal_current_clock_and_release()
+        with self.assertRaisesRegex(ValueError, "holder generation or slot"):
+            self.review()
+        self.archive.review.assert_not_called()
+
     def test_resealed_premature_completion_compared_to_each_original_closure(self):
         clock = self.documents["native_completion_clock"]
         for utc, message in ((4_200_000, "original Linux"), (9_500_000, "original Windows")):
@@ -216,25 +270,123 @@ class AuditTests(TestCase):
         self.archive.review.assert_not_called()
 
     def test_late_windows_checker_absence_cannot_follow_a_completion(self):
-        poll = self.documents["release-checker-wait"]
+        poll = deepcopy(self.documents["release-checker-wait"])
         poll["samples"][-1]["utc_ns"] = 11_500_000
-        pin = sha256(audit.canonical(poll)).hexdigest()
-        self.documents[pin] = poll
-        self.documents["archive_input"]["refs"]["release_checker_wait"] = pin
-        with self.assertRaisesRegex(ValueError, "original Windows release checker wait"):
+        self.approve_checker_fixture(wait=poll)
+        with self.assertRaisesRegex(ValueError, "out of order or outside"):
+            self.review()
+        self.archive.review.assert_not_called()
+
+    def test_resealed_response_and_wait_swaps_leave_original_a_evidence_unchanged(self):
+        self.approve_checker_fixture()
+        self.review()
+        self.archive.review.reset_mock()
+        trusted = ("native_completion_clock", "native_release")
+        approved_a = {key: deepcopy(self.refs[key]) for key in trusted}
+        rows = self.documents["archive_input"]["refs"]
+        originals = rows.copy()
+        for swap in ("response", "wait", "both"):
+            with self.subTest(swap=swap):
+                response = deepcopy(self.documents[originals["operators_release"]])
+                wait = deepcopy(self.documents[originals["release_checker_wait"]])
+                if swap in {"response", "both"}:
+                    response["observed_utc_ns"] += 200
+                    rows["operators_release"] = self.reseal(response)
+                    wait["response_sha256"] = rows["operators_release"]
+                    anchors = deepcopy(self.documents[originals["anchors"]])
+                    anchors["windows_release_rendezvous"]["response_sha256"] = rows["operators_release"]
+                    rows["anchors"] = self.reseal(anchors)
+                if swap in {"wait", "both"}:
+                    wait["tool_wait_observed_utc_ns"] += 200
+                rows["release_checker_wait"] = self.reseal(wait)
+                manifest = deepcopy(self.documents["archive_input"])
+                self.refs["archive_input"]["sha256"] = self.reseal(manifest)
+                self.assertEqual({key: self.refs[key] for key in trusted}, approved_a)
+                with self.assertRaisesRegex(ValueError, "substitutes.*response or wait"):
+                    self.review()
+                rows.update(originals)
+        self.archive.review.assert_not_called()
+
+    def test_resealed_checker_generation_must_be_born_after_approval_slot_and_linux_admission(self):
+        for born in (900_000, 1_050_000):
+            with self.subTest(born=born):
+                armed, response, wait = (deepcopy(self.documents[name]) for name in
+                                         ("release-armed", "release-response", "release-checker-wait"))
+                for row in (armed, response, wait):
+                    row["checker"]["start_filetime_100ns"] = audit.FILETIME_UNIX_EPOCH + born // 100
+                self.approve_checker_fixture(armed=armed, response=response, wait=wait)
+                with self.assertRaisesRegex(ValueError, "out of order or outside"):
+                    self.review()
+        self.archive.review.assert_not_called()
+
+    def test_resealed_checker_requires_its_actual_generation(self):
+        wait = deepcopy(self.documents["release-checker-wait"])
+        wait["checker"]["start_filetime_100ns"] += 1
+        self.approve_checker_fixture(wait=wait)
+        with self.assertRaisesRegex(ValueError, "generation.*do not join"):
+            self.review()
+        self.archive.review.assert_not_called()
+
+    def test_resealed_checker_response_and_wait_require_integer_in_slot_clocks(self):
+        for invalid in (True, 3_000_000.0, 3_000_000.5):
+            with self.subTest(invalid=invalid):
+                wait = deepcopy(self.documents["release-checker-wait"])
+                wait["tool_wait_observed_utc_ns"] = invalid
+                self.approve_checker_fixture(wait=wait)
+                with self.assertRaisesRegex(ValueError, "positive integer UTC"):
+                    self.review()
+        for stamp in (900_000, 1_000_000 + audit.ORDINARY_RESERVATION_NS):
+            with self.subTest(stamp=stamp):
+                wait = deepcopy(self.documents["release-checker-wait"])
+                wait["tool_wait_observed_utc_ns"] = stamp - 200
+                wait["samples"][0]["utc_ns"] = stamp - 100
+                wait["samples"][1]["utc_ns"] = stamp
+                self.approve_checker_fixture(wait=wait)
+                with self.assertRaisesRegex(ValueError, "out of order or outside"):
+                    self.review()
+        response = deepcopy(self.documents["release-response"])
+        response["observed_utc_ns"] = 1_600_000.0
+        self.approve_checker_fixture(response=response)
+        with self.assertRaisesRegex(ValueError, "positive integer UTC"):
+            self.review()
+        self.archive.review.assert_not_called()
+
+    def test_resealed_checker_response_must_precede_fifo_write(self):
+        anchors = deepcopy(self.documents["anchors"])
+        anchors["fifo"]["write_lower"]["utc_ns"] = 1_550_000
+        self.approve_checker_fixture(anchors=anchors)
+        with self.assertRaisesRegex(ValueError, "FIFO.*out of order"):
             self.review()
         self.archive.review.assert_not_called()
 
     def test_declared_new_cohort_cannot_relabel_an_old_b06_d1(self):
         draft = {"comparison": binding("report", "report"), "comparison_input": binding("input", "input")}
-        source = {"schema": "fw-m7-stock-compare-input-v3", "wing": "b06", "registration_cohort_sha256": audit.COHORT_SHA}
+        source = dict(schema="fw-m7-stock-compare-input-v3", wing="b06", registration_cohort_sha256=audit.COHORT_SHA,
+                      observer_census_schema=audit.CENSUS_SCHEMA, ui_environment_sha256="e" * 64, ui_runtime_sha256="a" * 64,
+                      d1={}, d2={})
         report = dict(schema="fw-m7-stock-direct-comparison-v3", wing="b06", registration_cohort_sha256=audit.COHORT_SHA,
                       registration_cohort_revision=audit.COHORT_REVISION, input_manifest_sha256="input",
+                      prior_registration_cohort_sha256=audit.PRIOR_COHORT_SHA, observer_census_schema=audit.CENSUS_SCHEMA,
                       disposition="pending_independent_engineering_review",
                       proofs={arm: {"registration_sha256": value} for arm, value in audit.REGISTRATIONS["b06"].items()})
-        mock_archive = SimpleNamespace(read_bound=lambda *args: json.dumps(report).encode(), unique=dict,
+        mock_archive = SimpleNamespace(read_bound=lambda *args: audit.canonical(report), unique=dict,
                                        parse=lambda *args: source)
         self.assertEqual(audit.comparison_inputs(mock_archive, draft), (report, source))
+        for row, key, bad in ((report, "prior_registration_cohort_sha256", "stale"),
+                              (report, "observer_census_schema", "v1"),
+                              (source, "observer_census_schema", "v1"),
+                              (source, "ui_runtime_sha256", "bad")):
+            with self.subTest(key=key, value=bad):
+                original = row[key]
+                row[key] = bad
+                with self.assertRaisesRegex(ValueError, "fresh cohort"):
+                    audit.comparison_inputs(mock_archive, draft)
+                row[key] = original
+        with self.subTest(encoding="noncanonical"):
+            mock_archive.read_bound = lambda *args: json.dumps(report).encode()
+            with self.assertRaisesRegex(ValueError, "fresh cohort"):
+                audit.comparison_inputs(mock_archive, draft)
+            mock_archive.read_bound = lambda *args: audit.canonical(report)
         report["proofs"]["d1"]["registration_sha256"] = "f4baf37f0b7577f20ec4e9497bf96dba3b86f2d6a75c94538bd93f6cb20ba7d3"
         with self.assertRaisesRegex(ValueError, "fresh cohort"):
             audit.comparison_inputs(mock_archive, draft)
