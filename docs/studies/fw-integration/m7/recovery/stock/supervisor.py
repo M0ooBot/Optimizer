@@ -32,6 +32,9 @@ MONITOR_SHA = "b1f972e15e97c276c98fdc8da5930faf1da04cebea3ba3055621bc55ea36af77"
 TREE_READER_SHA = "0d75f13402f05d4be1e459e52577ca4a8dabd1bc8a567d56f3581cba6c872ff2"
 MCP_READER_SHA = "27569adb4caa98a6d343da0e02b49989e1fbe8f30caab76f66968b8ef3c31d37"
 MCP_PROTOCOL = "fw-m7-stock-mcp-read-protocol-v1"
+UI_ENVIRONMENT = "fw-m7-stock-ui-environment-v1"
+UI_RUNTIME_FIELDS = ("schema", "python_sha256", "playwright_version", "playwright_package_sha256",
+                     "cfd_package_sha256", "playwright_origin", "cfd_origin", "chromium", "chromium_sha256")
 MCP_HANDSHAKE = {"initialize.json": "initialize_sha256", "server-tools.json": "server_tools_sha256"}
 MCP_TRANSCRIPT = {"public.json", "server.stderr", "server-start.json", "client.jsonl", "server.jsonl", "wire-clocks.jsonl"}
 PLAN = "fw-m7-stock-supervisor-plan-v1"
@@ -153,6 +156,11 @@ def numeric(value, minimum, maximum):
     return type(value) in (int, float) and isfinite(value) and minimum <= value <= maximum
 
 
+def early_ui_probe(post):
+    return (post["kind"] == "plane-ui" and "ui_environment" in post["inputs"]
+            and post["submission_supervisor"] is None)
+
+
 def validate_plan(value, *, probe_only=False, trusted_development=False):
     fields = ("schema", "mode", "arm_root", "registration_sha256", "holder", "cgroup", "limits", "postcheck")
     must(isinstance(value, dict) and ("trusted_development" in value) == trusted_development,
@@ -207,16 +215,29 @@ def validate_plan(value, *, probe_only=False, trusted_development=False):
         preflight.require_keys(post, ("kind", "controller_capture", "controller_capture_sha256",
                                       "submission_supervisor", "script", "linux_git", "inputs", "exec_files",
                                       "storage_bytes", "storage_inodes"), "Unexpected read-only command fields")
-        must(post["kind"] in READER_NAMES and preflight.seal(post["controller_capture_sha256"])
-             and Path(post["controller_capture"]).is_absolute() and isinstance(post["exec_files"], dict)
+        must(post["kind"] in READER_NAMES and isinstance(post["inputs"], dict) and isinstance(post["exec_files"], dict)
              and preflight.positive_int(post["storage_bytes"]) and preflight.positive_int(post["storage_inodes"]),
              "Require a sealed typed saved-reader command and executable list")
+        if early_ui_probe(post):
+            must(probe_only and all(post[key] is None for key in ("controller_capture", "controller_capture_sha256"))
+                 and "prior_tree_supervisor" in post["inputs"] and post["inputs"]["prior_tree_supervisor"] is None,
+                 "Only a separate UI confinement probe can omit all submission, capture and tree references")
+        else:
+            must(preflight.seal(post["controller_capture_sha256"])
+                 and isinstance(post["controller_capture"], str) and Path(post["controller_capture"]).is_absolute(),
+                 "Require the reviewed controller capture and digest")
         if post["kind"] == "tree-capture":
             fields = ()
         elif post["kind"] == "tree-recheck":
             fields = ("prior_tree_supervisor",)
         elif post["kind"] == "plane-ui":
             fields = ("prior_tree_supervisor", "ui_source", "runtime")
+            if "ui_environment" in post["inputs"]:
+                binding = post["inputs"]["ui_environment"]
+                preflight.require_keys(binding, ("path", "sha256"), "Unexpected UI environment reference")
+                must(isinstance(binding["path"], str) and Path(binding["path"]).is_absolute()
+                     and preflight.seal(binding["sha256"]), "Require the exact reviewed UI environment reference")
+                fields += ("ui_environment",)
         else:
             fields = ("prior_tree_supervisor", "read_protocol")
         preflight.require_keys(post["inputs"], fields, "Unexpected typed reader inputs")
@@ -323,19 +344,30 @@ class Disk:
         self.backing = seen
         return seen
 
-    def review_inherited_backing(self, seen):
+    def review_guest_backing(self):
         mount = self.mount.stat()
         receipt = self.storage["backing_receipt"]
-        must(seen["binding_sha256"] == self.storage["backing_receipt_sha256"]
-             and (seen["mount_device"], seen["mount_inode"]) == (mount.st_dev, mount.st_ino)
-             and self.mount.is_mount() and os.environ.get("WSL_DISTRO_NAME") == receipt["distribution"],
-             "Live mounted drive differs from authenticated submission backing")
+        must(self.mount.is_mount() and os.environ.get("WSL_DISTRO_NAME") == receipt["distribution"],
+             "Live mounted drive differs from the registered backing")
         raw = subprocess.check_output(("/usr/bin/findmnt", "--json", "--list", "--output", "TARGET,SOURCE,FSTYPE",
                                        "--target", str(self.mount)), timeout=15)
         must(json.loads(raw)["filesystems"] == [{"target": str(self.mount), "source": receipt["guest_source"],
                                                 "fstype": receipt["guest_filesystem"]}],
              "Live Linux guest backing mount changed")
+        return {"binding_sha256": self.storage["backing_receipt_sha256"],
+                "mount_device": mount.st_dev, "mount_inode": mount.st_ino}
+
+    def review_inherited_backing(self, seen):
+        guest = self.review_guest_backing()
+        must(all(seen.get(key) == value for key, value in guest.items()),
+             "Live mounted drive differs from authenticated submission backing")
         self.backing = seen
+
+    def review_probe_backing(self):
+        guest = self.review_guest_backing()
+        must(self.backing is None or self.backing == guest, "Guest backing mount changed during confinement probe")
+        self.backing = guest
+        return guest
 
     def sample(self, *, initial):
         for path in (self.arm, self.output):
@@ -969,17 +1001,77 @@ def reviewed_ui_importer(binding):
     return importer
 
 
+def separate_ui_environment(post, deployment, service_python, settings, arm, output):
+    _, environment = reviewed_document(post["inputs"]["ui_environment"])
+    preflight.require_keys(environment, ("schema", "python", "site_inventory_sha256", "browser_inventory_sha256"),
+                           "Unexpected separate UI environment fields")
+    preflight.require_keys(settings, UI_RUNTIME_FIELDS, "Unexpected separate UI runtime fields")
+    must(environment["schema"] == UI_ENVIRONMENT and environment["python"] == post["exec_files"]["python"]
+         and all(preflight.seal(environment[key]) for key in ("site_inventory_sha256", "browser_inventory_sha256"))
+         and environment["python"]["sha256"] == deployment["python"]["sha256"],
+         "Separate UI interpreter or inventory pins differ from review")
+    python = preflight.artifact(environment["python"], executable=True)
+    prefix, service_prefix = python.parent.parent, service_python.parent.parent
+    preflight.private_path(prefix)
+    browser = Path(settings["chromium"]).parent
+    must(prefix != service_prefix and real_directory(browser)
+         and all(not root.is_relative_to(other) and not other.is_relative_to(root)
+                 for root in (prefix, browser) for other in (arm, output, service_prefix))
+         and not browser.is_relative_to(prefix) and not prefix.is_relative_to(browser),
+         "Separate UI venv or browser is not isolated from the service, arm and scratch")
+    # CPython can inspect startup files outside site-packages before the child checks its import paths.
+    bin_dir, lib = prefix / "bin", prefix / "lib"
+    stdlib = lib / "python3.12"
+    site = stdlib / "site-packages"
+    layout = {prefix: {"bin", "lib", "pyvenv.cfg"}, bin_dir: {"python"},
+              lib: {"python3.12"}, stdlib: {"site-packages"}}
+    must(all(real_directory(path) and {entry.name for entry in path.iterdir()} == names for path, names in layout.items())
+         and real_directory(site), "Unexpected separate UI venv startup layout")
+    interpreter = service_python.resolve(strict=True)
+    must(python == bin_dir / "python" and python.is_symlink() and python.readlink() == interpreter,
+         "Separate UI venv must link directly to the registered interpreter")
+    config = prefix / "pyvenv.cfg"
+    must(config.resolve(strict=True) == config and config.is_file() and config.stat().st_size <= 65536,
+         "Separate UI venv configuration is missing or unsafe")
+    entries = [line.partition("=") for line in config.read_text().splitlines() if line.strip()]
+    metadata = {key.strip().casefold(): value.strip() for key, _, value in entries}
+    allowed = {"home", "include-system-site-packages", "implementation", "uv", "version_info"}
+    must(len(entries) == len(metadata) and metadata.keys() <= allowed
+         and all(separator == "=" and key.strip() == key.strip().casefold() for key, separator, _ in entries)
+         and metadata.get("include-system-site-packages") == "false",
+         "Separate UI venv startup configuration must use unique approved keys with system packages disabled")
+    home = Path(metadata.get("home", ""))
+    must(home.is_absolute() and home.resolve(strict=True) == interpreter.parent,
+         "Separate UI venv does not use the registered interpreter base")
+    must(all(settings[f"{name}_origin"] == str(site / name / "__init__.py") for name in ("cfd", "playwright")),
+         "Separate UI dependency pins must identify the selected venv's packages")
+    spec = {"python": environment["python"], "wheel": deployment["wheel"],
+            "client_mcp": {"path": str(site / "mcp/__init__.py"), "sha256": deployment["client_mcp"]["sha256"]}}
+    preflight.artifact(spec["client_mcp"])
+    must(spec["wheel"]["sha256"] == preflight.WHEEL, "Separate UI reader requires the registered recovery wheel")
+    preflight.artifact(spec["wheel"])
+    preflight.verify_wheel(spec)
+    inventory = preflight.isolated_inventory(spec)
+    must(preflight.digest(preflight.canonical(inventory)) == environment["site_inventory_sha256"]
+         and preflight.digest(preflight.canonical(preflight.folder_inventory(browser))) == environment["browser_inventory_sha256"],
+         "Separate UI venv or browser bytes differ from the reviewed inventory")
+    return python, spec
+
+
 def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
     post, deployment = plan["postcheck"], prepared["deployment"]
     kind = post["kind"]
     reviewed_mount_helper(kind)
-    captured = checked_capture(plan, arm, prepared, preview, installed)
-    prior = None if kind == "tree-capture" else prior_tree(plan, captured)
+    early = early_ui_probe(post)
+    captured = None if early else checked_capture(plan, arm, prepared, preview, installed)
+    prior = None if early or kind == "tree-capture" else prior_tree(plan, captured)
     python = preflight.artifact(deployment["python"], executable=True)
     reader = reviewed_reader_script(post)
-    must(post["exec_files"]["python"] == deployment["python"], "Reader interpreter differs from its review")
+    separate = kind == "plane-ui" and "ui_environment" in post["inputs"]
+    if not separate:
+        must(post["exec_files"]["python"] == deployment["python"], "Reader interpreter differs from its review")
     reference = {"python": python.resolve(strict=True), "elf_interpreter": Path("/lib64/ld-linux-x86-64.so.2").resolve(strict=True)}
-    runtime = protocol = None
+    runtime = protocol = ui_startup = None
     if kind == "mcp-reader":
         protocol = mcp_reader_inputs(plan, arm, prepared, captured)
     if kind == "plane-ui":
@@ -987,7 +1079,7 @@ def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
              == "ab64350cd9e9277579e2417f2d2068f5659f8c9e", "Plane UI driver or revision differs from registration")
         for key in ("plane_ui_build", "plane_ui_driver"):
             preflight.artifact(deployment[key])
-        reviewed_ui_importer(deployment["plane_ui_importer"])
+        importer = reviewed_ui_importer(deployment["plane_ui_importer"])
         runtime, settings = reviewed_document(post["inputs"]["runtime"])
         source = Path(post["inputs"]["ui_source"])
         must(real_directory(source) and settings["schema"] == "fw-m7-stock-ui-runtime-v1"
@@ -995,6 +1087,13 @@ def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
              and post["exec_files"]["linux_git"] == post["linux_git"]
              and post["exec_files"]["chromium"] == {"path": settings["chromium"], "sha256": settings["chromium_sha256"]},
              "Plane UI runtime, Git source or Chromium pins differ from registration")
+        if separate:
+            must(prepared["configuration"] in (preflight.D1, preflight.D2) and prepared["model_sha256"] == preflight.MODEL,
+                 "Separate UI reader requires the registered direct configuration and model")
+            python, context = separate_ui_environment(post, deployment, python, settings, arm, output)
+            reference["python"] = python.resolve(strict=True)
+            ui_startup = {"context": context, "driver": str(reader), "runtime": settings,
+                          "ui_roots": [str(source), str(importer.parent.parent)], "model": preflight.MODEL}
         chromium = Path(settings["chromium"])
         reference |= {"linux_git": linux_git.resolve(strict=True), "chromium": chromium,
                       "chromium_crashpad": chromium.with_name("chrome_crashpad_handler"),
@@ -1008,9 +1107,9 @@ def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
              and item["sha256"] not in {preflight.AVL, preflight.FLOW5} and header == b"\x7fELF",
              "Postcheck executable differs from its exact approved runtime role")
         files[executable] = item["sha256"]
-    argv = reader_argv(kind, output / "reader", captured, arm, post, prior=prior, runtime=runtime, linux_git=linux_git,
-                       protocol=protocol)
-    return python, reader, sorted(files), argv, captured, prior
+    argv = None if early else reader_argv(kind, output / "reader", captured, arm, post, prior=prior, runtime=runtime,
+                                         linux_git=linux_git, protocol=protocol)
+    return python, reader, sorted(files), argv, captured, prior, ui_startup
 
 
 
@@ -1066,7 +1165,7 @@ def become_subreaper():
     must(libc.prctl(36, 1, 0, 0, 0) == 0, "Cannot adopt orphaned descendants for cleanup")
 
 
-def probe_arguments(python_args, output, writable):
+def probe_arguments(python_args, output, writable, *, ui_startup=None):
     denied_exe = output / "probe-unlisted-executable"
     denied_write = output / "probe-unlisted-write"
     permitted = writable / "probe-write-control"
@@ -1091,7 +1190,24 @@ expect_denied(lambda: subprocess.run([sys.argv[1]], check=True))
 expect_denied(lambda: Path(sys.argv[2]).write_bytes(b'forbidden'))
 Path(sys.argv[3]).write_bytes(b'permitted')
 """
-    return python_args + ["-c", command, str(denied_exe), str(denied_write), str(permitted)], denied_write, permitted
+    arguments = [str(denied_exe), str(denied_write), str(permitted)]
+    if ui_startup is not None:
+        command += """
+import importlib.util
+import json
+import runpy
+
+checks = json.loads(sys.argv[5])
+context = checks["context"]
+runpy.run_path(sys.argv[4])["verify_python_context"](context, Path(sys.pycache_prefix))
+ui = runpy.run_path(checks["driver"])
+ui["runtime_pins"](checks["runtime"], tuple(map(Path, checks["ui_roots"])), context)
+model = Path(context["client_mcp"]["path"]).parent.parent / "planeopt/__init__.py"
+ui["package_origin"]("planeopt", importlib.util.find_spec("planeopt"), model)
+ui["check_model"](checks["model"])
+"""
+        arguments += [str(HERE / "preflight.py"), json.dumps(ui_startup)]
+    return python_args + ["-c", command, *arguments], denied_write, permitted
 
 
 def pool_claims(saved, pool):
@@ -1369,7 +1485,7 @@ def postcheck_mode(plan, prepared, preview, installed, arm, output, scope, disk,
     window.check()
     abi = landlock_abi(ctypes.CDLL(None, use_errno=True))
     bindings = capture_reader(plan, arm, prepared, preview, installed, output, linux_git)
-    python, reader, executables, command, captured, prior = bindings
+    python, reader, executables, command, captured, prior, ui_startup = bindings
     home, scratch, destinations, bytecode = (output / name for name in ("home", "tmp", "reader", "bytecode"))
     for path in (home, scratch, destinations, bytecode):
         path.mkdir(mode=0o700)
@@ -1380,7 +1496,7 @@ def postcheck_mode(plan, prepared, preview, installed, arm, output, scope, disk,
                               "PYTHONPYCACHEPREFIX": str(bytecode), "NUMBA_CACHE_DIR": str(home / "numba"),
                               "QT_QPA_PLATFORM": "offscreen", "NO_PROXY": "127.0.0.1,localhost"}
     entry = [str(python), "-I", "-B", "-X", f"pycache_prefix={bytecode}"]
-    probe, denied, permitted = probe_arguments(entry, output, scratch)
+    probe, denied, permitted = probe_arguments(entry, output, scratch, ui_startup=ui_startup)
 
     def restricted(argv, label):
         with (output / (label + "-stdout.log")).open("xb") as stdout, (
@@ -1396,10 +1512,15 @@ def postcheck_mode(plan, prepared, preview, installed, arm, output, scope, disk,
     must(safety["status"] == "completed" and not denied.exists() and permitted.read_bytes() == b"permitted"
          and not any(bytecode.iterdir()), "Read-only postcheck executable/write denial probe failed")
     window.check()
-    proof = preflight.write_json(output / "restriction-proof.json", dict(schema="fw-m7-stock-postcheck-restriction-v1",
-                                 landlock_abi=abi, prohibited_exec=True, prohibited_write=True, permitted_scratch_write=True))
+    evidence = dict(schema="fw-m7-stock-postcheck-restriction-v1", landlock_abi=abi, prohibited_exec=True,
+                    prohibited_write=True, permitted_scratch_write=True)
+    if ui_startup is not None:
+        evidence.update(ui_environment_sha256=plan["postcheck"]["inputs"]["ui_environment"]["sha256"],
+                        ui_isolated_startup_verified=True)
+    proof = preflight.write_json(output / "restriction-proof.json", evidence)
     if probe_only:
         return safety | {"mode": "probe-only", "restriction_proof_sha256": proof}
+    must(command is not None, "A confinement-only plan cannot dispatch a saved reader")
     must(capture_reader(plan, arm, prepared, preview, installed, output, linux_git) == bindings,
          "Typed reader inputs changed after the restriction probe")
     window.check()
@@ -1451,6 +1572,8 @@ def supervise(plan, output, stream, window, *, probe_only, finalize):
     controller = load_controller()
     preflight.verify_python_context(prepared["deployment"], Path(prepared["deployment"]["client_bytecode_root"]))
     linux_git, common, inherited = None, None, None
+    early = plan["mode"] == "postcheck" and early_ui_probe(plan["postcheck"])
+    must(not early or probe_only, "A pre-submission UI plan is confinement-only")
     if plan["mode"] == "submit":
         git = prepared["git"]
         must(Path(git.replace(chr(92), "/")).name.casefold() == "git.exe",
@@ -1461,8 +1584,9 @@ def supervise(plan, output, stream, window, *, probe_only, finalize):
         must(linux_git.name == "git" and linux_elf(linux_git), "Postcheck requires pinned Linux Git without Windows interop")
         git = linux_git
         common = linked_git_common(REPO)
-        _, submission = previous_supervision(post["submission_supervisor"], plan, "controller")
-        inherited = submission["backing_after_children"]
+        if not early:
+            _, submission = previous_supervision(post["submission_supervisor"], plan, "controller")
+            inherited = submission["backing_after_children"]
     monitor = load_monitor(git, common)
     window.check()
     scope = Scope(plan, monitor, output)
@@ -1476,7 +1600,9 @@ def supervise(plan, output, stream, window, *, probe_only, finalize):
               resource_profile=TRUSTED_PROFILE if scope.trusted is not None else "strict",
               cgroup_device=scope.inode[0], cgroup_inode=scope.inode[1])
         window.check()
-        if inherited is None:
+        if early:
+            event(stream, "registered_guest_backing_checked", phase="initial", observation=disk.review_probe_backing())
+        elif inherited is None:
             first = disk.windows(initial=True)
             event(stream, "windows_backing_verified", phase="initial", observation=first)
         else:
@@ -1494,7 +1620,10 @@ def supervise(plan, output, stream, window, *, probe_only, finalize):
             lease.check()
             if result["cleanup_verified"]:
                 window.check()
-                if inherited is None:
+                if early:
+                    event(stream, "registered_guest_backing_checked", phase="after_children",
+                          observation=disk.review_probe_backing())
+                elif inherited is None:
                     last_backing = disk.windows(initial=False)
                     event(stream, "windows_backing_verified", phase="after_children", observation=last_backing)
                     result["backing_after_children"] = last_backing

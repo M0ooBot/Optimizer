@@ -9,8 +9,9 @@ import os
 from pathlib import Path
 import socket
 from types import SimpleNamespace
-from unittest import TestCase
+from unittest import TestCase, skipUnless
 from unittest.mock import Mock, patch
+from zipfile import ZipFile
 
 import supervisor as outer
 
@@ -544,6 +545,194 @@ class SupervisorControls(TestCase):
         post["inputs"]["argv"] = ["--tree-sha256", "extra"]
         with self.assertRaisesRegex(ValueError, "typed reader inputs"):
             outer.validate_plan(value)
+
+    def test_separate_ui_only_and_pre_submission_requires_explicit_probe(self):
+        value = plan("postcheck")
+        post = value["postcheck"]
+        ui_environment = {"path": "/reviewed/ui-environment.json", "sha256": PIN}
+        post["inputs"]["ui_environment"] = ui_environment
+        outer.validate_plan(value)
+        post.update(controller_capture=None, controller_capture_sha256=None, submission_supervisor=None)
+        post["inputs"]["prior_tree_supervisor"] = None
+        outer.validate_plan(value, probe_only=True)
+        with self.assertRaisesRegex(ValueError, "separate UI confinement probe"):
+            outer.validate_plan(value)
+        for key in ("controller_capture", "controller_capture_sha256", "submission_supervisor"):
+            changed = deepcopy(value)
+            changed["postcheck"][key] = PIN
+            with self.assertRaises(ValueError):
+                outer.validate_plan(changed, probe_only=True)
+        changed = deepcopy(value)
+        changed["postcheck"]["inputs"]["prior_tree_supervisor"] = {}
+        with self.assertRaisesRegex(ValueError, "separate UI confinement probe"):
+            outer.validate_plan(changed, probe_only=True)
+        changed = mcp_plan()
+        changed["postcheck"]["inputs"]["ui_environment"] = ui_environment
+        with self.assertRaisesRegex(ValueError, "typed reader inputs"):
+            outer.validate_plan(changed, probe_only=True)
+
+    @skipUnless(sys.platform == "linux", "Synthetic links and private Linux venv")
+    def test_separate_ui_requires_same_real_python_and_exact_inventories(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            service = root / "service"
+            ui = root / "ui"
+            browser = root / "browser"
+            base = root / "cpython/bin"
+            browser.mkdir()
+            base.mkdir(parents=True)
+            (base / "python3.12").write_bytes(b"synthetic interpreter")
+            (base / "python3.12").chmod(0o700)
+            for venv in (service, ui):
+                venv.mkdir(mode=0o700)
+                (venv / "bin").mkdir()
+                (venv / "bin/python").symlink_to(base / "python3.12")
+            config = ui / "pyvenv.cfg"
+            config.write_text(f"home = {base}\ninclude-system-site-packages = false\n")
+            site = ui / "lib/python3.12/site-packages"
+            for pkg in ("mcp", "planeopt", "playwright", "cfd"):
+                (site / pkg).mkdir(parents=True)
+                (site / pkg / "__init__.py").write_bytes(pkg.encode())
+            chromium = browser / "chrome"
+            chromium.write_bytes(b"synthetic browser")
+            wheel = root / "optimizer.whl"
+            with ZipFile(wheel, "w") as archive:
+                archive.writestr("planeopt/__init__.py", b"planeopt")
+
+            def pin(path):
+                return {"path": str(path), "sha256": outer.preflight.checksum(path)}
+
+            deployment = {"python": pin(service / "bin/python"), "wheel": pin(wheel),
+                          "client_mcp": pin(site / "mcp/__init__.py")}
+            python = pin(ui / "bin/python")
+            settings = dict.fromkeys(outer.UI_RUNTIME_FIELDS, PIN)
+            settings.update(chromium=str(chromium), cfd_origin=str(site / "cfd/__init__.py"),
+                            playwright_origin=str(site / "playwright/__init__.py"))
+            binding = root / "environment.json"
+            environment = {"schema": outer.UI_ENVIRONMENT, "python": python,
+                           "site_inventory_sha256": outer.preflight.digest(outer.preflight.canonical(
+                               outer.preflight.isolated_inventory({"python": python}))),
+                           "browser_inventory_sha256": outer.preflight.digest(outer.preflight.canonical(
+                               outer.preflight.folder_inventory(browser)))}
+            outer.preflight.write_json(binding, environment)
+            post = {"inputs": {"ui_environment": pin(binding)}, "exec_files": {"python": python}}
+
+            def check():
+                return outer.separate_ui_environment(post, deployment, service / "bin/python", settings,
+                                                     root / "arm", root / "out")
+
+            with patch.object(outer.preflight, "WHEEL", deployment["wheel"]["sha256"]):
+                self.assertEqual(check()[0], ui / "bin/python")
+                shadows = ("bin/pyvenv.cfg", "pybuilddir.txt", "bin/pybuilddir.txt", "lib/python312.zip",
+                           "lib/python3.12/site.py", "lib/python3.12/encodings/__init__.py",
+                           "lib/python3.12/lib-dynload/_example.so", "bin/python3")
+                for name in shadows:
+                    with self.subTest(startup_shadow=name):
+                        shadow = ui / name
+                        shadow.parent.mkdir(parents=True, exist_ok=True)
+                        shadow.write_bytes(b"unsealed startup shadow")
+                        try:
+                            with self.assertRaisesRegex(ValueError, "startup layout"):
+                                check()
+                        finally:
+                            shadow.unlink()
+                            if shadow.parent not in (ui, ui / "bin", ui / "lib", site.parent):
+                                shadow.parent.rmdir()
+                lib64 = ui / "lib64"
+                lib64.symlink_to(ui / "lib")
+                with self.assertRaisesRegex(ValueError, "startup layout"):
+                    check()
+                lib64.unlink()
+                other = base / "other-python"
+                other.write_bytes((base / "python3.12").read_bytes())
+                other.chmod(0o700)
+                (ui / "bin/python").unlink()
+                (ui / "bin/python").symlink_to(other)
+                with self.assertRaisesRegex(ValueError, "link directly"):
+                    check()
+                (ui / "bin/python").unlink()
+                (ui / "bin/python").symlink_to(service / "bin/python")
+                with self.assertRaisesRegex(ValueError, "link directly"):
+                    check()
+                (ui / "bin/python").unlink()
+                (ui / "bin/python").symlink_to(base / "python3.12")
+                approved_config = config.read_text()
+                for changed in (approved_config.replace("false", "true"),
+                                approved_config + "Include-System-Site-Packages = true\n",
+                                approved_config + "HOME = /unreviewed\n",
+                                approved_config + "unknown = value\n"):
+                    with self.subTest(startup_configuration=changed):
+                        config.write_text(changed)
+                        with self.assertRaisesRegex(ValueError, "unique approved keys with system packages disabled"):
+                            check()
+                config.write_text(approved_config)
+                library = site / "cfd/__init__.py"
+                library.write_bytes(b"changed cfd payload")
+                with self.assertRaisesRegex(ValueError, "reviewed inventory"):
+                    check()
+                library.write_bytes(b"cfd")
+                chromium.write_bytes(b"changed browser payload")
+                with self.assertRaisesRegex(ValueError, "reviewed inventory"):
+                    check()
+
+    def test_early_ui_probe_reuses_registered_guest_backing_without_windows(self):
+        value = plan("postcheck")
+        post = value["postcheck"]
+        post.update(controller_capture=None, controller_capture_sha256=None, submission_supervisor=None)
+        post["inputs"].update(prior_tree_supervisor=None, ui_environment={"path": "/reviewed/ui-env", "sha256": PIN})
+        prepared = {"deployment": {"client_bytecode_root": "/reviewed/service-cache"}}
+        scope = Mock(trusted=None, inode=(2, 3))
+        scope.supervisor.pid = 42
+        scope.sample.return_value = {"complete": True, "escaped_pids": [], "members": [42]}
+        disk = Mock()
+        disk.review_probe_backing.return_value = {"binding_sha256": PIN, "mount_device": 2, "mount_inode": 3}
+        finalize = Mock(return_value="probe terminal")
+        with (patch.object(outer, "original_registration", return_value=(None, prepared, {}, {})),
+              patch.object(outer, "load_controller"), patch.object(outer, "load_monitor"),
+              patch.object(outer.preflight, "verify_python_context"), patch.object(outer.preflight, "artifact",
+                           return_value=Path("/usr/bin/git")), patch.object(outer, "linux_elf", return_value=True),
+              patch.object(outer, "linked_git_common"), patch.object(outer, "Scope", return_value=scope),
+              patch.object(outer, "Lease"), patch.object(outer, "Disk", return_value=disk),
+              patch.object(outer, "previous_supervision") as previous, patch.object(outer, "event"),
+              patch.object(outer, "become_subreaper"), patch.object(outer, "postcheck_mode",
+                           return_value={"status": "completed", "cleanup_verified": True, "mode": "probe-only"})):
+            self.assertEqual(outer.supervise(value, None, None, Mock(), probe_only=True, finalize=finalize),
+                             "probe terminal")
+        self.assertEqual(disk.review_probe_backing.call_count, 2)
+        previous.assert_not_called()
+        disk.windows.assert_not_called()
+        self.assertNotIn("backing_after_children", finalize.call_args.args[0])
+
+    def test_early_ui_restriction_probe_emits_no_reader_evidence(self):
+        value = plan("postcheck")
+        post = value["postcheck"]
+        post.update(controller_capture=None, controller_capture_sha256=None, submission_supervisor=None)
+        post["inputs"].update(prior_tree_supervisor=None, ui_environment={"path": "/reviewed/ui-env", "sha256": PIN})
+        with TemporaryDirectory() as directory:
+            output = Path(directory)
+            permitted = output / "tmp/probe-write-control"
+
+            def mock_run(_launch, **binding):
+                self.assertEqual(binding["name"], "postcheck_restriction_probe")
+                permitted.write_bytes(b"permitted")
+                return {"status": "completed", "cleanup_verified": True}
+
+            with (patch.object(outer, "landlock_abi", return_value=3),
+                  patch.object(outer, "capture_reader",
+                               return_value=(Path("/venv/bin/python"), None, [], None, None, None, {"spec": {}})),
+                  patch.object(outer, "probe_arguments", return_value=([], output / "denied", permitted)),
+                  patch.object(outer, "run_leader", side_effect=mock_run) as run,
+                  patch.object(outer, "reader_receipts") as receipts):
+                result = outer.postcheck_mode(value, {}, {}, {}, None, output, None, None, None,
+                                              None, None, Mock(), None, probe_only=True)
+                self.assertEqual(result["mode"], "probe-only")
+                self.assertNotIn("reader_kind", result)
+                self.assertNotIn("controller_capture_sha256", result)
+                self.assertEqual(run.call_count, 1)
+                receipts.assert_not_called()
+                proof = outer.preflight.read_json(output / "restriction-proof.json", result["restriction_proof_sha256"])
+                self.assertTrue(proof["ui_isolated_startup_verified"])
+                self.assertEqual(proof["ui_environment_sha256"], PIN)
 
     def test_ui_and_mcp_reject_substituted_mount_helper_before_reader_admission(self):
         raw = (outer.HERE / "verify_tree.py").read_bytes()
