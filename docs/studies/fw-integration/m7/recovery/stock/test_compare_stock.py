@@ -3,6 +3,9 @@ from copy import deepcopy
 from io import BytesIO
 import itertools
 import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -49,9 +52,10 @@ def historical_role(saved):
 
 def phase_span(first, last, *, utc_start=None):
     utc = first if utc_start is None else utc_start
+    closed = dict(at_ns=last, utc_ns=utc + last - first)
     return dict(pre_spawn=dict(at_ns=first, utc_ns=utc),
                 child_exit=dict(at_ns=last - 1, utc_ns=utc + last - first - 1),
-                terminal=dict(at_ns=last, utc_ns=utc + last - first))
+                terminal=closed, admitted=closed)
 
 
 class ComparisonTests(unittest.TestCase):
@@ -269,12 +273,103 @@ class ComparisonTests(unittest.TestCase):
                                     terminal=end))
         periods = {"submit": phase_span(1, 3, utc_start=101), "tree-capture": phase_span(4, 6, utc_start=104),
                    "mcp-reader": phase_span(7, 9, utc_start=107), "plane-ui": phase_span(10, 12, utc_start=110),
-                   "tree-recheck": span}
+                    "tree-recheck": span | {"admitted": span["terminal"]}}
         with self.assertRaisesRegex(compare.ComparisonError, "Sealed UTC order"):
             compare.supervised_order(periods)
         with self.assertRaisesRegex(compare.ComparisonError, "both clocks"):
             compare.supervisor_log_span(ui, None, {"sha256": COMMAND, "bytes": len(log)}, "postcheck_reader",
                                         end | {"utc_ns": 112})
+
+    def test_strict_does_not_accept_closure_or_trusted_markers(self):
+        strict = dict(at_ns=6, utc_ns=106, result=dict(final_resource_sample={}))
+        path = Path("/synthetic/supervisor-receipt.json")
+        binding = dict(path=str(path), sha256=COMMAND)
+        with patch.object(compare, "closure_reader") as loader:
+            self.assertEqual(compare.reviewed_phase_terminal(strict, binding, path, compare.review_closure),
+                             ("strict", dict(at_ns=6, utc_ns=106)))
+            with self.assertRaisesRegex(compare.ComparisonError, "Strict supervisor"):
+                compare.reviewed_phase_terminal(strict, binding | {"closure_sha256": DECK},
+                                               path, compare.review_closure)
+            with self.assertRaisesRegex(compare.ComparisonError, "Strict supervisor"):
+                compare.reviewed_phase_terminal(strict | {"observer": {}}, binding, path, compare.review_closure)
+            with self.assertRaisesRegex(compare.ComparisonError, "Unknown supervisor"):
+                compare.reviewed_phase_terminal(strict | {"resource_profile": "unreviewed"}, binding,
+                                               path, compare.review_closure)
+            loader.assert_not_called()
+
+    def test_trusted_missing_closure_is_provisional_and_does_not_invoke_reader(self):
+        receipt = dict(resource_profile=compare.TRUSTED, observer={"admission_sha256": DECK},
+                       independent_closure_required=True, at_ns=8, utc_ns=108)
+        path = Path("/synthetic/supervisor-receipt.json")
+        binding = dict(path=str(path), sha256=COMMAND)
+        with patch.object(compare, "closure_reader") as loader:
+            for altered in (binding, binding | {"closure_sha256": None}, binding | {"closure_sha256": "wrong"}):
+                with self.subTest(binding=altered), self.assertRaisesRegex(compare.ComparisonError, "approved closure"):
+                    compare.reviewed_phase_terminal(receipt, altered, path, compare.review_closure)
+            loader.assert_not_called()
+
+    def test_downstream_phase_waits_for_observer_closure_even_after_terminal(self):
+        periods = {"submit": phase_span(1, 3), "tree-capture": phase_span(4, 6), "mcp-reader": phase_span(7, 9),
+                   "plane-ui": phase_span(10, 12), "tree-recheck": phase_span(13, 15)}
+        periods["plane-ui"]["admitted"] = dict(at_ns=14, utc_ns=14)
+        with self.assertRaisesRegex(compare.ComparisonError, "Sealed UTC order"):
+            compare.supervised_order(periods)
+        periods["tree-recheck"] = phase_span(15, 17)
+        compare.supervised_order(periods)
+
+    @unittest.skipUnless(sys.platform == "linux", "The reviewed closure verifier requires Linux ownership.")
+    def test_pinned_shared_verifier_rejects_changed_closure_and_ledger(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            observer = root / "observer"
+            output = root / "output"
+            observer.mkdir(mode=0o700)
+            output.mkdir(mode=0o700)
+            path = output / "supervisor-receipt.json"
+
+            def seal(file, value):
+                raw = compare.encode(value)
+                file.write_bytes(raw)
+                return compare.digest(raw)
+
+            identity = dict(unit="synthetic.service", invocation_id="0" * 32, group="/synthetic",
+                            cgroup_device=1, cgroup_inode=2, supervisor={"pid": 3}, observer={"pid": 4})
+            admission = seal(observer / "admission.json", dict(schema="fw-m7-stock-observer-admission-v1",
+                                                              output=str(output), at_ns=1, utc_ns=101, **identity))
+            heartbeat = dict(schema="fw-m7-stock-observer-watch-v1", admission_sha256=admission, at_ns=2,
+                             utc_ns=102, status="observed", issue=None, unknown=[], escaped=[])
+            runtime = compare.pick(identity, ("unit", "invocation_id", "cgroup_device", "cgroup_inode"))
+            profile = dict(runtime, observer_dir=str(observer), admission_sha256=admission)
+            receipt = dict(schema="fw-m7-stock-supervisor-result-v1", resource_profile=compare.TRUSTED,
+                           observer=profile, independent_closure_required=True, scope={"path": "/synthetic"},
+                           at_ns=3, utc_ns=103, result=dict(status="completed", cleanup_verified=True,
+                                                          final_resource_sample={"independent_observer": heartbeat}))
+            terminal_sha = seal(path, receipt)
+            for name in ("observations.jsonl", "watch.json"):
+                seal(observer / name, heartbeat)
+            evidence = {}
+            for file in observer.iterdir():
+                raw = file.read_bytes()
+                evidence[file.name] = {"sha256": compare.digest(raw), "bytes": len(raw)}
+            closed = dict(schema="fw-m7-stock-observer-closure-v1", status="observed_clear", issue=None, **identity,
+                          terminal_path=str(path), terminal_sha256=terminal_sha, admission_sha256=admission,
+                          processes_remaining=[], evidence=evidence, at_ns=4, utc_ns=104)
+            closure_path = observer / "closure.json"
+            closure_sha = seal(closure_path, closed)
+            reference = dict(path=str(path), sha256=terminal_sha, closure_sha256=closure_sha)
+            self.assertEqual(compare.reviewed_phase_terminal(receipt, reference, path, compare.review_closure),
+                             (compare.TRUSTED, {"at_ns": 4, "utc_ns": 104}))
+            with self.assertRaisesRegex(ValueError, "digest differs"):
+                compare.reviewed_phase_terminal(receipt, reference | {"closure_sha256": DECK},
+                                               path, compare.review_closure)
+            held = seal(closure_path, closed | {"status": "held"})
+            with self.assertRaisesRegex(ValueError, "independent observer closure"):
+                compare.reviewed_phase_terminal(receipt, reference | {"closure_sha256": held},
+                                               path, compare.review_closure)
+            self.assertEqual(seal(closure_path, closed), closure_sha)
+            (observer / "observations.jsonl").write_bytes(b"changed observation")
+            with self.assertRaisesRegex(ValueError, "observer evidence changed"):
+                compare.reviewed_phase_terminal(receipt, reference, path, compare.review_closure)
 
     def test_controller_rejects_unbound_commit_clock(self):
         frame = dict(at_ns=12, utc_ns=200, message='{"event":"committed"}')

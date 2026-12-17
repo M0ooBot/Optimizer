@@ -55,7 +55,193 @@ def pool_rows():
     ]
 
 
+def trusted_plan():
+    value = plan()
+    unit = "fw-m7-stock-" + "b" * 32 + ".service"
+    value["cgroup"]["path"] = f"/user.slice/{unit}"
+    value["trusted_development"] = {
+        "unit": unit, "invocation_id": "1" * 32, "cgroup_device": 29, "cgroup_inode": 106,
+        "observer_dir": "/private/observer", "admission_sha256": PIN,
+    }
+    return value
+
+
 class SupervisorControls(TestCase):
+    def test_trusted_plan_requires_both_opt_ins_and_exact_identity(self):
+        value = trusted_plan()
+        outer.validate_plan(value, trusted_development=True)
+        for wrong, enabled in ((value, False), (plan(), True)):
+            with self.assertRaisesRegex(ValueError, "sealed profile and explicit CLI opt-in"):
+                outer.validate_plan(wrong, trusted_development=enabled)
+        for key, invalid in (("unit", "arbitrary.service"), ("invocation_id", "0" * 32), ("cgroup_inode", 0)):
+            mutated = deepcopy(value)
+            mutated["trusted_development"][key] = invalid
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, "fresh bound systemd user service"):
+                outer.validate_plan(mutated, trusted_development=True)
+
+    def test_trusted_missions_require_matching_registered_d1_or_d2(self):
+        class RegistrationAccepted(Exception):
+            pass
+
+        window = SimpleNamespace(check=Mock())
+        for trusted, configuration, preview, permitted in (
+            (True, outer.preflight.D1, outer.preflight.D1, True),
+            (True, outer.preflight.D2, outer.preflight.D2, True),
+            (True, outer.preflight.D2, outer.preflight.D1, False),
+            (True, outer.preflight.R2, outer.preflight.R2, False),
+            (False, outer.preflight.R2, outer.preflight.R2, True),
+        ):
+            value = trusted_plan() if trusted else plan()
+            registration = (None, {"configuration": configuration}, {"configuration": {"id": preview}}, None)
+            with (self.subTest(trusted=trusted, configuration=configuration, preview=preview),
+                  patch.object(outer, "original_registration", return_value=registration),
+                  patch.object(outer, "load_controller", side_effect=RegistrationAccepted) as load):
+                if permitted:
+                    with self.assertRaises(RegistrationAccepted):
+                        outer.supervise(value, None, None, window, probe_only=False, finalize=None)
+                    load.assert_called_once()
+                else:
+                    with self.assertRaisesRegex(ValueError, "limited to registered D1 and D2"):
+                        outer.supervise(value, None, None, window, probe_only=False, finalize=None)
+                    load.assert_not_called()
+
+    def test_prior_supervision_profile_refuses_unknown_or_ambiguous_observer_evidence(self):
+        terminal = Path("/private/prior/supervisor-receipt.json")
+        binding = {"path": str(terminal), "sha256": PIN}
+        current = plan("postcheck")
+        successful = {"status": "completed", "cleanup_verified": True, "controller_capture_sha256": PIN}
+        prior = {"schema": outer.REPORT, "mode": "submit", "registration_sha256": PIN, "result": successful}
+        with patch.object(outer, "reviewed_document") as review, patch.object(outer, "review_observer_closure") as closure:
+            for fields in ({}, {"resource_profile": "strict"}):
+                review.return_value = terminal, prior | fields
+                self.assertEqual(outer.previous_supervision(binding, current, "controller"), (terminal.parent, successful))
+            for marker in ("unknown-profile", None):
+                review.return_value = terminal, prior | {"resource_profile": marker}
+                with self.subTest(marker=marker), self.assertRaisesRegex(ValueError, "Unknown prior supervisor resource profile"):
+                    outer.previous_supervision(binding, current, "controller")
+            for fields in ({"observer": None}, {"independent_closure_required": False},
+                           {"result": successful | {"final_resource_sample": {"independent_observer": None}}}):
+                review.return_value = terminal, prior | {"resource_profile": "strict"} | fields
+                with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "Strict prior supervisor receipt"):
+                    outer.previous_supervision(binding, current, "controller")
+            closure.assert_not_called()
+            trusted = {"resource_profile": outer.TRUSTED_PROFILE, "observer": {"admission_sha256": PIN}}
+            review.return_value = terminal, prior | trusted
+            outer.previous_supervision(binding | {"closure_sha256": PIN}, current, "controller")
+            closure.assert_called_once_with(trusted["observer"], terminal, PIN, PIN)
+
+    def test_trusted_drain_does_not_signal_or_accept_a_survivor(self):
+        scope = SimpleNamespace(trusted=object(), supervisor=SimpleNamespace(pid=101), reap=Mock(), signal_owned=Mock())
+        scope.sample = Mock(return_value={"members": [101, 202], "escaped_pids": [], "unknown_pids": [],
+                                         "observed": [{"pid": 202, "start_ticks": 5, "owned": True}], "complete": True})
+        with (TemporaryDirectory() as directory, (Path(directory) / "events.jsonl").open("wb") as stream,
+              patch.object(outer, "monotonic_ns", side_effect=[0, 35 * outer.NS]),
+              patch.object(outer, "event"), patch.object(outer, "send_frame", return_value=True) as send):
+            result = outer.drain_scope(scope, None, object(), limits=plan()["limits"], stream=stream,
+                                       reason="operator_stop", window=SimpleNamespace(observe=lambda: None))
+            self.assertFalse(result)
+            self.assertEqual(send.call_args.args[1], b"STOP\n")
+            scope.signal_owned.assert_not_called()
+        trusted = outer.Scope.__new__(outer.Scope)
+        trusted.trusted = object()
+        trusted.validate_identity = Mock()
+        self.assertFalse(trusted.signal_owned(202, outer.signal.SIGKILL))
+        trusted.validate_identity.assert_not_called()
+
+    def test_trusted_empty_scope_does_not_count_as_observed_live_leader_exit(self):
+        scope = SimpleNamespace(trusted=object(), supervisor=SimpleNamespace(pid=101), reap=Mock(), signal_owned=Mock())
+        scope.sample = Mock(return_value={"members": [101], "escaped_pids": [], "unknown_pids": [],
+                                         "observed": [], "complete": True})
+        leader = SimpleNamespace(poll=Mock(return_value=None))
+        with patch.object(outer, "event"), patch.object(outer, "monotonic_ns", return_value=0):
+            self.assertFalse(outer.drain_scope(scope, leader, None, limits=plan()["limits"], stream=None,
+                                              reason=None, window=SimpleNamespace(observe=lambda: None)))
+        scope.signal_owned.assert_not_called()
+
+    def test_early_direct_child_migration_is_preserved_before_drain(self):
+        scope = SimpleNamespace(trusted=object(), supervisor=SimpleNamespace(pid=101), group={"path": "/own"},
+                                known={(101, 77)}, migrated={})
+        actor = SimpleNamespace(identity=SimpleNamespace(pid=102, start_ticks=88), parent_pid=101)
+        monitor = SimpleNamespace(process_stat=Mock(return_value=actor))
+        window = SimpleNamespace(check=Mock(), observe=lambda: None)
+        with (patch.object(outer, "admission_sample", return_value={"complete": True, "members": [101]}),
+              patch.object(outer, "member_group", return_value="/other"), patch.object(outer, "event"),
+              patch.object(outer, "drain_scope", return_value=False)):
+            result = outer.run_leader(lambda: SimpleNamespace(pid=102, poll=lambda: None), name="test", channel=None,
+                                      scope=scope, disk=None, monitor=monitor, lease=SimpleNamespace(check=Mock()),
+                                      plan=plan(), stream=None, window=window, ceiling=0)
+        self.assertEqual(result["status"], "held")
+        self.assertEqual(scope.migrated[(102, 88)], {"pid": 102, "start_ticks": 88, "observed_group": "/other"})
+
+    def test_trusted_live_unknown_is_latched_through_later_empty_sample(self):
+        scope = outer.Scope.__new__(outer.Scope)
+        scope.trusted, scope.unknown, scope.known = object(), {}, {(101, 5)}
+        scope.validate = Mock()
+        scope.validate_identity = Mock()
+        scope.validate_limits = Mock(side_effect=[outer.SupervisorError("changed cap"), None])
+        scope.limit_fault = None
+        scope.supervisor, scope.holder = SimpleNamespace(pid=101, start_ticks=5), 100
+        scope.path = Path("/synthetic")
+        scope.baseline = {}
+        scope.monitor = SimpleNamespace(number=lambda _: None)
+        scope.escaped = Mock(return_value=[])
+        scope.list_pids = Mock(side_effect=[{101, 202}, {101, 202}, {101}, {101}, {101}, {101}])
+        scope.process = lambda pid, cleanup: {"start_ticks": 5 if pid == 101 else 11, "ppid": 1,
+                                             "rss_bytes": 24}
+        with patch.object(outer, "integer", return_value=0), patch.object(outer, "cgroup_events", return_value={}):
+            self.assertEqual(scope.sample()["unknown_pids"], [202])
+            during_cleanup = scope.sample(cleanup=True)
+            self.assertEqual(during_cleanup["unknown_pids"], [202])
+            self.assertEqual(during_cleanup["limit_fault"], "changed cap")
+            self.assertEqual(scope.sample(cleanup=True)["limit_fault"], "changed cap")
+
+    def test_trusted_observer_heartbeat_refuses_wrong_clock_and_identity(self):
+        watched = outer.TrustedObserver.__new__(outer.TrustedObserver)
+        watched.observer, watched.group, watched.root = {"pid": 66, "start_ticks": 55}, "/job", Path("/synthetic")
+        watched.pin, watched.cpu = PIN, 7
+        watch = {"schema": outer.OBSERVER_WATCH, "admission_sha256": PIN, "at_ns": 100, "status": "observed"}
+        with (patch.object(outer, "identity_live", return_value=True) as live,
+              patch.object(outer, "member_group", return_value="/external") as group,
+              patch.object(outer.os, "sched_getaffinity", return_value={7}),
+              patch.object(outer.preflight, "owned_json", return_value=watch) as read,
+              patch.object(outer, "monotonic_ns", return_value=101) as clock):
+            self.assertEqual(watched.check(), watch)
+            clock.return_value = 101 + outer.WATCH_MAX_AGE_NS
+            with self.assertRaisesRegex(ValueError, "stale"):
+                watched.check()
+            clock.return_value = 101
+            read.return_value = watch | {"status": "held"}
+            with self.assertRaisesRegex(ValueError, "stale"):
+                watched.check()
+            group.return_value = "/job"
+            with self.assertRaisesRegex(ValueError, "entered the scope"):
+                watched.check()
+            group.return_value = "/external"
+            live.return_value = False
+            with self.assertRaisesRegex(ValueError, "exited"):
+                watched.check()
+
+    def test_trusted_observer_reserve_adds_to_initial_and_live_host_floors(self):
+        limits = plan()["limits"]
+        scope = SimpleNamespace(trusted=object(), sample=Mock(return_value={
+            "unknown_pids": [], "escaped_pids": [], "swap_current_bytes": 0, "memory_event_deltas": {},
+            "memory_current_bytes": 0,
+        }))
+        disk = SimpleNamespace(sample=Mock(return_value={"passes": True}))
+        host = {"host_available_bytes": limits["host_reserve_bytes"] + outer.OBSERVER_HOST_RESERVE,
+                "pressure": {"memory": {"full": {"avg10": 0}}}}
+        with patch.object(outer, "host_sample", return_value=host):
+            row = outer.admission_sample(scope, disk, None, limits, initial=False, expected_claim_ceiling=1,
+                                         stream=None, stage="test")
+            self.assertEqual(row["observer_host_reserve_bytes"], outer.OBSERVER_HOST_RESERVE)
+            with self.assertRaisesRegex(ValueError, "headroom floor crossed"):
+                outer.admission_sample(scope, disk, None, limits, initial=True, expected_claim_ceiling=1,
+                                       stream=None, stage="test")
+            host["host_available_bytes"] -= 1
+            with self.assertRaisesRegex(ValueError, "headroom floor crossed"):
+                outer.admission_sample(scope, disk, None, limits, initial=False, expected_claim_ceiling=0,
+                                       stream=None, stage="test")
+
     def test_mode_policy_rejects_root_swap_foreign_affinity_and_missing_post_storage(self):
         submit = plan()
         post = plan("postcheck")

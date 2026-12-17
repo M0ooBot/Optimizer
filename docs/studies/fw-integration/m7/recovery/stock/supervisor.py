@@ -36,8 +36,17 @@ MCP_HANDSHAKE = {"initialize.json": "initialize_sha256", "server-tools.json": "s
 MCP_TRANSCRIPT = {"public.json", "server.stderr", "server-start.json", "client.jsonl", "server.jsonl", "wire-clocks.jsonl"}
 PLAN = "fw-m7-stock-supervisor-plan-v1"
 REPORT = "fw-m7-stock-supervisor-result-v1"
+TRUSTED_PROFILE = "trusted-development"
+OBSERVER_ADMISSION = "fw-m7-stock-observer-admission-v1"
+OBSERVER_WATCH = "fw-m7-stock-observer-watch-v1"
+OBSERVER_CLOSURE = "fw-m7-stock-observer-closure-v1"
+UNIT_NAME = re.compile(r"fw-m7-stock-[0-9a-f]{32}[.]service")
+INVOCATION_ID = re.compile(r"[0-9a-f]{32}")
 MIB = 2**20
 NS = 10**9
+WATCH_MAX_AGE_NS = 6 * NS
+OBSERVER_ADDRESS_CAP = 128 * MIB
+OBSERVER_HOST_RESERVE = 2 * OBSERVER_ADDRESS_CAP
 MEMORY = 12288 * MIB
 CPUS = list(range(8))
 LIMIT_EVENTS = ("max", "oom", "oom_kill", "oom_group_kill")
@@ -144,9 +153,13 @@ def numeric(value, minimum, maximum):
     return type(value) in (int, float) and isfinite(value) and minimum <= value <= maximum
 
 
-def validate_plan(value, *, probe_only=False):
-    preflight.require_keys(value, ("schema", "mode", "arm_root", "registration_sha256", "holder", "cgroup",
-                                  "limits", "postcheck"), "Unexpected supervisor plan fields")
+def validate_plan(value, *, probe_only=False, trusted_development=False):
+    fields = ("schema", "mode", "arm_root", "registration_sha256", "holder", "cgroup", "limits", "postcheck")
+    must(isinstance(value, dict) and ("trusted_development" in value) == trusted_development,
+         "Trusted development requires both the sealed profile and explicit CLI opt-in")
+    if trusted_development:
+        fields += ("trusted_development",)
+    preflight.require_keys(value, fields, "Unexpected supervisor plan fields")
     must(value["schema"] == PLAN and value["mode"] in {"submit", "postcheck"}
          and preflight.seal(value["registration_sha256"]) and Path(value["arm_root"]).is_absolute(),
          "Unreviewed supervisor plan, mode or arm")
@@ -159,6 +172,15 @@ def validate_plan(value, *, probe_only=False):
          and type(group["swap_max_bytes"]) is int and group["swap_max_bytes"] == 0
          and group["cpu_affinity"] == CPUS and all(type(cpu) is int for cpu in group["cpu_affinity"]),
          "Require the private reviewed non-root 12 GiB cgroup with zero swap and CPUs 0–7")
+    if trusted_development:
+        profile = value["trusted_development"]
+        preflight.require_keys(profile, ("unit", "invocation_id", "cgroup_device", "cgroup_inode",
+                                         "observer_dir", "admission_sha256"), "Unexpected trusted development fields")
+        must(UNIT_NAME.fullmatch(profile["unit"]) and INVOCATION_ID.fullmatch(profile["invocation_id"])
+             and profile["invocation_id"] != "0" * 32 and path.name == profile["unit"]
+             and all(preflight.positive_int(profile[key]) for key in ("cgroup_device", "cgroup_inode"))
+             and Path(profile["observer_dir"]).is_absolute() and preflight.seal(profile["admission_sha256"]),
+             "Trusted profile requires a fresh bound systemd user service and reviewed observer admission")
     holder = value["holder"]
     preflight.require_keys(holder, ("path", "owner", "host", "pid", "start_ticks", "start_utc"),
                            "Unexpected reservation identity")
@@ -408,8 +430,64 @@ def own_lineage(rows, known, supervisor):
     return included
 
 
+def live_process(pid):
+    try:
+        raw = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+        return (int(raw[19]), raw[0])
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+
+
+def identity_live(identity):
+    return (observed := live_process(identity["pid"])) is not None and observed[0] == identity["start_ticks"] and observed[1] != "Z"
+
+
+class TrustedObserver:
+    def __init__(self, plan, supervisor, output):
+        profile = plan["trusted_development"]
+        root = Path(profile["observer_dir"])
+        for private in (output, Path(plan["arm_root"])):
+            must(not root.is_relative_to(private) and not private.is_relative_to(root),
+                 "Independent observer evidence must be disjoint from arm and supervisor output")
+        preflight.private_path(root)
+        info = root.stat()
+        must(info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700
+             and info.st_dev == output.stat().st_dev and preflight.filesystem(root) == preflight.filesystem(output),
+             "Observer evidence requires an owned 0700 directory on the arm ext4 device")
+        self.root = root
+        self.pin = profile["admission_sha256"]
+        self.group = plan["cgroup"]["path"]
+        self.binding = preflight.owned_json(root, "admission.json", self.pin)
+        expected = {key: profile[key] for key in ("unit", "invocation_id", "cgroup_device", "cgroup_inode")}
+        expected.update(schema=OBSERVER_ADMISSION, group=self.group, output=str(output),
+                        supervisor={"pid": supervisor.pid, "start_ticks": supervisor.start_ticks},
+                        address_cap_bytes=OBSERVER_ADDRESS_CAP,
+                        holder={key: plan["holder"][key] for key in ("pid", "start_ticks")})
+        must(all(self.binding[key] == value for key, value in expected.items())
+             and os.environ.get("INVOCATION_ID") == profile["invocation_id"],
+             "Observer admission or systemd invocation differs from the reviewed scope")
+        self.observer = self.binding["observer"]
+        self.cpu = self.binding["observer_cpu"]
+        must(type(self.cpu) is int and self.cpu in CPUS, "Observer requires one CPU in the reviewed mask")
+        must(all(preflight.positive_int(self.observer[key]) for key in ("pid", "start_ticks"))
+             and self.observer["pid"] not in (supervisor.pid, plan["holder"]["pid"]),
+             "Observer must have its own external process identity")
+        self.check()
+
+    def check(self):
+        must(identity_live(self.observer) and member_group(self.observer["pid"]) != self.group
+             and os.sched_getaffinity(self.observer["pid"]) == {self.cpu},
+             "Independent observer exited, changed identity or affinity, or entered the scope")
+        status = preflight.owned_json(self.root, "watch.json", None)
+        age = monotonic_ns() - status["at_ns"]
+        must(status["schema"] == OBSERVER_WATCH and status["admission_sha256"] == self.pin
+             and type(status["at_ns"]) is int and 0 <= age <= WATCH_MAX_AGE_NS and status["status"] == "observed",
+             "Independent observer evidence is stale, mismatched or held")
+        return status
+
+
 class Scope:
-    def __init__(self, plan, monitor):
+    def __init__(self, plan, monitor, output=None):
         self.group = plan["cgroup"]
         self.path = Path("/sys/fs/cgroup") / self.group["path"].lstrip("/")
         self.monitor = monitor
@@ -419,10 +497,21 @@ class Scope:
         self.migrated = {}
         info = self.path.stat()
         self.inode = info.st_dev, info.st_ino
+        self.trusted = None
+        self.unknown = {}
+        self.limit_fault = None
+        if profile := plan.get("trusted_development"):
+            must(os.geteuid() != 0 and output is not None
+                 and self.inode == (profile["cgroup_device"], profile["cgroup_inode"]),
+                 "Trusted unit inode differs or supervisor is privileged")
+            self.trusted = TrustedObserver(plan, self.supervisor, output)
         self.validate()
         must(self.list_pids() == {self.supervisor.pid} and member_group(self.holder) != self.group["path"],
              "Start in a dedicated scope containing only this supervisor, with the holder outside it")
         self.baseline = cgroup_events(self.path / "memory.events")
+        if self.trusted is not None:
+            must(not any(self.baseline.get(key, 0) for key in LIMIT_EVENTS),
+                 "Trusted transient scope has pre-existing memory limit or OOM events")
 
     def check_undelegated(self):
         parents = (self.path, *self.path.parents)
@@ -440,7 +529,13 @@ class Scope:
 
     def validate(self):
         self.validate_identity()
-        self.check_undelegated()
+        if self.trusted is None:
+            self.check_undelegated()
+        else:
+            self.trusted.check()
+        self.validate_limits()
+
+    def validate_limits(self):
         must(sorted(os.sched_getaffinity(0)) == CPUS
              and (self.path / "cpuset.cpus.effective").read_text().strip() == "0-7"
              and integer(self.path / "memory.max") == MEMORY and integer(self.path / "memory.swap.max") == 0,
@@ -487,7 +582,15 @@ class Scope:
         return list(self.migrated.values())
 
     def sample(self, *, cleanup=False):
-        self.validate_identity() if cleanup else self.validate()
+        if cleanup:
+            self.validate_identity()
+            if self.trusted is not None:
+                try:
+                    self.validate_limits()
+                except (OSError, ValueError) as error:
+                    self.limit_fault = str(error) if isinstance(error, SupervisorError) else type(error).__name__
+        else:
+            self.validate()
         before = self.list_pids()
         rows = {}
         for pid in before:
@@ -501,20 +604,30 @@ class Scope:
         rows = {pid: row for pid, row in rows.items() if pid in after}
         owned = own_lineage(rows, self.known, (self.supervisor.pid, self.supervisor.start_ticks))
         self.known.update((pid, rows[pid]["start_ticks"]) for pid in owned)
+        unknown = set(rows) - owned
+        if self.trusted is not None:
+            self.unknown.update({(pid, rows[pid]["start_ticks"]): rows[pid] for pid in unknown})
+            unknown.update(pid for pid, _ in self.unknown)
         must(self.supervisor.pid in owned and self.holder not in before | after,
              "Supervisor missing or holder inside the monitored scope")
         charge = integer(self.path / "memory.current")
         swap = integer(self.path / "memory.swap.current")
         values = cgroup_events(self.path / "memory.events")
         changes = {key: values.get(key, 0) - self.baseline.get(key, 0) for key in LIMIT_EVENTS}
-        return dict(members=sorted(after), escaped_pids=self.escaped(after), observed=[rows[pid] | {"owned": pid in owned} for pid in sorted(rows)],
-                    complete=before == after == set(rows), unknown_pids=sorted(set(rows) - owned),
-                    memory_current_bytes=charge, memory_peak_bytes=self.monitor.number(self.path / "memory.peak"),
-                    swap_current_bytes=swap, memory_event_deltas=changes,
-                    aggregate_rss_bytes=sum(row["rss_bytes"] for row in rows.values())
-                    if before == after == set(rows) and all(row["rss_bytes"] is not None for row in rows.values()) else None)
+        sample = dict(members=sorted(after), escaped_pids=self.escaped(after),
+                      observed=[rows[pid] | {"owned": pid in owned} for pid in sorted(rows)],
+                      complete=before == after == set(rows), unknown_pids=sorted(unknown),
+                      memory_current_bytes=charge, memory_peak_bytes=self.monitor.number(self.path / "memory.peak"),
+                      swap_current_bytes=swap, memory_event_deltas=changes,
+                      aggregate_rss_bytes=sum(row["rss_bytes"] for row in rows.values())
+                      if before == after == set(rows) and all(row["rss_bytes"] is not None for row in rows.values()) else None)
+        if self.trusted is not None:
+            sample["limit_fault"] = self.limit_fault
+        return sample
 
     def signal_owned(self, pid, sig):
+        if getattr(self, "trusted", None) is not None:
+            return False
         self.validate_identity()
         if pid <= 1 or pid in (self.holder, self.supervisor.pid) or pid not in self.list_pids():
             return False
@@ -561,16 +674,20 @@ def admission_sample(scope, disk, monitor, limits, *, initial, expected_claim_ce
     members = scope.sample()
     fs = disk.sample(initial=initial)
     host = host_sample(monitor)
+    observer_reserve = OBSERVER_HOST_RESERVE if getattr(scope, "trusted", None) is not None else 0
     row = dict(stage=stage, initial=initial, **members, **host, storage=fs, preview_claim_ceiling_bytes=expected_claim_ceiling,
-               live_unused_claims_bytes=None, live_claim_adjusted_headroom_bytes=None)
+               observer_host_reserve_bytes=observer_reserve, live_unused_claims_bytes=None,
+               live_claim_adjusted_headroom_bytes=None)
     if stream is not None:
         event(stream, "resource_sample", **row)
     must(not members["unknown_pids"] and not members["escaped_pids"],
          "Unrelated process or migrated owned descendant observed")
+    must(members.get("limit_fault") is None, "Trusted scope limits changed during cleanup")
     must(members["swap_current_bytes"] == 0 and not any(members["memory_event_deltas"].values()),
          "Cgroup swapped, hit its charge limit, or encountered an OOM event")
     must(MEMORY - members["memory_current_bytes"] >= limits["scope_reserve_bytes"]
-         and host["host_available_bytes"] >= limits["host_reserve_bytes"] + (expected_claim_ceiling if initial else 0)
+         and host["host_available_bytes"] >= limits["host_reserve_bytes"] + observer_reserve
+         + (expected_claim_ceiling if initial else 0)
          and host["pressure"]["memory"]["full"]["avg10"] <= limits["memory_full_avg10_max"]
          and fs["passes"], "Reviewed resource or headroom floor crossed")
     return row
@@ -613,7 +730,8 @@ def drain_scope(scope, leader, channel, *, limits, stream, reason, window):
     started = monotonic_ns()
     orderly = started + int(limits["cleanup_s"] * NS)
     terminate = orderly + int(limits["escalation_s"] * NS / 2)
-    deadline = orderly + int(limits["escalation_s"] * NS)
+    cooperative = getattr(scope, "trusted", None) is not None
+    deadline = orderly if cooperative else orderly + int(limits["escalation_s"] * NS)
     acted = set()
     while True:
         latched = window.observe()
@@ -626,13 +744,16 @@ def drain_scope(scope, leader, channel, *, limits, stream, reason, window):
         observed = monotonic_ns()
         if not left or observed >= deadline:
             escaped = sample["escaped_pids"]
-            success = not left and not escaped and observed <= orderly and not acted
+            leader_exited = leader is None or leader.poll() is not None
+            success = (not left and not escaped and observed <= orderly and not acted
+                       and (not cooperative or (leader_exited and sample["complete"] and not sample["unknown_pids"]
+                                                and sample.get("limit_fault") is None)))
             event(stream, "cleanup_observed", verified=success, empty=not left, first_observed_ns=observed,
                   orderly_deadline_ns=orderly, escalation_deadline_ns=deadline, remaining=sorted(left),
-                  observed=sample["observed"], unknown_pids=sample["unknown_pids"], escaped_pids=escaped,
+                  leader_exited=leader_exited, observed=sample["observed"], unknown_pids=sample["unknown_pids"], escaped_pids=escaped,
                   outer_stop=window.observe())
             return success
-        if observed >= orderly:
+        if not cooperative and observed >= orderly:
             sig = signal.SIGKILL if observed >= terminate else signal.SIGTERM
             for row in sample["observed"]:
                 pid = row["pid"]
@@ -692,14 +813,75 @@ def checked_capture(plan, arm, prepared, preview, installed):
 
 
 def previous_supervision(binding, plan, kind):
-    path, prior = reviewed_document(binding)
+    must(isinstance(binding, dict) and set(binding) in ({"path", "sha256"}, {"path", "sha256", "closure_sha256"}),
+         "Unexpected prior supervisor reference")
+    path, prior = reviewed_document({key: binding[key] for key in ("path", "sha256")})
     must(path.name == "supervisor-receipt.json" and prior["schema"] == REPORT
          and prior["registration_sha256"] == plan["registration_sha256"]
          and prior["mode"] == ("submit" if kind == "controller" else "postcheck")
          and prior["result"]["status"] == "completed" and prior["result"]["cleanup_verified"] is True
          and prior["result"]["controller_capture_sha256"] == plan["postcheck"]["controller_capture_sha256"],
          "Prior supervisor capture did not verify this same controller arm and reader")
+    profile = prior.get("resource_profile", "strict")
+    must(profile in ("strict", TRUSTED_PROFILE), "Unknown prior supervisor resource profile")
+    trusted = profile == TRUSTED_PROFILE
+    if not trusted:
+        final_sample = prior["result"].get("final_resource_sample", {})
+        must(not {"observer", "independent_closure_required"}.intersection(prior)
+             and isinstance(final_sample, dict) and "independent_observer" not in final_sample,
+             "Strict prior supervisor receipt contains observer evidence")
+    must(("closure_sha256" in binding) == trusted, "Trusted prior supervision requires an independent closure SHA")
+    if trusted:
+        review_observer_closure(prior["observer"], path, binding["sha256"], binding["closure_sha256"])
     return path.parent, prior["result"]
+
+
+def review_observer_closure(profile, terminal, terminal_sha, closure_sha):
+    root = Path(profile["observer_dir"])
+    preflight.private_path(root)
+    admission_sha = profile["admission_sha256"]
+    must(preflight.seal(closure_sha) and preflight.seal(terminal_sha), "Review the exact terminal and independent closure SHA")
+    admission = preflight.owned_json(root, "admission.json", admission_sha)
+    closed = preflight.owned_json(root, "closure.json", closure_sha)
+    receipt = preflight.owned_json(terminal.parent, terminal.name, terminal_sha)
+    gate = receipt["result"]["final_resource_sample"]["independent_observer"]
+    identity = ("unit", "invocation_id", "cgroup_device", "cgroup_inode", "group", "supervisor", "observer")
+    must(root.stat().st_dev == terminal.stat().st_dev and terminal.name == "supervisor-receipt.json"
+         and closed["schema"] == OBSERVER_CLOSURE and closed["status"] == "observed_clear"
+         and closed["admission_sha256"] == admission_sha and closed["terminal_path"] == str(terminal)
+         and closed["terminal_sha256"] == terminal_sha and closed["processes_remaining"] == []
+         and receipt["schema"] == REPORT and receipt["resource_profile"] == TRUSTED_PROFILE
+         and receipt["observer"] == profile and receipt["independent_closure_required"] is True
+         and receipt["result"]["status"] == "completed" and receipt["result"]["cleanup_verified"] is True
+         and admission["schema"] == OBSERVER_ADMISSION and admission["output"] == str(terminal.parent)
+         and admission["group"] == receipt["scope"]["path"] and all(admission[key] == closed[key] for key in identity)
+         and all(admission[key] == profile[key] for key in identity[:4])
+         and closed["at_ns"] >= receipt["at_ns"] >= gate["at_ns"] >= admission["at_ns"],
+         "Trusted developmental receipt needs independent observer closure for the exact scope")
+    evidence = closed["evidence"]
+    preflight.require_keys(evidence, ("admission.json", "observations.jsonl", "watch.json"),
+                           "Independent observer evidence inventory differs")
+    must(evidence["admission.json"]["sha256"] == admission_sha, "Independent observer admission changed")
+    for name, entry in evidence.items():
+        file = root / name
+        must(file.resolve(strict=True) == file and file.is_file() and file.stat().st_size <= 128 * MIB and entry ==
+             {"sha256": preflight.checksum(file), "bytes": file.stat().st_size}, "Independent observer evidence changed")
+    watch = preflight.owned_json(root, "watch.json", evidence["watch.json"]["sha256"])
+    last = None
+    gate_seen = False
+    with (root / "observations.jsonl").open("rb") as stream:
+        while line := stream.readline(MIB):
+            row = json.loads(line)
+            must(line == preflight.canonical(row) and row["schema"] == OBSERVER_WATCH
+                 and row["admission_sha256"] == admission_sha and row["status"] == "observed" and row["issue"] is None
+                 and row["unknown"] == [] and row["escaped"] == []
+                 and 0 < row["at_ns"] - (admission if last is None else last)["at_ns"] <= WATCH_MAX_AGE_NS,
+                 "Observer ledger has a gap or a held sample")
+            gate_seen |= row == gate
+            last = row
+    must(gate_seen and last == watch and watch["at_ns"] <= closed["at_ns"],
+         "Observer ledger does not close the sampled terminal observation")
+    return closed
 
 
 def prior_tree(plan, captured):
@@ -984,10 +1166,17 @@ def run_leader(launch, *, name, channel, scope, disk, monitor, lease, plan, stre
         window.check()
         leader = launch()
         actor = monitor.process_stat(Path("/proc"), leader.pid)
-        must(member_group(leader.pid) == scope.group["path"] and actor.parent_pid == scope.supervisor.pid,
+        actor_key = (actor.identity.pid, actor.identity.start_ticks)
+        observed_group = member_group(leader.pid)
+        if scope.trusted is not None and actor.parent_pid == scope.supervisor.pid:
+            scope.known.add(actor_key)
+            if observed_group != scope.group["path"]:
+                scope.migrated[actor_key] = {"pid": actor_key[0], "start_ticks": actor_key[1], "observed_group": observed_group}
+                event(stream, "direct_child_migration", **scope.migrated[actor_key])
+        must(observed_group == scope.group["path"] and actor.parent_pid == scope.supervisor.pid,
              "Spawned leader left the dedicated scope or process lineage")
         identity = actor.identity.as_dict()
-        scope.known.add((actor.identity.pid, actor.identity.start_ticks))
+        scope.known.add(actor_key)
         event(stream, "child_started", role=name, process=identity)
         if channel is not None:
             wait_initial(scope, disk, monitor, plan, lease, leader, stream, window, ceiling)
@@ -1240,12 +1429,18 @@ def verify_final_admission(scope, disk, monitor, limits, lease, window):
          "Unexpected process remains at final scope verification")
     lease.check()
     window.check()
+    if getattr(scope, "trusted", None) is not None:
+        row["independent_observer"] = scope.trusted.check()
     return {**clocks(), **row}
 
 
 def supervise(plan, output, stream, window, *, probe_only, finalize):
     window.check()
     arm, prepared, preview, installed = original_registration(plan)
+    if "trusted_development" in plan:
+        must(prepared["configuration"] in (preflight.D1, preflight.D2)
+             and preview["configuration"]["id"] == prepared["configuration"],
+             "Trusted development is limited to registered D1 and D2 direct configurations")
     controller = load_controller()
     preflight.verify_python_context(prepared["deployment"], Path(prepared["deployment"]["client_bytecode_root"]))
     linux_git, common, inherited = None, None, None
@@ -1263,14 +1458,16 @@ def supervise(plan, output, stream, window, *, probe_only, finalize):
         inherited = submission["backing_after_children"]
     monitor = load_monitor(git, common)
     window.check()
-    scope = Scope(plan, monitor)
+    scope = Scope(plan, monitor, output)
     lease = Lease(plan["holder"], controller, git, common=common)
     try:
         lease.check()
         disk = Disk(arm, output, prepared, plan["postcheck"])
         event(stream, "reviewed_scope", own_identity=scope.supervisor.as_dict(), group=scope.group,
               registration_sha256=plan["registration_sha256"], m9_monitor_sha256=MONITOR_SHA,
-              controller_source=CONTROLLER_REV, controller_sha256=CONTROLLER_SHA)
+              controller_source=CONTROLLER_REV, controller_sha256=CONTROLLER_SHA,
+              resource_profile=TRUSTED_PROFILE if scope.trusted is not None else "strict",
+              cgroup_device=scope.inode[0], cgroup_inode=scope.inode[1])
         window.check()
         if inherited is None:
             first = disk.windows(initial=True)
@@ -1317,12 +1514,12 @@ def supervise(plan, output, stream, window, *, probe_only, finalize):
         lease.close()
 
 
-def read_plan(path, sha, probe_only, output):
+def read_plan(path, sha, probe_only, output, *, trusted_development=False):
     preflight.private_path(output, fresh=True)
     must(sys.platform == "linux" and hasattr(os, "pidfd_open") and hasattr(signal, "pidfd_send_signal"),
          "Require Linux pidfd supervision")
     plan = preflight.read_json(path, sha, exact=True)
-    validate_plan(plan, probe_only=probe_only)
+    validate_plan(plan, probe_only=probe_only, trusted_development=trusted_development)
     arm = Path(plan["arm_root"])
     must(not arm.is_relative_to(output) and not output.is_relative_to(arm) and output.parent.stat().st_dev == arm.stat().st_dev,
          "Use a fresh disjoint private supervisor output on the arm's ext4 device")
@@ -1350,6 +1547,8 @@ def seal_terminal(output, plan, plan_sha, result, window, *, final_gate=None):
     receipt = dict(schema=REPORT, plan_sha256=plan_sha, registration_sha256=plan["registration_sha256"],
                    mode=plan["mode"], scope=plan["cgroup"], result=current, files=files,
                    live_claim_adjusted_proof=False, approved_deadline_ns=window.deadline, **clocks())
+    if profile := plan.get("trusted_development"):
+        receipt.update(resource_profile=TRUSTED_PROFILE, observer=profile, independent_closure_required=True)
     staged = output / ".supervisor-receipt.pending"
     terminal = output / "supervisor-receipt.json"
     sha = preflight.write_json(staged, receipt)
@@ -1376,10 +1575,12 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--expected-plan-sha256", required=True)
     parser.add_argument("--probe-only", action="store_true")
+    parser.add_argument("--trusted-development", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        plan = read_plan(args.plan, args.expected_plan_sha256, args.probe_only, args.output)
+        plan = read_plan(args.plan, args.expected_plan_sha256, args.probe_only, args.output,
+                         trusted_development=args.trusted_development)
         args.output.mkdir(mode=0o700)
         preflight.write_json(args.output / "operator-plan.json", plan)
     except (OSError, RuntimeError, TypeError, ValueError, KeyError) as error:

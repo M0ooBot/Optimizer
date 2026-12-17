@@ -2,6 +2,7 @@
 import argparse
 from io import BytesIO
 from collections import Counter, defaultdict
+from functools import lru_cache
 from hashlib import sha256
 import json
 from math import copysign, isfinite
@@ -27,6 +28,9 @@ CONFIGS = {
 }
 CONTROLLER = "77b5f6d828de687138a4f37643c4a15aa6ce4f636c7ca0af26e9b27a25ee248c"
 SUPERVISOR = "43c7c3a2696c88a631ebe6449040b535bbcc2496"
+TRUSTED = "trusted-development"
+PREFLIGHT_SHA = "04915f49e8978ea583f67cbfe500469dfdafbbea7a45218c6e74a226c8abd1df"
+CLOSURE_HELPER_SHA = "12253d4547a98649d0f7ad7e746d12085549b02d92c96d2835345df756bc31a3"
 MCP_DRIVER = "27569adb4caa98a6d343da0e02b49989e1fbe8f30caab76f66968b8ef3c31d37"
 POSTCHECKS = ("tree-capture", "mcp-reader", "plane-ui", "tree-recheck")
 READER_OUTPUT = {"tree-capture": "reader/tree-receipt.json", "tree-recheck": "reader/tree-receipt.json",
@@ -103,6 +107,25 @@ def helper(git, pin):
     return module
 
 
+@lru_cache(maxsize=1)
+def closure_reader():
+    directory = ROOT / STUDY / "stock"
+    source = directory / "supervisor.py"
+    preflight = directory / "preflight.py"
+    raw = source.read_bytes()
+    require(digest(raw) == CLOSURE_HELPER_SHA and digest(preflight.read_bytes()) == PREFLIGHT_SHA,
+            "Observer closure helper or its preflight dependency differs from the pinned source")
+    review = ModuleType("stock_pinned_observer_closure")
+    review.__file__ = str(source)
+    exec(compile(raw, review.__file__, "exec"), review.__dict__)
+    require(digest(preflight.read_bytes()) == PREFLIGHT_SHA, "Observer closure prerequisite changed during import")
+    return review.review_observer_closure
+
+
+def review_closure(profile, terminal, terminal_sha, closure_sha):
+    return closure_reader()(profile, terminal, terminal_sha, closure_sha)
+
+
 def absolute(value):
     path = Path(value)
     require(path.is_absolute() and path.resolve(strict=True) == path, "Evidence path is not absolute and unaliased")
@@ -136,8 +159,28 @@ def supervisor_log_span(ui_tool, path, sealed, role, terminal):
     return dict(pre_spawn=before[0], child_exit=exits[0], terminal=pick(terminal, CLOCKS))
 
 
-def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_sha):
-    require(set(binding) == {"path", "sha256"}, "Unexpected supervisor binding fields")
+def reviewed_phase_terminal(receipt, binding, path, reviewer):
+    profile = receipt.get("resource_profile", "strict")
+    require(profile in {"strict", TRUSTED}, "Unknown supervisor resource profile")
+    if profile == "strict":
+        require("closure_sha256" not in binding and "observer" not in receipt
+                and receipt.get("independent_closure_required", False) is False
+                and "independent_observer" not in receipt["result"]["final_resource_sample"],
+                "Strict supervisor receipts cannot carry observer closure evidence")
+        return profile, pick(receipt, CLOCKS)
+    approved = binding.get("closure_sha256")
+    require(isinstance(approved, str) and re.fullmatch(r"[a-f0-9]{64}", approved) is not None
+            and receipt.get("independent_closure_required") is True and isinstance(receipt.get("observer"), dict),
+            "Trusted supervisor receipt requires an independently approved closure SHA-256")
+    closure = reviewer(receipt["observer"], path, binding["sha256"], approved)
+    require(closure["status"] == "observed_clear" and closure["terminal_sha256"] == binding["sha256"]
+            and ordered_clocks(receipt, closure), "Observer closure does not finalize this supervisor receipt")
+    return profile, pick(closure, CLOCKS)
+
+
+def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_sha, *, reviewer=review_closure):
+    require(set(binding) in ({"path", "sha256"}, {"path", "sha256", "closure_sha256"}),
+            "Unexpected supervisor binding fields")
     path = absolute(binding["path"])
     receipt = tree_tool.bound(path, binding["sha256"])
     result = receipt["result"]
@@ -152,8 +195,10 @@ def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_
             and result["controller_capture_sha256"] == capture_sha and bool(result["final_resource_sample"])
             and type(receipt["at_ns"]) is int and receipt["at_ns"] <= receipt["approved_deadline_ns"]
             and (submit or result["reader_kind"] == kind), "Supervisor did not complete the exact registered phase")
+    profile, admitted = reviewed_phase_terminal(receipt, binding, path, reviewer)
     span = supervisor_log_span(ui_tool, path.parent / "supervision.jsonl", receipt["files"]["supervision.jsonl"],
                                "controller" if submit else "postcheck_reader", receipt)
+    span.update(resource_profile=profile, admitted=admitted)
     if submit:
         return span, path.parent / "controller", capture_sha
     restriction = receipt["files"]["restriction-proof.json"]
@@ -174,10 +219,10 @@ def supervised_order(spans):
     # different supervisors cannot prove order across a WSL reboot.
     for earlier, later in (("submit", "tree-capture"), ("tree-capture", "mcp-reader"),
                            ("tree-capture", "plane-ui"), ("mcp-reader", "tree-recheck"), ("plane-ui", "tree-recheck")):
-        sealed = spans[earlier]["terminal"].get("utc_ns")
+        sealed = spans[earlier]["admitted"].get("utc_ns")
         opening = spans[later]["pre_spawn"].get("utc_ns")
         require(type(sealed) is int and type(opening) is int and 0 <= sealed <= opening,
-                "Sealed UTC order disagrees with the required sequence of supervised phases")
+                "Sealed UTC order disagrees with the required sequence of admitted supervised phases")
 
 
 def same_tree_capture(tree, recheck, prior_sha):
@@ -254,7 +299,10 @@ def pinned_arm(tree_tool, ui_tool, spec, wing, configuration):
                   mcp_sha256=mcp_sha, ui_sha256=ui_sha, result_sha256=expected["result_sha256"],
                   scheduler_sha256=paths["scheduler.json"], configuration_fingerprint=expected["configuration_fingerprint"],
                   plan_fingerprint=expected["plan_fingerprint"],
-                  supervisor_receipts_sha256={kind: item["sha256"] for kind, item in supervision.items()})
+                  supervisor_receipts_sha256={kind: item["sha256"] for kind, item in supervision.items()},
+                  supervisor_resource_profiles={kind: item[0]["resource_profile"] for kind, item in evidence.items()},
+                  observer_closures_sha256={kind: item["closure_sha256"] for kind, item in supervision.items()
+                                            if "closure_sha256" in item})
     return saved, native, traces, proofs
 
 
@@ -807,6 +855,8 @@ def compare_pair(wing, first, second, history):
         report["findings"].append(dict(kind="cg_disposition_changed"))
     return dict(schema="fw-m7-stock-direct-comparison-v1", wing=wing, policy_revision=POLICY,
                 historical_ledger_sha256=HISTORY[2], supervisor_protocol_revision=SUPERVISOR,
+                observer_closure_verifier_sha256=(CLOSURE_HELPER_SHA if any(
+                    proof.get("observer_closures_sha256") for proof in (proof1, proof2)) else None),
                 proofs=dict(d1=proof1, d2=proof2), cg=cg,
                 signed_governors=signed,
                 disposition="hold_for_findings" if report["findings"] or report["exact_sign_changes"] else
