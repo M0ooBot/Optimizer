@@ -6,10 +6,13 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 from math import copysign, isfinite
+import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from types import ModuleType
 
 
@@ -27,11 +30,19 @@ CONFIGS = {
     "stock-direct-v2": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
 }
 CONTROLLER = "77b5f6d828de687138a4f37643c4a15aa6ce4f636c7ca0af26e9b27a25ee248c"
-SUPERVISOR = "43c7c3a2696c88a631ebe6449040b535bbcc2496"
+SUPERVISOR = "885eab1b2fc2a2563c3944ccfd328116ca7ae1c5"
 TRUSTED = "trusted-development"
+PROCESS_AFFINITY = "inherited-taskset-seccomp-v1"
+AFFINITY_PINS = ("affinity_launcher_sha256", "affinity_guard_sha256")
 PREFLIGHT_SHA = "82401fc4775f03441bb7371bf11f862b7d92874b572d3d1d7321083965f4d9d4"
-CLOSURE_HELPER_SHA = "fb5d807d4d80f68a850c5ba4476e679dcf9a261cd7dfa8ee01340aa564bb3bda"
+CLOSURE_HELPER_SHA = "0caa60697031e5d843106b600ffc0418a0b2db2fd363ac71040b4e0cb366afd1"
+OBSERVER_SHA = "e10195c3a91b8691312b3cba808873231092cf38995c94bfb84b815f161171bf"
 MCP_DRIVER = "27569adb4caa98a6d343da0e02b49989e1fbe8f30caab76f66968b8ef3c31d37"
+COMPARE_INPUT = "fw-m7-stock-compare-input-v2"
+APPROVAL = "fw-m7-stock-launch-approval-v1"
+REF_FIELDS = ("path", "sha256")
+TERMINAL_FIELDS = (*REF_FIELDS, "closure_sha256")
+UI_APPROVAL_FIELDS = ("ui_environment_sha256", "ui_runtime_sha256")
 POSTCHECKS = ("tree-capture", "mcp-reader", "plane-ui", "tree-recheck")
 READER_OUTPUT = {"tree-capture": "reader/tree-receipt.json", "tree-recheck": "reader/tree-receipt.json",
                  "mcp-reader": "reader/mcp/mcp-readback.json", "plane-ui": "reader/ui/readback.json"}
@@ -112,12 +123,22 @@ def closure_reader():
     directory = ROOT / STUDY / "stock"
     source = directory / "supervisor.py"
     preflight = directory / "preflight.py"
+    observer = directory / "observer.py"
     raw = source.read_bytes()
-    require(digest(raw) == CLOSURE_HELPER_SHA and digest(preflight.read_bytes()) == PREFLIGHT_SHA,
-            "Observer closure helper or its preflight dependency differs from the pinned source")
+    require(digest(raw) == CLOSURE_HELPER_SHA and digest(preflight.read_bytes()) == PREFLIGHT_SHA
+            and digest(observer.read_bytes()) == OBSERVER_SHA,
+            "Closure verifier, observer or preflight source differs from the pinned deployment")
     review = ModuleType("stock_pinned_observer_closure")
     review.__file__ = str(source)
-    exec(compile(raw, review.__file__, "exec"), review.__dict__)
+    # The supervisor imports its pinned preflight file with importlib. Exclude any existing
+    # bytecode for that nested import, since disabling writes alone still permits cache reads.
+    with TemporaryDirectory(prefix="stock-closure-bytecode-") as empty:
+        prefix, writes_disabled = sys.pycache_prefix, sys.dont_write_bytecode
+        try:
+            sys.pycache_prefix, sys.dont_write_bytecode = empty, True
+            exec(compile(raw, review.__file__, "exec"), review.__dict__)
+        finally:
+            sys.pycache_prefix, sys.dont_write_bytecode = prefix, writes_disabled
     require(digest(preflight.read_bytes()) == PREFLIGHT_SHA, "Observer closure prerequisite changed during import")
     return review.review_observer_closure
 
@@ -159,6 +180,77 @@ def supervisor_log_span(ui_tool, path, sealed, role, terminal):
     return dict(pre_spawn=before[0], child_exit=exits[0], terminal=pick(terminal, CLOCKS))
 
 
+def census_ids(values):
+    require(isinstance(values, list) and all(type(pid) is int and pid > 1 for pid in values)
+            and values == sorted(set(values)), "Observer census identities must be unique and ordered")
+    return set(values)
+
+
+def verify_thread_census(sample, supervisor, cpus):
+    census = sample.get("thread_census")
+    require(isinstance(census, dict) and set(census) == {"attempts", "observed_tids", "retired_tids",
+                                                          "members", "observed_pids"}
+            and type(census["attempts"]) is int and 1 <= census["attempts"] <= 3
+            and isinstance(census["members"], list), "Observer sample lacks a complete thread census")
+    observed, retired, pids = (census_ids(census[key]) for key in ("observed_tids", "retired_tids", "observed_pids"))
+    tids, by_leader, rollup = {}, {}, {}
+    for member in census["members"]:
+        require(set(member) == {"tid", "start_ticks", "tgid", "leader_start_ticks", "cpu_affinity", "seccomp_filters"}
+                and all(type(member[key]) is int and member[key] > 1 for key in ("tid", "tgid"))
+                and all(type(member[key]) is int and member[key] > 0 for key in
+                        ("start_ticks", "leader_start_ticks", "seccomp_filters"))
+                and member["cpu_affinity"] == cpus and member["leader_start_ticks"] <= member["start_ticks"],
+                "Observer census has invalid thread identity, CPU or filter evidence")
+        tid, tgid, tick = (member[key] for key in ("tid", "tgid", "leader_start_ticks"))
+        require(tid not in tids and by_leader.setdefault(tgid, tick) == tick
+                and (tid != tgid or member["start_ticks"] == tick),
+                "Observer census has duplicate or inconsistent thread ownership")
+        tids[tid] = member
+        filters = member["seccomp_filters"]
+        scope = rollup.setdefault(str(tgid), dict(sampled_threads=0, vanished_threads=0,
+                                                  minimum_seccomp_filters=filters, cpu_affinity=cpus))
+        scope["sampled_threads"] += 1
+        scope["minimum_seccomp_filters"] = min(scope["minimum_seccomp_filters"], filters)
+    require(list(tids) == sorted(tids) and observed == tids.keys() | retired and not retired.intersection(tids)
+            and pids <= by_leader.keys(), "Observer census did not reconcile the observed processes and threads")
+    baseline = tids.get(supervisor["pid"])
+    require(baseline is not None and baseline["tgid"] == supervisor["pid"]
+            and baseline["start_ticks"] == supervisor["start_ticks"]
+            and rollup == sample["thread_affinity"]["scope_members"],
+            "Observer census does not match the admitted supervisor and per-process affinity evidence")
+
+
+def verify_thread_closure(profile, receipt, closure):
+    closing = closure.get("thread_closure")
+    remaining = {"known_remaining", "scope_remaining", "unresolved_tids", "unresolved_pids"}
+    require(isinstance(closing, dict) and set(closing) == {"scope_present", *remaining}
+            and type(closing["scope_present"]) is bool and all(closing[key] == [] for key in remaining)
+            and closure["processes_remaining"] == [], "Independent observer closure has unresolved survivors")
+    meta = closure["evidence"]["observations.jsonl"]
+    require(set(meta) == {"sha256", "bytes"} and sha_pin(meta["sha256"])
+            and type(meta["bytes"]) is int and 0 < meta["bytes"] <= 128 * 2**20,
+            "Observer thread ledger is missing a bounded seal")
+    source = absolute(Path(profile["observer_dir"]) / "observations.jsonl")
+    flags = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
+    digest_check, size, gate_seen = sha256(), 0, False
+    gate = receipt["result"]["final_resource_sample"]["independent_observer"]
+    with os.fdopen(os.open(source, flags), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode) and info.st_size == meta["bytes"],
+                "Sealed observer thread ledger is not the expected regular file")
+        while raw := stream.readline(2**20 + 1):
+            size += len(raw)
+            require(len(raw) <= 2**20 and size <= meta["bytes"], "Observer census ledger exceeds its seal")
+            digest_check.update(raw)
+            sample = json.loads(raw)
+            require(encode(sample) == raw and sample["admission_sha256"] == profile["admission_sha256"],
+                    "Observer census sample does not bind the exact admission")
+            verify_thread_census(sample, closure["supervisor"], receipt["scope"]["cpu_affinity"])
+            gate_seen |= sample == gate
+    require(gate_seen and size == meta["bytes"] and digest_check.hexdigest() == meta["sha256"],
+            "Sealed observer thread ledger differs from the reviewed closure or misses the terminal sample")
+
+
 def reviewed_phase_terminal(receipt, binding, path, reviewer):
     profile = receipt.get("resource_profile", "strict")
     require(profile in {"strict", TRUSTED}, "Unknown supervisor resource profile")
@@ -173,14 +265,160 @@ def reviewed_phase_terminal(receipt, binding, path, reviewer):
             and receipt.get("independent_closure_required") is True and isinstance(receipt.get("observer"), dict),
             "Trusted supervisor receipt requires an independently approved closure SHA-256")
     closure = reviewer(receipt["observer"], path, binding["sha256"], approved)
-    require(closure["status"] == "observed_clear" and closure["terminal_sha256"] == binding["sha256"]
+    require(closure["status"] == "observed_clear" and closure["issue"] is None
+            and closure["terminal_sha256"] == binding["sha256"]
             and ordered_clocks(receipt, closure), "Observer closure does not finalize this supervisor receipt")
+    observer = receipt["observer"]
+    if observer.get("affinity_policy") == PROCESS_AFFINITY:
+        require(all(closure[k] == observer[k] for k in ("affinity_policy", *AFFINITY_PINS)),
+                "Independent closure differs from the admitted process affinity policy")
+        verify_thread_closure(observer, receipt, closure)
     return profile, pick(closure, CLOCKS)
 
 
-def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_sha, *, reviewer=review_closure):
-    require(set(binding) in ({"path", "sha256"}, {"path", "sha256", "closure_sha256"}),
-            "Unexpected supervisor binding fields")
+def sha_pin(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) is not None
+
+
+def canonical_binding(tree_tool, path, seal):
+    require(sha_pin(seal), "Invalid reviewed evidence SHA-256")
+    result = tree_tool.bound(path, seal)
+    require(digest(encode(result)) == seal, "Reviewed evidence must use canonical JSON")
+    return result
+
+
+def sealed_terminal_file(tree_tool, path, metadata):
+    require(set(metadata) == {"sha256", "bytes"} and type(metadata["bytes"]) is int
+            and path.stat().st_size == metadata["bytes"], "Terminal file length differs from its sealed inventory")
+    return canonical_binding(tree_tool, path, metadata["sha256"])
+
+
+def reviewed_affinity(approval, profile, admission, receipt):
+    policy = profile.get("affinity_policy")
+    if policy is None:
+        require(not {"affinity_policy", *AFFINITY_PINS}.intersection(profile)
+                and not {"affinity_policy", *AFFINITY_PINS}.intersection(admission)
+                and not set(AFFINITY_PINS).intersection(approval) and "timing_eligible" not in receipt,
+                "Cgroup supervision carries unrelated affinity evidence")
+        return {}
+    require(policy == PROCESS_AFFINITY and admission.get("affinity_policy") == policy
+            and receipt.get("timing_eligible") is False
+            and all(sha_pin(approval[key]) and approval[key] == admission[key] == profile[key] for key in AFFINITY_PINS)
+            and approval["affinity_guard_sha256"] == CLOSURE_HELPER_SHA,
+            "Trusted process affinity differs from the independently approved launcher, guard or timing hold")
+    return pick(approval, AFFINITY_PINS)
+
+
+def reviewed_sources(document):
+    return (document.get("supervisor_sha256") == CLOSURE_HELPER_SHA
+            and document.get("observer_sha256") == OBSERVER_SHA)
+
+
+def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing, configuration):
+    """Join the A pre-release decision with the operator's independent terminal evidence."""
+    output = path.parent
+    attempt = output.parent
+    require(output.name == "supervisor" and receipt.get("resource_profile") == TRUSTED,
+            "Comparison requires the current trusted supervised operator launch")
+    approved = binding["approval"]
+    require(set(approved) == set(REF_FIELDS), "Unexpected independent launch approval binding")
+    approval = canonical_binding(tree_tool, absolute(approved["path"]), approved["sha256"])
+    profile = receipt["observer"]
+    affinity = AFFINITY_PINS if profile.get("affinity_policy") == PROCESS_AFFINITY else ()
+    require(set(approval) == {"schema", "phase", "wing", "configuration", "registration_sha256",
+                             "operator_request_sha256", "launcher", "supervisor_revision", "supervisor_sha256", "observer_sha256",
+                             "plan_sha256", "observer_admission_sha256", "unit", "invocation_id", "supervisor", *affinity},
+            "Unexpected independent launch approval fields")
+    registration, plan_sha = (receipt[k] for k in ("registration_sha256", "plan_sha256"))
+    require(approval["schema"] == APPROVAL and approval["phase"] == kind and approval["wing"] == wing
+            and approval["configuration"] == configuration and approval["registration_sha256"] == registration
+            and approval["supervisor_revision"] == SUPERVISOR and approval["plan_sha256"] == plan_sha,
+            "Independent approval does not identify this launch and supervisor")
+    require(reviewed_sources(approval), "Independent approval does not bind the exact supervisor and observer")
+    launcher = approval["launcher"]
+    require(set(launcher) == set(REF_FIELDS) and sha_pin(launcher["sha256"]), "Missing reviewed launcher binding")
+    launcher_path = absolute(launcher["path"])
+    require(launcher_path.name == ("launch_direct.py" if kind == "submit" else "launch_postcheck.py"),
+            "Approved launcher is for a different phase")
+    ui_tool.bound_file(launcher_path, launcher["sha256"])
+
+    plan = canonical_binding(tree_tool, attempt / "plan.json", plan_sha)
+    metadata = receipt["files"]["operator-plan.json"]
+    require(metadata["sha256"] == plan_sha
+            and sealed_terminal_file(tree_tool, output / "operator-plan.json", metadata) == plan,
+            "Supervisor terminal does not seal the approved live plan")
+    profile = plan["trusted_development"]
+    mode = "submit" if kind == "submit" else "postcheck"
+    require(set(plan) == {"schema", "mode", "arm_root", "registration_sha256", "holder", "limits", "cgroup",
+                          "trusted_development", "postcheck"}
+            and plan["schema"] == "fw-m7-stock-supervisor-plan-v1" and plan["mode"] == receipt["mode"] == mode
+            and plan["arm_root"] == str(arm) and plan["registration_sha256"] == registration
+            and plan["cgroup"] == receipt["scope"] and profile == receipt["observer"],
+            "Live plan does not bind the registered arm, phase, scope and observer")
+    require(profile["observer_dir"] == str(attempt / "observer")
+            and profile["admission_sha256"] == approval["observer_admission_sha256"],
+            "Approved observer admission belongs to a different attempt")
+    admission_sha = profile["admission_sha256"]
+    admission = canonical_binding(tree_tool, attempt / "observer" / "admission.json", admission_sha)
+    process = approval["supervisor"]
+    require(set(process) == {"pid", "start_ticks"} and type(process["pid"]) is int and process["pid"] > 1
+            and type(process["start_ticks"]) is int and process["start_ticks"] > 0
+            and admission["schema"] == "fw-m7-stock-observer-admission-v1" and admission["output"] == str(output)
+            and admission["group"] == plan["cgroup"]["path"] and admission["supervisor"] == process
+            and all(admission[k] == profile[k] for k in ("unit", "invocation_id", "cgroup_device", "cgroup_inode"))
+            and all(admission[k] == approval[k] for k in ("unit", "invocation_id"))
+            and re.fullmatch(r"[a-f0-9]{32}", approval["invocation_id"]) and int(approval["invocation_id"], 16)
+            and type(admission["at_ns"]) is int and admission["at_ns"] >= 0
+            and all(admission["holder"][key] == plan["holder"][key]
+                    for key in ("pid", "start_ticks")),
+            "Approved unit, invocation or supervisor process differs from observer admission")
+    affinity_pins = reviewed_affinity(approval, profile, admission, receipt)
+    request_sha = approval["operator_request_sha256"]
+    request = canonical_binding(tree_tool, attempt / "operator-request.json", request_sha)
+    require(reviewed_sources(request), "Operator request does not bind the exact supervisor and observer")
+    expected_schema = ("fw-m7-private-stock-operator-v1" if kind == "submit"
+                       else "fw-m7-private-stock-postcheck-operator-v1")
+    require(request["schema"] == expected_schema and request.get("phase", "submit") == kind
+            and request["wing"] == wing and request["configuration"] == configuration
+            and request["arm_root"] == str(arm) and request["arm_attempt_parent"] == str(attempt.parent)
+            and request["stock_revision"] == SUPERVISOR and request["preflight_sha256"] == PREFLIGHT_SHA
+            and request["registration_sha256"] == registration
+            and all(request[k] == plan[k] for k in ("holder", "limits"))
+            and request.get("postcheck") == plan["postcheck"],
+            "Operator request differs from the approved launch plan")
+
+    outside_sha = binding["operator_closure_sha256"]
+    outside = canonical_binding(tree_tool, attempt / "operator-closure-check.json", outside_sha)
+    expected = dict(status="observed_clear", supervisor_receipt_sha256=binding["sha256"],
+                    closure_sha256=binding["closure_sha256"], registration_sha256=registration, plan_sha256=plan_sha,
+                    observer_admission_sha256=admission_sha, unit=approval["unit"], operator_request_sha256=request_sha)
+    if kind != "submit":
+        expected["phase"] = kind
+    stamp = outside.get("verified_at_monotonic_s")
+    require(set(outside) == {*expected, "verified_at_monotonic_s"} and all(outside[k] == v for k, v in expected.items())
+            and finite(stamp) and stamp >= receipt["at_ns"] / 1e9,
+            "Outside terminal review differs from the exact receipt, plan or admission")
+    stdout = {"supervisor.stdout": (binding["sha256"],), "observer.stdout": (admission_sha, binding["closure_sha256"])}
+    stdout_shas = {}
+    for name, lines in stdout.items():
+        require(all(map(sha_pin, lines)), "Unexpected terminal digest line")
+        content = ("\n".join(lines) + "\n").encode()
+        pin = digest(content)
+        require(ui_tool.bound_file(attempt / name, pin, len(content)) == content, "Outside terminal stdout chain differs")
+        stdout_shas[name.removesuffix(".stdout") + "_stdout_sha256"] = pin
+    return plan["postcheck"], request, stamp, dict(
+        approval_sha256=approved["sha256"], launcher_sha256=launcher["sha256"], operator_request_sha256=request_sha,
+        plan_sha256=plan_sha, observer_admission_sha256=admission_sha, operator_closure_sha256=outside_sha,
+        observer_sha256=OBSERVER_SHA, supervisor_sha256=CLOSURE_HELPER_SHA,
+        invocation_identity_sha256=digest(encode(approval["invocation_id"])),
+        affinity_policy=profile.get("affinity_policy"), timing_eligible=receipt.get("timing_eligible"),
+        **affinity_pins, **stdout_shas)
+
+
+def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_sha, *,
+                       arm, wing, configuration, capture, supervision, reviewer=review_closure):
+    require(set(binding) == {*TERMINAL_FIELDS, "approval", "operator_closure_sha256"},
+            "Current supervision requires independent launch and outside terminal approval")
     path = absolute(binding["path"])
     receipt = tree_tool.bound(path, binding["sha256"])
     result = receipt["result"]
@@ -198,15 +436,32 @@ def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_
     profile, admitted = reviewed_phase_terminal(receipt, binding, path, reviewer)
     span = supervisor_log_span(ui_tool, path.parent / "supervision.jsonl", receipt["files"]["supervision.jsonl"],
                                "controller" if submit else "postcheck_reader", receipt)
-    span.update(resource_profile=profile, admitted=admitted)
+    post, request, outside_stamp, launch = reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind,
+                                                           arm, wing, configuration)
+    require(outside_stamp >= admitted["at_ns"] / 1e9, "Outside terminal review preceded observer closure")
+    span.update(resource_profile=profile, admitted=admitted, launch=launch)
+    if submit:
+        require(post is None, "Submission plan contains a saved-reader input")
+    else:
+        require(post["kind"] == kind and post["controller_capture"] == str(capture)
+                and post["controller_capture_sha256"] == capture_sha
+                and post["submission_supervisor"] == pick(supervision["submit"], TERMINAL_FIELDS)
+                and (kind == "tree-capture" or post["inputs"]["prior_tree_supervisor"] ==
+                     pick(supervision["tree-capture"], TERMINAL_FIELDS)),
+                "Saved-reader live plan does not bind the same arm, capture, phase and predecessor")
+        expected_reads = ({key: pick(supervision[key], TERMINAL_FIELDS) for key in ("mcp-reader", "plane-ui")}
+                          if kind == "tree-recheck" else {})
+        require(request["prior_reads"] == expected_reads, "Operator request references different reader receipts")
+        span["postcheck"] = post
     if submit:
         return span, path.parent / "controller", capture_sha
     restriction = receipt["files"]["restriction-proof.json"]
-    proof = tree_tool.bound(path.parent / "restriction-proof.json", restriction["sha256"])
+    proof = sealed_terminal_file(tree_tool, path.parent / "restriction-proof.json", restriction)
     require(result["restriction_proof_sha256"] == restriction["sha256"]
             and proof["schema"] == "fw-m7-stock-postcheck-restriction-v1" and proof["landlock_abi"] >= 3
             and all(proof[k] is True for k in ("prohibited_exec", "prohibited_write", "permitted_scratch_write")),
             "Reader confinement proof is absent or disagrees with its supervisor")
+    span["restriction"] = proof
     output = READER_OUTPUT[kind]
     sealed = result["reader_files"][output]
     output_path = absolute(path.parent / output)
@@ -248,7 +503,59 @@ def check_readback_identities(ui_tool, ui, mcp, common, deployment, controller_a
             "MCP proof refers to different evidence, handshake or unclean stdio")
 
 
-def pinned_arm(tree_tool, ui_tool, spec, wing, configuration):
+def reviewed_ui_runtime(tree_tool, post, restriction, ui, deployment, expected):
+    inputs = post["inputs"]
+    require(set(inputs) == {"prior_tree_supervisor", "ui_source", "runtime", "ui_environment"},
+            "Plane UI plan lacks its separate reviewed environment and runtime")
+    documents = {}
+    for field, key in (("ui_environment", "ui_environment_sha256"), ("runtime", "ui_runtime_sha256")):
+        reference = inputs[field]
+        require(set(reference) == set(REF_FIELDS) and reference["sha256"] == expected[key],
+                "Plane UI environment or runtime differs from the independently pinned input")
+        documents[field] = canonical_binding(tree_tool, absolute(reference["path"]), reference["sha256"])
+    environment, runtime = (documents[k] for k in ("ui_environment", "runtime"))
+    require(set(environment) == {"schema", "python", "site_inventory_sha256", "browser_inventory_sha256"}
+            and environment["schema"] == "fw-m7-stock-ui-environment-v1"
+            and all(sha_pin(environment[k]) for k in ("site_inventory_sha256", "browser_inventory_sha256")),
+            "Separate Plane UI environment inventory is malformed")
+    python = environment["python"]
+    executables = post["exec_files"]
+    require(set(python) == set(REF_FIELDS) and python == executables["python"]
+            and python["sha256"] == deployment["python"]["sha256"] and sha_pin(python["sha256"])
+            and post["script"] == deployment["plane_ui_driver"], "Plane UI interpreter or driver differs from its plan")
+    reader_python, service_python = map(Path, (python["path"], deployment["python"]["path"]))
+    prefix, service_prefix = reader_python.parent.parent, service_python.parent.parent
+    require(reader_python.is_absolute() and reader_python.as_posix() == python["path"]
+            and ".." not in reader_python.parts and reader_python.parts[-2:] == ("bin", "python")
+            and service_python.is_absolute() and prefix != service_prefix
+            and not prefix.is_relative_to(service_prefix) and not service_prefix.is_relative_to(prefix),
+            "Plane UI plan does not identify a distinct lexical reader interpreter")
+    require(set(runtime) == {"schema", "python_sha256", "playwright_version", "playwright_package_sha256",
+                             "cfd_package_sha256", "playwright_origin", "cfd_origin", "chromium", "chromium_sha256"}
+            and runtime["schema"] == "fw-m7-stock-ui-runtime-v1" and runtime["python_sha256"] == python["sha256"]
+            and all(sha_pin(runtime[k]) for k in ("playwright_package_sha256", "cfd_package_sha256", "chromium_sha256")),
+            "Plane UI runtime schema or package digest differs")
+    site = prefix / "lib" / "python3.12" / "site-packages"
+    origins = {name: str(site / name / "__init__.py") for name in ("cfd", "playwright")}
+    require(all(runtime[name + "_origin"] == found for name, found in origins.items())
+            and executables["playwright_node"]["path"] == str(site / "playwright" / "driver" / "node"),
+            "Plane UI imports do not belong to the separate lexical reader environment")
+    browser = Path(runtime["chromium"])
+    require(browser.is_absolute() and browser.as_posix() == runtime["chromium"] and ".." not in browser.parts
+            and all(not browser.parent.is_relative_to(root) and not root.is_relative_to(browser.parent)
+                    for root in (prefix, service_prefix))
+            and executables["chromium"] == {"path": runtime["chromium"], "sha256": runtime["chromium_sha256"]}
+            and executables["chromium_crashpad"]["path"] == str(browser.with_name("chrome_crashpad_handler"))
+            and executables["linux_git"] == post["linux_git"], "Plane UI browser or execution roles differ from its plan")
+    require(restriction.get("ui_isolated_startup_verified") is True
+            and restriction.get("ui_environment_sha256") == expected["ui_environment_sha256"],
+            "Plane UI confinement proof omitted the exact isolated startup")
+    require(ui.get("runtime_sha256") == expected["ui_runtime_sha256"] and ui.get("verified_runtime_origins") == origins,
+            "Plane UI readback runtime or observed origins differ from the approved startup")
+    return dict(expected, verified_runtime_origins_sha256=digest(encode(origins)))
+
+
+def pinned_arm(tree_tool, ui_tool, spec, wing, configuration, ui_approval):
     require(set(spec) == {"run", "arm", "capture", "capture_sha256", "supervision"}, "Unexpected arm manifest fields")
     run, arm, capture = (absolute(spec[k]) for k in ("run", "arm", "capture"))
     capture_sha = spec["capture_sha256"]
@@ -256,7 +563,9 @@ def pinned_arm(tree_tool, ui_tool, spec, wing, configuration):
     registration = index["registration_sha256"]
     supervision = spec["supervision"]
     require(set(supervision) == {"submit", *POSTCHECKS}, "Exact submission and four postcheck receipts required")
-    evidence = {kind: supervised_binding(tree_tool, ui_tool, supervision[kind], kind, registration, capture_sha)
+    evidence = {kind: supervised_binding(tree_tool, ui_tool, supervision[kind], kind, registration, capture_sha,
+                                         arm=arm, wing=wing, configuration=configuration,
+                                         capture=capture, supervision=supervision)
                 for kind in ("submit", *POSTCHECKS)}
     supervised_order({kind: item[0] for kind, item in evidence.items()})
     require(evidence["submit"][1] == capture, "Controller capture belongs to a different submission scope")
@@ -288,6 +597,8 @@ def pinned_arm(tree_tool, ui_tool, spec, wing, configuration):
                   result_sha256=expected["result_sha256"], tree_receipt_sha256=tree_sha,
                   controller_capture_sha256=capture_sha, **seals)
     check_readback_identities(ui_tool, ui, mcp, common, deployment, index["artifacts"])
+    ui_span = evidence["plane-ui"][0]
+    ui_runtime = reviewed_ui_runtime(tree_tool, ui_span["postcheck"], ui_span["restriction"], ui, deployment, ui_approval)
     trace = tree_tool.bound(run / "scheduler.json", paths["scheduler.json"])
     native = tree_tool.native_sources(trace["events"]["native_and_observations"], saved)
     traces = controller_progress(wire, completed, ui_tool.decode)
@@ -299,6 +610,7 @@ def pinned_arm(tree_tool, ui_tool, spec, wing, configuration):
                   mcp_sha256=mcp_sha, ui_sha256=ui_sha, result_sha256=expected["result_sha256"],
                   scheduler_sha256=paths["scheduler.json"], configuration_fingerprint=expected["configuration_fingerprint"],
                   plan_fingerprint=expected["plan_fingerprint"],
+                  ui_runtime=ui_runtime, launch_proofs={kind: item[0]["launch"] for kind, item in evidence.items()},
                   supervisor_receipts_sha256={kind: item["sha256"] for kind, item in supervision.items()},
                   supervisor_resource_profiles={kind: item[0]["resource_profile"] for kind, item in evidence.items()},
                   observer_closures_sha256={kind: item["closure_sha256"] for kind, item in supervision.items()
@@ -836,6 +1148,14 @@ def compare_pair(wing, first, second, history):
     right, two, wire2, proof2 = second
     require(left["run_id"] != right["run_id"] and proof1["deployment_sha256"] == proof2["deployment_sha256"]
             and proof1["result_sha256"] != proof2["result_sha256"], "Pair must be distinct runs on one reviewed deployment")
+    require(proof1["ui_runtime"] == proof2["ui_runtime"], "Pair uses different approved Plane UI runtime or origins")
+    launches = [item["invocation_identity_sha256"] for proof in (proof1, proof2)
+                for item in proof["launch_proofs"].values()]
+    policies = {item["affinity_policy"] for proof in (proof1, proof2)
+                for item in proof["launch_proofs"].values()}
+    require(len(policies) == 1, "Comparison phases use different trusted affinity policies")
+    require(len(launches) == len(set(launches)) == 2 * (1 + len(POSTCHECKS)),
+            "Registered comparison phases do not have distinct launch identities")
     require(all(encode(left[key]) == encode(right[key]) for key in ("input_hashes", "mission", "mission_declaration"))
             and all(left["bindings"][key] == right["bindings"][key] for key in
                     ("snapshot_hashes", "mission_sha256", "mission_declaration_sha256", "methods")),
@@ -853,8 +1173,9 @@ def compare_pair(wing, first, second, history):
                                                speed_m_s=a["speed_m_s"], sign=a["sign"], pitch=a["pitch"]))
     if cg["d1"]["grid_status"] != cg["d2"]["grid_status"] or cg["d1"]["grid_cases"] != cg["d2"]["grid_cases"]:
         report["findings"].append(dict(kind="cg_disposition_changed"))
-    return dict(schema="fw-m7-stock-direct-comparison-v1", wing=wing, policy_revision=POLICY,
+    return dict(schema="fw-m7-stock-direct-comparison-v2", wing=wing, policy_revision=POLICY,
                 historical_ledger_sha256=HISTORY[2], supervisor_protocol_revision=SUPERVISOR,
+                supervisor_source_sha256=CLOSURE_HELPER_SHA, observer_source_sha256=OBSERVER_SHA,
                 observer_closure_verifier_sha256=(CLOSURE_HELPER_SHA if any(
                     proof.get("observer_closures_sha256") for proof in (proof1, proof2)) else None),
                 proofs=dict(d1=proof1, d2=proof2), cg=cg,
@@ -875,11 +1196,14 @@ def main():
         tree = helper(args.git, TREE)
         ui = helper(args.git, UI)
         manifest = tree.bound(absolute(args.manifest), args.manifest_sha256)
-        require(set(manifest) == {"schema", "wing", "d1", "d2"} and manifest["schema"] == "fw-m7-stock-compare-input-v1"
+        require(set(manifest) == {"schema", "wing", "d1", "d2", *UI_APPROVAL_FIELDS}
+                and manifest["schema"] == COMPARE_INPUT and all(sha_pin(manifest[key]) for key in UI_APPROVAL_FIELDS)
                 and manifest["wing"] in WINGS, "Invalid stock comparison input manifest")
         wing = manifest["wing"]
         history = ui.decode(blob(args.git, HISTORY))["wings"][wing]["roles"]
-        d1, d2 = [pinned_arm(tree, ui, manifest[arm], wing, config) for arm, config in zip(("d1", "d2"), CONFIGS, strict=True)]
+        ui_approval = pick(manifest, UI_APPROVAL_FIELDS)
+        d1, d2 = [pinned_arm(tree, ui, manifest[arm], wing, config, ui_approval)
+                  for arm, config in zip(("d1", "d2"), CONFIGS, strict=True)]
         report = compare_pair(wing, d1, d2, history)
         sys.stdout.buffer.write(public_bytes(dict(report, input_manifest_sha256=args.manifest_sha256)))
     except ComparisonError as error:

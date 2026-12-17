@@ -1,5 +1,7 @@
 """Small synthetic checks for the independent complete-stock comparison."""
 from copy import deepcopy
+from importlib._bootstrap_external import _code_to_timestamp_pyc
+from importlib.util import cache_from_source
 from io import BytesIO
 import itertools
 import json
@@ -212,7 +214,8 @@ class ComparisonTests(unittest.TestCase):
 
     def test_cli_emits_metric_units_in_the_actual_output_path(self):
         output = BytesIO()
-        manifest = {"schema": "fw-m7-stock-compare-input-v1", "wing": "b19", "d1": {}, "d2": {}}
+        manifest = dict(schema=compare.COMPARE_INPUT, wing="b19", d1={}, d2={},
+                        ui_environment_sha256=COMMAND, ui_runtime_sha256=DECK)
         tree = SimpleNamespace(bound=lambda *_: manifest)
         ui = SimpleNamespace(decode=lambda _: {"wings": {"b19": {"roles": {}}}})
         report = {"roles": {ROLE: {"metrics": {"climb_rate_m_s": {"unit": "m/s"}}}}}
@@ -317,6 +320,33 @@ class ComparisonTests(unittest.TestCase):
         periods["tree-recheck"] = phase_span(15, 17)
         compare.supervised_order(periods)
 
+    def test_closure_verifier_rejects_observer_source_outside_reviewed_deployment(self):
+        with patch.object(compare, "OBSERVER_SHA", DECK):
+            with self.assertRaisesRegex(compare.ComparisonError, "observer or preflight source"):
+                compare.closure_reader.__wrapped__()
+
+    def test_closure_verifier_ignores_existing_preflight_bytecode(self):
+        with TemporaryDirectory() as directory, patch.object(sys, "pycache_prefix", None):
+            root = Path(directory)
+            original = compare.ROOT / compare.STUDY / "stock"
+            local = root / compare.STUDY / "stock"
+            local.mkdir(parents=True)
+            for name in ("supervisor.py", "observer.py", "preflight.py"):
+                (local / name).write_bytes((original / name).read_bytes())
+            preflight = local / "preflight.py"
+            cache = Path(cache_from_source(str(preflight)))
+            cache.parent.mkdir()
+            code = compile('raise AssertionError("external cached code ran")', str(preflight), "exec")
+            info = preflight.stat()
+            cached = _code_to_timestamp_pyc(code, int(info.st_mtime), info.st_size)
+            cache.write_bytes(cached)
+            old_write_policy = sys.dont_write_bytecode
+            with patch.object(compare, "ROOT", root):
+                self.assertTrue(callable(compare.closure_reader.__wrapped__()))
+            self.assertIsNone(sys.pycache_prefix)
+            self.assertEqual(sys.dont_write_bytecode, old_write_policy)
+            self.assertEqual(cache.read_bytes(), cached)
+
     @unittest.skipUnless(sys.platform == "linux", "The reviewed closure verifier requires Linux ownership.")
     def test_pinned_shared_verifier_rejects_changed_closure_and_ledger(self):
         with TemporaryDirectory() as directory:
@@ -370,6 +400,298 @@ class ComparisonTests(unittest.TestCase):
             (observer / "observations.jsonl").write_bytes(b"changed observation")
             with self.assertRaisesRegex(ValueError, "observer evidence changed"):
                 compare.reviewed_phase_terminal(receipt, reference, path, compare.review_closure)
+
+    @unittest.skipUnless(sys.platform == "linux", "The reviewed observer ledger requires Linux ownership.")
+    def test_pinned_process_affinity_checks_each_census_and_terminal_survivors(self):
+        with TemporaryDirectory() as folder:
+            parent = Path(folder)
+            root = parent / "observer"
+            root.mkdir(mode=0o700)
+            path = parent / "supervisor-receipt.json"
+            cpus = list(range(8))
+            policy = dict(affinity_policy=compare.PROCESS_AFFINITY,
+                          affinity_launcher_sha256=COMMAND, affinity_guard_sha256=compare.CLOSURE_HELPER_SHA)
+            identity = dict(unit="synthetic.service", invocation_id="1" * 32, cgroup_device=10, cgroup_inode=20,
+                            group="/synthetic", supervisor={"pid": 101, "start_ticks": 70},
+                            observer={"pid": 105, "start_ticks": 90})
+            bandwidth = [{"cpu_max": None, "delegates_cpu": False}] * 2
+
+            def seal(file, raw):
+                (root / file).write_bytes(raw)
+                return {"sha256": compare.digest(raw), "bytes": len(raw)}
+
+            admission = seal("admission.json", compare.encode(dict(
+                schema="fw-m7-stock-observer-admission-v1", output=str(path.parent), observer_cpu=7,
+                supervisor_affinity_filters=2, observer_affinity_filters=1, cpu_bandwidth=bandwidth,
+                at_ns=1, **identity, **policy)))
+            admission_sha = admission["sha256"]
+            profile = compare.pick(identity, ("unit", "invocation_id", "cgroup_device", "cgroup_inode"))
+            profile.update(policy, observer_dir=str(root), admission_sha256=admission_sha)
+            cpu_row = dict(sampled_threads=1, vanished_threads=0, minimum_seccomp_filters=3, cpu_affinity=cpus)
+            supervisor = dict(tid=101, tgid=101, start_ticks=70, leader_start_ticks=70,
+                              seccomp_filters=3, cpu_affinity=cpus)
+            sibling = dict(tid=104, tgid=103, start_ticks=82, leader_start_ticks=81,
+                           seccomp_filters=3, cpu_affinity=cpus)
+            census = dict(attempts=1, observed_tids=[101, 102, 104], retired_tids=[102], members=[supervisor, sibling],
+                          observed_pids=[101, 103])
+            sample = dict(schema="fw-m7-stock-observer-watch-v1", admission_sha256=admission_sha,
+                          at_ns=2, status="observed", issue=None, unknown=[], escaped=[],
+                          affinity_policy=compare.PROCESS_AFFINITY, cpu_bandwidth=bandwidth,
+                          thread_affinity={"observer": cpu_row | {"cpu_affinity": [7]},
+                                           "scope_members": {"101": cpu_row, "103": cpu_row}},
+                          thread_census=census)
+            gate = dict(sample, at_ns=3)
+            watch = seal("watch.json", compare.encode(gate))
+            receipt = dict(schema="fw-m7-stock-supervisor-result-v1", resource_profile=compare.TRUSTED,
+                           observer=profile, independent_closure_required=True, timing_eligible=False,
+                           scope={"path": identity["group"], "cpu_affinity": cpus}, at_ns=4, utc_ns=104,
+                           result=dict(status="completed", cleanup_verified=True,
+                                       final_resource_sample={"independent_observer": gate}))
+            terminal_sha = seal(path, compare.encode(receipt))["sha256"]
+            cleared = dict(scope_present=False, known_remaining=[], scope_remaining=[],
+                           unresolved_tids=[], unresolved_pids=[])
+
+            def review(first, closing):
+                ledger = seal("observations.jsonl", compare.encode(first) + compare.encode(gate))
+                closed = dict(schema="fw-m7-stock-observer-closure-v1", status="observed_clear", issue=None,
+                              processes_remaining=[], admission_sha256=admission_sha, terminal_path=str(path),
+                              terminal_sha256=terminal_sha, evidence={"admission.json": admission, "watch.json": watch,
+                                                                      "observations.jsonl": ledger},
+                              thread_closure=closing, at_ns=5, utc_ns=105, **identity, **policy)
+                pin = seal("closure.json", compare.encode(closed))["sha256"]
+                return compare.reviewed_phase_terminal(receipt, dict(sha256=terminal_sha, closure_sha256=pin),
+                                                       path, compare.review_closure)
+
+            self.assertEqual(review(sample, cleared), (compare.TRUSTED, {"at_ns": 5, "utc_ns": 105}))
+            for altered in (
+                    {key: value for key, value in sample.items() if key != "thread_census"},
+                    dict(sample, thread_census=dict(census, retired_tids=[])),
+                    dict(sample, thread_census=dict(census, observed_pids=[101, 106])),
+                    dict(sample, thread_census=dict(census, members=[supervisor, supervisor, sibling])),
+                    dict(sample, thread_census=dict(census, members=[supervisor, dict(sibling, seccomp_filters=2)])),
+                    dict(sample, thread_census=dict(census, members=[dict(supervisor, start_ticks=71, leader_start_ticks=71),
+                                                                     sibling]))):
+                with self.subTest(altered=altered), self.assertRaisesRegex(compare.ComparisonError, "census"):
+                    review(altered, cleared)
+            for key in ("known_remaining", "scope_remaining", "unresolved_tids", "unresolved_pids"):
+                with self.subTest(key=key), self.assertRaisesRegex(compare.ComparisonError, "unresolved survivors"):
+                    review(sample, cleared | {key: [104]})
+            with self.assertRaisesRegex(compare.ComparisonError, "unresolved survivors"):
+                review(sample, {key: value for key, value in cleared.items() if key != "unresolved_pids"})
+
+    def test_comparison_rejects_legacy_manifest_before_output(self):
+        tree = SimpleNamespace(bound=lambda *_: {"schema": "fw-m7-stock-compare-input-v1", "wing": "b19",
+                                                  "d1": {}, "d2": {}})
+        with patch.object(compare.sys, "argv", ["compare_stock.py", "synthetic", "--manifest-sha256", COMMAND]), \
+                patch.object(compare, "absolute"), patch.object(compare, "helper", return_value=tree), \
+                patch.object(compare, "pinned_arm") as read, patch.object(compare.argparse.ArgumentParser, "exit",
+                                                                        side_effect=SystemExit(1)) as stop:
+            with self.assertRaises(SystemExit):
+                compare.main()
+        read.assert_not_called()
+        self.assertIn("Invalid stock comparison input manifest", stop.call_args.args[1])
+
+    @unittest.skipUnless(sys.platform == "linux", "The reviewed UI environment uses Linux lexical paths.")
+    def test_reviewed_ui_runtime_checks_environment_isolation_and_observed_origins(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            lexical = root / "reader-venv" / "bin" / "python"
+            site = lexical.parent.parent / "lib" / "python3.12" / "site-packages"
+            browser = root / "browser" / "chrome"
+            python = {"path": str(lexical), "sha256": STABILITY}
+            driver = {"path": str(root / "ui_readback.py"), "sha256": OBSERVATION}
+            git = {"path": str(root / "git"), "sha256": COMMAND}
+            deployment = dict(python=dict(python, path=str(root / "service-venv" / "bin" / "python")),
+                              plane_ui_driver=driver)
+            origins = {name: str(site / name / "__init__.py") for name in ("cfd", "playwright")}
+            environment = dict(schema="fw-m7-stock-ui-environment-v1", python=python,
+                               site_inventory_sha256=DENSE, browser_inventory_sha256=TOTALS)
+            runtime = dict(schema="fw-m7-stock-ui-runtime-v1", python_sha256=STABILITY, playwright_version="1",
+                           playwright_package_sha256=TOTALS, cfd_package_sha256=OBSERVATION,
+                           chromium=str(browser), chromium_sha256=COMMAND,
+                           **{name + "_origin": value for name, value in origins.items()})
+
+            def seal(name, value):
+                raw = compare.encode(value)
+                file = root / name
+                file.write_bytes(raw)
+                return {"path": str(file), "sha256": compare.digest(raw)}
+
+            env_ref, runtime_ref = seal("environment.json", environment), seal("runtime.json", runtime)
+            pins = dict(ui_environment_sha256=env_ref["sha256"], ui_runtime_sha256=runtime_ref["sha256"])
+            binding = dict(script=driver, linux_git=git,
+                           inputs=dict(prior_tree_supervisor={}, ui_source=str(root), runtime=runtime_ref,
+                                       ui_environment=env_ref),
+                           exec_files=dict(python=python, linux_git=git,
+                                           chromium={"path": str(browser), "sha256": COMMAND},
+                                           chromium_crashpad={"path": str(browser.with_name("chrome_crashpad_handler"))},
+                                           playwright_node={"path": str(site / "playwright" / "driver" / "node")}))
+            proof = dict(ui_isolated_startup_verified=True, ui_environment_sha256=env_ref["sha256"])
+            ui = dict(runtime_sha256=runtime_ref["sha256"], verified_runtime_origins=origins)
+            tree = SimpleNamespace(bound=lambda file, *_: json.loads(file.read_bytes()))
+            verified = compare.reviewed_ui_runtime(tree, binding, proof, ui, deployment, pins)
+            self.assertEqual(verified, dict(pins, verified_runtime_origins_sha256=compare.digest(compare.encode(origins))))
+            compare.public_bytes({"ui_runtime": verified})
+            negatives = [
+                (binding | {"inputs": {k: v for k, v in binding["inputs"].items() if k != "ui_environment"}},
+                 proof, ui, deployment, pins, "separate reviewed environment"),
+                (binding, proof, ui, deployment, pins | {"ui_runtime_sha256": DECK}, "independently pinned input"),
+                (binding, {"prohibited_exec": True}, ui, deployment, pins, "isolated startup"),
+                (binding, proof, ui | {"runtime_sha256": DECK}, deployment, pins, "observed origins"),
+                (binding, proof, ui | {"verified_runtime_origins": origins | {"cfd": "/wrong/cfd"}},
+                 deployment, pins, "observed origins"),
+                (binding, proof, ui, deployment | {"python": python}, pins, "distinct lexical reader"),
+            ]
+            for args in negatives:
+                with self.subTest(reason=args[-1]), self.assertRaisesRegex(compare.ComparisonError, args[-1]):
+                    compare.reviewed_ui_runtime(tree, *args[:-1])
+
+    @unittest.skipUnless(sys.platform == "linux", "The reviewed operator output uses Linux lexical paths.")
+    def test_independent_launch_approval_and_outside_terminal_join(self):
+        for phase in ("submit", "plane-ui"):
+            with self.subTest(phase=phase):
+                self.check_independent_launch_approval(phase)
+
+    def check_independent_launch_approval(self, phase):
+        submit = phase == "submit"
+        mode = "submit" if submit else "postcheck"
+        postcheck = None if submit else {"kind": phase}
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            attempt = root / "attempt"
+            output, observer = attempt / "supervisor", attempt / "observer"
+            output.mkdir(parents=True)
+            observer.mkdir()
+            arm = root / "arm"
+            terminal = output / "supervisor-receipt.json"
+            process = {"pid": 41, "start_ticks": 310}
+            holder = {"pid": 31, "start_ticks": 160}
+            unit, invocation = "synthetic.service", "1" * 32
+            cgroup = {"path": "/synthetic", "cpu_affinity": list(range(8))}
+
+            def seal(path, value):
+                raw = compare.encode(value)
+                path.write_bytes(raw)
+                return compare.digest(raw)
+
+            def bound(path, pin, length=None):
+                raw = path.read_bytes()
+                if compare.digest(raw) != pin or (length is not None and length != len(raw)):
+                    raise compare.ComparisonError("Synthetic sealed bytes changed")
+                return raw
+
+            tree = SimpleNamespace(bound=lambda path, pin: json.loads(bound(path, pin)))
+            ui = SimpleNamespace(bound_file=bound)
+            admission = dict(schema="fw-m7-stock-observer-admission-v1", unit=unit, invocation_id=invocation,
+                             cgroup_device=4, cgroup_inode=5, group=cgroup["path"], output=str(output),
+                             supervisor=process, holder=holder, at_ns=1_000_000_000)
+            admission_sha = seal(observer / "admission.json", admission)
+            profile = compare.pick(admission, ("unit", "invocation_id", "cgroup_device", "cgroup_inode"))
+            profile.update(observer_dir=str(observer), admission_sha256=admission_sha)
+            plan = dict(schema="fw-m7-stock-supervisor-plan-v1", mode=mode, arm_root=str(arm),
+                        registration_sha256=COMMAND, holder=holder, limits={}, cgroup=cgroup,
+                        trusted_development=profile, postcheck=postcheck)
+            plan_sha = seal(attempt / "plan.json", plan)
+            self.assertEqual(seal(output / "operator-plan.json", plan), plan_sha)
+            schema = f"fw-m7-private-stock-{'' if submit else 'postcheck-'}operator-v1"
+            req = dict(schema=schema, arm_root=str(arm), arm_attempt_parent=str(root),
+                       wing="b19", configuration="stock-direct-v2", registration_sha256=COMMAND, holder=holder,
+                       limits={}, stock_revision=compare.SUPERVISOR, preflight_sha256=compare.PREFLIGHT_SHA,
+                       supervisor_sha256=compare.CLOSURE_HELPER_SHA, observer_sha256=compare.OBSERVER_SHA)
+            if not submit:
+                req.update(phase=phase, postcheck=postcheck)
+            req_sha = seal(attempt / "operator-request.json", req)
+            launcher = root / ("launch_direct.py" if submit else "launch_postcheck.py")
+            launcher.write_bytes(b"synthetic launcher")
+            approval = dict(schema=compare.APPROVAL, phase=phase, wing="b19", configuration="stock-direct-v2",
+                            registration_sha256=COMMAND, operator_request_sha256=req_sha,
+                            launcher={"path": str(launcher), "sha256": compare.digest(launcher.read_bytes())},
+                            supervisor_revision=compare.SUPERVISOR, supervisor_sha256=compare.CLOSURE_HELPER_SHA,
+                            observer_sha256=compare.OBSERVER_SHA, plan_sha256=plan_sha,
+                            observer_admission_sha256=admission_sha, unit=unit,
+                            invocation_id=invocation, supervisor=process)
+            approval_path = root / "independent-approval.json"
+            approved_sha = seal(approval_path, approval)
+            receipt = dict(mode=mode, registration_sha256=COMMAND, plan_sha256=plan_sha, observer=profile,
+                           scope=cgroup, resource_profile=compare.TRUSTED, at_ns=2_000_000_000,
+                           files={"operator-plan.json": {"sha256": plan_sha, "bytes": len(compare.encode(plan))}})
+            outside = dict(status="observed_clear", supervisor_receipt_sha256=DENSE, closure_sha256=TOTALS,
+                           registration_sha256=COMMAND, plan_sha256=plan_sha, observer_admission_sha256=admission_sha,
+                           unit=unit, operator_request_sha256=req_sha, verified_at_monotonic_s=3.)
+            if not submit:
+                outside["phase"] = phase
+            outside_path = attempt / "operator-closure-check.json"
+            outside_sha = seal(outside_path, outside)
+            (attempt / "supervisor.stdout").write_bytes((DENSE + "\n").encode())
+            (attempt / "observer.stdout").write_bytes(f"{admission_sha}\n{TOTALS}\n".encode())
+            binding = dict(path=str(terminal), sha256=DENSE, closure_sha256=TOTALS,
+                           approval={"path": str(approval_path), "sha256": approved_sha},
+                           operator_closure_sha256=outside_sha)
+
+            def review(reference=binding):
+                return compare.reviewed_launch(tree, ui, terminal, receipt, reference, phase, arm,
+                                               "b19", "stock-direct-v2")
+
+            self.assertEqual(review()[:3], (postcheck, req, 3.))
+            public = review()[3]
+            self.assertEqual(public["operator_closure_sha256"], outside_sha)
+            compare.public_bytes({"launch_proofs": {phase: public}})
+            for changes, reason in ((dict(supervisor_revision="0" * 40), "identify this launch"),
+                                    (dict(phase="tree-recheck"), "identify this launch"),
+                                    (dict(observer_sha256=DECK), "exact supervisor and observer"),
+                                    (dict(supervisor_sha256=DECK), "exact supervisor and observer"),
+                                    (dict(supervisor=dict(process, start_ticks=311)), "differs from observer admission"),
+                                    (dict(invocation_id="2" * 32), "differs from observer admission"),
+                                    (dict(launcher=dict(approval["launcher"], sha256=DECK)), "sealed bytes changed")):
+                pin = seal(approval_path, approval | changes)
+                with self.subTest(changes=changes), self.assertRaisesRegex(compare.ComparisonError, reason):
+                    review(binding | {"approval": {"path": str(approval_path), "sha256": pin}})
+            for name in ("observer_sha256", "supervisor_sha256"):
+                for missing in (True, False):
+                    request = dict(req)
+                    if missing:
+                        request.pop(name)
+                    else:
+                        request[name] = DECK
+                    changed_req = seal(attempt / "operator-request.json", request)
+                    pin = seal(approval_path, approval | {"operator_request_sha256": changed_req})
+                    reference = binding | {"approval": {"path": str(approval_path), "sha256": pin}}
+                    with self.subTest(source=name, missing=missing), self.assertRaisesRegex(
+                            compare.ComparisonError, "Operator request does not bind"):
+                        review(reference)
+            self.assertEqual(seal(attempt / "operator-request.json", req), req_sha)
+            self.assertEqual(seal(approval_path, approval), approved_sha)
+            bad_outside = seal(outside_path, outside | {"operator_request_sha256": DECK})
+            with self.assertRaisesRegex(compare.ComparisonError, "Outside terminal review differs"):
+                review(binding | {"operator_closure_sha256": bad_outside})
+            self.assertEqual(seal(outside_path, outside), outside_sha)
+            (attempt / "observer.stdout").write_bytes(f"{admission_sha}\n{DECK}\n".encode())
+            with self.assertRaisesRegex(compare.ComparisonError, "sealed bytes changed"):
+                review()
+
+            (attempt / "observer.stdout").write_bytes(f"{admission_sha}\n{TOTALS}\n".encode())
+            seal(output / "operator-plan.json", plan | {"arm_root": str(root)})
+            with self.assertRaisesRegex(compare.ComparisonError, "sealed inventory|sealed bytes changed"):
+                review()
+
+    def test_process_affinity_requires_explicit_matching_approval_and_timing_hold(self):
+        pins = dict(affinity_launcher_sha256=COMMAND, affinity_guard_sha256=compare.CLOSURE_HELPER_SHA)
+        policy = compare.PROCESS_AFFINITY
+        profile = dict(pins, affinity_policy=policy)
+        admission = dict(pins, affinity_policy=policy)
+        terminal = {"timing_eligible": False}
+        self.assertEqual(compare.reviewed_affinity(pins, profile, admission, terminal), pins)
+        self.assertEqual(compare.reviewed_affinity({}, {}, {}, {}), {})
+        negatives = (
+            (dict(pins, affinity_guard_sha256=TOTALS), profile, admission, terminal),
+            (pins, dict(profile, affinity_launcher_sha256=TOTALS), admission, terminal),
+            (pins, profile, dict(admission, affinity_policy="other"), terminal),
+            (pins, profile, admission, {"timing_eligible": True}),
+            (pins, {}, {}, {}),
+        )
+        for args in negatives:
+            with self.subTest(args=args), self.assertRaises(compare.ComparisonError):
+                compare.reviewed_affinity(*args)
 
     def test_controller_rejects_unbound_commit_clock(self):
         frame = dict(at_ns=12, utc_ns=200, message='{"event":"committed"}')
@@ -461,7 +783,23 @@ class ComparisonTests(unittest.TestCase):
     def test_no_findings_still_leaves_engineering_review_pending(self):
         fields = dict(input_hashes={}, mission={}, mission_declaration={}, cases=[{}] * 151,
                       bindings=dict(snapshot_hashes={}, mission_sha256=DECK, mission_declaration_sha256=COMMAND, methods={}))
-        p1, p2 = (dict(deployment_sha256=DECK, result_sha256=x) for x in (TOTALS, STABILITY))
+        p1, p2 = (
+            dict(deployment_sha256=DECK, result_sha256=seal, ui_runtime={"ui_environment_sha256": DECK},
+                 launch_proofs={kind: dict(invocation_identity_sha256=f"{seal}-{kind}", affinity_policy=None)
+                                for kind in ("submit", *compare.POSTCHECKS)})
+            for seal in (TOTALS, STABILITY)
+        )
+        with self.assertRaisesRegex(compare.ComparisonError, "different approved Plane UI"):
+            compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1),
+                                 (fields | {"run_id": "2"}, {}, [], p2 | {"ui_runtime": {"other": COMMAND}}), {})
+        with self.assertRaisesRegex(compare.ComparisonError, "distinct launch identities"):
+            compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1),
+                                 (fields | {"run_id": "2"}, {}, [], p2 | {"launch_proofs": p1["launch_proofs"]}), {})
+        drift = {key: entry | {"affinity_policy": compare.PROCESS_AFFINITY}
+                 for key, entry in p2["launch_proofs"].items()}
+        with self.assertRaisesRegex(compare.ComparisonError, "different trusted affinity policies"):
+            compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1),
+                                 (fields | {"run_id": "2"}, {}, [], p2 | {"launch_proofs": drift}), {})
         with patch.object(compare, "compare_roles", return_value=dict(roles={}, findings=[], exact_sign_changes=[])), \
                 patch.object(compare, "cg_evidence", return_value=dict(grid_status={}, grid_cases={})), \
                 patch.object(compare, "signed_governors", return_value=dict(groups=[])):
@@ -469,6 +807,8 @@ class ComparisonTests(unittest.TestCase):
                                          (fields | {"run_id": "2"}, {}, [], p2), {i: {} for i in range(16)})
         self.assertEqual(value["disposition"], "pending_independent_engineering_review")
         self.assertIn("propulsion_and_electrical_closure", value["required_followups"])
+        self.assertEqual(value["supervisor_protocol_revision"], compare.SUPERVISOR)
+        self.assertEqual(value["observer_source_sha256"], compare.OBSERVER_SHA)
 
 
 if __name__ == "__main__":
