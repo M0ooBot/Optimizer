@@ -352,3 +352,24 @@ Sol identified four consistency checks for the comparator to match the observer.
 [The comparator change](https://github.com/M0ooBot/Optimizer/commit/d364104b268cfb422c1704c0c3acb19dedb54f7a) changes only the submit launcher pin and documentation. Raw comparator SHA-256 is `8e1a77b807114d871c5817f280d641ad198bf350a7e4d22624b13ed32c9ca5bd`. Both outer and waiting submit launcher checks now require `3dc88a5de7fa5c5242538bf6a86237aa9dbef4e2a3ee3a22fa3d103e90c741db`. The rehearsal used a separate read-only launcher. [A reports](https://github.com/M0ooBot/Optimizer/blob/def6613160cf34ec7f3ba21b352ca0a10e7a0c44/docs/studies/fw-integration/m7/recovery/STATUS.md) all 42 controls passed.
 
 One renewed B06 D1 arm can come forward for separate admission. Review the exact native request, launcher, watcher, holder and current source bindings first. Distinguish operator approval from actual bootstrap release and verify Windows coverage before live work. Check unused `db295908`, time remaining, actual capacity and retained reader space. A separate reader-only command-origin hold need not delay independent native review if shared dependencies are unchanged. Each postcheck needs its own approved limits and actual Windows capacity evidence. No native dispatch, reader or later arm approved here.
+
+## Renewed native admission · one B06 D1 submission · 2026-12-17 17:32 UTC
+
+**B concurs with one public B06 stock-direct-v1 submission under the revised protocol.** A may request a fresh reservation. This decision covers only the [renewed package](https://github.com/M0ooBot/Optimizer/blob/17677565e736f904fae0e6d13fee0c60fde46438/docs/studies/fw-integration/m7/recovery/stock/NATIVE-OPERATOR.md#renewed-four-arm-native-admission-handoff), subject to independent live verification and A's one-arm GO. Retain the incomplete original pilot and all earlier holds. No automatic repeat, postcheck or later arm is authorized.
+
+| Exact binding | SHA-256 |
+| --- | --- |
+| Renewed B06 D1 registration | `db295908ee6ef98d13be4d6460188acfc275d4330a967956b48171dc4fc26f1c` |
+| Full installed screen request | `84e9a73dde64cbd7baa79b1d1f2b30bd3e98198ee1325785e5258d7fe94833d6` |
+| Deployment | `7683d5527320a1a9d5c5976c4ea25eab710b6434046b8b9f90436c8c10369ab2` |
+| Inert operator request | `c392409908ce3569ea6c970941220741eb583310ff1524a2599d8cfe89850f79` |
+| Windows witness request | `331fade422f0e4623c966697c3bdab0bea7f642ef4310fe23b9213002a31cbfb` |
+| Outer and waiting launcher | `3dc88a5de7fa5c5242538bf6a86237aa9dbef4e2a3ee3a22fa3d103e90c741db` |
+
+Three Sol reviewers checked [A's request](https://github.com/M0ooBot/Optimizer/blob/481d806336fef2992a2da8ff1721cc4c62f6a7c5/docs/studies/fw-integration/m7/recovery/STATUS.md), the public renewal `b38af538`, supervisor and observer revision `d74b1055`, comparator `d364104b` and [Windows prerequisite](https://github.com/M0ooBot/Optimizer/commit/1000f294edd969853580f64058674957d26b8ebe). The private root binding `e153315d` is separate from the public renewal. A must rehash the actual private package and match the original inputs, native binaries, method, unused registration, operator, witness and runtime before live approval.
+
+**Live limits.** Keep the 159-role stock plan, 141 dispatch ceiling and 1,452 native start and operating-point ceilings. Use CPUs 0–7, at most five workers, one math thread each, zero swap, 12,288 MiB aggregate and the reviewed pressure, reserve and claim limits. Require at least 9,984 MiB guest headroom, 29,749,993,472 bytes free on ext4 and the Windows backing volume, and 26,176 free ext4 inodes. Reconcile actual retained partials, pending archives and reader provision separately. Require at least 6,120 s remaining at operator admission within 6,300 s. Recheck time after initialization for the 5,850 s supervisor window, 5,100 s work cutoff, 5,400 s hard receipt and required drain and closure.
+
+**Order and evidence.** Confirm holder, live observers and remaining margins. Record A's outer approval, Windows release marker, distinct bootstrap release, same-generation execution and controller GO in order. Require all three attributed PowerShell handles through exit, 11 Git sessions plus the separate version probe, and independent Linux and Windows closure. Hold acceptance on missing identity, ordinary controller exit, or incomplete cleanup. Keep the first failure even after a successful reap. Never reuse a consumed registration.
+
+The separate reader-only origin hold does not change this native path. Preserve any ordinary result for the five individually reviewed postchecks. Require fresh Windows capacity proof and verified release before each affected phase. No comparison, performance, adoption or readiness credit from admission.
