@@ -182,20 +182,23 @@ The separate five-arm signed group uses SHA-256 419dbd5fd07b8b48e52f16c1b809a36b
 | Arm | Independent readback | Signed settings checked | Native starts and reaps verified |
 | --- | --- | ---: | ---: |
 | Stock direct v1 | Authenticated interim | 48 of 48 | 158 / 158 |
-| Stock direct v2 | Pending | | |
+| Stock direct v2 | Authenticated interim | 48 of 48 | 158 / 158 |
 | Stock powered v2 | Pending | | |
 | Stock roll v2 | Pending | | |
 | Stock reduced v2 | Pending | | |
 
-After D1 native cleanup and a separate readback GO, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the report at 10:28 UTC on 17 December 2026. It checked 72 pool jobs, three observed slots, a peak queue-job overlap of three and 158 starts and reaps. The readback used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. The reader and 12 Git children exited with zero survivors and the scope was inactive. The readback launched zero solver processes and made zero cross-arm comparisons. [B19 signed D1 interim projection](b19-signed-direct-v1-interim.json)
+After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated D1 at 10:28 UTC and D2 at 10:59 UTC on 17 December 2026. Each readback checked 72 pool jobs, three observed slots, a peak queue-job overlap of three and 158 starts and reaps. Each readback used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 12 Git children exited with zero survivors and both scopes were inactive. The readbacks launched zero solver processes and made zero cross-arm comparisons. [B19 signed D1 interim projection](b19-signed-direct-v1-interim.json) [B19 signed D2 interim projection](b19-signed-direct-v2-interim.json)
 
-All 48 settings produced balanced native probes and finite travel margins. The 36 settings with parent authority received a focused W5 pass assessment. The 12 settings on the 8 m/s initial LEVEL and FULL parents remain unresolved for W5 because parent authority was unavailable. Each of those parents accounts for both signs at low, nominal and high pitch. The initial STEADY parent and the established LEVEL and STEADY parents had authority on all six settings each. The arm recorded zero analytical stops, native balance failures, raw-only attempts or failed invocations. It used 96 native starts on the signed settings and 62 on prerequisites. The projection retains all margins, the 12 authority gaps and the distinct diagnostic and authority-qualified governor fields. [B19 signed D1 interim projection](b19-signed-direct-v1-interim.json)
+Each interim arm had 48 balanced native probes with finite travel margins. The 36 settings with parent authority received a focused W5 pass assessment. The 12 settings on the 8 m/s initial LEVEL and FULL parents remain unresolved for W5 because parent authority was unavailable. Each of those parents accounts for both signs at low, nominal and high pitch. The initial STEADY parent and the established LEVEL and STEADY parents had authority on all six settings each. Each arm recorded zero analytical stops, native balance failures, raw-only attempts or failed invocations. Each used 96 native starts on the signed settings and 62 on prerequisites. Each projection retains all margins, the 12 authority gaps and the distinct diagnostic and authority-qualified governor fields. [B19 signed D1 interim projection](b19-signed-direct-v1-interim.json) [B19 signed D2 interim projection](b19-signed-direct-v2-interim.json)
 
 | Binding | SHA-256 |
 | --- | --- |
 | Stock direct v1 configuration | e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c |
+| Stock direct v2 configuration | bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78 |
 | Applied B19 storage calibration | 1c4e823fae085b73ed265a36e4722d28a3d48d241965802254b39817014a7046 |
 | B19 signed D1 durable native compact | ea6ca2e619a878f61ba99ab7e794ccfb84646746cd3eb4e8066babddd2518a7e |
 | B19 signed D1 path-free interim projection | db2129e9cc9701bb69f2e65dc92b5bb86eba55cf8dd5fd4a29a9c87f16b9cac6 |
+| B19 signed D2 durable native compact | 589a3cc1fa0b33da9601edbb83de0ec573f5e4625648512af1fa2a1be3570b7e |
+| B19 signed D2 path-free interim projection | 36e1ed01db680e76ca4392cc78e3f84474ea8254e7cf842c7673906acaeab4cc |
 
-The published interim projection matches the verified reader output byte for byte. Signed cross-arm comparisons require all five authenticated checkpoints.
+The published interim projections match their verified reader outputs byte for byte. Signed cross-arm comparisons require all five authenticated checkpoints.
