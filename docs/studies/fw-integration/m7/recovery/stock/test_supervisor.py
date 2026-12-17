@@ -34,6 +34,14 @@ def plan(mode="submit"):
                             memory_full_avg10_max=3), postcheck=post)
 
 
+def mcp_plan():
+    value = plan("postcheck")
+    value["postcheck"].update(kind="mcp-reader", exec_files={"python": {}, "elf_interpreter": {}},
+                              inputs={"prior_tree_supervisor": {},
+                                      "read_protocol": {"path": "/reviewed/protocol", "sha256": PIN}})
+    return value
+
+
 def pool_rows():
     return [
         dict(event="pool_submit", job="A", memory_mib=1792, cpus=1),
@@ -328,6 +336,161 @@ class SupervisorControls(TestCase):
                 with self.assertRaisesRegex(outer.SupervisorError, "not a regular file"):
                     outer.Lease({"path": str(lock)}, object(), "/usr/bin/git", common=lock)
                 load.assert_not_called()
+
+    def test_mcp_plan_and_command_admit_only_exact_reader_roles(self):
+        value = mcp_plan()
+        outer.validate_plan(value, probe_only=True)
+        post = value["postcheck"]
+        argv = outer.reader_argv(
+            "mcp-reader", Path("/private/reader"), {"run": Path("/verified/run"), "directory": Path("/verified/capture")},
+            Path("/verified/arm"), post, prior=(Path("/verified/tree"), PIN), protocol=Path("/reviewed/protocol"),
+        )
+        self.assertEqual(argv, [
+            "/verified/run", "/verified/capture", "/private/reader/mcp",
+            "--arm-root", "/verified/arm", "--capture-sha256", PIN, "--tree-receipt", "/verified/tree",
+            "--tree-sha256", PIN, "--read-protocol", "/reviewed/protocol", "--read-protocol-sha256", PIN,
+        ])
+        for role in ("linux_git", "chromium", "avl"):
+            extra = deepcopy(value)
+            extra["postcheck"]["exec_files"][role] = {}
+            with self.subTest(role=role), self.assertRaisesRegex(ValueError, "reviewed reader roles"):
+                outer.validate_plan(extra)
+        post["inputs"]["argv"] = ["--tree-sha256", "extra"]
+        with self.assertRaisesRegex(ValueError, "typed reader inputs"):
+            outer.validate_plan(value)
+
+    def test_ui_and_mcp_reject_substituted_mount_helper_before_reader_admission(self):
+        raw = (outer.HERE / "verify_tree.py").read_bytes()
+        for kind in ("plane-ui", "mcp-reader"):
+            self.assertEqual(outer.reviewed_mount_helper(kind), outer.HERE / "verify_tree.py")
+            with self.subTest(kind=kind), TemporaryDirectory() as directory:
+                here = Path(directory)
+                helper = here / "verify_tree.py"
+                value = mcp_plan() if kind == "mcp-reader" else plan("postcheck")
+                with patch.object(outer, "HERE", here), patch.object(outer, "checked_capture") as capture:
+                    helper.write_bytes(raw + b"# substituted\n")
+                    with self.assertRaisesRegex(ValueError, "artifact bytes changed"):
+                        outer.capture_reader(value, None, {"deployment": {}}, None, None, None, None)
+                    helper.unlink()
+                    replacement = here / "replacement.py"
+                    replacement.write_bytes(raw)
+                    helper.symlink_to(replacement)
+                    with self.assertRaisesRegex(ValueError, "script path differs"):
+                        outer.capture_reader(value, None, {"deployment": {}}, None, None, None, None)
+                    capture.assert_not_called()
+
+    def test_reviewed_mcp_reader_requires_exact_git_blob(self):
+        driver = outer.HERE / "mcp_readback.py"
+        self.assertEqual(outer.reviewed_reader_script({"kind": "mcp-reader", "script": {
+            "path": str(driver), "sha256": outer.MCP_READER_SHA,
+        }}), driver)
+        with TemporaryDirectory() as directory, patch.object(outer, "HERE", Path(directory)):
+            substitute = outer.HERE / driver.name
+            substitute.write_bytes(driver.read_bytes() + b"# substituted\n")
+            with self.assertRaisesRegex(ValueError, "MCP reader differs"):
+                outer.reviewed_reader_script({"kind": "mcp-reader", "script": {
+                    "path": str(substitute), "sha256": outer.preflight.checksum(substitute),
+                }})
+
+    def test_mcp_admission_binds_reviewed_protocol_to_original_startup_bytes(self):
+        with TemporaryDirectory() as directory:
+            arm = Path(directory)
+            capture = arm / "capture"
+            capture.mkdir()
+            value = mcp_plan()
+            prepared = {"deployment": {"plane_ui_driver": {
+                "path": str(outer.HERE / "ui_readback.py"), "sha256": "813506e2628551aa77b8f4c258dd5a946979667dd4cd9c4c900a4bcbee4398c2",
+            }}, "deployment_sha256": PIN}
+            value["registration_sha256"] = outer.preflight.write_json(
+                arm / "registration.json", {"prepared_sha256": PIN, "preview_receipt_sha256": PIN},
+            )
+            protocol = dict(schema=outer.MCP_PROTOCOL, methods=["get_evaluation"], page_rows=17, raw_chunk_bytes=16384,
+                            max_frame_bytes=128 * outer.MIB, max_requests=2048, rpc_timeout_s=120)
+            captured = {"directory": capture, "artifacts": {}}
+            for name, field in outer.MCP_HANDSHAKE.items():
+                path = capture / name
+                sha = outer.preflight.write_json(path, {"test": name})
+                protocol[field] = sha
+                captured["artifacts"][name] = {"sha256": sha, "bytes": path.stat().st_size}
+            path = arm / "protocol.json"
+
+            def bind(document):
+                path.unlink(missing_ok=True)
+                value["postcheck"]["inputs"]["read_protocol"] = {
+                    "path": str(path), "sha256": outer.preflight.write_json(path, document),
+                }
+
+            bind(protocol | {"initialize_sha256": PIN})
+            with self.assertRaisesRegex(ValueError, "original initialize and tools/list"):
+                outer.mcp_reader_inputs(value, arm, prepared, captured)
+            bind(protocol)
+            self.assertEqual(outer.mcp_reader_inputs(value, arm, prepared, captured), path)
+            self.assertEqual(captured["mcp_pins"]["server_tools_sha256"], protocol["server_tools_sha256"])
+            (capture / "server-tools.json").write_bytes(b"substituted bytes")
+            with self.assertRaisesRegex(ValueError, "handshake evidence changed"):
+                outer.mcp_reader_inputs(value, arm, prepared, captured)
+
+    def test_mcp_receipt_binds_exact_session_and_all_artifacts(self):
+        with TemporaryDirectory() as directory:
+            output = Path(directory)
+            base = output / "reader/mcp"
+            exports = base / "exports"
+            exports.mkdir(parents=True)
+            pin = outer.preflight.write_json
+            value = mcp_plan()
+            source = {"pid": 123, "start_ticks": 5321, "started": {"monotonic_ns": 421}, "exit_status": 0}
+            configuration = {"id": "stock-direct-v2", "fingerprint": PIN}
+            expected = {"run_id": "fw_routine-" + "0" * 32, "revision": "b19", "configuration": configuration["id"],
+                        "configuration_fingerprint": PIN, "result_sha256": PIN, "model_sha256": PIN}
+            captured = {"run": output / "run", "expected": expected}
+            body = {"schema": "fw-m7-stock-mcp-readback-v1", "run_id": expected["run_id"], "wing": "b19",
+                    "configuration": configuration, "result_sha256": PIN, "model_sha256": PIN,
+                    "controller_capture_sha256": PIN, "tree_receipt_sha256": PIN, "read_protocol_sha256": PIN,
+                    "driver_sha256": outer.MCP_READER_SHA, "python_sha256": PIN,
+                    "claims": {"sampled_roles": 28}, "started": {}, "sealed": {},
+                    "stdio": {"eof": True, "server": source, "calls": 1, "frames_from_client": 4,
+                              "frames_from_server": 3, "independent_cleanup_receipt_required": True}}
+            seals = dict.fromkeys(("registration_sha256", "prepared_sha256", "deployment_sha256",
+                                  "preview_receipt_sha256"), PIN)
+            seals["initialize_sha256"] = pin(base / "initialize.json", {"protocolVersion": "test"})
+            seals["server_tools_sha256"] = pin(base / "server-tools.json", {"tools": []})
+            captured["mcp_pins"] = seals
+            body.update(seals)
+            pin(base / "server-start.json", source)
+            pin(base / "public.json", {"schema": "fw-m7-stock-mcp-public-v1", "wing": "b19",
+                                       "configuration": configuration["id"], "independent_cleanup_receipt_required": True,
+                                       **body["claims"]})
+            for name in ("server.stderr", "client.jsonl", "server.jsonl", "wire-clocks.jsonl"):
+                (base / name).write_bytes(b"synthetic evidence")
+            pin(exports / "joins.json", {"joins": []})
+            artifacts = {*outer.MCP_TRANSCRIPT, *outer.MCP_HANDSHAKE, "exports/joins.json"}
+            body["artifacts_sha256"] = {name: outer.preflight.checksum(base / name) for name in artifacts}
+            path = base / "mcp-readback.json"
+
+            def receipts():
+                return outer.reader_receipts(output, value, captured, (None, PIN, None),
+                                             {"deployment": {"python": {"sha256": PIN}}})
+
+            def publish(receipt):
+                path.unlink(missing_ok=True)
+                pin(path, receipt)
+
+            publish(body)
+            self.assertEqual(set(receipts()), {f"reader/mcp/{name}" for name in artifacts | {path.name}})
+            for field in ("tree_receipt_sha256", "read_protocol_sha256", "initialize_sha256", "driver_sha256"):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "Produced MCP receipt"):
+                    publish(body | {field: "b" * 64})
+                    receipts()
+            publish(body | {"stdio": body["stdio"] | {"eof": False}})
+            with self.assertRaisesRegex(ValueError, "orderly local stdio"):
+                receipts()
+            publish(body | {"stdio": body["stdio"] | {"server": source | {"exit_status": False}}})
+            with self.assertRaisesRegex(ValueError, "orderly local stdio"):
+                receipts()
+            publish(body)
+            (base / "server.jsonl").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                receipts()
 
     def test_linux_holder_reuses_reviewed_utc_staleness_checks(self):
         source = "tools/fw_m7_faults.py"

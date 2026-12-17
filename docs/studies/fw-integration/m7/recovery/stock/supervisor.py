@@ -30,6 +30,10 @@ M9_REV = "13a3d8bf6ddfde82a9f7caa6f723bac1bcf53c53"
 MONITOR_PATH = "docs/studies/fw-integration/m9/resources/sample.py"
 MONITOR_SHA = "b1f972e15e97c276c98fdc8da5930faf1da04cebea3ba3055621bc55ea36af77"
 TREE_READER_SHA = "0d75f13402f05d4be1e459e52577ca4a8dabd1bc8a567d56f3581cba6c872ff2"
+MCP_READER_SHA = "27569adb4caa98a6d343da0e02b49989e1fbe8f30caab76f66968b8ef3c31d37"
+MCP_PROTOCOL = "fw-m7-stock-mcp-read-protocol-v1"
+MCP_HANDSHAKE = {"initialize.json": "initialize_sha256", "server-tools.json": "server_tools_sha256"}
+MCP_TRANSCRIPT = {"public.json", "server.stderr", "server-start.json", "client.jsonl", "server.jsonl", "wire-clocks.jsonl"}
 PLAN = "fw-m7-stock-supervisor-plan-v1"
 REPORT = "fw-m7-stock-supervisor-result-v1"
 MIB = 2**20
@@ -192,7 +196,7 @@ def validate_plan(value, *, probe_only=False):
         elif post["kind"] == "plane-ui":
             fields = ("prior_tree_supervisor", "ui_source", "runtime")
         else:
-            raise SupervisorError("No reviewed typed MCP reader entry has been published")
+            fields = ("prior_tree_supervisor", "read_protocol")
         preflight.require_keys(post["inputs"], fields, "Unexpected typed reader inputs")
         roles = {"python", "elf_interpreter"}
         if post["kind"] == "plane-ui":
@@ -683,7 +687,8 @@ def checked_capture(plan, arm, prepared, preview, installed):
          and saved["input_hashes"] == expected["input_hashes"]
          and saved["bindings"]["snapshot_hashes"] == expected["snapshot_hashes"],
          "Saved index no longer binds controller and preflight input identities")
-    return dict(directory=receipt_dir, expected=expected, expected_path=expected_path, expected_sha=expected_sha, run=run)
+    return dict(directory=receipt_dir, expected=expected, expected_path=expected_path, expected_sha=expected_sha,
+                run=run, artifacts=capture["artifacts"])
 
 
 def previous_supervision(binding, plan, kind):
@@ -710,7 +715,7 @@ def prior_tree(plan, captured):
     return base / name, sha, receipt
 
 
-def reader_argv(kind, target, captured, arm, post, *, prior=None, runtime=None, linux_git=None):
+def reader_argv(kind, target, captured, arm, post, *, prior=None, runtime=None, linux_git=None, protocol=None):
     run, capture = str(captured["run"]), str(captured["directory"])
     if kind == "tree-capture":
         return ["capture", run, "--expected", str(captured["expected_path"]), "--expected-sha256", captured["expected_sha"],
@@ -718,11 +723,14 @@ def reader_argv(kind, target, captured, arm, post, *, prior=None, runtime=None, 
     if kind == "tree-recheck":
         return ["recheck", run, "--prior", str(prior[0]), "--prior-sha256", prior[1],
                 "--receipt", str(target / "tree-receipt.json"), "--public", str(target / "public.json")]
+    binding = ["--arm-root", str(arm), "--capture-sha256", post["controller_capture_sha256"],
+               "--tree-receipt", str(prior[0]), "--tree-sha256", prior[1]]
+    if kind == "mcp-reader":
+        return [run, capture, str(target / "mcp"), *binding, "--read-protocol", str(protocol),
+                "--read-protocol-sha256", post["inputs"]["read_protocol"]["sha256"]]
     must(kind == "plane-ui", "Unreviewed reader kind")
-    return [run, capture, str(target / "ui"), "--arm-root", str(arm),
-            "--capture-sha256", post["controller_capture_sha256"], "--tree-receipt", str(prior[0]), "--tree-sha256", prior[1],
-            "--ui-source", post["inputs"]["ui_source"], "--runtime", str(runtime), "--runtime-sha256",
-            post["inputs"]["runtime"]["sha256"], "--git", str(linux_git)]
+    return [run, capture, str(target / "ui"), *binding, "--ui-source", post["inputs"]["ui_source"],
+            "--runtime", str(runtime), "--runtime-sha256", post["inputs"]["runtime"]["sha256"], "--git", str(linux_git)]
 
 
 def reviewed_reader_script(post):
@@ -732,19 +740,59 @@ def reviewed_reader_script(post):
          "Reader script path differs from its review")
     if kind.startswith("tree-"):
         must(post["script"]["sha256"] == TREE_READER_SHA, "Tree script differs from its reviewed raw bytes")
+    if kind == "mcp-reader":
+        must(post["script"]["sha256"] == MCP_READER_SHA, "MCP reader differs from its reviewed raw bytes")
     return reader
+
+
+def reviewed_mount_helper(kind):
+    if kind in {"plane-ui", "mcp-reader"}:
+        return reviewed_reader_script({"kind": "tree-capture", "script": {
+            "path": str(HERE / READER_NAMES["tree-capture"]), "sha256": TREE_READER_SHA,
+        }})
+    return None
+
+
+def mcp_reader_inputs(plan, arm, prepared, captured):
+    helper = preflight.artifact(prepared["deployment"]["plane_ui_driver"])
+    must(helper == HERE / READER_NAMES["plane-ui"] and helper.resolve(strict=True) == helper,
+         "MCP shared receipt helper path differs from registration")
+    binding = plan["postcheck"]["inputs"]["read_protocol"]
+    path, protocol = reviewed_document(binding)
+    preflight.require_keys(protocol, ("schema", "methods", "page_rows", "raw_chunk_bytes", "max_frame_bytes",
+                                      "max_requests", "rpc_timeout_s", *MCP_HANDSHAKE.values()),
+                           "Unexpected MCP read protocol fields")
+    pins = {field: captured["artifacts"][name]["sha256"] for name, field in MCP_HANDSHAKE.items()}
+    must(protocol["schema"] == MCP_PROTOCOL
+         and all(preflight.seal(pin) and protocol[field] == pin for field, pin in pins.items()),
+         "MCP protocol does not bind the original initialize and tools/list")
+    for name, field in MCP_HANDSHAKE.items():
+        original = captured["directory"] / name
+        must(original.resolve(strict=True) == original and original.is_file()
+             and original.stat().st_size == captured["artifacts"][name]["bytes"] <= 128 * MIB
+             and preflight.checksum(original) == pins[field], "MCP controller handshake evidence changed")
+    registration = preflight.owned_json(arm, "registration.json", plan["registration_sha256"])
+    captured["mcp_pins"] = dict(registration_sha256=plan["registration_sha256"],
+                                prepared_sha256=registration["prepared_sha256"],
+                                deployment_sha256=prepared["deployment_sha256"],
+                                preview_receipt_sha256=registration["preview_receipt_sha256"],
+                                **pins)
+    return path
 
 
 def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
     post, deployment = plan["postcheck"], prepared["deployment"]
     kind = post["kind"]
+    reviewed_mount_helper(kind)
     captured = checked_capture(plan, arm, prepared, preview, installed)
     prior = None if kind == "tree-capture" else prior_tree(plan, captured)
     python = preflight.artifact(deployment["python"], executable=True)
     reader = reviewed_reader_script(post)
     must(post["exec_files"]["python"] == deployment["python"], "Reader interpreter differs from its review")
     reference = {"python": python.resolve(strict=True), "elf_interpreter": Path("/lib64/ld-linux-x86-64.so.2").resolve(strict=True)}
-    runtime = None
+    runtime = protocol = None
+    if kind == "mcp-reader":
+        protocol = mcp_reader_inputs(plan, arm, prepared, captured)
     if kind == "plane-ui":
         must(post["script"] == deployment["plane_ui_driver"] and deployment["plane_ui_revision"]
              == "ab64350cd9e9277579e2417f2d2068f5659f8c9e", "Plane UI driver or revision differs from registration")
@@ -771,7 +819,8 @@ def capture_reader(plan, arm, prepared, preview, installed, output, linux_git):
              and item["sha256"] not in {preflight.AVL, preflight.FLOW5} and header == b"\x7fELF",
              "Postcheck executable differs from its exact approved runtime role")
         files[executable] = item["sha256"]
-    argv = reader_argv(kind, output / "reader", captured, arm, post, prior=prior, runtime=runtime, linux_git=linux_git)
+    argv = reader_argv(kind, output / "reader", captured, arm, post, prior=prior, runtime=runtime, linux_git=linux_git,
+                       protocol=protocol)
     return python, reader, sorted(files), argv, captured, prior
 
 
@@ -1012,15 +1061,62 @@ def controller_mode(plan, controller, prepared, preview, arm, output, scope, dis
     return result
 
 
+def mcp_receipts(base, post, captured, prior, prepared, receipt, seal):
+    body = receipt(base / "mcp-readback.json")
+    expected = captured["expected"]
+    binding = dict(schema="fw-m7-stock-mcp-readback-v1", run_id=expected["run_id"], wing=expected["revision"],
+                   configuration={"id": expected["configuration"], "fingerprint": expected["configuration_fingerprint"]},
+                   result_sha256=expected["result_sha256"], model_sha256=expected["model_sha256"],
+                   controller_capture_sha256=post["controller_capture_sha256"], tree_receipt_sha256=prior[1],
+                   read_protocol_sha256=post["inputs"]["read_protocol"]["sha256"], driver_sha256=MCP_READER_SHA,
+                   python_sha256=prepared["deployment"]["python"]["sha256"], **captured["mcp_pins"])
+    preflight.require_keys(body, (*binding, "claims", "artifacts_sha256", "stdio", "started", "sealed"),
+                           "Unexpected MCP reader receipt fields")
+    must(all(body[key] == value for key, value in binding.items()),
+         "Produced MCP receipt differs from the reviewed run, prior tree, protocol or deployment")
+
+    stdio = body["stdio"]
+    calls, server = stdio["calls"], stdio["server"]
+    must(stdio["eof"] is True and stdio["independent_cleanup_receipt_required"] is True
+         and type(server["exit_status"]) is int and server["exit_status"] == 0
+         and type(calls) is int and 1 <= calls <= 2048
+         and stdio["frames_from_client"] == calls + 3 and stdio["frames_from_server"] == calls + 2,
+         "MCP reader did not report a complete, orderly local stdio session")
+
+    public = receipt(base / "public.json")
+    public_binding = dict(schema="fw-m7-stock-mcp-public-v1", wing=expected["revision"],
+                          configuration=expected["configuration"], independent_cleanup_receipt_required=True)
+    must(isinstance(body["claims"], dict) and not set(body["claims"]) & public_binding.keys()
+         and preflight.canonical(public) == preflight.canonical(public_binding | body["claims"]),
+         "Provisional MCP public projection differs from its private receipt")
+    artifacts = body["artifacts_sha256"]
+    required = MCP_TRANSCRIPT | MCP_HANDSHAKE.keys()
+    exports = base / "exports"
+    must(real_directory(exports), "MCP export directory is missing or unsafe")
+    exported = {f"exports/{path.name}" for path in exports.iterdir()}
+    must(isinstance(artifacts, dict) and set(artifacts) == required | exported
+         and "exports/joins.json" in exported, "MCP transcript or export inventory differs from its receipt")
+    for name, sha in artifacts.items():
+        ceiling = post["storage_bytes"] if name in exported or name in MCP_TRANSCRIPT else 128 * MIB
+        must(preflight.seal(sha) and seal(base / name, ceiling=ceiling) == sha,
+             "MCP transcript or export bytes differ from the reader manifest")
+    must(all(artifacts[name] == binding[field] for name, field in MCP_HANDSHAKE.items()),
+         "Reopened MCP initialize or tools/list bytes differ from original controller")
+    start = receipt(base / "server-start.json")
+    must(preflight.positive_int(server["pid"]) and server["pid"] > 1 and preflight.positive_int(server["start_ticks"])
+         and all(start[name] == server[name] for name in ("pid", "start_ticks", "started")),
+         "MCP local server identity differs from its startup record")
+
+
 def reader_receipts(output, plan, captured, prior, prepared):
     post, run, expected = plan["postcheck"], captured["run"], captured["expected"]
     kind = post["kind"]
     base = output / "reader"
     files = {}
 
-    def seal(path):
-        must(path.resolve(strict=True) == path and path.is_file() and path.stat().st_size <= 128 * MIB,
-             "Reader receipt or named screenshot is missing or unsafe")
+    def seal(path, *, ceiling=128 * MIB):
+        must(path.resolve(strict=True) == path and path.is_file() and path.stat().st_size <= ceiling,
+             "Reader artifact is missing, unsafe, or exceeds its storage bound")
         pin, size = preflight.checksum(path), path.stat().st_size
         files[path.relative_to(output).as_posix()] = {"bytes": size, "sha256": pin}
         return pin
@@ -1044,6 +1140,8 @@ def reader_receipts(output, plan, captured, prior, prepared):
             must(body["prior_receipt_sha256"] == prior[1] and body["flushed"] is None
                  and all(body[name] == prior[2][name] for name in ("inventory", "directories", "mount")),
                  "Tree recheck did not match the reviewed flushed capture")
+    elif kind == "mcp-reader":
+        mcp_receipts(base / "mcp", post, captured, prior, prepared, receipt, seal)
     else:
         ui = base / "ui"
         body, public = receipt(ui / "readback.json"), receipt(ui / "public.json")
