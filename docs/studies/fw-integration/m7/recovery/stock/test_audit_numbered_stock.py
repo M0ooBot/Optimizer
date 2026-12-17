@@ -32,6 +32,7 @@ class AuditTests(TestCase):
         ) | {"closure_sha256": "closure", "approval": binding("approval", "approval"), "operator_closure_sha256": "outside"}}}
         evidence = dict(windows_accounting="accounting", observer_closure="closure", controller_capture="capture",
                         native_sameboot="sameboot", pidfd_exit="native_pidfd_exit", linux_postexit="native_linux_postexit",
+                        native_numbered_anchors="anchors",
                         windows_release_checker_response="release-response", windows_release_checker_wait="release-checker-wait",
                         supervisor_terminal="terminal", operator="outside")
         holder = dict(pid=31, start_ticks=7, start_utc="start")
@@ -44,7 +45,8 @@ class AuditTests(TestCase):
                                         "outside": {"path": "/outside"}},
                               "refs": {"operator_request": "request", "accounting": "accounting", "finish": "finish",
                                        "closure": "windows-close", "host_exit": "host-exit", "outside_teardown": "windows-outside",
-                                       "anchors": "anchors", "observer_admission": "admission", "operators_release": "release-response",
+                                       "anchors": "anchors", "release": "windows-release",
+                                       "observer_admission": "admission", "operators_release": "release-response",
                                        "release_armed": "release-armed", "release_ready": "release-ready",
                                        "release_checker_wait": "release-checker-wait"}},
             "approval": dict(phase="submit", wing="b06", configuration="stock-direct-v1",
@@ -105,9 +107,15 @@ class AuditTests(TestCase):
                                      checker=checker.copy(), registration_sha256="registration", started_utc_ns=1_500_000,
                                      observed_utc_ns=1_600_000, release_check_armed_sha256="release-armed",
                                      release_ready_sha256="release-ready"),
-            "anchors": dict(schema="fw-m7-stock-numbered-native-anchor-v1", windows_release_rendezvous=dict(
+            "windows-release": dict(schema="fw-m7-stock-native-windows-release-v1", operator_request_sha256="request",
+                                    scope_plan_sha256="plan", launch_approval_sha256="approval",
+                                    registration_sha256="registration", at_unix_ms=1),
+            "anchors": dict(schema="fw-m7-stock-numbered-native-anchor-v1", operator_request_sha256="request",
+                            scope_plan_sha256="plan", launch_approval_sha256="approval", windows_release_sha256="windows-release",
+                            windows_release_rendezvous=dict(
                 armed_sha256="release-armed", ready_sha256="release-ready", response_sha256="release-response",
-                checker=checker.copy()), fifo={name: {"utc_ns": stamp} for name, stamp in
+                checker=checker.copy()), fifo={name: {"utc_ns": stamp, "monotonic_before_ns": stamp,
+                                                       "monotonic_after_ns": stamp + 10} for name, stamp in
                     (("write_lower", 1_700_000), ("write_upper", 1_800_000), ("fence_after", 1_900_000))}),
             "release-checker-wait": dict(schema="fw-m7-stock-numbered-native-release-check-wait-v1", checker=checker.copy(),
                                          registration_sha256="registration", response_sha256="release-response",
@@ -130,7 +138,7 @@ class AuditTests(TestCase):
                               status="verified_numbered_windows_evidence", archive_input_sha256="archive_input",
                               registration_sha256="registration", operator_request_sha256="request",
                               scope_plan_sha256="plan", launch_approval_sha256="approval",
-                              windows_accounting_check_sha256="accounting", native_power_shell_helpers=3,
+                              numbered_anchors_sha256="anchors", windows_accounting_check_sha256="accounting", native_power_shell_helpers=3,
                               native_git_sessions=11, heartbeat_archive={"ordered_sha256": "ordered", "count": 81},
                               detached_clock={"before": {"utc_ns": 13_000_000}},
                               windows_release_rendezvous={"response_sha256": "release-response",
@@ -176,6 +184,8 @@ class AuditTests(TestCase):
         anchors["windows_release_rendezvous"].update(armed_sha256=rows["release_armed"], ready_sha256=rows["release_ready"],
                                                      response_sha256=rows["operators_release"], checker=armed["checker"])
         rows["anchors"] = self.reseal(anchors)
+        for name, key in (("native_completion_clock", "evidence_sha256"), ("native_release", "verified_evidence_sha256")):
+            self.documents[name][key]["native_numbered_anchors"] = rows["anchors"]
         for name, key in (("response", "operators_release"), ("wait", "release_checker_wait")):
             evidence_key = "windows_release_checker_" + name
             self.documents["native_completion_clock"]["evidence_sha256"][evidence_key] = rows[key]
@@ -183,6 +193,7 @@ class AuditTests(TestCase):
         self.reseal_current_clock_and_release()
         self.archive.review.return_value["windows_release_rendezvous"] = {
             "response_sha256": rows["operators_release"], "checker_wait_sha256": rows["release_checker_wait"]}
+        self.archive.review.return_value["numbered_anchors_sha256"] = rows["anchors"]
 
     def review(self):
         return audit.review_arm(self.archive, "b06", "d1", self.refs, self.proof, self.source)
@@ -356,6 +367,39 @@ class AuditTests(TestCase):
         anchors["fifo"]["write_lower"]["utc_ns"] = 1_550_000
         self.approve_checker_fixture(anchors=anchors)
         with self.assertRaisesRegex(ValueError, "FIFO.*out of order"):
+            self.review()
+        self.archive.review.assert_not_called()
+
+    def test_resealed_fifo_anchor_cannot_replace_original_anchor_and_a_receipts(self):
+        self.approve_checker_fixture()
+        self.review()
+        self.archive.review.reset_mock()
+        rows = self.documents["archive_input"]["refs"]
+        baseline = {name: deepcopy(self.refs[name]) for name in ("native_completion_clock", "native_release")}
+        checker_pins = {key: rows[key] for key in ("operators_release", "release_checker_wait")}
+        anchors = deepcopy(self.documents[rows["anchors"]])
+        anchors["fifo"]["fence_after"]["utc_ns"] = 2_100_000
+        rows["anchors"] = self.reseal(anchors)
+        self.refs["archive_input"]["sha256"] = self.reseal(self.documents["archive_input"])
+        self.archive.review.return_value["numbered_anchors_sha256"] = rows["anchors"]
+        self.assertEqual({key: rows[key] for key in checker_pins}, checker_pins)
+        self.assertEqual({key: self.refs[key] for key in baseline}, baseline)
+        with self.assertRaisesRegex(ValueError, "independently retained original FIFO anchor"):
+            self.review()
+        self.archive.review.assert_not_called()
+
+    def test_original_selected_fifo_must_precede_terminal_on_both_clocks_and_match_approval(self):
+        for key, value in (("utc_ns", 2_100_000), ("monotonic_after_ns", 2_100_000), ("utc_ns", True)):
+            with self.subTest(key=key, value=value):
+                anchors = deepcopy(self.documents["anchors"])
+                anchors["fifo"]["fence_after"][key] = value
+                self.approve_checker_fixture(anchors=anchors)
+                with self.assertRaisesRegex(ValueError, "precede the original Linux terminal|integer UTC"):
+                    self.review()
+        anchors = deepcopy(self.documents["anchors"])
+        anchors["launch_approval_sha256"] = "another original approval"
+        self.approve_checker_fixture(anchors=anchors)
+        with self.assertRaisesRegex(ValueError, "generation.*do not join"):
             self.review()
         self.archive.review.assert_not_called()
 
