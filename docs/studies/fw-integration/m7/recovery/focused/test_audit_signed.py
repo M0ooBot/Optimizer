@@ -1,5 +1,6 @@
 """Synthetic controls for offline signed-roll classification, admission and cleanup."""
 
+from hashlib import sha256
 import json
 from math import copysign
 import os
@@ -8,7 +9,8 @@ import pytest
 
 from audit_signed import (
     audit_settings, bind_observation, check_raw_probe, classify_roll, derive_scope, json_fingerprint,
-    native_ledger, sparse_observation, verify_physical_travel, worker_native_records,
+    native_ledger, sparse_observation, verify_cleanup_receipt, verify_input_snapshot, verify_physical_travel,
+    verify_worker_binding, worker_native_records,
 )
 from native_check import ARMS, read_seals
 from signed_admission import GiB, MiB, record_pool_exit, require_case_space, signed_storage_budget
@@ -204,6 +206,15 @@ def test_raw_roll_requires_consistent_native_rate_moment_and_derivatives():
     stability = raw + b"\nStability-axis derivatives\nCld02 = .01 Cnd02 = 0.\n"
     check_raw_probe(raw, stability, sample, condition)
 
+    sample["elevator_deg"] = 19.
+    with pytest.raises(ValueError, match="raw_signed_probe_pitch"):
+        check_raw_probe(raw, stability, sample, condition)
+    sample["elevator_deg"] = 20.
+    sample["aileron_deg"] = 1.
+    with pytest.raises(ValueError, match="raw_signed_probe_roll"):
+        check_raw_probe(raw, stability, sample, condition)
+    sample["aileron_deg"] = 0.
+
     sample["loads"]["totals"]["coefficients"]["pb/2V"] = .07
     with pytest.raises(ValueError, match="raw_signed_coefficient"):
         check_raw_probe(raw, stability, sample, condition)
@@ -314,3 +325,77 @@ def test_completed_ledger_requires_same_observed_events_from_worker_journals(tmp
     journal.write_text(json.dumps(observed_start))
     with pytest.raises(ValueError, match="signed_incomplete_worker_event"):
         worker_native_records(tmp_path)
+
+
+def test_worker_package_stock_and_frozen_bindings_are_exact():
+    model, stock = "a" * 64, "b" * 64
+    inputs = {"intent.yaml": "c" * 64}
+    binding = {"model": model, "native": {"avl": {"sha256": stock}}, "input_hashes": inputs}
+    preview = {"thresholds": {"pitch_trim_band": 2.}}
+    solver = {"model_sha256": model, "solver": {"executable_sha256": stock}, "input_hashes": inputs}
+    identity = {"solver": solver, "quantities": preview["thresholds"]}
+    verify_worker_binding(identity, binding, preview, model, stock)
+
+    with pytest.raises(ValueError, match="signed_worker_model_digest"):
+        verify_worker_binding(identity, binding, preview, "0" * 64, stock)
+    with pytest.raises(ValueError, match="signed_worker_avl_digest"):
+        verify_worker_binding(identity, binding, preview, model, "0" * 64)
+    solver["input_hashes"] = {"intent.yaml": "0" * 64}
+    with pytest.raises(ValueError, match="signed_worker_frozen_inputs"):
+        verify_worker_binding(identity, binding, preview, model, stock)
+
+
+def test_staged_snapshot_reopens_exact_file_bytes_and_catalog_identity(tmp_path):
+    files = {
+        "designs/wing/intent.yaml": b"fixture intent",
+        "designs/wing/workbook.xlsx": b"fixture workbook",
+        "designs/wing/geometry/example/candidate.json": b"{}",
+        "catalog/motor.json": b'{"id":"motor"}',
+    }
+    snapshot = {path: sha256(data).hexdigest() for path, data in files.items()}
+    hashes = {path.rsplit("/", 1)[-1]: digest for path, digest in snapshot.items() if path.startswith("designs/")}
+    hashes["catalog"] = json_fingerprint({"motor": {"id": "motor"}})
+    binding = {"snapshot": snapshot, "input_hashes": hashes}
+    sealed_mission = {"source_hashes": {
+        "intent": hashes["intent.yaml"], "workbook": hashes["workbook.xlsx"],
+        "candidate_manifest": hashes["candidate.json"], "catalog": hashes["catalog"],
+    }}
+    request = {"arguments": {"design_folder": "wing", "candidate_revision": "example"}}
+    for name, data in files.items():
+        path = tmp_path / "inputs" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    verify_input_snapshot(tmp_path, binding, request, sealed_mission)
+
+    path.write_bytes(b'{"id":"other"}')
+    with pytest.raises(ValueError, match="signed_frozen_input_digest"):
+        verify_input_snapshot(tmp_path, binding, request, sealed_mission)
+    snapshot["catalog/motor.json"] = sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="signed_frozen_catalog_identity"):
+        verify_input_snapshot(tmp_path, binding, request, sealed_mission)
+    path.write_bytes(files["catalog/motor.json"])
+    snapshot["catalog/motor.json"] = sha256(path.read_bytes()).hexdigest()
+
+    candidate_name = "designs/wing/geometry/example/candidate.json"
+    candidate_path = tmp_path / "inputs" / candidate_name
+    candidate_path.write_bytes(b'{"revision":"substituted"}')
+    substituted = sha256(candidate_path.read_bytes()).hexdigest()
+    snapshot[candidate_name] = hashes["candidate.json"] = substituted
+    fabricated_mission = {"source_hashes": dict(sealed_mission["source_hashes"], candidate_manifest=substituted)}
+    verify_input_snapshot(tmp_path, binding, request, fabricated_mission)
+    with pytest.raises(ValueError, match="signed_sealed_source_hashes"):
+        verify_input_snapshot(tmp_path, binding, request, sealed_mission)
+
+
+def test_completed_arm_binds_durable_cleanup_receipt_to_controller_pool_and_native_counts():
+    events = [{"event": "pool_cleanup", "interrupted": False}]
+    binding = dict(reservation={"holder_pid": 9}, coordinator_pid=8)
+    queue = dict(pool=events, peak_rss_bytes=2048)
+    receipt = dict(reservation=binding["reservation"], controller_pid=8, pool_created=True, cleanup_confirmed=True,
+                   failure=None, drain_failure=None, pool_events=events, peak_rss_bytes=2048,
+                   native_events={"native_started": 1, "native_finished": 1})
+    verify_cleanup_receipt(receipt, binding, queue, 1)
+    with pytest.raises(ValueError, match="signed_arm_pool_cleanup_receipt"):
+        verify_cleanup_receipt(dict(receipt, cleanup_confirmed=False), binding, queue, 1)
+    with pytest.raises(ValueError, match="signed_arm_cleanup_native_counts"):
+        verify_cleanup_receipt(receipt, binding, queue, 2)

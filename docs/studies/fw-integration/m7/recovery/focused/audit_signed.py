@@ -2,7 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 from math import cos, isclose, isfinite, radians, sin
 from pathlib import Path
@@ -519,6 +519,8 @@ def check_raw_probe(raw_totals, raw_stability, sample, condition):
         match(totals[name], value, "raw_signed_actual_cg_reference", .00005 * max(1., abs(value)))
     avl = sample["avl"]
     match(sample["alpha_deg"], totals["Alpha"], "raw_signed_alpha")
+    match(sample["elevator_deg"], totals["pitch"], "raw_signed_probe_pitch")
+    match(sample["aileron_deg"], totals["roll"], "raw_signed_probe_roll")
     for location in (avl["reference"]["point_geometry_m"], avl["reference"]["actual_cg_geometry_m"]):
         require(len(location) == 3, "raw_signed_cg_shape")
         for observed, expected in zip(location, cg, strict=True):
@@ -574,7 +576,65 @@ def verify_case_objects(arm_root, evidence, records, signed_roles, native, commo
                 check_raw_probe(totals, stability, sample, row["condition"])
 
 
-def verify_arm(root, arm, planned, scope, run_binding, bound_mission, common_sources, configurations, policies):
+def verify_input_snapshot(root, binding, request, sealed_mission):
+    """Bind the worker manifest to the sealed mission and rehash the staged originals."""
+    snapshot = binding["snapshot"]
+    hashes = binding["input_hashes"]
+    sealed_names = {"intent.yaml": "intent", "workbook.xlsx": "workbook",
+                    "candidate.json": "candidate_manifest", "catalog": "catalog"}
+    sealed = sealed_mission["source_hashes"]
+    require(all(name in sealed and DIGEST.fullmatch(sealed[name]) and hashes.get(file) == sealed[name]
+                for file, name in sealed_names.items()), "signed_sealed_source_hashes")
+    arguments = request["arguments"]
+    design = f'designs/{arguments["design_folder"]}'
+    geometry = f'{design}/geometry/{arguments["candidate_revision"]}'
+    expected = {f"{design}/{name}": hashes[name] for name in ("intent.yaml", "workbook.xlsx")}
+    expected.update({f"{geometry}/{name}": digest for name, digest in hashes.items()
+                     if name not in ("intent.yaml", "workbook.xlsx", "catalog")})
+    require(all(snapshot.get(path) == digest for path, digest in expected.items()),
+            "signed_input_snapshot_binding")
+    catalog = {}
+    for relative, expected_digest in snapshot.items():
+        parts = relative.split("/")
+        require(all(part and part not in (".", "..") and ":" not in part and chr(92) not in part for part in parts)
+                and (relative.startswith("catalog/") or relative in expected), "signed_frozen_input_path")
+        file = root.joinpath("inputs", *parts)
+        require(file.is_file() and file.resolve() == file, "signed_frozen_input_file")
+        with file.open("rb") as stream:
+            require(file_digest(stream, "sha256").hexdigest() == expected_digest, "signed_frozen_input_digest")
+        if parts[0] == "catalog":
+            require(len(parts) == 2 and file.suffix == ".json", "signed_frozen_catalog_file")
+            part = read_json(file)
+            require(part["id"] == file.stem and part["id"] not in catalog, "signed_frozen_catalog_identity")
+            catalog[part["id"]] = part
+    require(catalog and json_fingerprint(catalog) == hashes["catalog"], "signed_frozen_catalog_digest")
+
+
+def verify_worker_binding(identity, binding, preview, model_sha256, stock_sha256):
+    solver = identity["solver"]
+    require(DIGEST.fullmatch(model_sha256) and model_sha256 == binding["model"] == solver["model_sha256"],
+            "signed_worker_model_digest")
+    require(binding["native"]["avl"]["sha256"] == solver["solver"]["executable_sha256"] == stock_sha256,
+            "signed_worker_avl_digest")
+    require(solver["input_hashes"] == binding["input_hashes"] and identity["quantities"] == preview["thresholds"],
+            "signed_worker_frozen_inputs")
+
+
+def verify_cleanup_receipt(receipt, binding, queue, total):
+    require(receipt["reservation"] == binding["reservation"]
+            and receipt["controller_pid"] == binding["coordinator_pid"]
+            and receipt["pool_created"] is True and receipt["cleanup_confirmed"] is True
+            and receipt["failure"] is None and receipt["drain_failure"] is None,
+            "signed_arm_pool_cleanup_receipt")
+    require(receipt["pool_events"] == queue["pool"] and receipt["peak_rss_bytes"] == queue["peak_rss_bytes"]
+            and any(event["event"] == "pool_cleanup" for event in receipt["pool_events"]),
+            "signed_arm_pool_cleanup_binding")
+    require(all(receipt["native_events"].get(event, 0) == total for event in ("native_started", "native_finished")),
+            "signed_arm_cleanup_native_counts")
+
+
+def verify_arm(root, arm, planned, scope, run_binding, bound_mission, common_sources, configurations, policies,
+               *, model_sha256, stock_sha256, preview):
     arm_root = root / arm
     mission = read_json(arm_root / "mission.json")
     queue = read_json(arm_root / "queue.json")
@@ -582,6 +642,8 @@ def verify_arm(root, arm, planned, scope, run_binding, bound_mission, common_sou
     records = mission["records"]
     identity = mission["identity_data"]
     solver = identity["solver"]
+    verify_worker_binding(identity, run_binding, preview, model_sha256, stock_sha256)
+    require(mission["report"]["installation"] == preview["installation"], "signed_worker_frozen_installation")
     projected = read_json(arm_root / "projection.json")
     safe_json(projected)
     require(solver.get("optional_policy") == policies[arm] and measurement["binding"] == configurations[arm]
@@ -613,6 +675,7 @@ def verify_arm(root, arm, planned, scope, run_binding, bound_mission, common_sou
     require(total == counts["native_attempts_started"] == counts["native_attempts_reaped"]
             == sum(row["counts"].get("process_starts", 0) for row in records.values()),
             "signed_measurement_ledger")
+    verify_cleanup_receipt(read_json(arm_root / "pool-exit.json"), run_binding, queue, total)
     requirements = mission["report"]["requirements"]
     verify_case_objects(arm_root, queue["evidence"], records, scope["requested"], native, common_sources)
     verify_physical_travel(scope["requested"], records, common_sources, requirements["W4"], bound_mission)
@@ -646,8 +709,8 @@ def compare_arms(left, right):
                 changed_roles=role_changes, changed_governors=governor_changes)
 
 
-def audit(root, wing, git):
-    from verify_seed_evidence import configuration_pins
+def audit(root, wing, git, model_sha256):
+    from verify_seed_evidence import STOCK_AVL, configuration_pins
 
     require(root.is_absolute() and root.resolve(strict=True) == root, "private_run_directory")
     request, preview = read_seals(git, wing)
@@ -659,12 +722,16 @@ def audit(root, wing, git):
     safe_json(read_json(root / "compact.json"))
     mission = read_json(root / "bound_mission.json")
     require(json_fingerprint(mission) == binding["mission_sha256"], "signed_bound_mission_preimage")
+    verify_input_snapshot(root, binding, request, mission)
     requested, closure, ceilings, common_sources = derive_scope(preview)
     require(sorted(requested) == scope["requested"] and sorted(closure) == scope["cases"]
             and ceilings == scope["ceilings"], "sealed_signed_scope_and_work")
     configurations, policies = configuration_pins(binding, preview)
-    arms = {arm: verify_arm(root, arm, planned, scope, binding, mission, common_sources, configurations, policies)
-            for arm in ARMS}
+    arms = {
+        arm: verify_arm(root, arm, planned, scope, binding, mission, common_sources, configurations, policies,
+                        model_sha256=model_sha256, stock_sha256=STOCK_AVL, preview=preview)
+        for arm in ARMS
+    }
     require(arms[ARMS[0]]["binding"] == preview["configuration"], "sealed_stock_direct_binding")
     pairs = [(ARMS[0], ARMS[1]), *((ARMS[1], arm) for arm in ARMS[2:])]
     return dict(schema="fw-m7-signed-audit-v1", wing=wing, mission_sha256=binding["mission_sha256"], arms=arms,
@@ -676,8 +743,16 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("wing", choices=("b06", "b19"))
     parser.add_argument("--git", default="git.exe")
+    parser.add_argument("--model-sha256", required=True, help="Reviewed installed model digest")
     args = parser.parse_args()
-    print(safe_json(audit(args.root, args.wing, args.git)))
+    try:
+        print(safe_json(audit(args.root, args.wing, args.git, args.model_sha256)))
+    except ValueError as error:
+        message = str(error)
+        code = message if re.fullmatch("[a-z0-9_]+", message) else "invalid_evidence"
+        parser.exit(2, f"Signed audit failed ({code}). Inspect the local private evidence.\n")
+    except (OSError, KeyError, TypeError, IndexError):
+        parser.exit(2, "Signed audit failed (missing_or_malformed_evidence). Inspect the local private evidence.\n")
 
 
 if __name__ == "__main__":
