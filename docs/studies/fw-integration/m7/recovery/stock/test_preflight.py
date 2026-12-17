@@ -315,7 +315,8 @@ class TightenedBindings(TestCase):
             context = SimpleNamespace(platform="linux", implementation=SimpleNamespace(name="cpython"),
                                       version_info=(3, 12, 14, "final", 0), flags=SimpleNamespace(isolated=1, safe_path=True),
                                       dont_write_bytecode=True, pycache_prefix=str(cache), executable=str(python),
-                                      prefix=str(prefix), base_prefix=str(root / "base"), path=[str(origin.parent.parent)])
+                                      prefix=str(prefix), base_prefix=str(root / "base"),
+                                      base_exec_prefix=str(root / "base"), path=[str(origin.parent.parent)])
             with (patch.object(operator, "sys", context),
                   patch.object(operator, "find_spec", return_value=SimpleNamespace(origin=str(origin))) as import_origin):
                 operator.verify_python_context(spec, cache)
@@ -342,6 +343,34 @@ class TightenedBindings(TestCase):
                 (cache / "injected.pyc").write_bytes(b"test")
                 with self.assertRaisesRegex(operator.PreflightError, "not empty"):
                     operator.verify_python_context(spec, cache)
+
+    def test_uv_base_exec_alias_admits_only_exact_bound_lib_dynload(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            prefix, base, alias = root / "venv", root / "cpython-3.12.14", root / "cpython-3.12"
+            target = base / "lib/python3.12/lib-dynload"
+            target.mkdir(parents=True)
+            prefix.mkdir()
+            alias.symlink_to(base, target_is_directory=True)
+            check = operator.python_import_path
+            self.assertTrue(check(str(alias / "lib/python3.12/lib-dynload"), prefix, base, alias))
+            self.assertTrue(check(str(prefix / "lib/python3.12/site-packages"), prefix, base, alias))
+            self.assertTrue(check(str(base / "lib/python312.zip"), prefix, base, alias))
+            self.assertFalse(check(str(alias / "lib/python3.12/site-packages"), prefix, base, alias))
+            self.assertFalse(check(str(root / "unexpected/lib/python3.12/lib-dynload"), prefix, base, alias))
+            self.assertFalse(check(str(prefix / "../unexpected"), prefix, base, alias))
+            foreign = root / "foreign"
+            (foreign / "lib/python3.12/lib-dynload").mkdir(parents=True)
+            (prefix / "foreign").symlink_to(foreign, target_is_directory=True)
+            self.assertFalse(check(str(prefix / "foreign"), prefix, base, alias))
+            alias.unlink()
+            alias.symlink_to(foreign, target_is_directory=True)
+            self.assertFalse(check(str(alias / "lib/python3.12/lib-dynload"), prefix, base, alias))
+            alias.unlink()
+            alias.symlink_to(base, target_is_directory=True)
+            target.rmdir()
+            target.symlink_to(foreign / "lib/python3.12/lib-dynload", target_is_directory=True)
+            self.assertFalse(check(str(alias / "lib/python3.12/lib-dynload"), prefix, base, alias))
 
     def test_uv_venv_allows_only_exact_reviewed_startup_pair(self):
         with TemporaryDirectory() as directory:

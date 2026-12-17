@@ -417,6 +417,25 @@ def python_entry(spec, bytecode):
     return [spec["python"]["path"], "-I", "-B", "-X", f"pycache_prefix={bytecode}"]
 
 
+def python_import_path(value, prefix, base, base_exec):
+    if not value:
+        return False
+    path = Path(value)
+    if not path.is_absolute() or Path(os.path.normpath(path)) != path:
+        return False
+    for root in (prefix, base):
+        if path.is_relative_to(root):
+            return path.resolve().is_relative_to(root.resolve())
+    lib_dynload = Path("lib/python3.12/lib-dynload")
+    if path != base_exec / lib_dynload:
+        return False
+    try:
+        return (base.is_dir() and base_exec.is_dir() and base.samefile(base_exec)
+                and path.is_dir() and path.resolve(strict=True) == base.resolve(strict=True) / lib_dynload)
+    except OSError:
+        return False
+
+
 def verify_python_context(spec, bytecode):
     verify_empty_bytecode(bytecode)
     python = Path(spec["python"]["path"])
@@ -427,7 +446,7 @@ def verify_python_context(spec, bytecode):
             and sys.flags.isolated == 1 and sys.flags.safe_path and sys.dont_write_bytecode
             and sys.pycache_prefix == str(bytecode)
             and Path(sys.executable) == python and Path(sys.prefix) == prefix
-            and all(path and (Path(path).is_relative_to(prefix) or Path(path).is_relative_to(sys.base_prefix))
+            and all(python_import_path(path, prefix, Path(sys.base_prefix), Path(sys.base_exec_prefix))
                     for path in sys.path),
             "Require the pinned isolated client/probe venv and reviewed empty bytecode prefix")
     mcp = find_spec("mcp")
