@@ -222,7 +222,7 @@ def main():
         mode.add_argument("--backing-root", required=True, type=Path)
         mode.add_argument("--scratch-root", required=True, type=Path)
         mode.add_argument("--memory-mib", type=int, default=12288)
-        mode.add_argument("--timeout", type=int, default=1800)
+        mode.add_argument("--timeout", type=int, default=14400)
         if action == "replay":
             mode.add_argument("--source", required=True, type=Path)
             mode.add_argument("--prepare-root", required=True, type=Path)
@@ -238,7 +238,7 @@ def main():
                 json.dump(identity, stream, sort_keys=True)
             print("Reservation identity bound")
             return 0
-        require(0 < args.memory_mib <= 12288 and 0 < args.timeout <= 3600, "Invalid memory ceiling or time limit")
+        require(0 < args.memory_mib <= 12288 and 0 < args.timeout <= 14400, "Invalid memory ceiling or time limit")
         return run(args, common)
     except (ValueError, OSError, KeyError, IndexError, subprocess.SubprocessError, KeyboardInterrupt) as error:
         # Captures and traceback details are kept on the operator host.
