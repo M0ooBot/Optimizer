@@ -47,15 +47,17 @@ class RoutineUnavailable(ValueError):
 def require_configuration(configuration, operator=None):
     if configuration == CONFIGURATION:
         return None
-    if isinstance(configuration, str) and configuration in {"stock-powered-v1", "stock-roll-v1", "stock-reduced-v1"}:
-        if operator is None or configuration not in operator.experiments:
-            raise ValueError(f"Routine configuration {configuration!r} is reserved and is not enabled")
-        from .fw_successor_optional import optional_policy
-
-        return optional_policy(configuration)
     if configuration is None:
         raise ValueError(f"The routine requires explicit configuration {CONFIGURATION!r}")
-    raise ValueError(f"Unknown routine configuration {configuration!r}")
+    from .fw_successor_optional import optional_policy
+
+    try:
+        policy = optional_policy(configuration)
+    except ValueError:
+        raise ValueError(f"Unknown routine configuration {configuration!r}") from None
+    if operator is None or configuration not in operator.experiments:
+        raise ValueError(f"Routine configuration {configuration!r} is reserved and is not enabled")
+    return policy
 
 
 def require_scheduler(scheduler, *, configuration=CONFIGURATION):

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from .fw_successor_direct import MAX_TRIM_STATES
 from .fw_successor_mission import fingerprint
 from .fw_successor_mission_roll import ROLL_CALL_LIMIT
-from .fw_successor_reduction import ROLL_COMMAND_BAND_DEG
+from .fw_successor_reduction import ROLL_COMMAND_BAND_DEG, ROLL_RECOVERY_METHOD
 from .fw_successor_reduction_powered import (
     DIRECT_CHECK_LIMIT, LOCAL_ITERATION_LIMIT, POWER_LOOKUP_LIMIT, TOTAL_LOCAL_ITERATION_LIMIT,
 )
@@ -16,10 +16,16 @@ from .fw_successor_routine_plan import (
 
 
 POWERED_MODES = frozenset({"level", "full", "steady"})
+POWERED_RECOVERY_METHOD = "bounded-local-powered-with-direct-recovery-v2"
+DELIVERED_THRUST_METHOD = "stock-avl-direct-delivered-thrust-v2"
 _NAMES = {
     "stock-powered-v1": ("powered",),
     "stock-roll-v1": ("roll",),
     "stock-reduced-v1": ("powered", "roll"),
+    "stock-direct-v2": (),
+    "stock-powered-v2": ("powered",),
+    "stock-roll-v2": ("roll",),
+    "stock-reduced-v2": ("powered", "roll"),
 }
 
 
@@ -28,16 +34,31 @@ class OptionalRoutinePolicy:
     configuration: str
     switches: tuple[str, ...]
 
+    @property
+    def delivered_thrust(self):
+        return self.configuration.endswith("-v2")
+
+    @property
+    def recover_roll(self):
+        return self.delivered_thrust and "roll" in self.switches
+
+    @property
+    def recover_powered(self):
+        return self.delivered_thrust and "powered" in self.switches
+
     def binding(self):
         """Numerical policy fields for the service's complete configuration fingerprint."""
         return dict(
             configuration=self.configuration, reductions=list(self.switches),
-            powered=dict(method="bounded-local-powered-v1", direct_points=DIRECT_CHECK_LIMIT,
+            powered=dict(method=POWERED_RECOVERY_METHOD if self.recover_powered else "bounded-local-powered-v1",
+                         direct_points=DIRECT_CHECK_LIMIT,
                          electrical_lookups=POWER_LOOKUP_LIMIT, local_iterations_per_solve=LOCAL_ITERATION_LIMIT,
                          total_local_iterations=TOTAL_LOCAL_ITERATION_LIMIT) if "powered" in self.switches else None,
-            roll=dict(method="signed-parent-selection-v1", command_band_deg=ROLL_COMMAND_BAND_DEG,
+            roll=dict(method=ROLL_RECOVERY_METHOD if self.recover_roll else "signed-parent-selection-v1",
+                      command_band_deg=ROLL_COMMAND_BAND_DEG,
                       direct_points_per_setting=ROLL_CALL_LIMIT,
                       selection_scope=["speed", "sign", "pitch setting"]) if "roll" in self.switches else None,
+            **({"direct_powered_method": DELIVERED_THRUST_METHOD} if self.delivered_thrust else {}),
         )
 
     def case_bounds(self, row, *, direct_recheck=False):
@@ -45,7 +66,8 @@ class OptionalRoutinePolicy:
         if row["dispatch_gap"] or row["phase"] == "static":
             return dict(native_points=0)
         if row["phase"] == "roll":
-            return dict(native_points=ROLL_CALL_LIMIT, estimate_possible="roll" in self.switches and not direct_recheck)
+            return dict(native_points=ROLL_CALL_LIMIT,
+                        estimate_possible="roll" in self.switches and not self.recover_roll and not direct_recheck)
         if "powered" in self.switches and row["mode"] in POWERED_MODES and not direct_recheck:
             return dict(native_points=DIRECT_CHECK_LIMIT, electrical_lookups=POWER_LOOKUP_LIMIT,
                         local_iterations_per_solve=LOCAL_ITERATION_LIMIT,
@@ -94,10 +116,17 @@ def plan_optional(direct, policy):
                     direct_recheck_native_limit=recheck["native_points"],
                     direct_recheck_depends_on=list(case["depends_on"]))
         if "local_iterations" in bounds:
-            case.update(operation="bounded local powered prediction with stock AVL direct verification",
-                        method_bounds=bounds)
+            operation = "bounded local powered prediction with stock AVL direct verification"
+            if policy.recover_powered:
+                operation = "bounded local powered prediction with stock AVL verification and seedless direct recovery"
+            case.update(operation=operation, method_bounds=bounds)
             if row["mode"] == "full":
                 case["depends_on"].append(row["seed"])
+        if (policy.delivered_thrust and not policy.recover_powered
+                and row["mode"] in POWERED_MODES and not row["dispatch_gap"]):
+            case.update(operation="stock AVL direct trim with delivered-thrust evidence")
+        if policy.recover_roll and row["phase"] == "roll" and not row["dispatch_gap"]:
+            case.update(operation="signed roll recovery with stock AVL direct checks", method_bounds=bounds)
         if bounds.get("estimate_possible"):
             case.update(operation="selective signed roll with stock AVL direct checks", method_bounds=bounds)
             estimates.append(case["case_id"])
@@ -129,6 +158,8 @@ def optional_work_counts(records, work, bounds, policy):
     powered = dict(cases=0, supported_cases=0, direct_checks=0, native_points=0,
                    electrical_lookups=0, local_iterations=0)
     roll = dict(direct_settings=0, estimate_only=0)
+    if policy.recover_roll:
+        roll.update(native_probed_settings=0, analytical_stops=0, unprobed_settings=0)
     for key in work:
         row = records[key]
         case_bounds = bounds[key]
@@ -157,6 +188,14 @@ def optional_work_counts(records, work, bounds, policy):
                 roll["estimate_only"] += 1
             elif row["execution"] == "dispatched":
                 roll["direct_settings"] += 1
+                if policy.recover_roll:
+                    interval = state.get("available_roll_range_deg")
+                    if counts.get("process_starts", 0):
+                        roll["native_probed_settings"] += 1
+                    elif interval and interval[0] > interval[1]:
+                        roll["analytical_stops"] += 1
+                    else:
+                        roll["unprobed_settings"] += 1
     output = {}
     if "powered" in policy.switches:
         output["powered_prediction"] = powered

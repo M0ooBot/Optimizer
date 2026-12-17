@@ -10,6 +10,7 @@ from .mvp_fw_checks import roll_settings
 
 SWITCHES = frozenset({"variations", "roll", "grid", "powered"})
 ROLL_COMMAND_BAND_DEG = .25
+ROLL_RECOVERY_METHOD = "signed-parent-recovery-v2"
 
 
 @dataclass(frozen=True)
@@ -40,7 +41,7 @@ def _finite(value):
     return type(value) in (int, float) and isfinite(value)
 
 
-def estimate_roll(row, parent, travel, band, target, common):
+def estimate_roll(row, parent, travel, band, target, common, *, recover=False):
     """Linear, matched-lift demand using the parent trim's AVL derivatives."""
     if not parent:
         return dict(status="unsupported", reason="Launch trim unavailable")
@@ -58,6 +59,8 @@ def estimate_roll(row, parent, travel, band, target, common):
     estimate = dict(band_offset_deg=offset, pitch_deg=pitch, helix=helix,
                     available_roll_range_deg=[low, high], diagnostic_common_roll_deg=common,
                     local_roll_range_deg=[raw_low, raw_high])
+    if recover and low > high:
+        return dict(estimate, status="unsupported", reason="No signed differential travel interval at this pitch")
     for name, tolerance in (("normal_residual_n", NORMAL_TOL_N), ("pitch_residual_nm", PITCH_TOL_NM)):
         value = parent.get(name)
         if not _finite(value) or abs(value) > tolerance:
@@ -84,18 +87,69 @@ def estimate_roll(row, parent, travel, band, target, common):
                 command_band_deg=ROLL_COMMAND_BAND_DEG)
 
 
-def roll_schedule(roster, records, travel, band, target, common, *, previous_common=None, signed=False):
+def _recovery_order(groups, estimates, records, rows, common, authority):
+    """Prioritize outstanding signed checks. Forecasts cannot rule out a competitor."""
+    ranked = []
+    for parents in groups.values():
+        settled, pending = [], []
+        for key, in parents.values():
+            row = rows[key]
+            if row.get("dispatch_gap"):
+                continue
+            saved = records.get(key)
+            state = saved["state"] if saved is not None else {}
+            parent_hash = records.get(row["parent"], {}).get("observation_hashes", {}).get("full")
+            if (saved is None or saved["execution"] != "dispatched" or parent_hash is None
+                    or state.get("parent_state_sha256") != parent_hash
+                    or state.get("diagnostic_common_roll_deg") != common
+                    or state.get("authority_basis") != authority):
+                pending.append(key)
+                continue
+            margin = state.get("travel_margin_deg")
+            if (saved["counts"].get("direct_evaluations", 0)
+                    and state.get("assessment") in ("pass", "marginal", "fail") and _finite(margin)):
+                settled.append(margin)
+        forecast_minimum = min(
+            (estimates[key]["travel_margin_deg"] for key in pending if estimates[key]["status"] == "estimated"),
+            default=float("inf"),
+        )
+        benchmark = min(settled, default=forecast_minimum)
+        for key in pending:
+            entry = estimates[key]
+            if entry.get("reason") == "No signed differential travel interval at this pitch":
+                ranked.append((0, 0., key, "Signed travel precheck required"))
+            elif entry["status"] != "estimated":
+                ranked.append((1, 0., key, "Signed estimate unavailable"))
+            else:
+                margin = entry["travel_margin_deg"]
+                if margin <= 0.:
+                    ranked.append((2, margin, key, "Forecast signed travel failure requires direct verification"))
+                elif margin <= benchmark + ROLL_COMMAND_BAND_DEG:
+                    ranked.append((3, margin, key, "Limiting or near-tied signed forecast requires direct verification"))
+                else:
+                    ranked.append((4, margin, key, "Signed forecast cannot rule out a limiting case"))
+    return {key: reason for _, _, key, reason in sorted(ranked)}
+
+
+def roll_schedule(roster, records, travel, band, target, common, *,
+                  previous_common=None, signed=False, recover=False, authority=None):
     """Select direct work for the historical and signed experimental schedules."""
-    estimates, groups = {}, {}
+    estimates, groups, rows = {}, {}, {}
     for row in roster:
         if row["phase"] != "roll":
             continue
         parent = records.get(row["parent"], {}).get("state")
         key = row["id"]
-        estimates[key] = estimate_roll(row, parent, travel, band, target, common)
+        rows[key] = row
+        if recover:
+            estimates[key] = estimate_roll(row, parent, travel, band, target, common, recover=True)
+        else:
+            estimates[key] = estimate_roll(row, parent, travel, band, target, common)
         speed = row["condition"]["speed_m_s"]
-        group = (speed, row["sign"], row["edge"]) if signed else speed
+        group = (speed, row["sign"], row["edge"]) if signed or recover else speed
         groups.setdefault(group, {}).setdefault(row["parent"], []).append(key)
+    if recover:
+        return estimates, _recovery_order(groups, estimates, records, rows, common, authority)
     selected = {}
     for parents in groups.values():
         if signed:

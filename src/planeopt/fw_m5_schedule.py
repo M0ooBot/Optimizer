@@ -101,7 +101,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                     switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True,
                     prioritize_cg=False, earlier_cruise_parents=False, roster=None, opening=(), scope=None,
                     prior=None, routine=False, vsm_enabled=True, stopping=None, flow_phases=None,
-                    settle_gap=None, force_direct_cases=()):
+                    settle_gap=None, force_direct_cases=(), recover_roll=False):
     """Use bounded submission and consume completed batches before dispatching dependants."""
     if workers < 1 or memory_mib < 1:
         raise ValueError("Worker and memory budgets must be positive")
@@ -128,6 +128,9 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         from .fw_successor_optional import RollEstimateStream
 
         experimental_roll = RollEstimateStream(roll_rows)
+    roll_recovery_rank = {}
+    roll_groups = {row["id"]: (row["condition"]["speed_m_s"], row["sign"], row["edge"])
+                   for row in roll_rows if not row["dispatch_gap"]} if recover_roll else {}
     roll_parents_by_speed = {}
     for row in roll_rows:
         roll_parents_by_speed.setdefault(row["condition"]["speed_m_s"], set()).add(row["parent"])
@@ -205,7 +208,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             emit(**event)
 
     def publish_observations(completed_key):
-        nonlocal previous_roll
+        nonlocal previous_roll, roll_recovery_rank
         for name, required in (
             ("provisional_cg_stability", endpoints),
             ("preliminary_cg_stability", [row["id"] for row in [*grid, *cruise]]),
@@ -219,9 +222,11 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 event = dict(event=name, at=perf_counter(), **_observation(grid, cruise, records))
                 observations[name] = event
                 emit(**event)
-        if (routine and experimental_roll is None) or not roll_rows or completed_key not in common_parents:
+        refresh_recovery = recover_roll and (completed_key is None or completed_key in roll_groups)
+        if ((routine and experimental_roll is None and not recover_roll) or not roll_rows
+                or (completed_key not in common_parents and not refresh_recovery)):
             return
-        identity = batches[0]["identity_data"]
+        identity = prior_evidence()["identity_data"]
         quantities = identity["quantities"]
         travel = _travel(mission)
         guards = full_day_guard([mission["primary"], *mission.get("variations", ())],
@@ -231,14 +236,23 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         cap, authority = basis
         band = quantities.get("pitch_trim_throw", {}).get("pitch_trim_band")
         target = quantities.get("helix_angle", {}).get("wingtip_helix_min")
-        estimates = {row["id"]: estimate_roll(row, records[row["parent"]]["state"], travel, band, target, cap)
-                     for row in roll_rows if row["parent"] in records}
+        estimate_options = {"recover": True} if recover_roll else {}
+        estimates = {
+            row["id"]: estimate_roll(row, records[row["parent"]]["state"], travel, band, target, cap,
+                                     **estimate_options)
+            for row in roll_rows if row["parent"] in records
+        }
         if not estimates:
             return
         ready_roll = [row for row in roll_rows if roll_parents_by_speed[row["condition"]["speed_m_s"]]
                       <= records.keys()]
         _, candidates = roll_schedule(ready_roll, records, travel, band, target, cap,
-                                      signed=routine) if "roll" in switches else ({}, {})
+                                      signed=routine, recover=recover_roll,
+                                      authority=authority) if "roll" in switches else ({}, {})
+        if recover_roll:
+            roll_recovery_rank = {key: rank for rank, key in enumerate(candidates)}
+            if experimental_roll is None:
+                return
         if experimental_roll is not None:
             experimental_roll.update(records=records, estimates=estimates, direct=candidates, common_deg=cap,
                                      authority=authority, at=perf_counter(), emit=emit)
@@ -332,6 +346,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     aliases_by_producer = {}
     for key, producer in aliases.items():
         aliases_by_producer.setdefault(producer, []).append(key)
+    if recover_roll and prior is not None:
+        publish_observations(None)
     while pending or in_flight:
         settled_before = len(settled)
         if stopping is not None and stopping():
@@ -340,7 +356,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         for key, _, _, _, _ in ready:
             trace[key].setdefault("ready_at", perf_counter())
         if not prioritize_cg:
-            ready.sort(key=lambda job: job[3])
+            ready.sort(key=lambda job: (job[3], roll_recovery_rank.get(job[0], 0)))
+        active_roll_groups = {roll_groups[key] for key in in_flight.values() if key in roll_groups}
         while ready:
             if stopping is not None and stopping():
                 stopped = True
@@ -348,8 +365,12 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             if prioritize_cg:
                 ready.sort(key=lambda job: dispatch_key(job[3], phases.get(job[0]), trace[job[0]]["ready_at"],
                                                        cg_streak, prioritize_cg=True,
-                                                       cruise_parent=earlier_cruise_parents and job[0] in cruise_parents))
+                                                       cruise_parent=earlier_cruise_parents and job[0] in cruise_parents)
+                           + (roll_recovery_rank.get(job[0], 0),))
             key, kind, _, priority, cost = ready.pop(0)
+            roll_group = roll_groups.get(key)
+            if roll_group in active_roll_groups:
+                continue
             if kind == "gap":
                 if prior_evidence() is None and in_flight:
                     continue
@@ -398,6 +419,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             if prioritize_cg and priority > 4:
                 cg_streak = cg_streak + 1 if phases.get(key) in ("cruise", "grid") else 0
             in_flight[future] = key
+            if roll_group is not None:
+                active_roll_groups.add(roll_group)
             active_memory += cost
             del pending[key]
 

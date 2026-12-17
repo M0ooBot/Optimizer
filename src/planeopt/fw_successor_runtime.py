@@ -328,6 +328,7 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
             vsm_enabled=active_diagnostics["vsm"] is not None, flow_enabled=bool(allowances["flow5_phases"]),
             flow_phases=allowances["flow5_phases"], stopping=stop_requested, settle_gap=settle_gap,
             force_direct_cases=rechecked if policy is not None else (),
+            recover_roll=policy.recover_roll if policy is not None else False,
         )
         if queued["stopped"]:
             pool.shutdown(cancel=True)

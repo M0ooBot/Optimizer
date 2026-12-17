@@ -1,0 +1,606 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.planeopt.invalid/fw-routine/recovery/experimental-v2.json",
+  "title": "Flying-wing routine explicitly configured recovery experiments v2",
+  "$comment": "The evidence envelopes retain the experimental-v1 shape with separate recovery configuration IDs.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/investigate"
+    },
+    {
+      "$ref": "#/$defs/preview"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/event"
+    },
+    {
+      "$ref": "#/$defs/not_started"
+    }
+  ],
+  "$defs": {
+    "configuration": {
+      "enum": [
+        "stock-direct-v2",
+        "stock-powered-v2",
+        "stock-roll-v2",
+        "stock-reduced-v2"
+      ]
+    },
+    "configuration_binding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/configuration"
+        },
+        "fingerprint": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/configuration/properties/fingerprint"
+        }
+      },
+      "required": [
+        "id",
+        "fingerprint"
+      ]
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "screen_design"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "design_folder": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/design_folder"
+            },
+            "candidate_revision": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/candidate_revision"
+            },
+            "engine": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/engine"
+            },
+            "configuration": {
+              "$ref": "#/$defs/configuration"
+            },
+            "time_limit_s": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/time_limit_s"
+            },
+            "compare_to": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/compare_to"
+            },
+            "compute": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/compute"
+            },
+            "preview": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/preview"
+            },
+            "mission_declaration": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/mission_declaration"
+            }
+          },
+          "required": [
+            "design_folder",
+            "candidate_revision",
+            "engine",
+            "configuration"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "investigate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "investigate"
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "design_folder": {
+              "type": "string",
+              "minLength": 1
+            },
+            "run_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "engine": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/engine"
+            },
+            "configuration": {
+              "$ref": "#/$defs/configuration"
+            },
+            "requests": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "cases": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "cases"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "compute": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/compute"
+            },
+            "time_limit_s": {
+              "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/time_limit_s"
+            }
+          },
+          "required": [
+            "design_folder",
+            "run_id",
+            "engine",
+            "configuration",
+            "requests"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/schema"
+        },
+        "engine": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/engine"
+        },
+        "configuration": {
+          "$ref": "#/$defs/configuration_binding"
+        },
+        "revision": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/revision"
+        },
+        "plan_fingerprint": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/plan_fingerprint"
+        },
+        "cases": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/cases"
+        },
+        "coverage": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/coverage"
+        },
+        "gaps": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/gaps"
+        },
+        "resources": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/resources"
+        },
+        "work_bounds": {
+          "$ref": "../schema-v1.json#/$defs/preview/properties/work_bounds"
+        }
+      },
+      "required": [
+        "schema",
+        "engine",
+        "configuration",
+        "revision",
+        "plan_fingerprint",
+        "cases",
+        "coverage",
+        "gaps",
+        "resources",
+        "work_bounds"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/schema"
+        },
+        "engine": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/engine"
+        },
+        "configuration": {
+          "$ref": "#/$defs/configuration_binding"
+        },
+        "revision": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/revision"
+        },
+        "plan_fingerprint": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/plan_fingerprint"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result_case"
+          }
+        },
+        "coverage": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/coverage"
+        },
+        "gaps": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/gaps"
+        },
+        "run_id": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/run_id"
+        },
+        "parent_run_id": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/parent_run_id"
+        },
+        "status": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/status"
+        },
+        "result": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/result"
+        },
+        "margins": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/margins"
+        },
+        "warnings": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/warnings"
+        },
+        "investigations": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/investigations"
+        },
+        "evidence": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/evidence"
+        },
+        "work": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/work"
+        },
+        "timing": {
+          "$ref": "../schema-v1.json#/$defs/result/properties/timing"
+        }
+      },
+      "required": [
+        "schema",
+        "engine",
+        "configuration",
+        "revision",
+        "plan_fingerprint",
+        "cases",
+        "coverage",
+        "gaps",
+        "run_id",
+        "parent_run_id",
+        "status",
+        "result",
+        "margins",
+        "warnings",
+        "investigations",
+        "evidence",
+        "work",
+        "timing"
+      ]
+    },
+    "result_case": {
+      "allOf": [
+        {
+          "$ref": "../schema-v1.json#/$defs/case"
+        },
+        {
+          "if": {
+            "required": [
+              "support"
+            ],
+            "properties": {
+              "support": {
+                "const": "estimated"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "estimate_observation_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "estimate_run_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "estimate_observation_id",
+              "estimate_run_id"
+            ]
+          }
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "$ref": "../schema-v1.json#/$defs/event/properties/schema"
+        },
+        "sequence": {
+          "$ref": "../schema-v1.json#/$defs/event/properties/sequence"
+        },
+        "event": {
+          "$ref": "../schema-v1.json#/$defs/event/properties/event"
+        },
+        "elapsed_s": {
+          "$ref": "../schema-v1.json#/$defs/event/properties/elapsed_s"
+        },
+        "counters": {
+          "$ref": "../schema-v1.json#/$defs/event/properties/counters"
+        },
+        "configuration": {
+          "$ref": "#/$defs/configuration"
+        }
+      },
+      "required": [
+        "schema",
+        "sequence",
+        "event",
+        "elapsed_s",
+        "counters",
+        "configuration"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "submitted"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "engine",
+              "configuration"
+            ],
+            "properties": {
+              "engine": {
+                "const": "fw-successor-routine-v1"
+              },
+              "configuration": {
+                "$ref": "#/$defs/configuration"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/1"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/2"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/3"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/4"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/5"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/6"
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "observation"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "$ref": "../schema-v1.json#/$defs/event/allOf/7/then"
+              },
+              {
+                "$ref": "#/$defs/signed_roll_observation"
+              }
+            ]
+          }
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/8"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/9"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/10"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/11"
+        },
+        {
+          "$ref": "../schema-v1.json#/$defs/event/allOf/12"
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "case_accounted"
+              },
+              "support": {
+                "const": "estimated"
+              }
+            },
+            "required": [
+              "support"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "estimate_observation_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "estimate_observation_id"
+            ]
+          }
+        }
+      ]
+    },
+    "signed_roll_observation": {
+      "type": "object",
+      "properties": {
+        "observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_kind": {
+          "const": "signed-roll-estimate"
+        },
+        "support": {
+          "const": "estimated"
+        },
+        "provisional": {
+          "const": true
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sign": {
+          "enum": [
+            -1,
+            1
+          ]
+        },
+        "pitch_setting": {
+          "enum": [
+            "low",
+            "nominal",
+            "high"
+          ]
+        },
+        "speed_m_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "estimate": {
+          "type": "object"
+        },
+        "diagnostic_common_roll_deg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "authority_basis": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      },
+      "required": [
+        "observation_id",
+        "observation_kind",
+        "support",
+        "provisional",
+        "case_id",
+        "source_ids",
+        "source_sha256",
+        "role",
+        "sign",
+        "pitch_setting",
+        "speed_m_s",
+        "estimate",
+        "diagnostic_common_roll_deg",
+        "authority_basis"
+      ],
+      "not": {
+        "required": [
+          "milestone"
+        ]
+      }
+    },
+    "not_started": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "$ref": "../schema-v1.json#/$defs/request/properties/arguments/properties/engine"
+        },
+        "configuration": {
+          "$ref": "#/$defs/configuration"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "const": "not_started"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "null"
+        },
+        "result": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "engine",
+        "configuration",
+        "revision",
+        "status",
+        "reason_code",
+        "run_id",
+        "result"
+      ]
+    }
+  }
+}

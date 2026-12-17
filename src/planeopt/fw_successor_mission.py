@@ -502,6 +502,13 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
              if row["phase"] != "roll" and row["execution"] == "dispatched"}
     common = None
     roll_estimates, roll_direct = {}, {}
+    experiment = bindings.get("optional_policy") or {}
+    delivered_thrust = False
+    if experiment:
+        from .fw_successor_optional import DELIVERED_THRUST_METHOD
+
+        delivered_thrust = experiment.get("direct_powered_method") == DELIVERED_THRUST_METHOD
+
     def dispatch_rows():
         pending = [row for row in roster if row["id"] in selected and row["phase"] == "grid"]
         for row in roster:
@@ -549,11 +556,13 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             if common is None:
                 common = _common(roster, all_records, quantities, travel, guards)
                 if "roll" in switches:
-                    from .fw_successor_reduction import roll_schedule
+                    from .fw_successor_reduction import ROLL_RECOVERY_METHOD, roll_schedule
 
+                    recover = routine and (experiment.get("roll") or {}).get("method") == ROLL_RECOVERY_METHOD
                     roll_estimates, roll_direct = roll_schedule(
                         roster, all_records, travel, band, helix, common["diagnostic_roll_deg"],
-                        previous_common=reduction.previous_roll_common_deg, signed=routine)
+                        previous_common=reduction.previous_roll_common_deg, signed=routine,
+                        recover=recover, authority=common["scope"])
             estimate = roll_estimates.get(key)
             parent_record = all_records.get(row["parent"])
             parent = parent_record["state"] if parent_record else None
@@ -601,18 +610,24 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             if shared is None:
                 execution = "dispatched"
                 if "powered" in switches and row["mode"] in ("level", "full", "steady") and not force_direct:
+                    from .fw_successor_optional import POWERED_RECOVERY_METHOD
                     from .fw_successor_reduction_powered import trim_powered
 
                     parent = all_records.get(row["seed"], {})
                     ancestor = all_records.get(parent.get("seed"), {})
+                    recover_powered = (experiment.get("powered") or {}).get("method") == POWERED_RECOVERY_METHOD
+                    recovery_options = {"recover_seedless": True} if recover_powered else {}
                     state = trim_powered(evaluator, row, parent.get("state"), fallback=ancestor.get("state"),
-                                         travel=travel)
+                                         travel=travel, **recovery_options)
                 else:
                     seed = (None if routine and row["mode"] == "full" else
                             candidate_seed or all_records.get(row["seed"], {}).get("state"))
                     if candidate_seed is not None:
                         estimate = dict(estimate, seed_role="direct initial angles")
-                    state = evaluator.trim(row["condition"], mode=row["mode"], initial=seed)
+                    direct_options = {}
+                    if delivered_thrust and row["mode"] in ("full", "level", "steady"):
+                        direct_options["delivered_thrust"] = True
+                    state = evaluator.trim(row["condition"], mode=row["mode"], initial=seed, **direct_options)
                 cache[signature] = key
                 counts = _native_counts(state)
                 if "direct_evaluations" in state:
