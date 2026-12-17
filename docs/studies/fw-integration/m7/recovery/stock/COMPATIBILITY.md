@@ -123,3 +123,28 @@ The supervisor held at 14:56:34.817 UTC with cleanup verified. Independent closu
 | Independent held closure | `7399d3d24870c3dcc1284c4ad484a6912a40305186621fb40eeafb3472558576` |
 
 Both the compatibility control and the real supervised Plane UI postcheck need a shorter private Chromium temporary root. The real postcheck also derives its temporary and runtime directories beneath the supervisor output. Bind a fresh short, owned ext4 root with the reviewed device and inode, verify pathname byte headroom including Chromium-generated socket suffixes before launch, and keep the temporary root disjoint from the saved tree. Bind its exact writable scope, reader capacity and independent cleanup. Verify the correction through a separately approved browser control before claiming a successful loopback or relying on the real postcheck. [Reader runtime and confinement](SUPERVISOR.md#solver-free-readers) · [Plane UI readback](UI-READBACK.md)
+
+## 17 December 2026 — A-BROWSER-COMPAT-02 Chromium loopback completed
+
+The separate B06 D1 solver-free reservation began at 15:01:56 UTC with an approved latest boundary of 15:15:00 UTC. The compact launcher used a fresh, owner-only ext4 attempt parent on the registered arm's device. The operator and reviewer independently checked the approved parent identity before the claim and again before the exact plan was released. The predicted Chromium SingletonSocket pathname was 92 bytes, leaving 15 bytes after the terminating NUL in Linux's 108-byte socket address field. The launcher checks byte length, including the generated suffix, and rejects paths above 95 bytes before claiming an attempt. The earlier held pathname measured 171 bytes. [Linux UNIX-domain socket pathname rules](https://www.man7.org/linux/man-pages/man7/unix.7.html)
+
+Independent admission at 15:03:01.506 UTC kept the same CPU 0–7 affinity and seccomp guard, one math thread, 12 GiB aggregate memory, zero swap and independent observer on CPU 7. The plan retained the 450 s occupation allowance, 120 s bootstrap, 210 s supervisor window and 60 s outside clearance interval. It required 1 GiB and 4,096 inodes for phase storage. The existing browser flags and exact runtime were used. Landlock ABI 7 passed the forbidden execution, forbidden out-of-tree write and permitted scratch controls. The reviewed private rule granted only the write bit on the verified null character device. The null-device proof recorded read-write reopen, discard and EOF, and denial of an unrelated world-writable device.
+
+Pinned Chromium 160.0.8195.19 started through Playwright, handled exactly one loopback test request and passed the renderer check. Playwright closed and the guarded process exited 0. The completed supervisor terminal at 15:04:19.317 UTC recorded clean cleanup. Independent closure at 15:04:20.170 UTC recorded the original scope absent and zero remaining or unresolved process or thread identities. The final outside recheck confirmed that all 17 tracked process and thread identifiers, including the observer, were absent, the unit was inactive and the operator exited 0. The observer recorded 78 samples. The scope's sampled memory peak was 1,867,022,336 B. The observer's own peak RSS was 34,480,128 B and its completed status-query peak RSS was 34,263,040 B. Memory-max and OOM counters remained zero.
+
+| Retained browser attempt 02 records | SHA-256 |
+| --- | --- |
+| Compact inherited-affinity launcher | `0d2dc4e8d2faca260adedd24e0f6036cd0677aaf216a2f29d7d8910218aa8206` |
+| Exact operator request | `621f57f1692b5abbea393fa9f578c776272ea703394c2e2d131a809d51c1dfd6` |
+| Scope plan | `22ba98f01b32b3d9c7ed6df95d24a5afa6f9db01385739cd98ebd6a6a6c7763d` |
+| Independent admission | `9d66c381b992b8fa2ae97f104f2b37431dde55ddb003ec2abbd6b3539cf2271e` |
+| Exact launch approval | `c7cb9aec0f525075abd0b54dc4648b0d06ac7a12fd6e4dfed6bc955805c3d10d` |
+| Executable and write restriction proof | `301d13b3419347533f158523aa550c1f83213d34b1417f7c96022d3c43c4a1a4` |
+| Admitted-scope null-device proof | `9f737bf22f194d5a55686589e35aa1ec32babae21776313912b2d5ef8e9db1e3` |
+| Browser loopback runtime receipt | `868214e0fd05b3476bbf489389703382f4b17c43d38b08f58c56a63fa0c9c5eb` |
+| Completed supervisor terminal | `63d3d0fd30a74d625db530f1c4ac515072d512df528a4fc3b9c94559a60c7cdf` |
+| Independent closure | `b7ec1b752dc8ca202cfb78ac24ae374b47931af0a5e5a68f12aba044d28d1396` |
+| Operator closure recheck | `bcc8a52561cc4cffc8bd9ce4247c7fad24e557a6f651205cac385e4a8fd846dd` |
+| Final external cleanup check | `b97922feec9d1af39c49ee00bd2a2320b9bfdaac982bab5595cc4c2fab7fb4cf` |
+
+The result establishes Chromium loopback compatibility for this admitted runtime and compact scope. The payload exercised a synthetic page. Installed Plane UI saved-run readback needs its own supervised evidence and exact run joins. No native or saved-run operation occurred and the registration remained unconsumed. Preserve the initial held attempt alongside this result. [Plane UI readback](UI-READBACK.md)
