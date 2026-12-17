@@ -1,2 +1,3 @@
 *.py text eol=lf
 renewal/*.json text eol=lf
+witness/renewal/*.json text eol=lf
