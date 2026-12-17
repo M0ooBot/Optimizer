@@ -338,14 +338,22 @@ def folder_inventory(root, *, skip_bytecode=False):
 
 def helpers():
     # These study helpers read only the registered public Git objects.
-    for path in (REPO / "tools", HERE.parent / "focused"):
-        if str(path) not in sys.path:
-            sys.path.append(str(path))
-    import calibrate_signed_storage
-    import fw_m7_workflow
-    import native_check
+    paths = (REPO / "tools", HERE.parent / "focused")
+    original = sys.path.copy()
+    try:
+        sys.path[:0] = [str(path) for path in paths]
+        import calibrate_signed_storage
+        import fw_m7_workflow
+        import native_check
+        import projection
 
-    return calibrate_signed_storage, fw_m7_workflow, native_check
+        for module, directory in ((calibrate_signed_storage, paths[1]), (fw_m7_workflow, paths[0]),
+                                  (native_check, paths[1]), (projection, paths[1])):
+            require(Path(module.__file__).resolve() == directory / f"{module.__name__}.py",
+                    "A public source helper resolved outside its approved location")
+        return calibrate_signed_storage, fw_m7_workflow, native_check
+    finally:
+        sys.path[:] = original
 
 
 def operator_inputs():

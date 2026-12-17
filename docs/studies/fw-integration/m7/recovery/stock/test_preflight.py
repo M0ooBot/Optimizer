@@ -390,3 +390,17 @@ class TightenedBindings(TestCase):
             self.assertEqual(child["cache"], str(cache))
             self.assertTrue(child["safe_path"] and child["no_user_site"] and child["no_bytecode"])
             self.assertEqual(list(cache.iterdir()), [])
+
+    def test_public_helpers_leave_no_worktree_paths_in_isolated_import_context(self):
+        original = sys.path.copy()
+        for _ in range(2):
+            calibration, intake, native = operator.helpers()
+            self.assertEqual(Path(intake.__file__).resolve(), operator.REPO / "tools/fw_m7_workflow.py")
+            self.assertEqual(Path(calibration.__file__).resolve(), operator.HERE.parent / "focused/calibrate_signed_storage.py")
+            self.assertEqual(Path(native.__file__).resolve(), operator.HERE.parent / "focused/native_check.py")
+            self.assertEqual(sys.path, original)
+        foreign = SimpleNamespace(__file__="/foreign/fw_m7_workflow.py", __name__="fw_m7_workflow")
+        with patch.dict(sys.modules, {"fw_m7_workflow": foreign}):
+            with self.assertRaisesRegex(operator.PreflightError, "approved location"):
+                operator.helpers()
+            self.assertEqual(sys.path, original)
