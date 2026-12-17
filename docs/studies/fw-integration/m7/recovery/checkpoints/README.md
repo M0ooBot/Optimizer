@@ -61,11 +61,11 @@ The separate five-arm signed group uses SHA-256 bbb0afb87b83ac949b7c83c63012d44a
 | Stock direct v2 | Authenticated interim | 48 of 48 | 110 / 110 |
 | Stock powered v2 | Authenticated interim | 48 of 48 | 79 / 79 |
 | Stock roll v2 | Authenticated interim | 48 of 48 | 110 / 110 |
-| Stock reduced v2 | Pending | | |
+| Stock reduced v2 | Authenticated in full group | 48 of 48 | 79 / 79 |
 
-After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the D1 report at 08:14 UTC, the D2 report at 08:26 UTC, the P2 report at 08:35 UTC and the R2 report at 08:47 UTC on 17 December 2026. Each readback checked 72 pool jobs, three observed slots, a peak queue-job overlap of three and the start and reap totals above. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 12 Git children exited with zero survivors. All scopes were inactive. The readbacks launched zero solver processes and made zero cross-arm comparisons.
+After native cleanup and separate readback GOs, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the D1 report at 08:14 UTC, the D2 report at 08:26 UTC, the P2 report at 08:35 UTC and the R2 report at 08:47 UTC on 17 December 2026. Each readback checked 72 pool jobs, three observed slots, a peak queue-job overlap of three and the start and reap totals above. Each reader used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Each reader and its 12 Git children exited with zero survivors. All interim scopes were inactive. The readbacks launched zero solver processes and made zero cross-arm comparisons.
 
-Each arm recorded two analytical stops at warm-expected.launch.initial.off, one in each direction at high pitch, with an inverted travel interval of [0.2850999999999999, -0.2850999999999999] degrees. The analytical stops used zero native starts and each had a -0.5701999999999998-degree margin. In each arm the other 46 settings returned native balance failures with one native start per setting. An endpoint balance failure is a measured trim outcome. The attempt ledgers recorded zero raw-only starts and zero failed native invocations. Prerequisites accounted for 64 starts each in D1, D2 and R2 and 33 in P2. All 48 settings per arm had numeric margins, parent authority and a W5 failure assessment within the focused matrix. Each projection retains the outcome basis, numerical value, state and gap digests, and diagnostic and authority-qualified governors. [Signed D1 interim projection](b06-signed-direct-v1-interim.json) [Signed D2 interim projection](b06-signed-direct-v2-interim.json) [Signed P2 interim projection](b06-signed-powered-v2-interim.json) [Signed R2 interim projection](b06-signed-roll-v2-interim.json)
+Each interim arm recorded two analytical stops at warm-expected.launch.initial.off, one in each direction at high pitch, with an inverted travel interval of [0.2850999999999999, -0.2850999999999999] degrees. The analytical stops used zero native starts and each had a -0.5701999999999998-degree margin. In each arm the other 46 settings returned native balance failures with one native start per setting. An endpoint balance failure is a measured trim outcome. The attempt ledgers recorded zero raw-only starts and zero failed native invocations. Prerequisites accounted for 64 starts each in D1, D2 and R2 and 33 in P2. All 48 settings per arm had numeric margins, parent authority and a W5 failure assessment within the focused matrix. Each projection retains the outcome basis, numerical value, state and gap digests, and diagnostic and authority-qualified governors. [Signed D1 interim projection](b06-signed-direct-v1-interim.json) [Signed D2 interim projection](b06-signed-direct-v2-interim.json) [Signed P2 interim projection](b06-signed-powered-v2-interim.json) [Signed R2 interim projection](b06-signed-roll-v2-interim.json)
 
 | Binding | SHA-256 |
 | --- | --- |
@@ -73,6 +73,7 @@ Each arm recorded two analytical stops at warm-expected.launch.initial.off, one 
 | Stock direct v2 configuration | bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78 |
 | Stock powered v2 configuration | 970bed4743b3db4eadb5e356b86143834527d325e1b2b2f3df0a6d0f2ba00a21 |
 | Stock roll v2 configuration | de832b8c35959b296d0b4df1d38aea8af51273933c3e1a2d9a653c06430cd8f4 |
+| Stock reduced v2 configuration | b673b37ceafc19b17f8709b920c84198a0104847f2904052a123abcfa1557f46 |
 | Applied B06 storage calibration | 3b2fc6a14eae877c9cacaf420033fc82e75f99eeb538a88bfac0fd6d2e9d03e9 |
 | Signed D1 durable native compact | e036a741415347dacb53c1695dfbe0de450ef7467bfdb47aa2c0ab6816422063 |
 | Signed D1 path-free interim projection | 0b681f84eec851239a5020469a030d8f3b7b3dd75d403e06546dbebcf0d5fa4a |
@@ -82,5 +83,39 @@ Each arm recorded two analytical stops at warm-expected.launch.initial.off, one 
 | Signed P2 path-free interim projection | aec66258f96a6aada3fff667d0006915aa0de89f2f080ad7ea6dc85c3693e2cc |
 | Signed R2 durable native compact | 9ac9a8ab54a7241130f50c536cad5cdd9a6b00a22ef5e69d28d766082f0ac82d |
 | Signed R2 path-free interim projection | 5217393bdb4ea5ce0ea67b6c389b21700da2692765ad1d75850ad21342ab3978 |
+| Signed X2 durable native compact | ebc98e32ed6517d845878f9fefe8b30e82cac5cea30a460a2ebcd84769ccb352 |
+| Full B06 signed projection | 2be061c89d224c2ee6fb24b9085694bacf5300eb072464a317bd9c0199f276ab |
 
-The published interim projections match their verified reader outputs byte for byte. Signed cross-arm comparisons require all five authenticated checkpoints.
+The published interim projections match their verified reader outputs byte for byte.
+
+### Completed B06 signed group
+
+After X2 native cleanup and a separate readback GO, the independent reader authenticated all five arms at 08:56 UTC on 17 December 2026. It verified 488 native starts and reaps across 360 pool jobs and launched zero solver processes. Each arm used three slots with peak queue-job overlap of three. The readback used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Its reader and 12 Git children exited with zero survivors and the scope was inactive. The full projection matches the verified reader output byte for byte, and the first four arm records equal their published interim records. Git automatic repacking began at 08:48:31 UTC and overlapped X2. The operator excluded X2 timing and recorded no retry or limit error. [Full B06 signed projection](b06-signed-group.json)
+
+All 48 signed settings are comparable across the five arms on the same outcome basis. Each arm has two analytical stops and 46 measured native balance failures. All settings have parent authority and W5 failure assessments within this focused matrix. Unavailable margins, authority limitations, raw-only attempts and failed native invocations were all zero. Classification, authority, travel intervals, starts per signed setting and gap dispositions stayed the same in every contrast. X2 used 46 signed native starts and 33 prerequisite starts.
+
+| Focused contrast | Signed margins changed out of 48 | Maximum absolute margin delta (degrees) | Governor identities changed | Governor margin values changed |
+| --- | ---: | ---: | ---: | ---: |
+| Stock direct v1 to stock direct v2 | 0 | 0 | 0 | 0 |
+| Stock direct v2 to stock powered v2 | 36 | 0.0013269321637903175 | 4 | 8 |
+| Stock direct v2 to stock roll v2 | 0 | 0 | 0 | 0 |
+| Stock direct v2 to stock reduced v2 | 36 | 0.0013269321637903175 | 4 | 8 |
+
+The powered and combined arms have the same 36 margin changes, covering every LEVEL, FULL and STEADY setting. The 12 OFF margins stay exact. The largest absolute delta is tied at both signs of the 8 m/s initial STEADY nominal setting, from -6.958437276631989 to -6.95976420879578 degrees. The full projection lists each changed margin and exact governor entry. [Full B06 signed projection](b06-signed-group.json)
+
+The historical combined arm left six 8 m/s, warm-expected, initial-launch high-pitch settings estimate-only. The new five-arm group measured all six. Each fresh row used one native start and retained a native balance failure with parent authority. Both signs have the same margin for each parent shown. The historical direct margins equal the fresh stock direct v1 values in the table. The initial OFF high-pitch settings remain separate analytical stops with zero starts. [Historical replay](../replay-b06.json)
+
+| Historical omitted settings, both signs | Historical reduced | Fresh direct v1, direct v2 and roll v2 (degrees) | Fresh powered v2 and reduced v2 (degrees) |
+| --- | --- | ---: | ---: |
+| Initial LEVEL high, minus and plus | Estimate-only | -6.967208410937321 | -6.967201205885004 |
+| Initial FULL high, minus and plus | Estimate-only | -6.943467685021624 | -6.943467437388856 |
+| Initial STEADY high, minus and plus | Estimate-only | -6.9542942135620995 | -6.954279512719281 |
+
+The historical comparison changed eight governor identities at 8 m/s, covering both signs and both the diagnostic and parent-qualified rankings at low and high pitch. The nearest low-pitch LEVEL margin in direct v2 was -6.977864039100952 degrees, with OFF at -6.977900666551078 degrees. In each powered contrast LEVEL governs at -6.9780204432415776 degrees, and the OFF margin stays exact. The speed-and-sign W5 winners move in the same two 8 m/s directions. At high pitch the six fresh measured failures keep LEVEL in both rankings. Its same-role margin changes from -6.967208410937321 to -6.967201205885004 degrees. The historical OFF analytical stop retains its separate margin. [Historical B06 governor review](https://github.com/M0ooBot/Optimizer/blob/a9cf3ddfd53b094db65d0f715af649589aecbd1a/docs/studies/fw-integration/m8/timed/B06.md)
+
+| Historical entries | Historic direct to reduced | Fresh direct v2 to powered v2 or reduced v2 |
+| --- | --- | --- |
+| 8 m/s low, minus and plus, diagnostic and parent-qualified (4) | OFF to LEVEL | OFF to LEVEL, with the two parents still closely ranked |
+| 8 m/s high, minus and plus, diagnostic and parent-qualified (4) | LEVEL to OFF after the native checks were omitted | LEVEL in both arms, with the measured margin change above |
+
+All other governor identities and governor margin values stay the same in the powered contrasts. Both direct v1 to direct v2 and direct v2 to roll v2 preserve every governor identity and margin. This readback covers the focused B06 signed matrix. B19 signed evidence, full installed stock screens, qualified method decisions and delivery timing remain pending.
