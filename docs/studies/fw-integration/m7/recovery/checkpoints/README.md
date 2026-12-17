@@ -185,7 +185,7 @@ The separate five-arm signed group uses SHA-256 419dbd5fd07b8b48e52f16c1b809a36b
 | Stock direct v2 | Authenticated interim | 48 of 48 | 158 / 158 |
 | Stock powered v2 | Authenticated interim | 48 of 48 | 123 / 123 |
 | Stock roll v2 | Authenticated interim | 48 of 48 | 158 / 158 |
-| Stock reduced v2 | Pending | | |
+| Stock reduced v2 | Authenticated in full group | 48 of 48 | 123 / 123 |
 
 The operator's first direct invocation of the P2 wrapper returned a permission error before allocating a checkpoint or starting a worker. The operator then invoked the same reviewed wrapper through Bash, which produced the single P2 checkpoint.
 
@@ -199,6 +199,7 @@ Each interim arm had 48 balanced native probes with finite travel margins. The 3
 | Stock direct v2 configuration | bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78 |
 | Stock powered v2 configuration | 970bed4743b3db4eadb5e356b86143834527d325e1b2b2f3df0a6d0f2ba00a21 |
 | Stock roll v2 configuration | de832b8c35959b296d0b4df1d38aea8af51273933c3e1a2d9a653c06430cd8f4 |
+| Stock reduced v2 configuration | b673b37ceafc19b17f8709b920c84198a0104847f2904052a123abcfa1557f46 |
 | Applied B19 storage calibration | 1c4e823fae085b73ed265a36e4722d28a3d48d241965802254b39817014a7046 |
 | B19 signed D1 durable native compact | ea6ca2e619a878f61ba99ab7e794ccfb84646746cd3eb4e8066babddd2518a7e |
 | B19 signed D1 path-free interim projection | db2129e9cc9701bb69f2e65dc92b5bb86eba55cf8dd5fd4a29a9c87f16b9cac6 |
@@ -208,5 +209,43 @@ Each interim arm had 48 balanced native probes with finite travel margins. The 3
 | B19 signed P2 path-free interim projection | 9870f189223c0f5eb226dbb7fb148d6e369b5a977ed02ebc2f2103c0a753836c |
 | B19 signed R2 durable native compact | 59b375d112514eaf305c490795d909039793502d6bf6db20b9a2ef4f34dbf051 |
 | B19 signed R2 path-free interim projection | 970fdaba928bf40c94c3c84dd9afaa3eac5e061cbf83db78ed25bb3ed3a22929 |
+| B19 signed X2 durable native compact | 994efda7f2174f604710be70118251155e158088dd8525626b39e9c531194f3d |
+| Full B19 signed projection | da0036cde261793491f93f550ae47f653907a97b27fb1aaac6fb871fcbd20335 |
 
-The published interim projections match their verified reader outputs byte for byte. Signed cross-arm comparisons require all five authenticated checkpoints.
+The published interim projections match their verified reader outputs byte for byte.
+
+### Completed B19 signed group
+
+After X2 native cleanup and a separate readback GO, the independent reader authenticated all five arms at 12:19 UTC on 17 December 2026. It verified 720 native starts and reaps across 360 pool jobs and launched zero solver processes. The five arms each used three slots with a peak queue-job overlap of three. The readback used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. Its reader and 12 Git children exited with zero survivors and the scope was inactive. The full projection matches the verified output byte for byte and preserves the four previous arm records exactly. [Full B19 signed projection](b19-signed-group.json)
+
+All 48 settings had comparable balanced native outcomes and finite margins in every arm. Each arm recorded 36 W5 passes with parent authority and 12 unresolved assessments for absent parent authority. The 8 m/s initial LEVEL and FULL parents each account for six unresolved settings. Neither setting coverage nor assessment under parent authority changed in any contrast. No analytical stops, native balance failures, raw-only attempts or failed invocations were recorded. Each arm used 96 starts on the signed settings. D1, D2 and R2 each used 62 prerequisite starts, and P2 and X2 each used 27.
+
+| Focused contrast | Signed margins changed out of 48 | Maximum absolute margin delta (degrees) | Governor identities, ties or margins changed |
+| --- | ---: | ---: | ---: |
+| Stock direct v1 to stock direct v2 | 0 | 0 | 0 |
+| Stock direct v2 to stock powered v2 | 30 | 0.0020176696518072745 | 0 |
+| Stock direct v2 to stock roll v2 | 0 | 0 | 0 |
+| Stock direct v2 to stock reduced v2 | 30 | 0.0020176696518072745 | 0 |
+
+The powered and combined arms have identical margins on all 48 settings. Each contrast against direct v2 changes the six margins on each of five parents, initial FULL and STEADY and established FULL, LEVEL and STEADY. Both OFF parents and initial LEVEL are exact across all five arms. The largest change is tied at the two signs of established STEADY nominal pitch, from 2.805643525472 to 2.8076611951238073 degrees. The register retains all 30 numerical differences, outcome bases and assessments. No comparison changed classification, parent authority, travel interval, start count per signed setting or gap disposition. Both the diagnostic and authority-qualified governor rankings retain the same governing identities, ties and margins. The overall W5 winners by speed and sign also agree. [Full B19 signed projection](b19-signed-group.json)
+
+The four historical LEVEL and STEADY parent roles each have all six signed settings in every arm. This covers both signs at low, nominal and high pitch. Initial LEVEL remains numerically balanced with no parent authority. The other three parents have authority on all measured settings and retain W5 pass assessments. [Historical coverage decision](../STATUS.md) [Historical deck scope](../AD-COVERAGE.md)
+
+| Parent | Settings checked per arm | W5 disposition in every arm | Maximum absolute delta for either powered contrast (degrees) |
+| --- | ---: | --- | ---: |
+| 8 m/s initial LEVEL | 6 | Unresolved, no parent authority | 0 |
+| 8 m/s initial STEADY | 6 | Pass | 3.3897540010485727e-06 |
+| 10 m/s established LEVEL | 6 | Pass | 0.00022139079672722772 |
+| 10 m/s established STEADY | 6 | Pass | 0.0020176696518072745 |
+
+## Totals for the four focused stock groups
+
+| Group | Authenticated arms | Requested roles per arm | Verified observations across arms | Pool jobs | Native starts and reaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B06 historical sign | 5 | 17 | 85 | 165 | 348 / 348 |
+| B06 signed roll | 5 | 48 | 240 | 360 | 488 / 488 |
+| B19 historical sign | 5 | 16 | 80 | 145 | 285 / 285 |
+| B19 signed roll | 5 | 48 | 240 | 360 | 720 / 720 |
+| Total | 20 | 129 across the four scopes | 645 | 1,030 | 1,841 / 1,841 |
+
+The groups account for 33 historical pitch roles and 96 signed settings across the two wings. Observations count each requested role once per arm. Pool jobs include each arm's prerequisites. The start and reap totals count each authenticated arm once. All four groups supply four registered contrasts, with zero unavailable numerical observations. The B19 signed group retains 12 settings without parent authority in each arm. Full installed stock, corrected installed D/AD, broader support and diagnostic coverage, qualification and delivery timing remain separate gates. [B06 sign](b06-sign-group.json) [B06 signed](b06-signed-group.json) [B19 sign](b19-sign-group.json) [B19 signed](b19-signed-group.json)
