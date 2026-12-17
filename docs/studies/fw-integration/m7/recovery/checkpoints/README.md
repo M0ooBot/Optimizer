@@ -174,3 +174,28 @@ All 16 roles contributed to each comparison, with zero unavailable or rejected o
 The continuity generator at 8bc5f8c639cc2f1717bedcfa3bbfbb83dae56411 used the B06 sign projection committed at ced3c1f64b558a0c39dec81481302238fe393b6c and the verified B19 full projection, with both exact report digests. It authenticated and counted 17 B06 and 16 B19 physical roles for every registered contrast. The earlier B06-only snapshot remains byte-identical and the complete ledger retains its exact B06 entries. [Continuity procedure](../continuity/README.md) [Earlier B06-only continuity projection](b06-sign-continuity.json) [Complete 33-role continuity projection](historical-sign-continuity.json)
 
 Both powered contrasts reproduce all 33 historical reversal directions across all four archived pairs for each wing. Each has 17 positive-to-negative and 16 negative-to-positive reversals, with zero transitions to or from exact zero. The direct v1 to direct v2 and direct v2 to roll v2 contrasts have zero sign changes across both wings. The signed pitch residual and its modeled body-axis Y alias count once. The historical replay retains the separate AVL Y moment. Full installed stock and corrected installed D/AD observations remain pending on every role. The focused sign results cover the 33 historical roles. The broader mission, signed-roll and method decisions use their own registered evidence.
+
+## B19 signed-roll matrix
+
+The separate five-arm signed group uses SHA-256 419dbd5fd07b8b48e52f16c1b809a36bacbe849b5717f3a4b07698898749a294. Each arm includes 48 signed settings and 24 prerequisite roles. The native checkpoint uses three workers, a 7,168 MiB total ceiling, CPU affinity 0-7 and one math thread per worker. [Signed scope](../focused/SIGNED.md) [Independent reader](../focused/CHECKPOINT-READBACK.md)
+
+| Arm | Independent readback | Signed settings checked | Native starts and reaps verified |
+| --- | --- | ---: | ---: |
+| Stock direct v1 | Authenticated interim | 48 of 48 | 158 / 158 |
+| Stock direct v2 | Pending | | |
+| Stock powered v2 | Pending | | |
+| Stock roll v2 | Pending | | |
+| Stock reduced v2 | Pending | | |
+
+After D1 native cleanup and a separate readback GO, the independent reader at 3629f6b02afb5846f3f753af6d540ef725d36c4c authenticated the report at 10:28 UTC on 17 December 2026. It checked 72 pool jobs, three observed slots, a peak queue-job overlap of three and 158 starts and reaps. The readback used CPU 6, one math thread and a 7,168 MiB cgroup with swap disabled. The reader and 12 Git children exited with zero survivors and the scope was inactive. The readback launched zero solver processes and made zero cross-arm comparisons. [B19 signed D1 interim projection](b19-signed-direct-v1-interim.json)
+
+All 48 settings produced balanced native probes and finite travel margins. The 36 settings with parent authority received a focused W5 pass assessment. The 12 settings on the 8 m/s initial LEVEL and FULL parents remain unresolved for W5 because parent authority was unavailable. Each of those parents accounts for both signs at low, nominal and high pitch. The initial STEADY parent and the established LEVEL and STEADY parents had authority on all six settings each. The arm recorded zero analytical stops, native balance failures, raw-only attempts or failed invocations. It used 96 native starts on the signed settings and 62 on prerequisites. The projection retains all margins, the 12 authority gaps and the distinct diagnostic and authority-qualified governor fields. [B19 signed D1 interim projection](b19-signed-direct-v1-interim.json)
+
+| Binding | SHA-256 |
+| --- | --- |
+| Stock direct v1 configuration | e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c |
+| Applied B19 storage calibration | 1c4e823fae085b73ed265a36e4722d28a3d48d241965802254b39817014a7046 |
+| B19 signed D1 durable native compact | ea6ca2e619a878f61ba99ab7e794ccfb84646746cd3eb4e8066babddd2518a7e |
+| B19 signed D1 path-free interim projection | db2129e9cc9701bb69f2e65dc92b5bb86eba55cf8dd5fd4a29a9c87f16b9cac6 |
+
+The published interim projection matches the verified reader output byte for byte. Signed cross-arm comparisons require all five authenticated checkpoints.
