@@ -21,6 +21,10 @@ class InactiveUnit(stock.SupervisorError):
     """The queried unit is shutting down or inactive with no main PID."""
 
 
+class VerifiedShutdown(ProcessLookupError):
+    """The bound scope and its known processes and threads have stopped."""
+
+
 def unit_state(unit):
     received = subprocess.check_output(("/usr/bin/systemctl", "--user", "--no-pager", "show",
                                         *(f"--property={key}" for key in FIELDS), "--", unit),
@@ -70,21 +74,124 @@ def record_member(pid, group):
     return None
 
 
-def watch_members(path, binding, known):
+def read_threads(path):
+    values = (path / "cgroup.threads").read_text().split()
+    stock.must(all(value.isdecimal() and int(value) > 1 for value in values), "Malformed cgroup thread membership")
+    return {int(value) for value in values}
+
+
+def record_thread(tid, binding):
+    before = stock.live_process(tid)
+    if before is None or before[1] == "Z":
+        return None
+    try:
+        status = {}
+        for line in (Path("/proc") / str(tid) / "status").read_text().splitlines():
+            key, _, value = line.partition(":")
+            if key in ("Tgid", "NoNewPrivs", "Seccomp", "Seccomp_filters"):
+                status[key] = int(value)
+        tgid = status.get("Tgid", 0)
+        leader = stock.live_process(tgid) if tgid > 1 else None
+        group = stock.member_group(tid)
+        affinity = os.sched_getaffinity(tid)
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+    after = stock.live_process(tid)
+    if after is None or after[0] != before[0] or after[1] == "Z":
+        return None
+    stock.must(group == binding["group"] and leader is not None and leader[0] <= after[0]
+               and affinity == set(stock.CPUS) and status.get("NoNewPrivs") == 1 and status.get("Seccomp") == 2
+               and status.get("Seccomp_filters", 0) >= binding["supervisor_affinity_filters"],
+               "Observed live thread has uncertain ownership or invalid affinity, scope or filter")
+    return {"tid": tid, "start_ticks": after[0], "tgid": tgid, "leader_start_ticks": leader[0],
+            "cpu_affinity": sorted(affinity), "seccomp_filters": status["Seccomp_filters"]}
+
+
+def not_alive(pid):
+    current = stock.live_process(pid)
+    return current is None or current[1] == "Z"
+
+
+class PendingMembers:
+    """Retain unresolved raw membership even if the scope vanishes mid-sample."""
+
+    def __init__(self):
+        self.tids = set()
+        self.pids = set()
+
+    def threads(self, path):
+        tids = read_threads(path)
+        self.tids.update(tids)
+        return tids
+
+    def processes(self, path):
+        pids = read_members(path)
+        self.pids.update(pids)
+        return pids
+
+    def unresolved(self):
+        # A zombie TID cannot execute, but a zombie process leader can have live siblings.
+        return {"unresolved_tids": sorted(tid for tid in self.tids if not not_alive(tid)),
+                "unresolved_pids": sorted(pid for pid in self.pids if stock.live_process(pid) is not None)}
+
+
+def thread_census(path, binding, known_threads, pending):
+    observed = set()
+    for attempt in range(3):
+        tids = pending.threads(path)
+        pids = pending.processes(path)
+        observed.update(tids)
+        threads = {tid: row for tid in tids if (row := record_thread(tid, binding)) is not None}
+        known_threads.update((row["tid"], row["start_ticks"]) for row in threads.values())
+        leaders = {row["tgid"] for row in threads.values()}
+        rows = {pid: row for pid in pids | leaders if (row := record_member(pid, binding["group"])) is not None}
+        final_tids, final_pids = pending.threads(path), pending.processes(path)
+        observed.update(final_tids)
+        threads = {tid: row for tid, row in threads.items() if tid in final_tids}
+        if final_tids == threads.keys() and final_pids <= {row["tgid"] for row in threads.values()} and all(
+                row["tgid"] in rows and row["leader_start_ticks"] == rows[row["tgid"]]["start_ticks"] for row in threads.values()):
+            retired = observed - final_tids
+            if all(not_alive(tid) for tid in retired):
+                break
+    else:
+        raise stock.SupervisorError("Observed live scope member or thread could not be identified")
+
+    current = {(row["tid"], row["start_ticks"]) for row in threads.values()}
+    for tid, ticks in known_threads - current:
+        stock.must(not stock.identity_live({"pid": tid, "start_ticks": ticks}),
+                   "Previously observed thread is missing from the bound scope")
+        known_threads.remove((tid, ticks))
+    affinity = {}
+    for tid in sorted(threads):
+        row = threads[tid]
+        counts = affinity.setdefault(str(row["tgid"]), {
+            "sampled_threads": 0, "vanished_threads": 0, "minimum_seccomp_filters": row["seccomp_filters"],
+            "cpu_affinity": row["cpu_affinity"]})
+        counts["sampled_threads"] += 1
+        counts["minimum_seccomp_filters"] = min(counts["minimum_seccomp_filters"], row["seccomp_filters"])
+    census = {"attempts": attempt + 1, "observed_tids": sorted(observed), "retired_tids": sorted(retired),
+              "members": [threads[tid] for tid in sorted(threads)], "observed_pids": sorted(final_pids)}
+    owners = {pid: rows[pid] for pid in map(int, affinity)}
+    pending.tids.difference_update(final_tids | retired)
+    pending.pids.difference_update(owners)
+    unresolved = pending.unresolved()
+    pending.tids.intersection_update(unresolved["unresolved_tids"])
+    pending.pids.intersection_update(unresolved["unresolved_pids"])
+    stock.must(not any(unresolved.values()), "An observed live process or thread could not be reconciled")
+    return owners, affinity, census
+
+
+def watch_members(path, binding, known, known_threads=None, pending=None):
     group = binding["group"]
     root = binding["supervisor"]
-    rows = {pid: row for pid in read_members(path) if (row := record_member(pid, group)) is not None}
-    still = read_members(path)
+    affinity, census = {}, None
     if binding.get("affinity_policy") == stock.TASKSET_POLICY:
-        # New or briefly unreadable members get bounded, fresh identity observations.
-        for _ in range(2):
-            missing = still - rows.keys()
-            if not missing:
-                break
-            rows.update((pid, row) for pid in missing if (row := record_member(pid, group)) is not None)
-            still = read_members(path)
-        stock.must(not still - rows.keys(), "Observed live scope member could not be identified")
-    rows = {pid: row for pid, row in rows.items() if pid in still}
+        stock.must(known_threads is not None, "Missing cross-sample thread identities")
+        rows, affinity, census = thread_census(path, binding, known_threads, pending or PendingMembers())
+    else:
+        rows = {pid: row for pid in read_members(path) if (row := record_member(pid, group)) is not None}
+        still = read_members(path)
+        rows = {pid: row for pid, row in rows.items() if pid in still}
     owned = stock.own_lineage(rows, known, (root["pid"], root["start_ticks"]))
     known.update((pid, rows[pid]["start_ticks"]) for pid in owned)
     unknown = [{"pid": pid, "start_ticks": rows[pid]["start_ticks"]} for pid in sorted(rows.keys() - owned)]
@@ -100,16 +207,7 @@ def watch_members(path, binding, known):
                 escaped.append(identity)
         except (FileNotFoundError, ProcessLookupError):
             continue
-    affinity = {}
-    if binding.get("affinity_policy") == stock.TASKSET_POLICY:
-        for pid, row in rows.items():
-            try:
-                affinity[str(pid)] = stock.locked_threads(pid, set(stock.CPUS), binding["supervisor_affinity_filters"],
-                                                          start_ticks=row["start_ticks"])
-            except (FileNotFoundError, ProcessLookupError):
-                if stock.identity_live({"pid": pid, "start_ticks": row["start_ticks"]}):
-                    raise
-    return unknown, escaped, affinity
+    return unknown, escaped, affinity, census
 
 
 def monitor_memory(path):
@@ -125,12 +223,42 @@ def monitor_memory(path):
             "scope_memory_current_bytes": stock.integer(path / "memory.current"), "scope_memory_peak_bytes": peak}
 
 
-def watch_sample(unit, path, binding, baseline, known):
+def living_identities(known):
+    return sorted({pid for pid, ticks in known if stock.identity_live({"pid": pid, "start_ticks": ticks})})
+
+
+def bound_scope_present(path, binding):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    stock.must((info.st_dev, info.st_ino) == (binding["cgroup_device"], binding["cgroup_inode"]),
+               "Observed cgroup was replaced during shutdown")
+    return True
+
+
+def verified_shutdown(path, binding, known, known_threads, pending):
+    if (stock.identity_live(binding["supervisor"]) or living_identities(known) or living_identities(known_threads)
+            or any(pending.unresolved().values())):
+        return False
+    if not bound_scope_present(path, binding):
+        return True
+    return not pending.processes(path) and not pending.threads(path)
+
+
+def leaf_read_disappeared(error, path, binding):
+    return (error.filename is not None and Path(error.filename).is_relative_to(path)
+            and not bound_scope_present(path, binding))
+
+
+def watch_sample(unit, path, binding, baseline, known, known_threads=None, pending=None):
+    known_threads = set() if known_threads is None else known_threads
+    pending = pending or PendingMembers()
     try:
         live = unit_state(unit)
     except (InactiveUnit, subprocess.CalledProcessError) as error:
-        if binding.get("affinity_policy") == stock.TASKSET_POLICY and not stock.identity_live(binding["supervisor"]):
-            raise ProcessLookupError from error
+        if binding.get("affinity_policy") == stock.TASKSET_POLICY and verified_shutdown(path, binding, known, known_threads, pending):
+            raise VerifiedShutdown from error
         raise
     stock.must((live["InvocationID"], live["ControlGroup"], live["MainPID"]) ==
                (binding["invocation_id"], binding["group"], str(binding["supervisor"]["pid"])),
@@ -144,7 +272,7 @@ def watch_sample(unit, path, binding, baseline, known):
     events = stock.cgroup_events(path / "memory.events")
     stock.must(not any(events.get(key, 0) - baseline.get(key, 0) for key in stock.LIMIT_EVENTS)
                and stock.integer(path / "memory.swap.current") == 0, "Observed swap, memory charge limit or OOM event")
-    unknown, escaped, affinity = watch_members(path, binding, known)
+    unknown, escaped, affinity, census = watch_members(path, binding, known, known_threads, pending)
     sample = {"unknown": unknown, "escaped": escaped, "memory_events": events, **monitor_memory(path)}
     if binding.get("affinity_policy") == stock.TASKSET_POLICY:
         quota = stock.cpu_bandwidth(path)
@@ -152,12 +280,12 @@ def watch_sample(unit, path, binding, baseline, known):
         independent = stock.locked_threads(binding["observer"]["pid"], {binding["observer_cpu"]},
                                            binding["observer_affinity_filters"],
                                            start_ticks=binding["observer"]["start_ticks"])
-        if str(binding["supervisor"]["pid"]) not in affinity:
-            if not stock.identity_live(binding["supervisor"]):
-                raise ProcessLookupError
+        if str(binding["supervisor"]["pid"]) not in affinity or not stock.identity_live(binding["supervisor"]):
+            if verified_shutdown(path, binding, known, known_threads, pending):
+                raise VerifiedShutdown
             raise stock.SupervisorError("Supervisor thread affinity was not observed")
         sample.update(affinity_policy=stock.TASKSET_POLICY, cpu_bandwidth=quota,
-                      thread_affinity={"observer": independent, "scope_members": affinity})
+                      thread_affinity={"observer": independent, "scope_members": affinity}, thread_census=census)
     return sample
 
 
@@ -172,24 +300,53 @@ def publish_watch(root, ledger, pin, issue, details):
     os.replace(staged, root / "watch.json")
 
 
-def closure(root, path, binding, pin, known, baseline, issue):
+def supervised_watch(unit, path, binding, baseline, known, known_threads, pending=None):
+    pending = pending or PendingMembers()
+    try:
+        return watch_sample(unit, path, binding, baseline, known, known_threads, pending)
+    except FileNotFoundError as error:
+        if (binding.get("affinity_policy") == stock.TASKSET_POLICY and leaf_read_disappeared(error, path, binding)
+                and verified_shutdown(path, binding, known, known_threads, pending)):
+            raise VerifiedShutdown from error
+        raise
+
+
+def closure(root, path, binding, pin, known, baseline, issue, known_threads=(), pending=None):
+    pending = pending or PendingMembers()
     terminal = Path(binding["output"]) / "supervisor-receipt.json"
     supervisor = binding["supervisor"]
     remaining = []
     unknown = []
     terminal_sha = None
+    inherited = binding.get("affinity_policy") == stock.TASKSET_POLICY
+    thread_closure = {"known_remaining": [], "scope_remaining": [], "scope_present": None}
     try:
         stock.must(not stock.identity_live(supervisor), "Observer stopped before the supervisor exited")
-        remaining.extend(pid for pid, ticks in known if stock.identity_live({"pid": pid, "start_ticks": ticks}))
-        if path.exists():
-            scope_limits(path, binding["cgroup_device"], binding["cgroup_inode"], binding.get("affinity_policy"))
-            if binding.get("affinity_policy") == stock.TASKSET_POLICY:
-                stock.must(stock.cpu_bandwidth(path) == binding["cpu_bandwidth"], "Final effective CPU quota chain changed")
-            unknown = sorted(read_members(path))
-            events = stock.cgroup_events(path / "memory.events")
-            stock.must(not any(events.get(key, 0) - baseline.get(key, 0) for key in stock.LIMIT_EVENTS)
-                       and stock.integer(path / "memory.swap.current") == 0, "Observed final swap, memory limit or OOM event")
+        remaining = living_identities(known)
+        if inherited:
+            thread_closure["known_remaining"] = living_identities(known_threads)
+            thread_closure["scope_present"] = bound_scope_present(path, binding)
+        scope_present = thread_closure["scope_present"] if inherited else path.exists()
+        if scope_present:
+            try:
+                if inherited:
+                    thread_closure["scope_remaining"] = sorted(pending.threads(path))
+                scope_limits(path, binding["cgroup_device"], binding["cgroup_inode"], binding.get("affinity_policy"))
+                unknown = sorted(pending.processes(path) if inherited else read_members(path))
+                if inherited:
+                    stock.must(stock.cpu_bandwidth(path) == binding["cpu_bandwidth"], "Final effective CPU quota chain changed")
+                events = stock.cgroup_events(path / "memory.events")
+                stock.must(not any(events.get(key, 0) - baseline.get(key, 0) for key in stock.LIMIT_EVENTS)
+                           and stock.integer(path / "memory.swap.current") == 0, "Observed final swap, memory limit or OOM event")
+            except FileNotFoundError as error:
+                if (not inherited or unknown or thread_closure["scope_remaining"]
+                        or not leaf_read_disappeared(error, path, binding)
+                        or not verified_shutdown(path, binding, known, known_threads, pending)):
+                    raise
+                thread_closure["scope_present"] = False
         stock.must(not remaining and not unknown, "Observed scope or known process survives")
+        stock.must(not thread_closure["known_remaining"] and not thread_closure["scope_remaining"],
+                   "Observed scope thread or known thread survives")
         stock.must(stock.identity_live(binding["holder"]) and
                    stock.member_group(binding["holder"]["pid"]) != binding["group"], "Holder lost before observer closure")
         stock.must(terminal.resolve(strict=True) == terminal and terminal.is_file(),
@@ -218,8 +375,13 @@ def closure(root, path, binding, pin, known, baseline, issue):
             "evidence": evidence, "status": "observed_clear" if issue is None else "held", "issue": issue,
             **{key: binding[key] for key in ("unit", "invocation_id", "cgroup_device", "cgroup_inode",
                                              "group", "supervisor", "observer")}, **stock.clocks()}
-    if binding.get("affinity_policy") == stock.TASKSET_POLICY:
-        body.update({key: binding[key] for key in ("affinity_policy", "affinity_launcher_sha256", "affinity_guard_sha256")})
+    if inherited:
+        thread_closure.update(pending.unresolved())
+        if any(thread_closure[key] for key in ("unresolved_tids", "unresolved_pids")):
+            issue = issue or "An unresolved observed process or thread may survive"
+            body.update(status="held", issue=issue)
+        body.update({key: binding[key] for key in ("affinity_policy", "affinity_launcher_sha256", "affinity_guard_sha256")},
+                    thread_closure=thread_closure)
     return stock.preflight.write_json(root / "closure.json", body), issue is None
 
 
@@ -248,6 +410,7 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
                (affinity_policy == stock.TASKSET_POLICY) == (affinity_launcher is not None),
                "Explicit inherited affinity requires its reviewed waiting launcher")
     self_affinity = stock.lock_taskset(set(cpus)) if affinity_policy == stock.TASKSET_POLICY else None
+    pending = PendingMembers()
     direct = unit_state(unit)
     name = direct["ControlGroup"]
     parsed = PurePosixPath(name)
@@ -259,10 +422,11 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
     scope_limits(path, info.st_dev, info.st_ino, affinity_policy)
     supervisor = process_identity(int(direct["MainPID"]))
     observer = process_identity(os.getpid())
+    members = pending.processes(path) if affinity_policy == stock.TASKSET_POLICY else read_members(path)
     stock.must(len({supervisor["pid"], observer["pid"], holder["pid"]}) == 3
                and stock.identity_live(holder) and stock.member_group(holder["pid"]) != name
                and stock.member_group(observer["pid"]) != name
-               and stock.member_group(supervisor["pid"]) == name and read_members(path) == {supervisor["pid"]},
+               and stock.member_group(supervisor["pid"]) == name and members == {supervisor["pid"]},
                "Require sole supervisor under observation and live external holder and observer")
     baseline = stock.cgroup_events(path / "memory.events")
     stock.must(not any(baseline.get(key, 0) for key in stock.LIMIT_EVENTS),
@@ -274,7 +438,8 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
     if affinity_policy == stock.TASKSET_POLICY:
         authenticated_waiting_launcher(supervisor, affinity_launcher)
         main_affinity = stock.locked_threads(supervisor["pid"], set(stock.CPUS), 1, start_ticks=supervisor["start_ticks"])
-        stock.must(main_affinity["sampled_threads"] == 1 and main_affinity["vanished_threads"] == 0,
+        stock.must(main_affinity["sampled_threads"] == 1 and main_affinity["vanished_threads"] == 0
+                   and pending.threads(path) == {supervisor["pid"]},
                    "Trusted waiting bootstrap must be one locked thread at independent admission")
         binding.update(affinity_policy=affinity_policy, supervisor_affinity_filters=main_affinity["minimum_seccomp_filters"],
                        observer_affinity_filters=self_affinity["minimum_seccomp_filters"],
@@ -284,11 +449,12 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
     binding.update(stock.clocks())
     pin = stock.preflight.digest(stock.preflight.canonical(binding))
     known = {(supervisor["pid"], supervisor["start_ticks"])}
+    known_threads = set()
     end = monotonic_ns() + duration * stock.NS
     issue = None
     root.mkdir(mode=0o700)
     with (root / "observations.jsonl").open("xb") as ledger:
-        details = watch_sample(unit, path, binding, baseline, known)
+        details = supervised_watch(unit, path, binding, baseline, known, known_threads, pending)
         stock.must(not details["unknown"] and not details["escaped"], "Unexpected process at independent admission")
         publish_watch(root, ledger, pin, None, details)
         stock.preflight.write_json(root / "admission.json", binding)
@@ -299,16 +465,15 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
                 break
             details = {}
             try:
-                details = watch_sample(unit, path, binding, baseline, known)
+                details = supervised_watch(unit, path, binding, baseline, known, known_threads, pending)
                 if details["unknown"] or details["escaped"]:
                     issue = issue or "Unknown or migrated process observed"
             except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
-                if not stock.identity_live(supervisor) and (affinity_policy is None or
-                                                             isinstance(error, (FileNotFoundError, ProcessLookupError))):
+                if isinstance(error, VerifiedShutdown) or (affinity_policy is None and not stock.identity_live(supervisor)):
                     break
                 issue = issue or (str(error) if isinstance(error, stock.SupervisorError) else type(error).__name__)
             publish_watch(root, ledger, pin, issue, details)
-    return closure(root, path, binding, pin, known, baseline, issue)
+    return closure(root, path, binding, pin, known, baseline, issue, known_threads, pending)
 
 
 def main():

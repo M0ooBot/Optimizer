@@ -1,6 +1,7 @@
 """Synthetic observer checks with no systemd, real cgroup, or live process queries."""
 
 from copy import deepcopy
+import errno
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -65,10 +66,11 @@ class ObserverControls(TestCase):
               patch.object(observer, "record_member", side_effect=lambda pid, _: rows[pid]),
               patch.object(observer.stock, "identity_live", return_value=True),
               patch.object(observer.stock, "member_group", return_value="/external")):
-            unknown, moved, affinity = observer.watch_members(Path("/synthetic"), binding, known)
+            unknown, moved, affinity, census = observer.watch_members(Path("/synthetic"), binding, known)
             self.assertEqual(unknown, [{"pid": 103, "start_ticks": 79}])
             self.assertEqual(moved, [{"pid": 102, "start_ticks": 78}])
             self.assertEqual(affinity, {})
+            self.assertIsNone(census)
 
     def test_waiting_launcher_needs_exact_source_command_and_process_identity(self):
         with TemporaryDirectory() as directory:
@@ -103,35 +105,155 @@ class ObserverControls(TestCase):
                 with self.assertRaisesRegex(ValueError, "bytes changed"):
                     observer.authenticated_waiting_launcher(identity, binding | {"sha256": PIN})
 
-    def test_fallback_observer_checks_all_scope_members_and_binds_the_live_thread_sample(self):
-        known = {(101, 77)}
+    def test_thread_census_reconciles_zombie_leader_to_live_sibling(self):
+        known, known_threads = {(101, 77), (103, 79)}, set()
+        pending = observer.PendingMembers()
         binding = {"group": "/job", "supervisor": {"pid": 101, "start_ticks": 77},
                    "affinity_policy": observer.stock.TASKSET_POLICY, "supervisor_affinity_filters": 2}
-        rows = {101: {"ppid": 1, "start_ticks": 77}, 103: {"ppid": 101, "start_ticks": 79}}
-        with (patch.object(observer, "read_members", return_value=set(rows)),
-              patch.object(observer, "record_member", side_effect=lambda pid, _: rows[pid]),
-              patch.object(observer.stock, "locked_threads", return_value={}) as threads):
-            unknown, escaped, seen = observer.watch_members(Path("/synthetic"), binding, known)
+        procs = {101: {"ppid": 1, "start_ticks": 77}, 103: {"ppid": 101, "start_ticks": 79}}
+        threads = {101: {"tid": 101, "tgid": 101, "start_ticks": 77, "leader_start_ticks": 77},
+                   104: {"tid": 104, "tgid": 103, "start_ticks": 80, "leader_start_ticks": 79}}
+        with (patch.object(observer, "read_members", return_value={101}),
+              patch.object(observer, "read_threads", return_value={101, 104}),
+              patch.object(observer, "record_member", side_effect=lambda pid, _: procs[pid]),
+              patch.object(observer, "record_thread", side_effect=lambda tid, _: threads[tid] |
+                           {"cpu_affinity": observer.stock.CPUS, "seccomp_filters": 3})):
+            unknown, escaped, seen, census = observer.watch_members(Path("/synthetic"), binding, known, known_threads, pending)
             self.assertEqual((unknown, escaped, set(seen)), ([], [], {"101", "103"}))
-            self.assertEqual({call.args[0] for call in threads.call_args_list}, {101, 103})
-            threads.side_effect = observer.stock.SupervisorError("taskset drift")
-            with self.assertRaisesRegex(ValueError, "taskset drift"):
-                observer.watch_members(Path("/synthetic"), binding, known)
+            self.assertEqual(census["observed_pids"], [101])
+            self.assertEqual({item["tid"] for item in census["members"]}, {101, 104})
+            self.assertEqual(known_threads, {(101, 77), (104, 80)})
+            self.assertEqual((pending.tids, pending.pids), (set(), set()))
 
-    def test_fallback_census_retries_churn_and_rejects_unidentified_survivors(self):
+    def test_fallback_census_retries_thread_churn_and_rejects_unidentified_survivors(self):
         root = {"pid": 101, "start_ticks": 77}
         binding = {"supervisor": root, "group": "/job", "affinity_policy": observer.stock.TASKSET_POLICY,
                    "supervisor_affinity_filters": 2}
-        rows = {101: {"ppid": 1, "start_ticks": 77}, 103: {"ppid": 101, "start_ticks": 79}}
-        with (patch.object(observer, "read_members", side_effect=[{101}, {101, 103}, {101, 103}]),
-              patch.object(observer, "record_member", side_effect=lambda pid, _: rows[pid]),
-              patch.object(observer.stock, "locked_threads", return_value={})):
-            unknown, escaped, affinity = observer.watch_members(Path("/synthetic"), binding, {(101, 77)})
-            self.assertEqual((unknown, escaped, set(affinity)), ([], [], {"101", "103"}))
-        with (patch.object(observer, "read_members", return_value={101, 103}),
-              patch.object(observer, "record_member", side_effect=lambda pid, _: rows.get(pid) if pid == 101 else None)):
+        row = {"ppid": 1, "start_ticks": 77}
+
+        def thread(tid, _):
+            return {"tid": tid, "tgid": 101, "start_ticks": 77 if tid == 101 else 80, "leader_start_ticks": 77,
+                    "cpu_affinity": observer.stock.CPUS, "seccomp_filters": 3}
+
+        with (patch.object(observer, "read_members", return_value={101}),
+              patch.object(observer, "read_threads", side_effect=[{101, 102}, {101, 103}, {101, 103}, {101, 103}]),
+              patch.object(observer, "record_member", return_value=row),
+              patch.object(observer, "record_thread", side_effect=lambda tid, b: thread(tid, b) if tid != 102 else None),
+              patch.object(observer.stock, "live_process", return_value=None)):
+            unknown, escaped, affinity, census = observer.watch_members(Path("/synthetic"), binding, {(101, 77)}, set())
+            self.assertEqual((unknown, escaped, set(affinity)), ([], [], {"101"}))
+            self.assertEqual(census["attempts"], 2)
+            self.assertEqual(census["retired_tids"], [102])
+        with (patch.object(observer, "read_members", return_value={101}),
+              patch.object(observer, "read_threads", return_value={101, 103}),
+              patch.object(observer, "record_member", return_value=row),
+              patch.object(observer, "record_thread", side_effect=lambda tid, b: thread(tid, b) if tid == 101 else None)):
             with self.assertRaisesRegex(ValueError, "could not be identified"):
-                observer.watch_members(Path("/synthetic"), binding, {(101, 77)})
+                observer.watch_members(Path("/synthetic"), binding, {(101, 77)}, set())
+
+    def test_direct_tid_check_does_not_depend_on_the_leader_task_directory(self):
+        import_status = "Tgid: 103\nNoNewPrivs: 1\nSeccomp: 2\nSeccomp_filters: 3\n"
+        binding = {"group": "/job", "supervisor_affinity_filters": 2}
+        with (patch.object(Path, "read_text", autospec=True, return_value=import_status) as read,
+              patch.object(observer.stock, "live_process", side_effect=lambda pid: (79, "Z") if pid == 103 else (80, "S")),
+              patch.object(observer.stock, "member_group", return_value="/job"),
+              patch.object(observer.os, "sched_getaffinity", return_value=set(observer.stock.CPUS), create=True) as get):
+            row = observer.record_thread(104, binding)
+            self.assertEqual(row["tgid"], 103)
+            self.assertEqual(row["leader_start_ticks"], 79)
+            read.assert_called_once_with(Path("/proc/104/status"))
+            get.assert_called_once_with(104)
+            get.return_value = set(observer.stock.CPUS) | {8}
+            with self.assertRaisesRegex(ValueError, "invalid affinity"):
+                observer.record_thread(104, binding)
+
+    def test_shutdown_waives_only_bound_leaf_disappearance_with_no_known_survivors(self):
+        path = Path("/synthetic-retired-cgroup")
+        binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "affinity_policy": observer.stock.TASKSET_POLICY}
+        def missing(file):
+            return FileNotFoundError(errno.ENOENT, "synthetic missing read", str(file))
+        with (patch.object(observer.stock, "identity_live", return_value=False) as alive,
+              patch.object(observer, "watch_sample", side_effect=missing(path / "memory.current")) as sample):
+            with self.assertRaises(observer.VerifiedShutdown):
+                observer.supervised_watch(UNIT, path, binding, {}, {(101, 77)}, {(104, 80)})
+            sample.side_effect = missing(Path("/proc/self/status"))
+            with self.assertRaises(FileNotFoundError):
+                observer.supervised_watch(UNIT, path, binding, {}, {(101, 77)}, {(104, 80)})
+            sample.side_effect = missing(path / "memory.current")
+            alive.side_effect = lambda record: record["pid"] == 104
+            with self.assertRaises(FileNotFoundError):
+                observer.supervised_watch(UNIT, path, binding, {}, {(101, 77)}, {(104, 80)})
+
+    def test_census_holds_a_live_pid_observed_only_in_the_first_membership_read(self):
+        path = Path("/synthetic")
+        stock = observer.stock
+        binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "group": "/job",
+                   "affinity_policy": stock.TASKSET_POLICY, "supervisor_affinity_filters": 2}
+        thread = {"tid": 101, "start_ticks": 77, "tgid": 101, "leader_start_ticks": 77,
+                  "cpu_affinity": stock.CPUS, "seccomp_filters": 2}
+        for live_state in ("S", "Z", None):
+            pending = observer.PendingMembers()
+            with (patch.object(observer, "read_threads", return_value={101}),
+                  patch.object(observer, "read_members", side_effect=[{101, 103}, {101}]),
+                  patch.object(observer, "record_thread", return_value=thread),
+                  patch.object(observer, "record_member", side_effect=lambda pid, _: {"start_ticks": 77, "ppid": 1}
+                               if pid == 101 else None),
+                  patch.object(stock, "live_process", return_value=(80, live_state) if live_state else None)):
+                with self.subTest(live_state=live_state):
+                    if live_state:
+                        with self.assertRaisesRegex(ValueError, "could not be reconciled"):
+                            observer.thread_census(path, binding, set(), pending)
+                        self.assertEqual(pending.pids, {103})
+                    else:
+                        owners, _, _ = observer.thread_census(path, binding, set(), pending)
+                        self.assertEqual(set(owners), {101})
+                        self.assertEqual(pending.pids, set())
+
+    def test_leaf_disappearance_preserves_raw_members_until_resolved(self):
+        stock = observer.stock
+        path = Path("/synthetic-retired-cgroup")
+        binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "affinity_policy": stock.TASKSET_POLICY,
+                   "unit": UNIT, "invocation_id": PIN[:32], "group": "/job", "cgroup_device": 1, "cgroup_inode": 2,
+                   "output": "/synthetic-output", "observer": {"pid": 105, "start_ticks": 92}, "cpu_bandwidth": [],
+                   "affinity_launcher_sha256": PIN, "affinity_guard_sha256": PIN}
+
+        def watch(_unit, scope, admitted, _baseline, _known, threads, pending):
+            return observer.thread_census(scope, admitted, threads, pending)
+
+        for survivor, state, waived in ((104, "S", False), (103, "Z", False), (None, None, True)):
+            pending = observer.PendingMembers()
+            error = FileNotFoundError(errno.ENOENT, "simulated shutdown", str(path / "cgroup.threads"))
+            with (patch.object(observer, "read_threads", side_effect=[{104}, error]),
+                  patch.object(observer, "read_members", return_value={103}),
+                  patch.object(observer, "record_thread", return_value=None),
+                  patch.object(observer, "record_member", return_value=None),
+                  patch.object(observer, "watch_sample", side_effect=watch),
+                  patch.object(stock, "live_process", side_effect=lambda pid: (80, state) if pid == survivor else None)):
+                with self.subTest(survivor=survivor):
+                    expected_error = observer.VerifiedShutdown if waived else FileNotFoundError
+                    with self.assertRaises(expected_error):
+                        observer.supervised_watch(UNIT, path, binding, {}, set(), set(), pending)
+                    self.assertEqual(pending.tids, {104})
+                    self.assertEqual(pending.pids, {103})
+                    if not waived:
+                        with TemporaryDirectory() as directory:
+                            root = Path(directory)
+                            digest, clean = observer.closure(root, path, binding, PIN, set(), {}, None, pending=pending)
+                            self.assertFalse(clean)
+                            proof = stock.preflight.read_json(root / "closure.json", digest)["thread_closure"]
+                            self.assertEqual(proof["unresolved_tids"], [104] if survivor == 104 else [])
+                            self.assertEqual(proof["unresolved_pids"], [103] if survivor == 103 else [])
+
+    def test_first_raw_thread_read_is_retained_before_process_membership_io(self):
+        path = Path("/synthetic-retired-cgroup")
+        binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "affinity_policy": observer.stock.TASKSET_POLICY}
+        pending = observer.PendingMembers()
+        error = FileNotFoundError(errno.ENOENT, "simulated shutdown", str(path / "cgroup.procs"))
+        with (patch.object(observer, "read_threads", return_value={104}),
+              patch.object(observer, "read_members", side_effect=error)):
+            with self.assertRaises(FileNotFoundError):
+                observer.thread_census(path, binding, set(), pending)
+            self.assertEqual(pending.tids, {104})
 
     def test_fallback_unit_query_exit_is_a_race_only_after_exact_main_identity_is_gone(self):
         binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "affinity_policy": observer.stock.TASKSET_POLICY}
@@ -215,6 +337,32 @@ class ObserverControls(TestCase):
                             with self.assertRaisesRegex(ValueError, "affinity|Thread"):
                                 stock.review_observer_closure(profile, terminal, terminal_sha, close_sha)
                     (obs / "closure.json").unlink()
+
+    def test_terminal_cgroup_thread_and_previously_observed_sibling_each_hold(self):
+        stock = observer.stock
+        binding = {"supervisor": {"pid": 101, "start_ticks": 77}, "affinity_policy": stock.TASKSET_POLICY,
+                   "unit": UNIT, "invocation_id": PIN[:32], "group": "/job", "cgroup_device": 1, "cgroup_inode": 2,
+                   "output": "/synthetic-output", "observer": {"pid": 105, "start_ticks": 92}, "cpu_bandwidth": [],
+                   "affinity_launcher_sha256": PIN, "affinity_guard_sha256": PIN}
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "retiring-leaf"
+            with (patch.object(stock, "identity_live", side_effect=lambda record: record["pid"] == 104),
+                  patch.object(observer, "bound_scope_present", return_value=False)):
+                digest, clean = observer.closure(root, path, binding, PIN, {(101, 77)}, {}, None, {(104, 80)})
+            self.assertFalse(clean)
+            proof = stock.preflight.read_json(root / "closure.json", digest)
+            self.assertEqual(proof["thread_closure"]["known_remaining"], [104])
+            (root / "closure.json").unlink()
+            with (patch.object(stock, "identity_live", return_value=False), patch.object(observer, "scope_limits"),
+                  patch.object(observer, "bound_scope_present", return_value=True),
+                  patch.object(observer, "read_threads", return_value={104}), patch.object(observer, "read_members", return_value=set()),
+                  patch.object(stock, "cpu_bandwidth", return_value=[]), patch.object(stock, "cgroup_events", return_value={}),
+                  patch.object(stock, "integer", return_value=0)):
+                digest, clean = observer.closure(root, path, binding, PIN, {(101, 77)}, {}, None)
+            self.assertFalse(clean)
+            proof = stock.preflight.read_json(root / "closure.json", digest)
+            self.assertEqual(proof["thread_closure"]["scope_remaining"], [104])
 
     def test_completed_supervisor_needs_exact_independent_closure(self):
         with TemporaryDirectory() as directory:
