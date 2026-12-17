@@ -1,0 +1,1 @@
+{"block": "C-STORAGE-02", "outcomes": [{"method": "archive", "status": "verified_offline"}, {"method": "chunked", "status": "verified_offline"}, {"method": "dedup", "status": "verified_offline"}, {"method": "incremental", "status": "verified_offline"}]}
