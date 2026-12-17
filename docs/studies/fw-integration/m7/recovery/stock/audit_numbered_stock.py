@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import stat
@@ -93,7 +94,7 @@ def comparison_inputs(archive, manifest):
 
 
 def original_completion(archive, refs, scope, plan, approval, request, terminal, observer, observer_sha,
-                        terminal_sha, clock, release, archive_manifest):
+                        terminal_sha, clock, release, archive_manifest, operator_closure, sameboot):
     holder = plan["holder"]
     require(holder == request["holder"] and scope["holder"]["pid"] == holder["pid"] == clock["holder_pid"]
          and scope["holder"]["start_ticks"] == holder["start_ticks"] == clock["holder_start_ticks"]
@@ -131,6 +132,19 @@ def original_completion(archive, refs, scope, plan, approval, request, terminal,
          and cleanup["observer_closure_sha256"] == observer_sha and cleanup["pidfd_observed_sha256"] == proof_pin
          and cleanup["boot_id"] == exited["boot_id"] and cleanup["source_scope"] == scope["group"],
          "Original Linux native terminal, admission, observer and outside exit/absence do not join")
+    operator_seconds = operator_closure["verified_at_monotonic_s"]
+    after_close = sameboot["after_close"]["epoch"]
+    require(operator_closure["status"] == "observed_clear"
+            and operator_closure["supervisor_receipt_sha256"] == terminal_sha
+            and operator_closure["closure_sha256"] == observer_sha
+            and operator_closure["registration_sha256"] == approval["registration_sha256"]
+            and operator_closure["plan_sha256"] == approval["plan_sha256"] and operator_closure["unit"] == approval["unit"]
+            and operator_closure["observer_admission_sha256"] == approval["observer_admission_sha256"]
+            and operator_closure["operator_request_sha256"] == approval["operator_request_sha256"]
+            and after_close["boot_id"] == exited["boot_id"] == cleanup["boot_id"]
+            and type(operator_seconds) in (int, float) and isfinite(operator_seconds)
+            and observer["at_ns"] / 1e9 <= operator_seconds < clock["monotonic_before_ns"] / 1e9,
+            "Original operator closure belongs to another boot or occurred after outside completion")
     exit_clock = exited["clock"]
     scans = cleanup["scans"]
     require(type(scans) is list and len(scans) == 2
@@ -161,6 +175,9 @@ def original_completion(archive, refs, scope, plan, approval, request, terminal,
          and outside["observer_actual_exit_utc_ns"] <= outside["observer_wait_observed_utc_ns"]
          < shots[0]["utc_ns"] < shots[1]["utc_ns"] <= clock["utc_ns"] <= archive.utc_ns(release["holder_release_utc"]),
          "Completion or release predates an original Windows closure, exit or outside absence")
+    require(terminal["utc_ns"] <= after_close["utc_ns"] <= clock["utc_ns"]
+            and terminal["at_ns"] <= after_close["monotonic_before_ns"] <= after_close["monotonic_after_ns"]
+            <= clock["monotonic_before_ns"], "Original same-boot close is after A outside completion")
     return cleanup_pin, proof_pin
 
 def review_arm(archive, wing, role, refs, proof, source):
@@ -242,9 +259,10 @@ def review_arm(archive, wing, role, refs, proof, source):
     scope = archive.parse(attempt / "observer" / "admission.json", admission_sha)
     closed = archive.parse(attempt / "observer" / "closure.json", linux_closure_sha)
     terminal_receipt = archive.parse(terminal, terminal_sha)
+    operator_closure = archive.parse(attempt / "operator-closure-check.json", clock_evidence["operator"])
     linux_postexit_sha, pidfd_sha = original_completion(
         archive, refs, scope, plan, approval, request, terminal_receipt, closed, linux_closure_sha,
-        terminal_sha, clock, release, archive_manifest)
+        terminal_sha, clock, release, archive_manifest, operator_closure, sameboot)
     number = archive.review(*archived_input)
     require(number["schema"] == "fw-m7-stock-numbered-native-detached-archive-v1"
             and number["status"] == "verified_numbered_windows_evidence"

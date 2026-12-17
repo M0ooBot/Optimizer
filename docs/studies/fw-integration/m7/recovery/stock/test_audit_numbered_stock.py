@@ -39,10 +39,11 @@ class AuditTests(TestCase):
             "archive_input": {"roots": {"attempt": {"path": "/attempt"}, "watch": {"path": "/watch"},
                                         "outside": {"path": "/outside"}},
                               "refs": {"operator_request": "request", "accounting": "accounting", "finish": "finish",
-                                       "closure": "windows-close", "host_exit": "host-exit", "outside_teardown": "outside"}},
+                                       "closure": "windows-close", "host_exit": "host-exit", "outside_teardown": "windows-outside"}},
             "approval": dict(phase="submit", wing="b06", configuration="stock-direct-v1",
                              registration_sha256="registration", observer_admission_sha256="admission",
-                             operator_request_sha256="request", plan_sha256="plan", supervisor=supervisor, invocation_id="invocation"),
+                             operator_request_sha256="request", plan_sha256="plan", supervisor=supervisor,
+                             invocation_id="invocation", unit="unit"),
             "accounting": dict(status="observed_clear", linux_supervisor_terminal_sha256="terminal",
                                linux_observer_closure_sha256="closure"),
             "request": dict(phase="submit", wing="b06", configuration="stock-direct-v1",
@@ -52,7 +53,13 @@ class AuditTests(TestCase):
                              operator_request_sha256="request", approval_sha256="approval", plan_sha256="plan",
                              supervisor_terminal_sha256="terminal", observer_closure_sha256="closure",
                              cohort_sha256="private-cohort", registration_sha256="registration",
-                             windows_accounting_check_sha256="accounting"),
+                             windows_accounting_check_sha256="accounting",
+                             after_close={"epoch": dict(boot_id="boot", utc_ns=10_500_000,
+                                                        monotonic_before_ns=10_550_000, monotonic_after_ns=10_600_000)}),
+            "outside": dict(status="observed_clear", supervisor_receipt_sha256="terminal", closure_sha256="closure",
+                            registration_sha256="registration", plan_sha256="plan", unit="unit",
+                            observer_admission_sha256="admission", operator_request_sha256="request",
+                            verified_at_monotonic_s=.0105),
             "plan": dict(holder=holder.copy(), schema="fw-m7-stock-supervisor-plan-v1", mode="submit",
                          registration_sha256="registration", cgroup={"path": "/scope"},
                          trusted_development={"admission_sha256": "admission"}),
@@ -78,8 +85,8 @@ class AuditTests(TestCase):
             "finish": dict(linux_observer_exit=0, linux_supervisor_terminal_sha256="terminal",
                            linux_observer_closure_sha256="closure", at_unix_ms=4),
             "windows-close": dict(status="observed_clear", linux_finish_sha256="finish", at_unix_ms=5),
-            "host-exit": dict(exit_code=0, exit_unix_ms=6),
-            "outside": dict(observer_actual_exit_code=0, observer_actual_exit_utc_ns=7_000_000,
+             "host-exit": dict(exit_code=0, exit_unix_ms=6),
+            "windows-outside": dict(observer_actual_exit_code=0, observer_actual_exit_utc_ns=7_000_000,
                             observer_wait_observed_utc_ns=8_000_000,
                             samples=[dict(utc_ns=value, known_pid_present=[], unreadable_candidates=0)
                                      for value in (9_000_000, 10_000_000)]),
@@ -175,6 +182,29 @@ class AuditTests(TestCase):
                 self.reseal_current_clock_and_release()
                 with self.assertRaisesRegex(ValueError, message):
                     self.review()
+        self.archive.review.assert_not_called()
+
+    def test_resealed_late_operator_closure_cannot_predate_completion(self):
+        operator = deepcopy(self.documents["outside"])
+        operator["verified_at_monotonic_s"] = .0115
+        pin = sha256(audit.canonical(operator)).hexdigest()
+        self.documents[pin] = operator
+        self.proof["launch_proofs"]["submit"]["operator_closure_sha256"] = pin
+        self.source["supervision"]["submit"]["operator_closure_sha256"] = pin
+        self.documents["native_completion_clock"]["evidence_sha256"]["operator"] = pin
+        self.documents["native_release"]["verified_evidence_sha256"]["operator"] = pin
+        self.reseal_current_clock_and_release()
+        with self.assertRaisesRegex(ValueError, "operator closure.*after outside completion"):
+            self.review()
+        self.archive.review.assert_not_called()
+
+    def test_resealed_premature_monotonic_completion_before_original_operator_check(self):
+        clock = self.documents["native_completion_clock"]
+        clock["monotonic_before_ns"] = 10_300_000
+        clock["monotonic_after_ns"] = 10_350_000
+        self.reseal_current_clock_and_release()
+        with self.assertRaisesRegex(ValueError, "operator closure.*after outside completion"):
+            self.review()
         self.archive.review.assert_not_called()
 
     def test_declared_new_cohort_cannot_relabel_an_old_b06_d1(self):
