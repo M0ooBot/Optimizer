@@ -6,6 +6,8 @@ This is session C for the [parallel plan](../../../FW_SOLVER_PARALLEL_PLAN.md). 
 
 **[TIMED · Reject reduced equivalence and keep legacy as default.](TIMED.md)** All 18 candidate requests completed. Both stock configurations missed the complete CG and delivery targets on both public wings. The reduced configuration changed the governing cases on B06. Direct remains an independent experimental control. No service speedup, six-worker eligibility or release claim follows from these results.
 
+[M7 withheld FREEZE](https://github.com/M0ooBot/Optimizer/commit/1b60bd1b567fd01f505cf1e759d31b3fc1cfb264) after reviewing the [original handoff](https://github.com/M0ooBot/Optimizer/blob/dc38efdb47d0c5111f2cfe3413f48d65d5ecbaee/docs/studies/fw-integration/m9/TIMED.md). [M8 authenticated all 18 saved indexes](https://github.com/M0ooBot/Optimizer/blob/8689a2080f733a5a010cee7178b697b0c275d505/docs/studies/fw-integration/m8/timed/disposition.md) and confirmed the disposition. These repeated runs cover two public designs only. The blind population remains sealed.
+
 | Change or question | Evidence to date | Disposition |
 |---|---|---|
 | Stock reproducibility | [Two clean builds](rebuild/README.md) reproduced the installed binary and the stock link inputs. The original GCC startup objects mattered. | Keep the exact stock digest. No installation changes. |
