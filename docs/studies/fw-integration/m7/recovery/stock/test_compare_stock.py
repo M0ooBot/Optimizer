@@ -216,6 +216,7 @@ class ComparisonTests(unittest.TestCase):
     def test_cli_emits_metric_units_in_the_actual_output_path(self):
         output = BytesIO()
         manifest = dict(schema=compare.COMPARE_INPUT, wing="b19", d1={}, d2={},
+                        registration_cohort_sha256=COMMAND, observer_census_schema=compare.CENSUS_SCHEMA,
                         ui_environment_sha256=COMMAND, ui_runtime_sha256=DECK)
         tree = SimpleNamespace(bound=lambda *_: manifest)
         ui = SimpleNamespace(decode=lambda _: {"wings": {"b19": {"roles": {}}}})
@@ -224,6 +225,8 @@ class ComparisonTests(unittest.TestCase):
                 patch.object(compare.sys, "stdout", SimpleNamespace(buffer=output)), \
                 patch.object(compare, "absolute"), patch.object(compare, "helper", side_effect=(tree, ui)), \
                 patch.object(compare, "blob"), patch.object(compare, "pinned_arm"), \
+                patch.object(compare, "reviewed_replay_sources"), \
+                patch.object(compare, "REGISTRATIONS", ("3" * 40, "stock/renewal.json", COMMAND)), \
                 patch.object(compare, "reviewed_registration_cohort", return_value={"b19-d1": {}, "b19-d2": {}}), \
                 patch.object(compare, "compare_pair", return_value=report):
             compare.main()
@@ -434,8 +437,13 @@ class ComparisonTests(unittest.TestCase):
                               seccomp_filters=3, cpu_affinity=cpus)
             sibling = dict(tid=104, tgid=103, start_ticks=82, leader_start_ticks=81,
                            seccomp_filters=3, cpu_affinity=cpus)
-            census = dict(attempts=1, observed_tids=[101, 102, 104], retired_tids=[102], members=[supervisor, sibling],
-                          observed_pids=[101, 103])
+            census = dict(schema=compare.CENSUS_SCHEMA, attempts=1, observed_tids=[101, 102, 104],
+                          retired_tids=[102], members=[supervisor, sibling], observed_pids=[101, 103],
+                          process_sightings=[101, 103, 107],
+                          retired_processes=[dict(pid=107, start_ticks=None, proof="absent")],
+                          thread_retirements=[dict(tid=102, start_ticks=None, proof="absent", thread_owner=None)],
+                          new_process_owners=[dict(pid=103, start_ticks=81, parent_pid=101, parent_start_ticks=70)],
+                          prior_retirements=dict(processes=[], threads=[]))
             sample = dict(schema="fw-m7-stock-observer-watch-v1", admission_sha256=admission_sha,
                           at_ns=2, status="observed", issue=None, unknown=[], escaped=[],
                           affinity_policy=compare.PROCESS_AFFINITY, cpu_bandwidth=bandwidth,
@@ -443,37 +451,65 @@ class ComparisonTests(unittest.TestCase):
                                            "scope_members": {"101": cpu_row, "103": cpu_row}},
                           thread_census=census, memory_events={k: 0 for k in compare.MEMORY_LIMIT_EVENTS})
             first = dict(sample, at_ns=2, thread_census=dict(census, observed_tids=[101], retired_tids=[],
-                                                             members=[supervisor], observed_pids=[101]),
+                         members=[supervisor], observed_pids=[101], process_sightings=[101],
+                         retired_processes=[], thread_retirements=[], new_process_owners=[]),
                          thread_affinity={"observer": sample["thread_affinity"]["observer"],
                                           "scope_members": {"101": cpu_row}})
             sample["at_ns"] = 3
-            gate = dict(sample, at_ns=6)
-            watch = seal("watch.json", compare.encode(gate))
+            gate = dict(sample, at_ns=6, thread_census=dict(census, new_process_owners=[]))
             receipt = dict(schema="fw-m7-stock-supervisor-result-v1", resource_profile=compare.TRUSTED,
                            observer=profile, independent_closure_required=True, timing_eligible=False,
                            scope={"path": identity["group"], "cpu_affinity": cpus}, at_ns=7, utc_ns=107,
                            result=dict(status="completed", cleanup_verified=True,
                                        final_resource_sample={"independent_observer": gate}))
-            terminal_sha = seal(path, compare.encode(receipt))["sha256"]
             cleared = dict(scope_present=False, known_remaining=[], scope_remaining=[],
                            unresolved_tids=[], unresolved_pids=[])
 
-            def review(samples, closing):
-                ledger = seal("observations.jsonl", b"".join(compare.encode(row) for row in (*samples, gate)))
+            def review(samples, closing, closing_gate=gate):
+                watched = seal("watch.json", compare.encode(closing_gate))
+                result = dict(receipt["result"], final_resource_sample={"independent_observer": closing_gate})
+                terminal = dict(receipt, result=result)
+                bound_terminal = seal(path, compare.encode(terminal))["sha256"]
+                ledger = seal("observations.jsonl", b"".join(compare.encode(row) for row in (*samples, closing_gate)))
                 closed = dict(schema="fw-m7-stock-observer-closure-v1", status="observed_clear", issue=None,
                               processes_remaining=[], admission_sha256=admission_sha, terminal_path=str(path),
-                              terminal_sha256=terminal_sha, evidence={"admission.json": admission, "watch.json": watch,
+                              terminal_sha256=bound_terminal, evidence={"admission.json": admission, "watch.json": watched,
                                                                       "observations.jsonl": ledger},
                               thread_closure=closing, at_ns=8, utc_ns=108, **identity, **policy)
                 pin = seal("closure.json", compare.encode(closed))["sha256"]
-                return compare.reviewed_phase_terminal(receipt, dict(sha256=terminal_sha, closure_sha256=pin),
+                return compare.reviewed_phase_terminal(terminal, dict(sha256=bound_terminal, closure_sha256=pin),
                                                        path, compare.review_closure)
 
             expected = (compare.TRUSTED, {"at_ns": 8, "utc_ns": 108})
             self.assertEqual(review([first, sample], cleared), expected)
+            ephemeral = dict(first, at_ns=3, thread_census=dict(first["thread_census"],
+                observed_tids=[101, 106, 108], retired_tids=[106, 108],
+                retired_processes=[dict(pid=106, start_ticks=76, proof="group-pidfd-exited")],
+                thread_retirements=[
+                    dict(tid=106, start_ticks=76, proof="zombie", thread_owner={"tgid": 106, "leader_start_ticks": 76}),
+                    dict(tid=108, start_ticks=78, proof="zombie", thread_owner=None)],
+                new_process_owners=[dict(pid=106, start_ticks=76, parent_pid=101, parent_start_ticks=70)]))
+            self.assertEqual(review([first, ephemeral, dict(sample, at_ns=4)], cleared), expected)
+            with self.assertRaisesRegex(compare.ComparisonError, "contradictory retired thread ownership"):
+                wrong = deepcopy(ephemeral)
+                wrong["thread_census"]["thread_retirements"][0]["thread_owner"] = {
+                    "tgid": 101, "leader_start_ticks": 70}
+                review([first, wrong, dict(sample, at_ns=4)], cleared)
             for altered in (
                     {key: value for key, value in sample.items() if key != "thread_census"},
                     dict(sample, thread_census=dict(census, retired_tids=[])),
+                    dict(sample, thread_census=dict(census, schema="fw-m7-stock-thread-census-v1")),
+                    dict(sample, thread_census=dict(census, process_sightings=[101, 103])),
+                    dict(sample, thread_census=dict(census, thread_retirements=[])),
+                    dict(sample, thread_census=dict(census, new_process_owners=[])),
+                    dict(sample, thread_census=dict(census, new_process_owners=[
+                        dict(pid=103, start_ticks=81, parent_pid=99, parent_start_ticks=70)])),
+
+                    dict(sample, thread_census=dict(census, retired_processes=[dict(pid=107, start_ticks=None,
+                                                                                  proof="group-pidfd-exited")])),
+                    dict(sample, thread_census=dict(census, thread_retirements=[dict(tid=102, start_ticks=1,
+                                                                                  proof="group-pidfd-exited",
+                                                                                  thread_owner=None)])),
                     dict(sample, thread_census=dict(census, observed_pids=[101, 106])),
                     dict(sample, thread_census=dict(census, members=[supervisor, supervisor, sibling])),
                     dict(sample, thread_census=dict(census, members=[supervisor, dict(sibling, seccomp_filters=2)])),
@@ -491,20 +527,43 @@ class ComparisonTests(unittest.TestCase):
                 review([first, dict(sample, thread_census=conflict)], cleared)
             changed_owner = dict(sibling, tgid=106)
             moving = dict(sample, at_ns=4, thread_census=dict(census, members=[supervisor, changed_owner],
-                                                             observed_pids=[101, 106]),
+                                                             observed_pids=[101, 106],
+                                                             process_sightings=[101, 106, 107],
+                                                             new_process_owners=[dict(pid=106, start_ticks=81,
+                                                                                      parent_pid=101,
+                                                                                      parent_start_ticks=70)]),
                           thread_affinity={"observer": sample["thread_affinity"]["observer"],
                                            "scope_members": {"101": cpu_row, "106": cpu_row}})
-            with self.assertRaisesRegex(compare.ComparisonError, "persistent thread identity"):
+            with self.assertRaisesRegex(compare.ComparisonError, "persistent thread identity|prior retirements"):
                 review([first, sample, moving], cleared)
-            retired = dict(first, at_ns=4, thread_census=dict(first["thread_census"],
-                                                              observed_tids=[101, 104], retired_tids=[104]))
-            with self.assertRaisesRegex(compare.ComparisonError, "retired thread identity"):
+
+            def retire(pid_ticks, tid_ticks):
+                return dict(first, at_ns=4, thread_census=dict(first["thread_census"], prior_retirements={
+                    "threads": [dict(tid=104, start_ticks=tid_ticks, proof="zombie",
+                                     thread_owner={"tgid": 103, "leader_start_ticks": pid_ticks})],
+                    "processes": [dict(pid=103, start_ticks=pid_ticks, proof="group-pidfd-exited")]}))
+
+            retired = retire(81, 82)
+            with self.assertRaisesRegex(compare.ComparisonError, "retired process or thread identity"):
                 review([first, sample, retired], cleared)
+            with self.assertRaisesRegex(compare.ComparisonError, "prior retirements"):
+                review([first, sample, dict(first, at_ns=4)], cleared)
+            with self.assertRaisesRegex(compare.ComparisonError, "prior retirements"):
+                review([first, sample, retire(81, 83)], cleared)
+
             old_incarnation = dict(sibling, start_ticks=80, leader_start_ticks=79)
-            before_reuse = dict(sample, thread_census=dict(census, members=[supervisor, old_incarnation]))
-            # The same numeric TID and leader PID now have different start ticks.
-            self.assertEqual(review([first, before_reuse, retired], cleared), expected)
-            self.assertEqual(review([first, before_reuse], cleared), expected)
+            before_reuse = dict(sample, thread_census=dict(census, members=[supervisor, old_incarnation],
+                                new_process_owners=[dict(pid=103, start_ticks=79, parent_pid=101,
+                                                         parent_start_ticks=70)]))
+            # Recycled numeric identities with greater start ticks are allowed after explicit retirement.
+            self.assertEqual(review([first, before_reuse, retire(79, 80)], cleared, dict(sample, at_ns=6)), expected)
+            with self.assertRaisesRegex(compare.ComparisonError, "prior retirements"):
+                review([first, before_reuse], cleared)
+
+            for invalid in (dict(sample, status="held"), dict(sample, unknown=[{}]),
+                            dict(sample, admission_sha256=COMMAND)):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    review([first, invalid], cleared)
             with self.assertRaisesRegex(compare.ComparisonError, "memory event counters"):
                 review([first, dict(sample, memory_events={"max": 0, "oom": 1, "oom_kill": 0})], cleared)
             for key in ("known_remaining", "scope_remaining", "unresolved_tids", "unresolved_pids"):
@@ -534,14 +593,95 @@ class ComparisonTests(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(compare.ComparisonError, reason):
                 verify(sample)
 
-    def test_reviewed_registrations_bind_each_arm_to_the_published_deployment(self):
-        raw = (compare.ROOT / compare.STUDY / compare.REGISTRATIONS[1]).read_bytes()
-        self.assertEqual(compare.digest(raw), compare.REGISTRATIONS[2])
-        with patch.object(compare, "blob", return_value=raw) as load:
-            registrations = compare.reviewed_registration_cohort("pinned-git", json.loads)
-        load.assert_called_once_with("pinned-git", compare.REGISTRATIONS)
-        self.assertEqual(len(registrations), 4)
-        self.assertEqual(len({item["deployment_sha256"] for item in registrations.values()}), 1)
+    def test_v2_replay_guards_group_ownership_and_generation(self):
+        first = {(101, 70): (101, 70), (104, 84): (103, 81)}
+        start = {(101, 70), (103, 81)}
+        empty = dict(threads={}, processes={})
+        root = {(101, 70): (101, 70)}
+        parents = {(103, 81): (101, 70)}
+        supervisor = {"pid": 101, "start_ticks": 70}
+
+        def initial():
+            replay = compare.CensusReplay(supervisor)
+            replay.join(first, start, empty, empty, parents)
+            return replay
+
+        # A leader TID can retire while a sibling keeps the group live.
+        leader = {(103, 81): (103, 81)}
+        replay = compare.CensusReplay(supervisor)
+        replay.join(first | leader, start, empty, empty, parents)
+        replay.join(first, start, empty, dict(threads={103: (81, (103, 81))}, processes={}), {})
+        with self.assertRaisesRegex(compare.ComparisonError, "restores a retired"):
+            replay.join(first | leader, start, empty, empty, {})
+
+        shutdown = dict(threads={104: (84, (103, 81))}, processes={103: (81, None)})
+        for prior, intra, current, groups, owner_rows, expected in (
+                (shutdown, empty, root | {(104, 89): (104, 89)}, {(101, 70), (104, 89)},
+                 {(104, 89): (101, 70)}, "contradictory task ID"),
+                (empty, dict(threads={}, processes={104: (84, None)}), first, start, {(104, 84): (101, 70)},
+                 "contradictory process and thread"),
+                (empty, dict(threads={103: (79, None)}, processes={}), first, start, {}, "contradictory task ID"),
+                (empty, empty, root | {(104, 84): (101, 70)}, start, {}, "changes the owner"),
+                (dict(threads={104: (84, (101, 70))}, processes={103: (81, None)}), empty, root, set(root), {},
+                 "prior retirements"),
+                (shutdown, dict(threads={104: (84, (101, 70))}, processes={}), root, set(root), {},
+                 "conflicting same-sample and prior thread ownership")):
+            with self.subTest(prior=prior, intra=intra), self.assertRaisesRegex(compare.ComparisonError, expected):
+                initial().join(current, groups, intra, prior, owner_rows)
+
+        replay = initial()
+        replay.join(root, set(root), empty, shutdown, {})
+        with self.assertRaisesRegex(compare.ComparisonError, "restores a retired"):
+            replay.join(root | {(103, 81): (101, 70)}, set(root), empty, empty, {})
+        with self.assertRaisesRegex(compare.ComparisonError, "contradictory task ID"):
+            replay.join(root | {(104, 82): (101, 70)}, set(root), empty, empty, {})
+        replay.join(root | {(104, 87): (101, 70)}, set(root), empty, empty, {})
+
+    def test_v2_replay_demands_rooted_witness_for_owned_same_sample_exit(self):
+        origin = (101, 70)
+        parent, child = (107, 72), (109, 74)
+        live = {origin: origin}
+        empty = dict(threads={}, processes={})
+        exited = dict(processes={107: (72, None), 109: (74, None)},
+                      threads={109: (74, child), 111: (80, None)})
+
+        def initial():
+            replay = compare.CensusReplay({"pid": origin[0], "start_ticks": origin[1]})
+            replay.join(live, {origin}, empty, empty, {})
+            return replay
+
+        valid = {parent: origin, child: parent}
+        replay = initial()
+        replay.join(live, {origin}, exited, empty, valid)
+        replay.join(live, {origin}, exited, empty, {})
+        for forged in ({}, {parent: (101, 68), child: parent}, {parent: child, child: parent}):
+            with self.subTest(forged=forged), self.assertRaisesRegex(compare.ComparisonError, "process lineage"):
+                initial().join(live, {origin}, exited, empty, forged)
+        with self.assertRaisesRegex(compare.ComparisonError, "retired thread ownership"):
+            initial().join(live, {origin}, exited | {"threads": {111: (80, (104, 72))}}, empty, valid)
+
+    def test_reviewed_registrations_bind_the_exact_renewal_and_lineage(self):
+        original_pin = compare.ORIGINAL_REGISTRATIONS
+        raw = (compare.ROOT / compare.STUDY / original_pin[1]).read_bytes()
+        self.assertEqual(compare.digest(raw), original_pin[2])
+        original = json.loads(raw)
+        arms = {arm: {key: row[key] for key in compare.REGISTRATION_FIELDS[:-1]}
+                | {"deployment_sha256": original["deployment_sha256"]} for arm, row in original["arms"].items()}
+        renewal_pin = ("3" * 40, "stock/renewal.json", COMMAND)
+        renewal = dict(schema=compare.RENEWAL_SCHEMA, prior_cohort_sha256=original_pin[2], arms=deepcopy(arms))
+        renewal["arms"]["b06-d1"].update(registration_sha256=TOTALS, prepared_sha256=DENSE,
+                                        preview_receipt_sha256=STABILITY)
+
+        def verify(value):
+            with patch.object(compare, "REGISTRATIONS", renewal_pin), \
+                    patch.object(compare, "blob", side_effect=[raw, compare.encode(value)]) as load:
+                registrations = compare.reviewed_registration_cohort("pinned-git", json.loads)
+            self.assertEqual([call.args for call in load.call_args_list],
+                             [("pinned-git", original_pin), ("pinned-git", renewal_pin)])
+            return registrations
+
+        registrations = verify(renewal)
+        self.assertEqual(registrations, renewal["arms"])
         for wing in ("b06", "b19"):
             direct, corrected = (registrations[f"{wing}-{mode}"] for mode in ("d1", "d2"))
             compare.verify_registration(direct, direct)
@@ -551,12 +691,51 @@ class ComparisonTests(unittest.TestCase):
                 with self.subTest(wing=wing, field=field), self.assertRaisesRegex(compare.ComparisonError,
                                                                                   "reviewed registration"):
                     compare.verify_registration(direct | {field: DECK}, direct)
+        for value in (dict(renewal, prior_cohort_sha256=DECK), dict(renewal, arms=arms),
+                      dict(renewal, arms=renewal["arms"] | {"b06-d2": arms["b06-d2"] | {"prepared_sha256": DECK}}),
+                      dict(renewal, arms=renewal["arms"] | {"b06-d1": renewal["arms"]["b06-d1"]
+                                                                        | {"deployment_sha256": DECK}})):
+            with self.subTest(value=value), self.assertRaises(compare.ComparisonError):
+                verify(value)
+
+    def test_pinned_renewal_reconciles_all_four_published_registrations(self):
+        pins = (compare.ORIGINAL_REGISTRATIONS, compare.REGISTRATIONS)
+        blobs = [(compare.ROOT / compare.STUDY / pin[1]).read_bytes() for pin in pins]
+        self.assertEqual([compare.digest(raw) for raw in blobs], [pin[2] for pin in pins])
+        with patch.object(compare, "blob", side_effect=blobs):
+            registrations = compare.reviewed_registration_cohort("pinned-git", json.loads)
+        self.assertEqual({arm: row["registration_sha256"] for arm, row in registrations.items()}, {
+            "b06-d1": "db295908ee6ef98d13be4d6460188acfc275d4330a967956b48171dc4fc26f1c",
+            "b06-d2": "7cb07d10b9b4ad2a5c77ffd3beac2b81e8ed77e0edb9cb390568120b6e4819c6",
+            "b19-d1": "5e60c9251477291def0dd87b1c22e49e727696a91922f6747c72a2774f9f6aa4",
+            "b19-d2": "b00d65b2a3185495c88833678055feb1fa1717e408d1ea9dfe050a208e4e3bf9",
+        })
+        original_b06_d1 = json.loads(blobs[0])["arms"]["b06-d1"]
+        restored = registrations["b06-d1"] | {key: original_b06_d1[key] for key in compare.REGISTRATION_FIELDS[:-1]}
+        with self.assertRaisesRegex(compare.ComparisonError, "differs from its reviewed registration"):
+            compare.verify_registration(restored, registrations["b06-d1"])
+
+    def test_cli_holds_incomplete_revised_pins_before_any_read(self):
+        with patch.object(compare, "REGISTRATIONS", None), patch.object(compare, "blob") as read:
+            with self.assertRaisesRegex(compare.ComparisonError, "requires reviewed launcher and renewed"):
+                compare.reviewed_replay_sources("pinned-git")
+        read.assert_not_called()
+        with patch.object(compare, "REGISTRATIONS", ("3" * 40, "stock/renewal.json", COMMAND)), \
+                patch.object(compare, "LAUNCHER_SHA256", {"submit": TOTALS, "postcheck": DENSE}), \
+                patch.object(compare, "WAITING_LAUNCHER_SHA256", {"submit": TOTALS, "postcheck": DENSE}), \
+                patch.object(compare, "blob") as read:
+            compare.reviewed_replay_sources("pinned-git")
+        self.assertEqual([call.args[1] for call in read.call_args_list], [
+            (compare.SUPERVISOR, f"stock/{name}", pin)
+            for name, pin in (("supervisor.py", compare.CLOSURE_HELPER_SHA), ("preflight.py", compare.PREFLIGHT_SHA),
+                              ("observer.py", compare.OBSERVER_SHA))])
 
     def test_comparison_rejects_legacy_manifest_before_output(self):
         tree = SimpleNamespace(bound=lambda *_: {"schema": "fw-m7-stock-compare-input-v1", "wing": "b19",
                                                   "d1": {}, "d2": {}})
         with patch.object(compare.sys, "argv", ["compare_stock.py", "synthetic", "--manifest-sha256", COMMAND]), \
                 patch.object(compare, "absolute"), patch.object(compare, "helper", return_value=tree), \
+                patch.object(compare, "reviewed_replay_sources"), \
                 patch.object(compare, "pinned_arm") as read, patch.object(compare.argparse.ArgumentParser, "exit",
                                                                         side_effect=SystemExit(1)) as stop:
             with self.assertRaises(SystemExit):
@@ -751,12 +930,18 @@ class ComparisonTests(unittest.TestCase):
 
             tree = SimpleNamespace(bound=lambda path, pin: json.loads(bound(path, pin)))
             ui = SimpleNamespace(bound_file=bound)
+            launcher = root / ("launch_direct.py" if submit else "launch_postcheck.py")
+            launcher.write_bytes(b"synthetic launcher")
+            launcher_sha = compare.digest(launcher.read_bytes())
+            affinity = dict(affinity_launcher_sha256=launcher_sha, affinity_guard_sha256=compare.CLOSURE_HELPER_SHA)
             admission = dict(schema="fw-m7-stock-observer-admission-v1", unit=unit, invocation_id=invocation,
                              cgroup_device=4, cgroup_inode=5, group=cgroup["path"], output=str(output),
-                             supervisor=process, holder=holder, at_ns=1_000_000_000)
+                             supervisor=process, holder=holder, at_ns=1_000_000_000,
+                             affinity_policy=compare.PROCESS_AFFINITY, **affinity)
             admission_sha = seal(observer / "admission.json", admission)
             profile = compare.pick(admission, ("unit", "invocation_id", "cgroup_device", "cgroup_inode"))
-            profile.update(observer_dir=str(observer), admission_sha256=admission_sha)
+            profile.update(observer_dir=str(observer), admission_sha256=admission_sha,
+                           affinity_policy=compare.PROCESS_AFFINITY, **affinity)
             plan = dict(schema="fw-m7-stock-supervisor-plan-v1", mode=mode, arm_root=str(arm),
                         registration_sha256=COMMAND, holder=holder, limits={}, cgroup=cgroup,
                         trusted_development=profile, postcheck=postcheck)
@@ -774,19 +959,17 @@ class ComparisonTests(unittest.TestCase):
                 req.update(phase=phase, postcheck=postcheck,
                            ui_attempt_parent_identity={"device": info.st_dev, "inode": info.st_ino})
             req_sha = seal(attempt / "operator-request.json", req)
-            launcher = root / ("launch_direct.py" if submit else "launch_postcheck.py")
-            launcher.write_bytes(b"synthetic launcher")
             approval = dict(schema=compare.APPROVAL, phase=phase, wing="b19", configuration="stock-direct-v2",
                             registration_sha256=COMMAND, operator_request_sha256=req_sha,
-                            launcher={"path": str(launcher), "sha256": compare.digest(launcher.read_bytes())},
+                            launcher={"path": str(launcher), "sha256": launcher_sha},
                             supervisor_revision=compare.SUPERVISOR, supervisor_sha256=compare.CLOSURE_HELPER_SHA,
                             observer_sha256=compare.OBSERVER_SHA, plan_sha256=plan_sha,
                             observer_admission_sha256=admission_sha, unit=unit,
-                            invocation_id=invocation, supervisor=process)
+                            invocation_id=invocation, supervisor=process, **affinity)
             approval_path = root / "independent-approval.json"
             approved_sha = seal(approval_path, approval)
             receipt = dict(mode=mode, registration_sha256=COMMAND, plan_sha256=plan_sha, observer=profile,
-                           scope=cgroup, resource_profile=compare.TRUSTED, at_ns=2_000_000_000,
+                           scope=cgroup, resource_profile=compare.TRUSTED, at_ns=2_000_000_000, timing_eligible=False,
                            files={"operator-plan.json": {"sha256": plan_sha, "bytes": len(compare.encode(plan))}})
             outside = dict(status="observed_clear", supervisor_receipt_sha256=DENSE, closure_sha256=TOTALS,
                            registration_sha256=COMMAND, plan_sha256=plan_sha, observer_admission_sha256=admission_sha,
@@ -801,13 +984,21 @@ class ComparisonTests(unittest.TestCase):
                            approval={"path": str(approval_path), "sha256": approved_sha},
                            operator_closure_sha256=outside_sha)
 
-            def review(reference=binding, terminal_receipt=receipt):
-                return compare.reviewed_launch(tree, ui, terminal, terminal_receipt, reference, phase, arm,
-                                               "b19", "stock-direct-v2")
+            other_mode = "postcheck" if submit else "submit"
+            wrong_mode_pin = compare.WAITING_LAUNCHER_SHA256[other_mode]
+
+            def review(reference=binding, terminal_receipt=receipt, *, waiting=launcher_sha):
+                with patch.dict(compare.LAUNCHER_SHA256, {mode: launcher_sha}), \
+                        patch.dict(compare.WAITING_LAUNCHER_SHA256, {mode: waiting}):
+                    return compare.reviewed_launch(tree, ui, terminal, terminal_receipt, reference, phase, arm,
+                                                   "b19", "stock-direct-v2")
 
             self.assertEqual(review()[:3], (postcheck, req, 3.))
             public = review()[3]
             self.assertEqual(public["operator_closure_sha256"], outside_sha)
+            self.assertEqual(public["affinity_launcher_sha256"], launcher_sha)
+            with self.assertRaisesRegex(compare.ComparisonError, "exact revised waiting launcher binding"):
+                review(waiting=wrong_mode_pin)
             compare.public_bytes({"launch_proofs": {phase: public}})
             for changes, reason in ((dict(supervisor_revision="0" * 40), "identify this launch"),
                                     (dict(phase="tree-recheck"), "identify this launch"),
@@ -815,7 +1006,7 @@ class ComparisonTests(unittest.TestCase):
                                     (dict(supervisor_sha256=DECK), "exact supervisor and observer"),
                                     (dict(supervisor=dict(process, start_ticks=311)), "differs from observer admission"),
                                     (dict(invocation_id="2" * 32), "differs from observer admission"),
-                                    (dict(launcher=dict(approval["launcher"], sha256=DECK)), "sealed bytes changed")):
+                                    (dict(launcher=dict(approval["launcher"], sha256=DECK)), "exact revised launcher binding")):
                 pin = seal(approval_path, approval | changes)
                 with self.subTest(changes=changes), self.assertRaisesRegex(compare.ComparisonError, reason):
                     review(binding | {"approval": {"path": str(approval_path), "sha256": pin}})
@@ -980,8 +1171,8 @@ class ComparisonTests(unittest.TestCase):
                       bindings=dict(snapshot_hashes={}, mission_sha256=DECK, mission_declaration_sha256=COMMAND, methods={}))
         p1, p2 = (
             dict(deployment_sha256=DECK, result_sha256=seal, ui_runtime={"ui_environment_sha256": DECK},
-                 launch_proofs={kind: dict(invocation_identity_sha256=f"{seal}-{kind}", affinity_policy=None,
-                                           launcher_sha256=TOTALS if kind == "submit" else OBSERVATION)
+                 launch_proofs={kind: dict(invocation_identity_sha256=f"{seal}-{kind}", affinity_policy=compare.PROCESS_AFFINITY,
+                                           affinity_launcher_sha256=COMMAND, launcher_sha256=TOTALS if kind == "submit" else OBSERVATION)
                                 for kind in ("submit", *compare.POSTCHECKS)})
             for seal in (TOTALS, STABILITY)
         )
@@ -991,9 +1182,9 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(compare.ComparisonError, "distinct launch identities"):
             compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1),
                                  (fields | {"run_id": "2"}, {}, [], p2 | {"launch_proofs": p1["launch_proofs"]}), {})
-        drift = {key: entry | {"affinity_policy": compare.PROCESS_AFFINITY}
+        drift = {key: entry | {"affinity_policy": None}
                  for key, entry in p2["launch_proofs"].items()}
-        with self.assertRaisesRegex(compare.ComparisonError, "different trusted affinity policies"):
+        with self.assertRaisesRegex(compare.ComparisonError, "same revised inherited affinity policy"):
             compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1),
                                  (fields | {"run_id": "2"}, {}, [], p2 | {"launch_proofs": drift}), {})
         for field in ("launcher_sha256", "affinity_launcher_sha256"):
@@ -1007,7 +1198,8 @@ class ComparisonTests(unittest.TestCase):
                                      (fields | {"run_id": "2"}, {}, [], p2 | {"launch_proofs": right_launches}), {})
         with patch.object(compare, "compare_roles", return_value=dict(roles={}, findings=[], exact_sign_changes=[])), \
                 patch.object(compare, "cg_evidence", return_value=dict(grid_status={}, grid_cases={})), \
-                patch.object(compare, "signed_governors", return_value=dict(groups=[])):
+                patch.object(compare, "signed_governors", return_value=dict(groups=[])), \
+                patch.object(compare, "REGISTRATIONS", ("3" * 40, "stock/renewal.json", COMMAND)):
             value = compare.compare_pair("b19", (fields | {"run_id": "1"}, {}, [], p1),
                                          (fields | {"run_id": "2"}, {}, [], p2), {i: {} for i in range(16)})
         self.assertEqual(value["disposition"], "pending_independent_engineering_review")

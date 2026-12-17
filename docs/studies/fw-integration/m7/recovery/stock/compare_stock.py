@@ -24,8 +24,18 @@ UI = ("c658e3b23a74e39d192924a181ba5e6a406e0fb5", "stock/ui_readback.py",
       "a98ae85318a10f52b899374064f064e090afb3cacaf1828f941af39a33484113")
 HISTORY = ("dfc2aa1bcc943b7ecd5aec059adae9a13cf7f8c2", "checkpoints/historical-sign-continuity.json",
            "d8222ab8a7ab325d24ca139fe58ed9c521223002c5e6738063bf237910883831")
-REGISTRATIONS = ("e1b14f43e3345a24a38975052009c923b17abd3b", "stock/previews/review.json",
+ORIGINAL_REGISTRATIONS = ("e1b14f43e3345a24a38975052009c923b17abd3b", "stock/previews/review.json",
                  "9a23e6c5011b40fbe7e3d6d16d56dbe14c98bfbac89e00a7629c012aaeb040a1")
+REGISTRATIONS = ("2f787594b58932bc3718bfbd8b31904c28e34f06", "stock/renewal/renewal.json",
+                 "b38af538354c786f081e48e96773155bfe850277cfd81527622285e325253416")
+SUPERVISOR = "d74b10552bf2e38e4d563c1f3eda427458bea0a4"
+LAUNCHER_SHA256 = {
+    "submit": "c9f20302568be35b98ae5f2360d376fe576544c37675ab450175f3d91e9e0572",
+    "postcheck": "ccb99e2a17b548c44f805ab2b505fee8bff6452e8292c43576123cd8ea67a134",
+}
+# Both reviewed operators execute a waiting bootstrap defined in the same source file.
+WAITING_LAUNCHER_SHA256 = LAUNCHER_SHA256.copy()
+RENEWAL_SCHEMA = "fw-m7-stock-preview-renewal-v2"
 REGISTRATION_FIELDS = ("registration_sha256", "prepared_sha256", "preview_receipt_sha256", "deployment_sha256")
 POLICY = "a9cf3ddfd53b094db65d0f715af649589aecbd1a"
 CONFIGS = {
@@ -33,15 +43,17 @@ CONFIGS = {
     "stock-direct-v2": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
 }
 CONTROLLER = "77b5f6d828de687138a4f37643c4a15aa6ce4f636c7ca0af26e9b27a25ee248c"
-SUPERVISOR = "c18f3aef725d976c469d6a5731a636cc29e567c4"
 TRUSTED = "trusted-development"
 PROCESS_AFFINITY = "inherited-taskset-seccomp-v1"
 AFFINITY_PINS = ("affinity_launcher_sha256", "affinity_guard_sha256")
 PREFLIGHT_SHA = "82401fc4775f03441bb7371bf11f862b7d92874b572d3d1d7321083965f4d9d4"
 CLOSURE_HELPER_SHA = "1d04fafa8143deb0faa00919a778ef35027c24389d14b0d034c9dcedd2b8d0e3"
-OBSERVER_SHA = "e10195c3a91b8691312b3cba808873231092cf38995c94bfb84b815f161171bf"
+OBSERVER_SHA = "9404b4c4e98d2c1b72006b20deed7df3bd27d7d566a587570bc67c11c2aba067"
 MCP_DRIVER = "27569adb4caa98a6d343da0e02b49989e1fbe8f30caab76f66968b8ef3c31d37"
-COMPARE_INPUT = "fw-m7-stock-compare-input-v2"
+COMPARE_INPUT = "fw-m7-stock-compare-input-v3"
+CENSUS_SCHEMA = "fw-m7-stock-thread-census-v2"
+WATCH_SCHEMA = "fw-m7-stock-observer-watch-v1"
+ADMISSION_SCHEMA = "fw-m7-stock-observer-admission-v1"
 APPROVAL = "fw-m7-stock-launch-approval-v1"
 REF_FIELDS = ("path", "sha256")
 TERMINAL_FIELDS = (*REF_FIELDS, "closure_sha256")
@@ -194,20 +206,70 @@ def census_ids(values):
     return set(values)
 
 
+def retirement_rows(rows, name, *, prior=False):
+    thread = name == "threads"
+    field, proof = ("tid", "zombie") if thread else ("pid", "group-pidfd-exited")
+    fields = {field, "start_ticks", "proof"} | ({"thread_owner"} if thread else set())
+    require(isinstance(rows, list), "Observer census retirement evidence must be a list")
+    proven = {}
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == fields
+                and type(row[field]) is int and row[field] > 1
+                and (row["proof"] == "absent" or row["proof"] == proof)
+                and ((type(row["start_ticks"]) is int and row["start_ticks"] > 0)
+                     or (not prior and row["proof"] == "absent" and row["start_ticks"] is None))
+                and row[field] not in proven, "Observer census has malformed or duplicate retirement proof")
+        member, ticks = row[field], row["start_ticks"]
+        owner = row.get("thread_owner")
+        if thread:
+            if owner is None:
+                require(not prior and (row["proof"] == "zombie" or ticks is None),
+                        "Observer census lacks ownership for a resolved thread retirement")
+            else:
+                require(isinstance(owner, dict) and set(owner) == {"tgid", "leader_start_ticks"}
+                        and type(owner["tgid"]) is int and owner["tgid"] > 1 and ticks is not None
+                        and type(owner["leader_start_ticks"]) is int and 0 < owner["leader_start_ticks"] <= ticks
+                        and (owner["tgid"] != member or owner["leader_start_ticks"] == ticks),
+                        "Observer census has malformed thread retirement ownership")
+                owner = (owner["tgid"], owner["leader_start_ticks"])
+        proven[member] = (ticks, owner)
+    require(list(proven) == sorted(proven), "Observer census retirement proofs must be ordered")
+    return proven
+
+
+def process_lineage(rows):
+    require(isinstance(rows, list), "Observer census process lineage must be a list")
+    parents = {}
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == {"pid", "start_ticks", "parent_pid", "parent_start_ticks"}
+                and all(type(row[key]) is int and row[key] > 1 for key in ("pid", "parent_pid"))
+                and all(type(row[key]) is int and row[key] > 0 for key in ("start_ticks", "parent_start_ticks"))
+                and row["parent_pid"] != row["pid"] and row["parent_start_ticks"] <= row["start_ticks"],
+                "Observer census has malformed process lineage")
+        identity = (row["pid"], row["start_ticks"])
+        require(identity not in parents, "Observer census duplicates a process lineage witness")
+        parents[identity] = (row["parent_pid"], row["parent_start_ticks"])
+    require(list(parents) == sorted(parents), "Observer census process lineage must be ordered")
+    return parents
+
+
 def verify_thread_census(sample, supervisor, cpus, *, first=False):
     census = sample.get("thread_census")
-    require(isinstance(census, dict) and set(census) == {"attempts", "observed_tids", "retired_tids",
-                                                          "members", "observed_pids"}
+    require(isinstance(census, dict) and set(census) == {"schema", "attempts", "observed_tids", "retired_tids",
+              "members", "observed_pids", "process_sightings", "retired_processes", "thread_retirements",
+              "prior_retirements", "new_process_owners"} and census["schema"] == CENSUS_SCHEMA
             and type(census["attempts"]) is int and 1 <= census["attempts"] <= 3
-            and isinstance(census["members"], list), "Observer sample lacks a complete thread census")
-    observed, retired, pids = (census_ids(census[key]) for key in ("observed_tids", "retired_tids", "observed_pids"))
+            and isinstance(census["members"], list), "Observer sample lacks a complete v2 thread census")
+    observed, retired, pids, sightings = (census_ids(census[key]) for key in
+                                         ("observed_tids", "retired_tids", "observed_pids", "process_sightings"))
     tids, by_leader, rollup = {}, {}, {}
     for member in census["members"]:
-        require(set(member) == {"tid", "start_ticks", "tgid", "leader_start_ticks", "cpu_affinity", "seccomp_filters"}
+        require(isinstance(member, dict)
+                and set(member) == {"tid", "start_ticks", "tgid", "leader_start_ticks", "cpu_affinity", "seccomp_filters"}
                 and all(type(member[key]) is int and member[key] > 1 for key in ("tid", "tgid"))
                 and all(type(member[key]) is int and member[key] > 0 for key in
                         ("start_ticks", "leader_start_ticks", "seccomp_filters"))
-                and member["cpu_affinity"] == cpus and member["leader_start_ticks"] <= member["start_ticks"],
+                and encode(member["cpu_affinity"]) == encode(cpus) and member["leader_start_ticks"] <= member["start_ticks"],
                 "Observer census has invalid thread identity, CPU or filter evidence")
         tid, tgid, tick = (member[key] for key in ("tid", "tgid", "leader_start_ticks"))
         require(tid not in tids and by_leader.setdefault(tgid, tick) == tick
@@ -219,29 +281,106 @@ def verify_thread_census(sample, supervisor, cpus, *, first=False):
                                                   minimum_seccomp_filters=filters, cpu_affinity=cpus))
         scope["sampled_threads"] += 1
         scope["minimum_seccomp_filters"] = min(scope["minimum_seccomp_filters"], filters)
+    intra = dict(processes=retirement_rows(census["retired_processes"], "processes"),
+                 threads=retirement_rows(census["thread_retirements"], "threads"))
+    parents = process_lineage(census["new_process_owners"])
+    witnessed_pids = {pid for pid, _ in parents}
     require(list(tids) == sorted(tids) and observed == tids.keys() | retired and not retired.intersection(tids)
-            and pids <= by_leader.keys(), "Observer census did not reconcile the observed processes and threads")
+            and pids <= by_leader.keys() & sightings
+            and intra["processes"].keys() == (sightings | witnessed_pids) - by_leader.keys()
+            and not intra["processes"].keys() & tids.keys()
+            and intra["threads"].keys() == retired, "Observer census did not reconcile process and thread partitions")
     require(all(tids[leader]["tgid"] == leader for leader in by_leader.keys() & tids.keys()),
             "Observer census assigns a live nonleader as another thread group's leader")
     supervisor_pid = supervisor["pid"]
     baseline = tids.get(supervisor_pid)
-    require(supervisor_pid in pids and supervisor_pid in by_leader and baseline is not None
-            and baseline["tgid"] == supervisor_pid and baseline["start_ticks"] == supervisor["start_ticks"]
-            and rollup == sample["thread_affinity"]["scope_members"],
+    require(supervisor_pid in pids and baseline is not None and baseline["tgid"] == supervisor_pid
+            and baseline["start_ticks"] == supervisor["start_ticks"]
+            and encode(rollup) == encode(sample["thread_affinity"]["scope_members"]),
             "Observer census does not match the admitted supervisor and per-process affinity evidence")
+    prior = census["prior_retirements"]
+    require(isinstance(prior, dict) and set(prior) == {"processes", "threads"},
+            "Observer census lacks both prior retirement partitions")
+    prior = {name: retirement_rows(rows, name, prior=True) for name, rows in prior.items()}
     if first:
-        require(observed == pids == {supervisor_pid},
+        require(observed == pids == sightings == {supervisor_pid} and not any(intra.values())
+                and not any(prior.values()) and not parents,
                 "First observer census must record only the admitted waiting bootstrap")
-    return {(member["tid"], member["start_ticks"]): (member["tgid"], member["leader_start_ticks"])
-            for member in tids.values()}
+    threads = {(tid, member["start_ticks"]): (member["tgid"], member["leader_start_ticks"])
+               for tid, member in tids.items()}
+    return threads, set(by_leader.items()), intra, prior, parents
 
 
-def verify_thread_transitions(previous, current, departed):
-    require(all(previous.get(identity, owner) == owner for identity, owner in current.items()),
-            "Observer census changes the owner of a persistent thread identity")
-    require(not departed.intersection(current), "Observer census restores a retired thread identity")
-    # Earlier thread identities are known absent even when a later process reuses their numeric ID.
-    departed.update(previous.keys() - current.keys())
+class CensusReplay:
+    def __init__(self, supervisor):
+        self.root = (supervisor["pid"], supervisor["start_ticks"])
+        self.active_threads = {}
+        self.active_processes = set()
+        self.departed_threads = set()
+        self.departed_processes = set()
+        self.owners = {}
+        self.leaders = set()
+        self.generations = {}
+
+    def join(self, threads, processes, intra, prior, parents):
+        missing_threads = {tid: (ticks, self.active_threads[tid, ticks])
+                           for tid, ticks in self.active_threads.keys() - threads.keys()}
+        missing_processes = {pid: (ticks, None) for pid, ticks in self.active_processes - processes}
+        require(missing_threads == prior["threads"] and missing_processes == prior["processes"],
+                "Observer census prior retirements differ from the previous active identities")
+        require(all(self.owners.get(identity, owner) == owner for identity, owner in threads.items()),
+                "Observer census changes the owner of a persistent thread identity")
+        require(not self.departed_threads.intersection(threads)
+                and not self.departed_processes.intersection(processes | threads.keys()),
+                "Observer census restores a retired process or thread identity")
+
+        retired_processes = {(pid, tick) for part in (intra, prior) for pid, (tick, _) in part["processes"].items()
+                             if tick is not None}
+        retired_threads = {(tid, tick): owner for tid, (tick, owner) in intra["threads"].items() if tick is not None}
+        for tid, (tick, owner) in prior["threads"].items():
+            require(retired_threads.setdefault((tid, tick), owner) == owner,
+                    "Observer census reports conflicting same-sample and prior thread ownership")
+        leaders = processes | retired_processes
+        self.check_lineage(leaders, parents)
+
+        # A retired leader thread may still name a group which has living siblings.
+        # One reconciled sample may only bind one generation of a numeric task ID.
+        identities = {}
+        for member, tick in (*leaders, *threads, *retired_threads, *parents.values()):
+            require(identities.setdefault(member, tick) == tick and tick >= self.generations.get(member, 0),
+                    "Observer census has contradictory task ID generations")
+        require(all(threads.get(identity, self.owners.get(identity, identity)) == identity for identity in leaders)
+                and all(identity == owner or identity not in self.leaders for identity, owner in threads.items())
+                and not retired_processes.intersection(processes | threads.keys())
+                and not threads.keys() & retired_threads.keys(),
+                "Observer census has contradictory process and thread ownership or retirement")
+        for identity, owner in retired_threads.items():
+            require(self.owners.get(identity, owner) == owner
+                    and (owner is None or (owner in leaders | self.leaders
+                                           and (identity == owner or identity not in leaders | self.leaders))),
+                    "Observer census has contradictory retired thread ownership")
+            if owner is not None:
+                self.owners[identity] = owner
+        self.generations.update(identities)
+        self.owners.update(threads)
+        self.leaders.update(leaders)
+        self.departed_processes.update(retired_processes)
+        self.departed_threads.update(retired_threads)
+        self.active_processes = processes
+        self.active_threads = threads
+
+    def check_lineage(self, leaders, parents):
+        anchored = self.active_processes | {self.root}
+        require(parents.keys() == leaders - anchored - self.departed_processes,
+                "Observer census lacks the exact new process lineage witnesses")
+        children = {}
+        for identity, parent in parents.items():
+            children.setdefault(parent, []).append(identity)
+        # Resolve chains by generation before giving any new group an ownership credit.
+        frontier = list(anchored)
+        while frontier:
+            frontier.extend(children.pop(frontier.pop(), []))
+        require(not children, "Observer census process lineage does not reach the admitted scope")
 
 
 def verify_memory_counters(counters):
@@ -276,10 +415,26 @@ def verify_thread_closure(profile, receipt, closure):
     require(set(meta) == {"sha256", "bytes"} and sha_pin(meta["sha256"])
             and type(meta["bytes"]) is int and 0 < meta["bytes"] <= 128 * 2**20,
             "Observer thread ledger is missing a bounded seal")
-    source = absolute(Path(profile["observer_dir"]) / "observations.jsonl")
+    root = absolute(profile["observer_dir"])
+    source = root / "observations.jsonl"
     flags = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
     digest_check, size, gate_seen = sha256(), 0, False
-    previous, departed = {}, set()
+    replay = CensusReplay(closure["supervisor"])
+    with os.fdopen(os.open(root / "admission.json", flags), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= 2**20,
+                "Observer census admission is not a bounded regular file")
+        raw_admission = stream.read(2**20 + 1)
+    admission = json.loads(raw_admission)
+    require(digest(raw_admission) == profile["admission_sha256"] and encode(admission) == raw_admission
+            and admission["schema"] == ADMISSION_SCHEMA and admission["supervisor"] == closure["supervisor"]
+            and admission["observer"] == closure["observer"]
+            and admission["group"] == closure["group"] == receipt["scope"]["path"]
+            and all(admission[key] == profile[key] == closure[key] for key in
+                    ("unit", "invocation_id", "cgroup_device", "cgroup_inode", "affinity_policy", *AFFINITY_PINS))
+            and type(admission["at_ns"]) is int and admission["at_ns"] >= 0,
+            "Observer census lacks the exact admitted scope, supervisor and clocks")
+    last = admission["at_ns"]
     gate = receipt["result"]["final_resource_sample"]["independent_observer"]
     with os.fdopen(os.open(source, flags), "rb") as stream:
         info = os.fstat(stream.fileno())
@@ -291,12 +446,16 @@ def verify_thread_closure(profile, receipt, closure):
             require(len(raw) <= 2**20 and size <= meta["bytes"], "Observer census ledger exceeds its seal")
             digest_check.update(raw)
             sample = json.loads(raw)
-            require(encode(sample) == raw and sample["admission_sha256"] == profile["admission_sha256"],
-                    "Observer census sample does not bind the exact admission")
+            require(encode(sample) == raw and sample["admission_sha256"] == profile["admission_sha256"]
+                    and sample["schema"] == WATCH_SCHEMA and sample["status"] == "observed" and sample["issue"] is None
+                    and sample["unknown"] == sample["escaped"] == []
+                    and "membership_failure" not in sample and sample["affinity_policy"] == PROCESS_AFFINITY
+                    and type(sample["at_ns"]) is int and 0 < sample["at_ns"] - last <= OBSERVER_GATE_MAX_AGE_NS
+                    and sample["at_ns"] <= closure["at_ns"], "Observer census sample is held or differs from admission")
             verify_memory_counters(sample.get("memory_events"))
-            current = verify_thread_census(sample, closure["supervisor"], receipt["scope"]["cpu_affinity"], first=first)
-            verify_thread_transitions(previous, current, departed)
-            previous = current
+            replay.join(*verify_thread_census(sample, closure["supervisor"], receipt["scope"]["cpu_affinity"],
+                                              first=first))
+            last = sample["at_ns"]
             gate_seen |= sample == gate
     require(gate_seen and size == meta["bytes"] and digest_check.hexdigest() == meta["sha256"],
             "Sealed observer thread ledger differs from the reviewed closure or misses the terminal sample")
@@ -410,7 +569,9 @@ def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing,
             "Independent approval does not identify this launch and supervisor")
     require(reviewed_sources(approval), "Independent approval does not bind the exact supervisor and observer")
     launcher = approval["launcher"]
-    require(set(launcher) == set(REF_FIELDS) and sha_pin(launcher["sha256"]), "Missing reviewed launcher binding")
+    mode = "submit" if kind == "submit" else "postcheck"
+    require(set(launcher) == set(REF_FIELDS) and sha_pin(launcher["sha256"])
+            and launcher["sha256"] == LAUNCHER_SHA256[mode], "Missing exact revised launcher binding")
     launcher_path = absolute(launcher["path"])
     require(launcher_path.name == ("launch_direct.py" if kind == "submit" else "launch_postcheck.py"),
             "Approved launcher is for a different phase")
@@ -422,7 +583,6 @@ def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing,
             and sealed_terminal_file(tree_tool, output / "operator-plan.json", metadata) == plan,
             "Supervisor terminal does not seal the approved live plan")
     profile = plan["trusted_development"]
-    mode = "submit" if kind == "submit" else "postcheck"
     require(set(plan) == {"schema", "mode", "arm_root", "registration_sha256", "holder", "limits", "cgroup",
                           "trusted_development", "postcheck"}
             and plan["schema"] == "fw-m7-stock-supervisor-plan-v1" and plan["mode"] == receipt["mode"] == mode
@@ -447,6 +607,9 @@ def reviewed_launch(tree_tool, ui_tool, path, receipt, binding, kind, arm, wing,
                     for key in ("pid", "start_ticks")),
             "Approved unit, invocation or supervisor process differs from observer admission")
     affinity_pins = reviewed_affinity(approval, profile, admission, receipt)
+    if affinity_pins:
+        require(affinity_pins["affinity_launcher_sha256"] == WAITING_LAUNCHER_SHA256[mode],
+                "Approval differs from the exact revised waiting launcher binding")
     request_sha = approval["operator_request_sha256"]
     request = canonical_binding(tree_tool, attempt / "operator-request.json", request_sha)
     require(reviewed_sources(request), "Operator request does not bind the exact supervisor and observer")
@@ -521,6 +684,9 @@ def supervised_binding(tree_tool, ui_tool, binding, kind, registration, capture_
     result = receipt["result"]
     submit = kind == "submit"
     scope = receipt["scope"]
+    require(receipt.get("resource_profile") == TRUSTED
+            and receipt.get("observer", {}).get("affinity_policy") == PROCESS_AFFINITY
+            and receipt.get("timing_eligible") is False, "Comparison requires the revised inherited observer")
     require(scope["memory_max_bytes"] == 12_884_901_888 and scope["swap_max_bytes"] == 0
             and scope["cpu_affinity"] == list(range(8)), "Unexpected supervisor resource scope")
     require(path.name == "supervisor-receipt.json" and receipt["schema"] == "fw-m7-stock-supervisor-result-v1"
@@ -651,16 +817,42 @@ def reviewed_ui_runtime(tree_tool, post, restriction, ui, deployment, expected):
     return dict(expected, verified_runtime_origins_sha256=digest(encode(origins)))
 
 
+def reviewed_replay_sources(git):
+    require(isinstance(REGISTRATIONS, tuple) and len(REGISTRATIONS) == 3
+            and REGISTRATIONS[0] != ORIGINAL_REGISTRATIONS[0] and sha_pin(REGISTRATIONS[2])
+            and REGISTRATIONS[2] != ORIGINAL_REGISTRATIONS[2]
+            and all(pins.keys() == {"submit", "postcheck"} and all(map(sha_pin, pins.values()))
+                    for pins in (LAUNCHER_SHA256, WAITING_LAUNCHER_SHA256))
+            and isinstance(SUPERVISOR, str) and re.fullmatch(r"[a-f0-9]{40}", SUPERVISOR),
+            "Revised replay requires reviewed launcher and renewed registration pins")
+    for name, sha in (("supervisor.py", CLOSURE_HELPER_SHA), ("preflight.py", PREFLIGHT_SHA),
+                      ("observer.py", OBSERVER_SHA)):
+        blob(git, (SUPERVISOR, f"stock/{name}", sha))
+
+
 def reviewed_registration_cohort(git, decode):
-    registered = decode(blob(git, REGISTRATIONS))
-    require(registered["schema"] == "fw-m7-stock-public-preview-handoff-v1"
-            and set(registered["arms"]) == {f"{wing}-{method}" for wing in WINGS for method in ("d1", "d2")},
-            "Reviewed registration cohort does not contain the four approved stock arms")
-    seals = {name: pick(arm, REGISTRATION_FIELDS[:-1]) | {"deployment_sha256": registered["deployment_sha256"]}
-             for name, arm in registered["arms"].items()}
-    require(all(all(sha_pin(value) for value in arm.values()) for arm in seals.values())
-            and len({arm["registration_sha256"] for arm in seals.values()}) == len(seals),
-            "Reviewed registrations or deployment digest are invalid")
+    original = decode(blob(git, ORIGINAL_REGISTRATIONS))
+    arms = {f"{wing}-{method}" for wing in WINGS for method in ("d1", "d2")}
+    require(original["schema"] == "fw-m7-stock-public-preview-handoff-v1" and original["arms"].keys() == arms,
+            "Original registration lineage differs")
+    deployment = original["deployment_sha256"]
+    original = {name: pick(arm, REGISTRATION_FIELDS[:-1]) | {"deployment_sha256": deployment}
+                for name, arm in original["arms"].items()}
+    raw = blob(git, REGISTRATIONS)
+    renewal = decode(raw)
+    require(encode(renewal) == raw and set(renewal) == {"schema", "prior_cohort_sha256", "arms"}
+            and renewal["schema"] == RENEWAL_SCHEMA and renewal["prior_cohort_sha256"] == ORIGINAL_REGISTRATIONS[2]
+            and renewal["arms"].keys() == arms, "Renewed registration handoff must bind all four arms to their lineage")
+    seals = renewal["arms"]
+    require(all(arm.keys() == set(REGISTRATION_FIELDS) and all(map(sha_pin, arm.values()))
+                and arm["deployment_sha256"] == deployment for arm in seals.values())
+            and all(len({arm[key] for arm in seals.values()}) == len(arms) for key in REGISTRATION_FIELDS[:-1]),
+            "Renewed arm pins or deployment digest are invalid")
+    renewed = "b06-d1"
+    require(all(seals[arm] == original[arm] for arm in arms - {renewed})
+            and all(seals[renewed][key] not in {arm[key] for arm in original.values()}
+                    for key in REGISTRATION_FIELDS[:-1]),
+            "Renewal must replace B06 D1 and preserve the three untouched registered inputs")
     return seals
 
 
@@ -1271,8 +1463,8 @@ def compare_pair(wing, first, second, history):
     require(first_launches.keys() == second_launches.keys() == set(phases),
             "Pair must include each corresponding reviewed launch phase")
     policies = {item["affinity_policy"] for arms in (first_launches, second_launches) for item in arms.values()}
-    require(len(policies) == 1, "Comparison phases use different trusted affinity policies")
-    launcher_keys = ("launcher_sha256", "affinity_launcher_sha256") if PROCESS_AFFINITY in policies else ("launcher_sha256",)
+    require(policies == {PROCESS_AFFINITY}, "Comparison phases require the same revised inherited affinity policy")
+    launcher_keys = ("launcher_sha256", "affinity_launcher_sha256")
     require(all(sha_pin(first_launches[phase].get(key))
                 and first_launches[phase][key] == second_launches[phase].get(key)
                 for phase in phases for key in launcher_keys),
@@ -1297,8 +1489,9 @@ def compare_pair(wing, first, second, history):
                                                speed_m_s=a["speed_m_s"], sign=a["sign"], pitch=a["pitch"]))
     if cg["d1"]["grid_status"] != cg["d2"]["grid_status"] or cg["d1"]["grid_cases"] != cg["d2"]["grid_cases"]:
         report["findings"].append(dict(kind="cg_disposition_changed"))
-    return dict(schema="fw-m7-stock-direct-comparison-v2", wing=wing, policy_revision=POLICY,
+    return dict(schema="fw-m7-stock-direct-comparison-v3", wing=wing, policy_revision=POLICY,
                 registration_cohort_revision=REGISTRATIONS[0], registration_cohort_sha256=REGISTRATIONS[2],
+                prior_registration_cohort_sha256=ORIGINAL_REGISTRATIONS[2], observer_census_schema=CENSUS_SCHEMA,
                 historical_ledger_sha256=HISTORY[2], supervisor_protocol_revision=SUPERVISOR,
                 supervisor_source_sha256=CLOSURE_HELPER_SHA, observer_source_sha256=OBSERVER_SHA,
                 observer_closure_verifier_sha256=(CLOSURE_HELPER_SHA if any(
@@ -1318,12 +1511,16 @@ def main():
     parser.add_argument("--git", default="git")
     args = parser.parse_args()
     try:
+        reviewed_replay_sources(args.git)
         tree = helper(args.git, TREE)
         ui = helper(args.git, UI)
         manifest = tree.bound(absolute(args.manifest), args.manifest_sha256)
-        require(set(manifest) == {"schema", "wing", "d1", "d2", *UI_APPROVAL_FIELDS}
+        require(set(manifest) == {"schema", "wing", "d1", "d2", "registration_cohort_sha256",
+                                  "observer_census_schema", *UI_APPROVAL_FIELDS}
                 and manifest["schema"] == COMPARE_INPUT and all(sha_pin(manifest[key]) for key in UI_APPROVAL_FIELDS)
-                and manifest["wing"] in WINGS, "Invalid stock comparison input manifest")
+                and manifest["registration_cohort_sha256"] == REGISTRATIONS[2]
+                and manifest["observer_census_schema"] == CENSUS_SCHEMA
+                and manifest["wing"] in WINGS, "Invalid stock comparison input manifest or replay cohort")
         wing = manifest["wing"]
         history = ui.decode(blob(args.git, HISTORY))["wings"][wing]["roles"]
         ui_approval = pick(manifest, UI_APPROVAL_FIELDS)
