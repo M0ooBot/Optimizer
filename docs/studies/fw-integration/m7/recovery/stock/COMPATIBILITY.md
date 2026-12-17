@@ -1,6 +1,6 @@
 # Stock B06 D1 solver-free compatibility attempts
 
-These operating records concern two held compatibility attempts on the original B06 D1 registration `e417a02afbfc21563f5cf86a6c421c979c305cf19d08a0dac848a6ba9e88812b` under development deployment `7683d5527320a1a9d5c5976c4ea25eab710b6434046b8b9f90436c8c10369ab2`. The successful solver-free mission preview is separate evidence. This later work checks startup under a specific supervision and confinement policy. Each operation has its own reservation and release gate. Native mission admission, browser and reader qualification, performance and deployment readiness remain open. [Reviewed deployment](DEPLOYMENT.md) · [Four-preview handoff](previews/README.md) · [Controller admission](CONTROLLER.md)
+These operating records concern held and completed compatibility attempts on the original B06 D1 registration `e417a02afbfc21563f5cf86a6c421c979c305cf19d08a0dac848a6ba9e88812b` under development deployment `7683d5527320a1a9d5c5976c4ea25eab710b6434046b8b9f90436c8c10369ab2`. The successful solver-free mission preview is separate evidence. This later work checks startup under a specific supervision and confinement policy. Each operation has its own reservation and release gate. Native mission admission, browser and reader qualification, performance and deployment readiness remain open. [Reviewed deployment](DEPLOYMENT.md) · [Four-preview handoff](previews/README.md) · [Controller admission](CONTROLLER.md)
 
 ## Reviewed tools and attempt controls
 
@@ -148,3 +148,42 @@ Pinned Chromium 160.0.8195.19 started through Playwright, handled exactly one lo
 | Final external cleanup check | `b97922feec9d1af39c49ee00bd2a2320b9bfdaac982bab5595cc4c2fab7fb4cf` |
 
 The result establishes Chromium loopback compatibility for this admitted runtime and compact scope. The payload exercised a synthetic page. Installed Plane UI saved-run readback needs its own supervised evidence and exact run joins. No native or saved-run operation occurred and the registration remained unconsumed. Preserve the initial held attempt alongside this result. [Plane UI readback](UI-READBACK.md)
+
+## 17 December 2026 — A-WINDOWS-COMPAT-02 Windows binding completed
+
+The separate B06 D1 solver-free reservation began at 15:06:26 UTC with an approved latest boundary of 15:20:00 UTC. It used the existing 660 s compatibility allowance, 100 s bootstrap, 360 s supervisor window and 75 s outside clearance interval. The Linux workload remained at CPUs 0–7, one math thread, 12 GiB aggregate memory and zero swap. Initial guest availability was 23,769,588 KiB and full memory PSI avg10 was 0. The exact host witness and Linux observer were established before A released the approved plan. This phase read only the Windows backing identity and free space and the linked repository's Git common directory. The installed MCP service and solver were outside this operation. [Original B06 D1 registration](previews/b06-d1.json) · [Inherited affinity and outside observation](SUPERVISOR.md#explicit-inherited-taskset-profile)
+
+The protected Windows evidence directory started empty and allowed only the current owner. A pinned non-elevated 64-bit PowerShell 7 parent launched the separate Windows PowerShell 5.1 witness with a clean environment. The witness used .NET file, SHA-256, JSON and process APIs during its startup. The exact target PowerShell verified the trusted Management, Utility and Storage module file roster and the sources of the eight commands used in the compatibility operation before the actual read. The target confirmed the registered Ubuntu WSL2 registry identity, VHDX and containing Windows volume. The binding read reported 916,868,513,792 B free, above the registered B06 D1 backing floor of 29,749,993,472 B. Registered backing and guest storage still need fresh admission for each full request. [Preview budgets and backing receipt](previews/README.md#observed-admission-and-cleanup)
+
+| Reviewed Windows launch bindings | SHA-256 |
+| --- | --- |
+| Exact approved stock source | [885eab1b](https://github.com/M0ooBot/Optimizer/blob/885eab1b2fc2a2563c3944ccfd328116ca7ae1c5/docs/studies/fw-integration/m7/recovery/stock/supervisor.py) |
+| Owner-only Windows evidence ACL proof | `5fef743b73f248981ad991d38993b4937ec056547eec7fd2d3b0db1cf5832972` |
+| Exact Windows Git and Windows PowerShell images | `54194a1af7cfb6730448ce14b8f2c1dddd9f950b7f995dc351c1ed16eb179249` · `95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961` |
+| Exact independent host PowerShell 7 image | `f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336` |
+| Reviewed private Windows binding payload | `b838d06132bf36798b0dec6f5d068fbd1ca55692535db231dad6fbdfb7f48b1e` |
+| Windows witness parent wrapper and .NET witness source | `e8a309255119e60f4d90dbd5c1ad5f2d57d934bc385477d2ebf777b16a5f0adf` · `072cbeca210986e4069896f27643be7fc86829a33f7ba03de5ef24d68302e227` |
+| Windows witness request and operation settings | `2a0b79885d740b3b853a50d7e7d2fc7f3fa8fe67d09a03d91c7f875988a18139` · `0d3a5c02bee03a3e6627c48effb32d038a1fcccf055115165ae05f4af583efb6` |
+| Exact operator request | `b8f0f6ffd8452967708c6095982d161f2bbfaffe4c6df66bfdda4da05f1f6fbd` |
+| Scope plan and waiting bootstrap identity | `755ede3e8ad5b9fa5ef9839c8a06a7287b04bdd9d02cb2f9e95438f5ac5ffffd` · `1f37d55bfccf3ffa55b6fe2e2e4f6d5f15d09307272fa1ea29a998a5493a2082` |
+| Independent Linux admission and exact launch approval | `d72132356a49b070f9518732bf76d851815def0bf633666d8fadf4ee5cb5c402` · `30ce0368969b14497e0095c22f41bdb586f5d8f58f8369a1a3797cb5764f850c` |
+
+Independent Linux admission was recorded at 15:07:41.120 UTC. The native PowerShell 5.1.26100.10248 target started at 15:08:24.479 UTC and the separate Windows witness opened a handle to that live process. It recorded target exit 0 at 15:08:26.448 UTC, 1.15625 s of CPU and a maximum sampled working-set high water of 244,383,744 B over three samples. The target's terminal peak was unavailable. The separately measured witness process exited 0 at 15:08:26.480 UTC. It used 0.296875 s of CPU and had a sampled peak working set of 83,070,976 B.
+
+Git then ran the exact direct linked-common-directory lookup. Its native Trace2 start and exit records spanned 15:08:26.566 to 15:08:26.598 UTC with exit code 0 and self-reported version 2.51.2.windows.1. Git Trace2 identifies its own native process and reports its exit. The separately observed Linux bridge also exited 0. The smoke did not acquire an independent Windows OS handle for the short-lived Git process or run a separate Git version command. The PowerShell bridge was separately identified and reaped with exit 0.
+
+The supervisor recorded completed cleanup at 15:08:26.908 UTC. Independent closure at 15:08:27.504 UTC found the Linux scope absent and all known, pending and scoped process and thread survivor sets empty. The operator confirmed the Windows witness parent, witness and two Windows target processes were absent. The Linux observer recorded 46 samples, a 41,811,968 B sampled scope peak, 34,209,792 B peak observer RSS and 34,037,760 B peak completed query RSS. The Linux scope recorded zero memory-max and OOM events. The Windows processes and their resource measurements are outside Linux cgroup, affinity and seccomp accounting.
+
+| Retained Windows outcome records | SHA-256 |
+| --- | --- |
+| Windows binding summary and actual command-source bindings | `f57a335a02cf170096fb850659ced02c49fdc099d516bd475e3bfebdea0f4190` |
+| Native PowerShell readiness and independent Windows handle admission | `f31d23a8978ce5641e76dfa46bd56045e0b89cb83c356eabdf9b23f514695954` · `633fde19c923f0cd35dec58ec93b62fe5f8e5b4a62e08bfb56f5f9a6be035052` |
+| Independent Windows handle closure for target PowerShell | `7a867a6fc15fb9130f2e623cf9d7499299831c6cdca0f299116f3c235adc5218` |
+| Windows witness process start and exit measured by its parent | `8a5b93d450a723ecc899e66ef0539cfccaec8e74c5b7f042e75d74d50a2020bd` · `efa451fe2c198908314c3430877f950f466373fde084fb3d32a5f999cb07abc4` |
+| Native Git Trace2 | `3c12192ea4825a2f92b5fa74db8da623d67ff4a205c2947ea4633f1b8ab2a191` |
+| Linux PowerShell and Git bridge exit records | `f1a75ee507bda0816303529b41eba12c4c9e2b22f376f3349905788ed6f0dc0d` · `ccd08e7631c180e598464711c78d8c2b62231f9d3b962e035c418cb37a0330e1` |
+| Completed supervisor terminal | `089754f4408b5e245d844d3bd3066b52eb09d38012b16b35c7041fa7938d7aac` |
+| Independent outside Linux closure | `039e9fb48e5c59cfedfec2e480debaac929ff3f0050ad6618461fd52eded768a` |
+| Operator closure recheck | `42ed883de99f88309b72276263d7596a8c3c634714a6a925c704ea7a95ed4e5c` |
+
+This is Windows helper compatibility evidence for the exact inherited guard and approved interop inputs. Keep the first Windows hold and both attempts' original evidence. A supervisor change confined to optional saved-reader Landlock behavior does not call for repeating this Windows smoke if independent review confirms that the inherited filter, observer, Windows interop path, executables, command arguments, environment and backing lookup remain equivalent. Repin the actual launcher, supervisor and observer for every new implementation approval. Native D1/D2 admission still requires fresh Windows identity and backing checks and an accounting record for the helpers actually invoked by the stock supervisor and controller. No native evaluation, saved-run reopen, throughput, durability or deployment qualification follows from this smoke. [Submission resources and handoff](../INSTALLED-STOCK.md#resource-admission-timing-and-handoff) · [Stock controller](CONTROLLER.md)
