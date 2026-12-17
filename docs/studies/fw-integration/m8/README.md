@@ -1,5 +1,7 @@
 # M8 independent evaluation
 
+**[Public candidate disposition](timed/disposition.md) · 17 December 2026.** The independent review covers all 18 saved results from M9. Reduced equivalence failed, direct remains experimental and M7 withheld FREEZE. The blind split remains sealed.
+
 The [candidate compatibility report](candidate/README.md) covers the nominated stock package, direct and reduced arms, sign discrepancies, timing limits and remaining preflight checks.
 
 Start with [STATUS](STATUS.md) for the current handoff. Only an explicit SPLIT entry releases the tuning hold. Blind scoring requires the separate M7 FREEZE. This directory contains public development checks and methodology. A passing replay gives no assurance of performance on unfamiliar wings.
