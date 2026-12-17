@@ -1,7 +1,9 @@
 """Synthetic observer checks with no systemd, real cgroup, or live process queries."""
 
 from copy import deepcopy
+from contextlib import ExitStack, redirect_stdout
 import errno
+from io import StringIO
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -386,25 +388,208 @@ class ObserverControls(TestCase):
             with (patch.object(observer, "read_members", return_value={101, 103}) as pids,
                   patch.object(observer, "read_threads", return_value={101, 103}) as tids,
                   patch.object(observer, "record_member", side_effect=lambda pid, *_: rows[pid]),
-                  patch.object(observer, "record_thread", side_effect=thread),
+                  patch.object(observer, "record_thread", side_effect=thread) as record,
                   patch.object(stock, "live_process", side_effect=lambda pid: (80, "Z") if pid == 103 else None),
                   patch.object(stock, "member_group", return_value="/job"),
                   patch.object(observer, "group_pidfd_exited", return_value=group_exited)):
                 _, _, before = observer.thread_census(Path("/synthetic"), binding, known_threads, pending, known)
                 self.assertEqual(before["prior_retirements"], {"processes": [], "threads": []})
+                self.assertEqual(before["new_process_owners"],
+                                 [{"pid": 103, "start_ticks": 80, "parent_pid": 101, "parent_start_ticks": 77}])
                 pids.return_value = tids.return_value = {101}
                 if not group_exited:
                     with self.assertRaisesRegex(ValueError, "could not be reconciled"):
                         observer.thread_census(Path("/synthetic"), binding, known_threads, pending, known)
                     continue
                 _, _, after = observer.thread_census(Path("/synthetic"), binding, known_threads, pending, known)
+                tids.return_value = {101, 103}
+
+                def unreaped(tid, _binding, tracking):
+                    if tid == 103:
+                        tracking.identity("thread", tid, 80, "Z")
+                        return None
+                    return thread(tid)
+
+                record.side_effect = unreaped
+                _, _, again = observer.thread_census(Path("/synthetic"), binding, known_threads, pending, known)
             self.assertEqual(after, {
                 "schema": "fw-m7-stock-thread-census-v2",
                 "attempts": 1, "observed_tids": [101], "retired_tids": [], "members": [thread(101)],
-                "observed_pids": [101], "process_sightings": [101], "retired_processes": [], "thread_retirements": [],
+                "observed_pids": [101], "process_sightings": [101], "new_process_owners": [],
+                "retired_processes": [], "thread_retirements": [],
                 "prior_retirements": {"processes": [{"pid": 103, "start_ticks": 80, "proof": "group-pidfd-exited"}],
-                                      "threads": [{"tid": 103, "start_ticks": 80, "proof": "zombie"}]},
+                                      "threads": [{"tid": 103, "start_ticks": 80, "proof": "zombie",
+                                                   "thread_owner": {"tgid": 103, "leader_start_ticks": 80}}]},
             })
+            self.assertEqual(again["prior_retirements"], {"processes": [], "threads": []})
+            self.assertEqual(again["thread_retirements"], after["prior_retirements"]["threads"])
+
+    def test_same_sample_lineage_and_distinct_thread_exit_proofs(self):
+        stock = observer.stock
+        binding = {"group": "/job", "supervisor": {"pid": 101, "start_ticks": 77}}
+        rows = {101: {"ppid": 1, "start_ticks": 77}, 103: {"ppid": 101, "start_ticks": 80},
+                104: {"ppid": 103, "start_ticks": 81}}
+
+        def thread(tid, _binding, pending):
+            if tid == 107:
+                pending.identity("thread", 107, 99, "Z")
+            if tid not in rows:
+                return None
+            ticks = rows[tid]["start_ticks"]
+            return {"tid": tid, "tgid": tid, "start_ticks": ticks, "leader_start_ticks": ticks,
+                    "cpu_affinity": stock.CPUS, "seccomp_filters": 2}
+
+        with (patch.object(observer, "read_members", return_value={101}),
+              patch.object(observer, "read_threads", side_effect=[{101, 103, 104, 106, 107}, {101}]),
+              patch.object(observer, "record_member", side_effect=lambda pid, *_: rows[pid]),
+              patch.object(observer, "record_thread", side_effect=thread),
+              patch.object(stock, "live_process", return_value=None)):
+            _, _, census = observer.thread_census(Path("/synthetic"), binding, set(), observer.PendingMembers())
+        self.assertEqual(census["process_sightings"], [101])
+        self.assertEqual(census["new_process_owners"], [
+            {"pid": 103, "start_ticks": 80, "parent_pid": 101, "parent_start_ticks": 77},
+            {"pid": 104, "start_ticks": 81, "parent_pid": 103, "parent_start_ticks": 80},
+        ])
+        self.assertEqual(census["retired_processes"], [
+            {"pid": 103, "start_ticks": 80, "proof": "absent"},
+            {"pid": 104, "start_ticks": 81, "proof": "absent"},
+        ])
+        self.assertEqual(census["thread_retirements"], [
+            {"tid": 103, "start_ticks": 80, "proof": "absent", "thread_owner": {"tgid": 103, "leader_start_ticks": 80}},
+            {"tid": 104, "start_ticks": 81, "proof": "absent", "thread_owner": {"tgid": 104, "leader_start_ticks": 81}},
+            {"tid": 106, "start_ticks": None, "proof": "absent", "thread_owner": None},
+            {"tid": 107, "start_ticks": 99, "proof": "zombie", "thread_owner": None},
+        ])
+
+    def test_same_numeric_tid_and_pid_cannot_retire_different_generations(self):
+        stock = observer.stock
+        binding = {"group": "/job", "supervisor": {"pid": 101, "start_ticks": 77}}
+        pending = observer.PendingMembers()
+        rows = {101: {"ppid": 1, "start_ticks": 77}, 103: {"ppid": 101, "start_ticks": 92}}
+
+        def thread(tid, _binding, tracking):
+            if tid == 103:
+                tracking.identity("thread", tid, 80, "Z")
+                return None
+            return {"tid": 101, "tgid": 101, "start_ticks": 77, "leader_start_ticks": 77,
+                    "cpu_affinity": stock.CPUS, "seccomp_filters": 2}
+
+        with (patch.object(observer, "read_members", side_effect=[{101}, {101, 103}, {101}, {101}]),
+              patch.object(observer, "read_threads", side_effect=[{101, 103}, {101}, {101}, {101}]),
+              patch.object(observer, "record_member", side_effect=lambda pid, *_: rows[pid]),
+              patch.object(observer, "record_thread", side_effect=thread),
+              patch.object(stock, "live_process", return_value=None)):
+            with self.assertRaisesRegex(ValueError, "changed generation"):
+                observer.thread_census(Path("/synthetic"), binding, set(), pending)
+        failure = pending.failure["members"][0]
+        self.assertEqual((failure["kind"], failure["id"], failure["start_ticks"], failure["state"]), ("thread", 103, 80, "Z"))
+        self.assertEqual(failure["conflicting_reading"],
+                         {"kind": "process", "start_ticks": 92, "state": None, "source": "membership identity",
+                          "attempt": 1, "phase": "reconcile"})
+        self.assertEqual(failure["sightings"], [{"attempt": 1, "phase": "initial"}])
+        self.assertNotIn((103, 92), pending.process_owners)
+
+    def test_owner_reference_conflict_preserves_offending_origin_beyond_sighting_cap(self):
+        pending = observer.PendingMembers()
+        pending.attempt = 1
+        pending.phase = "initial"
+        pending.mark("thread", range(100, 140))
+        pending.generation("process", 139, 80, source="sampled thread owner")
+        pending.attempt = 2
+        pending.phase = "reconcile"
+        with self.assertRaisesRegex(ValueError, "changed generation"):
+            pending.identity("thread", 139, 92, "S")
+        failure = pending.failure["members"][0]
+        self.assertEqual(len(pending.failure["members"]), observer.DIAGNOSTIC_IDS)
+        self.assertEqual((failure["kind"], failure["id"], failure["start_ticks"]), ("process", 139, 80))
+        self.assertEqual(failure["generation_reading"], {"source": "sampled thread owner", "attempt": 1, "phase": "initial"})
+        self.assertEqual(failure["sightings"], [{"attempt": 1, "phase": "initial"}])
+        self.assertEqual(failure["conflicting_reading"]["start_ticks"], 92)
+        self.assertEqual(failure["conflicting_reading"]["phase"], "reconcile")
+
+    def test_bootstrap_hold_retains_offending_identity_through_closure(self):
+        stock = observer.stock
+        group = "/" + UNIT
+        holder = {"pid": 110, "start_ticks": 90}
+        supervisor = {"pid": 101, "start_ticks": 77}
+        for scenario in ("precheck", "current", "retired"):
+            invalid_precheck = scenario == "precheck"
+            census = {"attempts": 2, "observed_tids": [101, 103], "observed_pids": [101, 103], "process_sightings": [101, 103],
+                      "members": [{"tid": 103, "start_ticks": 80, "tgid": 103, "leader_start_ticks": 80}],
+                      "new_process_owners": [{"pid": 103, "start_ticks": 80, "parent_pid": 101, "parent_start_ticks": 77}],
+                      "retired_processes": [], "thread_retirements": []}
+            if scenario == "retired":
+                census.update(observed_pids=[101], process_sightings=[101], members=[], new_process_owners=[],
+                              thread_retirements=[{"tid": 103, "start_ticks": 80, "proof": "zombie", "thread_owner": None}])
+            running = True
+
+            def stop(_):
+                nonlocal running
+                running = False
+
+            def live(identity):
+                return identity == holder or (identity == supervisor and running)
+
+            with self.subTest(scenario=scenario), TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / UNIT).mkdir()
+                evidence = root / "outside-evidence"
+                stdout = StringIO()
+                watch_patch = patch.object(observer, "supervised_watch",
+                                           return_value={"thread_census": census, "unknown": [], "escaped": []})
+                wait_patch = patch.object(observer, "sleep", side_effect=stop)
+                with ExitStack() as stack:
+                    watch = stack.enter_context(watch_patch)
+                    wait = stack.enter_context(wait_patch)
+                    for context in (patch.object(observer, "CGROUP", root),
+                      patch.object(observer.os, "geteuid", return_value=1000, create=True),
+                      patch.object(observer.os, "sched_getaffinity", return_value={7}, create=True),
+                      patch.object(observer, "unit_state", return_value={"ControlGroup": group, "InvocationID": PIN[:32],
+                                                                          "MainPID": "101"}),
+                      patch.object(observer, "scope_limits"),
+                      patch.object(observer, "process_identity", side_effect=lambda pid: supervisor if pid == 101
+                                   else {"pid": 105, "start_ticks": 78}),
+                      patch.object(observer, "read_members", side_effect=lambda _: ({101, 103} if invalid_precheck
+                                                                                   else {101}) if running else set()),
+                      patch.object(observer, "read_threads", side_effect=lambda _: {101} if running else set()),
+                      patch.object(observer, "authenticated_waiting_launcher"),
+                      patch.object(stock, "identity_live", side_effect=live),
+                      patch.object(stock, "member_group", side_effect=lambda pid: group if pid == 101 else "/external"),
+                      patch.object(stock, "live_process", return_value=None),
+                      patch.object(stock, "cgroup_events", return_value={}),
+                      patch.object(stock, "cpu_bandwidth", return_value=[]),
+                      patch.object(stock, "integer", return_value=0),
+                      patch.object(stock, "lock_taskset", return_value={"minimum_seccomp_filters": 2}),
+                      patch.object(stock, "locked_threads", return_value={"sampled_threads": 1, "vanished_threads": 0,
+                                                                          "minimum_seccomp_filters": 2}),
+                      patch.object(stock.preflight, "private_path"),
+                      patch.object(stock.preflight, "filesystem", return_value="ext4"),
+                      redirect_stdout(stdout)):
+                        stack.enter_context(context)
+                    seal, clean = observer.observe(evidence, UNIT, root / "output", holder, 10,
+                                                    affinity_policy=stock.TASKSET_POLICY,
+                                                    affinity_launcher={"sha256": PIN})
+                self.assertFalse(clean)
+                self.assertEqual(watch.call_count, 0 if invalid_precheck else 1)
+                wait.assert_called_once()
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertFalse((evidence / "admission.json").exists())
+                held = stock.preflight.read_json(evidence / "closure.json", seal)
+                watch_row = stock.preflight.read_json(evidence / "watch.json",
+                                                       held["evidence"]["watch.json"]["sha256"])
+                self.assertEqual(held["status"], "held")
+                self.assertEqual(held["issue"], watch_row["issue"])
+                self.assertEqual(held["membership_failure"], watch_row["membership_failure"])
+                self.assertEqual(held["membership_failure"]["members"][0]["id"], 103)
+                if scenario == "retired":
+                    detail = held["membership_failure"]
+                    self.assertEqual(detail["attempt"], 2)
+                    self.assertEqual(detail["members"][0]["start_ticks"], 80)
+                    self.assertEqual(detail["members"][0]["state"], "Z")
+                    self.assertEqual(detail["members"][0]["retirement_proof"], "zombie")
+                self.assertEqual(watch_row["status"], "held")
+                self.assertEqual(held["thread_closure"]["unresolved_pids"], [])
+                self.assertEqual(held["processes_remaining"], [])
 
     def test_leaf_disappearance_preserves_raw_members_until_resolved(self):
         stock = observer.stock

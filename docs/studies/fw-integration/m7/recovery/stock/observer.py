@@ -85,7 +85,8 @@ def record_member(pid, group, pending=None):
             pending.identity("process", pid, int(first[19]), first[0])
         observed = stock.member_group(pid)
         if pending is not None:
-            pending.require(observed == group, "Observed process left the bound scope", "process", pid)
+            pending.require(observed == group, "Observed process left the bound scope", "process", pid,
+                            conflicting={"group": observed})
         last = path.read_text().rsplit(")", 1)[1].split()
         if pending is not None:
             pending.identity("process", pid, int(last[19]), last[0])
@@ -107,7 +108,7 @@ def record_thread(tid, binding, pending=None):
     prior_owner = None
     if before is not None and pending is not None:
         pending.identity("thread", tid, *before)
-        prior_owner = pending.owners.get(tid, pending.active_owners.get((tid, before[0])))
+        prior_owner = pending.thread_owner(tid, before[0])
     if before is None or before[1] == "Z":
         return None
     try:
@@ -119,23 +120,30 @@ def record_thread(tid, binding, pending=None):
         tgid = status.get("Tgid", 0)
         if pending is not None:
             pending.require(tgid > 1 and (not prior_owner or prior_owner[0] == tgid),
-                            "Observed thread identity has invalid or changed ownership", "thread", tid)
+                            "Observed thread identity has invalid or changed ownership", "thread", tid,
+                            conflicting={"owner_pid": tgid})
             pending.require(status.get("NoNewPrivs") == 1 and status.get("Seccomp") == 2
                             and status.get("Seccomp_filters", 0) >= binding["supervisor_affinity_filters"],
-                            "Observed live thread has invalid inherited filter", "thread", tid)
+                            "Observed live thread has invalid inherited filter", "thread", tid,
+                            conflicting={"no_new_privs": status.get("NoNewPrivs"), "seccomp": status.get("Seccomp"),
+                                         "seccomp_filters": status.get("Seccomp_filters")})
         leader = stock.live_process(tgid) if tgid > 1 else None
         if pending is not None and leader is not None:
+            pending.generation("process", tgid, *leader, source="thread-group leader")
             pending.require(leader[0] <= before[0] and (not prior_owner or prior_owner[1] == leader[0]),
-                            "Observed thread identity has invalid or changed ownership", "thread", tid)
+                            "Observed thread identity has invalid or changed ownership", "thread", tid,
+                            conflicting={"owner_pid": tgid, "owner_start_ticks": leader[0]})
         group = stock.member_group(tid)
         if pending is not None:
-            pending.require(group == binding["group"], "Observed thread left the bound scope", "thread", tid)
+            pending.require(group == binding["group"], "Observed thread left the bound scope", "thread", tid,
+                            conflicting={"group": group})
         paired = stock.live_process(tid) if pending is not None else before
         if paired is not None and pending is not None:
             pending.identity("thread", tid, *paired)
         affinity = os.sched_getaffinity(tid)
         if pending is not None:
-            pending.require(affinity == set(stock.CPUS), "Observed live thread has invalid affinity", "thread", tid)
+            pending.require(affinity == set(stock.CPUS), "Observed live thread has invalid affinity", "thread", tid,
+                            conflicting={"cpu_affinity": sorted(affinity)})
     except (FileNotFoundError, ProcessLookupError):
         return None
     after = stock.live_process(tid)
@@ -168,20 +176,24 @@ class PendingMembers:
         self.tids = set()
         self.pids = set()
         self.identities = {}
+        self.generations = {}
+        self.diagnostic_retirements = {}
         self.live_sightings = set()
         self.owned_processes = set()
         self.sightings = {}
         self.owners = {}
+        self.process_owners = {}
         self.active_owners = {}
         self.active_processes = set()
         self.departed = {}
+        self.departed_thread_owners = {}
         self.attempt = 0
         self.phase = ""
         self.failure = None
 
     def mark(self, kind, ids):
         seen = self.sightings
-        for member in ids:
+        for member in sorted(ids):
             key = (kind, member)
             if key not in seen and len(seen) >= DIAGNOSTIC_IDS:
                 continue
@@ -199,16 +211,28 @@ class PendingMembers:
         self.mark("process", pids)
         return pids
 
+    def generation(self, kind, member, ticks, state=None, *, source):
+        previous = self.generations.get(member)
+        if previous is not None and previous["start_ticks"] != ticks:
+            self.require(False, "Observed membership ID changed generation", previous["kind"], member,
+                         conflicting={"kind": kind, "start_ticks": ticks, "state": state, "source": source,
+                                      "attempt": self.attempt, "phase": self.phase})
+        if previous is None or (previous["state"] is None and state is not None):
+            self.generations[member] = {"kind": kind, "start_ticks": ticks, "state": state, "source": source,
+                                        "attempt": self.attempt, "phase": self.phase}
+
     def identity(self, kind, member, ticks, state):
+        self.generation(kind, member, ticks, state, source="membership identity")
         key = (kind, member)
         past = self.identities.get(key)
-        self.require(past is None or past[0] == ticks, "Observed membership ID changed generation", kind, member)
         self.require(state is None or past is None or past[1] != "Z" or state == "Z",
-                     "Observed zombie identity returned to a live state", kind, member)
+                     "Observed zombie identity returned to a live state", kind, member,
+                     conflicting={"start_ticks": ticks, "state": state})
         proof = self.departed.get((kind, member, ticks))
         current_state = state if state is not None or past is None else past[1]
         self.require(proof is None or (proof != "absent" and current_state == "Z"),
-                     "A retired membership identity returned", kind, member)
+                     "A retired membership identity returned", kind, member,
+                     conflicting={"start_ticks": ticks, "state": current_state, "prior_retirement": proof})
         self.identities[key] = (ticks, current_state)
         if state is not None and state != "Z":
             self.live_sightings.add((kind, member, ticks))
@@ -217,26 +241,44 @@ class PendingMembers:
         tid = row["tid"]
         owner = (row["tgid"], row["leader_start_ticks"])
         self.require(self.owners.setdefault(tid, owner) == owner,
-                     "Observed thread identity changed owner", "thread", tid)
+                     "Observed thread identity changed owner", "thread", tid,
+                     conflicting={"owner_pid": owner[0], "owner_start_ticks": owner[1]})
 
-    def require(self, valid, reason, kind=None, member=None):
+    def thread_owner(self, tid, ticks):
+        return (self.owners.get(tid) or self.active_owners.get((tid, ticks))
+                or self.departed_thread_owners.get((tid, ticks)))
+
+    def require(self, valid, reason, kind=None, member=None, *, conflicting=None):
         if not valid:
             affected = ((kind, member),) if kind is not None else ()
-            self.diagnose(reason, affected)
+            self.diagnose(reason, affected, conflicting=conflicting)
             raise MembershipReadFailure(reason)
 
-    def diagnose(self, reason, affected=()):
+    def diagnose(self, reason, affected=(), *, conflicting=None):
         if self.failure is not None:
             return
         keys = list(dict.fromkeys([*affected, *sorted(self.sightings)]))[:DIAGNOSTIC_IDS]
         rows = []
         for kind, member in keys:
-            ticks, state = self.identities.get((kind, member), (None, None))
+            generation = self.generations.get(member, {})
+            if generation.get("kind") != kind:
+                generation = {}
+            ticks, state = self.identities.get((kind, member), (generation.get("start_ticks"), generation.get("state")))
             seen = self.sightings.get((kind, member), set())
+            if not seen and (kind, member) in affected:
+                seen = {(generation.get("attempt", self.attempt), generation.get("phase", self.phase))}
             row = {"kind": kind, "id": member, "start_ticks": ticks, "state": state,
                    "sightings": [{"attempt": attempt, "phase": phase} for attempt, phase in sorted(seen)]}
-            if kind == "thread" and member in self.owners:
-                row["owner_pid"], row["owner_start_ticks"] = self.owners[member]
+            if generation:
+                row["generation_reading"] = {name: generation[name] for name in ("source", "attempt", "phase")}
+            if (kind, member) in self.diagnostic_retirements:
+                row["retirement_proof"] = self.diagnostic_retirements[(kind, member)]
+            owner = self.thread_owner(member, ticks) if kind == "thread" else self.process_owners.get((member, ticks))
+            if owner is not None:
+                fields = ("owner_pid", "owner_start_ticks") if kind == "thread" else ("parent_pid", "parent_start_ticks")
+                row.update(zip(fields, owner))
+            if conflicting is not None and (kind, member) in affected:
+                row["conflicting_reading"] = conflicting
             rows.append(row)
         self.failure = {"schema": "fw-m7-stock-membership-failure-v1", "reason": reason,
                         "attempt": self.attempt, "phase": self.phase, "members": rows,
@@ -246,10 +288,13 @@ class PendingMembers:
         self.tids.clear()
         self.pids.clear()
         self.identities.clear()
+        self.generations.clear()
+        self.diagnostic_retirements.clear()
         self.live_sightings.clear()
         self.owned_processes.clear()
         self.sightings.clear()
         self.owners.clear()
+        self.process_owners.clear()
 
     def unresolved(self):
         # A zombie TID cannot execute, but a zombie process leader can have live siblings.
@@ -290,7 +335,14 @@ def retirement(pending, kind, member, *, still_listed=False, group=None):
     if found is None:
         if still_listed:
             return None
-        return {field: member, "start_ticks": previous[0] if previous else None, "proof": "absent"}
+        ticks = previous[0] if previous else None
+        if kind == "thread":
+            owner = pending.thread_owner(member, ticks)
+            if owner is None and previous is not None:
+                pending.require(previous[1] == "Z", "Observed thread lineage could not be attributed", kind, member)
+                return {"tid": member, "start_ticks": ticks, "proof": "zombie", "thread_owner": None}
+            return thread_retirement(pending, member, ticks, "absent", owner)
+        return {field: member, "start_ticks": ticks, "proof": "absent"}
     pending.identity(kind, member, *found)
     if kind == "process":
         pending.require((member, found[0]) in pending.owned_processes,
@@ -303,7 +355,8 @@ def retirement(pending, kind, member, *, still_listed=False, group=None):
             observed_group = stock.member_group(member)
         except (FileNotFoundError, ProcessLookupError):
             return None
-        pending.require(observed_group == group, "Observed member left the bound scope", kind, member)
+        pending.require(observed_group == group, "Observed member left the bound scope", kind, member,
+                        conflicting={"group": observed_group})
         after = stock.live_process(member)
         if after is None:
             return None
@@ -312,15 +365,23 @@ def retirement(pending, kind, member, *, still_listed=False, group=None):
     if found[1] != "Z":
         return None
     if kind == "thread":
-        return {field: member, "start_ticks": found[0], "proof": "zombie"}
+        return thread_retirement(pending, member, found[0], "zombie", pending.thread_owner(member, found[0]))
     if group_pidfd_exited(member, found[0], pending):
         return {field: member, "start_ticks": found[0], "proof": "group-pidfd-exited"}
     return None
 
 
+def thread_retirement(pending, tid, ticks, proof, owner):
+    if owner is not None:
+        pending.generation("process", *owner, source="thread retirement owner")
+    ownership = {"tgid": owner[0], "leader_start_ticks": owner[1]} if owner is not None else None
+    return {"tid": tid, "start_ticks": ticks, "proof": proof, "thread_owner": ownership}
+
+
 def prior_retirements(pending, kind, missing, final, group):
     retired = {}
     for member, ticks in sorted(missing):
+        pending.generation(kind, member, ticks, source="previously observed identity")
         if (kind, member) not in pending.identities:
             pending.identity(kind, member, ticks, None)
         pending.require(pending.identities[(kind, member)][0] == ticks,
@@ -331,23 +392,48 @@ def prior_retirements(pending, kind, missing, final, group):
 
 def census_members(tids, pids, binding, pending, known, thread_owners):
     threads = {tid: row for tid in sorted(tids) if (row := record_thread(tid, binding, pending)) is not None}
-    for tid, row in threads.items():
-        pending.identity("thread", tid, row["start_ticks"], None)
-        pending.owner(row)
-        owner = (row["tgid"], row["leader_start_ticks"])
-        pending.require(thread_owners.get((tid, row["start_ticks"]), owner) == owner,
-                        "Observed thread identity changed owner", "thread", tid)
+    for row in threads.values():
+        pending.generation("process", row["tgid"], row["leader_start_ticks"], source="sampled thread owner")
     leaders = {row["tgid"] for row in threads.values()}
+    for leader in sorted(leaders & threads.keys()):
+        pending.require(threads[leader]["tgid"] == leader,
+                        "A live nonleader was observed as another thread group's leader", "thread", leader,
+                        conflicting={"owner_pid": threads[leader]["tgid"],
+                                     "owner_start_ticks": threads[leader]["leader_start_ticks"]})
     rows = {pid: row for pid in sorted(pids | leaders)
             if (row := record_member(pid, binding["group"], pending)) is not None}
     for pid, row in rows.items():
         pending.identity("process", pid, row["start_ticks"], None)
     root = binding["supervisor"]
-    owned = stock.own_lineage(rows, known, (root["pid"], root["start_ticks"]))
-    for pid in sorted(rows.keys() - owned):
-        pending.require(False, "Unknown process observed in the bound scope", "process", pid)
-    known.update((pid, rows[pid]["start_ticks"]) for pid in owned)
+    root_id = (root["pid"], root["start_ticks"])
+    past_zombies = {pid for pid, row in rows.items()
+                    if pending.departed.get(("process", pid, row["start_ticks"])) == "group-pidfd-exited"}
+    for pid in sorted(past_zombies & leaders):
+        pending.require(False, "A retired process still has a live thread", "process", pid)
+    eligible = {pid: row for pid, row in rows.items() if pid not in past_zombies}
+    owned = stock.own_lineage(eligible, known, root_id)
+    for pid in sorted(eligible.keys() - owned):
+        pending.require(False, "Unknown process observed in the bound scope", "process", pid,
+                        conflicting={"parent_pid": eligible[pid]["ppid"]})
+    for pid in sorted(owned):
+        identity = (pid, rows[pid]["start_ticks"])
+        if identity not in known and identity != root_id:
+            parent = rows[pid]["ppid"]
+            pending.generation("process", parent, rows[parent]["start_ticks"], source="lineage parent")
+            pending.process_owners[identity] = (parent, rows[parent]["start_ticks"])
+        known.add(identity)
     pending.owned_processes.update(known)
+    pending.owned_processes.update((pid, rows[pid]["start_ticks"]) for pid in past_zombies)
+    for tid, row in threads.items():
+        owner = (row["tgid"], row["leader_start_ticks"])
+        pending.identity("thread", tid, row["start_ticks"], None)
+        pending.require(owner[0] in owned and rows[owner[0]]["start_ticks"] == owner[1],
+                        "Observed thread has uncertain owned lineage", "thread", tid,
+                        conflicting={"owner_pid": owner[0], "owner_start_ticks": owner[1]})
+        pending.require(thread_owners.get((tid, row["start_ticks"]), owner) == owner,
+                        "Observed thread identity changed owner", "thread", tid,
+                        conflicting={"owner_pid": owner[0], "owner_start_ticks": owner[1]})
+        pending.owner(row)
     for (kind, member), (ticks, _) in sorted(pending.identities.items()):
         if kind == "process":
             pending.require((member, ticks) in pending.owned_processes,
@@ -379,14 +465,13 @@ def thread_census(path, binding, known_threads, pending, known=None):
         group = binding["group"]
         retired_threads = {tid: retirement(pending, "thread", tid, still_listed=tid in final_tids, group=group)
                            for tid in sorted(pending.tids - threads.keys())}
+        process_ids = pending.pids | {pid for pid, _ in pending.process_owners}
         retired_processes = {pid: retirement(pending, "process", pid, still_listed=pid in final_pids, group=group)
-                             for pid in sorted(pending.pids - leaders)}
+                             for pid in sorted(process_ids - leaders)}
         current = {(row["tid"], row["start_ticks"]) for row in threads.values()}
         current_processes = {(pid, rows[pid]["start_ticks"]) for pid in leaders & rows.keys()}
         missing_threads = prior_retirements(pending, "thread", known_threads - current, final_tids, group)
         missing_processes = prior_retirements(pending, "process", known - current_processes, final_pids, group)
-        pending.require(all(threads[leader]["tgid"] == leader for leader in leaders & threads.keys()),
-                        "A live nonleader was observed as another thread group's leader")
         if (final_tids <= tids and final_pids <= pids
                 and all(value is not None for value in (*retired_threads.values(), *retired_processes.values(),
                                                         *missing_threads.values(), *missing_processes.values()))
@@ -409,6 +494,9 @@ def thread_census(path, binding, known_threads, pending, known=None):
         for row in (*intra.values(), *prior.values()):
             if row["start_ticks"] is not None:
                 pending.departed[(kind, row[key], row["start_ticks"])] = row["proof"]
+    for row in (*retired_threads.values(), *missing_threads.values()):
+        if row["proof"] == "zombie" and (owner := row["thread_owner"]) is not None:
+            pending.departed_thread_owners[(row["tid"], row["start_ticks"])] = (owner["tgid"], owner["leader_start_ticks"])
     known_threads.intersection_update(current)
     known.intersection_update(current_processes)
     pending.active_processes = current_processes
@@ -425,6 +513,8 @@ def thread_census(path, binding, known_threads, pending, known=None):
     census = {"schema": CENSUS_SCHEMA, "attempts": attempt, "observed_tids": sorted(pending.tids),
               "retired_tids": sorted(retired_threads), "members": [threads[tid] for tid in sorted(threads)],
               "observed_pids": sorted(final_pids & leaders), "process_sightings": sorted(pending.pids),
+              "new_process_owners": [{"pid": pid, "start_ticks": ticks, "parent_pid": parent, "parent_start_ticks": parent_ticks}
+                                     for (pid, ticks), (parent, parent_ticks) in sorted(pending.process_owners.items())],
               "retired_processes": list(retired_processes.values()), "thread_retirements": list(retired_threads.values()),
               "prior_retirements": {"processes": prior_processes, "threads": prior_threads}}
     owners = {pid: rows[pid] for pid in map(int, affinity)}
@@ -584,8 +674,10 @@ def closure(root, path, binding, pin, known, baseline, issue, known_threads=(), 
     inherited = binding.get("affinity_policy") == stock.TASKSET_POLICY
     thread_closure = {"known_remaining": [], "scope_remaining": [], "scope_present": None}
     try:
-        stock.must(not stock.identity_live(supervisor), "Observer stopped before the supervisor exited")
         remaining = living_identities(known)
+        if stock.identity_live(supervisor):
+            remaining.append(supervisor["pid"])
+            raise stock.SupervisorError("Observer stopped before the supervisor exited")
         if inherited:
             thread_closure["known_remaining"] = living_identities(known_threads)
             thread_closure["scope_present"] = bound_scope_present(path, binding)
@@ -645,6 +737,8 @@ def closure(root, path, binding, pin, known, baseline, issue, known_threads=(), 
             body.update(status="held", issue=issue)
         body.update({key: binding[key] for key in ("affinity_policy", "affinity_launcher_sha256", "affinity_guard_sha256")},
                     thread_closure=thread_closure)
+        if issue is not None and pending.failure is not None:
+            body["membership_failure"] = pending.failure
     return stock.preflight.write_json(root / "closure.json", body), issue is None
 
 
@@ -657,6 +751,53 @@ def authenticated_waiting_launcher(supervisor, binding):
     stock.must(launcher.resolve(strict=True) == launcher and argv[:len(must_match)] == must_match
                and (proc / "exe").resolve(strict=True) == interpreter.resolve(strict=True)
                and stock.identity_live(supervisor), "Waiting process does not match the exact reviewed affinity launcher")
+
+
+def sole_bootstrap(pending, supervisor_pid, *, pids, tids=None, reason):
+    expected = {supervisor_pid}
+    offending = [("process", pid) for pid in sorted(pids ^ expected)]
+    if tids is not None:
+        offending.extend(("thread", tid) for tid in sorted(tids ^ expected))
+    if offending:
+        pending.diagnose(reason, offending)
+        raise MembershipReadFailure(reason)
+
+
+def verify_initial_census(pending, census, supervisor_pid):
+    pids, tids = set(census["process_sightings"]), set(census["observed_tids"])
+    leaders = set(census["observed_pids"])
+    ancestry = census["new_process_owners"]
+    expected = {supervisor_pid}
+    if pids == tids == leaders == expected and not ancestry:
+        return
+    pending.attempt = census["attempts"]
+    pending.phase = "bootstrap-census"
+    pending.pids.update(pids)
+    pending.tids.update(tids)
+    pending.mark("process", pids)
+    pending.mark("thread", tids)
+    for row in census["members"]:
+        pending.identities[("thread", row["tid"])] = (row["start_ticks"], None)
+        pending.owners[row["tid"]] = (row["tgid"], row["leader_start_ticks"])
+    for row in ancestry:
+        identity = (row["pid"], row["start_ticks"])
+        pending.identities[("process", identity[0])] = (identity[1], None)
+        pending.process_owners[identity] = (row["parent_pid"], row["parent_start_ticks"])
+    for kind, key, field in (("process", "pid", "retired_processes"), ("thread", "tid", "thread_retirements")):
+        for row in census[field]:
+            member = row[key]
+            proof = row["proof"]
+            state = "Z" if proof in ("group-pidfd-exited", "zombie") else None
+            pending.identities[(kind, member)] = (row["start_ticks"], state)
+            pending.diagnostic_retirements[(kind, member)] = proof
+            if kind == "thread" and (owner := row["thread_owner"]) is not None:
+                pending.owners[member] = (owner["tgid"], owner["leader_start_ticks"])
+    affected = [("process", pid) for pid in sorted((pids ^ expected) | (leaders ^ expected))]
+    affected.extend(("thread", tid) for tid in sorted(tids ^ expected))
+    affected.extend(("process", row["pid"]) for row in ancestry)
+    reason = "First observer census must record only the admitted waiting bootstrap"
+    pending.diagnose(reason, affected)
+    raise MembershipReadFailure(reason)
 
 
 def observe(root, unit, output, holder, duration, *, affinity_policy=None, affinity_launcher=None):
@@ -672,7 +813,8 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
     stock.must(affinity_policy in (None, stock.TASKSET_POLICY) and
                (affinity_policy == stock.TASKSET_POLICY) == (affinity_launcher is not None),
                "Explicit inherited affinity requires its reviewed waiting launcher")
-    self_affinity = stock.lock_taskset(set(cpus)) if affinity_policy == stock.TASKSET_POLICY else None
+    inherited = affinity_policy == stock.TASKSET_POLICY
+    self_affinity = stock.lock_taskset(set(cpus)) if inherited else None
     pending = PendingMembers()
     direct = unit_state(unit)
     name = direct["ControlGroup"]
@@ -685,11 +827,11 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
     scope_limits(path, info.st_dev, info.st_ino, affinity_policy)
     supervisor = process_identity(int(direct["MainPID"]))
     observer = process_identity(os.getpid())
-    members = pending.processes(path) if affinity_policy == stock.TASKSET_POLICY else read_members(path)
     stock.must(len({supervisor["pid"], observer["pid"], holder["pid"]}) == 3
                and stock.identity_live(holder) and stock.member_group(holder["pid"]) != name
                and stock.member_group(observer["pid"]) != name
-               and stock.member_group(supervisor["pid"]) == name and members == {supervisor["pid"]},
+               and stock.member_group(supervisor["pid"]) == name
+               and (inherited or read_members(path) == {supervisor["pid"]}),
                "Require sole supervisor under observation and live external holder and observer")
     baseline = stock.cgroup_events(path / "memory.events")
     stock.must(not any(baseline.get(key, 0) for key in stock.LIMIT_EVENTS),
@@ -698,48 +840,62 @@ def observe(root, unit, output, holder, duration, *, affinity_policy=None, affin
                "cgroup_device": info.st_dev, "cgroup_inode": info.st_ino, "output": str(output),
                "holder": holder, "supervisor": supervisor, "observer": observer,
                "address_cap_bytes": stock.OBSERVER_ADDRESS_CAP, "observer_cpu": cpus[0]}
-    if affinity_policy == stock.TASKSET_POLICY:
-        authenticated_waiting_launcher(supervisor, affinity_launcher)
-        main_affinity = stock.locked_threads(supervisor["pid"], set(stock.CPUS), 1, start_ticks=supervisor["start_ticks"])
-        stock.must(main_affinity["sampled_threads"] == 1 and main_affinity["vanished_threads"] == 0
-                   and pending.threads(path) == {supervisor["pid"]},
-                   "Trusted waiting bootstrap must be one locked thread at independent admission")
-        binding.update(affinity_policy=affinity_policy, supervisor_affinity_filters=main_affinity["minimum_seccomp_filters"],
+    if inherited:
+        binding.update(affinity_policy=affinity_policy,
                        observer_affinity_filters=self_affinity["minimum_seccomp_filters"],
                        affinity_launcher_sha256=affinity_launcher["sha256"],
                        affinity_guard_sha256=stock.preflight.checksum(Path(stock.__file__)),
                        cpu_bandwidth=stock.cpu_bandwidth(path))
-    binding.update(stock.clocks())
-    pin = stock.preflight.digest(stock.preflight.canonical(binding))
+    pin = None
     known = {(supervisor["pid"], supervisor["start_ticks"])}
     known_threads = set()
     end = monotonic_ns() + duration * stock.NS
     issue = None
+    admitted = False
     failure_recorded = False
     root.mkdir(mode=0o700)
     with (root / "observations.jsonl").open("xb") as ledger:
+        details = {}
         try:
+            if inherited:
+                pending.phase = "bootstrap"
+                members = pending.processes(path)
+                sole_bootstrap(pending, supervisor["pid"], pids=members,
+                               reason="Require sole supervisor under observation")
+                authenticated_waiting_launcher(supervisor, affinity_launcher)
+                main_affinity = stock.locked_threads(supervisor["pid"], set(stock.CPUS), 1,
+                                                     start_ticks=supervisor["start_ticks"])
+                reason = "Trusted waiting bootstrap must be one locked thread at independent admission"
+                sole_bootstrap(pending, supervisor["pid"], pids=members, tids=pending.threads(path), reason=reason)
+                stock.must(main_affinity["sampled_threads"] == 1 and main_affinity["vanished_threads"] == 0, reason)
+                binding["supervisor_affinity_filters"] = main_affinity["minimum_seccomp_filters"]
+            binding.update(stock.clocks())
+            pin = stock.preflight.digest(stock.preflight.canonical(binding))
             details = supervised_watch(unit, path, binding, baseline, known, known_threads, pending)
-        except ObservedMembershipViolation as error:
-            publish_watch(root, ledger, pin, str(error), error.details)
-            raise
-        except (OSError, ValueError, TypeError, KeyError) as error:
-            if pending.failure is not None:
-                reason = str(error) if isinstance(error, stock.SupervisorError) else type(error).__name__
-                publish_watch(root, ledger, pin, reason, {"membership_failure": pending.failure})
-            raise
-        stock.must(not details["unknown"] and not details["escaped"], "Unexpected process at independent admission")
-        if affinity_policy == stock.TASKSET_POLICY:
-            first = details["thread_census"]
-            stock.must(first["observed_tids"] == first["observed_pids"] == first["process_sightings"] == [supervisor["pid"]],
-                       "First observer census must record only the admitted waiting bootstrap")
-        publish_watch(root, ledger, pin, None, details)
-        stock.preflight.write_json(root / "admission.json", binding)
-        print(pin, flush=True)
+            stock.must(not details["unknown"] and not details["escaped"], "Unexpected process at independent admission")
+            if inherited:
+                verify_initial_census(pending, details["thread_census"], supervisor["pid"])
+        except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+            if not inherited:
+                raise
+            issue = str(error) if isinstance(error, stock.SupervisorError) else type(error).__name__
+            if isinstance(error, ObservedMembershipViolation):
+                details = error.details
+            else:
+                details = {}
+            pending.diagnose(issue)
+            publish_watch(root, ledger, pin, issue, details | {"membership_failure": pending.failure})
+        else:
+            publish_watch(root, ledger, pin, None, details)
+            stock.preflight.write_json(root / "admission.json", binding)
+            admitted = True
+            print(pin, flush=True)
         while stock.identity_live(supervisor) and monotonic_ns() < end:
             sleep(INTERVAL)
             if not stock.identity_live(supervisor):
                 break
+            if not admitted:
+                continue
             details = {}
             try:
                 details = supervised_watch(unit, path, binding, baseline, known, known_threads, pending)
@@ -783,7 +939,8 @@ def main():
                              affinity_policy=args.affinity_policy, affinity_launcher=launcher)
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Stock observer held ({type(error).__name__}): {error}\n")
-    print(pin)
+    if (args.directory / "admission.json").is_file():
+        print(pin)
     return 0 if clean else 1
 
 
