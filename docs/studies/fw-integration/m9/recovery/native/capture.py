@@ -126,7 +126,7 @@ def check_inputs(lattice, commands, names):
     references = set()
     for index, line in enumerate(lines):
         token = line.split(maxsplit=1)[0].upper() if line else ""
-        if token == "AFILE":
+        if token in {"AFIL", "AFILE"}:
             require(index + 1 < len(lines) and FOIL.fullmatch(lines[index + 1]), "Unknown AVL airfoil reference")
             references.add(lines[index + 1])
         require(token not in {"INCLUDE", "BFILE", "BODY", "CFILE"}, "Unregistered AVL external input")

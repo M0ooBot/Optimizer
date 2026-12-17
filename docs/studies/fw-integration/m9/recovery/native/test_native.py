@@ -29,11 +29,16 @@ class NativeTests(unittest.TestCase):
         self.assertEqual([row["ordinal"] for row in selected], ["7", "8", "4", "5", "1"])
 
     def test_complete_foil_reference_and_exact_command_protocol(self):
-        lattice = b"test\nAFILE 0 1\nairplane.avl.af0\n"
+        lattice = b"test\nAFIL 0 1\nairplane.avl.af0\n"
         input_names = {"airplane.avl", "commands.txt", "airplane.avl.af0"}
         capture.check_inputs(lattice, COMMANDS, input_names)
+        capture.check_inputs(lattice.replace(b"AFIL ", b"AFILE "), COMMANDS, input_names)
         with self.assertRaisesRegex(ValueError, "companion"):
             capture.check_inputs(lattice, COMMANDS, input_names - {"airplane.avl.af0"})
+        with self.assertRaisesRegex(ValueError, "companion"):
+            capture.check_inputs(lattice, COMMANDS, input_names | {"airplane.avl.af1"})
+        with self.assertRaisesRegex(ValueError, "Unknown AVL airfoil reference"):
+            capture.check_inputs(lattice.replace(b"airplane.avl.af0", b"../airplane.avl.af0"), COMMANDS, input_names)
         with self.assertRaisesRegex(ValueError, "handshake"):
             capture.check_inputs(lattice, COMMANDS + b"quit\n", input_names)
 
