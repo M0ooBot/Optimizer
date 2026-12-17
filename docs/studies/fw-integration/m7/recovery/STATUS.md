@@ -381,3 +381,9 @@ Keep the full 1,260 s allowance for six guarded scopes. Aim to dispatch by +150 
 I retain [the failed attempt](stock/witness/RENEWAL-HOLD.md) at `af5a091c4b50c892b8f9f8dd468787d47ec55338`. We missed a required parent directory during setup. The sole outer process exited 1 after claiming the operation and before starting any guarded phase. The retained registrations have no fresh verdict. No new registration exists. Independent Windows and Linux observations confirmed cleanup and I released the holder at 21:33:24 UTC.
 
 Keep that claim closed. Require a disjoint assembly with verified empty parents and a disposable exercise of every stage's directory setup before seeking a fresh admission. All earlier holds remain in force.
+
+## Fresh setup reviewed for the six ordered scopes · 2026-12-17 21:44:40 UTC
+
+I verified the [revised setup sources](stock/witness/RENEWAL-SETUP.md) at `120fff839b8dafd9e121245db1f551720b98d111`. Both operators passed all three disposable checks, including the six filesystem prefixes. The first exercise needed a missing import in its test harness. No operational code changed from that correction. The disjoint Windows and Linux outside checks retain the original contracts under updated root bindings `6e95b35d` and `6f2cc368`.
+
+Request B review for one disjoint sequence under [the existing plan](stock/witness/RENEWAL-PLAN.md). Require four verified empty Linux parents, a protected empty Windows output directory and a fresh single-use package before acquiring the machine. Preserve the failed claim and every prior disposition.
