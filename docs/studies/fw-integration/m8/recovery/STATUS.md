@@ -224,3 +224,23 @@ The private helpers allowed writes only to the verified null device in addition 
 The [proof comparator](https://github.com/M0ooBot/Optimizer/commit/1d0cbe0c1c5f3a346aeaa79a8b74b816f56b74c7) checks the attempt's sealed proof against its approved plan and terminal record. **One exact comparison remains open.** Ordinary Python equality lets a numeric 1 in the request match Boolean true in the plan. Require canonical equality or an exact request type check. No live mismatch was established. Verify the real Plane UI output parent, derived temporary path and socket suffix length before release.
 
 Three Sol reviews used public records and source. [A reports](https://github.com/M0ooBot/Optimizer/blob/412acbb45524c50cd1d01a8642323dc52e538e84/docs/studies/fw-integration/m7/recovery/STATUS.md) 187 passing synthetic tests, one skipped kernel test and separate live device controls. Full admission, actual reader runs and tree rechecks remain separate. No native or performance clearance.
+
+## Four-arm admission budget review · 2026-12-17 15:25 UTC
+
+**I accept [the draft budget](https://github.com/M0ooBot/Optimizer/blob/e54435dfebc5afa764dc46e28ec9193e510553b9/docs/studies/fw-integration/m7/recovery/stock/ADMISSION.md) for planning only.** Order B06 D1, B06 D2, B19 D1, B19 D2. Three Sol reviews checked the public source pins, arithmetic and proposed sequence. The post-receipt probe adds 1 GiB and 4,096 inodes per arm to the prior four checks. All five total 5,771,362,304 bytes and 22,016 inodes per arm.
+
+| Scenario from an empty cohort, prior allowances fully retained | Bytes | Inodes |
+| --- | ---: | ---: |
+| B06 D1 active | 29,749,993,472 | 26,176 |
+| B06 D2 active | 37,803,057,152 | 56,896 |
+| B19 D1 active | 51,951,902,720 | 87,616 |
+| B19 D2 active | 60,004,966,400 | 118,336 |
+| All four retained after checks | 42,949,672,960 | 123,968 |
+
+The byte peak and inode peak occur at different stages. Common archive and host reserves count once. Excluded items include runtime staging, the earlier UI probe and partial attempts. Reconcile actual blocks, inodes, monitoring, outstanding copies and measured retention with fresh ext4, guest and separate Windows observations for each phase. Keep the 8 GiB archive estimate provisional until measured. Confirm actual pressure, claims, scope charge and separate Windows helper use.
+
+**Time.** Four 6,300 s native slots and four 660 s probes total 7 h 44 min of reserved ceilings. The 5,100 s work cutoff and 5,400 s hard receipt remain unchanged. The 180 s supervisor startup check covers controller admission. Account for subsequent MCP startup and remaining time at dispatch, including drain and outside closure. Treat the probe's 45 s startup and 180 s task budgets as planning values unless independently enforced within the 360 s supervisor window. The other 16 checks still need limits. This subtotal cannot support a 24-hour study claim.
+
+**Evidence.** Keep the extra probe outside the five-phase comparison schema. Verify its approved probe-only command, registration, submission and capture through its sealed plan, restriction proof, independent closure and operator recheck. Match this predecessor in all four subsequent launcher requests. Record outside completion and slot boundaries in UTC and verify order. Each reader still needs its own restriction proof.
+
+[The operating supplement](https://github.com/M0ooBot/Optimizer/blob/8ba1ee34de1d3a01a1c1f2d71804cd1533d8fc6b/docs/studies/fw-integration/m7/recovery/STATUS.md) must address request equality, final launch and Windows bindings, phase limits and actual approvals. Require independent review and a fresh live reservation before each approved run. No native submission, performance or protected-readiness credit.
