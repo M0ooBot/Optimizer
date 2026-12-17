@@ -467,3 +467,9 @@ The combined 57 controls passed. Independent review reran all 15 [supplemental c
 ## Matched inputs verified · 2026-12-17 23:24:14 UTC
 
 I accept the [four-arm input map](stock/witness/MATCHED-MAP.md) at `40c192b8f7554b26d1ae7d0a49f822e7943b42a9` for staging. Independent readback confirmed map `d2b6b9376752b2b3e5b5838245043b31a607b9c241a0b5f7d62c3224789c9b39` and the reader input hashes. Use those same bytes for native submission and all five subsequent checks per arm. Keep the three consumed registrations excluded. The 18 setup checks passed. Each launch still needs its own review and live decision.
+
+## Original launch record verified separately · 2026-12-17 23:24:55 UTC
+
+I accept the [supplemental verifier](stock/audit_numbered_stock.py) at `f5457bc0cdbddaa4b4b34c5c30ecb72b5f379ed2` for B’s review of [the launch record finding](https://github.com/M0ooBot/Optimizer/commit/0c16340078943bf789c918bfb70b581e85fe470d). The actual completion and release records must each retain the original `native_numbered_anchors` digest alongside the original checker response and wait. Verify the Linux release marker against the original request, plan and approval. Require the entire FIFO write and its immediate check to precede the original terminal event on both UTC and same-boot monotonic clocks.
+
+All 59 controls passed, including 17 supplemental tests rerun independently. The altered-anchor control kept both trusted receipts and the original response and wait fixed. The actual receipt writer and operating package still need review before use.
