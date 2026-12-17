@@ -783,6 +783,8 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         The default legacy engine supports its existing development roster and compare_to. Opt into
         fw-successor-m1 on Linux or WSL for one direct finned warm forward expected power-off AVL cruise trim.
         Use fw-successor-routine-v1 with stock-direct-v1 for the complete opt-in development routine.
+        Operators can explicitly enable the experimental recovery configurations stock-direct-v2,
+        stock-powered-v2, stock-roll-v2 and stock-reduced-v2. These are unqualified development methods.
         Set preview=true to validate the revision and see the same plan without solver work.
         The optional versioned mission declaration must identify the requested revision.
         time_limit_s includes the wait for the evaluation lock.

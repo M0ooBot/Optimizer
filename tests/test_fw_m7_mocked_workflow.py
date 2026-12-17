@@ -14,6 +14,7 @@ from planeopt.fw_successor_mission import fingerprint
 from planeopt.fw_successor_routine_bindings import STOCK_AVL_SHA256
 from planeopt.fw_successor_runtime_evidence import put_evidence
 from planeopt.fw_successor_worker import read_message
+from test_fw_successor_routine_plan import declaration, inputs as planner_inputs, point
 from test_fw_successor_store import _strip
 
 
@@ -156,5 +157,142 @@ def test_mcp_full_public_record_then_deduplicated_child(tmp_path, monkeypatch):
             assert recovered["investigation"]["selected"] == [on]
             inherited = await call("get_operating_point", design_folder=design.name, run_id=child["run_id"], case_id=off)
             assert inherited["case"]["point"] == point["case"]["point"]
+
+    asyncio.run(exercise())
+
+
+def test_v2_mcp_preview_and_saved_reopen_on_small_fixture(tmp_path, monkeypatch, planner_inputs):
+    pytest.importorskip("mcp")
+    jsonschema = pytest.importorskip("jsonschema")
+    from mcp.shared.memory import create_connected_server_and_client_session
+    from referencing import Registry, Resource
+
+    from planeopt import fw_successor_routine_service as service, mvp_evaluate
+    from planeopt.fw_successor_routine_bindings import ENGINE, RoutineServerSettings
+    from planeopt.mvp_server import server
+
+    design = tmp_path / "designs/wing"
+    catalog = tmp_path / "catalog"
+    design.mkdir(parents=True)
+    catalog.mkdir()
+    fixture_bytes = b"solver-free routine-planner fixture"
+    input_hash = sha256(fixture_bytes).hexdigest()
+    planner_inputs.hashes = {name: input_hash for name in planner_inputs.hashes}
+
+    def capture(_design, _revision, _catalog, snapshot):
+        snapshot.mkdir()
+        (snapshot / "fixture.txt").write_bytes(fixture_bytes)
+        return snapshot, catalog, {"fixture.txt": input_hash}, lambda: None
+
+    monkeypatch.setattr(service, "_capture_snapshot", capture)
+    monkeypatch.setattr(mvp_evaluate, "_read_bound_inputs", lambda *_args: planner_inputs)
+    monkeypatch.setattr(service.fingerprint, "_package_digest", lambda: bytes.fromhex(input_hash))
+    monkeypatch.setattr(service.fingerprint, "_digest_package_files", lambda: bytes.fromhex(input_hash))
+    monkeypatch.setattr(service, "native_bindings", lambda *_args, **_kwargs: {
+        "host": "linux", "avl": {"path": "synthetic", "sha256": STOCK_AVL_SHA256}, "flow5": None, "gaps": [],
+    })
+    monkeypatch.setattr(service, "check_binaries", lambda *_args: None)
+    monkeypatch.setattr(service, "resource_limits", lambda *_args: dict(
+        workers=1, cpu_slots=1, memory_mib=8192, worker_memory_mib=7808,
+        coordinator_memory_mib=384, math_threads_per_worker=1,
+    ))
+    monkeypatch.setattr(service, "model_bindings", lambda: {
+        "profile": {"source": "fixture"}, "versions": {}, "vsm": {"status": "unavailable"},
+    })
+
+    methods = ("stock-direct-v2", "stock-powered-v2", "stock-roll-v2", "stock-reduced-v2")
+    operator = RoutineServerSettings(experiments=methods)
+    executed = []
+
+    def executor(directory, events, *_args):
+        request = read_message(directory, "request.json")["routine"]
+        executed.append(request["experiment"]["configuration"])
+        picked = next(row for row in request["roster"] if row["phase"] == "launch" and row["mode"] == "off")
+        case_id = picked["id"]
+        observation, _ = _synthetic_record(picked, request["mission"], thrust=0.)
+        state = {key: value for key, value in observation["state"].items() if key != "avl"}
+        observation = _save_row(picked, state, observation["checks"], execution="dispatched")
+        records = {}
+        for row in request["roster"]:
+            records[row["id"]] = observation if row["id"] == case_id else _save_row(
+                row, {"status": "unresolved", "gap": "Synthetic uncovered case"}, {}, execution="declared-gap",
+            )
+        events.runtime(dict(event="case_dispatched", case_id=case_id))
+        events.runtime(dict(event="case_accounted", case_id=case_id, status="supported"))
+        evidence = {case_id: {
+            "case": put_evidence(directory / "scratch", observation), "attempts": {},
+        }}
+        return dict(status="completed", mission={"records": records, "report": {}, "omitted": []},
+                    evidence=evidence, counts={}, trace={}, omissions={}), {"solver_free": True}
+
+    monkeypatch.setattr(service, "_execute", executor)
+    study = Path(__file__).resolve().parents[1] / "docs/studies/fw-integration/m7"
+    stock_schema = json.loads((study / "contract/schema-v1.json").read_bytes())
+    recovery_schema = json.loads((study / "recovery/experimental-v2.json").read_bytes())
+    registry = Registry().with_resource(
+        "https://schemas.planeopt.invalid/fw-routine/schema-v1.json", Resource.from_contents(stock_schema),
+    )
+    validator = jsonschema.Draft202012Validator(recovery_schema, registry=registry)
+    arguments = dict(
+        design_folder=design.name, candidate_revision="example", engine=ENGINE,
+        mission_declaration=declaration("example", launch=[point(8., name="initial")]),
+    )
+
+    async def exercise():
+        async def call(client, name, **options):
+            reply = await client.call_tool(name, options)
+            assert not reply.isError, reply.content
+            return reply.structuredContent
+
+        async with create_connected_server_and_client_session(server(design.parent, catalog)) as client:
+            disabled = await client.call_tool("screen_design", {
+                **arguments, "configuration": methods[0], "preview": True,
+            })
+            assert disabled.isError and "reserved" in str(disabled.content)
+
+        async with create_connected_server_and_client_session(
+            server(design.parent, catalog, routine_settings=operator),
+        ) as client:
+            configurations, plans = {}, {}
+            roster = None
+            for method in methods:
+                preview = await call(client, "screen_design", **arguments, configuration=method, preview=True)
+                validator.validate(preview)
+                assert preview["configuration"]["id"] == method
+                case_ids = {case["case_id"] for case in preview["cases"]}
+                roster = case_ids if roster is None else roster
+                assert roster == case_ids
+                configurations[method] = preview["configuration"]["fingerprint"]
+                plans[method] = preview["plan_fingerprint"]
+            assert len(set(configurations.values())) == len(set(plans.values())) == len(methods)
+            assert not executed
+
+            full = await call(client, "screen_design", **arguments, configuration="stock-roll-v2")
+            validator.validate(full)
+            assert full["configuration"]["fingerprint"] == configurations["stock-roll-v2"]
+            assert full["plan_fingerprint"] == plans["stock-roll-v2"]
+            assert full["work"]["actual"]["native_processes_started"] == 0
+            assert full["bindings"]["experiment"]["direct_powered_method"] == "stock-avl-direct-delivered-thrust-v2"
+            result_path = Path(full["result"])
+            assert result_path.is_file() and (result_path.parent / "inputs/fixture.txt").read_bytes() == fixture_bytes
+            case_id = next(row["case_id"] for row in full["cases"] if row["category"] == "launch"
+                           and row["support"] == "direct")
+            wrong_method = await client.call_tool("investigate", dict(
+                design_folder=design.name, run_id=full["run_id"], engine=ENGINE,
+                configuration="stock-direct-v2", requests=[{"id": "direct_powered", "cases": [case_id]}],
+            ))
+            assert wrong_method.isError and "parent engine and configuration" in str(wrong_method.content)
+
+        async with create_connected_server_and_client_session(server(design.parent, catalog)) as reader:
+            address = dict(design_folder=design.name, run_id=full["run_id"])
+            saved = await call(reader, "get_evaluation", **address)
+            validator.validate(saved)
+            assert saved["configuration"] == full["configuration"]
+            assert saved["plan_fingerprint"] == full["plan_fingerprint"]
+            listed = await call(reader, "list_results", **address, case_id=case_id)
+            assert listed["run"]["run_id"] == full["run_id"]
+            observed = await call(reader, "get_operating_point", **address, case_id=case_id)
+            assert observed["case"]["point"]["state"]["installed_propulsion"]["thrust_n"] == 0.
+        assert executed == ["stock-roll-v2"]
 
     asyncio.run(exercise())

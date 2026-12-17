@@ -43,6 +43,10 @@ Inspect `"$OUT/b06-preview/response.json"` before calling `run_request b06-scree
 
 For a shape change, authenticate a new export and preview and screen it separately under the same method and comparable conditions. The B06 and b06m7 request pairs illustrate this. `compare_to` adds display context. The study tool `tools/fw_m7_compare.py shape BEFORE AFTER OUTPUT.json` compares the two saved results or client receipt directories. Historical benchmark comparisons live separately in the study. [b06m7 preview request](studies/fw-integration/m7/workflow/requests/b06m7-preview.json), [b06m7 screen request](studies/fw-integration/m7/workflow/requests/b06m7-screen.json), [M7 study status](studies/fw-integration/m7/STATUS.md)
 
+## Public recovery experiments
+
+Operators can enable `stock-direct-v2`, `stock-powered-v2`, `stock-roll-v2` or `stock-reduced-v2` with repeated `--routine-experiment ID` flags. Submit the exact enabled ID as `configuration` under the same `fw-successor-routine-v1` engine. These experimental methods are unqualified. Preview each configuration separately and retain its method and plan fingerprints. Legacy remains the default. [Recovery methods, launch example and offline schema validation](studies/fw-integration/m7/recovery/EXPERIMENTS-v2.md)
+
 ## Read progress and saved evidence
 
 Supply an MCP progress token to receive `fw-routine-event-v1` messages. Read observations with their source IDs and provisional status and apply any later retractions. The counters distinguish logical cases, native processes and native operating points. `committed` follows cleanup and publication. A `completed` result can contain explicit support gaps. A `partial` result identifies its cutoff and omitted work. Preview, an unstarted request, hard cancellation before commit and failed publication yield no new saved run.
