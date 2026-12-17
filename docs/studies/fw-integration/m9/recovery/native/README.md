@@ -1,6 +1,6 @@
 # Isolated AVL equivalence on captured stock direct decks
 
-Prospective protocol for the B19 and B06 nominal first-warm direct captures. The published CANDIDATE remained experimental. Use only its sealed stock direct native evidence to run identical commands through stock D and the previously tested private AVL binary AD. This tests the native numerical change independently of the service, scheduler, publication and reductions. No solver execution is part of this handoff. [Source seals](../SOURCES.md) · [Existing native equivalence](../../equivalence/README.md) · [Recovery scope](../../../../../FW_SOLVER_PUBLIC_RECOVERY.md#required-comparisons)
+Prospective protocol for the B19 and B06 nominal first-warm direct captures. The published CANDIDATE remained experimental. Use only its sealed stock direct native evidence to run identical commands through stock D and the previously tested private AVL binary AD. This tests the native numerical change independently of the service, scheduler, publication and reductions. No solver execution is part of this handoff. [Source seals](../SOURCES.md) · [Existing native equivalence](../../equivalence/README.md) · [Recovery scope](../../../../../FW_SOLVER_PUBLIC_RECOVERY.md#sequence-and-restart-rules)
 
 ## Fixed screen and expansion
 
