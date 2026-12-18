@@ -1,5 +1,13 @@
 # Flying wing design record
 
+## Current stability requirements for design exploration
+
+The [FW-1 intent](intent.yaml) sets the provisional W6 minimum at **Cnβ ≥ 0.025 per radian** in every required cruise case, replacing 0.040. Clβ must remain negative. W12 still requires stable roll, Dutch roll damping of at least 0.080 and a stable spiral or at least 20 seconds to double. W5 is unchanged.
+
+For W6 and W12, use the nominal result (`evidence.expected_status`) to screen designs. Keep the ±25% AVL sensitivity results. A nominal pass with a band miss remains **marginal** in the optimizer and may continue in exploration, with review required before flight. A nominal failure still fails the screen. Missing evidence stays open.
+
+This ruling applies to new FW-1 studies. Archived verdicts retain their original criteria. The [profile-drag moment investigation](https://github.com/M0ooBot/Optimizer/issues/30) is separate.
+
 ## FW-2 baseline
 
 The workbook records an initial installation for the one-motor design. Positions are metres in the aircraft geometry frame, with **x aft, y right, z up** and the origin at the root leading edge. The positions use the illustrative 360 mm root-chord envelope as a starting point. FW-3 can move the equipment and changes the pusher point when the centre-section chord or motor package changes. WingBuilder evidence must come from the same candidate, workbook and catalog.

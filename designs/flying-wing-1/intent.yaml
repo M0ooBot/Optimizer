@@ -91,10 +91,13 @@ requirements:
     check: lateral_directional
     type: must
     statement: >
-      At cruise, use AVL to check the yaw stiffness floor and negative roll
-      response to sideslip. Apply the AVL model band.
+      For design exploration, require nominal AVL Cn_beta at or above the
+      provisional minimum and Cl_beta strictly negative in every required
+      cruise case. Report the AVL band as a sensitivity check. If only the
+      band misses, retain the candidate for exploration and flag it for
+      review before flight.
     numbers:
-      cn_beta_min: {value: 0.04, unit: per rad}
+      cn_beta_min: {value: 0.025, unit: per rad, source: "FW-1 designer-approved provisional cruise screening target"}
       avl_band: {value: 0.25, unit: ratio}
   - id: W7
     check: [stall_speed, stall_location]
@@ -151,6 +154,10 @@ requirements:
       inertias. Require stable roll and adequate Dutch roll damping and spiral
       stability or time to double. Vary Cn_beta, Cl_beta, Cn_r and Cl_p one at a
       time. Report frequency, roll time constant and Cl_beta / Cn_beta.
+      For design exploration, require the nominal limits in every required
+      cruise case. Report the AVL band as a sensitivity check. If only the
+      band misses, retain the candidate for exploration and flag it for
+      review before flight.
     numbers:
       dutch_roll_damping_min: {value: 0.08, unit: ratio}
       spiral_time_to_double_min: {value: 20, unit: s}
