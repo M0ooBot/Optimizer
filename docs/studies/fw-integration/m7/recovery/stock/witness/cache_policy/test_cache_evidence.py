@@ -7,7 +7,7 @@ import stat
 import struct
 import unittest
 
-from cache_evidence import (EvidenceError, GATES, MAGIC, build_wrapper_argv, decode_scoped_cache,
+from cache_evidence import (BUILD_SOURCE_SHA256, EvidenceError, GATES, MAGIC, build_wrapper_argv, decode_scoped_cache,
                             verify_compiler_selection, verify_evidence as evaluate)
 
 
@@ -128,6 +128,31 @@ def verify_evidence(approved, events, raw, *, reference=None, search_reference=N
                     search_reference=search_reference if search_reference is not None else commitment, **options)
 
 
+def compiler_fixture():
+    search = example()[0]["search"]
+    driver, cwd, env = search["programs"]["driver"], search["working_directory"], search["environment"]
+    command = {"cwd": cwd, "environment": env, "source_sha256": driver["sha256"],
+               "argv": build_wrapper_argv(driver["path"], cwd, env, "run.scope")}
+    bindings = {"scope_path": "/synthetic/cgroups/run.scope", "artifact_path": cwd + "/leader_sibling",
+                "build_source": {"path": cwd + "/leader_sibling.c", "sha256": BUILD_SOURCE_SHA256}}
+    return command, search, bindings
+
+
+def header_fixture(path, canonical, links):
+    approved, events, raw = example()
+    approved["search"]["headers"]["header"]["path"] = path
+    for event in events:
+        event["search"] = copy.deepcopy(approved["search"])
+    reference, commitment = reference_inputs(approved)
+    tree, leaf = commitment["header_records"]["header"]
+    reference["header_sets"][tree][leaf].update(canonical=canonical, links=links)
+    return approved, events, raw, reference, commitment
+
+
+def link(path, target, inode):
+    return {"path": path, "target": target, "stamp": [13, inode, stat.S_IFLNK | 0o777, 0, 0, 1, len(target), 71, 73]}
+
+
 class CacheEvidenceTests(unittest.TestCase):
     def test_unchanged_and_initial_only(self):
         a, events, raw = example()
@@ -244,15 +269,21 @@ class CacheEvidenceTests(unittest.TestCase):
         alias["links"][0].update(path="/sample/system/alias.so", target="core.so")
         alias["links"].insert(0, copy.deepcopy(prefix))
         direct["canonical"] = alias["canonical"] = "/sample/system/core.so"
+        loader_path = "/sample/lib/loader.so"
+        a["targets"][loader_path]["identity"].update(canonical="/sample/system/loader.so", links=[copy.deepcopy(prefix)])
         for event in events:
-            for key in (alias_path, direct_path):
+            for key in (alias_path, direct_path, loader_path):
                 event["targets"][key] = read(a["targets"][key])
         ref, expected = reference_inputs(a)
+        startup = {"canonical": "/sample/system/start.o",
+                   "links": [{k: v for k, v in prefix.items() if k != "mount_id"}]}
+        ref["roles"]["/sample/lib/start.o"].update(startup)
         self.assertEqual(verify_evidence(a, events, raw, reference=ref, search_reference=expected)["phase"], "through_close")
         alias["links"][0]["stamp"][7] += 1
         for event in events:
             event["targets"][alias_path] = read(a["targets"][alias_path])
         ref, expected = reference_inputs(a)
+        ref["roles"]["/sample/lib/start.o"].update(startup)
         with self.assertRaisesRegex(EvidenceError, "conflicting object type or identity for a path"):
             verify_evidence(a, events, raw, reference=ref, search_reference=expected)
 
@@ -399,12 +430,51 @@ class CacheEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(EvidenceError, "untraversed alias"):
             verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
 
+    def test_resealed_negative_lookup_resolves_dotdot_after_each_known_link(self):
+        lookup = "/sample/lookup"
+        for leaf in ("test.h", "absent.h"):
+            with self.subTest(leaf=leaf):
+                a, events, raw, ref, commitment = header_fixture(
+                    "/sample/deep/kept/test.h", "/sample/deep/kept/test.h", [])
+                extra = copy.deepcopy(ref["roles"]["/sample/lib/core.so"])
+                extra.update(canonical="/sample/deep/kept/other.so",
+                             links=[link(lookup, "hop/../kept", 660),
+                                    link("/sample/hop", "/sample/deep/nested", 661)])
+                extra["file"]["stamp"][1] = 662
+                ref["roles"][lookup + "/other.so"] = extra
+                check = next(row for row in a["search"]["negative_checks"] if row["kind"] == "header")
+                check["path"] = lookup + "/" + leaf
+                commitment["search"] = copy.deepcopy(a["search"])
+                for event in events:
+                    event["search"] = copy.deepcopy(a["search"])
+                if leaf == "test.h":
+                    with self.assertRaisesRegex(EvidenceError, "absent lookup conflicts"):
+                        verify_evidence(a, events, raw, reference=ref, search_reference=commitment)
+                else:
+                    self.assertEqual(verify_evidence(a, events, raw, reference=ref,
+                                                     search_reference=commitment)["phase"], "through_close")
+
+    def test_resealed_negative_lookup_cannot_normalize_away_excluded_alias(self):
+        a, events, raw = example()
+        ref, commitment = reference_inputs(a)
+        lookup = "/sample/lookup"
+        excluded = a["search"]["untraversed_aliases"][0]
+        extra = copy.deepcopy(ref["roles"]["/sample/lib/core.so"])
+        extra.update(canonical=posixpath.dirname(excluded) + "/kept/other.so",
+                     links=[link(lookup, excluded + "/../kept", 663)])
+        extra["file"]["stamp"][1] = 664
+        ref["roles"][lookup + "/other.so"] = extra
+        check = next(row for row in a["search"]["negative_checks"] if row["kind"] == "header")
+        check["path"] = lookup + "/absent.h"
+        commitment["search"] = copy.deepcopy(a["search"])
+        for event in events:
+            event["search"] = copy.deepcopy(a["search"])
+        with self.assertRaisesRegex(EvidenceError, "untraversed alias"):
+            verify_evidence(a, events, raw, reference=ref, search_reference=commitment)
+
     def test_wrapper_must_select_driver_in_the_reviewed_executable_slot(self):
-        approved, _, _ = example()
-        search = approved["search"]
-        driver, cwd, env = search["programs"]["driver"]["path"], search["working_directory"], search["environment"]
-        scope_path = "/synthetic/cgroups/run.scope"
-        command = {"cwd": cwd, "environment": env, "argv": build_wrapper_argv(driver, cwd, env, "run.scope")}
+        command, search, bindings = compiler_fixture()
+        driver = search["programs"]["driver"]["path"]
         self.assertEqual(command["argv"], [
             "/usr/bin/systemd-run", "--user", "--scope", "--quiet", "--unit", "run.scope",
             "-p", "MemoryAccounting=yes", "-p", "MemoryMax=7516192768", "-p", "MemorySwapMax=0",
@@ -414,8 +484,7 @@ class CacheEvidenceTests(unittest.TestCase):
             "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-pthread", "/sample/work/leader_sibling.c",
             "-o", "/sample/work/leader_sibling",
         ])
-        verify_compiler_selection({**command, "argv": [driver, "synthetic.c"]}, search, scope_path=scope_path)
-        verify_compiler_selection(command, search, scope_path=scope_path)
+        verify_compiler_selection(command, search, **bindings)
 
         argv = command["argv"]
         position = argv.index(driver)
@@ -424,19 +493,69 @@ class CacheEvidenceTests(unittest.TestCase):
                           [*argv[:1], "--help", *argv[1:]],
                           [*argv[:5], "unrelated.scope", *argv[6:]],
                           [*argv[:position], "LD_PRELOAD=/sample/shadow.so", *argv[position:]],
-                          [*argv[:-1], "/sample/unapproved-output"]):
-            with self.subTest(argv=alternate), self.assertRaisesRegex(EvidenceError, "wrapper selection differs"):
+                          [*argv[:-1], "/sample/unapproved-output"],
+                          [driver, "-O0", "-o", "/sample/unapproved-output"],
+                          ["-O0" if item == "-O2" else item for item in argv]):
+            with self.subTest(argv=alternate), self.assertRaisesRegex(EvidenceError, "wrapped build vector differs"):
                 self.assertEqual(alternate.count(driver), 1)
-                verify_compiler_selection({**command, "argv": alternate}, search, scope_path=scope_path)
+                verify_compiler_selection({**command, "argv": alternate}, search, **bindings)
+
+    def test_exact_wrapper_still_needs_the_observed_source_driver_and_output(self):
+        command, search, bindings = compiler_fixture()
+        for changed in ({"build_source": {**bindings["build_source"], "sha256": "0" * 64}},
+                        {"build_source": {**bindings["build_source"], "path": "/sample/unreviewed.c"}},
+                        {"artifact_path": "/sample/unreviewed-output"}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(EvidenceError, "build source or output differs"):
+                verify_compiler_selection(command, search, **{**bindings, **changed})
+        with self.assertRaisesRegex(EvidenceError, "compiler driver"):
+            verify_compiler_selection({**command, "source_sha256": "0" * 64}, search, **bindings)
 
     def test_active_wrapper_executable_cannot_be_claimed_absent(self):
-        approved, _, _ = example()
-        search = approved["search"]
-        driver, cwd, env = search["programs"]["driver"]["path"], search["working_directory"], search["environment"]
-        command = {"cwd": cwd, "environment": env, "argv": build_wrapper_argv(driver, cwd, env, "run.scope")}
+        command, search, bindings = compiler_fixture()
         search["negative_checks"].append({"kind": "program", "path": "/usr/bin/timeout", "result": "absent"})
         with self.assertRaisesRegex(EvidenceError, "absent lookup conflicts"):
-            verify_compiler_selection(command, search, scope_path="/synthetic/cgroups/run.scope")
+            verify_compiler_selection(command, search, **bindings)
+
+    def test_resealed_selected_header_cannot_traverse_excluded_alias(self):
+        excluded, outside = "/sample/include/one", "/sample/excluded-headers"
+        first = link(excluded, outside, 620)
+        redirect = link("/sample/include/redirect", "one", 621)
+        for requested, links in ((excluded + "/test.h", [first]), (redirect["path"] + "/test.h", [redirect, first])):
+            with self.subTest(requested=requested), self.assertRaisesRegex(EvidenceError, "untraversed alias"):
+                a, events, raw, ref, commitment = header_fixture(requested, outside + "/test.h", links)
+                ref["include_directory_aliases_not_traversed"][excluded].update(canonical=outside, links=[first])
+                verify_evidence(a, events, raw, reference=ref, search_reference=commitment)
+
+    def test_reference_canonical_ancestors_cannot_be_regular_or_symbolic(self):
+        for parent in ("/sample/lib/core.so", "/sample/lib/alias.so"):
+            with self.subTest(parent=parent), self.assertRaisesRegex(EvidenceError, "canonical path.*ancestor"):
+                a, events, raw = example()
+                ref, commitment = reference_inputs(a)
+                row = copy.deepcopy(ref["roles"]["/sample/lib/core.so"])
+                row["canonical"] = parent + "/impossible"
+                row["file"]["stamp"][1] = 630
+                # The independent search commitment, active profile and all observed gates stay fixed.
+                ref["roles"]["/sample/unselected"] = row
+                verify_evidence(a, events, raw, reference=ref, search_reference=commitment)
+
+    def test_selected_known_parent_link_must_be_in_the_original_chain(self):
+        alias = link("/sample/lookup", "include", 640)
+        a, events, raw, ref, commitment = header_fixture("/sample/lookup/test.h", "/sample/include/test.h", [])
+        extra = copy.deepcopy(ref["roles"]["/sample/lib/core.so"])
+        extra.update(canonical="/sample/include/other.so", links=[alias])
+        extra["file"]["stamp"][1] = 641
+        ref["roles"]["/sample/lookup/other.so"] = extra
+        with self.assertRaisesRegex(EvidenceError, "unrecorded or out-of-order link"):
+            verify_evidence(a, events, raw, reference=ref, search_reference=commitment)
+        ref["header_sets"]["/sample/lookup"]["test.h"]["links"] = [alias]
+        self.assertEqual(verify_evidence(a, events, raw, reference=ref, search_reference=commitment)["phase"],
+                         "through_close")
+
+    def test_relative_target_resolves_dotdot_after_traversing_recorded_link(self):
+        links = [link("/sample/lookup", "hop/../kept", 650), link("/sample/hop", "/sample/deep/nested", 651)]
+        a, events, raw, ref, commitment = header_fixture("/sample/lookup/test.h", "/sample/deep/kept/test.h", links)
+        self.assertEqual(verify_evidence(a, events, raw, reference=ref, search_reference=commitment)["phase"],
+                         "through_close")
     def test_missing_repeated_and_reordered_checks_fail(self):
         a, events, raw = example()
         for track, images in ((events[:-1], raw[:-1]), (events[:2] + [events[1]] + events[3:], raw),

@@ -1,5 +1,6 @@
 """Pure study verifier. Inputs are approved expectations and retained observations."""
 
+from collections import deque
 import hashlib
 import json
 from pathlib import PurePosixPath
@@ -14,6 +15,7 @@ MAGIC = b"glibc-ld.so.cache1.1"
 WRAPPERS = ("/usr/bin/systemd-run", "/usr/bin/taskset", "/usr/bin/timeout", "/usr/bin/env")
 BUILD_LIMITS = ("MemoryAccounting=yes", "MemoryMax=7516192768", "MemorySwapMax=0",
                 "CPUQuota=100%", "TasksMax=8", "Delegate=no")
+BUILD_SOURCE_SHA256 = "7a5d3f1115bc1fede07b624a27a4a208ff6e699dd4ee358f3485890486df7bdf"
 
 
 class EvidenceError(ValueError):
@@ -141,13 +143,6 @@ def expected_file(row, mounts):
     keys(row, "path identity sha256", "approved file")
     require(absolute(row["path"]) and is_sha(row["sha256"]), "missing requested file path or SHA")
     file_identity(row["identity"], mounts)
-    current = row["path"]
-    for link in row["identity"]["links"]:
-        prefix = link["path"]
-        require(current == prefix or current.startswith(prefix + "/"), "link step is outside its requested path")
-        target = posixpath.join(posixpath.dirname(prefix), link["target"])
-        current = posixpath.normpath(target + current[len(prefix):])
-    require(current == row["identity"]["canonical"], "file does not join its recorded link chain")
 
 
 def stable_read(expected, read, mounts):
@@ -179,27 +174,67 @@ def measured_files(rows, name):
         require(absolute(row["path"]) and is_sha(row["sha256"]), f"invalid {name} identity")
 
 
-def reject_absent(search, present, links=None):
+def reject_excluded(path, aliases):
+    require(not any(path == alias or path.startswith(alias + "/") for alias in aliases),
+            "lookup enters an untraversed alias")
+
+
+def resolve_lookup(requested, aliases, nodes, *, recorded_links=None):
+    """Resolve known links before interpreting a following dot or dot-dot."""
+    reject_excluded(requested, aliases)
+    pending = deque(PurePosixPath(requested).parts[1:])
+    resolved = []
+    steps = iter(recorded_links) if recorded_links is not None else None
+    next_link = next(steps, None) if steps is not None else None
+    traversals = 0
+    while pending:
+        part = pending.popleft()
+        if part == ".":
+            continue
+        if part == "..":
+            if resolved:
+                resolved.pop()
+            continue
+        path = "/" + "/".join((*resolved, part))
+        reject_excluded(path, aliases)
+        node = nodes.get(path)
+        if node and node[0] == "file" and pending:
+            require(steps is None, "selected lookup passes through a regular file")
+            return None
+        if node is None or node[0] != "link":
+            resolved.append(part)
+            continue
+        target = node[2]
+        if steps is None and not pending:
+            return path  # An existing link itself contradicts a negative lookup at that name.
+        if steps is not None:
+            require(next_link is not None and next_link["path"] == path and next_link["target"] == target,
+                    "selected lookup contains an unrecorded or out-of-order link traversal")
+            next_link = next(steps, None)
+        traversals += 1
+        require(traversals <= 40 and "\x00" not in target, "lookup cannot resolve its known link chain")
+        if target.startswith("/"):
+            resolved.clear()
+        parts = [component for component in target.split("/") if component]
+        if target.endswith("/"):
+            parts.append(".")
+        pending.extendleft(reversed(parts))
+    require(next_link is None, "selected lookup contains an unrecorded or out-of-order link traversal")
+    return "/" + "/".join(resolved)
+
+
+def reject_absent(search, present, nodes=None):
     required = set(present)
     for path in present:
         required.update(map(str, PurePosixPath(path).parents))
-    links = links or {}
+    nodes = nodes or {}
+    aliases = search.get("untraversed_aliases", ())
     for check in search["negative_checks"]:
         if check["result"] != "absent":
             continue
         path = check["path"]
-        for _ in range(41):
-            require(path not in required, "absent lookup conflicts with a present path or its ancestor")
-            require(not any(path.startswith(alias + "/") for alias in search.get("untraversed_aliases", ())),
-                    "absent lookup enters an untraversed alias")
-            parents = reversed(PurePosixPath(path).parents)
-            link = next((str(parent) for parent in parents if str(parent) in links), None)
-            if link is None:
-                break
-            target = posixpath.join(posixpath.dirname(link), links[link])
-            path = posixpath.normpath(target + path[len(link):])
-        else:
-            raise EvidenceError("absent lookup cannot resolve its known link chain")
+        require(path not in required and resolve_lookup(path, aliases, nodes) not in required,
+                "absent lookup conflicts with a present path or its ancestor")
 
 
 def build_wrapper_argv(driver, cwd, environment, unit):
@@ -213,21 +248,25 @@ def build_wrapper_argv(driver, cwd, environment, unit):
             posixpath.join(cwd, "leader_sibling.c"), "-o", posixpath.join(cwd, "leader_sibling")]
 
 
-def verify_compiler_selection(command, search, *, scope_path):
-    """Join the approved driver to the executable slot of the selected command."""
+def verify_compiler_selection(command, search, *, scope_path, build_source, artifact_path):
+    """Require the reviewed wrapped build vector and independently observed inputs."""
     argv, cwd, environment = (command[key] for key in ("argv", "cwd", "environment"))
-    driver = search["programs"]["driver"]["path"]
+    compiler = search["programs"]["driver"]
+    driver = compiler["path"]
+    keys(build_source, "path sha256", "observed build source")
     require(type(argv) is list and argv and all(type(value) is str and value and "\x00" not in value for value in argv)
-            and absolute(driver) and absolute(cwd)
-            and cwd == search["working_directory"] and digest(environment) == digest(search["environment"]),
+            and absolute(driver) and is_sha(compiler["sha256"]) and command["source_sha256"] == compiler["sha256"]
+            and absolute(cwd) and cwd == search["working_directory"]
+            and digest(environment) == digest(search["environment"]),
             "exact native compiler driver, working directory or environment differs")
-    present = {driver, cwd, environment["HOME"], environment["TMPDIR"]}
-    if argv[0] != driver:
-        require(absolute(scope_path) and scope_path.endswith(".scope") and
-                argv == build_wrapper_argv(driver, cwd, environment, posixpath.basename(scope_path)),
-                "exact native compiler driver or approved wrapper selection differs")
-        present.update(WRAPPERS)
-        present.add(posixpath.join(cwd, "leader_sibling.c"))
+    require(build_source == {"path": posixpath.join(cwd, "leader_sibling.c"), "sha256": BUILD_SOURCE_SHA256}
+            and artifact_path == posixpath.join(cwd, "leader_sibling"), "reviewed build source or output differs")
+    require(absolute(scope_path) and scope_path.endswith(".scope") and
+            argv == build_wrapper_argv(driver, cwd, environment, posixpath.basename(scope_path)),
+            "exact native compiler driver or approved wrapped build vector differs")
+    present = {driver, cwd, environment["HOME"], environment["TMPDIR"], build_source["path"], *WRAPPERS}
+    for path in (*present, artifact_path):
+        reject_excluded(path, search.get("untraversed_aliases", ()))
     reject_absent(search, present)
 
 
@@ -326,6 +365,18 @@ class IdentityIndex:
             stamp(link["stamp"], stat.S_ISLNK)
             self.add(link["path"], "link", link["stamp"], link["target"])
 
+    def check_canonical_ancestors(self):
+        for path, (kind, _, _) in self.paths.items():
+            for parent in PurePosixPath(path).parents:
+                ancestor = self.paths.get(str(parent))
+                require(ancestor is None or ancestor[0] == "directory" or kind == ancestor[0] == "link",
+                        "canonical path has a regular or symbolic ancestor")
+
+    def check_selected(self, requested, record, aliases):
+        """Follow only recorded link steps, in POSIX component order."""
+        require(resolve_lookup(requested, aliases, self.paths, recorded_links=record["links"]) == record["canonical"],
+                "selected lookup does not join its recorded link chain and canonical path")
+
 
 def toolchain_reference(approved, reference, search_reference):
     """Join evidence to already authenticated, independent reference inputs."""
@@ -346,6 +397,7 @@ def toolchain_reference(approved, reference, search_reference):
             digest(cache_role["links"]), "cache evidence changed outside the immutable three-field policy")
 
     index, requests = IdentityIndex(approved["mounts"]), {}
+    selected = [(cache["path"], observed)]
     for path, row in roles.items():
         if row.get("absent") is True:
             continue
@@ -373,6 +425,7 @@ def toolchain_reference(approved, reference, search_reference):
         for name, role in expected.items():
             require(actual[name] == {"path": role, "sha256": roles[role]["file"]["sha256"]},
                     "native program or startup file differs from immutable reference")
+            selected.append((role, roles[role]))
     committed_headers = search_reference["header_records"]
     require(type(committed_headers) is dict and search["headers"].keys() == committed_headers.keys(),
             "missing selected header commitment")
@@ -382,6 +435,7 @@ def toolchain_reference(approved, reference, search_reference):
         require(search["headers"][name] == {"path": posixpath.join(tree, leaf),
                                              "sha256": headers[tree][leaf]["file"]["sha256"]},
                 "selected header differs from immutable reference")
+        selected.append((posixpath.join(tree, leaf), headers[tree][leaf]))
     driver = roles[search_reference["program_roles"]["driver"]]["elf"]
     require(driver and driver["interpreter"] == [search["interpreter"]], "interpreter differs from reference driver")
     needed = {name for row in roles.values() for name in (row.get("elf") or {}).get("needed", [])}
@@ -399,11 +453,14 @@ def toolchain_reference(approved, reference, search_reference):
                 "loader mapping target differs from immutable reference or approved aliases")
         reference_file({"canonical": identity["canonical"], "links": identity["links"],
                         "file": {"stamp": identity["stamp"], "sha256": target["sha256"]}}, path, index, requests)
+        selected.append((path, identity))
+    index.check_canonical_ancestors()
+    for path, record in selected:
+        index.check_selected(path, record, aliases)
     present = set(index.paths) | set(requests) | set(aliases)
     present.update(mount["target"] for mount in approved["mounts"])
     present.update((search["working_directory"], search["environment"]["HOME"], search["environment"]["TMPDIR"]))
-    links = {path: content for path, (kind, _, content) in index.paths.items() if kind == "link"}
-    reject_absent(search, present, links)
+    reject_absent(search, present, index.paths)
 
 
 def verify_evidence(approved, events, cache_reads, *, reference, search_reference,

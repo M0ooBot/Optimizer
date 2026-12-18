@@ -1,8 +1,10 @@
 """Original-shaped controller records from invented actors, clocks and bytes."""
 import copy
 import json
+from posixpath import join
 import unittest
 
+from cache_evidence import BUILD_SOURCE_SHA256, build_wrapper_argv
 import operator_policy as op
 
 
@@ -28,7 +30,8 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
             close_limit=50, dispatch_limit=15, bad_stream=False, oversized_stream=False, tool_code=0,
             late_host=False, absent_wrong=False, boot_changed=False, wrong_elf=False, caller_return=21,
             wrong_driver=False, original_evidence=None, bind_authority=None,
-            host_open=None, host_close=None, scope_change=False, roster_omission=False):
+            host_open=None, host_close=None, scope_change=False, roster_omission=False, scope_rebind=None,
+            collision=None, membership=None, reuse=None, command_variant=None, dispatch_source_changed=False):
     records, pins = {}, {}
     scope = {"boot_id": BOOT, "namespaces": {"mnt": "mnt:[101]", "pid": "pid:[102]", "user": "user:[103]"},
              "mounts": [{"mount_id": 1, "target": "/synthetic"}]}
@@ -40,7 +43,7 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
         profile = {**scope, "source_sha256": "a" * 64, "schedule": {
             "not_before_utc_ns": clock(-8)["utc_ns"],
             "gates": dict(zip(op.GATES, [clock(t)["utc_ns"] for t in (-4, 15, 28, 50)]))},
-            "search": {"programs": {"driver": {"path": "/synthetic/driver"}}, "working_directory": "/synthetic",
+            "search": {"programs": {"driver": {"path": "/synthetic/driver", "sha256": "a" * 64}}, "working_directory": "/synthetic",
                        "environment": {"LC_ALL": "C", "PATH": "/synthetic", "HOME": "/synthetic/home",
                                        "TMPDIR": "/synthetic/tmp"}, "interpreter": "/synthetic/loader",
                        "dependencies": {"library.so": "/synthetic/library.so"}, "negative_checks": []}}
@@ -57,17 +60,33 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
                 for role in op.ROLES}
     search = profile["search"]
     commands["sample"]["source_sha256"] = profile["source_sha256"]
-    commands["compiler"].update(cwd=search["working_directory"], environment=search["environment"])
-    driver_path = search["programs"]["driver"]["path"]
-    commands["compiler"]["argv"] = ["/synthetic/other-driver", driver_path] if wrong_driver else [driver_path, "--exact"]
+    driver = search["programs"]["driver"]
+    cwd, environment = search["working_directory"], search["environment"]
+    unit = "synthetic-build.scope"
+    args = build_wrapper_argv(driver["path"], cwd, environment, unit)
+    build_source = {"path": join(cwd, "leader_sibling.c"), "sha256": BUILD_SOURCE_SHA256}
+    artifact_path = join(cwd, "leader_sibling")
+    if wrong_driver:
+        args.insert(args.index(driver["path"]), "/synthetic/other-driver")
+    if command_variant == "direct":
+        args = args[args.index(driver["path"]):] + ["-DUNREVIEWED"]
+    if command_variant == "flags":
+        args[args.index("-O2")] = "-O3"
+    if command_variant == "output":
+        artifact_path = args[-1] = join(cwd, "other-output")
+    if command_variant == "source":
+        build_source["path"] = args[-3] = join(cwd, "other.c")
+    if command_variant == "source_hash":
+        build_source["sha256"] = "f" * 64
+    commands["compiler"].update(argv=args, cwd=cwd, environment=environment, source_sha256=driver["sha256"])
     plan = {"schema": "fw-m7-cache-operator-plan-v1", "attempt_id": ATTEMPT, "boot_id": scope["boot_id"],
             "scope_sha256": scope_sha, "profile_sha256": pins["profile"], "search_reference_sha256": "b" * 64,
             "authority_state_sha256": "c" * 64, "dispatch_decision_sha256": "e" * 64,
             "holder_path": "/synthetic/lock", "holder_owner": "synthetic first owner",
-            "physical_scope": "/synthetic/scope", "commands": commands,
+            "physical_scope": "/synthetic/" + unit, "commands": commands, "build_source": build_source,
             "host_clock_policy": {"epoch": HOST_EPOCH, "qpc_frequency_hz": op.NS},
             "elf_expected": {"architecture": "x86_64", "interpreter": search["interpreter"],
-                             "needed": sorted(search["dependencies"]), "artifact_path": "/synthetic/build/output"},
+                             "needed": sorted(search["dependencies"]), "artifact_path": artifact_path},
             "cutoffs": {k: EPOCH + v * op.NS for k, v in
                         {"dispatch": dispatch_limit, "wait": 30, "close": close_limit, "release": 60}.items()}}
 
@@ -102,8 +121,9 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
                             "post_wait": ("observer", outsider), "closure": ("observer", outsider)}[phase]
         hold = None if phase == "initial" else pins["holder"]
         live("collector_" + phase, role, live_actor, clock(before, bump=-2), clock(after, bump=2), hold)
+        facts = {"build_source": build_source} if phase == "pre_dispatch" else {}
         put(phase, origin(phase, "sample", live_actor,
-                          holder_sha256=hold, collector_sha256=pins["collector_" + phase], event=evidence))
+                          holder_sha256=hold, collector_sha256=pins["collector_" + phase], event=evidence, **facts))
         events.append({**evidence, "evidence_sha256": pins[phase]})
     put("events_initial", events[:1])
     put("events_ready", events[:2])
@@ -137,19 +157,64 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
     put("go", origin("go", "caller", owner, clock=clock(go), ready_sha256=op.sha(op.canonical(expected_ready)),
                     decision_sha256=plan["dispatch_decision_sha256"]))
     host_phase("go", "go", host_clock(go, bump=-2))
-    physical_scope = {"path": plan["physical_scope"], "device": 37, "inode": 81}
+    physical_scope = {"path": plan["physical_scope"], "device": 37, "inode": 81,
+                      "pid_namespace": scope["namespaces"]["pid"], "mount_namespace": scope["namespaces"]["mnt"]}
+    dispatched_source = {**build_source, "sha256": "0" * 64} if dispatch_source_changed else build_source
     put("dispatch", origin("dispatch", "compiler", child, before=clock(dispatch[0]), after=clock(dispatch[1]),
-                          owner=owner, go_sha256=pins["go"]))
+                          owner=owner, go_sha256=pins["go"], build_source=dispatched_source))
     host_phase("dispatch", "dispatch", host_clock(dispatch[1], bump=2))
+    put("scope_launch", origin("scope_launch", "observer", outsider, before=clock(dispatch[1], bump=3),
+                               after=clock(dispatch[1], bump=6), physical_scope=physical_scope, child=child,
+                               dispatch_sha256=pins["dispatch"], holder_sha256=pins["holder"]))
+    if scope_rebind == "inode":
+        physical_scope = {**physical_scope, "inode": 82}
+    if scope_rebind == "device":
+        physical_scope = {**physical_scope, "device": 38}
+    if scope_rebind == "pid_namespace":
+        physical_scope = {**physical_scope, "pid_namespace": "pid:[991]"}
     put("stdout", b"x" * 65_537 if oversized_stream else b"synthetic compiler output\n")
     put("stderr", b"")
     streams = {name: {"bytes": len(records[name]), "sha256": pins[name], "eof": True, "overflow": False, "error": None}
                for name in ("stdout", "stderr")}
     streams["stdout"]["eof"] = not bad_stream
-    tracked = [owner, child] + ([] if roster_omission else [descendant])
-    put("scope_roster", origin("scope_roster", "observer", outsider, before=clock(wait[0], bump=2),
-                               after=clock(wait[1], bump=2), physical_scope=physical_scope,
-                               dispatch_sha256=pins["dispatch"], observed_generations=[child, descendant]))
+    members = [child, descendant]
+    if collision:
+        reserved = {"holder": holder, "caller": owner, "observer": outsider, "child": child}[collision]
+        members.append({**reserved, "start_ticks": reserved["start_ticks"] + 1})
+
+    def sample(generations, bump):
+        return {"before": clock(wait[0], bump=bump), "after": clock(wait[0], bump=bump + 20),
+                "physical_scope": physical_scope, "members": [
+                    {"actor": generation, "clock": clock(wait[0], bump=bump + 2 + i * 2), "live": True}
+                    for i, generation in enumerate(generations)]}
+
+    sampled = [sample(members, 200)]
+    retirements = []
+    if reuse:
+        older, newer = descendant, {**descendant, "start_ticks": descendant["start_ticks"] + 1}
+        sampled.append(sample([child, newer], 500))
+        if reuse != "unproved":
+            begin = 550 if reuse == "overlap" else 300
+            retirements.append({"actor": older, "before": clock(wait[0], bump=begin),
+                                "after": clock(wait[0], bump=begin + 20),
+                                "pid_namespace": scope["namespaces"]["pid"], "original_absent": True})
+        members = [*members, newer]
+    roster_begin = clock(wait[0], bump=2)
+    if membership == "untimed":
+        roster_begin = clock(wait[1], bump=-2)
+        sampled = []
+    if membership == "after_wait":
+        sampled[0]["after"] = clock(wait[1], bump=2)
+    if membership == "child_missing":
+        sampled[0]["members"] = sampled[0]["members"][1:]
+    if membership == "member_outside":
+        sampled[0]["members"][0]["clock"] = clock(wait[0], bump=300)
+    if membership == "not_live":
+        sampled[0]["members"][0]["live"] = False
+    tracked = [owner, *[member for member in members if not roster_omission or member != descendant]]
+    put("scope_roster", origin("scope_roster", "observer", outsider, before=roster_begin,
+                               after=clock(wait[1], bump=2), launch_scope_sha256=pins["scope_launch"],
+                               samples=sampled, retirements=retirements, coverage="sampled_only"))
     put("compiler_wait", origin("compiler_wait", "compiler", child, before=clock(wait[0]), after=clock(wait[1]),
                                 owner=owner, dispatch_sha256=pins["dispatch"], exit_code=0, streams=streams,
                                 tracked_generations=tracked, scope_roster_sha256=pins["scope_roster"]))
@@ -165,7 +230,7 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
     scans = [scan(23, 24, False), scan(25, 26, False)]
     if absent_wrong:
         scans[1]["checked_generations"] = [owner]
-    if scope_change:
+    if scope_change is True:
         scans[1]["physical_scope"]["inode"] += 1
     put("physical_close", origin("physical_close", "observer", outsider, before=clock(22), after=clock(27),
                                 scans=scans, wait_sha256=pins["compiler_wait"], tool_sha256=pins["compiler_tool"],
@@ -182,8 +247,11 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
     put("holder_release", origin("holder_release", "holder", holder, before=clock(41), after=clock(44),
                                 host_before=host_clock(42), host_after=host_clock(43),
                                 marker_sha256=pins["holder_marker"], tool_sha256=pins["holder_tool"], exit_code=0))
+    final_scans = [scan(46, 47, True), scan(48, 49, True)]
+    if scope_change == "release":
+        final_scans[1]["physical_scope"]["inode"] += 1
     actual_check = origin("release_check", "observer", outsider, before=clock(45), after=clock(51),
-                          scans=[scan(46, 47, True), scan(48, 49, True)], release_sha256=pins["holder_release"],
+                          scans=final_scans, release_sha256=pins["holder_release"],
                           scope_roster_sha256=pins["scope_roster"])
     if boot_changed:
         actual_check["boot_id"] = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
@@ -208,7 +276,10 @@ class OperatorPolicyTests(unittest.TestCase):
         self.assertEqual(op.check_ready(ready, trusted_sha256=expected)["status"], "eligible_for_separate_dispatch")
         original_go, expected = select(records, pins, op.GO)
         self.assertEqual(op.check_go(original_go, trusted_sha256=expected)["status"], "verified_original_go")
-        self.assertEqual(op.check_closed(records, trusted_sha256=pins)["status"], "verified_sampled_through_release")
+        closed = op.check_closed(records, trusted_sha256=pins)
+        self.assertEqual(closed["status"], "verified_sampled_through_release")
+        self.assertEqual(closed["scope_membership"], "sampled_only")
+        self.assertEqual(closed["between_sample_membership"], "unknown")
 
     def test_resealed_gates_cannot_replace_original_envelope(self):
         records, pins = fixture()
@@ -285,6 +356,7 @@ class OperatorPolicyTests(unittest.TestCase):
                                 ({"wrong_elf": True}, "raw independent ELF result"),
                                 ({"oversized_stream": True}, "digest or bound differs: stdout"),
                                 ({"caller_return": 24}, "attached caller return"),
+                                ({"dispatch_source_changed": True}, "actual dispatch, parent or build source"),
                                 ({"wrong_driver": True}, "native compiler driver")]:
             with self.subTest(kwargs=kwargs):
                 records, pins = fixture(**kwargs)

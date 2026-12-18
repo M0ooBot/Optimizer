@@ -137,6 +137,7 @@ class CachePolicyIntegrationTests(unittest.TestCase):
     def test_resealed_close_cannot_replace_physical_scope_or_omit_observed_generation(self):
         original, pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=self.bind)
         for kwargs, pattern in (({"scope_change": True}, "absence unresolved"),
+                                ({"scope_change": "release"}, "absence unresolved"),
                                 ({"roster_omission": True}, "generation roster differs")):
             with self.subTest(kwargs=kwargs):
                 changed, changed_pins = fixture(original_evidence=(self.profile, self.gate_shapes),
@@ -145,6 +146,70 @@ class CachePolicyIntegrationTests(unittest.TestCase):
                                  select(original, pins, operator.READY | {"scope_roster"}))
                 with self.assertRaisesRegex(operator.OperatorHold, pattern):
                     operator.check_closed(changed, trusted_sha256=changed_pins)
+
+    def test_resealed_live_roster_cannot_reuse_an_active_roles_pid(self):
+        original, pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=self.bind)
+        fixed = operator.GO | {"dispatch", "scope_launch", "authority_closed"}
+        for role in ("holder", "caller", "observer", "child"):
+            with self.subTest(role=role):
+                changed, changed_pins = fixture(original_evidence=(self.profile, self.gate_shapes),
+                                                bind_authority=self.bind, collision=role)
+                self.assertEqual(select(changed, changed_pins, fixed), select(original, pins, fixed))
+                with self.assertRaisesRegex(operator.OperatorHold, "incompatible process generations"):
+                    operator.check_closed(changed, trusted_sha256=changed_pins)
+
+    def test_materialized_launch_identity_and_timed_child_observation_remain_independent(self):
+        original, pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=self.bind)
+        fixed = operator.GO | {"dispatch", "scope_launch", "authority_closed"}
+        for kwargs, pattern in (
+            ({"scope_rebind": "inode"}, "live scope sample differs"),
+            ({"scope_rebind": "device"}, "live scope sample differs"),
+            ({"scope_rebind": "pid_namespace"}, "live scope sample differs"),
+            ({"membership": "untimed"}, "individually timed live membership"),
+            ({"membership": "child_missing"}, "lacks a timed live scope observation"),
+            ({"membership": "after_wait"}, "phase order"),
+            ({"membership": "member_outside"}, "phase order"),
+            ({"membership": "not_live"}, "lacks a positive live generation observation"),
+        ):
+            with self.subTest(kwargs=kwargs):
+                changed, changed_pins = fixture(original_evidence=(self.profile, self.gate_shapes),
+                                                bind_authority=self.bind, **kwargs)
+                self.assertEqual(select(changed, changed_pins, fixed), select(original, pins, fixed))
+                with self.assertRaisesRegex(operator.OperatorHold, pattern):
+                    operator.check_closed(changed, trusted_sha256=changed_pins)
+
+    def test_sequential_pid_reuse_requires_actual_retirement_and_stays_sampled(self):
+        original, pins = fixture(original_evidence=(self.profile, self.gate_shapes),
+                                 bind_authority=self.bind, reuse="timed")
+        result = operator.check_closed(original, trusted_sha256=pins)
+        self.assertEqual(result["scope_membership"], "sampled_only")
+        self.assertEqual(result["between_sample_membership"], "unknown")
+        fixed = operator.GO | {"dispatch", "scope_launch", "authority_closed"}
+        for kind, pattern in (("unproved", "lacks original retirement"), ("overlap", "lifetimes overlap")):
+            with self.subTest(kind=kind):
+                changed, changed_pins = fixture(original_evidence=(self.profile, self.gate_shapes),
+                                                bind_authority=self.bind, reuse=kind)
+                self.assertEqual(select(changed, changed_pins, fixed), select(original, pins, fixed))
+                with self.assertRaisesRegex(operator.OperatorHold, pattern):
+                    operator.check_closed(changed, trusted_sha256=changed_pins)
+
+    def test_real_profile_does_not_admit_direct_or_modified_build_commands(self):
+        original, pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=self.bind)
+        fixed = operator.INITIAL | {"observer_ready", "holder", "holder_marker"}
+        for variant in ("direct", "flags", "output", "source", "source_hash"):
+            with self.subTest(variant=variant):
+                changed, changed_pins = fixture(original_evidence=(self.profile, self.gate_shapes),
+                                                bind_authority=self.bind, command_variant=variant)
+                self.assertEqual(select(changed, changed_pins, fixed), select(original, pins, fixed))
+                before = json.loads(original["authority_ready"])
+                after = json.loads(changed["authority_ready"])
+                self.assertEqual({k: v for k, v in before.items() if k != "events_sha256"},
+                                 {k: v for k, v in after.items() if k != "events_sha256"})
+                self.assertEqual(json.loads(changed["plan"])["dispatch_decision_sha256"],
+                                 json.loads(original["plan"])["dispatch_decision_sha256"])
+                ready, expected = select(changed, changed_pins, operator.READY)
+                with self.assertRaisesRegex(operator.OperatorHold, "native compiler driver"):
+                    operator.check_ready(ready, trusted_sha256=expected)
 
     def test_consistent_evidence_for_another_cache_path_cannot_bind(self):
         profile, shapes = copy.deepcopy(self.profile), copy.deepcopy(self.gate_shapes)

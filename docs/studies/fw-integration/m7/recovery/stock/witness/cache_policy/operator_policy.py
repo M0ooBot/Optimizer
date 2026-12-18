@@ -20,7 +20,7 @@ READY = INITIAL | {"plan", "authority_ready", "holder", "holder_marker", "holder
 GO = READY | {"go", "host_go"}
 CLOSED = GO | {"authority_closed", "events_closed", "dispatch", "host_dispatch", "compiler_wait", "compiler_tool",
                   "stdout", "stderr", "post_wait", "physical_close", "elf", "elf_report", "closure",
-                  "collector_post_wait", "collector_closure", "scope_roster", "holder_release", "holder_tool",
+                  "collector_post_wait", "collector_closure", "scope_launch", "scope_roster", "holder_release", "holder_tool",
                   "release_check", "observer_tool", "observer_return"}
 
 
@@ -131,7 +131,7 @@ def command_shape(command):
 def approved_plan(plan, pins, profile):
     keys(plan, "schema attempt_id boot_id scope_sha256 profile_sha256 search_reference_sha256 "
          "authority_state_sha256 dispatch_decision_sha256 initial_plan_sha256 holder_path holder_owner physical_scope "
-         "commands cutoffs elf_expected host_clock_policy")
+         "commands build_source cutoffs elf_expected host_clock_policy")
     require(plan["schema"] == "fw-m7-cache-operator-plan-v1"
             and isinstance(plan["attempt_id"], str) and re.fullmatch(r"[a-z0-9-]{1,64}", plan["attempt_id"])
             and isinstance(plan["boot_id"], str) and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", plan["boot_id"])
@@ -150,7 +150,8 @@ def approved_plan(plan, pins, profile):
     keys(plan["cutoffs"], "dispatch wait close release")
     compiler, search = plan["commands"]["compiler"], profile["search"]
     try:
-        verify_compiler_selection(compiler, search, scope_path=plan["physical_scope"])
+        verify_compiler_selection(compiler, search, scope_path=plan["physical_scope"],
+                                  build_source=plan["build_source"], artifact_path=expected["artifact_path"])
     except ValueError as exc:
         raise OperatorHold("exact native compiler driver, command or effective environment differs from approved search") from exc
     require(expected["interpreter"] == search["interpreter"]
@@ -182,7 +183,12 @@ def authenticate_gates(plan, docs, pins, *, phase):
         raw = docs[name]
         off_lock = name == "initial"
         witness_name = "collector_" + name
-        who = envelope(raw, plan, name, "sample", "holder_sha256 collector_sha256 event", initial=off_lock)
+        extra = "holder_sha256 collector_sha256 event"
+        if name == "pre_dispatch":
+            extra += " build_source"
+            require(canonical(raw["build_source"]) == canonical(plan["build_source"]),
+                    "pre-dispatch source observation differs from approved build source")
+        who = envelope(raw, plan, name, "sample", extra, initial=off_lock)
         holder_pin = None if off_lock else pins["holder"]
         require(type(event) is dict and event["gate"] == name and event["boot_id"] == plan["boot_id"]
                 and event["source_sha256"] == plan["commands"]["sample"]["source_sha256"] and event["evidence_sha256"] == pins[name]
@@ -319,8 +325,7 @@ def ready_context(docs, pins):
     observed = live_generation(observer, plan, "observer_ready", "observer", pins["holder"])
     outsider = actor(observer["actor"])
     ordered(start, *observed, brackets["pre_dispatch"][0])
-    require(len({original, outsider, *collectors.values()}) == 4
-            and len({original[0], outsider[0], collectors["pre_dispatch"][0]}) == 3,
+    require(len({generation[0] for generation in (original, outsider, *collectors.values())}) == 4,
             "incompatible collector and holder generation reuse")
     receipt = docs["holder_reserved_tool"]
     require(holder["reserved_tool_sha256"] == pins["holder_reserved_tool"] and "exit_code" not in receipt
@@ -375,10 +380,11 @@ def marker_frame(lines, match):
     return frames[0]
 
 
-def scope_identity(row, plan):
-    keys(row, "path device inode")
+def scope_identity(row, plan, namespaces):
+    keys(row, "path device inode pid_namespace mount_namespace")
     require(row["path"] == plan["physical_scope"] and type(row["device"]) is int and row["device"] >= 0
-            and positive(row["inode"]), "original physical scope identity differs")
+            and positive(row["inode"]) and row["pid_namespace"] == namespaces["pid"]
+            and row["mount_namespace"] == namespaces["mnt"], "original physical scope identity differs")
     return row
 
 
@@ -390,7 +396,7 @@ def scans(rows, plan, begin, end, phase, tracked, identity):
         pair = timing(row["before"], row["after"])
         ordered(last, *pair, end)
         require(last[2] < pair[0][1] and row["scope_sha256"] == plan["scope_sha256"]
-                and scope_identity(row["physical_scope"], plan) == identity
+                and canonical(row["physical_scope"]) == canonical(identity)
                 and row["scope_present"] is False and row["known_remaining"] == []
                 and generations(row["checked_generations"]) == tracked
                 and all(row[k] is (phase != "release") for k in ("lock_present", "marker_present", "holder_present")),
@@ -403,6 +409,92 @@ def generations(rows):
     members = {actor(row) for row in rows}
     require(len(members) == len(rows), "repeated process generation")
     return members
+
+
+def sequential_generations(sightings, retirements, pid_namespace):
+    """Accept repeated numeric PIDs only with positive, separately timed retirement."""
+    require(type(retirements) is list and len(retirements) <= 128, "invalid original retirement observations")
+    by_pid, verified = {}, {}
+    for generation in sightings:
+        by_pid.setdefault(generation[0], []).append(generation)
+    for row in retirements:
+        keys(row, "actor before after pid_namespace original_absent")
+        generation = actor(row["actor"])
+        require(generation not in verified and row["pid_namespace"] == pid_namespace and row["original_absent"] is True,
+                "original generation retirement is not independently established")
+        interval = timing(row["before"], row["after"])
+        require(interval[0][2] < interval[1][1], "original retirement observation did not advance")
+        verified[generation] = interval
+    used = set()
+    for series in by_pid.values():
+        series.sort()
+        for old, new in zip(series, series[1:]):
+            require(old in verified, "sequential PID reuse lacks original retirement")
+            start, end = verified[old]
+            last, next_first = sightings[old][1], sightings[new][0]
+            require(last[0] <= start[0] <= end[0] <= next_first[0]
+                    and last[2] < start[1] and end[2] < next_first[1],
+                    "process generation lifetimes overlap or retirement is not separated")
+            used.add(old)
+    require(used == verified.keys(), "unjoined original generation retirement")
+
+
+def sampled_scope(docs, pins, plan, *, outside, child, active_roles, dispatched, waited):
+    """Join the independently materialized scope to actual pre-retirement membership reads."""
+    namespaces = docs["profile"]["namespaces"]
+    launch = docs["scope_launch"]
+    require(envelope(launch, plan, "scope_launch", "observer",
+                     "before after physical_scope child dispatch_sha256 holder_sha256") == outside
+            and launch["dispatch_sha256"] == pins["dispatch"] and launch["holder_sha256"] == pins["holder"]
+            and actor(launch["child"]) == child, "independent materialized scope does not bind the launch")
+    identity = scope_identity(launch["physical_scope"], plan, namespaces)
+    launch_clock = timing(launch["before"], launch["after"])
+    ordered(dispatched, *launch_clock, waited)
+    require(launch_clock[0][2] < launch_clock[1][1] and launch_clock[1][2] < waited[1],
+            "materialized scope was not observed before retirement")
+
+    roster = docs["scope_roster"]
+    require(envelope(roster, plan, "scope_roster", "observer",
+                     "before after launch_scope_sha256 samples retirements coverage") == outside
+            and roster["launch_scope_sha256"] == pins["scope_launch"] and roster["coverage"] == "sampled_only",
+            "independent scope roster provenance or sampling limits differ")
+    roster_begin, roster_end = timing(roster["before"], roster["after"])
+    ordered(dispatched, roster_begin, waited, roster_end)
+    samples = roster["samples"]
+    require(type(samples) is list and 0 < len(samples) <= 128, "missing bounded individually timed live membership samples")
+    by_generation, last = {}, roster_begin
+    reserved_pids = {generation[0] for generation in active_roles}
+    for row in samples:
+        keys(row, "before after physical_scope members")
+        at = timing(row["before"], row["after"])
+        ordered(last, *at, waited)
+        require(at[0][2] < at[1][1] and at[1][2] < waited[1]
+                and canonical(row["physical_scope"]) == canonical(identity),
+                "live scope sample differs from the materialized original scope or spans retirement")
+        members = row["members"]
+        require(type(members) is list and 0 < len(members) <= 128, "missing bounded timestamped member observations")
+        sample_pids = set()
+        for member in members:
+            keys(member, "actor clock live")
+            generation = actor(member["actor"])
+            pid, _ = generation
+            require(pid not in reserved_pids | sample_pids and (pid != child[0] or generation == child),
+                    "incompatible process generations in active PID namespace")
+            require(member["live"] is True, "scope member lacks a positive live generation observation")
+            seen = clock(member["clock"])
+            ordered(at[0], seen, at[1])
+            first, _ = by_generation.get(generation, (seen, seen))
+            by_generation[generation] = (first, seen)
+            sample_pids.add(pid)
+        last = at[1]
+    require(child in by_generation, "original launched child lacks a timed live scope observation")
+    initial = docs["collector_initial"]
+    original_initial = actor(initial["actor"])
+    require(original_initial not in by_generation, "incompatible collector reused as a scope member")
+    sequential_generations({**by_generation, original_initial: (
+        clock(initial["before"]["clock"]), clock(initial["after"]["clock"]))},
+        roster["retirements"], namespaces["pid"])
+    return identity, set(by_generation), roster_end
 
 
 def actual_go(docs, plan, pins, start, host, ready, bracket_end):
@@ -441,10 +533,12 @@ def _check_closed(records, pins):
 
     launch, wait = docs["dispatch"], docs["compiler_wait"]
     owner, go_clock, host = actual_go(docs, plan, pins, start, host, ready, clock(docs["collector_pre_dispatch"]["after"]["clock"]))
-    child = envelope(launch, plan, "dispatch", "compiler", "before after owner go_sha256")
+    child = envelope(launch, plan, "dispatch", "compiler", "before after owner go_sha256 build_source")
     require(actor(launch["owner"]) == owner == caller and child not in {*collectors.values(), original_holder}
             and child[0] not in {owner[0], outside[0], original_holder[0]}
-            and launch["go_sha256"] == pins["go"], "actual dispatch or parent differs")
+            and launch["go_sha256"] == pins["go"]
+            and canonical(launch["build_source"]) == canonical(plan["build_source"]),
+            "actual dispatch, parent or build source differs")
     dispatched = timing(launch["before"], launch["after"])
     ordered(approval, brackets["pre_dispatch"][1], go_clock, *dispatched)
     runway(dispatched[1], plan, start)
@@ -458,20 +552,13 @@ def _check_closed(records, pins):
             and wait["scope_roster_sha256"] == pins["scope_roster"], "original compiler wait generation or roster differs")
     zero(wait["exit_code"], "compiler")
     waited = timing(wait["before"], wait["after"])
-    roster = docs["scope_roster"]
-    identity = scope_identity(roster["physical_scope"], plan)
-    require(envelope(roster, plan, "scope_roster", "observer",
-                     "before after physical_scope dispatch_sha256 observed_generations") == outside
-            and roster["dispatch_sha256"] == pins["dispatch"],
-            "independent original scope or roster provenance differs")
-    scoped = generations(roster["observed_generations"])
-    tracked = generations(wait["tracked_generations"])
-    require(child in scoped and not ({owner, outside, original_holder, collectors["initial"]} & scoped)
-            and tracked == scoped | {owner}, "original compiler generation roster differs")
-    roster_begin, roster_end = timing(roster["before"], roster["after"])
     ordered(dispatched[1], waited[0])
-    ordered(dispatched[1], roster_begin, waited[1], roster_end,
-            clock(docs["collector_post_wait"]["before"]["clock"]), *brackets["post_wait"])
+    identity, scoped, roster_end = sampled_scope(docs, pins, plan, outside=outside, child=child,
+                                                active_roles={owner, outside, original_holder},
+                                                dispatched=dispatched[1], waited=waited[1])
+    tracked = generations(wait["tracked_generations"])
+    require(tracked == scoped | {owner}, "original compiler generation roster differs")
+    ordered(roster_end, clock(docs["collector_post_wait"]["before"]["clock"]), *brackets["post_wait"])
     in_time(waited[1], plan, start, "wait")
     require(waited[1][0] - dispatched[0][0] < 15 * NS and waited[1][2] - dispatched[0][1] < 15 * NS,
             "actual compiler wait exceeded 15 seconds")
@@ -544,7 +631,9 @@ def _check_closed(records, pins):
     observed = marker_frame(callback(docs["observer_tool"]), lambda row: row.get("event") == "observer_release")
     require(observed.get("status") == "verified" and observed.get("sha256") == pins["release_check"],
             "observer callback does not bind the original release proof")
-    return {"status": "verified_sampled_through_release", "plan_sha256": pins["plan"], "observer_return_sha256": pins["observer_return"]}
+    return {"status": "verified_sampled_through_release", "scope_membership": "sampled_only",
+            "between_sample_membership": "unknown",
+            "plan_sha256": pins["plan"], "observer_return_sha256": pins["observer_return"]}
 
 
 def _require_same_authority(ready, closed):
