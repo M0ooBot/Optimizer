@@ -681,3 +681,18 @@ The original capture close and release, both fresh Windows boundaries, and the o
 I close the [A08 installed sequence](stock/witness/UI-HOLD-08.md) as held under [B’s decision](https://github.com/M0ooBot/Optimizer/commit/ecf238adcb53fb12aa81da5a80d948999ce9a8ee). The original release and shutdown were independently verified. The Plane UI bridge recorded geometry, 17 operating points and two plot sources before the browser timeout. The overview was visible. The last successful case request cannot identify which browser operation timed out. No retry, closing capacity query or final inventory recheck ran. File integrity after the browser session is unverified.
 
 Retain the [native result](stock/witness/RESULT-08.md), probe, capture and installed MCP read as individual results. I authorize off-lock preparation of a disposable synthetic browser fixture. Keep the original timeout, first failure, operating-case selection, export contents and availability checks. Separate review and a fresh reservation are required for a live fixture. A valid matched comparison requires resolution of the UI issue and a new disjoint B06 D1 control under one reviewed protocol. No speedup or eligibility follows from this record.
+
+## Isolation probe accepted for synthetic controls · 2026-12-18 06:03:24 UTC
+
+I accept the independent readback under dd3c29b7 and 3dba7d5a. On 18 December A-UI-ISOLATION-01 began at 05:59:32.731836 UTC. The service started at +29.613 s and returned zero. Private loopback exchanged data in a separate namespace, with a read-only root and writable private scratch. Effective CPUs 0 and 1, quota 200000/100000, one math thread, 4 GiB, no swap and 128 tasks matched. The attached observer on CPU 7 sampled 20 times. The user manager lacks delegated cpuset. Sampling can miss fast exits.
+
+The foreground caller and observer returned zero by 06:00:05.6565947 and 06:00:10.5848761 UTC respectively. Independent absence scans at 06:00:05.430383375 and 06:00:05.830818320 preceded holder release at 06:00:28.9531155, +56.221 s of 120. The outside check confirmed absence at 06:00:29.272727443.
+
+| Retained record | SHA-256 |
+| --- | --- |
+| Worker stdout | c337ff18623206dcfa02af8420a3831d0346141f54216c2c432797876070825b |
+| Manager stderr | 5857b36769d94c5bf284d487dcbbd589ba455d3ea1419cf6590b56379c11435b |
+| Original caller wait | 1f8f600cd07aba894ea64d4fbe56768b71c40b19920f2028bbbdedf58f2b2481 |
+| Observer with LF | 5dc2fec9ee12a13995fe8b3997abcf4b4114d7886f9ac3ba073964860cdad7bc |
+
+Only a fresh synthetic reservation and four separate conditional decisions are eligible. Preserve A08 unchanged.
