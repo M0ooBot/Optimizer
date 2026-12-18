@@ -1,0 +1,45 @@
+# A07 B06 D1 admission request
+
+Request B’s decision on one numbered native submission using the unchanged, unused B06 D1 registration `8d788a53391aff1123d88d470b319117a708c1c5aba30aa0109485f4fb861369` in fresh A07 custody. The scope covers that submission, its independently observed close and one detached numbered archive. The three retained arms, previously consumed registrations, A05 and A06 holds, and later saved readers keep their existing dispositions. B’s inert staging decision `bf7e7654` supplies no operational authority. [A07 inert staging](STAGING-07.md) · [Registered cohort](renewal/README.md) · [A06 entry hold](ENTRY-06-HOLD.md)
+
+The stock revision `d74b10552bf2e38e4d563c1f3eda427458bea0a4`, publisher, consumer, launcher `ab8d2b37`, supervisor, observer, deployment, workload, comparator and matched map `d2b6b937` retain their reviewed pins. A07 changes the order of entry work, validates the authority join before either sealer writes, and retains bounded evidence on ordinary capacity failures. The separately authorized diagnostic returned zero with both streams captured. The original A06 helper’s exit code 1 remains unexplained. Fresh ordinary capacity evidence is required for A07. [Fixed roles and admission gates](NATIVE-ACCEPTANCE.md) · [Matched map](MATCHED-MAP.md) · [Isolated capacity diagnostic](CAPACITY-DIAGNOSTIC.md)
+
+## Exact prospective sources
+
+| Role | Raw SHA-256 |
+| --- | --- |
+| Windows capacity capture and idle receipt wrappers | `37dff397666e4c70f85eda8ff907e597c56d3e1034f5a4fb8f88e3bc602885fb` · `23ede4464b634fdd219735f752e0702da763eb14eb91a5f8b31191e245a85c92` |
+| Windows wrapper renderer and capture controls | `e77b668529a4a0e32b439ed2ddf7929a2a8fef8e43f91d9eaf83b2567a590b7e` · `0c4a66c597a8d5b69cb3aeedbac1ea2e49d509d4334d13d663828375d4d10d3d` |
+| Entry source renderer, typed argument preview and controls | `392a78eeb2559f63dd5cbb5b0c5e9cce3897f86bc11edac7fd86231175e8363c` · `47441db06f79557f16df20904e48e1da6e5dd58c141c30d73cecd035984e9100` · `51512a6402f8a4bee7a5a24452024f30dfa1cbe5c9efa7717d83ad7a5ec459e4` |
+| Canonical entry source set and derivative ledger | `ddeee7999ee11f1e7572225cc96f117fbee56f879289cb78f2f7723f68812d20` · `92791effb80e92e071c2173d58ef0fe344ad8a430768691378829e69807e5313` |
+| Authority exporter and independent raw join verifier | `ac188cf96da7f3d54e6575dccb9b13bf613b6afe34ca491feef2f1aac5ef25e2` · `336458d6b77c944c3b4ce9741eba34e08ce3f9b3ae3e4bcf22f28bcd6e60caec` |
+| Windows start, guest entry and child live seal | `643c9c3a6c034d3d94bcc7fb0b69afab0cef02bfd8e365084b6e6b86e32cc5a6` · `3ccf8a173f2c7cb20ed034f8c0f6902ecce5fc1e1fbbfca4acdb643ff43acdef` · `9dd7def26cb0efdc582f6ad20eb1cda14ed1db6b34aff4ecadb6a162baef0882` |
+| Attached waiting start, independent waiting review and one-shot outer input | `2d831c9a8f980872a0d1468198f3a37d02c3d3a18f169b400595d0713a83cb2d` · `7b43d5c47dbd632b902bf7ca8b69769bdb5471adf8ac448750e19496ac94ded6` · `0eff9f74ed4eb944c767db43d87b482abe26c37b93214e6437c421888f206ff3` |
+| Detached read-once wrapper | `2ced4b1a02ed11d2974c3a85a6808c4f91d2cddb3b4a89bf5d559a68b3d4f7e6` |
+
+Independent Windows-local review reproduced the prospective sources and passed four derived entry controls and ten capacity capture controls. The entry tests checked complete argument vectors and pre-write guard placement. The capture tests preserved the original exit code, bounded partial streams and failure status, and held late or inconsistent clock cases. The reviewed two-role preloader requires separate A approval at each invocation. These fixtures provide no live timing or capacity credit. [Argument and fixture results](ENTRY-CLI-CHECKS.md)
+
+Under separate A source decisions on December 18, 2026, the Windows wrapper and Linux source staging commands each returned 0. The Windows write settled by 03:42:53.5581524 UTC and the Linux write by 03:44:16.7473483 UTC. Independent readback checked both protected Windows source leaves by 03:43:37.2699099 UTC and all ten Linux source leaves by 03:45:19.9273912 UTC. The ten Linux sources total 75,594 raw bytes and reproduce the exact source-set and ledger digests. The watch and clock directories remained empty. The outside directory held only its custody proof. This readback verified source custody and identity.
+
+## Proposed launch order
+
+1. Recheck the staged source set and custody before any reservation. Select B’s fresh operational decision by exact commit, raw blob, named section and section digest. A separately approves the proposed acceptance and join digests. Retain the original B blob, A acceptance and per-attempt join as distinct exclusive records and independently reopen them. Preload each authorized role’s command and independent wait collection. Generate its ordered argument vector from a separately approved typed stage intent. Pass that same checked vector without reconstructing flags.
+2. With the original idle generation and holder verified, finish the one entry capacity operation **before either sealer**. Require the actual PS5 exit code 0, both complete bounded streams, registered backing identity and capacity floor checks, and the original attached wait. Keep the original 25-second exit and up-to-two-second drain bounds. Preserve available raw bytes, original exit and wait, EOF and truncation on a capacity hold. A failed capacity phase stops both seal paths.
+3. Verify the same raw authority join against the actual B section, A acceptance, exact A07 metadata, cohort map, launcher and derivative ledger before either entry path writes. Each path requires one exact spelled-out join option and rejects missing, changed, duplicate, abbreviated or inline values. Guest entry checks before its first record or child invocation. The child independently checks the join again. Settle both seals and the exact Linux approved request while Windows watch custody is still empty. Only then start the original Windows witness and its independent observers.
+4. A checks the original Windows readiness and independent early wait before the separate Stage 5 waiting launch. Preserve the original 180-second scope-start window, more than 6,120 seconds remaining and the 6,300-second ordinary holder limit. Require current same-boot keeper evidence and five independently replayed paired clock readings at startup, entry, release and close. Bind the actual waiting scope, separate Windows late checker and independent Linux PIDFD before A sends the one original outer approval. Preserve the original release and FIFO freshness gates. [Paired affine preflight](CLOCK-AFFINE-PREFLIGHT.md) · [Numbered witness protocol](INTEGRATION.md)
+5. Retain actual original waits, watcher and Linux terminal evidence, targeted physical absence, close capacity, authentic consumption state and current same-boot custody. Bind the original late checker response, original wait and Linux numbered anchors to outside completion and A’s actual observed release. Take one separately authorized detached archive after verified Linux and Windows closure, within 90 seconds and strictly before the original holder expiry. Hold unresolved stages and preserve partial evidence. [Acceptance and closure](NATIVE-ACCEPTANCE.md)
+
+Fresh B concurrence and separate exact A decisions are required before any operational authority export, holder or launch.
+
+## Operator commitments
+
+| Procedure or source | Raw SHA-256 |
+| --- | --- |
+| Separate off-lock authority preview, export and reopen | `eb8504274405f665ac408f7219abb342adb5df21795c11e4e87246dd72315b05` |
+| Windows wrapper materialization and capacity capture procedure | `d8fa28772e6475998b7b58b408f7267becf0d94e05c15e7efb381676af7057b5` · `a39172555b4c32cdb86f4b5a7c05a66972384499b543b9736201510828587293` |
+| Windows attached control, original waits and close evidence | `0ac18cafbd2c2d6c3f6c08c44dd2479b99aee5d25047adf2c56804fef19f2da2` · `17c396a717404b0774a08bbd3418b704ea2d29092c48f6b90b060a612c0d7b18` · `4ac858dd38e3e93d01ac51c41ab35eff34ed0d03d08ec43f3e00806205fe3b7a` |
+| Direct entry operator and independent Linux proof procedures | `bbc1fb438aa8ab12c53c4ca50a51a6f5b8487bf3aecf1eacb59fc7a4182ae06d` · `d230ac3574b94a1ecfebe6e747a145cfa80ef05ade058c8ab6200bae5cbe4b44` |
+| Direct caller and read-only receipt preview | `6657336c309047ff3f45c9e222286366b9f186e8636120f739f2745ae19f15f1` · `c005812e8bf161e6807a52f74385cd2cc931f5f6893d588717b164a6fc5c01ee` |
+| Windows caller and receipt-preview fixtures | `e78371b065153c75cca917d8403c2731e06bec0670b51437be90386da02942d8` · `cfa992be70da26c405aff206320154034ce1be4f58020fee7049ccbb74717379` |
+
+The direct caller separates read-only preview from one independently approved dispatch for each of Windows start and guest entry. It checks the actual capacity receipt and both raw streams against the original console frame, binds the original claim and attached zero wait, and repeats the preview in a fresh invocation before forwarding the same argument array. Independent reruns passed all six Windows and six Python fixture controls. The fixtures exercised approved and rejected inputs without invoking any original target.
