@@ -126,7 +126,7 @@ class DirectAVLSession:
             self.operating_points += 1
             if (trace := ATTEMPT_TRACE.get()) is not None:
                 pid = self.process.pid
-                stat = Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()
+                stat = Path(f"/proc/{pid}/stat").read_bytes().rsplit(b")", 1)[1].split()
                 self._trace = dict(event='avl_start', pid=pid, start_ticks=int(stat[19]),
                                    worker_pid=os.getpid(), operating_point=self.operating_points,
                                    command_sha256=sha256(raw_deck).hexdigest(),

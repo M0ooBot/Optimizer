@@ -413,7 +413,7 @@ def _execute(directory, events, handoff, stopping, deadline, phases):
     for attempt in events.started_attempts.values():
         if type(pid := attempt.get("pid")) is int:
             try:
-                stat = (Path("/proc") / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()
+                stat = (Path("/proc") / str(pid) / "stat").read_bytes().rsplit(b")", 1)[1].split()
             except FileNotFoundError:
                 continue
             if "start_ticks" not in attempt or attempt["start_ticks"] == int(stat[19]):
