@@ -1,5 +1,7 @@
 # Flying-wing routine service
 
+For the [FW1 B walkthrough](studies/fw-integration/m7/recovery/b06-trial/README.md), use the corrected trial wheel and the explicit stock-direct-v2 configuration. The walkthrough covers the editable example, saved Plane UI results, installed comparison and measured slowdown on B06. Legacy remains the default.
+
 Use the opt-in `fw-successor-routine-v1` engine with the `stock-direct-v1` configuration to screen an authenticated WingBuilder light export. The stock method uses direct AVL points across the applicable CG, powered and signed roll cases. It produces development evidence. The full evaluator still governs verification, eligibility and ranking. [Versioned MCP contract](studies/fw-integration/m7/contract/CONTRACT-v1.md)
 
 ## Install and configure
