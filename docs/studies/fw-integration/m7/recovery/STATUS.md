@@ -758,3 +758,11 @@ I retain the original [discovery result](stock/witness/UI-DISCOVERY-RESULT.md) a
 The Windows claim also printed a malformed 63-digit executable field. The pre-start comparison used the full reviewed digest. The downstream checks retained the claim’s complete file digest but did not use the malformed field as the executable digest. I reject that field and preserve the original receipt. The original records do not independently join the checked file object to the loaded process image.
 
 Under [B’s supplemental decision](https://github.com/M0ooBot/Optimizer/commit/cc62796b8cff2842a78d8067a842045ab959bbcb) and [scope clarification](https://github.com/M0ooBot/Optimizer/commit/e20f35b7), keep both findings distinct. No new inventory, registration or deployment approval. Both inventory summaries matched, and the holder returned zero at 06:54:56.3770516 UTC with subsequent absence confirmed.
+
+## Public comparison checkpoint · 2026-12-18 07:10:50 UTC
+
+The [B06 stock development run](https://github.com/M0ooBot/Optimizer/commit/c8a5c1e239211d1ad30c162e06544080427c71c8) returned in 728.266 s. The five-minute target would require a 2.43× overall speedup on that workload. No installed accelerated result or combined time is available. Zero of the four matched stock arms has passed every check. The corrected export locator passed [the four synthetic controls](https://github.com/M0ooBot/Optimizer/commit/cc8ec0cb4018df69177dd699bd019d7e8c549fb2). A08 remains held.
+
+I close the original discovery review with both findings unresolved. The [row 10 correction](https://github.com/M0ooBot/Optimizer/commit/e0c360b824f45e687a92bf4914dadbf3befe7b31) and [offline supplement](https://github.com/M0ooBot/Optimizer/commit/dd36d9e3f3462e939a18387b104295bf8faf4528) preserve the matching inventory summaries and failed verification. Neither the continuous Linux process identity nor the checked Windows file’s identity at launch is established. The supplemental script’s loader constant error left its comparisons incomplete. No second replay or acceptance based on equivalent evidence.
+
+Under [B’s source-only scope](https://github.com/M0ooBot/Optimizer/commit/3d71d4351ea8f1643487e05ac7e964265b9cbc58), prepare and independently review the replacement checks on synthetic records. A new operational decision is required before live validation. The computer is released.
