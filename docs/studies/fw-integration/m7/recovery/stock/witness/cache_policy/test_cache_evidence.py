@@ -7,7 +7,8 @@ import stat
 import struct
 import unittest
 
-from cache_evidence import EvidenceError, GATES, MAGIC, decode_scoped_cache, verify_evidence as evaluate
+from cache_evidence import (EvidenceError, GATES, MAGIC, build_wrapper_argv, decode_scoped_cache,
+                            verify_compiler_selection, verify_evidence as evaluate)
 
 
 def image(rows):
@@ -314,6 +315,128 @@ class CacheEvidenceTests(unittest.TestCase):
         reference, commitment = reference_inputs(a)
         self.assertEqual(verify_evidence(a, events, raw, reference=reference, search_reference=commitment)["phase"],
                          "through_close")
+
+    def test_resealed_canonical_names_on_one_mount_require_distinct_links(self):
+        a, events, raw = example()
+        library = a["targets"]["/sample/lib/core.so"]
+        loader = a["targets"]["/sample/lib/loader.so"]
+        loader["sha256"] = library["sha256"]
+        loader["identity"]["stamp"] = copy.deepcopy(library["identity"]["stamp"])
+        for event in events:
+            event["targets"][loader["path"]] = read(loader)
+        reference, commitment = reference_inputs(a)
+        with self.assertRaisesRegex(EvidenceError, "canonical names on one mount exceed observed link count"):
+            verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
+
+        # The same physical file exposed by different mounts does not add links.
+        placed = "/sample/bind/loader.so"
+        a["targets"].pop(loader["path"])
+        loader["path"] = loader["identity"]["canonical"] = placed
+        loader["identity"]["mount_id"] = 6
+        a["targets"][placed] = loader
+        a["mounts"].append({"mount_id": 6, "parent_id": 5, "target": "/sample/bind",
+                            "root": "/sample/lib", "filesystem": "samplefs", "source": "synthetic", "device": 13})
+        a["search"]["interpreter"] = placed
+        for event in events:
+            event["mounts"] = copy.deepcopy(a["mounts"])
+            event["search"] = copy.deepcopy(a["search"])
+            event["targets"] = {path: read(value) for path, value in a["targets"].items()}
+        reference, commitment = reference_inputs(a)
+        self.assertEqual(verify_evidence(a, events, raw, reference=reference, search_reference=commitment)["phase"],
+                         "through_close")
+
+    def test_resealed_absence_conflicts_with_active_lookup_evidence(self):
+        for name, path in (("program", "/sample/bin/driver"), ("header", "/sample/include/test.h"),
+                           ("library", "/sample/lib/start.o"), ("library", "/sample/lib/loader.so"),
+                           ("library", "/sample/lib/alias.so"), ("library", "/sample/lib/core.so"),
+                           ("preload", "/sample/cache"), ("program", "/sample/bin"),
+                           ("library", "/sample/include/one")):
+            with self.subTest(path=path):
+                a, events, raw = example()
+                reference, commitment = reference_inputs(a)
+                check = next(row for row in a["search"]["negative_checks"] if row["kind"] == name)
+                check["path"] = path
+                commitment["search"] = copy.deepcopy(a["search"])
+                for event in events:
+                    event["search"] = copy.deepcopy(a["search"])
+                with self.assertRaisesRegex(EvidenceError, "absent lookup conflicts"):
+                    verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
+
+    def test_optional_unsampled_lookup_directory_can_be_absent(self):
+        a, events, raw = example()
+        optional = "/sample/optional-include"
+        a["search"]["include_paths"].append(optional)
+        a["search"]["negative_checks"].append({"kind": "header", "path": optional, "result": "absent"})
+        for event in events:
+            event["search"] = copy.deepcopy(a["search"])
+        reference, commitment = reference_inputs(a)
+        self.assertEqual(verify_evidence(a, events, raw, reference=reference, search_reference=commitment)["phase"],
+                         "through_close")
+
+    def test_negative_lookup_cannot_hide_behind_known_parent_link(self):
+        a, events, raw = example()
+        reference, commitment = reference_inputs(a)
+        row = copy.deepcopy(reference["roles"]["/sample/lib/core.so"])
+        row["links"] = [{"path": "/sample/lookup", "target": "lib",
+                         "stamp": [13, 600, stat.S_IFLNK | 0o777, 0, 0, 1, 3, 71, 73]}]
+        reference["roles"]["/sample/lookup/core.so"] = row
+        check = next(row for row in a["search"]["negative_checks"] if row["kind"] == "library")
+        check["path"] = "/sample/lookup/loader.so"
+        commitment["search"] = copy.deepcopy(a["search"])
+        for event in events:
+            event["search"] = copy.deepcopy(a["search"])
+        with self.assertRaisesRegex(EvidenceError, "absent lookup conflicts"):
+            verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
+
+    def test_negative_lookup_cannot_enter_excluded_alias(self):
+        a, events, raw = example()
+        reference, commitment = reference_inputs(a)
+        check = next(row for row in a["search"]["negative_checks"] if row["kind"] == "header")
+        check["path"] = a["search"]["untraversed_aliases"][0] + "/excluded.h"
+        commitment["search"] = copy.deepcopy(a["search"])
+        for event in events:
+            event["search"] = copy.deepcopy(a["search"])
+        with self.assertRaisesRegex(EvidenceError, "untraversed alias"):
+            verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
+
+    def test_wrapper_must_select_driver_in_the_reviewed_executable_slot(self):
+        approved, _, _ = example()
+        search = approved["search"]
+        driver, cwd, env = search["programs"]["driver"]["path"], search["working_directory"], search["environment"]
+        scope_path = "/synthetic/cgroups/run.scope"
+        command = {"cwd": cwd, "environment": env, "argv": build_wrapper_argv(driver, cwd, env, "run.scope")}
+        self.assertEqual(command["argv"], [
+            "/usr/bin/systemd-run", "--user", "--scope", "--quiet", "--unit", "run.scope",
+            "-p", "MemoryAccounting=yes", "-p", "MemoryMax=7516192768", "-p", "MemorySwapMax=0",
+            "-p", "CPUQuota=100%", "-p", "TasksMax=8", "-p", "Delegate=no", "/usr/bin/taskset", "-c", "0-7",
+            "/usr/bin/timeout", "--signal=TERM", "--kill-after=2s", "13s", "/usr/bin/env", "-i",
+            "PATH=/sample/bin", "LC_ALL=C", "HOME=/sample", "TMPDIR=/sample/tmp", "/sample/bin/driver",
+            "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-pthread", "/sample/work/leader_sibling.c",
+            "-o", "/sample/work/leader_sibling",
+        ])
+        verify_compiler_selection({**command, "argv": [driver, "synthetic.c"]}, search, scope_path=scope_path)
+        verify_compiler_selection(command, search, scope_path=scope_path)
+
+        argv = command["argv"]
+        position = argv.index(driver)
+        for alternate in (["/sample/unapproved-wrapper", driver],
+                          [*argv[:position], "/sample/other-compiler", *argv[position:]],
+                          [*argv[:1], "--help", *argv[1:]],
+                          [*argv[:5], "unrelated.scope", *argv[6:]],
+                          [*argv[:position], "LD_PRELOAD=/sample/shadow.so", *argv[position:]],
+                          [*argv[:-1], "/sample/unapproved-output"]):
+            with self.subTest(argv=alternate), self.assertRaisesRegex(EvidenceError, "wrapper selection differs"):
+                self.assertEqual(alternate.count(driver), 1)
+                verify_compiler_selection({**command, "argv": alternate}, search, scope_path=scope_path)
+
+    def test_active_wrapper_executable_cannot_be_claimed_absent(self):
+        approved, _, _ = example()
+        search = approved["search"]
+        driver, cwd, env = search["programs"]["driver"]["path"], search["working_directory"], search["environment"]
+        command = {"cwd": cwd, "environment": env, "argv": build_wrapper_argv(driver, cwd, env, "run.scope")}
+        search["negative_checks"].append({"kind": "program", "path": "/usr/bin/timeout", "result": "absent"})
+        with self.assertRaisesRegex(EvidenceError, "absent lookup conflicts"):
+            verify_compiler_selection(command, search, scope_path="/synthetic/cgroups/run.scope")
     def test_missing_repeated_and_reordered_checks_fail(self):
         a, events, raw = example()
         for track, images in ((events[:-1], raw[:-1]), (events[:2] + [events[1]] + events[3:], raw),

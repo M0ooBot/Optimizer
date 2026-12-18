@@ -9,7 +9,7 @@ import operator_policy as operator
 from cache_evidence import verify_evidence
 from test_cache_evidence import example, read, reference_inputs
 from test_manifest_policy import OLD, pinned, retain_first, stamp, synthetic
-from test_operator_policy import clock, fixture, select
+from test_operator_policy import clock, fixture, host_clock, select
 
 
 class CachePolicyIntegrationTests(unittest.TestCase):
@@ -70,6 +70,81 @@ class CachePolicyIntegrationTests(unittest.TestCase):
                          "eligible_for_separate_dispatch")
         self.assertEqual(operator.check_closed(original, trusted_sha256=pins)["status"],
                          "verified_sampled_through_release")
+
+    def test_resealed_late_gates_cannot_use_compiler_or_holder(self):
+        saved = {}
+
+        def bind(profile, events, initial):
+            self.assertEqual(operator.check_initial(initial[0], trusted_sha256=initial[1])["status"],
+                             "authenticated_off_lock_initial")
+            _, saved["authority"] = retain_first(self.inputs(profile, events[:1]))
+            return (policy.check(**self.inputs(profile, events[:2]), **saved["authority"], pre_dispatch_only=True),
+                    policy.check(**self.inputs(profile, events), **saved["authority"]))
+
+        original, original_pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=bind)
+        wanted_ready = select(original, original_pins, operator.READY)
+        readiness = operator.canonical(operator.check_ready(wanted_ready[0], trusted_sha256=wanted_ready[1]))
+        for role in ("compiler_wait", "holder"):
+            for reseal_lifetime in (False, True):
+                with self.subTest(role=role, reseal_lifetime=reseal_lifetime):
+                    records, pins = original.copy(), original_pins.copy()
+
+                    def update(name, row):
+                        records[name] = operator.canonical(row)
+                        pins[name] = operator.sha(records[name])
+
+                    events = json.loads(records["events_closed"])
+                    replacement = json.loads(records[role])["actor"]
+                    for index, name in enumerate(operator.GATES[2:], 2):
+                        gate = json.loads(records[name])
+                        gate["actor"] = replacement
+                        if reseal_lifetime:
+                            witness_name = "collector_" + name
+                            witness = json.loads(records[witness_name])
+                            witness["actor"] = witness["before"]["actor"] = witness["after"]["actor"] = replacement
+                            update(witness_name, witness)
+                            gate["collector_sha256"] = pins[witness_name]
+                        update(name, gate)
+                        events[index]["evidence_sha256"] = pins[name]
+                    update("events_closed", events)
+                    update("authority_closed", policy.check(**self.inputs(self.profile, events), **saved["authority"]))
+                    ready = select(records, pins, operator.READY)
+                    self.assertEqual(ready, wanted_ready)
+                    self.assertEqual(operator.canonical(operator.check_ready(ready[0], trusted_sha256=ready[1])), readiness)
+                    pattern = "retained independent observer" if reseal_lifetime else "gate collector role"
+                    with self.assertRaisesRegex(operator.OperatorHold, pattern):
+                        operator.check_closed(records, trusted_sha256=pins)
+
+    def test_host_disagreement_old_anchor_and_strict_elapsed_edge(self):
+        original, pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=self.bind)
+        want_ready = select(original, pins, operator.READY)
+        # B's 321/22 and 31/79 intervals. Also check a coherent 60-second lower-to-upper bound.
+        for kwargs, pattern in (
+            ({"host_open": host_clock(-300, mono=-1), "host_close": host_clock(52, mono=100)}, "UTC/QPC elapsed"),
+            ({"host_close": host_clock(52, mono=100)}, "UTC/QPC elapsed"),
+            ({"host_open": host_clock(-6), "host_close": host_clock(54)}, "QPC reached the earlier cutoff"),
+        ):
+            with self.subTest(kwargs=kwargs):
+                changed, changed_pins = fixture(original_evidence=(self.profile, self.gate_shapes),
+                                                bind_authority=self.bind, **kwargs)
+                self.assertEqual(select(changed, changed_pins, operator.INITIAL),
+                                 select(original, pins, operator.INITIAL))
+                if "host_open" not in kwargs:
+                    self.assertEqual(select(changed, changed_pins, operator.READY), want_ready)
+                with self.assertRaisesRegex(operator.OperatorHold, pattern):
+                    operator.check_closed(changed, trusted_sha256=changed_pins)
+
+    def test_resealed_close_cannot_replace_physical_scope_or_omit_observed_generation(self):
+        original, pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=self.bind)
+        for kwargs, pattern in (({"scope_change": True}, "absence unresolved"),
+                                ({"roster_omission": True}, "generation roster differs")):
+            with self.subTest(kwargs=kwargs):
+                changed, changed_pins = fixture(original_evidence=(self.profile, self.gate_shapes),
+                                                bind_authority=self.bind, **kwargs)
+                self.assertEqual(select(changed, changed_pins, operator.READY | {"scope_roster"}),
+                                 select(original, pins, operator.READY | {"scope_roster"}))
+                with self.assertRaisesRegex(operator.OperatorHold, pattern):
+                    operator.check_closed(changed, trusted_sha256=changed_pins)
 
     def test_consistent_evidence_for_another_cache_path_cannot_bind(self):
         profile, shapes = copy.deepcopy(self.profile), copy.deepcopy(self.gate_shapes)

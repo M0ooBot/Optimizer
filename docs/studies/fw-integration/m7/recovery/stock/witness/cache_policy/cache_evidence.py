@@ -11,6 +11,9 @@ import struct
 
 GATES = ("initial", "pre_dispatch", "post_wait", "closure")
 MAGIC = b"glibc-ld.so.cache1.1"
+WRAPPERS = ("/usr/bin/systemd-run", "/usr/bin/taskset", "/usr/bin/timeout", "/usr/bin/env")
+BUILD_LIMITS = ("MemoryAccounting=yes", "MemoryMax=7516192768", "MemorySwapMax=0",
+                "CPUQuota=100%", "TasksMax=8", "Delegate=no")
 
 
 class EvidenceError(ValueError):
@@ -51,7 +54,7 @@ def unique(rows, name):
 
 def stamp(row, kind):
     require(type(row) is list and len(row) == 9 and all(scalar(v) for v in row) and scalar(row[1], 1)
-            and kind(row[2]), "invalid recorded file stamp")
+            and scalar(row[5], 1) and kind(row[2]), "invalid recorded file stamp")
 
 
 def decode_scoped_cache(raw, names):
@@ -176,6 +179,58 @@ def measured_files(rows, name):
         require(absolute(row["path"]) and is_sha(row["sha256"]), f"invalid {name} identity")
 
 
+def reject_absent(search, present, links=None):
+    required = set(present)
+    for path in present:
+        required.update(map(str, PurePosixPath(path).parents))
+    links = links or {}
+    for check in search["negative_checks"]:
+        if check["result"] != "absent":
+            continue
+        path = check["path"]
+        for _ in range(41):
+            require(path not in required, "absent lookup conflicts with a present path or its ancestor")
+            require(not any(path.startswith(alias + "/") for alias in search.get("untraversed_aliases", ())),
+                    "absent lookup enters an untraversed alias")
+            parents = reversed(PurePosixPath(path).parents)
+            link = next((str(parent) for parent in parents if str(parent) in links), None)
+            if link is None:
+                break
+            target = posixpath.join(posixpath.dirname(link), links[link])
+            path = posixpath.normpath(target + path[len(link):])
+        else:
+            raise EvidenceError("absent lookup cannot resolve its known link chain")
+
+
+def build_wrapper_argv(driver, cwd, environment, unit):
+    """Exact native compile vector for the reviewed Build01 wrapper chain."""
+    manager, affinity, timeout, env = WRAPPERS
+    properties = [value for setting in BUILD_LIMITS for value in ("-p", setting)]
+    exports = [f"{name}={environment[name]}" for name in ("PATH", "LC_ALL", "HOME", "TMPDIR")]
+    return [manager, "--user", "--scope", "--quiet", "--unit", unit, *properties,
+            affinity, "-c", "0-7", timeout, "--signal=TERM", "--kill-after=2s", "13s", env, "-i", *exports,
+            driver, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-pthread",
+            posixpath.join(cwd, "leader_sibling.c"), "-o", posixpath.join(cwd, "leader_sibling")]
+
+
+def verify_compiler_selection(command, search, *, scope_path):
+    """Join the approved driver to the executable slot of the selected command."""
+    argv, cwd, environment = (command[key] for key in ("argv", "cwd", "environment"))
+    driver = search["programs"]["driver"]["path"]
+    require(type(argv) is list and argv and all(type(value) is str and value and "\x00" not in value for value in argv)
+            and absolute(driver) and absolute(cwd)
+            and cwd == search["working_directory"] and digest(environment) == digest(search["environment"]),
+            "exact native compiler driver, working directory or environment differs")
+    present = {driver, cwd, environment["HOME"], environment["TMPDIR"]}
+    if argv[0] != driver:
+        require(absolute(scope_path) and scope_path.endswith(".scope") and
+                argv == build_wrapper_argv(driver, cwd, environment, posixpath.basename(scope_path)),
+                "exact native compiler driver or approved wrapper selection differs")
+        present.update(WRAPPERS)
+        present.add(posixpath.join(cwd, "leader_sibling.c"))
+    reject_absent(search, present)
+
+
 def search_policy(row, targets, mappings):
     keys(row, "working_directory environment program_directories include_paths library_directories "
               "programs startup_files headers interpreter dependencies binary_search_paths negative_checks "
@@ -246,15 +301,23 @@ def reference_file(record, requested, index, requests):
 
 
 class IdentityIndex:
-    def __init__(self):
+    def __init__(self, mounts):
+        self.mounts = mounts
         self.paths = {}
         self.physical = {}
+        self.names = {}
 
     def add(self, path, kind, fields, content):
         node = (kind, fields, content)
         require(self.paths.setdefault(path, node) == node, "conflicting object type or identity for a path")
         require(self.physical.setdefault(tuple(fields[:2]), node) == node,
                 "conflicting type, metadata or digest for a physical identity")
+        if kind == "file":
+            mount = covering(path, self.mounts)
+            require(fields[0] == mount["device"], "canonical file device differs from covering mount")
+            names = self.names.setdefault((mount["mount_id"], *fields[:2]), set())
+            names.add(path)
+            require(len(names) <= fields[5], "canonical names on one mount exceed observed link count")
 
     def links(self, rows):
         for link in rows:
@@ -282,7 +345,7 @@ def toolchain_reference(approved, reference, search_reference):
             digest([{k: v for k, v in link.items() if k != "mount_id"} for link in observed["links"]]) ==
             digest(cache_role["links"]), "cache evidence changed outside the immutable three-field policy")
 
-    index, requests = IdentityIndex(), {}
+    index, requests = IdentityIndex(approved["mounts"]), {}
     for path, row in roles.items():
         if row.get("absent") is True:
             continue
@@ -336,6 +399,11 @@ def toolchain_reference(approved, reference, search_reference):
                 "loader mapping target differs from immutable reference or approved aliases")
         reference_file({"canonical": identity["canonical"], "links": identity["links"],
                         "file": {"stamp": identity["stamp"], "sha256": target["sha256"]}}, path, index, requests)
+    present = set(index.paths) | set(requests) | set(aliases)
+    present.update(mount["target"] for mount in approved["mounts"])
+    present.update((search["working_directory"], search["environment"]["HOME"], search["environment"]["TMPDIR"]))
+    links = {path: content for path, (kind, _, content) in index.paths.items() if kind == "link"}
+    reject_absent(search, present, links)
 
 
 def verify_evidence(approved, events, cache_reads, *, reference, search_reference,

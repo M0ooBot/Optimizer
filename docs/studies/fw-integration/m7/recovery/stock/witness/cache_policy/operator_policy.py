@@ -5,17 +5,23 @@ import json
 from pathlib import PurePosixPath
 import re
 
+from cache_evidence import verify_compiler_selection
+from host_clock import HostClockHold, verify_acquisition, verify_callback
+
 
 NS = 10**9
 GATES = ("initial", "pre_dispatch", "post_wait", "closure")
-ROLES = ("sample", "holder", "compiler", "observer")
+ROLES = ("sample", "holder", "caller", "compiler", "observer")
 LIMITS = {"dispatch": 15 * NS, "wait": 30 * NS, "close": 50 * NS, "release": 60 * NS}
 RESERVES = {"wait": 15 * NS, "close": 35 * NS, "release": 45 * NS}
-INITIAL = {"initial_plan", "profile", "events_initial", "initial"}
-READY = INITIAL | {"plan", "authority_ready", "holder", "holder_marker", "events_ready", "pre_dispatch"}
-CLOSED = READY | {"authority_closed", "events_closed", "go", "dispatch", "compiler_wait", "compiler_tool",
+INITIAL = {"initial_plan", "profile", "events_initial", "initial", "collector_initial"}
+READY = INITIAL | {"plan", "authority_ready", "holder", "holder_marker", "holder_reserved_tool",
+                   "events_ready", "pre_dispatch", "collector_pre_dispatch", "observer_ready", "host_ready"}
+GO = READY | {"go", "host_go"}
+CLOSED = GO | {"authority_closed", "events_closed", "dispatch", "host_dispatch", "compiler_wait", "compiler_tool",
                   "stdout", "stderr", "post_wait", "physical_close", "elf", "elf_report", "closure",
-                  "holder_release", "holder_tool", "release_check", "observer_tool", "observer_return"}
+                  "collector_post_wait", "collector_closure", "scope_roster", "holder_release", "holder_tool",
+                  "release_check", "observer_tool", "observer_return"}
 
 
 class OperatorHold(ValueError):
@@ -124,7 +130,8 @@ def command_shape(command):
 
 def approved_plan(plan, pins, profile):
     keys(plan, "schema attempt_id boot_id scope_sha256 profile_sha256 search_reference_sha256 "
-         "authority_state_sha256 dispatch_decision_sha256 initial_plan_sha256 holder_path holder_owner physical_scope commands cutoffs elf_expected")
+         "authority_state_sha256 dispatch_decision_sha256 initial_plan_sha256 holder_path holder_owner physical_scope "
+         "commands cutoffs elf_expected host_clock_policy")
     require(plan["schema"] == "fw-m7-cache-operator-plan-v1"
             and isinstance(plan["attempt_id"], str) and re.fullmatch(r"[a-z0-9-]{1,64}", plan["attempt_id"])
             and isinstance(plan["boot_id"], str) and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", plan["boot_id"])
@@ -142,13 +149,13 @@ def approved_plan(plan, pins, profile):
             and len(expected["needed"]) == len(set(expected["needed"])), "independent static ELF expectations differ")
     keys(plan["cutoffs"], "dispatch wait close release")
     compiler, search = plan["commands"]["compiler"], profile["search"]
-    driver = search["programs"]["driver"]["path"]
-    require(posix(driver) and compiler["argv"].count(driver) == 1
-            and compiler["cwd"] == search["working_directory"]
-            and canonical(compiler["environment"]) == canonical(search["environment"])
-            and expected["interpreter"] == search["interpreter"]
+    try:
+        verify_compiler_selection(compiler, search, scope_path=plan["physical_scope"])
+    except ValueError as exc:
+        raise OperatorHold("exact native compiler driver, command or effective environment differs from approved search") from exc
+    require(expected["interpreter"] == search["interpreter"]
             and set(expected["needed"]) <= search["dependencies"].keys(),
-            "exact native compiler driver, effective environment or static ELF scope differs from approved search")
+            "exact static ELF scope differs from approved search")
     times = [plan["cutoffs"][name] for name in LIMITS]
     require(all(positive(x) for x in times) and all(x < y for x, y in zip(times, times[1:])),
             "approved absolute cutoffs differ")
@@ -166,23 +173,44 @@ def envelope(row, plan, name, role, extra, *, initial=False):
 
 
 def authenticate_gates(plan, docs, pins, *, phase):
-    """Tie each normalized event to the exact original record without a recursive hash."""
+    """Bind the event to its original bytes and independently observed live generation."""
     name, count = {"initial": ("events_initial", 1), "ready": ("events_ready", 2), "closed": ("events_closed", 4)}[phase]
     events, gates = docs[name], GATES[:count]
     require(type(events) is list and len(events) == len(gates), "unexpected original gate sequence")
-    brackets = {}
+    brackets, collectors = {}, {}
     for name, event in zip(gates, events):
         raw = docs[name]
-        envelope(raw, plan, name, "sample", "holder_sha256 event", initial=name == "initial")
+        off_lock = name == "initial"
+        witness_name = "collector_" + name
+        who = envelope(raw, plan, name, "sample", "holder_sha256 collector_sha256 event", initial=off_lock)
+        holder_pin = None if off_lock else pins["holder"]
         require(type(event) is dict and event["gate"] == name and event["boot_id"] == plan["boot_id"]
                 and event["source_sha256"] == plan["commands"]["sample"]["source_sha256"] and event["evidence_sha256"] == pins[name]
                 and digest_scope(event) == plan["scope_sha256"]
                 and canonical(raw["event"]) == canonical({k: v for k, v in event.items() if k != "evidence_sha256"})
-                and raw["holder_sha256"] == (None if name == "initial" else pins["holder"]),
+                and raw["holder_sha256"] == holder_pin and raw["collector_sha256"] == pins[witness_name],
                 "gate does not join its independently pinned original, source, scope and holder")
         brackets[name] = timing(event["before"], event["after"])
+        role = {"initial": "sample", "pre_dispatch": "caller", "post_wait": "observer", "closure": "observer"}[name]
+        witness = docs[witness_name]
+        live = live_generation(witness, plan, witness_name, role, holder_pin, initial=off_lock)
+        require(who == actor(witness["before"]["actor"]), "gate collector role or generation differs")
+        ordered(live[0], *brackets[name], live[1])
+        collectors[name] = who
     ordered(*(point for pair in brackets.values() for point in pair))
-    return events, brackets
+    return events, brackets, collectors
+
+
+def live_generation(row, plan, name, role, holder_pin, *, initial=False):
+    original = envelope(row, plan, name, role, "before after holder_sha256", initial=initial)
+    for edge in ("before", "after"):
+        sample = row[edge]
+        keys(sample, "actor clock")
+        require(actor(sample["actor"]) == original, "collector generation changed across the live bracket")
+    require(row["holder_sha256"] == holder_pin, "collector belongs to a different holder")
+    interval = timing(row["before"]["clock"], row["after"]["clock"])
+    require(interval[0][2] < interval[1][1], "collector lifetime observations do not advance")
+    return interval
 
 
 def initial_context(docs, pins):
@@ -195,11 +223,14 @@ def initial_context(docs, pins):
             and initial["profile_sha256"] == pins["profile"]
             and initial["command"]["source_sha256"] == profile["source_sha256"], "independent off-lock initial plan differs")
     plan = {**initial, "commands": {"sample": initial["command"]}}
-    events, bracket = authenticate_gates(plan, docs, pins, phase="initial")
+    events, bracket, _ = authenticate_gates(plan, docs, pins, phase="initial")
     low, high = bracket["initial"]
+    live = docs["collector_initial"]
+    witnessed_before, witnessed_after = (clock(live[name]["clock"]) for name in ("before", "after"))
     schedule = profile["schedule"]
     require(positive(schedule["not_before_utc_ns"]) and positive(schedule["gates"]["initial"])
-            and schedule["not_before_utc_ns"] <= low[0] <= high[0] < schedule["gates"]["initial"],
+            and schedule["not_before_utc_ns"] <= witnessed_before[0] <= low[0] <= high[0]
+            <= witnessed_after[0] < schedule["gates"]["initial"],
             "off-lock initial original did not fall within its approved absolute window")
     return initial, events
 
@@ -208,7 +239,7 @@ def _check_initial(records, pins):
     docs = original_bundle(records, pins, INITIAL)
     initial_context(docs, pins)
     return {"status": "authenticated_off_lock_initial", "initial_event_sha256": pins["events_initial"],
-            "initial_origin_sha256": pins["initial"]}
+            "initial_origin_sha256": pins["initial"], "initial_collector_sha256": pins["collector_initial"]}
 
 
 def digest_scope(event):
@@ -248,17 +279,32 @@ def runway(point, plan, start):
                 f"insufficient actual runway through {phase}")
 
 
+def host_runway(anchor, docs, pins, plan, phase, original):
+    row = docs["host_" + phase]
+    keys(row, "schema phase attempt_id boot_id holder_sha256 original_sha256 clock")
+    require(row["schema"] == "fw-m7-cache-operator-host-phase-v1" and row["phase"] == phase
+            and row["attempt_id"] == plan["attempt_id"] and row["boot_id"] == plan["boot_id"]
+            and row["holder_sha256"] == pins["holder"] and row["original_sha256"] == pins[original],
+            "host runway observation does not bind the actual phase")
+    absolute = min(plan["cutoffs"]["dispatch"], *(plan["cutoffs"][p] - reserve for p, reserve in RESERVES.items()))
+    relative = min(LIMITS["dispatch"], *(LIMITS[p] - reserve for p, reserve in RESERVES.items()))
+    try:
+        return verify_callback(anchor, row["clock"], absolute_cutoff_utc_ns=absolute, relative_limit_ns=relative)
+    except HostClockHold as exc:
+        raise OperatorHold(f"host {phase} runway held: {exc}") from exc
+
+
 def ready_context(docs, pins):
     plan = docs["plan"]
     approved_plan(plan, pins, docs["profile"])
     initial, original_events = initial_context(docs, pins)
     require(initial["scope_sha256"] == plan["scope_sha256"] and initial["boot_id"] == plan["boot_id"]
             and canonical(initial["command"]) == canonical(plan["commands"]["sample"]), "operator initial role changed")
-    events, brackets = authenticate_gates(plan, docs, pins, phase="ready")
+    events, brackets, collectors = authenticate_gates(plan, docs, pins, phase="ready")
     require(canonical(events[:1]) == canonical(original_events), "ready gate substituted the off-lock initial event")
     approved_at = admitted_proof(docs["authority_ready"], plan, events, pins, closed=False)
     holder = docs["holder"]
-    original = envelope(holder, plan, "acquired", "holder", "start host_before marker_sha256")
+    original = envelope(holder, plan, "acquired", "holder", "start host_before host_after marker_sha256 reserved_tool_sha256")
     marker = docs["holder_marker"]
     keys(marker, "host owner pid start_utc")
     start = clock(holder["start"])
@@ -266,14 +312,37 @@ def ready_context(docs, pins):
             and marker["pid"] == original[0] and marker["owner"] == plan["holder_owner"]
             and isinstance(marker["host"], str) and marker["host"] and start[0] == utc_ns(marker["start_utc"]),
             "live original holder or marker differs")
-    ordered(brackets["initial"][1], approved_at, start, *brackets["pre_dispatch"])
+    initial_end = clock(docs["collector_initial"]["after"]["clock"])
+    ordered(initial_end, approved_at, start, *brackets["pre_dispatch"])
     require(approved_at[0] < start[0] and approved_at[2] < start[1], "approval must precede actual acquisition")
-    runway(brackets["pre_dispatch"][1], plan, start)
+    observer = docs["observer_ready"]
+    observed = live_generation(observer, plan, "observer_ready", "observer", pins["holder"])
+    outsider = actor(observer["actor"])
+    ordered(start, *observed, brackets["pre_dispatch"][0])
+    require(len({original, outsider, *collectors.values()}) == 4
+            and len({original[0], outsider[0], collectors["pre_dispatch"][0]}) == 3,
+            "incompatible collector and holder generation reuse")
+    receipt = docs["holder_reserved_tool"]
+    require(holder["reserved_tool_sha256"] == pins["holder_reserved_tool"] and "exit_code" not in receipt
+            and type(receipt["session_id"]) is int and positive(receipt["session_id"])
+            and isinstance(receipt["output"], str), "original reserved callback has no attached owner")
+    reserved = marker_frame(receipt["output"].splitlines(), lambda row: row.get("state") == "reserved")
+    require(reserved == {"state": "reserved", "path": plan["holder_path"], **marker},
+            "original reserved callback differs from the raw holder marker")
+    host = verify_acquisition(holder["host_before"], holder["host_after"], reserved_utc_ns=start[0],
+                              policy=plan["host_clock_policy"])
+    caller_live = docs["collector_pre_dispatch"]
+    require(holder["host_after"]["utc_ns"] <= clock(caller_live["before"]["clock"])[0],
+            "predispatch collector starts before the original reserved callback")
+    runway(clock(caller_live["after"]["clock"]), plan, start)
+    host = host_runway(host, docs, pins, plan, "ready", "pre_dispatch")
+    require(clock(caller_live["after"]["clock"])[0] <= docs["host_ready"]["clock"]["utc_ns"],
+            "host readiness observation precedes the original collector")
     ready = {"status": "eligible_for_separate_dispatch", "plan_sha256": pins["plan"], "holder_sha256": pins["holder"],
-             "pre_dispatch_sha256": pins["pre_dispatch"], "authority_sha256": pins["authority_ready"]}
-    host = clock(holder["host_before"])
-    require(host[0] <= start[0], "host start bracket follows actual acquisition")
-    return plan, original, start, host, brackets, ready
+             "pre_dispatch_sha256": pins["pre_dispatch"], "authority_sha256": pins["authority_ready"],
+             "collector_sha256": pins["collector_pre_dispatch"], "observer_sha256": pins["observer_ready"],
+             "host_ready_sha256": pins["host_ready"]}
+    return plan, original, start, host, brackets, collectors["pre_dispatch"], outsider, ready
 
 
 def _check_ready(records, pins):
@@ -306,7 +375,14 @@ def marker_frame(lines, match):
     return frames[0]
 
 
-def scans(rows, plan, begin, end, phase, tracked):
+def scope_identity(row, plan):
+    keys(row, "path device inode")
+    require(row["path"] == plan["physical_scope"] and type(row["device"]) is int and row["device"] >= 0
+            and positive(row["inode"]), "original physical scope identity differs")
+    return row
+
+
+def scans(rows, plan, begin, end, phase, tracked, identity):
     require(type(rows) is list and len(rows) == 2, "two genuine independent absence observations required")
     last = begin
     for row in rows:
@@ -314,7 +390,7 @@ def scans(rows, plan, begin, end, phase, tracked):
         pair = timing(row["before"], row["after"])
         ordered(last, *pair, end)
         require(last[2] < pair[0][1] and row["scope_sha256"] == plan["scope_sha256"]
-                and row["physical_scope"] == plan["physical_scope"]
+                and scope_identity(row["physical_scope"], plan) == identity
                 and row["scope_present"] is False and row["known_remaining"] == []
                 and generations(row["checked_generations"]) == tracked
                 and all(row[k] is (phase != "release") for k in ("lock_present", "marker_present", "holder_present")),
@@ -329,50 +405,72 @@ def generations(rows):
     return members
 
 
-def actual_go(docs, plan, pins, start, ready, bracket_end):
+def actual_go(docs, plan, pins, start, host, ready, bracket_end):
     go = docs["go"]
-    owner = envelope(go, plan, "go", "compiler", "clock ready_sha256 decision_sha256")
+    owner = envelope(go, plan, "go", "caller", "clock ready_sha256 decision_sha256")
     require(go["ready_sha256"] == sha(canonical(ready)) and go["decision_sha256"] == plan["dispatch_decision_sha256"],
             "original GO is for different readiness evidence or approval")
     approved_at = clock(go["clock"])
     ordered(bracket_end, approved_at)
     runway(approved_at, plan, start)
-    return owner, approved_at
+    host = host_runway(host, docs, pins, plan, "go", "go")
+    require(docs["host_go"]["clock"]["utc_ns"] <= approved_at[0],
+            "host GO check follows the original guest GO")
+    return owner, approved_at, host
 
 
 def _check_go(records, pins):
-    docs = original_bundle(records, pins, READY | {"go"})
-    plan, holder, start, _, brackets, ready = ready_context(docs, pins)
-    owner, _ = actual_go(docs, plan, pins, start, ready, brackets["pre_dispatch"][1])
-    require(owner != holder, "actual GO recipient is the holder")
-    return {"status": "verified_original_go", "go_sha256": pins["go"], "ready_sha256": sha(canonical(ready))}
+    docs = original_bundle(records, pins, GO)
+    plan, _, start, host, _, caller, _, ready = ready_context(docs, pins)
+    owner, _, _ = actual_go(docs, plan, pins, start, host, ready, clock(docs["collector_pre_dispatch"]["after"]["clock"]))
+    require(owner == caller, "actual GO recipient differs from the approved compiler collector")
+    return {"status": "verified_original_go", "go_sha256": pins["go"], "host_go_sha256": pins["host_go"],
+            "ready_sha256": sha(canonical(ready))}
 
 
 def _check_closed(records, pins):
     docs = original_bundle(records, pins, CLOSED)
-    plan, original_holder, start, host_start, ready_brackets, ready = ready_context(docs, pins)
-    events, brackets = authenticate_gates(plan, docs, pins, phase="closed")
+    plan, original_holder, start, host, ready_brackets, caller, outside, ready = ready_context(docs, pins)
+    events, brackets, collectors = authenticate_gates(plan, docs, pins, phase="closed")
+    require(collectors["post_wait"] == collectors["closure"] == outside,
+            "post-wait or closure collector differs from the retained independent observer")
     approval = admitted_proof(docs["authority_closed"], plan, events, pins, closed=True)
     _require_same_authority(docs["authority_ready"], docs["authority_closed"])
     require(brackets["initial"] == ready_brackets["initial"] and brackets["pre_dispatch"] == ready_brackets["pre_dispatch"]
             and canonical(events[:2]) == canonical(docs["events_ready"]), "original pre-dispatch prefix changed")
 
     launch, wait = docs["dispatch"], docs["compiler_wait"]
-    owner, go_clock = actual_go(docs, plan, pins, start, ready, brackets["pre_dispatch"][1])
-    child = envelope(launch, plan, "dispatch", "compiler", "before after owner go_sha256")
-    require(actor(launch["owner"]) == owner and child not in {owner, original_holder}
-            and owner != original_holder and launch["go_sha256"] == pins["go"], "actual dispatch or parent differs")
+    owner, go_clock, host = actual_go(docs, plan, pins, start, host, ready, clock(docs["collector_pre_dispatch"]["after"]["clock"]))
+    child = envelope(launch, plan, "dispatch", "compiler", "before after owner go_sha256 physical_scope")
+    identity = scope_identity(launch["physical_scope"], plan)
+    require(actor(launch["owner"]) == owner == caller and child not in {*collectors.values(), original_holder}
+            and child[0] not in {owner[0], outside[0], original_holder[0]}
+            and launch["go_sha256"] == pins["go"], "actual dispatch or parent differs")
     dispatched = timing(launch["before"], launch["after"])
     ordered(approval, brackets["pre_dispatch"][1], go_clock, *dispatched)
     runway(dispatched[1], plan, start)
+    host = host_runway(host, docs, pins, plan, "dispatch", "dispatch")
+    require(dispatched[1][0] <= docs["host_dispatch"]["clock"]["utc_ns"],
+            "host dispatch observation precedes the original launch")
 
-    require(envelope(wait, plan, "compiler_wait", "compiler", "before after owner dispatch_sha256 exit_code streams tracked_generations") == child
-            and actor(wait["owner"]) == owner and wait["dispatch_sha256"] == pins["dispatch"], "original compiler wait generation differs")
+    require(envelope(wait, plan, "compiler_wait", "compiler",
+                     "before after owner dispatch_sha256 exit_code streams tracked_generations scope_roster_sha256") == child
+            and actor(wait["owner"]) == owner and wait["dispatch_sha256"] == pins["dispatch"]
+            and wait["scope_roster_sha256"] == pins["scope_roster"], "original compiler wait generation or roster differs")
     zero(wait["exit_code"], "compiler")
-    tracked = generations(wait["tracked_generations"])
-    require({child, owner} <= tracked and original_holder not in tracked, "original compiler generation roster differs")
     waited = timing(wait["before"], wait["after"])
-    ordered(dispatched[1], *waited, *brackets["post_wait"])
+    roster = docs["scope_roster"]
+    require(envelope(roster, plan, "scope_roster", "observer",
+                     "before after physical_scope dispatch_sha256 observed_generations") == outside
+            and roster["dispatch_sha256"] == pins["dispatch"] and scope_identity(roster["physical_scope"], plan) == identity,
+            "independent original scope or roster provenance differs")
+    scoped = generations(roster["observed_generations"])
+    tracked = generations(wait["tracked_generations"])
+    require(child in scoped and not ({owner, outside, original_holder, collectors["initial"]} & scoped)
+            and tracked == scoped | {owner}, "original compiler generation roster differs")
+    roster_begin, roster_end = timing(roster["before"], roster["after"])
+    ordered(dispatched[1], roster_begin, *waited, roster_end,
+            clock(docs["collector_post_wait"]["before"]["clock"]), *brackets["post_wait"])
     in_time(waited[1], plan, start, "wait")
     require(waited[1][0] - dispatched[0][0] < 15 * NS and waited[1][2] - dispatched[0][1] < 15 * NS,
             "actual compiler wait exceeded 15 seconds")
@@ -386,16 +484,18 @@ def _check_closed(records, pins):
             "attached caller callback does not bind the original compiler wait")
 
     physical, elf = docs["physical_close"], docs["elf"]
-    outside = envelope(physical, plan, "physical_close", "observer", "before after scans wait_sha256 tool_sha256 caller_return_clock")
-    require(outside not in {child, owner, original_holder} and physical["wait_sha256"] == pins["compiler_wait"]
-            and physical["tool_sha256"] == pins["compiler_tool"], "independent outside observation lacks the original waits")
+    require(envelope(physical, plan, "physical_close", "observer",
+                     "before after scans wait_sha256 tool_sha256 caller_return_clock scope_roster_sha256") == outside
+            and physical["wait_sha256"] == pins["compiler_wait"] and physical["tool_sha256"] == pins["compiler_tool"]
+            and physical["scope_roster_sha256"] == pins["scope_roster"],
+            "independent outside observation lacks the original waits or scope roster")
     physical_clock = timing(physical["before"], physical["after"])
-    caller_return = clock(physical["caller_return_clock"])
-    ordered(host_start, caller_return)
-    require(waited[1][0] <= caller_return[0] <= physical_clock[0][0],
+    caller_return = physical["caller_return_clock"]
+    host = verify_callback(host, caller_return, absolute_cutoff_utc_ns=plan["cutoffs"]["close"],
+                           relative_limit_ns=LIMITS["close"])
+    require(waited[1][0] <= caller_return["utc_ns"] <= physical_clock[0][0],
             "physical closure precedes the original attached caller return")
-    require(outside not in tracked, "independent observer appears in compiler roster")
-    scans(physical["scans"], plan, *physical_clock, "close", tracked)
+    scans(physical["scans"], plan, *physical_clock, "close", tracked, identity)
     require(envelope(elf, plan, "elf", "observer", "before after physical_sha256 report_sha256") == outside
             and elf["physical_sha256"] == pins["physical_close"] and elf["report_sha256"] == pins["elf_report"],
             "static ELF proof differs")
@@ -407,33 +507,39 @@ def _check_closed(records, pins):
             and all(canonical(report[k]) == canonical(v) for k, v in plan["elf_expected"].items()),
             "raw independent ELF result differs from selected build or approved declaration")
     elf_clock = timing(elf["before"], elf["after"])
-    ordered(brackets["post_wait"][1], *physical_clock, *elf_clock, *brackets["closure"])
-    in_time(brackets["closure"][1], plan, start, "close")
+    post_end = clock(docs["collector_post_wait"]["after"]["clock"])
+    closure = docs["collector_closure"]
+    closure_begin, closure_end = (clock(closure[name]["clock"]) for name in ("before", "after"))
+    ordered(post_end, *physical_clock, *elf_clock, closure_begin, *brackets["closure"], closure_end)
+    in_time(closure_end, plan, start, "close")
 
     release, final = docs["holder_release"], docs["release_check"]
-    require(envelope(release, plan, "holder_release", "holder", "before after marker_sha256 tool_sha256 exit_code") == original_holder
+    require(envelope(release, plan, "holder_release", "holder",
+                     "before after host_before host_after marker_sha256 tool_sha256 exit_code") == original_holder
             and release["marker_sha256"] == pins["holder_marker"] and release["tool_sha256"] == pins["holder_tool"],
             "actual holder release generation or callback differs")
     zero(release["exit_code"], "holder")
     released = marker_frame(callback(docs["holder_tool"]), lambda row: row.get("state") == "released")
     require(released == {"state": "released", "path": plan["holder_path"]}, "original released marker differs")
     released_clock = timing(release["before"], release["after"])
-    require(envelope(final, plan, "release_check", "observer", "before after scans release_sha256") == outside
-            and final["release_sha256"] == pins["holder_release"], "final outside release observation differs")
+    for name in ("host_before", "host_after"):
+        host = verify_callback(host, release[name], absolute_cutoff_utc_ns=plan["cutoffs"]["release"])
+    require(released_clock[0][0] <= release["host_before"]["utc_ns"]
+            <= release["host_after"]["utc_ns"] <= released_clock[1][0], "original holder return bracket differs")
+    require(envelope(final, plan, "release_check", "observer", "before after scans release_sha256 scope_roster_sha256") == outside
+            and final["release_sha256"] == pins["holder_release"] and final["scope_roster_sha256"] == pins["scope_roster"],
+            "final outside release observation differs")
     final_clock = timing(final["before"], final["after"])
-    scans(final["scans"], plan, *final_clock, "release", tracked | {original_holder})
-    ordered(brackets["closure"][1], *released_clock, *final_clock)
+    scans(final["scans"], plan, *final_clock, "release", tracked | {original_holder}, identity)
+    ordered(closure_end, *released_clock, *final_clock)
     in_time(final_clock[1], plan, start, "release")
 
     returned = docs["observer_return"]
     require(envelope(returned, plan, "observer_return", "observer", "tool_sha256 host_clock") == outside
             and returned["tool_sha256"] == pins["observer_tool"], "original observer identity or callback differs")
-    host_end = clock(returned["host_clock"])
-    ordered(host_start, caller_return, host_end)
-    final_utc = edge(plan, start, "release")[0]
-    require(final_clock[1][0] <= host_end[0] < final_utc
-            and host_end[2] - host_start[1] < final_utc - host_start[0],
-            "original observer return is outside independently anchored host UTC or monotonic deadline")
+    host_end = returned["host_clock"]
+    verify_callback(host, host_end, absolute_cutoff_utc_ns=plan["cutoffs"]["release"])
+    require(final_clock[1][0] <= host_end["utc_ns"], "final observer callback precedes the original release scans")
     observed = marker_frame(callback(docs["observer_tool"]), lambda row: row.get("event") == "observer_release")
     require(observed.get("status") == "verified" and observed.get("sha256") == pins["release_check"],
             "observer callback does not bind the original release proof")
@@ -452,6 +558,8 @@ def _check(function, records, trusted_sha256):
         return function(records, trusted_sha256)
     except OperatorHold:
         raise
+    except HostClockHold as exc:
+        raise OperatorHold(str(exc)) from exc
     except (KeyError, TypeError, AttributeError, ValueError) as exc:
         raise OperatorHold("malformed controller evidence") from exc
 
