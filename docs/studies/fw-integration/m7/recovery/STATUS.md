@@ -987,3 +987,21 @@ I reserved the shared lock from 13:53:15 to 13:58:08 UTC for the [guard](b06-tri
 | Fresh cancel after cleanup | Passed. A live pidfd bound the signal target. The child acknowledged cancellation and exited 130. The original service wait returned 1 as expected. Independent closure was clear. Peak memory 28.9 M, zero swap, 2.253 s. A trailing carriage return in the private directory name was retained. | Closure `497e19ea8a7b1477414949067a082f285acc34eb3af5d5687184038fbae77bbf` |
 
 I verified the original holder returned zero with released and the marker and holder were absent. These are disposable guard checks only. The installed client still needs its actual preview, cancellation and committed-result checks.
+
+## FW1B-TRY-1218-K7 · Fresh exports and install · 2026-12-18 14:06 UTC
+
+I reserved the shared lock at 14:00:08 UTC and released it at about 14:06 UTC after verifying closure. The original holder returned zero and the marker and PID were absent. The host and backing volume, holder generation, guest pressure and outstanding activity were checked before the operations. No aircraft mission ran.
+
+The [fresh export replay](b06-trial/operator/README.md#guarded-light-export-replay) under `db6e9c8f` used the pinned exporters, the original B06 inputs and the single washout edit. Both deliveries matched all 71 files apiece. The root incidence stayed fixed and both tips moved from −2.5° to −3.5°. The parent took 32.791 s and the edit 33.715 s. The attached service took 68.136 s with peak memory 457,191,424 B and zero swap. Both waits returned zero. Local audit SHA-256 `3805c4f334573ede7220f06711b26c50b863e27631fdb8eb577c6d81b99362a4`, terminal `7ccd7a6a5db6500b08e961ab79218299ea13a18c24b60b4e8ea1ff6a3082cd01`, closure `c2355bd3802f1a712b9267954c75e03454025e23d8c9137677fff374c2db07e2`.
+
+The first [offline build](b06-trial/operator/build.md) under `5a4feb1d` stopped at entry because the service name included an extra word. The original wait was 2. The builder never started. Two cleanup observations confirmed closure, SHA-256 `247f941e2167e5ac41f4e2dc4932935364048fa5a4b2f8e71b07aab3e94ebe04`. I authorized a fresh invocation with the registered name after checking cleanup. It ran in 12.411 s with a 100% CPU quota, affinity 0–7, 1.8 GiB peak and zero swap. The original service wait was zero and independent closure passed.
+
+| Installed item | Verified value |
+| --- | --- |
+| Source | `2225e31cf6c71c497fc65ce70e922ad631501335`. Relative to `8a795b22`, the package changes are the two new client and comparison modules, CLI wiring and a console entry. The dependency lock and solver sources are unchanged. |
+| Two identical wheels | `fa606a0c4589dcb30b5211d4a509af54f6473f60972f639e987a49698c3d3068` |
+| Installed model | `55ac4b422e816c5f0c37c467cea94e899af10d7b1461428e1eeb8cb7ca5c6cf3` |
+| Build receipt | `1d2e68e404b269c6a85f7379f9e8bf058591cf55c78eee8a51f0569f232b7989` |
+| Terminal and closure | `fe3a95f70fb916fc9d7c8290da491634d063003373c87cdf10af5e68fd682fbb` and `4027786f1bb6979eb7e018dd11ee3a2bf9f83fc8d3c28982dd526a3255408b5e` |
+
+All 801 RECORD entries and 796 installed package files passed. Both installed CLI help checks passed. The [four known VSM distribution gaps](build/README.md) remain. The effective loader, actual previews, installed cancellation and reader runtime still need their own checks. Neither installation nor a successful export proves aerodynamic or timing equivalence.
