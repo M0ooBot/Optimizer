@@ -1047,3 +1047,16 @@ I admit the replacement B06 parent v1 on the fresh [corrected build](b06-trial/p
 All six preflight phases used 0077, original waits and independent closure. The 10 AVL and 122 Flow5 bindings matched. The model-bound loader receipt is `5ad1f6b20986e9e9cd84a0c770a0b247a233bba168c4d33e3b5a9a99b5db88f3`. All three preview requests and complete responses matched the first setup byte for byte. The fresh disposable cancellation check stopped request 2 before any worker dispatch, with geometry accounting only, no native starts or publications, server wait 0, attached wait 1, verification 0 and closure `8a725796b2198d3e8d61970aeea8a2a019b2125fc964cf036ed4bb30508a5f0e`.
 
 Use the current-boot approval `65c758d66c0f3f3f5e9a0a185eafe164c37a7eb7f2f632bf39cd62cad73786a2`, input inventory `e0a5cc2540c22a9435ab9b803f9f467879fd454fa45f4c10742861cca1c403b4`, and [dispatch](b06-trial/operator/dispatch.sh) LF SHA-256 `0278c3bd0e3dccaca1c2ee3983f372c1949e27d5cf578da703f623079c2e1e53`. The original holder, available capacity including prior retained evidence, pressure and no competing workload were checked. Recheck before each launch. Keep the same workload, diagnostics, placement and limits as the initial admission. Hold timing credit until the real client and postchecks finish.
+
+## FW1B-TRY-1218-K7 · Replacement reference stopped · 2026-12-18 14:54 UTC
+
+**Hold.** The replacement parent v1 under [the corrected deployment](b06-trial/preflight/approval-corrected.json) reached 115 of 159 cases before the guard first observed a scope member with a zombie leader and no previously bound pidfd at about 382 s. The original identity cannot be established from the failure message. Keep that observation unresolved. The guard requested cooperative cancellation, the client cancelled request 2 and the service exited zero. The original attached wait was 1. There was no commit and the new runs directory was empty. The failed receipt at 395.568052874 s has no delivery credit. Preserve 136 reported starts and 131 reported finishes. External closure does not supply five missing receipts. The observer verified cleanup. I confirmed no remaining unit, released the original holder at 14:54:29 UTC and retained both attempts.
+
+| Original evidence | SHA-256 |
+| --- | --- |
+| Client receipt | `75a03d11547df06b5e94e0732af0672478f3446c2b51fe25451a6469c512d6fe` |
+| Attached summary | `6590ca95724d2d024752ad9734aa839e4c80521cd89417f24a0c1a286aa1587b` |
+| Guard terminal | `84dffe49481a9d8914033eb82ab0729146318acef1db0c333e9b79bf91560f36` |
+| Independent closure | `520cce6906a2ce301d52186950ac53ad413d8b9f92d253709a9bc30ddfeed031` |
+
+No v2 mission, retry or parity conclusion. A will review only the affected observer mechanism, preserve original waits and scope closure and request independent review before any replacement decision.
