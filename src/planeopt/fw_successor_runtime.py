@@ -57,19 +57,22 @@ def _diagnostics(mission, flow5_worker):
 
 def _allowances(roster, diagnostics, selected, aliases, memory_mib, *, policy=None, rechecked=()):
     from .fw_m5_schedule import MEMORY_MIB, case_memory
-    from .fw_successor_direct import MAX_TRIM_STATES
     from .fw_successor_flow import PHASES
-    from .fw_successor_mission_roll import ROLL_CALL_LIMIT
+    from .fw_successor_routine_plan import avl_case_limits
     from .fw_successor_vsm_work import ACTIVE_VSM_WORK
 
-    by_case = {row["id"]: (0 if row["dispatch_gap"] or row["id"] in aliases or row["phase"] == "static"
-                          else ROLL_CALL_LIMIT if row["phase"] == "roll" else MAX_TRIM_STATES)
-               for row in roster if row["id"] in selected}
-    optional_bounds = {
-        row["id"]: policy.case_bounds(row, direct_recheck=row["id"] in rechecked)
-        for row in roster if policy is not None and row["id"] in selected
-    }
-    by_case.update({key: bounds["native_points"] for key, bounds in optional_bounds.items() if key not in aliases})
+    limits = {}
+    optional_bounds = {}
+    for row in roster:
+        key = row["id"]
+        if key not in selected:
+            continue
+        limits[key] = avl_case_limits(row, alias=key in aliases)
+        if policy is not None:
+            bounds = policy.case_bounds(row, direct_recheck=key in rechecked, alias=key in aliases)
+            optional_bounds[key] = bounds
+            limits[key]["direct_points"] = bounds.get("direct_points", bounds["native_points"])
+    by_case = {key: sum(values.values()) for key, values in limits.items()}
     reservations = {row["id"]: case_memory(row) for row in roster if row["id"] in selected
                     and not row["dispatch_gap"] and row["id"] not in aliases}
     vsm = ACTIVE_VSM_WORK.limits() if diagnostics["vsm"] else None
@@ -82,7 +85,8 @@ def _allowances(roster, diagnostics, selected, aliases, memory_mib, *, policy=No
     reservations.update({f"flow5.{key}": MEMORY_MIB["flow5"] for key in flow5})
     if over := {key: mib for key, mib in reservations.items() if mib > memory_mib}:
         raise ValueError(f"Work cannot fit alone in {memory_mib} MiB: {over}")
-    return dict(avl_points_by_case=by_case, avl_points=sum(by_case.values()), avl_automatic_retries=0,
+    return dict(avl_points_by_case=by_case, avl_limits_by_case=limits,
+                avl_points=sum(by_case.values()), avl_automatic_retries=0,
                 vsm=vsm, flow5_phases=flow5, flow5_invocations=2 * len(flow5),
                 flow5_operating_points=6 * len(flow5), memory_mib=memory_mib, math_threads=1,
                 **({"optional_method_limits": optional_bounds} if policy is not None else {}))
@@ -262,7 +266,7 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
     host_total, host_available = memory_capacity_mib()
     budget = min(memory_mib, host_total)
     active_diagnostics = diagnostics if base is None else dict(diagnostics, vsm=None, flow5=False)
-    aliases = _aliases(roster, opening) if base is None else {}
+    aliases = _aliases([row for row in roster if row["id"] in work], opening)
     rechecked = work if selected is not None else frozenset()
     allowances = _allowances(roster, active_diagnostics, work, aliases, budget, policy=policy, rechecked=rechecked)
     allowances.update(workers=workers, cpu_slots=cpu_slots, host_total_mib=host_total,
@@ -382,8 +386,23 @@ def _count_work(events, merged, evidence, allowances, *, partial):
         row = merged["records"][key]
         case_counts.update(row["counts"])
         operating = row["counts"].get("operating_points", 0)
-        if operating > allowances["avl_points_by_case"][key] or row["counts"].get("process_starts", 0) != operating:
+        if (type(operating) is not int or not 0 <= operating <= allowances["avl_points_by_case"][key]
+                or row["counts"].get("process_starts", 0) != operating
+                or row["counts"].get("native_invocations", operating) != operating
+                or len(entry["attempts"]) != operating):
             raise ValueError(f"Direct case exceeded the fresh-process allowance for {key}")
+        if limits := allowances.get("avl_limits_by_case", {}).get(key):
+            direct = operating
+            derivatives = row.get("profile_derivatives") or {}
+            charged = derivatives.get("counts", {}) if derivatives.get("producer") == key else {}
+            for name in ("profile_baseline_points", "profile_signed_points"):
+                calls = row["counts"].get(name, 0)
+                if (type(calls) is not int or not 0 <= calls <= limits[name]
+                        or calls != charged.get(name, 0)):
+                    raise ValueError(f"{name} differs from saved evidence or allowance for {key}")
+                direct -= calls
+            if not 0 <= direct <= limits["direct_points"]:
+                raise ValueError(f"Direct checks exceeded the separate allowance for {key}")
         for attempt in entry["attempts"].values():
             decks = attempt.get("native", {})
             if not {"commands.txt", "airplane.avl"} <= decks.keys():
@@ -393,6 +412,9 @@ def _count_work(events, merged, evidence, allowances, *, partial):
     starts = [item for item in avl if item["event"] == "native_started"]
     ends = [item for item in avl if item["event"] == "native_finished"]
     ids = {item["attempt_id"] for item in starts}
+    by_case = Counter(event["case_id"] for event in starts)
+    if any(count > allowances["avl_points_by_case"].get(key, 0) for key, count in by_case.items()):
+        raise ValueError("AVL work exceeded the per-case native allowance")
     if (len(ids) != len(starts) or Counter(item["attempt_id"] for item in ends) != Counter(ids)
             or not partial and len(starts) != case_counts.get("process_starts", 0)):
         raise ValueError("AVL work ledger differs from fresh native process starts and cleanup")

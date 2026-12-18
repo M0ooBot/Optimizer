@@ -115,16 +115,23 @@ def investigation_scope(plan, selected, previous):
                 pending.append(dependency)
     limits = plan["work_bounds"]
     attempts = dispatches = 0
+    avl_limits = {}
     for key in scope:
         row = by_id[key]
         if not row.get("gap"):
             dispatches += 1
-            attempts += row.get("direct_recheck_native_limit", row["max_native_invocations"] or
-                                     (limits["trim_states_per_case"] if row.get("alias_of") else 0))
+            if "direct_recheck_avl_limits" in row:
+                for name, points in row["direct_recheck_avl_limits"].items():
+                    avl_limits[name] = avl_limits.get(name, 0) + points
+                    attempts += points
+            else:
+                attempts += row.get("direct_recheck_native_limit", row["max_native_invocations"] or
+                                         (limits["trim_states_per_case"] if row.get("alias_of") else 0))
     return list(scope), {
         "logical_cases": len(scope), "task_dispatches": dispatches,
         "native_processes_started": attempts, "max_native_operating_points": attempts,
         "native_retries_started": 0, "trim_states_per_case": limits["trim_states_per_case"],
+        **({"avl_limits": avl_limits} if avl_limits else {}),
     }
 
 
@@ -143,7 +150,8 @@ def investigations(plan, cases, observed):
             allowed.append({
                 "id": key, "case_id": key, "condition": case["condition"],
                 "prerequisites": _direct_dependencies(case), "missing_dependencies": scope[1:],
-                "work_bounds": {field: bounds[field] for field in ("native_processes_started", "logical_cases")},
+                "work_bounds": {field: bounds[field] for field in ("native_processes_started", "logical_cases",
+                                                                   "avl_limits") if field in bounds},
             })
         if allowed:
             entries.append(dict(id=identifier, title=title, cases=allowed))

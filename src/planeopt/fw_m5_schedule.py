@@ -97,6 +97,12 @@ def cruise_parent_ids(roster):
     return {row["seed"] for row in roster if row["id"] in cruise and row["mode"] != "off" and row["seed"] in cruise}
 
 
+def routine_producer_order(roster, opening):
+    """When both are pending, let cruise produce the trim and derivatives for a grid alias."""
+    priority = {key: index for index, key in enumerate(opening)}
+    return sorted(roster, key=lambda row: (row["phase"] != "cruise", priority.get(row["id"], len(opening))))
+
+
 def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers, memory_mib,
                     switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True,
                     prioritize_cg=False, earlier_cruise_parents=False, roster=None, opening=(), scope=None,
@@ -153,7 +159,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         trace[key] = dict(kind=kind, dependencies=sorted(dependencies), priority=priority, memory_mib=cost)
 
     producers = {}
-    ordered_roster = sorted(roster, key=lambda row: opening_priority.get(row["id"], 0)) if routine else roster
+    ordered_roster = routine_producer_order(roster, opening) if routine else roster
     for row in ordered_roster:
         key = row["id"]
         if key not in scoped:
@@ -172,7 +178,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 producer = producers.setdefault(_state_key(row, routine=routine), key)
                 if producer != key:
                     dependencies.add(producer)
-                    reused = True
+                    # A grid trim alone does not provide the cruise perturbation pairs.
+                    reused = row["phase"] != "cruise" or phases[producer] == "cruise"
                     # Cruise checks may depend on installed inertia and reserve energy.
                     # The other phases assess shared state using declared inputs alone.
                     if immediate_alias and (routine or row["phase"] != "cruise"):
