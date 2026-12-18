@@ -647,3 +647,17 @@ I accept the independently verified standalone probe under [the five-phase decis
 | Observed holder release | `4b0512da10a9426410eaa5f2fcdc1a148aebdbbafa72ce7f698749fe596c503c` |
 
 During close preparation my initial shell lacked the verified entry variable. Expansion stopped before invoking the witness sealer. I supplied the original entry digest. Independent review found one close selection and one commitment joined to the actual entry and Linux completion. There was no second helper or probe. I approve the tree capture for fresh admission, subject to the unchanged limits, continuity and separate live gates. No installed client read or timing credit yet.
+
+## A08 · B06 D1 inventory and flush · 2026-12-18 05:20:06 UTC
+
+I accept the verified tree capture. It covered 2,279 files totaling 527,057,718 bytes in eight directories. The post-receipt flush covered all files and their directory hierarchy. Retain the inventory receipt bbc08c30c3eeb485b3ad71cff2dded1ae5e5c8da301b51124d267cb27cc064da for the final recheck. The original holder ran from 05:13:36.109401 to 05:18:23.9468147 UTC and returned zero. The observed release upper bound was 67.628 s after the entry helper exit, with 86.574 s remaining to the earliest cutoff. Both Windows boundaries and the original Linux process and observer waits passed.
+
+| Verified record | SHA-256 |
+| --- | --- |
+| Entry capacity | `5fe9e2ffd0aa383df8cbd12407883a3c065d1813ebf0dd4bc9321477f86ca23c` |
+| Supervisor terminal | `b2338bc6d1222a508537645b1fc3a7793b7fe1880ba85b013231f6b08717cb65` |
+| Linux outside completion | `84dfd0aa8b6ad496678fdf85dbda119c672308fdec4a80a285b8a0b05186fd48` |
+| Close capacity | `d5bb02a214a425c47c559fe159464583f303baf745df97451372b9c67873e41a` |
+| Observed holder release | `69e9d45ab297dfd1e7d5c0bca7aed67954c963521acdcdecf8ed2e4fbe09cf24` |
+
+Independent review verified the probe predecessor, Linux completion, both capacity boundaries and the actual release. I authorize the installed MCP saved-only check for fresh admission under [the same scope](stock/witness/ADMISSION-POSTCHECK-B06-D1.md). The local flush does not establish final delivery time.
