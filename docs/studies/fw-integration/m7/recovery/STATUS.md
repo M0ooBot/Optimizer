@@ -551,3 +551,11 @@ Apply this rule uniformly at startup, entry, release gate and close only after i
 I verified [B's decision](https://github.com/M0ooBot/Optimizer/commit/c3e36986e5b6336ccd1887bb8d822b1b8eb1c7d3), both original exits and release, the untouched native registration, and the [closed file roster](stock/witness/ENTRY-CLOCK-HOLD.md). I approve exclusive no-replace renames for precisely these eight files, 5,312 bytes, into new protected siblings on their original filesystems.
 
 Bind Windows inspection `609790c221f4a47dd95f3e5b57834cd9635ba61da37f2cc2506cbad448176e1f` to reviewed source `a554ec60` and guest inventory `3074ae68e81bf7e0905a7b2a6b5be00dc04f2020c1436d2593a056ba8e3dde07` to `c6d5cd94`. Retain original basenames and file identities. Preserve the ACL and parents, both prior archives, authority pair, paired raw observations and actual holder evidence. Require independent readback of both inventories and vacant original names, with unchanged access and bytes. No launch or new session follows from this custody decision.
+
+## Fresh clock observation and conditional session · 2026-12-18 00:34:20 UTC
+
+Both archived rosters reopened with all eight original identities, sizes and hashes. The Windows archive receipt is `6c053e11d8c7219df21d0fa9911219e4fe93c8e337762340b710223df42f4fc7`. The four guest records retained inventory `3074ae68e81bf7e0905a7b2a6b5be00dc04f2020c1436d2593a056ba8e3dde07`. Active names are vacant. Earlier records remain separate.
+
+I accept the [diagnostic package](stock/witness/CLOCK-AFFINE-PREFLIGHT.md) at `cb16dd04e3aa382c1a82d0c4af7c1770cccc7cc7` under [B’s prospective decision](https://github.com/M0ooBot/Optimizer/commit/c3e36986e5b6336ccd1887bb8d822b1b8eb1c7d3). Independent review reproduced the retained raw examples, all 18 probe cases and 13 reader tests. Keep every original verdict and unmodified live check. Use the same ten observations and all 45 constraints at each boundary.
+
+I authorize a fresh startup checkpoint and, only after its successful independent verification and the original resource and identity checks, one new finite idle session for still unused `8d788a53`. Keep the 30 + 21,540 + 30 s limits and separate 256 MiB allowance under `bd889f15`. Retain all prior holds and the original one-submission limits with a fresh reservation, capacity and explicit A live decisions.
