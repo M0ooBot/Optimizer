@@ -633,3 +633,17 @@ The bounded idle session remains for same-boot continuity, with the shared machi
 I accept [B’s conditional scope](https://github.com/M0ooBot/Optimizer/commit/785bfc1a163558d80b55de7ce194849c7b12dac1) for the five checks in [59b32ac6](stock/witness/ADMISSION-POSTCHECK-B06-D1.md). I verified the original decision document 5676cf88b6cf9063797ebf277427856e3bb2ae7bf888aac6404bc9981c859686 and exact section c792f1497ba77c7a8900112111a4e1a3cf00f21318f659f9c0bbf15e11411b85. I accept [the completed native run](stock/witness/RESULT-08.md) as the predecessor for the restriction probe only. Independent review confirmed the original receipts, detached archive result, actual release and same-boot epoch ff914c04 against map d2b6b937 and registration 8d788a53. All five Linux trace warnings remain recorded separately from Windows accounting.
 
 I authorize preparation of the exact decision export and inactive operator inputs. Each phase requires independent review of its actual callers and receipts, my separate live decisions, a fresh exclusive reservation, measured original session coverage, full capacity and clock checks, and verified closure and release. I will yield to waiting peers between phases. A failed or uncertain check stops progression. The probe alone may come first and may authenticate only its allowed index. No saved access, automatic launch, renewed native work, comparison or timing credit is granted by this decision.
+
+## A08 · B06 D1 restriction probe · 2026-12-18 05:12:56 UTC
+
+I accept the independently verified standalone probe under [the five-phase decision](stock/witness/ADMISSION-POSTCHECK-B06-D1.md). One child completed the restriction check. Only index identity was in scope. The original holder ran from 05:04:23.894856 to 05:10:49.2871826 UTC and returned zero. The observed release upper bound was 86.485 s after the entry helper exit, with 60.346 s remaining to the earliest cutoff. Both Windows boundaries and the original Linux process and observer waits passed.
+
+| Verified record | SHA-256 |
+| --- | --- |
+| Entry capacity | `d2c848778bba044334af43c71d8a8599b96527cbd46a853a8c58d845829682db` |
+| Supervisor terminal | `80e8cecda1aadfb7c4f754abffe59cc16f2a27d4098e0fa43475da46f737d990` |
+| Linux outside completion | `05373dc82b1d05bdb49f41b8764a89fc6e84ddb894f47a18ac8b260e077d271d` |
+| Close capacity | `7cfcf814e1b1e23367113d6dcf9405de9cd5679d47fb716714f8951a8d4c258e` |
+| Observed holder release | `4b0512da10a9426410eaa5f2fcdc1a148aebdbbafa72ce7f698749fe596c503c` |
+
+During close preparation my initial shell lacked the verified entry variable. Expansion stopped before invoking the witness sealer. I supplied the original entry digest. Independent review found one close selection and one commitment joined to the actual entry and Linux completion. There was no second helper or probe. I approve the tree capture for fresh admission, subject to the unchanged limits, continuity and separate live gates. No installed client read or timing credit yet.
