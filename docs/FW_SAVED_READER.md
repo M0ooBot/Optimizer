@@ -48,6 +48,18 @@ The response adds <code>comparison</code> with the revision identifiers and cano
 
 Portable variants can declare their geometry edits through matching <code>geometry.edit_parameters</code> rows and <code>geometry.parameter_inputs</code> with the same parameter IDs and units, the parent values and the revised values. If a parameter also changes a separate numeric geometry field, put its key path in <code>geometry_path</code> on both parameter definitions. The field uses the parameter units. For fixed-command comparisons, retain <code>case.comparison_conditions</code>, explicit <code>case.point_units</code> and the model digest. The Tern analytical fixture checks matched speed, density, sideslip and trim basis while using the saved installed mass and CG of each revision.
 
+## Compare two complete routine evaluations
+
+From an installed package, pass the owning design directory and two complete `stock-direct-v2` run IDs. Use `--edited-design` when the edited run belongs to a different design directory.
+
+```sh
+planeopt fw-compare ./designs/flying-wing-1 PARENT_RUN_ID EDITED_RUN_ID > comparison.json
+```
+
+The command reads the committed results and evidence without running a solver. The JSON retains each revision and run ID, result checksum, plan, coverage, warnings and installation. Find matched cases under `matched` and rows without a physical match under `unmatched`. Geometry and diagnostic selectors appear there as `non_operating_case` rows. Match fields include atmosphere, speed, battery placement, power mode and the signed roll target. Airborne trim and roll use each revision's installed mass, CG and inertia. CG-grid pairs require the same installed inputs.
+
+Each numeric delta is edited minus baseline. Cruise load share uses verified native strips and the outer 40% of the shared projected main-wing span at the two saved trim states. The report records the complete supporting case IDs and evidence IDs for readback in Plane UI. Conditional trim, incomplete evidence and different signed-roll margin definitions leave the corresponding deltas unavailable. Review the saved warnings and governing cases with the deltas. A targeted recheck has its own run and is ineligible as either comparison input.
+
 ## Portable review fixtures
 
 A small fixture may use an inline <code>result.json</code> with <code>schema</code> set to <code>fw-saved-results-v1</code>, an existing <code>kind</code>, its <code>run_id</code>, <code>design_folder</code> and <code>revision</code>. It may provide <code>geometry</code>, <code>summary</code>, <code>diagnostics</code>, <code>cases</code>, <code>series</code>, <code>warnings</code> and <code>gaps</code>. Each case has its ID, condition and saved point or observations. A series has an evidence ID, case ID, quantity, units and exact rows. A plot descriptor can specify the x and y columns and title. Use the successor store for new captured mission artifacts that need independently verifiable pages.

@@ -2,7 +2,7 @@
 
 import argparse
 import asyncio
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 from math import isfinite
 import os
@@ -387,6 +387,10 @@ def run(args):
         asyncio.run(exchange(command, request, args, output, outcome, expected))
     except Exception as error:
         outcome["failure"] = {"type": type(error).__name__, "message": str(error)}
+    events = output / "events.jsonl"
+    if events.is_file():
+        with events.open("rb") as stream:
+            outcome["events_sha256"] = file_digest(stream, "sha256").hexdigest()
     reply = outcome.pop("reply", {})
     response = reply.get("structuredContent")
     # Preserve the raw MCP envelope, including errors without structured content.
@@ -472,4 +476,3 @@ def main():
         return run(args)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"planeopt-fw: {error}\n")
-

@@ -698,6 +698,28 @@ def recolour(
     typer.echo(result["out_dir"])
 
 
+@app.command("fw-compare")
+def fw_compare(
+    design: Path = typer.Argument(..., help="Design directory containing the baseline run."),
+    baseline_run_id: str = typer.Argument(..., help="Complete baseline stock-direct-v2 run ID."),
+    edited_run_id: str = typer.Argument(..., help="Complete edited stock-direct-v2 run ID."),
+    edited_design: Path | None = typer.Option(None, help="Separate design directory for the edited run."),
+) -> None:
+    """Write a JSON comparison of two saved flying-wing routine evaluations."""
+    import json
+
+    from .fw_routine_compare import compare_saved_routines
+    from .fw_successor_store import EvidenceError
+
+    try:
+        report = compare_saved_routines(design, baseline_run_id, edited_run_id, edited_design=edited_design)
+        payload = json.dumps(report, indent=2, allow_nan=False)
+    except (EvidenceError, ValueError) as error:
+        typer.echo(f"Cannot compare saved routine results. {error}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(payload)
+
+
 def main() -> None:
     """Console-script / frozen-bundle entry point.
 
