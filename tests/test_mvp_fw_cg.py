@@ -10,7 +10,7 @@ import pytest
 from planeopt import mvp_fw_study
 from planeopt.mvp_fw_cg import cg_interval
 from planeopt.mvp_fw_study import _LEVELS, _Study, _pitch_cases
-from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases
+from planeopt.mvp_runtime import ComputeSettings, EvaluationRuntime, map_process_cases, stage
 
 
 ROOT_LE = .020
@@ -522,16 +522,18 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
             self.atmosphere = atmosphere
 
         def trim(self, speed, mass, cg, thrust):
-            if missing_avl[0] and self.atmosphere is design and speed == 18.:
-                raise ValueError("AVL case missing")
-            x_mm = 1000 * (cg[0] - ROOT_LE)
-            pitch = -1. if speed < 18. else fast_pitch[0]
-            margin = .07 + (106.8 - x_mm) * .005
-            return dict(deflection_deg=pitch, static_margin=margin, speed_ms=speed, cg_xyz_m=cg,
-                        aircraft_cl=.4)
+            with stage("avl_call", speed_ms=speed):
+                if missing_avl[0] and self.atmosphere is design and speed == 18.:
+                    raise ValueError("AVL case missing")
+                x_mm = 1000 * (cg[0] - ROOT_LE)
+                pitch = -1. if speed < 18. else fast_pitch[0]
+                margin = .07 + (106.8 - x_mm) * .005
+                return dict(deflection_deg=pitch, static_margin=margin, speed_ms=speed, cg_xyz_m=cg,
+                            aircraft_cl=.4)
 
         def coefficients(self, speed, cg, alpha, pitch, *, roll, helix, cl):
-            return dict(Cl=.01 * roll - helix, Cl_roll=.01)
+            with stage("avl_call", speed_ms=speed):
+                return dict(Cl=.01 * roll - helix, Cl_roll=.01)
 
     def ll_comparison(airplane, atmosphere, installation, sample, *, same_geometry, travel, ruled, meshes):
         assert ruled is same_geometry
@@ -612,11 +614,21 @@ def test_finned_study_pitch_roll_and_cg_are_independent_of_reported_ll(monkeypat
     assert window["cruise_trim_deg"] == -1.
     assert window["verified_station_count"] > 3
 
-    with EvaluationRuntime(ComputeSettings("custom", 1)).scope():
+    runtime = EvaluationRuntime(ComputeSettings("custom", 1))
+    with runtime.scope():
         deferred = mvp_fw_study.run_hand_launch(setup)
     assert deferred.flights == baseline.flights
     assert deferred.checks == baseline.checks
     assert deferred.recommended_cg == baseline.recommended_cg
+    station_rolls = 4 * window["verified_station_count"]
+    assert _stage_calls(runtime, "cg_launch_roll") == station_rolls
+    avl_calls = [(dict(labels), count) for (name, labels), (count, *_) in runtime.counts.items() if name == "avl_call"]
+    tagged_calls = [(labels, count) for labels, count in avl_calls if "cg_roll" in labels]
+    # The linear double needs two calls at each of the six W5 settings.
+    assert sum(count for _, count in tagged_calls) == 12 * station_rolls
+    assert all(labels["cg_roll"] is True and "cg_mm" in labels for labels, _ in tagged_calls)
+    assert any("helix" in labels and "cg_mm" not in labels and "cg_roll" not in labels for labels, _ in avl_calls)
+    assert any("cg_mm" in labels and "cg_roll" not in labels for labels, _ in avl_calls)
 
     def ll(result):
         return result.flights["warm"]["cases"]["fore launch"]["off"]["ll_full"]

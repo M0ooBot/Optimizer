@@ -1,0 +1,1237 @@
+{
+  "issue": "M0ooBot/Optimizer#24",
+  "revision": "b06",
+  "design": "flying-wing-1",
+  "inputs_git_commit": "c7c3b0230b6b21e902b2f5cf82d6e5cb559fa9f1",
+  "frozen_input_tree": [
+    "designs/fw1-b",
+    "data/catalog"
+  ],
+  "input_hashes_sha256": {
+    "intent.yaml": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+    "workbook.xlsx": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812",
+    "catalog": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+    "candidate.json": "a27f20f31ffdd8af9959c35631270acd795d107455a33374903351dfe0a6773d",
+    "sections.json": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+    "definition.json": "520e70b0e349ded74c07576ca160af95733d9b1d4f02a7f8981cb158c3f07ddf",
+    "analysis.json": "b2d313d046c66a486d14643ac1d5f83c695cfbf9cf74c1b0cb736d14a1a8bbea",
+    "controls.json": "6550136009606bcc768f42ed4c1bcccee0b5e797750afc4ec0bee0c664de7530",
+    "outer_panel_left.airfoils.json": "eb3b28f13168ca16348863e249520773c6e7d140544e88b104ae7475ab93975f",
+    "outer_panel_left_s01.sldcrv": "86116c3a7a6f7c3bc360de0f2612297197fda13c411b97aa66c2281f682bdd21",
+    "outer_panel_left_s01_te.sldcrv": "2281e8fc44f72d1019261c7753d87d412eeda1734b00d9e231fdca778795a6e5",
+    "outer_panel_left_s02.sldcrv": "bf9efc59ab1bfa14ccbc54c7c0892b110740a6c909327d28af0aba71cb5204c1",
+    "outer_panel_left_s02_te.sldcrv": "a37cdb13c3bd5a2fe05d4ba1078ac335b4154ed7b1f6c3aa728d83dd4f370fd6",
+    "outer_panel_left_s03.sldcrv": "27cf9d616961670ebc112882794e60f9e3c727b6371db6f9731ecb9047162dc6",
+    "outer_panel_left_s03_te.sldcrv": "f64463ded9ef161e3e093c6b9b992822660207e26954daca41a216ed429a15a5",
+    "outer_panel_left_s04.sldcrv": "92153cc418d1c3027b0ee101922a87fd8f906ce24c55b3768a44c2a3c04037c0",
+    "outer_panel_left_s04_te.sldcrv": "5c88c4ac07e59649077aaf6020edb5640f861b169ca2d440f1755f64ca81a23f",
+    "outer_panel_left_s05.sldcrv": "a38142abefdb01807c56eef7008a3212e32c0cb974bbc338aaded8f2a6a974d6",
+    "outer_panel_left_s05_te.sldcrv": "90c0efea5c57bfd2048cee0647b96042cebc247f8cd370e898aee675fd22376f",
+    "outer_panel_left_s06.sldcrv": "b39e618fe339e190ec69a207fbf5caf8a52eee3db7dac7d9bb80420ebe9a3834",
+    "outer_panel_left_s06_te.sldcrv": "f3937b8d843e968b4268ab0569d3da66c4ed65e297ebefa8447c989eda9cf26c",
+    "outer_panel_left_s07.sldcrv": "63009d7a67dd2b4f4a35a1fccd2669c5e07e8f3e09fa2dd60b756c72693ae3ad",
+    "outer_panel_left_s07_te.sldcrv": "99d368a31b2875aa95d93c0d3cbe3658558632a8cef03250cb6fb6c9c2ec65cf",
+    "outer_panel_left_s08.sldcrv": "9f37bbfcd22647903b0ee0b8c21d76703a504ab72f22df223b82f2cd36765d37",
+    "outer_panel_left_s08_te.sldcrv": "57fdbb27751b26d1206bcea6a56e5714c95e5c5a6e242d5437e5164ef62b46e3",
+    "outer_panel_left_s09.sldcrv": "70b39efdab1e179f941c260e6e225d1f48373f5a89fc29db8b264352745750f3",
+    "outer_panel_left_s09_te.sldcrv": "296c3d09fd0dcc79f3c2040c6974862f80167eba1d692a07ee15f6db5acf0889",
+    "outer_panel_left_s10.sldcrv": "b9f09164799565bd8f3adb9bd454e782061ab33681f29e28f3ce3139fcfe0593",
+    "outer_panel_left_s10_te.sldcrv": "a369ff8c891385d7b57ddcdc4f10b07f42b193f7fc17beaaac805067883d8bef",
+    "outer_panel_left_s11.sldcrv": "049cf270fc7a4b0dde62f332aa844e149fa7121f81f74525d1e28c984d2a6473",
+    "outer_panel_left_s11_te.sldcrv": "351d62101e1fc541eec73d4b20226254c3cb1ee1528ca8f7ffa3c63be9b88a58",
+    "outer_panel_left_s12.sldcrv": "ab1ae8539ca08ce8c1d3a6ed2d6e5ba2526d11599dc988af48ebb58e0e583d19",
+    "outer_panel_left_s12_te.sldcrv": "6bf0a2c6753943ae82dff55827df9870d4fec59c917d3e27aa3254e0ef68ce22",
+    "outer_panel_left_s13.sldcrv": "f50efbe2b9a4027823934ed16293d5d0666de9740805dad026707b6acccf37ad",
+    "outer_panel_left_s13_te.sldcrv": "42ef5c45bf372861c3423e4ae46db0843a201e81376617935c12bc6a68aa8621",
+    "outer_panel_left_s14.sldcrv": "31b1a38caadbafeb0e82df042afba4ca85ac362312f86cb51fde5bafe91a1e61",
+    "outer_panel_left_s14_te.sldcrv": "2458e5d860284f6fcef1b66662a5589cf6db85d73514dc6f05f0c039744aa553",
+    "outer_panel_left_s15.sldcrv": "7c13c4794b52ad245a3f194e040472ee6267bb99eac861953cfc5bcd3ec4c586",
+    "outer_panel_left_s15_te.sldcrv": "4a10b8e4d5faff8286f94de84ce1159057a089464588b7a729a761b0aaa4bdf5",
+    "outer_panel_left_s16.sldcrv": "4b968a313aa98e5eef766f2215145163fb0e191a10ff6df1245d1e43c37e1085",
+    "outer_panel_left_s16_te.sldcrv": "51ab6bc96d702e2dddd80942f1efdf4fa1445f7fda500a39cd86cd0c6d394d68",
+    "outer_panel_right.airfoils.json": "5957f27aeb08bb283648f8f6a8078c73e64632e2a89d86b7911008092f3ab078",
+    "outer_panel_right_s01.sldcrv": "124fc0a717a27fd9a77469ab0bff9178b547bfb6566551b44761d0f6af9639ce",
+    "outer_panel_right_s01_te.sldcrv": "1aca30b137353471b6222ee1dc2730592f509ebc9d4616e9da7b249a5e8db4b6",
+    "outer_panel_right_s02.sldcrv": "c592915b979cd3e6a09192578f1e455c6b9ba0709e25ea2f4e7d457fcf1487c2",
+    "outer_panel_right_s02_te.sldcrv": "b024ee18f6a2b3e11cb6270bdb6b9064478f8880c2734f9d06d0dfc1d83dfc30",
+    "outer_panel_right_s03.sldcrv": "25353e6b62c38adb979d6bc91a87b4969f44bd07b88715af73bcf7757d3df93c",
+    "outer_panel_right_s03_te.sldcrv": "eb3ef77e5a7b506972088cc87d30ad7b7a3dbff641f20381e423ac9802b2f9e0",
+    "outer_panel_right_s04.sldcrv": "20bb904eb1e20265ced665b581ecd35a61c81a27239e51518c41ea7aeee3b50c",
+    "outer_panel_right_s04_te.sldcrv": "f0bbac9aee7426d58ed54da150e6d85b0b391d217e2d1fe9828c68ea63b24056",
+    "outer_panel_right_s05.sldcrv": "b0a05551ac0c53611a91ea18d8542015981613d8e72504dad830b80da4019a02",
+    "outer_panel_right_s05_te.sldcrv": "23695fa2bfea5327e13e7129ea494328c4dcfd6e02efa82511218d110d9b816f",
+    "outer_panel_right_s06.sldcrv": "cae1591c73c00e79502832d9a8a0937c4fd1f29fdccda5ce8a25aba8bd6462f9",
+    "outer_panel_right_s06_te.sldcrv": "82b3bfdfe81a86568fd4d2f269f10f8df0c3c4dbccf83422c4c68b17d4760eea",
+    "outer_panel_right_s07.sldcrv": "54fddfe9e4f5ed3448b59ce2f556a39f63d63dce2e7dcbe4c05a20bbbfabe9cb",
+    "outer_panel_right_s07_te.sldcrv": "a2c241258a6de2b39cfbf8cf03e05c33d807ebf12bf95fa745d22f6e3aa354ab",
+    "outer_panel_right_s08.sldcrv": "0222134e03cc43b8d753390d80b652bfd7c453a644263922eb2f39462f0e3891",
+    "outer_panel_right_s08_te.sldcrv": "f39aea16c0d2f12e436221ed659bc9775e35743888904a315bc50b7d90ebc230",
+    "outer_panel_right_s09.sldcrv": "914be185231a7e557dc50005cabe62e7060ca6072688559bd32052d29937b03c",
+    "outer_panel_right_s09_te.sldcrv": "9413cb093ff46839e6b40ad7e997a2a6c8eb57622fe0340f08b9ddd2b26f4265",
+    "outer_panel_right_s10.sldcrv": "24b25f07445722b357be6d1bdb259245d33b94d57c39c1f8be31273c6d5676f1",
+    "outer_panel_right_s10_te.sldcrv": "5633fd8b0c95a79974c118bf258b2ca1dc4b16ac0a5436f33190107da74228a6",
+    "outer_panel_right_s11.sldcrv": "f1232cb1861b66a3e7967976016956a69acffb9499803f9ae959b1e525570cb7",
+    "outer_panel_right_s11_te.sldcrv": "beadb5c96858581c1304e16f1ce2ea2dec42c86ade24b5f6cb5cb739fdc1307a",
+    "outer_panel_right_s12.sldcrv": "bdf98ae6c14f689ad436f0950d5a3cc3450b7f9902b4c60baafbe00b965b460f",
+    "outer_panel_right_s12_te.sldcrv": "88d9182f1880feb8004cce598c2b075a3ed2eb3aa5caa1636068ec89841ed600",
+    "outer_panel_right_s13.sldcrv": "a07a213e6bd313e2c312f6749ac026affcb538b0529577612bc072f7285dcb3f",
+    "outer_panel_right_s13_te.sldcrv": "520bd91b8b31ed3fd9f51a13d619187d7c7ad84a87eba0e4912c2092019e6aef",
+    "outer_panel_right_s14.sldcrv": "26598b58a8f202f35157fa496c2dd64a413ad9abf0e41f955931549102271187",
+    "outer_panel_right_s14_te.sldcrv": "363423f5b07014b8812999e524c443d452220c21818ea99d8437910dcb2eba3e",
+    "outer_panel_right_s15.sldcrv": "5d927a6cf1d264f0e8a0d355f06339781978176af9387966376e67b2d962d30a",
+    "outer_panel_right_s15_te.sldcrv": "9f838e002aa1d4f2e0dacfad8b9560fbe7e7d7ad0978cb5589041c352c2f75b5",
+    "outer_panel_right_s16.sldcrv": "567211e238d505a318f0184285cbc28f17bc0041b911e36972f52df9ee96e42e",
+    "outer_panel_right_s16_te.sldcrv": "64f9aaf69338a90ab89cf5fad1ec5e016e2bbb750855feacf97f391830ad9a6f"
+  },
+  "host": {
+    "date": "2026-12-13",
+    "os": "Ubuntu 26.04 on WSL2",
+    "runtime_platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu": "Intel Core Ultra 9 285H",
+    "logical_cpus": 16,
+    "linux_visible_memory_gib_rounded": 25,
+    "timezone": "America/Toronto",
+    "compute_setting": {
+      "mode": "custom",
+      "cpu_limit": 18,
+      "use_accelerators": false
+    },
+    "child_solver_threads": 1,
+    "trial_count_per_revision": 1,
+    "other_evaluation_concurrency": 0,
+    "test_overlap": "Short focused tests overlapped the original trial. The full suite ran between trials."
+  },
+  "solver": {
+    "versions": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "avl": "3.52"
+    },
+    "python": "3.12.13",
+    "avl_executable_sha256": "1508b5fd4bcdcd5facb5072af5dd7d0ad8bab159cfaced7747ee097069012bb7",
+    "avl_archive_sha256": "0b588ecea9222f5b625d0af0c87ae31daf3cdba1532cf0bbb36f93d6e854849b",
+    "avl_archive_url": "https://web.mit.edu/drela/Public/web/avl/avl3.52.tgz",
+    "gfortran": "GNU Fortran (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  },
+  "runs": {
+    "stock": {
+      "run_id": "evaluation-b80bb168f3e2413fa32b6254c6ce1e98",
+      "source_git": {
+        "commit": "c7c3b0230b6b21e902b2f5cf82d6e5cb559fa9f1",
+        "package_dirty": false
+      },
+      "avl_execution": "Persistent stock AVL session per case task, lattice and moment reference. A fresh subprocess retries a state the session cannot complete.",
+      "implementation_digests": {
+        "provenance_model_sha256": "e5c41ad5ccd8b276b39502f807d00a8bbb2f62baf5880d5975a27080bf5c128d",
+        "comparison_conditions_model_digest": "e5c41ad5ccd8b276b39502f807d00a8bbb2f62baf5880d5975a27080bf5c128d"
+      },
+      "wall_s": 6841.219,
+      "cg_scan_wall_s": 6559.264,
+      "cg_scan_calls": 1,
+      "effective_cpu_limit": 16,
+      "peak_concurrent_workers": 16,
+      "cg_stations_mm": [
+        238.85058420872,
+        239.3085163977482,
+        239.76644858677636,
+        240.22438077580458,
+        240.6823129648328,
+        241.14024515386097,
+        241.5981773428892,
+        242.05610953191737,
+        242.51404172094556,
+        242.97197390997377,
+        243.42990609900195,
+        243.88783828803014,
+        244.34577047705835,
+        244.80370266608656,
+        245.26163485511475,
+        245.71956704414293,
+        246.17749923317115
+      ],
+      "coverage": {
+        "cg_stations_evaluated": 17,
+        "cg_stations_verified": 0,
+        "cg_status": "open",
+        "cg_governors": {
+          "min": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          },
+          "max": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          }
+        },
+        "solved_trim_cases": 16,
+        "solved_full_throttle_cases": 8,
+        "required_trim_gaps": []
+      },
+      "cg_work": {
+        "avl_call": {
+          "calls": 4746,
+          "task_s": 54124.588
+        },
+        "trim_case": {
+          "calls": 612,
+          "task_s": 62398.805
+        },
+        "lifting_line": {
+          "calls": 1072,
+          "task_s": 8267.541
+        },
+        "cg_station_pair": {
+          "calls": 306,
+          "task_s": 62416.171
+        },
+        "cg_station_chunk": {
+          "calls": 0,
+          "task_s": 0
+        },
+        "w5_split": null
+      },
+      "avl_sessions": {
+        "evaluation_avl_calls": 4881,
+        "evaluation_session_state_reuse_hits": 4545,
+        "evaluation_fresh_subprocess_path_calls": 0,
+        "evaluation_calls_without_reuse_hit": 336,
+        "evaluation_session_launches_if_no_fresh_path": 336,
+        "cg_expected_session_starts_at_one_per_scope": 306
+      },
+      "projection_60_s": {
+        "measured_cg_wall_speedup_required": 109.321,
+        "measured_total_wall_speedup_required": 114.02,
+        "observed_outside_cg_wall_s": 281.955,
+        "cg_wall_budget_for_60_s_total": -221.955,
+        "ideal_avl_only_cg_wall_s_at_effective_cpu_limit": 3382.787,
+        "ideal_station_pair_cg_wall_s_at_effective_cpu_limit": 3901.011,
+        "fixed_outside_cg_plus_ideal_avl_only_wall_s": 3664.742,
+        "ideal_parallel_avl_slots_for_60_s_cg": 903,
+        "ideal_parallel_avl_slots_for_60_s_total": null,
+        "cg_gap_s": 6499.264,
+        "wall_gap_s": 6781.219,
+        "ideal_cg_avl_budget_s_per_call": 0.202276,
+        "average_measured_cg_avl_s_per_call": 11.4043,
+        "ideal_lifting_line_only_cg_wall_s_at_effective_cpu_limit": 516.721
+      },
+      "started_at_mcp_log": "2026-12-13T12:34:18-05:00",
+      "runtime_wall_s": 6838.442,
+      "cg_trim_calls_by_phase": {
+        "cruise": 204,
+        "fast": 204,
+        "launch": 204
+      },
+      "cg_avl_calls_by_phase": {
+        "cruise": 360,
+        "fast": 306,
+        "launch": 4080
+      },
+      "cg_avl_launch": {
+        "calls": 4080,
+        "task_seconds": 46022.147
+      },
+      "wall_outside_cg_s": 281.955,
+      "equivalent_mean_active_station_pairs": 9.516,
+      "observation": {
+        "observer_finished": true,
+        "interval_s": 0.7,
+        "lifetime_sample_count": 9226,
+        "lifetime_observed_s": 6459.451,
+        "lifetime_peaks": {
+          "workers": 16,
+          "avl": 10,
+          "tree_rss_bytes": 16661721088
+        },
+        "observed_cg": {
+          "physical_xref_filter_m": [
+            0.23884,
+            0.24619
+          ],
+          "cg_timing_anchor": "stock first CG lattice mtime",
+          "observer_started_s_after_anchor": 104.288,
+          "first_to_last_state_completion_s_after_anchor": [
+            21.049,
+            6549.708
+          ],
+          "sample_count": 9206,
+          "sampled_peaks": {
+            "workers": 16,
+            "avl": 10,
+            "tree_rss_bytes": 16661721088
+          },
+          "observed_station_x_m": [
+            0.23885,
+            0.23931,
+            0.23977,
+            0.24022,
+            0.24068,
+            0.24114,
+            0.2416,
+            0.24206,
+            0.24251,
+            0.24297,
+            0.24343,
+            0.24389,
+            0.24435,
+            0.2448,
+            0.24526,
+            0.24572,
+            0.24618
+          ],
+          "observed_sessions": 306,
+          "sampled_states_by_kind": {
+            "W5_roll": 3576,
+            "trim": 1074
+          },
+          "distinct_rounded_output_signatures_by_kind": {
+            "W5_roll": 3576,
+            "trim": 834
+          }
+        }
+      },
+      "trim_coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "expected_full_throttle_cases": 8,
+        "recorded_full_throttle_cases": 8,
+        "solved_full_throttle_cases": 8,
+        "pitch_cross_check": {
+          "requested": "auto",
+          "effective": "off",
+          "reason": "Automatic setting skips it for a light export",
+          "status": "not run",
+          "result": "Not run",
+          "resolved_trims": 16,
+          "attempted_trims": 0,
+          "valid_trims": 0
+        },
+        "mesh_results": {
+          "not run": 48
+        },
+        "unresolved_meshes": {},
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "open",
+        "cg_stations_verified": 0,
+        "cg_stations_evaluated": 17,
+        "cg_governors": {
+          "min": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          },
+          "max": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          }
+        }
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "fails",
+        "W3": "fails",
+        "W4": "passes",
+        "W5": "fails",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "fails"
+      },
+      "w4": {
+        "full_roll_deg": 4.72067,
+        "case": "warm pack_aft cruise power off",
+        "reason": "warm pack_aft cruise power off: elevon_left reaches +20.00\u00b0 at the model-band edge (+18.00\u00b0 nominal)"
+      },
+      "w10": {
+        "status": "open",
+        "reason": "warm: Hand-launch screening requires designer approval",
+        "screens": [
+          {
+            "case": "warm",
+            "screens": {
+              "launch_speed": {
+                "value": 10.54678169791111,
+                "status": "fail",
+                "margin": -0.5467816979111095,
+                "units": "m/s",
+                "reason": "Launch speed 10.5 m/s; maximum 10 m/s"
+              },
+              "thrust_to_weight": {
+                "value": 1.089732948325727,
+                "status": "pass",
+                "margin": 0.589732948325727,
+                "units": "ratio",
+                "reason": "Static thrust-to-weight 1.09 ratio; minimum 0.5 ratio"
+              },
+              "climb_rate": {
+                "value": 2.729707967958096,
+                "status": "pass",
+                "margin": 1.2297079679580958,
+                "units": "m/s",
+                "reason": "Full-throttle climb rate at least 2.73 m/s, limited by the model's 15\u00b0 climb angle; minimum 1.5 m/s"
+              }
+            }
+          },
+          {
+            "case": "cold",
+            "screens": {
+              "launch_speed": {
+                "value": 10.205229647593438,
+                "status": "fail",
+                "margin": -0.20522964759343765,
+                "units": "m/s",
+                "reason": "Launch speed 10.2 m/s; maximum 10 m/s"
+              },
+              "thrust_to_weight": {
+                "value": 1.1453716259946898,
+                "status": "pass",
+                "margin": 0.6453716259946898,
+                "units": "ratio",
+                "reason": "Static thrust-to-weight 1.15 ratio; minimum 0.5 ratio"
+              },
+              "climb_rate": {
+                "value": 2.641307792442068,
+                "status": "pass",
+                "margin": 1.1413077924420678,
+                "units": "m/s",
+                "reason": "Full-throttle climb rate at least 2.64 m/s, limited by the model's 15\u00b0 climb angle; minimum 1.5 m/s"
+              }
+            }
+          }
+        ]
+      },
+      "p1": {
+        "id": "P1",
+        "status": "bounded",
+        "low": 7.522687595923771,
+        "expected": 8.788984748259258,
+        "high": 10.383357717954725,
+        "unit": "m/s",
+        "eligibility": "ineligible",
+        "blockers": [
+          "W2",
+          "W3",
+          "W5",
+          "W6",
+          "W7",
+          "W12"
+        ]
+      },
+      "recommended_cg": {
+        "status": "open",
+        "min_mm": null,
+        "max_mm": null,
+        "width_mm": null,
+        "cruise_trim_deg": null,
+        "reason": "No verified passing stations within the installed root-chord domain",
+        "station_mm": null,
+        "pack_cg_domain": {
+          "low": {
+            "forward_mm": 238.85058420872,
+            "aft_mm": 247.75818724481465,
+            "pack_case_cg_mm": {
+              "pack_forward": 238.85058420872,
+              "pack_aft": 247.75818724481465
+            }
+          },
+          "expected": {
+            "forward_mm": 238.24579638711324,
+            "aft_mm": 246.50403010906413,
+            "pack_case_cg_mm": {
+              "pack_forward": 238.24579638711324,
+              "pack_aft": 246.50403010906413
+            }
+          },
+          "high": {
+            "forward_mm": 238.67840967119486,
+            "aft_mm": 246.17749923317115,
+            "pack_case_cg_mm": {
+              "pack_forward": 238.67840967119486,
+              "pack_aft": 246.17749923317115
+            }
+          }
+        },
+        "root_chord_domain_mm": [
+          0.0,
+          364.00000844313513
+        ],
+        "common_pack_domain_mm": [
+          238.85058420872,
+          246.17749923317115
+        ],
+        "scan_spacing_mm": 0.5,
+        "boundary_tolerance_mm": 0.05,
+        "flight_release_status": "blocked",
+        "flight_release_blockers": [
+          "W2",
+          "W3",
+          "W5",
+          "W6",
+          "W7",
+          "W12"
+        ],
+        "flight_release_reason": "A must requirement failed"
+      },
+      "worker_memory": {
+        "budget_bytes": 22108109824,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 586678272,
+          "max": 2963005440
+        },
+        "peak_reserved_bytes": 21964642304
+      }
+    },
+    "tuned": {
+      "run_id": "evaluation-02a1298412c74aefa8d29fd2cd7df9eb",
+      "source_git": {
+        "commit": "078da4b1cbc341b6cdd91a9eb9679071bcd6ab2c",
+        "package_dirty": false
+      },
+      "avl_execution": "persistent stock AVL session per case task and wing lattice with run-case moment references. Incomplete session states are retried in a fresh subprocess.",
+      "implementation_digests": {
+        "provenance_model_sha256": "d0e787dd4c464a06f7ca278aaca64c6a5fa87880eb94460ffe9685dbb77c9309",
+        "comparison_conditions_model_digest": "d0e787dd4c464a06f7ca278aaca64c6a5fa87880eb94460ffe9685dbb77c9309"
+      },
+      "wall_s": 6976.202,
+      "cg_scan_wall_s": 6693.703,
+      "cg_scan_calls": 1,
+      "effective_cpu_limit": 16,
+      "peak_concurrent_workers": 16,
+      "cg_stations_mm": [
+        238.85058420872,
+        239.3085163977482,
+        239.76644858677636,
+        240.22438077580458,
+        240.6823129648328,
+        241.14024515386097,
+        241.5981773428892,
+        242.05610953191737,
+        242.51404172094556,
+        242.97197390997377,
+        243.42990609900195,
+        243.88783828803014,
+        244.34577047705835,
+        244.80370266608656,
+        245.26163485511475,
+        245.71956704414293,
+        246.17749923317115
+      ],
+      "coverage": {
+        "cg_stations_evaluated": 17,
+        "cg_stations_verified": 0,
+        "cg_status": "open",
+        "cg_governors": {
+          "min": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          },
+          "max": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          }
+        },
+        "solved_trim_cases": 16,
+        "solved_full_throttle_cases": 8,
+        "required_trim_gaps": []
+      },
+      "cg_work": {
+        "avl_call": {
+          "calls": 4746,
+          "task_s": 47166.867
+        },
+        "trim_case": {
+          "calls": 612,
+          "task_s": 55016.204
+        },
+        "lifting_line": {
+          "calls": 1072,
+          "task_s": 7845.482
+        },
+        "cg_station_pair": {
+          "calls": 306,
+          "task_s": 55016.221
+        },
+        "cg_station_chunk": {
+          "calls": 40,
+          "task_s": 55017.744
+        },
+        "w5_split": {
+          "w5_tasks": {
+            "calls": 204,
+            "task_s": 37430.289
+          },
+          "w5_avl_call": {
+            "calls": 3672,
+            "task_s": 37429.789
+          },
+          "other_avl_call": {
+            "calls": 1074,
+            "task_s": 9737.077
+          }
+        }
+      },
+      "avl_sessions": {
+        "evaluation_avl_calls": 4881,
+        "evaluation_session_state_reuse_hits": 4811,
+        "evaluation_fresh_subprocess_path_calls": 0,
+        "evaluation_calls_without_reuse_hit": 70,
+        "evaluation_session_launches_if_no_fresh_path": 70,
+        "cg_expected_session_starts_at_one_per_scope": 40
+      },
+      "projection_60_s": {
+        "measured_cg_wall_speedup_required": 111.562,
+        "measured_total_wall_speedup_required": 116.27,
+        "observed_outside_cg_wall_s": 282.499,
+        "cg_wall_budget_for_60_s_total": -222.499,
+        "ideal_avl_only_cg_wall_s_at_effective_cpu_limit": 2947.929,
+        "ideal_station_pair_cg_wall_s_at_effective_cpu_limit": 3438.514,
+        "fixed_outside_cg_plus_ideal_avl_only_wall_s": 3230.428,
+        "ideal_parallel_avl_slots_for_60_s_cg": 787,
+        "ideal_parallel_avl_slots_for_60_s_total": null,
+        "cg_gap_s": 6633.703,
+        "wall_gap_s": 6916.202,
+        "ideal_cg_avl_budget_s_per_call": 0.202276,
+        "average_measured_cg_avl_s_per_call": 9.9382,
+        "ideal_lifting_line_only_cg_wall_s_at_effective_cpu_limit": 490.343,
+        "ideal_w5_avl_only_cg_wall_s_at_effective_cpu_limit": 2339.362,
+        "ideal_parallel_w5_avl_slots_for_60_s_cg": 624
+      },
+      "started_at_mcp_log": "2026-12-13T14:37:48-05:00",
+      "runtime_wall_s": 6973.51,
+      "cg_trim_calls_by_phase": {
+        "cruise": 204,
+        "fast": 204,
+        "launch": 204
+      },
+      "cg_avl_calls_by_phase": {
+        "cruise": 360,
+        "fast": 306,
+        "launch": 4080
+      },
+      "cg_avl_launch": {
+        "calls": 4080,
+        "task_seconds": 41330.128
+      },
+      "wall_outside_cg_s": 282.499,
+      "equivalent_mean_active_station_pairs": 8.219,
+      "observation": {
+        "observer_finished": true,
+        "interval_s": 0.7,
+        "lifetime_sample_count": 9941,
+        "lifetime_observed_s": 6960.152,
+        "lifetime_peaks": {
+          "workers": 16,
+          "avl": 15,
+          "tree_rss_bytes": 16559218688
+        },
+        "observed_cg": {
+          "physical_xref_filter_m": [
+            0.23884,
+            0.24619
+          ],
+          "cg_timing_anchor": "earliest session creation among retained CG states",
+          "observer_started_s_after_anchor": -262.582,
+          "first_to_last_state_completion_s_after_anchor": [
+            18.474,
+            6682.364
+          ],
+          "sample_count": 9545,
+          "sampled_peaks": {
+            "workers": 16,
+            "avl": 10,
+            "tree_rss_bytes": 16559218688
+          },
+          "observed_station_x_m": [
+            0.23885,
+            0.23931,
+            0.23977,
+            0.24022,
+            0.24068,
+            0.24114,
+            0.2416,
+            0.24206,
+            0.24251,
+            0.24297,
+            0.24343,
+            0.24389,
+            0.24435,
+            0.2448,
+            0.24526,
+            0.24572,
+            0.24618
+          ],
+          "observed_sessions": 40,
+          "sampled_states_by_kind": {
+            "W5_roll": 3649,
+            "trim": 1074
+          },
+          "distinct_rounded_output_signatures_by_kind": {
+            "W5_roll": 3649,
+            "trim": 834
+          }
+        }
+      },
+      "trim_coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "expected_full_throttle_cases": 8,
+        "recorded_full_throttle_cases": 8,
+        "solved_full_throttle_cases": 8,
+        "pitch_cross_check": {
+          "requested": "auto",
+          "effective": "off",
+          "reason": "Automatic setting skips it for a light export",
+          "status": "not run",
+          "result": "Not run",
+          "resolved_trims": 16,
+          "attempted_trims": 0,
+          "valid_trims": 0
+        },
+        "mesh_results": {
+          "not run": 48
+        },
+        "unresolved_meshes": {},
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "open",
+        "cg_stations_verified": 0,
+        "cg_stations_evaluated": 17,
+        "cg_governors": {
+          "min": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          },
+          "max": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          }
+        }
+      },
+      "requirement_status": {
+        "W1": "open",
+        "W2": "fails",
+        "W3": "fails",
+        "W4": "passes",
+        "W5": "fails",
+        "W6": "fails",
+        "W7": "fails",
+        "W8": "open",
+        "W9": "open",
+        "W10": "open",
+        "W11": "passes",
+        "W12": "fails"
+      },
+      "w4": {
+        "full_roll_deg": 4.72067,
+        "case": "warm pack_aft cruise power off",
+        "reason": "warm pack_aft cruise power off: elevon_left reaches +20.00\u00b0 at the model-band edge (+18.00\u00b0 nominal)"
+      },
+      "w10": {
+        "status": "open",
+        "reason": "warm: Hand-launch screening requires designer approval",
+        "screens": [
+          {
+            "case": "warm",
+            "screens": {
+              "launch_speed": {
+                "value": 10.54678169791111,
+                "status": "fail",
+                "margin": -0.5467816979111095,
+                "units": "m/s",
+                "reason": "Launch speed 10.5 m/s; maximum 10 m/s"
+              },
+              "thrust_to_weight": {
+                "value": 1.089732948325727,
+                "status": "pass",
+                "margin": 0.589732948325727,
+                "units": "ratio",
+                "reason": "Static thrust-to-weight 1.09 ratio; minimum 0.5 ratio"
+              },
+              "climb_rate": {
+                "value": 2.729707967958096,
+                "status": "pass",
+                "margin": 1.2297079679580958,
+                "units": "m/s",
+                "reason": "Full-throttle climb rate at least 2.73 m/s, limited by the model's 15\u00b0 climb angle; minimum 1.5 m/s"
+              }
+            }
+          },
+          {
+            "case": "cold",
+            "screens": {
+              "launch_speed": {
+                "value": 10.205229647593438,
+                "status": "fail",
+                "margin": -0.20522964759343765,
+                "units": "m/s",
+                "reason": "Launch speed 10.2 m/s; maximum 10 m/s"
+              },
+              "thrust_to_weight": {
+                "value": 1.1453716259946898,
+                "status": "pass",
+                "margin": 0.6453716259946898,
+                "units": "ratio",
+                "reason": "Static thrust-to-weight 1.15 ratio; minimum 0.5 ratio"
+              },
+              "climb_rate": {
+                "value": 2.641307792442068,
+                "status": "pass",
+                "margin": 1.1413077924420678,
+                "units": "m/s",
+                "reason": "Full-throttle climb rate at least 2.64 m/s, limited by the model's 15\u00b0 climb angle; minimum 1.5 m/s"
+              }
+            }
+          }
+        ]
+      },
+      "p1": {
+        "id": "P1",
+        "status": "bounded",
+        "low": 7.522687595923771,
+        "expected": 8.788984748259258,
+        "high": 10.383357717954725,
+        "unit": "m/s",
+        "eligibility": "ineligible",
+        "blockers": [
+          "W2",
+          "W3",
+          "W5",
+          "W6",
+          "W7",
+          "W12"
+        ]
+      },
+      "recommended_cg": {
+        "status": "open",
+        "min_mm": null,
+        "max_mm": null,
+        "width_mm": null,
+        "cruise_trim_deg": null,
+        "reason": "No verified passing stations within the installed root-chord domain",
+        "station_mm": null,
+        "pack_cg_domain": {
+          "low": {
+            "forward_mm": 238.85058420872,
+            "aft_mm": 247.75818724481465,
+            "pack_case_cg_mm": {
+              "pack_forward": 238.85058420872,
+              "pack_aft": 247.75818724481465
+            }
+          },
+          "expected": {
+            "forward_mm": 238.24579638711324,
+            "aft_mm": 246.50403010906413,
+            "pack_case_cg_mm": {
+              "pack_forward": 238.24579638711324,
+              "pack_aft": 246.50403010906413
+            }
+          },
+          "high": {
+            "forward_mm": 238.67840967119486,
+            "aft_mm": 246.17749923317115,
+            "pack_case_cg_mm": {
+              "pack_forward": 238.67840967119486,
+              "pack_aft": 246.17749923317115
+            }
+          }
+        },
+        "root_chord_domain_mm": [
+          0.0,
+          364.00000844313513
+        ],
+        "common_pack_domain_mm": [
+          238.85058420872,
+          246.17749923317115
+        ],
+        "scan_spacing_mm": 0.5,
+        "boundary_tolerance_mm": 0.05,
+        "flight_release_status": "blocked",
+        "flight_release_blockers": [
+          "W2",
+          "W3",
+          "W5",
+          "W6",
+          "W7",
+          "W12"
+        ],
+        "flight_release_reason": "A must requirement failed"
+      },
+      "worker_memory": {
+        "budget_bytes": 22082169856,
+        "idle_worker_bytes": 268435456,
+        "task_reservation_bytes": {
+          "min": 586678272,
+          "max": 2963005440
+        },
+        "peak_reserved_bytes": 21964642304
+      }
+    }
+  },
+  "comparison": {
+    "equal_frozen_inputs_and_execution_settings": true,
+    "input_and_setting_equality_by_field": {
+      "revision": true,
+      "input_hashes": true,
+      "comparison_conditions": true,
+      "solver_settings": true,
+      "model_settings": true,
+      "reference_dimensions": true,
+      "avl_executable_sha256": true,
+      "solver_versions": true,
+      "compute_setting": true,
+      "effective_cpu_limit": true,
+      "child_solver_threads": true,
+      "pitch_cross_check": true,
+      "cache_state": true
+    },
+    "benchmark_audit": {
+      "run_id": "evaluation-02a1298412c74aefa8d29fd2cd7df9eb",
+      "coverage": {
+        "expected_trim_cases": 16,
+        "solved_trim_cases": 16,
+        "expected_full_throttle_cases": 8,
+        "recorded_full_throttle_cases": 8,
+        "solved_full_throttle_cases": 8,
+        "pitch_cross_check": {
+          "requested": "auto",
+          "effective": "off",
+          "reason": "Automatic setting skips it for a light export",
+          "status": "not run",
+          "result": "Not run",
+          "resolved_trims": 16,
+          "attempted_trims": 0,
+          "valid_trims": 0
+        },
+        "mesh_results": {
+          "not run": 48
+        },
+        "unresolved_meshes": {},
+        "w7_calls": {
+          "warm low": 1,
+          "warm expected": 1,
+          "warm high": 1,
+          "cold low": 1,
+          "cold expected": 1,
+          "cold high": 1
+        },
+        "required_trim_gaps": [],
+        "cg_status": "open",
+        "cg_stations_verified": 0,
+        "cg_stations_evaluated": 17,
+        "cg_governors": {
+          "min": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          },
+          "max": {
+            "kind": null,
+            "limit": null,
+            "case": null
+          }
+        }
+      },
+      "avl_executable_sha256": "1508b5fd4bcdcd5facb5072af5dd7d0ad8bab159cfaced7747ee097069012bb7",
+      "reference_avl_executable_sha256": "1508b5fd4bcdcd5facb5072af5dd7d0ad8bab159cfaced7747ee097069012bb7",
+      "model_sha256": "d0e787dd4c464a06f7ca278aaca64c6a5fa87880eb94460ffe9685dbb77c9309",
+      "reference_model_sha256": "e5c41ad5ccd8b276b39502f807d00a8bbb2f62baf5880d5975a27080bf5c128d",
+      "parity_differences": [],
+      "parity_not_recorded": [],
+      "bounded_cg_missing": false,
+      "cg_gate_failure": null
+    },
+    "workload_by_stage": {
+      "avl_call": {
+        "cg": {
+          "equal": true,
+          "stock_calls": 4746,
+          "tuned_calls": 4746,
+          "stock_groups": 612,
+          "tuned_groups": 612,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": [],
+          "all_labels_except_cg_roll": {
+            "equal": true,
+            "stock_calls": 4746,
+            "tuned_calls": 4746,
+            "stock_groups": 612,
+            "tuned_groups": 612,
+            "mismatched_groups": 0,
+            "stock_excess_calls": 0,
+            "tuned_excess_calls": 0,
+            "examples": []
+          }
+        },
+        "outside_cg": {
+          "equal": true,
+          "stock_calls": 135,
+          "tuned_calls": 135,
+          "stock_groups": 26,
+          "tuned_groups": 26,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": [],
+          "all_labels_except_cg_roll": {
+            "equal": true,
+            "stock_calls": 135,
+            "tuned_calls": 135,
+            "stock_groups": 30,
+            "tuned_groups": 30,
+            "mismatched_groups": 0,
+            "stock_excess_calls": 0,
+            "tuned_excess_calls": 0,
+            "examples": []
+          }
+        }
+      },
+      "trim_case": {
+        "cg": {
+          "equal": true,
+          "stock_calls": 612,
+          "tuned_calls": 612,
+          "stock_groups": 612,
+          "tuned_groups": 612,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": [],
+          "all_labels_except_cg_roll": {
+            "equal": true,
+            "stock_calls": 612,
+            "tuned_calls": 612,
+            "stock_groups": 612,
+            "tuned_groups": 612,
+            "mismatched_groups": 0,
+            "stock_excess_calls": 0,
+            "tuned_excess_calls": 0,
+            "examples": []
+          }
+        },
+        "outside_cg": {
+          "equal": true,
+          "stock_calls": 24,
+          "tuned_calls": 24,
+          "stock_groups": 24,
+          "tuned_groups": 24,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": [],
+          "all_labels_except_cg_roll": {
+            "equal": true,
+            "stock_calls": 24,
+            "tuned_calls": 24,
+            "stock_groups": 24,
+            "tuned_groups": 24,
+            "mismatched_groups": 0,
+            "stock_excess_calls": 0,
+            "tuned_excess_calls": 0,
+            "examples": []
+          }
+        }
+      },
+      "lifting_line": {
+        "cg": {
+          "equal": true,
+          "stock_calls": 1072,
+          "tuned_calls": 1072,
+          "stock_groups": 306,
+          "tuned_groups": 306,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": [],
+          "all_labels_except_cg_roll": {
+            "equal": true,
+            "stock_calls": 1072,
+            "tuned_calls": 1072,
+            "stock_groups": 306,
+            "tuned_groups": 306,
+            "mismatched_groups": 0,
+            "stock_excess_calls": 0,
+            "tuned_excess_calls": 0,
+            "examples": []
+          }
+        },
+        "outside_cg": {
+          "equal": true,
+          "stock_calls": 46,
+          "tuned_calls": 46,
+          "stock_groups": 11,
+          "tuned_groups": 11,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": [],
+          "all_labels_except_cg_roll": {
+            "equal": true,
+            "stock_calls": 46,
+            "tuned_calls": 46,
+            "stock_groups": 11,
+            "tuned_groups": 11,
+            "mismatched_groups": 0,
+            "stock_excess_calls": 0,
+            "tuned_excess_calls": 0,
+            "examples": []
+          }
+        }
+      },
+      "cg_station_pair": {
+        "cg": {
+          "equal": true,
+          "stock_calls": 306,
+          "tuned_calls": 306,
+          "stock_groups": 17,
+          "tuned_groups": 17,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": []
+        },
+        "outside_cg": {
+          "equal": true,
+          "stock_calls": 0,
+          "tuned_calls": 0,
+          "stock_groups": 0,
+          "tuned_groups": 0,
+          "mismatched_groups": 0,
+          "stock_excess_calls": 0,
+          "tuned_excess_calls": 0,
+          "examples": []
+        }
+      }
+    },
+    "sampled_avl_output_parity": {
+      "physical_xref_m": [
+        0.23884,
+        0.24619
+      ],
+      "stock": {
+        "observer_completed": true,
+        "sampled_sessions": 306,
+        "sampled_station_x_m": [
+          0.23885,
+          0.23931,
+          0.23977,
+          0.24022,
+          0.24068,
+          0.24114,
+          0.2416,
+          0.24206,
+          0.24251,
+          0.24297,
+          0.24343,
+          0.24389,
+          0.24435,
+          0.2448,
+          0.24526,
+          0.24572,
+          0.24618
+        ]
+      },
+      "tuned": {
+        "observer_completed": true,
+        "sampled_sessions": 40,
+        "sampled_station_x_m": [
+          0.23885,
+          0.23931,
+          0.23977,
+          0.24022,
+          0.24068,
+          0.24114,
+          0.2416,
+          0.24206,
+          0.24251,
+          0.24297,
+          0.24343,
+          0.24389,
+          0.24435,
+          0.2448,
+          0.24526,
+          0.24572,
+          0.24618
+        ]
+      },
+      "by_kind": {
+        "W5_roll": {
+          "stock_samples": 3576,
+          "tuned_samples": 3649,
+          "identical_st_ready_hash_samples_multiset_intersection": 3576,
+          "stock_excess_st_ready_hash_samples": 0,
+          "tuned_excess_st_ready_hash_samples": 73,
+          "shared_rounded_state_groups": 3576,
+          "matched_multiplicity_at_shared_rounded_states": 3576,
+          "matching_raw_hash_samples_at_shared_rounded_states": 3576,
+          "nonmatching_raw_hash_samples_at_shared_rounded_states": 0,
+          "shared_rounded_state_groups_with_nonmatching_raw_pairs": 0,
+          "raw_hash_difference_examples": []
+        },
+        "trim": {
+          "stock_samples": 1074,
+          "tuned_samples": 1074,
+          "identical_st_ready_hash_samples_multiset_intersection": 1074,
+          "stock_excess_st_ready_hash_samples": 0,
+          "tuned_excess_st_ready_hash_samples": 0,
+          "shared_rounded_state_groups": 834,
+          "matched_multiplicity_at_shared_rounded_states": 1074,
+          "matching_raw_hash_samples_at_shared_rounded_states": 1074,
+          "nonmatching_raw_hash_samples_at_shared_rounded_states": 0,
+          "shared_rounded_state_groups_with_nonmatching_raw_pairs": 0,
+          "raw_hash_difference_examples": []
+        }
+      }
+    },
+    "experimental_minus_original": {
+      "wall_s": 134.983,
+      "cg_wall_s": 134.439,
+      "cg_avl_task_s": -6957.721,
+      "evaluation_session_state_reuse_hits": 266,
+      "evaluation_inferred_session_starts": -266
+    },
+    "benchmark_audit_tolerance": {
+      "absolute": 1e-12,
+      "relative": 1e-08
+    }
+  },
+  "basis": {
+    "frozen_inputs": "The two package digest fields identify each run's implementation. Input hashes, AVL executable digest, solver settings, and other comparison conditions are compared exactly.",
+    "workload": "Counts come from complete runtime stages and exact label values. CG uses inherited cg_mm. Detailed keys retain helix, mesh and other labels with cg_roll folded away.",
+    "sessions": "Runtime hits count successful reuse across the evaluation. AVL calls minus hits infer launches when no fresh path is recorded. Expected CG starts count one per worker session scope (chunk or individual pair), assuming every scope runs AVL without a restart or a lattice/reference change requiring a new process.",
+    "projection": "Measured task work is held constant at the recorded call count and per-call cost. Ideal slot projections assume perfect balance, no scheduling overhead, and omit all CG work beyond the projected AVL or pair stage. Inclusive task times can overlap.",
+    "observer": "The ST+ready content hash compares polling samples as multisets, with exact matching first within each rounded state group. Sampling windows may differ or overlap other work. Polling can recover earlier files but can miss sessions and final writes. A hash mismatch can reflect other file content than the recorded rounded fields.",
+    "cache_state": "Fresh per-evaluation model with frozen inputs, normal OS caches and within-call session reuse.",
+    "runtime": "CG task work uses inherited cg_mm. Stage task times can overlap and include solver/IPC work. Roll is shown only when cg_roll labels exist. Runtime peaks are evaluation-wide.",
+    "active_pair_occupancy": "CG station-pair inclusive task-seconds divided by CG scan wall seconds. A pooled worker can be resident while idle.",
+    "w5_timing": "The experimental trial directly tags W5 CG roll tasks and their AVL calls. The original runtime trace groups W5 states inside the launch subtotal.",
+    "wall": "End-to-end detailed MCP evaluation. The internal timing ends before the final result write."
+  },
+  "schedule_decision": "Retain the original schedule with CG W5 timing instrumentation. The grouped-session experiment took longer end to end."
+}
