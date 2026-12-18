@@ -21,9 +21,8 @@ TRIM = ("status", "gap", "alpha_deg", "elevator_deg", "pitch_residual_nm", "norm
 
 def _verdict(metrics, check):
     observation = metrics.get(check, {})
-    if observation.get("conditional"):
-        return "conditional"
-    return "/".join(observation.get(k) or "unresolved" for k in ("nominal", "worst"))
+    outcome = "/".join(observation.get(k) or "unresolved" for k in ("nominal", "worst"))
+    return f"conditional {outcome}" if observation.get("conditional") else outcome
 
 
 def _variants(case):
@@ -123,7 +122,9 @@ def _gaps(cases):
     for key, case in sorted(cases.items()):
         for label, trim in (("baseline", case["baseline"]["trim"]), ("corrected", case["trim"])):
             if trim["status"] != "supported" or trim["missing"]:
-                yield f"- {key} {label} trim. {trim['gap'] or 'Coverage gap'} ({len(trim['missing'] or [])} missing strips)"
+                missing = trim["missing"]
+                detail = "coverage unknown" if missing is None else f"{len(missing)} missing strips"
+                yield f"- {key} {label} trim. {trim['gap'] or 'Coverage gap'} ({detail})"
         if not case["steps"]:
             yield f"- {key} has no signed observations."
         for name, step in case["steps"].items():

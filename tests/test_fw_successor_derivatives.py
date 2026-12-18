@@ -10,7 +10,7 @@ import pytest
 
 from planeopt.fw_successor_derivatives import METHOD, derivative_policy
 from planeopt.fw_successor_mission import (
-    _cruise_stability, build_roster, merge_mission_batches, observation_summary, run_mission,
+    _cruise_stability, build_roster, fingerprint, merge_mission_batches, observation_summary, run_mission,
 )
 from planeopt.fw_successor_stability_view import read_cruise_stability_evidence
 
@@ -133,24 +133,54 @@ def test_partial_support_retained_on_failure(mission, gap, calls):
 
 
 @pytest.mark.parametrize("grid_first", [False, True])
-def test_distinct_trim_and_derivative_producers(mission, grid_first):
+@pytest.mark.parametrize("routine", [False, True])
+def test_distinct_trim_and_derivative_producers(mission, grid_first, routine):
     forward = next(p for p in mission["primary"]["placements"] if p["id"] == mission["forward"])
     grid = next(p for p in mission["primary"]["placements"] if p["id"] == mission["grid"][0])
     grid.update({k: v for k, v in forward.items() if k != "id"})
     grid_id = f"warm-expected.grid.{grid['id']}.off"
     first, second = (grid_id, CASE) if grid_first else (CASE, grid_id)
     model = Model()
-    a = observation_summary(run(mission, model, first))
-    b = run(mission, model, second, prior=a)
+    a = observation_summary(run(mission, model, first, routine=routine))
+    b = run(mission, model, second, prior=a, routine=routine)
     assert model.calls == 7
     assert b["records"][second]["counts"].get("operating_points", 0) == (6 if grid_first else 0)
     for order in ((a, b), (b, a)):
-        batch = merge_mission_batches(mission, order, require_complete=False)
+        batch = merge_mission_batches(mission, order, require_complete=False, routine=routine)
         row = batch["records"][CASE]
         assert row["observation_hashes"] == batch["records"][grid_id]["observation_hashes"]
         assert row["profile_derivatives"]["producer"] == CASE
         assert row["profile_derivatives"]["increment"] == pytest.approx(DELTA)
+        assert row["checks"]["W6"]["assessment"] == "marginal"
+        assert len(row["checks"]["W12"]["evidence"]["sensitivity"]) == 8
     assert model.calls == 7
+
+
+@pytest.mark.parametrize("field,pattern", [("native_reference_xyz_m", "installed CG"),
+                                            ("r_rad_s", "bound step"), ("missing", "roster")])
+def test_merge_checks_signed_provenance_independently_of_transport_hash(mission, field, pattern):
+    batch = run(mission, Model())
+    row = batch["records"][CASE]
+    evidence = row["profile_derivatives"]
+    if field == "missing":
+        del evidence["signs"]["r-"]
+    else:
+        evidence["signs"]["r-"][field] = [5., 0., .2] if field == "native_reference_xyz_m" else 0.
+    for key in ("W6", "W12"):
+        row["checks"][key]["profile_derivatives_sha256"] = fingerprint(evidence)
+    with pytest.raises(ValueError, match=pattern):
+        merge_mission_batches(mission, [batch], require_complete=False)
+
+
+def test_powered_override_prevents_trim_and_derivative_reuse(mission):
+    primary = next(row for row in build_roster(mission) if row["id"] == CASE.removesuffix("off") + "level")
+    alternate = dict(primary, id="alternate-voltage", condition=dict(primary["condition"], open_circuit_v=10.))
+    model = Model()
+    batch = run(mission, model, primary["id"], alternate["id"], roster=[primary, alternate])
+    assert model.calls == 14
+    for key, record in batch["records"].items():
+        assert record["execution"] == "dispatched"
+        assert record["profile_derivatives"]["producer"] == key
 
 
 def test_off_cg_baseline_reacquired_once_and_reused(mission):

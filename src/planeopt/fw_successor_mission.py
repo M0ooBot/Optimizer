@@ -441,8 +441,9 @@ def _state_key(row, *, routine=False):
         return ready_off_signature(row) if not row["dispatch_gap"] and row["mode"] == "off" else (row["id"],)
     condition = row["condition"]
     fields = ("atmosphere", "mass_kg", "mass_case", "speed_m_s", "cg_xyz_m", "climb_path_limit_deg")
-    return fingerprint(dict(mode=row["mode"], native_reference=condition.get("native_reference_xyz_m"),
-                            condition={key: condition[key] for key in fields}))
+    extra = ("native_reference_xyz_m", "auxiliary_power_w", "segment_duration_s", "open_circuit_v")
+    return fingerprint(dict(mode=row["mode"], condition={key: condition[key] for key in fields},
+                            overrides={key: condition[key] for key in extra if key in condition}))
 
 
 def _needs_derivatives(row, state, policy):
@@ -470,7 +471,7 @@ def _derivative_cache(records, identity, policy, *, merging=False):
         if any(row["checks"].get(name, {}).get("profile_derivatives_sha256") != digest
                for name in ("W6", "W12")):
             raise ValueError(f"Profile derivative evidence does not match its digest: {key}")
-        lateral.validate_tables(evidence)
+        lateral.validate_tables(evidence, row["state"])
         if merging and records.get(evidence["producer"], {}).get("profile_derivatives") != evidence:
             raise ValueError(f"Profile derivative evidence has a different or absent source: {key}")
         cache[fingerprint(bound)] = evidence

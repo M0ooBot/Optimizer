@@ -1,6 +1,6 @@
 """Fixed-command profile-load differences in AVL stability axes for W6 and W12."""
 
-from math import degrees, isfinite, radians
+from math import degrees, isclose, isfinite, radians
 
 import numpy as np
 
@@ -22,7 +22,7 @@ def derivative_policy(*, beta_deg=.25, rate=.005):
 
 def binding(identity, trim_sha256, condition, policy):
     # The mission identity binds the entire roster source, solver, mesh, power and profile policy.
-    return dict(mission_identity=identity, trim_sha256=trim_sha256, cg_xyz_m=condition["cg_xyz_m"],
+    return dict(mission_identity=identity, trim_sha256=trim_sha256, cg_xyz_m=list(condition["cg_xyz_m"]),
                 speed_m_s=condition["speed_m_s"], mass_kg=condition["mass_kg"], policy=policy)
 
 
@@ -70,12 +70,38 @@ def _tables(baseline, signs, steps):
     return dict(raw=raw, increment=increment, combined=combined, avl_fd=avl_fd, missing=missing)
 
 
-def validate_tables(evidence):
+def _perturbation(rotation, speed, span, axis=None, step=0.):
+    rates = rotation.T @ [step if axis == "p" else 0., 0., step if axis == "r" else 0.] * (2 * speed / span)
+    return dict(beta_deg=degrees(step) if axis == "b" else 0., p_rad_s=float(rates[0]), r_rad_s=float(rates[2]))
+
+
+def validate_tables(evidence, state):
     """Reject stale tables and missing signs even when a transport digest was regenerated."""
+    from .fw_successor_profile import body_to_stability
+
     baseline, signs = evidence.get("baseline"), evidence.get("signs", {})
     if not baseline or set(signs) != {axis + sign for axis in _AXES for sign in ("-", "+")}:
         raise ValueError("Incomplete lateral observation roster")
-    steps = evidence["binding"]["policy"]["steps"]
+    key = evidence["binding"]
+    steps = key["policy"]["steps"]
+    rotation = body_to_stability(state["alpha_deg"])
+    span = state["avl"]["reference"]["dimensions"]["span_m"]
+    for label, sample in [("", baseline), *signs.items()]:
+        if sample.get("reason"):
+            if "profile" in sample:
+                raise ValueError("Unsupported observation has profile coefficients")
+            continue
+        if (sample.get("native_reference_xyz_m") != key["cg_xyz_m"]
+                or sample.get("profile_reference_xyz_m") != key["cg_xyz_m"]
+                or not (sample.get("coverage") or {}).get("complete")):
+            raise ValueError("Lateral observation lacks full coverage at the installed CG")
+        if label:
+            axis, sign = label
+            step = steps[axis] if sign == "+" else -steps[axis]
+            expected = _perturbation(rotation, key["speed_m_s"], span, axis, step)
+            if any(k not in sample or not isclose(sample[k], value, rel_tol=1e-12, abs_tol=1e-14)
+                   for k, value in expected.items()):
+                raise ValueError(f"Signed lateral observation disagrees with bound step: {label}")
     tables = _tables(baseline, signs, steps)
     if any(evidence.get(key) != values for key, values in tables.items()):
         raise ValueError("Profile derivative tables disagree with saved lateral observations")
@@ -104,8 +130,7 @@ def linearize(evaluator, condition, state, *, policy, trim_sha256, identity, pro
     counts = dict(profile_baseline_points=0, profile_signed_points=0)
 
     def capture(axis=None, step=0.):
-        rates = rotation.T @ [step if axis == "p" else 0., 0., step if axis == "r" else 0.] * (2 * speed / span)
-        args = dict(beta_deg=degrees(step) if axis == "b" else 0., p_rad_s=float(rates[0]), r_rad_s=float(rates[2]))
+        args = _perturbation(rotation, speed, span, axis, step)
         before = evaluator.counts["operating_points"]
         try:
             _budget(getattr(evaluator, "cutoff", None))

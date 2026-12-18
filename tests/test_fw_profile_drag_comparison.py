@@ -68,6 +68,11 @@ def test_saved_report_distinguishes_model_and_step_changes(tmp_path):
     assert "combined pass/fail" in summary
     assert "test gap (strips 5)" in summary
     assert "| Cnr | -0.006 to 0.006 | 1 | 0.012 | 1 |" in summary
+    report["trim"].update(status="unresolved", missing=None)
+    large["metrics"]["W6"]["conditional"] = True
+    write_report(data, tmp_path)
+    summary = (tmp_path / "convergence.md").read_text(encoding="utf8")
+    assert "coverage unknown" in summary and "conditional pass/fail" in summary
     data["corrected"]["limits"] = {}
     with pytest.raises(ValueError, match="limits"):
         write_report(data, tmp_path)
