@@ -19,6 +19,18 @@ ARGV=(/usr/bin/python3 -I -B "$TOOLS/ui_prepare.py"
 
 Run the prepared command through the operation guard and verify closure. Use the guard's existing `fw-b06-<32 hex>.service` unit name format and reviewed arguments. The helper checks the browser roster, add-on bytes and exact service package copy. It installs the separately verified Plane UI package bytes in that same reader environment. The isolated CPython 3.12.14 probe verifies the new origins and model without starting the UI or a solver. The helper writes `prepare.json` and the sealed `ui-runtime.json`. Use `$NEW_UI_RUNTIME/venv/bin/python` as `UI_PYTHON`, `$NEW_UI_RUNTIME/ui-runtime.json` as `UI_RUNTIME`, and retain the runtime hash from `prepare.json` for the operation. [Operation guard](README.md)
 
+Run the separately guarded launch control after both completed v2 runs have been captured. It verifies the separately retained saved-result hashes, the installed Plane UI files, CFD backend and prepared interpreter. From a clean directory it runs the same installed import and `python -I -B -m plane_ui --no-browser` entry point used in the designer instructions. It opens an ephemeral loopback listener and checks both real saved operating points against direct installed reads. The original child waits for its PID generation, pidfd and scope to be verified before it starts the server. A successful check records SIGINT sent to that same pidfd, its exit notification and original zero wait status. Retain `launch.json`, private cleanup, guard closure and `server.log`. This step verifies the installed command and saved-result routing without starting a browser or solver. The designer can use the installed commands without this operator script.
+
+```bash
+ARGV=(/usr/bin/python3 -I -B "$TOOLS/ui_launch_check.py"
+      --runtime "$NEW_UI_RUNTIME" --prepare-sha256 "$PREPARE_SHA256"
+      --design "$DESIGN" --driver "$TOOLS/stock_ui_readback.py"
+      --members "$UI_PAYLOADS/ui-raw-members.json"
+      --baseline-run-id "$PARENT_V2" --baseline-result-sha256 "$PARENT_RESULT_SHA256"
+      --edited-run-id "$EDIT_V2" --edited-result-sha256 "$EDIT_RESULT_SHA256"
+      --output "$UI_LAUNCH_OUTPUT")
+```
+
 ## Check a saved run
 
 Set `DESIGN` to the example design directory, `UI_ROOT` to the plain export that contains `plane_ui`, and `UI_PAYLOADS` to the directory containing the ZIP and member roster. Set `TOOLS` to the staged operator files and `UI_OUTPUT` to a fresh output under an owned ext4 `0700` parent on the same device as the saved run and disjoint from the inputs. Keep the independent receipt, delivery and runtime hashes from the preceding operations. `PREVIEW_DELIVERY_SHA256` and `SCREEN_DELIVERY_SHA256` identify each respective committed `delivery.json`. Use the matching `PREVIEW` and `SCREEN` directories for each revision.

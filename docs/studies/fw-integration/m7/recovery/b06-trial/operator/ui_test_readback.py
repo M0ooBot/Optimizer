@@ -5,12 +5,16 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import signal
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest import TestCase
+from unittest import TestCase, skipUnless
+from unittest.mock import Mock, patch
 
 import ui_readback as readback
 import ui_prepare
+import ui_launch_check
 
 
 def write(path, value):
@@ -145,3 +149,47 @@ class RuntimeCopy(TestCase):
             header.write_bytes(b"edited")
             with self.assertRaisesRegex(ValueError, "wheel member changed"):
                 ui_prepare.verify_distribution(*inputs, relocated=relocated)
+
+
+class InstalledLaunchControl(TestCase):
+    def test_installed_children_keep_the_guard_thread_settings(self):
+        settings = dict.fromkeys(ui_launch_check.THREAD_LIMITS, "1")
+        with patch.dict(ui_launch_check.os.environ, settings | {"HOME": "/local", "PYTHONPATH": "/other"}, clear=True):
+            self.assertEqual(ui_launch_check.guarded_environment(), settings | {"HOME": "/local"})
+        with patch.dict(ui_launch_check.os.environ, settings | {"OMP_NUM_THREADS": "4"}, clear=True):
+            with self.assertRaisesRegex(ValueError, "math-thread settings"):
+                ui_launch_check.guarded_environment()
+
+    def test_announced_address_must_bind_ipv4_loopback(self):
+        self.assertIsNone(ui_launch_check.loopback_port("waiting\n"))
+        self.assertEqual(ui_launch_check.loopback_port("Study window: http://127.0.0.1:41892/\n"), 41892)
+        for address in ("http://0.0.0.0:41892/", "http://example.com:41892/", "http://127.0.0.1:65536/"):
+            with self.subTest(address=address), self.assertRaisesRegex(ValueError, "loopback address"):
+                ui_launch_check.loopback_port(f"Study window: {address}\n")
+
+    @skipUnless(sys.platform == "linux", "Linux pidfd signal policy")
+    def test_shutdown_records_sigint_only_when_sent_to_original_pidfd(self):
+        server = Mock(pid=12)
+        server.wait.return_value = 0
+        original = dict(pid=12, start_ticks=6)
+        with (patch.object(ui_launch_check, "pidfd_ready", side_effect=[False, True]),
+              patch.object(ui_launch_check, "generation", return_value=original),
+              patch.object(signal, "pidfd_send_signal", create=True) as send):
+            cleanup = ui_launch_check.stop_server(server, 42, original)
+            send.assert_called_once_with(42, signal.SIGINT)
+            self.assertEqual(cleanup, dict(signals_sent=["SIGINT"], pidfd_exit_observed=True, server_returncode=0))
+        with (patch.object(ui_launch_check, "pidfd_ready", return_value=True),
+              patch.object(signal, "pidfd_send_signal", create=True) as send):
+            cleanup = ui_launch_check.stop_server(server, 42, original)
+            send.assert_not_called()
+            self.assertEqual(cleanup["signals_sent"], [])
+
+    @skipUnless(sys.platform == "linux", "Linux pidfd signal policy")
+    def test_changed_server_generation_receives_no_signal(self):
+        server = Mock(pid=12)
+        with (patch.object(ui_launch_check, "pidfd_ready", return_value=False),
+              patch.object(ui_launch_check, "generation", return_value={"pid": 12, "start_ticks": 7}),
+              patch.object(signal, "pidfd_send_signal", create=True) as send):
+            with self.assertRaisesRegex(ValueError, "generation changed"):
+                ui_launch_check.stop_server(server, 42, {"pid": 12, "start_ticks": 6})
+            send.assert_not_called()
