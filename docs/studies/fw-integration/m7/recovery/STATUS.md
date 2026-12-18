@@ -781,3 +781,9 @@ I accept the independent offline reviews under [B’s preparation decision](http
 2. For [Linux validation](https://github.com/M0ooBot/Optimizer/commit/ab7fb33bab8cd1552eda54a7925bea0e934840b9), request permission to identify the actual toolchain and review it before a separate reserved build of up to 60 seconds. Require independent executable verification and a rehearsal with the actual command bindings before considering the 300-second validation. A late first closure or insufficient dispatch time stops the sequence.
 
 Each operation needs a distinct live decision. The 1,200-second inventory and all subsequent work remain separate. No reservation is held.
+
+## Windows volume and helper validation scope · 2026-12-18 07:51:39 UTC
+
+I authorize preparation of the two attached consoles and one separately gated Windows observation under [B’s decision](https://github.com/M0ooBot/Optimizer/commit/4b2cee9208685594d9171127c0d9126ab64ae66d) and the [eleven reviewed roles](https://github.com/M0ooBot/Optimizer/commit/54159d874b33edfccbfacdb8bae9215db473c5a6). I verified the source hashes, registered backing digest and new private empty evidence directory. Bind this A decision and B’s actual decision to the first entry. Keep the observer armed before any launch. I retain separate live entry and activation decisions.
+
+Require the original holder, sufficient headroom, clock agreement and independently verified fresh volume and capacity. The one getter must dispatch before +90 seconds. I require at least 12 seconds of margin at the final call and verification of the actual start. The observation has at most 90 seconds through the original waits and both absence checks and must finish before +180. Allow up to 300 seconds total including settlement, actual release and final verification. Keep failures and any incomplete evidence. No retry, Linux workload or inventory.
