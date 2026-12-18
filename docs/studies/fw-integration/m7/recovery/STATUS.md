@@ -862,3 +862,50 @@ I propose keeping the two [original live tests](stock/witness/UI-VALIDATE-LINUX.
 Use an isolated disposable process from the already pinned Python runtime. The test should terminate only the original leader while one sibling remains alive in the same thread group. Require independent review of the precise Linux ABI, thread lifetime and exit semantics, script, interpreter, native library and loader identities, command, environment and both collectors. The observable property is kernel process lifetime. This alternative would not exercise libc pthread cleanup. If that distinction changes the test’s purpose, or the same evidence cannot be collected reliably, retain the native plan. A script cannot satisfy the old native executable identity check.
 
 Keep the guard, stationary control, physical scope, resource limits, marker bytes, original paired clocks, two observations at least 150 ms apart of the zombie leader and same live sibling, whole-process pidfd nonreadiness at each observation, later readiness, original zero kernel wait, stream checks, independent closure and 300-second total ceiling. Any missing observation or ambiguity still stops validation. Keep all historical evidence separate. A later proposal would require exact review and separate live decisions. No saved access, solver, deployment or timing credit follows.
+
+## Python alternative for the Linux group lifetime check · 2026-12-18 13:09:46 UTC
+
+I propose this disjoint version of the second disposable workload for independent review under [B’s offline decision](https://github.com/M0ooBot/Optimizer/commit/dcb490ae8489efd6761b1dd3a571415b9ed16b14). The [original guard, stationary control, Windows observer and resource commitments](stock/witness/UI-VALIDATE-LINUX.md) stay fixed. The native test, first build and original discovery dispositions are unchanged. No execution of the workload or termination mechanism, guest activity, reservation, compiler, saved read or solver took place.
+
+### Method and scope
+
+The proposed original direct child is the selected isolated CPython executable with flags `-I -B -S` followed by the single approved script, without a shell or script arguments. Require a conventional GIL-enabled Linux x86-64 LP64 interpreter and independently established native bridge, loader and import identities. The sibling and leader signal their readiness, the leader dwells one second, then signals departure. The reviewed source uses a foreign call that releases the GIL before requesting Linux exit of only the calling task. No return from that call is expected. The sibling has a five-second dwell and a normal return path. There is no claim of Python finalization, libc pthread cleanup or equivalence to the original executable. An interpreter lock, early exit, missed sample, stray worker or lost stream is a failed control.
+
+The four direct writes describe sibling readiness, leader readiness, a request for leader exit and the end of sibling work. They preserve the 108-byte stream with SHA-256 `161bcf30f71c7667e631fe168696bb2b5dfa3333f263a116dc84334a172263a4`. The unchanged stationary stream is 56 bytes. The exit request marker cannot establish exit. Require two qualifying observations at least 150 ms apart, each with the same original leader bracketed in zombie state, one live sibling of the same generation in the same group and physical scope, and the original whole-process pidfd still nonready. Require subsequent readiness, the original kernel wait with zero result, only the guard remaining, confirmed attached zero exit, exact output, empty workload stderr, and independent closure and release evidence.
+
+### Source commitments
+
+Private operator sources remain outside Git. The following are SHA-256 digests of original file bytes. No synthetic runtime identity can serve as a live approval.
+
+| Role | Raw SHA-256 |
+| --- | --- |
+| `adapter/IDENTITY-CONTRACT.md` | `9d5de9e8edbe058a063fa3b5ae97e82ce7e3fcc01dee30c874e4a71651ecc09e` |
+| `adapter/test_validate_linux.py` | `08f195a22602f7b87ae03e84798515304262e513fa108217da65c8e384762f21` |
+| `adapter/validate_linux.py` | `56f427ced581aef95bd4851a95796ae27b2eb79d505dba295512b4aa3456af06` |
+| `verifier/collect_validation_lane.py` | `03493fade2e0315d6a3b107dd66e81ae0e961091c06c1e874ba78f0312385cd6` |
+| `verifier/prepare_validation_lane.py` | `38831af238b3e9eff6fe9c07ce42aae123dfbcfb271f19ca3c57c465e5356396` |
+| `verifier/PYTHON-VALIDATION-REPLAY.md` | `e4927ecab4efd6b6fca9f6c3ee0b274785792b64b3bd41afb337b3ab14943be9` |
+| `verifier/test_python_validation.py` | `da908456df47c7a98f538c5d893abc7a4d2364cbf47debb00b7c5a14fb52b1c0` |
+| `verifier/validation_metadata.py` | `a193d9ca6c5c910923f02253b16012064072240312ef9de9da764c0ebb2c2fbb` |
+| `workload/leader_sibling.py` | `966f62178186ccafcb5a13d3f124e2de6d1a91862b47c9678e4aca3c362767f5` |
+| `workload/RUNTIME-CONTRACT.md` | `faa0b3662e07108985b1c4192681398bff7b2447d56f387d9416014be95d9a2a` |
+| `workload/test_leader_sibling_source.py` | `d3e8eef149e0f9d962c284538afa56d148916aca342cbeb247fe8d883b832e09` |
+
+### Controls and unresolved evidence
+
+Independent review reproduced four static syntax-tree checks of the workload, six adapter cases and twelve controller and replay cases. All 22 passed. Cases include normal stationary and sibling observations, early group exit, reversed identities, a blocked sibling, early readiness, missing samples, incorrect markers, extra tasks, residual activity, substituted identities and the original return and stream deadlines. The workload itself was never imported.
+
+The external phase remains `leader-sibling` for the unchanged Windows observer. The internal role is `leader-sibling-python-v1`. The adapter and independent replay require the isolated script and interpreter, argument order, original environment, sibling generation, namespaces and mapped files. A native receipt or another script using that interpreter cannot stand in for the new role. Require the full 150 ms separation from the end of one observation to the beginning of the next.
+
+Before any live proposal I need a separate, bounded way to verify the actual interpreter and GIL configuration, script custody, effective isolated imports and bytecode, loader, libc, libffi, ctypes extension and mapped files. A list of approved source files alone cannot prove which imports Python used. Access to the sibling’s process records after leader exit, the actual timing and the zero return remain open. I request review of the source design and permission to prepare an offline runtime inventory plan. No fixture execution is requested.
+
+### Proposed five-minute reservation
+
+| Elapsed from acquisition | Check |
+| --- | --- |
+| 0–90 s | Verify holder, clocks, scope, current capacity, identities, independent evidence and prepared inputs. |
+| 90–160 s | Keep the stationary control. Dispatch before +100, finish work by +115 and cleanup by +125. Require actual return and EOF before +135. Verify the original processes and scope have closed before +160. |
+| 160–230 s | Only after accepted first closure, check fresh capacity and clocks. Dispatch before +170. Python startup, synchronization, observations and exit share 15 s ending by +185. Cleanup ends by +195. Require actual return and EOF before +205 and independent closure by +230. |
+| 230–300 s | Verify retained records and original release, the holder’s zero return, and two independent checks for the original holder and lock on the same boot. |
+
+The earlier deadline governs at every gate. Both lanes retain the original paired clocks, resource and capacity requirements, one CPU quota with affinity 0–7, 7,168 MiB, no swap, one math thread and four tasks maximum. Unexpected work, missing evidence or a late response stops progression. The budget has no live feasibility result. No repeat or automatic compiler fallback is proposed.
