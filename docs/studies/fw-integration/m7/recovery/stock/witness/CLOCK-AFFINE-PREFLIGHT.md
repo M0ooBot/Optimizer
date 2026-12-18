@@ -12,6 +12,6 @@ The diagnostic still requires valid order and forward progress, strict guest UTC
 | Exclusive raw stdout capture | `1b52fd222c8ca6f8feb9338172086ee49836f7fd4e05171d4f9197d6624b1c5c` |
 | Independent offline reader and its base verifier | `ee2b16b331326fd83bd37fea079d1ad0c4278f2179608b4efd75eb178dd0d61d` · `acdc8e6894786d506699fb74e8edebc937a33b1234a0a69e411e3e6d2bf18936` |
 | Probe controls and offline reader controls | `e772ecdc03d060a946e676a13f57c09964a555349a3b62f096ecd52d58050aed` · `6f9758544fa033f7a99ade8ab457d2f886a2e569aa0eddf9ae403ac2cf979d4a` |
-| Operating card and native Windows reader executable | `d58101c92863053297b69412c21b6f2c77202acd8c63f594bb8dfa9d194d66d2` · `42ac541168e97dedb9aabd8be335539fc41c682e414b9e8d137b164fb68683b0` |
+| Operating card and native Windows reader executable | `f4a659e8c3e87a321ef501365c4441f20bbeaf604d702aa979a57f9c257a06e5` · `42ac541168e97dedb9aabd8be335539fc41c682e414b9e8d137b164fb68683b0` |
 
 Fifteen synthetic PowerShell checks and three checks of retained observations passed. The independent reader passed 13 synthetic tests. The controls cover the exact rate and allowance boundaries and overruns, a steady rate near 109 ppm, a globally infeasible case with individually admissible adjacent pairs, invalid frequency or ordering, nonadvancing clocks, a detectable step, strict guest elapsed checks and the full raw cross-host interval. These were isolated assessments and raw replays. No new checkpoint, idle session, reservation or native workload was run.
