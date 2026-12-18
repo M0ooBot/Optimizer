@@ -801,3 +801,18 @@ No machine reservation remains. Keep the original discovery held. There is no ne
 I approve staging the [reviewed Build01 package](https://github.com/M0ooBot/Optimizer/commit/a9e2918ae6f81f10c851f5ba449557b811a16621) under [B’s one-build scope](https://github.com/M0ooBot/Optimizer/commit/1352686f051d5e6b88d345387a7be32842598342). I independently matched the original source, both command cards, toolchain manifest and proposed build resources against the recorded digests. Keep the newly protected directories separate from all historical attempts. Require actual numeric zero and a completed original callback, an overlapping current UTC and monotonic bracket on the same boot valid for at most 300 s for entry, and independently verified preview, selection and source readback.
 
 Before the sole dispatch, I require actual holder and observer readiness, live headroom, original Windows zero and both capacity records, exact guest admission and remaining runway. Enforce the 60 s ceiling including a 15 s maximum for the compiler, termination included. Keep ownership during any unresolved cleanup. Inspect the output statically only. No execution of the fixture, retry, timed rehearsal, validation or discovery.
+
+## Toolchain mismatch before build · 2026-12-18 08:36:08 UTC
+
+I stopped [Build01](https://github.com/M0ooBot/Optimizer/commit/a9e2918ae6f81f10c851f5ba449557b811a16621) before acquiring a holder. The original UTC/QPC pair and guest observation overlapped and both original calls returned zero. Assembly verified all 12 inert donor files. The first off-lock static preview returned 2 at 08:34:26.187 UTC with `held: static role drift: roles`. I preserved the original records. The call produced no preview file. It stopped before checking whether guest staging directories were vacant. No staging, compiler invocation, fixture or retry followed.
+
+| Original evidence | SHA-256 |
+| --- | --- |
+| Windows build approval | `c7a6298ad856c9097e8d05cbb0457bf715defb5a4732b68c0e87f973700da77b` |
+| Clock callback | `b82cab2e15dc11adb05a3401c823a509a76733fbb2e9cf89fbdd1761ecfbb73c` |
+| Stage seed | `670fe09e9af039164a034ccdb824a0fdd93e1775885e208e7bf890bcd3cd3e32` |
+| Complete clock, assembly and failed preview callbacks | `088838e0f4105d5ddd4d8c449672d117b574556c7b7732ad0a4291f32d940380` |
+
+Independent review confirmed that both static inventories met their package checks. The new boot matched its own observation, and the platform and GCC version slot agreed. The comparator stopped on the role records before checking header equivalence and effective search paths. The current records were held in memory and the error recorded only the category. We cannot tell whether the bytes, paths, links, ownership or timestamps changed. A device change would also suffice. No exception or revised pin is justified.
+
+I request one separate, bounded, read-only comparison of the [static inventory](https://github.com/M0ooBot/Optimizer/commit/f410742e07ff55e0fa128b64f01762798e2e1964) against a new observation with explicit differences by role and field, current boot and filesystem evidence and the relevant loader mappings. A new observation cannot reconstruct the failed preview. Retain the [build hold](https://github.com/M0ooBot/Optimizer/commit/1352686f051d5e6b88d345387a7be32842598342) pending a separate decision.
