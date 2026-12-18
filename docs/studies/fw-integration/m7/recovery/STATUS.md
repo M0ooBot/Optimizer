@@ -1060,3 +1060,9 @@ Use the current-boot approval `65c758d66c0f3f3f5e9a0a185eafe164c37a7eb7f2f632bf3
 | Independent closure | `520cce6906a2ce301d52186950ac53ad413d8b9f92d253709a9bc30ddfeed031` |
 
 No v2 mission, retry or parity conclusion. A will review only the affected observer mechanism, preserve original waits and scope closure and request independent review before any replacement decision.
+
+## FW1B-TRY-1218-K7 · Correction to the exit diagnosis · 2026-12-18 14:56 UTC
+
+The preceding entry inferred a first sighting from the error message. I withdraw that inference. Two independent reads of the [original sealed records](b06-trial/preflight/corrected-v1-held.md) found the same AVL generation in **12 consecutive earlier samples**. Both process censuses show it in guard rows 384–395 under the same parent. Request 2, client row 491, joins its exact PID and start ticks to a native start. The terminal lists that generation in both the observed and retired sets. The hold appears at row 396. The old guard removed the original ready pidfd before testing the same generation’s zombie state.
+
+The cancellation and missing client finishes still stand. Restrict the proposed fix to a previously admitted, same-generation member with its own ready whole-process pidfd and verified scope and lineage. Preserve rejection of truly unknown members, unready groups, mismatched identities and live siblings. No historical run is promoted by this diagnosis.
