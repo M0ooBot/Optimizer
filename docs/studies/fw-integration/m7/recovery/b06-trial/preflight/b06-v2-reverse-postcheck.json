@@ -1,0 +1,455 @@
+{
+  "case_count": 159,
+  "case_support_count": {
+    "direct": 136,
+    "excluded": 18,
+    "unresolved": 5
+  },
+  "client_clocks_s": {
+    "attached_readback_ui_and_export_s": null,
+    "commit_notice_received_s": 739.558060692,
+    "complete_cg_excess_over_90_s": 587.382803111,
+    "complete_cg_received_s": 677.382803111,
+    "elapsed_before_receipt_commit_s": 740.275997679,
+    "ordinary_request_roundtrip_s": 739.119285645,
+    "receipt_excess_over_300_s": 440.28668480600004,
+    "startup_s": 1.332310632,
+    "submission_through_committed_receipt_s": 740.286684806,
+    "submission_through_ordinary_reply_s": 739.751135374
+  },
+  "first_v2_progress_sha256": "b83cf553314b335bb94fc0917d921c5c6cedde11fd9ffd9729877c251ec76c3c",
+  "first_v2_run_id": "fw_routine-20da0add3f314b86850fdcdc79140686",
+  "guard": {
+    "closure_sha256": "e014cb063c430ec080f175000b3be7fa0d3eb374f6e7e6c3c2a5fce96090e1be",
+    "cpu_quota": 8,
+    "cpu_quota_chain": [
+      {
+        "cpu_max": null,
+        "delegates_cpu": true
+      },
+      {
+        "cpu_max": {
+          "period_us": 100000,
+          "quota_us": null
+        },
+        "delegates_cpu": true
+      },
+      {
+        "cpu_max": {
+          "period_us": 100000,
+          "quota_us": null
+        },
+        "delegates_cpu": true
+      },
+      {
+        "cpu_max": {
+          "period_us": 100000,
+          "quota_us": null
+        },
+        "delegates_cpu": true
+      },
+      {
+        "cpu_max": {
+          "period_us": 100000,
+          "quota_us": null
+        },
+        "delegates_cpu": true
+      },
+      {
+        "cpu_max": {
+          "period_us": 100000,
+          "quota_us": 800000
+        },
+        "delegates_cpu": false
+      }
+    ],
+    "maximum_memory_full_avg10": 0.0,
+    "maximum_memory_peak_bytes": 6042087424,
+    "maximum_swap_bytes": 0,
+    "minimum_guest_available_bytes": 18706927616,
+    "outstanding_tail_sightings": 0,
+    "sampled_count": 735,
+    "terminal_sha256": "1a03d651408da607a18c88b5c74a24e6616385f43246e31f18081e1e9af2fad1"
+  },
+  "identical_reader_fields_vs_first_v2": [
+    "installation",
+    "warnings",
+    "requirements",
+    "cg",
+    "cruise_stability",
+    "independent_lowest"
+  ],
+  "identity": {
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "configuration": "stock-direct-v2",
+    "configuration_fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+    "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+    "plan_fingerprint": "047098a174481703c33267e93babb88af43b7c8ad95d67be8ccb460106c4c1eb",
+    "result_sha256": "250a49f93257716b3bd942bfc491b61cecbc39ae6481a8af05ecb3774d6066f5",
+    "revision": "b06",
+    "run_id": "fw_routine-a9e45b16b094471eb8152e842dbdc1b9"
+  },
+  "installed_read_s": 1.862732422,
+  "inventory": {
+    "bytes": 527223526,
+    "directories": 8,
+    "files": 2279,
+    "mode": "capture",
+    "offline_elapsed_ns": 3349571826,
+    "offline_phase_elapsed_ns": {
+      "bind_and_inventory": 172243153,
+      "flush": 857163206,
+      "logical_checks_and_final_scan": 2059951540,
+      "reopen_and_hash": 260188993
+    },
+    "post_receipt_flush": {
+      "design_parent": true,
+      "directories_below_run": 7,
+      "files": 2279,
+      "run": true,
+      "runs_parent": true
+    },
+    "schema": "fw-m7-stock-tree-public-v1",
+    "status": "verified"
+  },
+  "milestones": [
+    {
+      "event_line": 7,
+      "milestone": "geometry",
+      "observation_id": "fw_routine-a9e45b16b094471eb8152e842dbdc1b9:geometry",
+      "provisional": false,
+      "received_s": 1.242078343,
+      "source_ids": [
+        "geometry"
+      ]
+    },
+    {
+      "event_line": 18,
+      "milestone": "low_speed",
+      "observation_id": "low_speed",
+      "provisional": false,
+      "received_s": 9.756460044,
+      "source_ids": [
+        "low-speed.vsm"
+      ]
+    },
+    {
+      "event_line": 28,
+      "milestone": "aerodynamic",
+      "observation_id": "aerodynamic",
+      "provisional": false,
+      "received_s": 17.386295467,
+      "source_ids": [
+        "warm-expected.cruise.pack_aft.off"
+      ]
+    },
+    {
+      "event_line": 60,
+      "milestone": "provisional_cg",
+      "observation_id": "provisional_cg",
+      "provisional": true,
+      "received_s": 32.547866184,
+      "source_ids": [
+        "warm-expected.grid.grid-0.off",
+        "warm-expected.grid.grid-16.off",
+        "warm-expected.cruise.pack_forward.off",
+        "warm-expected.cruise.pack_aft.off"
+      ]
+    },
+    {
+      "event_line": 65,
+      "milestone": "launch",
+      "observation_id": "launch",
+      "provisional": false,
+      "received_s": 34.592114119,
+      "source_ids": [
+        "warm-expected.launch.initial.off"
+      ]
+    },
+    {
+      "event_line": 761,
+      "milestone": "complete_cg",
+      "observation_id": "complete_cg",
+      "provisional": false,
+      "received_s": 677.382803111,
+      "source_ids": [
+        "warm-expected.grid.grid-0.off",
+        "warm-expected.grid.grid-1.off",
+        "warm-expected.grid.grid-2.off",
+        "warm-expected.grid.grid-3.off",
+        "warm-expected.grid.grid-4.off",
+        "warm-expected.grid.grid-5.off",
+        "warm-expected.grid.grid-6.off",
+        "warm-expected.grid.grid-7.off",
+        "warm-expected.grid.grid-8.off",
+        "warm-expected.grid.grid-9.off",
+        "warm-expected.grid.grid-10.off",
+        "warm-expected.grid.grid-11.off",
+        "warm-expected.grid.grid-12.off",
+        "warm-expected.grid.grid-13.off",
+        "warm-expected.grid.grid-14.off",
+        "warm-expected.grid.grid-15.off",
+        "warm-expected.grid.grid-16.off",
+        "warm-expected.cruise.pack_forward.off",
+        "warm-expected.cruise.pack_forward.level",
+        "warm-expected.cruise.pack_aft.off",
+        "warm-expected.cruise.pack_aft.level",
+        "warm-low.cruise.pack_forward.off",
+        "warm-low.cruise.pack_forward.level",
+        "warm-low.cruise.pack_aft.off",
+        "warm-low.cruise.pack_aft.level",
+        "warm-high.cruise.pack_forward.off",
+        "warm-high.cruise.pack_forward.level",
+        "warm-high.cruise.pack_aft.off",
+        "warm-high.cruise.pack_aft.level",
+        "design-expected.cruise.pack_forward.off",
+        "design-expected.cruise.pack_forward.level",
+        "design-expected.cruise.pack_aft.off",
+        "design-expected.cruise.pack_aft.level",
+        "design-low.cruise.pack_forward.off",
+        "design-low.cruise.pack_forward.level",
+        "design-low.cruise.pack_aft.off",
+        "design-low.cruise.pack_aft.level",
+        "design-high.cruise.pack_forward.off",
+        "design-high.cruise.pack_forward.level",
+        "design-high.cruise.pack_aft.off",
+        "design-high.cruise.pack_aft.level"
+      ]
+    }
+  ],
+  "native_starts_and_reaps_by_case": {
+    "design-expected.cruise.pack_aft.level": 4,
+    "design-expected.cruise.pack_aft.off": 1,
+    "design-expected.cruise.pack_forward.level": 4,
+    "design-expected.cruise.pack_forward.off": 1,
+    "design-expected.fast.level": 4,
+    "design-expected.fast.off": 1,
+    "design-expected.launch.established.full": 3,
+    "design-expected.launch.established.level": 4,
+    "design-expected.launch.established.off": 1,
+    "design-expected.launch.established.steady": 4,
+    "design-expected.launch.initial.full": 3,
+    "design-expected.launch.initial.level": 4,
+    "design-expected.launch.initial.off": 1,
+    "design-expected.launch.initial.steady": 4,
+    "design-high.cruise.pack_aft.level": 4,
+    "design-high.cruise.pack_aft.off": 1,
+    "design-high.cruise.pack_forward.level": 4,
+    "design-high.cruise.pack_forward.off": 1,
+    "design-high.fast.level": 4,
+    "design-high.fast.off": 1,
+    "design-high.launch.established.level": 4,
+    "design-high.launch.established.off": 1,
+    "design-high.launch.initial.level": 3,
+    "design-high.launch.initial.off": 1,
+    "design-low.cruise.pack_aft.level": 4,
+    "design-low.cruise.pack_aft.off": 1,
+    "design-low.cruise.pack_forward.level": 4,
+    "design-low.cruise.pack_forward.off": 1,
+    "design-low.fast.level": 4,
+    "design-low.fast.off": 1,
+    "design-low.launch.established.level": 4,
+    "design-low.launch.established.off": 1,
+    "design-low.launch.initial.level": 4,
+    "design-low.launch.initial.off": 1,
+    "warm-expected.cruise.pack_aft.level": 4,
+    "warm-expected.cruise.pack_aft.off": 1,
+    "warm-expected.cruise.pack_forward.level": 4,
+    "warm-expected.cruise.pack_forward.off": 1,
+    "warm-expected.fast.level": 4,
+    "warm-expected.fast.off": 1,
+    "warm-expected.grid.grid-0.off": 1,
+    "warm-expected.grid.grid-1.off": 1,
+    "warm-expected.grid.grid-10.off": 1,
+    "warm-expected.grid.grid-11.off": 1,
+    "warm-expected.grid.grid-12.off": 1,
+    "warm-expected.grid.grid-13.off": 1,
+    "warm-expected.grid.grid-14.off": 1,
+    "warm-expected.grid.grid-15.off": 1,
+    "warm-expected.grid.grid-16.off": 1,
+    "warm-expected.grid.grid-2.off": 1,
+    "warm-expected.grid.grid-3.off": 1,
+    "warm-expected.grid.grid-4.off": 1,
+    "warm-expected.grid.grid-5.off": 1,
+    "warm-expected.grid.grid-6.off": 1,
+    "warm-expected.grid.grid-7.off": 1,
+    "warm-expected.grid.grid-8.off": 1,
+    "warm-expected.grid.grid-9.off": 1,
+    "warm-expected.launch.established.full": 3,
+    "warm-expected.launch.established.full.roll.minus.high": 1,
+    "warm-expected.launch.established.full.roll.minus.low": 1,
+    "warm-expected.launch.established.full.roll.minus.nominal": 1,
+    "warm-expected.launch.established.full.roll.plus.high": 1,
+    "warm-expected.launch.established.full.roll.plus.low": 1,
+    "warm-expected.launch.established.full.roll.plus.nominal": 1,
+    "warm-expected.launch.established.level": 4,
+    "warm-expected.launch.established.level.roll.minus.high": 1,
+    "warm-expected.launch.established.level.roll.minus.low": 1,
+    "warm-expected.launch.established.level.roll.minus.nominal": 1,
+    "warm-expected.launch.established.level.roll.plus.high": 1,
+    "warm-expected.launch.established.level.roll.plus.low": 1,
+    "warm-expected.launch.established.level.roll.plus.nominal": 1,
+    "warm-expected.launch.established.off": 1,
+    "warm-expected.launch.established.off.roll.minus.high": 1,
+    "warm-expected.launch.established.off.roll.minus.low": 1,
+    "warm-expected.launch.established.off.roll.minus.nominal": 1,
+    "warm-expected.launch.established.off.roll.plus.high": 1,
+    "warm-expected.launch.established.off.roll.plus.low": 1,
+    "warm-expected.launch.established.off.roll.plus.nominal": 1,
+    "warm-expected.launch.established.steady": 4,
+    "warm-expected.launch.established.steady.roll.minus.high": 1,
+    "warm-expected.launch.established.steady.roll.minus.low": 1,
+    "warm-expected.launch.established.steady.roll.minus.nominal": 1,
+    "warm-expected.launch.established.steady.roll.plus.high": 1,
+    "warm-expected.launch.established.steady.roll.plus.low": 1,
+    "warm-expected.launch.established.steady.roll.plus.nominal": 1,
+    "warm-expected.launch.initial.full": 3,
+    "warm-expected.launch.initial.full.roll.minus.high": 1,
+    "warm-expected.launch.initial.full.roll.minus.low": 1,
+    "warm-expected.launch.initial.full.roll.minus.nominal": 1,
+    "warm-expected.launch.initial.full.roll.plus.high": 1,
+    "warm-expected.launch.initial.full.roll.plus.low": 1,
+    "warm-expected.launch.initial.full.roll.plus.nominal": 1,
+    "warm-expected.launch.initial.level": 4,
+    "warm-expected.launch.initial.level.roll.minus.high": 1,
+    "warm-expected.launch.initial.level.roll.minus.low": 1,
+    "warm-expected.launch.initial.level.roll.minus.nominal": 1,
+    "warm-expected.launch.initial.level.roll.plus.high": 1,
+    "warm-expected.launch.initial.level.roll.plus.low": 1,
+    "warm-expected.launch.initial.level.roll.plus.nominal": 1,
+    "warm-expected.launch.initial.off": 1,
+    "warm-expected.launch.initial.off.roll.minus.low": 1,
+    "warm-expected.launch.initial.off.roll.minus.nominal": 1,
+    "warm-expected.launch.initial.off.roll.plus.low": 1,
+    "warm-expected.launch.initial.off.roll.plus.nominal": 1,
+    "warm-expected.launch.initial.steady": 4,
+    "warm-expected.launch.initial.steady.roll.minus.high": 1,
+    "warm-expected.launch.initial.steady.roll.minus.low": 1,
+    "warm-expected.launch.initial.steady.roll.minus.nominal": 1,
+    "warm-expected.launch.initial.steady.roll.plus.high": 1,
+    "warm-expected.launch.initial.steady.roll.plus.low": 1,
+    "warm-expected.launch.initial.steady.roll.plus.nominal": 1,
+    "warm-high.cruise.pack_aft.level": 3,
+    "warm-high.cruise.pack_aft.off": 1,
+    "warm-high.cruise.pack_forward.level": 4,
+    "warm-high.cruise.pack_forward.off": 1,
+    "warm-high.fast.level": 4,
+    "warm-high.fast.off": 1,
+    "warm-high.launch.established.level": 4,
+    "warm-high.launch.established.off": 1,
+    "warm-high.launch.initial.level": 1,
+    "warm-high.launch.initial.off": 1,
+    "warm-low.cruise.pack_aft.level": 4,
+    "warm-low.cruise.pack_aft.off": 1,
+    "warm-low.cruise.pack_forward.level": 4,
+    "warm-low.cruise.pack_forward.off": 1,
+    "warm-low.fast.level": 4,
+    "warm-low.fast.off": 1,
+    "warm-low.launch.established.level": 4,
+    "warm-low.launch.established.off": 1,
+    "warm-low.launch.initial.level": 4,
+    "warm-low.launch.initial.off": 1
+  },
+  "original_client_sha256": {
+    "delivery": "b7a5a2cd180a648ec522f78e557e6cf0fb08a49554e896b3cb667a3ed325a8ef",
+    "progress": "999e0f9a00143f5cd923fdf8743026dc57299587c0e16b0790da302c0b12ffa0",
+    "receipt": "f23f9289f06ce5bca29d70fa8aea65c9c6606e57a79882599d4327734c11f359",
+    "request": "cce1bbb6e38aad21931e8e05ffe780dbcbfb1109f2ee81855d02e7485dc4b4fd",
+    "response": "d192c42bd0ba9ff9e7cc14f16a0e2543510acf5a58b093622d19decefb9e3012"
+  },
+  "original_mission_closure_sha256": "e014cb063c430ec080f175000b3be7fa0d3eb374f6e7e6c3c2a5fce96090e1be",
+  "original_mission_wait": 0,
+  "postcheck_closure": {
+    "capture": {
+      "closure_sha256": "74ffece08ec9473d426474154ca74dd2ea28394e1c690a228734d468af389784",
+      "original_wait": 0,
+      "terminal_sha256": "d197a6760fb3a8baa7b7f8c2272487c5d1e326baa532ab6e171a9372ec2dec1d",
+      "unit_wait": 0
+    },
+    "read": {
+      "closure_sha256": "8f0c466da09416ee508f3e9fdf1263f68ebbeca2500d294084757108f501bbd6",
+      "original_wait": 0,
+      "terminal_sha256": "4ea5dcb35a67c5f1d089ab57ba37341e2dc54852019efc001d8e611e48099a06",
+      "unit_wait": 0
+    }
+  },
+  "retractions": [
+    {
+      "event_line": 760,
+      "observation_id": "provisional_cg",
+      "received_s": 677.382485269,
+      "replacement_id": "complete_cg"
+    }
+  ],
+  "same_per_role_native_count_as_first_v2": true,
+  "schema": "fw-k7-b06-parent-reverse-v2-public-v1",
+  "source_sha256": {
+    "client": "61047a777e396cd34d5e68354599a238624a82b33ffa9d4a35d5fafea3c69eb8",
+    "mission_summary": "8580b578144a87e11ef102472f4c2be13c42e26ad5a31f7de0ec1128b77b19c6",
+    "reader": "039a067263bebac264c2959a52bfcf67a206fd2bc7698b4f9fdbc382df4d8c66",
+    "run": "b668a987dff0fdc161b0e62c8a1def296e4cf3ae28fcdf0e635478dde216b103"
+  },
+  "warning_count": 13,
+  "work": {
+    "actual": {
+      "estimates_published": 0,
+      "logical_cases_accounted": 159,
+      "logical_cases_dispatched": 141,
+      "logical_cases_planned": 159,
+      "native_operating_points_attempted": 236,
+      "native_operating_points_completed": 236,
+      "native_processes_reaped": 236,
+      "native_processes_started": 236,
+      "native_retries_started": 0,
+      "native_reuses": 0
+    },
+    "bounds": {
+      "direct_evaluations_per_roll": 9,
+      "flow5_selections": 0,
+      "logical_cases": 159,
+      "max_native_operating_points": 1452,
+      "native_processes_started": 1452,
+      "native_retries_started": 0,
+      "possible_roll_estimates": 0,
+      "powered_prediction": null,
+      "task_dispatches": 141,
+      "trim_states_per_case": 12,
+      "vsm_method_retries": 13,
+      "vsm_native_invocations": 104,
+      "vsm_operating_points": 13
+    },
+    "counts": {
+      "avl": {
+        "direct_evaluations": 46,
+        "electrical_solves": 110,
+        "lifting_line_attempts": 0,
+        "native_attempts_reaped": 236,
+        "native_attempts_started": 236,
+        "native_invocations": 236,
+        "native_s": 3379.3479939229996,
+        "operating_points": 236,
+        "process_starts": 236,
+        "requested_cases": 129,
+        "retries": 0,
+        "scheduled_tasks": 129,
+        "trim_iterations": 363
+      },
+      "flow5": {
+        "process_starts": 0
+      },
+      "logical_cases_accounted": 155,
+      "logical_cases_reused": 0,
+      "vsm": {
+        "native_invocations": 15
+      }
+    },
+    "resources": {
+      "coordinator_memory_mib": 384,
+      "cpu_slots": 8,
+      "math_threads_per_worker": 1,
+      "memory_mib": 12288,
+      "worker_memory_mib": 11904,
+      "workers": 5
+    }
+  }
+}
