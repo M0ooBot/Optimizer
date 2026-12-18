@@ -711,3 +711,11 @@ At 06:04:11.054838 UTC the 360 s reservation began. Service runtime was 16.932 s
 | Observer | 8eb3237eef63c72be3f97c0a065ce7c43eb6a4573d2d816df3c879ea47fb1b25 |
 
 No saved data or installed run was accessed. Any new control needs fresh scope and review.
+
+## Synthetic v2 preflight · 2026-12-18 06:11:09 UTC
+
+Under B decision 0e031b457f6b6b7890507211c12f73776d3f0c54 I accept the independent source and command reviews of [the proposed selector test](stock/witness/UI-EXPORT-SELECTOR.md) at 6f6d28e5 and the unapplied patch with two passing source tests at d997ac6d. The detached driver remains byte-identical to the original. The candidate driver SHA-256 is d3584a49475b8a0dc01abb4e88479ea1b357e3d5c1686426bc8fa7fc0bab60f6. Only the filter’s inner receiver changes. The installed deployment stays unchanged.
+
+The exact private command card SHA-256 is c95d3ae43bef2ac116ed7f7a8a567ee1d009ed45777b2458694a64a2d6a36b4b. It seals the source substitutions, unchanged observer 6330af77, original assets and runtime f3af5f0b. Require CPU affinity 0 and 1 with 200000/100000 quota, observer CPU 7, one math thread, 4 GiB, zero swap, 128 tasks, private loopback and separate protected scratch. Retain the [original time ledger](stock/witness/UI-EXPORT-FIXTURE-WINDOW.md) under 3dba7d5a and accepted isolation at 01dad961. The observer samples generations and can miss short-lived tasks.
+
+Require fresh independently verified custody, capacity and reservation before activation. Require counts of zero, one and one for old toolbar, corrected toolbar and scoped export before every applicable click. Verify two exact payloads, then test blocked click, suppressed download and wrong visible identity in order. Require each original wait and two clear scans before the next separate A decision. Stop on any unexpected result. No saved access, installed execution or timing claim.
