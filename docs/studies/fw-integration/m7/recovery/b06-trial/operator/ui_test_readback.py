@@ -165,6 +165,20 @@ class InstalledLaunchControl(TestCase):
             with self.assertRaisesRegex(ValueError, "math-thread settings"):
                 ui_launch_check.guarded_environment()
 
+    def test_both_high_band_power_off_roll_signs_join_browser_points(self):
+        saved = {"run_id": "verified-run", "revision": "b06"}
+        evidence = {"points": {"existing-case": {}}}
+
+        def point(action, *, case_id):
+            self.assertEqual(action, "get_operating_point")
+            return {"run": saved, "case": {"case_id": case_id, "observation_verified": True,
+                                          "dense_binding": None}}
+
+        readback.add_roll_selections(point, saved, evidence)
+        self.assertEqual(evidence["focused_roll_cases"], (
+            "warm-expected.launch.initial.off.roll.minus.high", "warm-expected.launch.initial.off.roll.plus.high"))
+        self.assertEqual(set(evidence["points"]), {"existing-case", *evidence["focused_roll_cases"]})
+
     def test_announced_address_must_bind_ipv4_loopback(self):
         self.assertIsNone(ui_launch_check.loopback_port("waiting\n"))
         self.assertEqual(ui_launch_check.loopback_port("Study window: http://127.0.0.1:41892/\n"), 41892)

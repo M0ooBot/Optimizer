@@ -20,6 +20,7 @@ BUILD_SHA256 = "4e0d9e391d7cb4fd65fc4954e1feeba894a4c9be48d02e93bb244cdb38b43857
 IMPORTER_SHA256 = "b8866d2211563ff9ee7a5f9230fe31271c1b99abc25afa533d3aff8d3be73c4a"
 REVISIONS = {"b06", "b06m7"}
 RESULT_KEYS = ("run_id", "revision", "engine", "configuration", "status", "plan_fingerprint", "parent_run_id")
+ROLL_HIGH_OFF = tuple(f"warm-expected.launch.initial.off.roll.{sign}.high" for sign in ("minus", "plus"))
 
 
 def require(test, reason):
@@ -118,6 +119,17 @@ def inventory(root):
     return entries
 
 
+def add_roll_selections(read, saved, evidence):
+    for key in ROLL_HIGH_OFF:
+        point = read("get_operating_point", case_id=key)
+        case = point["case"]
+        require(point["run"]["run_id"] == saved["run_id"] and point["run"]["revision"] == saved["revision"]
+                and case["case_id"] == key and case.get("observation_verified") is True
+                and case.get("dense_binding") != "mismatch", "Selected high-band power-off roll evidence is misbound")
+        evidence["points"][key] = point
+    evidence["focused_roll_cases"] = ROLL_HIGH_OFF
+
+
 _LOCAL_PATH = re.compile(r"(?:[A-Za-z]:[\\/]|\\\\|(?<![\w.])/(?!/)[^\s<>]+)")
 
 
@@ -131,6 +143,33 @@ def has_local_path(value):
     return False
 
 
+def capture_roll_state(driver, page, case, output):
+    from playwright.sync_api import expect
+
+    panel = page.locator("#saved-evidence")
+    case_id = case["case_id"]
+    point = panel.locator("summary").filter(has_text=re.compile(rf"^point · {re.escape(case_id)}$", re.I)).last
+    expect(point).to_be_visible()
+    point_detail = point.locator("xpath=..")
+    if point_detail.get_attribute("open") is None:
+        point.click()
+    state = point_detail.locator("summary").filter(has_text=re.compile(r"^state(?: · .+)?$", re.I)).first
+    expect(state).to_be_visible()
+    state_detail = state.locator("xpath=..")
+    if state_detail.get_attribute("open") is None:
+        state.click()
+    saved = case["point"]["state"]
+    if "available_roll_range_deg" in saved:
+        actual = driver.field_text(state_detail, "available roll range deg", expect)
+        require([float(value) for value in actual.split(", ")] == saved["available_roll_range_deg"],
+                "Rendered signed roll range differs from the saved point")
+    if "travel_margin_deg" in saved:
+        actual = driver.field_text(state_detail, "travel margin deg", expect)
+        require(float(actual) == saved["travel_margin_deg"], "Rendered signed roll margin differs from the saved point")
+    suffix = "-private" if has_local_path(state_detail.inner_text()) else ""
+    state_detail.screenshot(path=output / f"limit-{case_id}{suffix}.png")
+
+
 def browser(driver, data, output, run_id, evidence, chromium):
     timings = {"exports": []}
     opening, plot_export = driver.installation_browser, driver.plot_export
@@ -139,6 +178,7 @@ def browser(driver, data, output, run_id, evidence, chromium):
     portable = None
     limiting = {case_id for role, case_id in evidence["governors"].items()
                 if case_id and (role == "W3" or role.startswith("W5."))}
+    limiting.update(evidence["focused_roll_cases"])
     cruise = evidence["points"][driver.CRUISE]["case"]["point"]["state"]
     start = monotonic_ns()
 
@@ -180,8 +220,11 @@ def browser(driver, data, output, run_id, evidence, chromium):
             portable = retained
         if case and case_id in limiting:
             require(driver.ROLE.fullmatch(case_id), "Unsafe case identity in browser export")
-            suffix = "-private" if has_local_path(page.locator("body").inner_text()) else ""
-            page.screenshot(path=output / f"limit-{case_id}{suffix}.png")
+            if case_id in evidence["focused_roll_cases"]:
+                capture_roll_state(driver, page, case, output)
+            else:
+                suffix = "-private" if has_local_path(page.locator("body").inner_text()) else ""
+                page.screenshot(path=output / f"limit-{case_id}{suffix}.png")
         return payload
 
     def cruise_power(page, panel, chart, run, expect):
@@ -268,6 +311,7 @@ def run(args):
         with driver.fresh_adapter(root, {"result_sha256": result_sha, "model_sha256": model},
                                   args.output / "adapter.stderr") as read:
             evidence = driver.collect(read, saved, trace)
+            add_roll_selections(read, saved, evidence)
             for phase in driver.FLOWS:
                 case = read("get_operating_point", case_id=phase)["case"]
                 require(case["status"] == "excluded" and "contour" in case.get("reason", "").lower(),
@@ -309,7 +353,8 @@ def run(args):
         runtime_sha256=args.runtime_sha256, corrected_driver_sha256=DRIVER_SHA256,
         plane_ui_revision=driver.UI_REV, plane_ui_members_sha256=MEMBERS_SHA256, model_sha256=model,
         installation=evidence["geometry"]["geometry"]["installation"], browser=rendered, bridge=bridge,
-        limiting_cases=limits, low_speed=evidence["vsm"], warning_count=len(evidence["warnings"]),
+        limiting_cases=limits, focused_roll_cases=list(evidence["focused_roll_cases"]),
+        low_speed=evidence["vsm"], warning_count=len(evidence["warnings"]),
         saved_inventory_files=sum(value is not None for value in before.values()), screenshots_sha256=artifacts,
         adapter_s=adapter_s, import_and_bridge_s=import_and_bridge_s, timings=timings,
         guarded_process_closure_required=True,
