@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from planeopt import fw_successor_direct as direct
 from planeopt.fw_successor_direct import DirectEvaluator
 from planeopt.fw_successor_profile import PRIMARY_WINDOW, SENSITIVITY_WINDOW
 from planeopt.mvp_flight import ThrustInstallation
@@ -41,7 +42,7 @@ def make_evaluator(*, maximum=7., max_trim_states=12, window=PRIMARY_WINDOW):
 def fake_states(evaluator, monkeypatch, residual, *, normal=0.):
     calls = []
 
-    def sample(condition, mode, alpha, pitch, gamma, thrust, power):
+    def sample(condition, mode, alpha, pitch, gamma, thrust, power, *, seed):
         calls.append((mode, alpha, pitch, gamma, thrust, power))
         result = dict(status="supported", state_id=len(calls), alpha_deg=alpha, elevator_deg=pitch,
                       gamma_deg=gamma, thrust_n=thrust, normal_residual_n=normal, pitch_residual_nm=0.,
@@ -114,3 +115,58 @@ def test_electrical_violation_and_distinct_lookup_identity(monkeypatch):
     result = primary.trim(CONDITION, "full")
     assert result["status"] == "unresolved" and "power" in result["gap"]
     assert not calls
+
+
+@pytest.fixture
+def profile_trim(monkeypatch):
+    evaluator = make_evaluator()
+    constraints = []
+    profile = dict(status="complete", force_body_n=[-.35, 0., 0.], moment_body_about_cg_nm=[0., -.002, 0.])
+    weight = CONDITION["mass_kg"] * direct.GRAVITY
+    dims = evaluator.prepared.geometry["reference_dimensions"]
+
+    def capture(condition, alpha, pitch, roll, p, q, beta, r, target_cl, target_cm):
+        constraints.append((target_cl, target_cm))
+        evaluator.session.operating_points += 1
+        if target_cm is not None:
+            alpha = pitch = 0.
+        loads = dict(state=dict(alpha_deg=alpha, pitch_deg=pitch, roll_deg=roll, q_pa=40.,
+                                cg_xyz_m=condition["cg_xyz_m"], weight_n=weight),
+                     totals=dict(force_body_n=[-.4, 0., -weight], drag_n=.4, lift_n=weight,
+                                 trefftz_induced_drag_n=.2))
+        avl = dict(reference=dict(dimensions=dims), moment=dict(body_about_cg_nm=[0., -.02 * pitch, 0.]),
+                   stability=dict(coefficients=dict(CLa=4., CLd01=0., Cma=0., Cmd01=-.02 / 2.8)))
+        return SimpleNamespace(geometry={"condition": condition}), SimpleNamespace(loads=loads, counts={}), avl
+
+    monkeypatch.setattr(evaluator, "_capture", capture)
+    monkeypatch.setattr(direct, "run_profile", lambda *args, **kwargs: profile)
+    return evaluator, constraints, profile
+
+
+def test_off_releases_native_constraint_and_closes_combined_moment(profile_trim):
+    evaluator, constraints, _ = profile_trim
+    result = evaluator.trim(CONDITION, mode="off")
+    assert result["status"] == result["aero_status"] == "supported"
+    assert constraints[0][0] > 0 and constraints[0][1] == 0.
+    assert constraints[1:] == [(None, None)]
+    assert result["attempts"][0]["pitch_residual_nm"] == -.002
+    assert result["avl"]["moment"]["body_about_cg_nm"][1] == pytest.approx(.002)
+    assert result["pitch_residual_nm"] == pytest.approx(0.)
+    assert result["elevator_deg"] == pytest.approx(-.1)
+    assert result["modeled_drag_n"] == pytest.approx(.55)
+    assert result["modeled_force_body_n"][0] == pytest.approx(result["axial_excess_n"])
+    assert result["loads"]["totals"]["force_body_n"][0] == -.4
+
+
+@pytest.mark.parametrize("mode", ["off", "full", "level"])
+def test_missing_profile_never_supports_combined_trim(profile_trim, mode):
+    evaluator, _, profile = profile_trim
+    profile.update(status="unsupported", coverage=dict(missing_strip_ids=[4]))
+    result = evaluator.trim(CONDITION, mode=mode)
+    assert result["status"] == result["aero_status"] == "unresolved"
+    assert result["profile"]["coverage"]["missing_strip_ids"] == [4]
+    assert len(result["attempts"]) == 1
+    assert result["pitch_residual_nm"] is result["modeled_force_body_n"] is result["axial_excess_n"] is None
+    assert evaluator.evaluate(CONDITION, 0., 0.)["status"] == "unresolved"
+    inviscid = evaluator.evaluate(CONDITION, 0., 0., with_profile=False)
+    assert inviscid["status"] == "supported" and inviscid["pitch_residual_nm"] == 0.

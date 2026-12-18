@@ -7,6 +7,7 @@ from math import isclose
 from time import perf_counter
 
 from .fw_results_observation import observation_summary
+from . import fw_successor_derivatives as lateral
 from .fw_successor_mission_roll import ROLL_CALL_LIMIT, coefficients, solve_roll
 from .fw_successor_roster import _finite, build_roster
 from .fw_successor_stability import summarize_cruise_stability
@@ -66,7 +67,7 @@ def _unknown(reason):
     return dict(assessment="unresolved", reason=reason, evidence_resolved=False)
 
 
-def _assess(row, state, quantities, travel, evaluator, inertia):
+def _assess(row, state, quantities, travel, evaluator, inertia, derivatives=None):
     phase = row["phase"]
     mode = row["mode"]
     if phase == "static":
@@ -97,7 +98,7 @@ def _assess(row, state, quantities, travel, evaluator, inertia):
             output["W2"] = _check(static_margin_check({"static_margin": -cma/cla}, limits, avl_authoritative=True))
             output["W2"]["conditional"] = state.get("status") != "supported"
     if phase == "cruise":
-        output.update(_cruise_stability(row, state, quantities, evaluator, inertia))
+        output.update(_cruise_stability(row, state, quantities, evaluator, inertia, derivatives))
         if mode == "level":
             energy = getattr(getattr(evaluator, "power", None), "reserve_energy_wh", None)
             watts = (state.get("power") or {}).get("chemical_power_w")
@@ -120,8 +121,10 @@ def _margin(value, floor, support, units):
                 threshold=floor, margin=margin, units=units, evidence_resolved=True)
 
 
-def _cruise_stability(row, state, quantities, evaluator, inertia):
-    values = coefficients(state)
+def _cruise_stability(row, state, quantities, evaluator, inertia, derivatives=None):
+    """Read the fixed-trim evidence without evaluating any further aerodynamic states."""
+    corrected = derivatives is not None or "profile_derivatives" in getattr(evaluator, "mission_bindings", {})
+    values = (derivatives or {}).get("combined", {}) if corrected else coefficients(state)
     results = {}
     direction = quantities.get("lateral_directional", {})
     dynamics = quantities.get("lateral_modes", {})
@@ -145,17 +148,25 @@ def _cruise_stability(row, state, quantities, evaluator, inertia):
 
     def verdict(result):
         passed, reason, values = result
+        if corrected:
+            values = dict(values, solver=lateral.METHOD)
+            if reason.startswith("AVL "):
+                reason = lateral.METHOD + reason[3:]
         assessment = ("pass" if passed is True else "fail" if passed is False else
                       "marginal" if values.get("expected_status") or values.get("expected") else "unresolved")
         return dict(assessment=assessment, reason=reason, evidence=values,
                     conditional=state.get("status") != "supported")
 
-    if {"cn_beta_min", "avl_band"} <= direction.keys():
+    if corrected and not {"Clb", "Cnb"} <= values.keys():
+        results["W6"] = _unknown("CG-referenced ST and both profile sideslip observations required")
+    elif {"cn_beta_min", "avl_band"} <= direction.keys():
         results["W6"] = verdict(lateral_directional(values, cnb_min=direction["cn_beta_min"],
                                                    band=direction["avl_band"]))
     else:
         results["W6"] = _unknown("Directional stability limits unavailable")
-    if tensor is not None and {"dutch_roll_damping_min", "spiral_time_to_double_min", "avl_band"} <= dynamics.keys():
+    if corrected and (not derivatives or derivatives["missing"]):
+        results["W12"] = _unknown("CG-referenced ST and complete profile sideslip and rate pairs required")
+    elif tensor is not None and {"dutch_roll_damping_min", "spiral_time_to_double_min", "avl_band"} <= dynamics.keys():
         results["W12"] = verdict(lateral_modes(
             dict(values, alpha=state.get("alpha_deg")), speed=condition["speed_m_s"],
             density=condition["atmosphere"]["density_kg_m3"], mass=condition["mass_kg"], inertia=tensor,
@@ -167,6 +178,9 @@ def _cruise_stability(row, state, quantities, evaluator, inertia):
             roll_time_reference=dynamics.get("roll_time_constant_reference", 1.4)))
     else:
         results["W12"] = _unknown("Matched workbook inertia or lateral dynamics limits unavailable")
+    if derivatives is not None:
+        for check in results.values():
+            check.update(method=lateral.METHOD, profile_derivatives_sha256=fingerprint(derivatives))
     return results
 
 
@@ -419,10 +433,39 @@ def _state_key(row, *, routine=False):
 
         return ready_off_signature(row) if not row["dispatch_gap"] and row["mode"] == "off" else (row["id"],)
     condition = row["condition"]
-    return fingerprint(dict(mode=row["mode"], condition={
+    return fingerprint(dict(mode=row["mode"], native_reference=condition.get("native_reference_xyz_m"),
+                            condition={
         key: condition[key] for key in ("atmosphere", "mass_kg", "mass_case", "speed_m_s", "cg_xyz_m",
                                        "climb_path_limit_deg")
     }))
+
+
+def _needs_derivatives(row, state, policy):
+    return (policy is not None and row["phase"] == "cruise"
+            and state.get("aero_status", state.get("status")) == "supported")
+
+
+def _derivative_cache(records, identity, policy, *, merging=False):
+    """Validate separate evidence without changing the shared trim's observation hash."""
+    cache = {}
+    for key, row in records.items():
+        evidence = row.get("profile_derivatives")
+        if not _needs_derivatives(row, row["state"], policy):
+            if evidence is not None:
+                raise ValueError(f"Unexpected profile derivative evidence: {key}")
+            continue
+        bound = lateral.binding(identity, row["observation_hashes"]["full"], row["condition"], policy)
+        if not evidence or evidence.get("binding") != bound:
+            raise ValueError(f"Profile derivative evidence has absent or stale bindings: {key}")
+        digest = fingerprint(evidence)
+        if any(row["checks"].get(name, {}).get("profile_derivatives_sha256") != digest
+               for name in ("W6", "W12")):
+            raise ValueError(f"Profile derivative evidence does not match its digest: {key}")
+        lateral.validate_tables(evidence)
+        if merging and records.get(evidence["producer"], {}).get("profile_derivatives") != evidence:
+            raise ValueError(f"Profile derivative evidence has a different or absent source: {key}")
+        cache[fingerprint(bound)] = evidence
+    return cache
 
 
 def _validate_case_declarations(cases, records, evidence):
@@ -491,6 +534,8 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
             raise ValueError(f"Prior mission observation evidence does not match its digest: {key}")
     if selected & previous.keys():
         raise ValueError("Scoped mission dispatch duplicates prior results")
+    policy = bindings.get("profile_derivatives")
+    derivative_cache = _derivative_cache(previous, identity, policy)
     contexts = [mission["primary"], *mission.get("variations", ())]
     guards = full_day_guard(contexts, day_stall, run_id)
     travel = _travel(mission)
@@ -523,6 +568,39 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                 next_row = select_grid_row(pending, roster, all_records, evaluator, quantities, travel, guards)
                 pending.remove(next_row)
                 yield next_row
+
+    def with_derivatives(record, before, evidence):
+        checks = _assess(record, record["state"], quantities, travel, evaluator, inertia, evidence)
+        if record["stall_eligibility"]["status"] == "below_or_at_stall":
+            checks = {check: dict(value, conditional=True) for check, value in checks.items()}
+        counts = record["counts"].copy()
+        if evidence["producer"] == record["id"]:
+            counts.update(evidence["counts"])
+            counts["direct_evaluations"] = (counts.get("direct_evaluations", counts.get("operating_points", 0))
+                                            + sum(evidence["counts"].values()))
+            counts.update({name: current - before.get(name, 0) for name, current in evaluator.counts.items()})
+        now = perf_counter() - start
+        return dict(record, checks=checks, profile_derivatives=evidence, counts=counts,
+                    completed_s=now, elapsed_s=now-record["started_s"])
+
+    def cruise_record(record, before):
+        key = record["id"]
+        trim_hash = record["observation_hashes"]["full"]
+        bound = fingerprint(lateral.binding(identity, trim_hash, record["condition"], policy))
+        if force_direct or bound not in derivative_cache:
+            save = getattr(evaluator, "checkpoint_derivatives", None)
+
+            def checkpoint(evidence, *, pending_sign=None):
+                partial = {key: with_derivatives(record, before, evidence)}
+                save(dict(schema="fw-direct-mission-m3-v1", identity=identity, identity_data=identity_data,
+                          records=partial, phases=_phase_totals(partial),
+                          omitted=[name for name in cases if name != key and name not in all_records],
+                          elapsed_s=perf_counter()-start, reduction_s=0.), pending_sign=pending_sign)
+
+            derivative_cache[bound] = lateral.linearize(
+                evaluator, record["condition"], record["state"], policy=policy, identity=identity,
+                trim_sha256=trim_hash, producer=key, checkpoint=checkpoint if save else None)
+        return with_derivatives(record, before, derivative_cache[bound])
 
     for row in dispatch_rows():
         key = row["id"]
@@ -638,7 +716,8 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                     estimate = dict(estimate, seed_role="unused",
                                     direct_reason="Reused a bound equivalent direct observation")
                 state = all_records[shared]["state"]
-            checks = _assess(row, state, quantities, travel, evaluator, inertia)
+            if not _needs_derivatives(row, state, policy):
+                checks = _assess(row, state, quantities, travel, evaluator, inertia)
         if estimate is not None and shared is None:
             state = dict(state, reduction_estimate=estimate)
         if routine and shared is None and hasattr(evaluator, "describe_state"):
@@ -662,6 +741,8 @@ def run_mission(mission, evaluator, *, scope=None, prior=None, quantities=None, 
                       stall_eligibility=eligibility, started_s=begin-start, completed_s=end-start, elapsed_s=end-begin)
         if estimate is not None and shared is not None:
             record["reduction_estimate"] = estimate
+        if _needs_derivatives(row, state, policy):
+            record = cruise_record(record, before)
         records[key] = all_records[key] = record
         if observe:
             observe(record)
@@ -731,6 +812,7 @@ def merge_mission_batches(mission, batches, *, require_complete=True, roster=Non
             raise ValueError(f"Roll setting used a different common-travel basis: {record['id']}")
     if any(state_hash(record) is None for record in ordered.values()):
         raise ValueError("Mission batch observation evidence does not match its digest")
+    _derivative_cache(ordered, identity, identity_data["solver"].get("profile_derivatives"), merging=True)
     report = _report(mission, roster, ordered, quantities, guards, routine=routine)
     return dict(schema=first["schema"], identity=identity, identity_data=identity_data, records=ordered,
                 omitted=omitted, worker_elapsed_s=[batch.get("elapsed_s") for batch in batches],

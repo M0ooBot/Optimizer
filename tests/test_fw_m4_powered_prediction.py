@@ -82,7 +82,7 @@ def test_powered_first_pass_correction_exhaustion_and_gap(drags, expected, check
         assert outcome["status"] == "unresolved"
         assert outcome["power"] is None
     if expected == "support-gap":
-        assert outcome["aero_status"] == "supported"
+        assert outcome["aero_status"] == "unresolved"
 
 
 def test_delivered_available_thrust_is_checked_before_insufficient_outcome():

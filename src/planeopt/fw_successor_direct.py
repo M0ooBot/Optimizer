@@ -9,9 +9,10 @@ import numpy as np
 
 from .atmosphere import Atmosphere
 from .fw_successor_avl import enrich_avl
+from .fw_successor_derivatives import derivative_policy
 from .fw_successor_direct_avl import DirectAVLSession
 from .fw_successor_native import _budget, prepare_native
-from .fw_successor_profile import PRIMARY_WINDOW, SENSITIVITY_WINDOW, _policy, run_profile
+from .fw_successor_profile import PRIMARY_WINDOW, SENSITIVITY_WINDOW, _policy, body_to_stability, run_profile
 from .mvp_evaluate import _mass_setup, _power_installation, _read_bound_inputs, hand_launch_policy
 from .mvp_flight import GRAVITY, ThrustInstallation, _forward_up
 
@@ -53,6 +54,7 @@ class DirectEvaluator:
         self.mission_bindings = dict(
             prepared.bindings, chordwise_panels=chords,
             profile=_policy(profile_window, legacy_hinge=legacy_hinge),
+            profile_derivatives=derivative_policy(),
             installation=prepared.geometry["installation"], auxiliary_power_w=auxiliary_power_w,
             max_trim_states=max_trim_states,
             native_session_policy="fresh per state" if fresh else "unsafe CPOML reuse diagnostic",
@@ -223,18 +225,35 @@ class DirectEvaluator:
         sign = np.array([-1, 1, -1])
         motor_forward, motor_up = _forward_up(force, alpha)
         total_moment = np.asarray(avl["moment"]["body_about_cg_nm"]) + motor_moment * sign
-        total_force = np.asarray(loads["totals"]["force_body_n"]) + force * sign
+        avl_force = np.asarray(loads["totals"]["force_body_n"])
+        total_force = avl_force + force * sign
         profile = run_profile(prepared, native, cutoff=self.cutoff, window=self.profile_window,
                               legacy_hinge=self.legacy_hinge) if with_profile else None
-        drag = profile["drag_budget"]["total_drag_n"] if profile else None
+        modeled_force = drag = axial = gap = None
+        omissions = ["Installation drag moments, propeller torque and slipstream"]
         lift = loads["totals"]["lift_n"]
         normal = lift + motor_up - weight * cos(radians(gamma))
-        axial = motor_forward - drag - weight * sin(radians(gamma)) if drag is not None else None
-        angle = radians(alpha)
-        modeled_force = None if drag is None else (
-            total_force + (loads["totals"]["drag_n"] - drag) * np.array([cos(angle), 0., sin(angle)])
-        ).tolist()
-        return dict(condition=dict(prepared.geometry["condition"]), status="supported", gap=None,
+        if profile is None:
+            omissions.append("Profile loads excluded for inviscid diagnostic")
+        elif profile["status"] != "complete":
+            gap = "Incomplete matched strip profile drag"
+            normal = lift = total_moment = None
+        else:
+            rotation = body_to_stability(alpha)
+            # Remove exactly the near-field axial component present in the body
+            # vector. AVL's independently rounded CDtot can differ by a few ulps
+            # of the printed coefficients.
+            near_drag = -float(rotation[0] @ avl_force)
+            induced = loads["totals"]["trefftz_induced_drag_n"]
+            aero_force = avl_force + (near_drag - induced) * rotation[0] + profile["force_body_n"]
+            total_moment += profile["moment_body_about_cg_nm"]
+            modeled = aero_force + force * sign
+            modeled_force = modeled.tolist()
+            drag = -float(rotation[0] @ aero_force)
+            lift = -float(rotation[2] @ aero_force)
+            normal = -float(rotation[2] @ modeled) - weight * cos(radians(gamma))
+            axial = float(rotation[0] @ modeled) - weight * sin(radians(gamma))
+        return dict(condition=dict(prepared.geometry["condition"]), status="unresolved" if gap else "supported", gap=gap,
                     loads=loads, avl=avl, profile=profile, counts=native.counts, state_id=self.session.operating_points,
                     alpha_deg=alpha, elevator_deg=elevator, aileron_deg=aileron, gamma_deg=gamma,
                     power=power, throttle=power.get("duty_fraction") if power else None,
@@ -243,10 +262,10 @@ class DirectEvaluator:
                     thrust_moment_body_nm=(motor_moment * sign).tolist(),
                     motor_forward_n=motor_forward, motor_up_n=motor_up,
                     force_body_n=total_force.tolist(), modeled_force_body_n=modeled_force,
-                    moment_body_nm=total_moment.tolist(),
-                    moment_omissions=["Profile and installation drag moments, propeller torque and slipstream"],
+                    moment_body_nm=total_moment.tolist() if total_moment is not None else None,
+                    moment_omissions=omissions,
                     modeled_drag_n=drag, lift_n=lift, normal_residual_n=normal,
-                    pitch_residual_nm=float(total_moment[1]), axial_excess_n=axial,
+                    pitch_residual_nm=float(total_moment[1]) if total_moment is not None else None, axial_excess_n=axial,
                     climb_rate_m_s=None,
                     **({"requested_thrust_n": power["requested_thrust_n"]}
                        if power and "requested_thrust_n" in power else {}))
@@ -262,8 +281,6 @@ class DirectEvaluator:
         captured = self._capture(condition, alpha_deg, elevator_deg, aileron_deg, p_rad_s, q_rad_s, beta_deg,
                                  r_rad_s, target_cl, None)
         result = self._forces(condition, captured, gamma_deg, thrust, power, with_profile)
-        if with_profile and result["modeled_drag_n"] is None and thrust:
-            return dict(result, status="unresolved", gap="Incomplete matched strip profile drag")
         if power and power["violations"]:
             return dict(result, status="unresolved", gap="Installed electrical limit violation")
         return result
@@ -337,12 +354,12 @@ class DirectEvaluator:
                     raise ValueError("Installed electrical or requested thrust limit violated")
                 if delivered_thrust and power:
                     power = dict(power, requested_thrust_n=None if mode == "full" else thrust)
-                if max_states is not None or delivered_thrust:
-                    pending = dict(alpha_deg=alpha, elevator_deg=pitch, gamma_deg=gamma, thrust_n=applied)
-                    if delivered_thrust and power:
-                        pending["requested_thrust_n"] = power["requested_thrust_n"]
-                    native_before = self.session.operating_points
-                result, alpha, pitch = self._trim_state(condition, mode, alpha, pitch, gamma, applied, power)
+                pending = dict(alpha_deg=alpha, elevator_deg=pitch, gamma_deg=gamma, thrust_n=applied)
+                if delivered_thrust and power:
+                    pending["requested_thrust_n"] = power["requested_thrust_n"]
+                native_before = self.session.operating_points
+                result, alpha, pitch = self._trim_state(condition, mode, alpha, pitch, gamma, applied, power,
+                                                        seed=not attempts)
                 attempt = {name: result[name] for name in (
                     "state_id", "alpha_deg", "elevator_deg", "gamma_deg", "thrust_n", "normal_residual_n",
                     "pitch_residual_nm", "axial_excess_n", "counts",
@@ -351,21 +368,19 @@ class DirectEvaluator:
                     attempt["requested_thrust_n"] = power["requested_thrust_n"]
                 attempts.append(attempt)
                 pending = None
+                if result["axial_excess_n"] is None:
+                    raise ValueError(result.get("gap") or "Incomplete matched strip profile drag")
                 normal, moment = result["normal_residual_n"], result["pitch_residual_nm"]
                 if abs(normal) > NORMAL_TOL_N or abs(moment) > PITCH_TOL_NM:
                     alpha, pitch = self._correct_angles(result)
                     continue
-                if mode == "off":
-                    return dict(result, mode=mode, attempts=attempts)
                 if travel:
                     margins = signed_pitch_travel_margins(result["elevator_deg"], travel)
                     result["signed_pitch_travel_margin_deg"] = margins
                     if min(margins.values()) < -1e-12:
                         raise ValueError(SIGNED_PITCH_STOP_GAP)
                 axial = result["axial_excess_n"]
-                if axial is None:
-                    raise ValueError("Incomplete matched strip profile drag")
-                if mode == "full":
+                if mode in ("off", "full"):
                     return dict(result, mode=mode, attempts=attempts)
                 if abs(axial) <= AXIAL_TOL_N:
                     if power is None:
@@ -397,20 +412,18 @@ class DirectEvaluator:
                               throttle=None)
             return dict(result, mode=mode, status="unresolved", gap=str(error), attempts=attempts)
 
-    def _trim_state(self, condition, mode, alpha, pitch, gamma, thrust, power):
+    def _trim_state(self, condition, mode, alpha, pitch, gamma, thrust, power, *, seed):
         speed, mass, _, air = self._inputs(condition)
         target_cl = (mass * GRAVITY * cos(radians(gamma))
                      / (.5 * air.rho * speed**2 * self.prepared.geometry["reference_dimensions"]["area_m2"]))
-        use_native_trim = mode == "off" and list(condition.get("native_reference_xyz_m", condition["cg_xyz_m"])) == list(
-            condition["cg_xyz_m"])
+        reference = condition.get("native_reference_xyz_m", condition["cg_xyz_m"])
+        use_native_trim = seed and mode == "off" and list(reference) == list(condition["cg_xyz_m"])
         captured = self._capture(condition, alpha, pitch, 0., 0., 0., 0., 0.,
                                  target_cl if use_native_trim else None, 0. if use_native_trim else None)
-        result = self._forces(condition, captured, gamma, thrust, power, False)
-        if abs(result["normal_residual_n"]) <= NORMAL_TOL_N and abs(result["pitch_residual_nm"]) <= PITCH_TOL_NM:
-            result = self._forces(condition, captured, gamma, thrust, power, True)
-            result["aero_status"] = "supported"
-        else:
-            result["aero_status"] = "unresolved"
+        result = self._forces(condition, captured, gamma, thrust, power, True)
+        balanced = (result["axial_excess_n"] is not None and abs(result["normal_residual_n"]) <= NORMAL_TOL_N
+                    and abs(result["pitch_residual_nm"]) <= PITCH_TOL_NM)
+        result["aero_status"] = "supported" if balanced else "unresolved"
         return result, result["alpha_deg"], result["elevator_deg"]
 
     def _correct_angles(self, result):

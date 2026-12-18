@@ -408,10 +408,11 @@ class DetailView(QScrollArea):
                     continue
                 band = governing["uncertainty_band"]
                 band_text = f" · model band {band[0]:.5g} to {band[1]:.5g}" if band else ""
+                method = f"{governing['method']}<br>" if governing.get("method") else ""
                 details = (
                     f"{governing['case_id']} · {governing['day']} · {governing['mass_case']} mass "
                     f"{_fmt(governing['mass_kg'], '.4g', ' kg')} · "
-                    f"{governing['placement']} · {governing['power_state']}<br>"
+                    f"{governing['placement']} · {governing['power_state']}<br>{method}"
                     f"{governing['quantity']} · {_fmt(governing['value'], '.5g')} "
                     f"{governing['units'] or ''} · limit {_fmt(governing['limit'], '.5g')} · "
                     f"margin {_fmt(governing['margin'], '+.5g')}{band_text}"

@@ -50,9 +50,9 @@ def scripted_evaluator(monkeypatch, measurements):
     return evaluator, commands
 
 
-def test_seedless_design_recovers_conditional_w3_without_claiming_power(monkeypatch):
+def test_seedless_design_cannot_claim_w3_without_profile_moment(monkeypatch):
     evaluator, commands = scripted_evaluator(monkeypatch, [
-        (-1.6, .15, None), (.015, -.003, None), (2.00133e-5, -7.35460e-6, None),
+        (-1.6, .15, .5), (.015, -.003, .5), (2.00133e-5, -7.35460e-6, None),
     ])
     correction = iter([(7.4, 19.5), (7.42256, 19.77053)])
     monkeypatch.setattr(evaluator, "_correct_angles", lambda state: next(correction))
@@ -68,20 +68,18 @@ def test_seedless_design_recovers_conditional_w3_without_claiming_power(monkeypa
     assert ledger["power_lookups"] == len(evaluator.power.calls) == 2
     assert "seed" in ledger["recovery_reason"]
     assert result["status"] == "unresolved"
-    assert result["aero_status"] == "supported"
+    assert result["aero_status"] == "unresolved"
     assert result["gap"] == "Incomplete matched strip profile drag"
     assert result["axial_excess_n"] is None
     assert result["power"] is None
     assert result["attempted_power"]["thrust_n"] == .8
     assert result["electrical_power_w"] is None
     w3 = _assess(DESIGN_ROW, result, QUANTITIES, TRAVEL, evaluator, None)["W3"]
-    assert w3["assessment"] == "fail"
-    assert w3["conditional"] is True
-    assert w3["worst_margin"] == pytest.approx(-15.103863333333335)
+    assert w3["assessment"] == "unresolved"
 
 
 def test_seedless_warm_retains_the_trial_and_followup_bound_gap(monkeypatch):
-    evaluator, commands = scripted_evaluator(monkeypatch, [(-1.66402, .15385988012422358, None)])
+    evaluator, commands = scripted_evaluator(monkeypatch, [(-1.66402, .15385988012422358, .5)])
     monkeypatch.setattr(evaluator, "_correct_angles", lambda state: (8., 21.))
     row = dict(DESIGN_ROW, id="warm-high.launch.initial.level")
 
@@ -165,7 +163,7 @@ def test_unusable_supported_seed_keeps_prediction_work_and_recovers(monkeypatch,
     assert result["direct_evaluations"] == evaluator.counts["operating_points"] == 1
 
 
-def test_incomplete_drag_can_still_seed_a_supported_aerodynamic_prediction(monkeypatch):
+def test_incomplete_drag_can_seed_a_prediction_but_cannot_verify_it(monkeypatch):
     evaluator, commands = scripted_evaluator(monkeypatch, [(0., 0., None)])
     initial = seed(None)
 
@@ -177,7 +175,7 @@ def test_incomplete_drag_can_still_seed_a_supported_aerodynamic_prediction(monke
     assert ledger["predictions"][0]["purpose"] == "support"
     assert "recovery_reason" not in ledger
     assert len(commands) == 1
-    assert result["aero_status"] == "supported"
+    assert result["aero_status"] == "unresolved"
     assert result["status"] == "unresolved"
 
 
@@ -209,16 +207,19 @@ def test_applied_thrust_drives_loads_and_correction_with_a_distinct_setpoint(mon
         evaluator.session.operating_points += 1
         forces, moments = installation.loads([delivered[-1]], cg)
         _, motor_up = _forward_up(forces[0], alpha)
+        body = direct.body_to_stability(alpha).T @ [-.2, 0., motor_up-weight]
         native = SimpleNamespace(counts={}, loads={
             "state": dict(alpha_deg=alpha, pitch_deg=pitch, roll_deg=0., cg_xyz_m=cg, weight_n=weight),
-            "totals": dict(force_body_n=[0., 0., -weight], drag_n=drag, lift_n=weight-motor_up),
+            "totals": dict(force_body_n=body.tolist(), drag_n=.2, trefftz_induced_drag_n=.1, lift_n=weight-motor_up),
         })
-        avl = {"moment": {"body_about_cg_nm": [0., -moments[0][1], 0.]}}
+        avl = {"moment": {"body_about_cg_nm": [0., -moments[0][1] + .002, 0.]}}
         return prepared, native, avl
 
     monkeypatch.setattr(evaluator.power, "operating_point", offset_power)
     monkeypatch.setattr(evaluator, "_capture", capture)
-    monkeypatch.setattr(direct, "run_profile", lambda *args, **kwargs: {"drag_budget": {"total_drag_n": drag}})
+    monkeypatch.setattr(direct, "run_profile", lambda *args, **kwargs: dict(
+        status="complete", force_body_n=direct.body_to_stability(10.)[0] * (.1 - drag),
+        moment_body_about_cg_nm=[0., -.002, 0.]))
     if recovery:
         result = trim_powered(evaluator, DESIGN_ROW, None, recover_seedless=True, travel=TRAVEL)
     else:
@@ -227,6 +228,8 @@ def test_applied_thrust_drives_loads_and_correction_with_a_distinct_setpoint(mon
     forward_per_n, _ = _forward_up(installation.axes[0], 10.)
     second_setpoint = drag / forward_per_n
     assert result["status"] == "supported"
+    assert result["pitch_residual_nm"] == pytest.approx(0.)
+    assert result["modeled_drag_n"] == pytest.approx(drag)
     assert [call[2] for call in evaluator.power.calls] == pytest.approx([None, .8, second_setpoint])
     assert result["requested_thrust_n"] == pytest.approx(second_setpoint)
     assert result["thrust_n"] == pytest.approx(second_setpoint + .004)

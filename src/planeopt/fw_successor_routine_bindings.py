@@ -165,6 +165,7 @@ def check_binaries(bindings):
 
 
 def model_bindings():
+    from .fw_successor_derivatives import derivative_policy
     from .fw_successor_m2 import reference_identities
     from .fw_successor_runtime import vsm_availability
 
@@ -172,6 +173,7 @@ def model_bindings():
     vsm, reason = vsm_availability()
     return {
         "profile": profile,
+        "profile_derivatives": derivative_policy(),
         "vsm": {"status": "available", "solver": vsm} if vsm else {"status": "unavailable", "reason": reason},
         "versions": {name: version(name) for name in ("aerosandbox", "numpy", "scipy", "neuralfoil")},
     }
