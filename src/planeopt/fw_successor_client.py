@@ -2,11 +2,12 @@
 
 import argparse
 import asyncio
+from collections import deque
 import json
 from math import isfinite
 from pathlib import Path
 import sys
-from threading import Event
+from threading import Event, Lock
 from time import perf_counter
 
 from .fw_successor_store import M2_CURVES, STRIP_CURVE, read_successor_curve, read_successor_run
@@ -31,11 +32,35 @@ async def submit_successor(design, revision, catalog_dir, evaluating, *, capture
         if on_event is not None:
             on_event({**message, "received_s": received})
 
-    result = await run_successor_request(
-        design, revision, catalog_dir, evaluating, capture=capture,
-        event=lambda message: loop.call_soon_threadsafe(deliver, message),
-        **{"started": started, **service_options},
-    )
+    pending = deque()
+    gate = Lock()
+
+    def deliver_next():
+        if pending is not None:
+            deliver(pending.popleft())
+
+    def enqueue(message):
+        with gate:
+            if pending is not None:
+                pending.append(message)
+                loop.call_soon_threadsafe(deliver_next)
+
+    try:
+        result = await run_successor_request(
+            design, revision, catalog_dir, evaluating, capture=capture, event=enqueue,
+            **{"started": started, **service_options},
+        )
+    finally:
+        with gate:
+            remaining, pending = pending, None
+    # A fast worker may finish before the loop runs its queued callbacks.
+    # Drain on success without introducing a cancellation point after commit.
+    for message in remaining:
+        try:
+            deliver(message)
+        except (Exception, asyncio.CancelledError) as error:
+            # Preserve the scheduled callback's error handling on this fast path.
+            loop.call_exception_handler({"message": "Successor event callback failed", "exception": error})
     deliver(dict(event="result", provisional=False, result=result))
     return dict(result=result, receipt_s=receipt_s)
 

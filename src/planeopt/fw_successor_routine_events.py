@@ -158,6 +158,9 @@ class RoutineEvents:
         elif event == "native_reused":
             source_case = row.get("source_id") or row.get("shared_from") or row.get("source")
             sources = self.returned_sources.get(source_case, [])
+            # Signed cruise cases run after trim. A grid alias shares the trim, never the final sign.
+            if (point := row.get("source_operating_point")) is not None:
+                sources = [key for key in sources if self.started_attempts[key].get("operating_point") == point]
             if sources:
                 source = sources[-1]
                 self.alias_sources[case] = source

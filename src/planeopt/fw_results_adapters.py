@@ -665,6 +665,29 @@ def _routine_unparsed_attempt(route, record, case_id, native):
                and row.get("lattice_sha256") == native.get("airplane.avl") for row in events)
 
 
+def _derivative_attempt(mission, owner, state_id):
+    """Locate a separately charged CG baseline or signed case, never the shared trim."""
+    evidence = mappings(owner.get("profile_derivatives"))
+    if not evidence or evidence.get("producer") != owner.get("id"):
+        return None
+    samples = [evidence.get("baseline"), *mappings(evidence.get("signs")).values()]
+    matches = [row for row in samples if mappings(row).get("native_calls") == 1
+               and row.get("state_id") == state_id]
+    if not matches:
+        return None
+    binding = mappings(evidence.get("binding"))
+    digest = saved_fingerprint(evidence)
+    checks = mappings(owner.get("checks"))
+    identity = mission.get("identity")
+    if (len(matches) != 1 or not isinstance(identity, str) or not SHA256.fullmatch(identity)
+            or binding.get("mission_identity") != identity
+            or binding.get("trim_sha256") != mappings(owner.get("observation_hashes")).get("full")
+            or any(mappings(checks.get(key)).get("profile_derivatives_sha256") != digest
+                   for key in ("W6", "W12"))):
+        raise EvidenceError("Saved lateral observation does not match its cruise trim and checks")
+    return matches[0]
+
+
 def mission_raw(route, record, descriptor):
     """Check the requested artifact against its captured state and owning case."""
     case_id = descriptor["case_id"]
@@ -673,8 +696,10 @@ def mission_raw(route, record, descriptor):
         raise EvidenceError("Invalid saved attempt ID")
     state_id = int(attempt_id)
     case = _checked_mission_case(record, route, case_id)
+    mission = mission_data(record)
+    owner = mission["records"][case_id]
     attempt_book = mappings(mappings(mission_evidence(record).get(case_id)).get("attempts"))
-    declared_count = mappings(case.get("counts")).get("operating_points")
+    declared_count = mappings(owner.get("counts")).get("operating_points")
     if declared_count is not None and len(attempt_book) != declared_count:
         raise EvidenceError("Saved attempts do not match the owning case")
     capture = mappings(attempt_book.get(attempt_id))
@@ -684,8 +709,12 @@ def mission_raw(route, record, descriptor):
         raise EvidenceError("Saved raw artifact does not match its indexed attempt")
 
     final = case["state"]
-    expected = final if final.get("state_id") == state_id else next(
-        (row for row in final.get("attempts", []) if row.get("state_id") == state_id), None)
+    # A reused grid point can have the same worker-local number as a cruise sign.
+    derivative = _derivative_attempt(mission, owner, state_id)
+    expected = derivative
+    if expected is None and case["id"] == case_id:
+        expected = final if final.get("state_id") == state_id else next(
+            (row for row in final.get("attempts", []) if row.get("state_id") == state_id), None)
     if expected is None:
         if (_is_routine(record) and not capture.get("state") and not capture.get("intermediate_states")
                 and _routine_unparsed_attempt(route, record, case_id, native)):
@@ -712,7 +741,10 @@ def mission_raw(route, record, descriptor):
         hashes = mappings(mappings(saved.get("avl")).get("source_sha256"))
         if hashes.get(artifact) != raw_key or any(native.get(name) != digest for name, digest in hashes.items()):
             continue
-        if expected is final:
+        if derivative is not None:
+            if hashes != derivative.get("source_sha256"):
+                continue
+        elif expected is final:
             final_hashes = mappings(mappings(final.get("avl")).get("source_sha256"))
             if final_hashes.get(artifact) != raw_key:
                 continue

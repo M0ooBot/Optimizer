@@ -90,6 +90,8 @@ class WorkContext:
             artifact_sink=self.capture_native, state_sink=self.capture_state,
         )
         Finalize(self.evaluator, self.evaluator.close, exitpriority=10)
+        self.evaluator.session.attempt_sink = self.prepare_attempt
+        self.evaluator.checkpoint_derivatives = self.checkpoint_derivatives
         self.evaluator.mission_bindings.update(routine_policy=options["configuration"],
                                                native_diagnostics=options["diagnostics"])
         if "optional_policy" in options:
@@ -97,7 +99,26 @@ class WorkContext:
         self.rows = {row["id"]: row for row in roster}
 
     def trace_avl(self, value):
+        if value["event"] == "avl_start":
+            self.attempts[value["operating_point"]] = dict(native=self.prepared_decks)
+            if self.trim_descriptor is not None:
+                value = dict(value, pending_native=self.prepared_decks)
         self.events.put(dict(value, at=perf_counter(), case_id=self.case_id, method="avl"))
+
+    def prepare_attempt(self, number, decks):
+        # Charge only when the process starts, even if the deadline expires while saving inputs.
+        self.prepared_decks = {name: put_evidence(self.root, data) for name, data in decks.items()}
+
+    def checkpoint_derivatives(self, batch, *, pending_sign=None):
+        """Publish only completed signs. The fixed trim is immutable and stored once."""
+        key = self.case_id
+        row = batch["records"][key]
+        if self.trim_descriptor is None:
+            self.trim_descriptor = put_evidence(self.root, row["state"])
+        compact = dict(batch, records={key: dict(row, state=self.trim_descriptor)})
+        saved = put_evidence(self.root, dict(batch=compact, attempts=self.attempts,
+                                             pending_sign=pending_sign, worker=os.getpid()))
+        self.events.put(dict(event="derivative_checkpoint", at=perf_counter(), case_id=key, saved=saved))
 
     def capture_native(self, number, artifacts):
         self.attempts.setdefault(number, {})["native"] = {
@@ -115,6 +136,7 @@ class WorkContext:
         # A prior worker's other assignments must not affect work counts for this case.
         self.evaluator._available.clear()
         self.attempts = {}
+        self.trim_descriptor = None
         begin = perf_counter()
         reduction = None
         if switches:

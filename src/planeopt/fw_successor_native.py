@@ -245,7 +245,7 @@ def _run(prepared, directory, cutoff, on_invocation, on_before_invocation, *, fi
                 raise
     native_s = perf_counter() - started
     if process.returncode:
-        diagnostics = (directory / "stderr.txt").read_text(errors="replace")[-500:]
+        diagnostics = (directory / "stderr.txt").read_text(encoding="utf-8", errors="replace")[-500:]
         raise RuntimeError(f"AVL exited with code {process.returncode}. {diagnostics}")
     artifacts = {path.name: path.read_bytes() for path in directory.iterdir()}
     artifacts["commands.txt"] = deck

@@ -3,13 +3,13 @@
 from hashlib import sha256
 from importlib.metadata import version
 import json
-from math import fsum, isclose, isfinite
+from math import cos, fsum, isclose, isfinite, radians, sin
 from time import perf_counter
 
 import numpy as np
 
 from .atmosphere import Atmosphere
-from .fw_successor_native import _budget, _native_strips, _totals
+from .fw_successor_native import _body_strips, _budget, _native_strips, _totals
 from .reference import NEURALFOIL_MODEL_SIZE
 
 
@@ -34,7 +34,9 @@ def _policy(window, *, legacy_hinge=False):
                  confidence_floor=CONFIDENCE_FLOOR, ncrit=9., xtr_upper=1., xtr_lower=1.,
                  geometry="physical trailing-edge deformation in exported chord frame",
                  hinge_mapping="inboard rib fraction" if legacy_hinge else "straight hinge in local strip chord",
-                 reynolds="streamwise, nearest integer")
+                 reynolds="local onset speed, streamwise chord, nearest integer",
+                 loads="quarter-chord-v2", velocity="freestream + body rotation about installed CG, no downwash",
+                 lift="STRP cl at freestream dynamic pressure, matched at local dynamic pressure")
     model["sha256"] = sha256(json.dumps(model, sort_keys=True).encode()).hexdigest()
     return model
 
@@ -177,18 +179,55 @@ def _effective_section(sections, index, blend, controls):
         raise ValueError(f"could not construct section: {error}") from error
 
 
-def _coverage_and_drag(rows, induced, cd_vis):
+def body_to_stability(alpha_deg):
+    angle = radians(alpha_deg)
+    c, s = cos(angle), sin(angle)
+    return np.array([[c, 0., s], [0., 1., 0.], [-s, 0., c]])
+
+
+def _strip_flow(body, xyz, chord, area, cl, cg, freestream, omega, speed, q):
+    """Reconcile FSB and STRP before changing the pressure used for the section lookup."""
+    if body is None or not np.allclose(body[1:6], [xyz[0] + chord / 4, *xyz[1:], chord, area],
+                                       rtol=0., atol=2e-5):
+        raise ValueError("Unmatched AVL FSB and STRP profile geometry or strip ID")
+    # AVL 3.52 aero.f defines ULIFT by crossing the stream with the unswept
+    # strip span. In body coordinates the stream is opposite aircraft velocity.
+    dihedral = radians(body[6])
+    direction = np.cross(-freestream, [0., cos(dihedral), -sin(dihedral)])
+    direction /= np.linalg.norm(direction)
+    fsb_lift = float(q * area * (direction @ body[8:11]))
+    target = q * area * cl
+    # FSB coefficients are printed to five significant digits (G12.5).
+    if not isclose(fsb_lift, target, abs_tol=2e-5 * q * area, rel_tol=1e-4):
+        raise ValueError("AVL FSB force and STRP freestream lift normalization disagree")
+    arm = (body[1:4] - cg) * [-1, 1, -1]
+    velocity = freestream + np.cross(omega, arm)
+    local_speed = float(np.linalg.norm(velocity)) if omega.any() else speed
+    local_q = q * (local_speed / speed)**2
+    if not isfinite(local_q) or local_q <= 0:
+        raise ValueError("Invalid local onset speed")
+    return dict(quarter_chord_xyz_m=body[1:4], arm_body_m=arm.tolist(),
+                velocity_body_m_s=velocity.tolist(), speed_m_s=local_speed, q_pa=local_q,
+                strp_cl=cl, target_lift_n=target, fsb_lift_n=fsb_lift, target_cl=cl * (q / local_q))
+
+
+def _coverage_and_drag(rows, induced, cd_vis, rotation):
     area = fsum(row["area_m2"] for row in rows)
     supported = [row for row in rows if row["profile_drag_n"] is not None]
     known_area = fsum(row["area_m2"] for row in supported)
     known_drag = fsum(row["profile_drag_n"] for row in supported)
+    force = np.sum([row["force_body_n"] for row in supported], axis=0) if supported else np.zeros(3)
+    moment = np.sum([row["moment_body_about_cg_nm"] for row in supported], axis=0) if supported else np.zeros(3)
+    axial_drag = -float(rotation[0] @ force)
     complete = bool(rows) and len(supported) == len(rows)
     valid_induced = isfinite(induced) and induced >= 0.
     no_duplication = isfinite(cd_vis) and abs(cd_vis) <= 1e-9
     supported_budget = complete and valid_induced and no_duplication
     coverage = dict(total_strips=len(rows), supported_strips=len(supported), total_area_m2=area,
                     supported_area_m2=known_area, area_fraction=known_area / area if area else 0.,
-                    complete=complete, missing_strip_ids=[row["strip_id"] for row in rows if row["profile_drag_n"] is None])
+                    complete=complete, missing_strip_ids=[row["strip_id"] for row in rows if row["profile_drag_n"] is None],
+                    missing_strip_reasons=[dict(strip_id=row["strip_id"], reason=row["reason"])
+                                           for row in rows if row["profile_drag_n"] is None])
     reasons = []
     if not complete:
         reasons.append("incomplete section profile support")
@@ -201,9 +240,13 @@ def _coverage_and_drag(rows, induced, cd_vis):
                   installation_drag_n=None,
                   tip_blend_and_fin_profile_drag_n=fsum(row["profile_drag_n"] for row in supported
                                              if row["region"] == "tip_blend_or_fin") if complete else None,
-                  total_drag_n=known_drag + induced if supported_budget else None,
+                  axial_profile_drag_n=axial_drag if complete else None,
+                  total_drag_n=axial_drag + induced if supported_budget else None,
                   supports_dependent_power=supported_budget, reasons=reasons, omissions=list(OMISSIONS))
-    return coverage, budget
+    return dict(coverage=coverage, drag_budget=budget, known_force_body_n=force.tolist(),
+                known_moment_body_about_cg_nm=moment.tolist(),
+                force_body_n=force.tolist() if supported_budget else None,
+                moment_body_about_cg_nm=moment.tolist() if supported_budget else None)
 
 
 def run_profile(prepared, native_result, *, cutoff=None, window=PRIMARY_WINDOW, legacy_hinge=False):
@@ -227,7 +270,23 @@ def run_profile(prepared, native_result, *, cutoff=None, window=PRIMARY_WINDOW, 
                            rel_tol=1e-12, abs_tol=1e-12)
             or not isclose(speed, float(prepared.avl.op_point.velocity), rel_tol=1e-12)):
         raise ValueError("native loads disagree with AVL totals or the bound flow state")
-    mach = speed / float(air.asb().speed_of_sound())
+    sound_speed = float(air.asb().speed_of_sound())
+    cg = np.asarray(state["cg_xyz_m"], dtype=float)
+    rotation = body_to_stability(alpha)
+    op = prepared.avl.op_point
+    # Use the bound commands after checking AVL's rounded FT output. Reading
+    # rates back from F10.5 would quantize the signed derivative steps.
+    omega = np.array([op.p, op.q, op.r], dtype=float)
+    dims = prepared.geometry["reference_dimensions"]
+    rates = omega * [dims["span_m"], dims["chord_m"], dims["span_m"]] / (2. * speed)
+    if (cg.shape != (3,) or not np.isfinite(cg).all()
+            or not np.allclose([op.beta, *rates], [raw_totals[k] for k in ("Beta", "pb/2V", "qc/2V", "rb/2V")],
+                               atol=5.1e-6, rtol=0.)
+            or omega.any() and list(totals["reference_xyz_m"]) != cg.tolist()):
+        raise ValueError("Invalid profile CG or inconsistent AVL sideslip, rates or rotation reference")
+    beta = radians(op.beta)
+    freestream = speed * (rotation.T @ [cos(beta), sin(beta), 0.])
+    body = _body_strips(native_result.artifacts["body.txt"].decode("ascii"))
     name, sections, _, tip, _ = geometry = _wing_geometry(prepared, condition["fins"])
     strip_artifact = native_result.artifacts["strips.txt"]
     direct = _native_strips(strip_artifact.decode("ascii"))
@@ -245,12 +304,14 @@ def run_profile(prepared, native_result, *, cutoff=None, window=PRIMARY_WINDOW, 
                 raise ValueError("native loads disagree with machine-readable AVL strip geometry or coefficient fields")
             if not all(map(isfinite, (*xyz, chord, area, cl))) or min(chord, area) <= 0:
                 raise ValueError("invalid native profile strip geometry or strip demand")
-            reynolds = float(air.reynolds(speed, chord))
+            flow = _strip_flow(body.pop(identifier, None), xyz, chord, area, cl, cg, freestream, omega, speed, q)
+            reynolds = float(air.reynolds(flow["speed_m_s"], chord))
+            mach = flow["speed_m_s"] / sound_speed
             query_re = round(reynolds)
             side = "right" if xyz[1] > 0 else "left"
             row = dict(strip_id=identifier, surface=surface, side=side, leading_edge_xyz_m=xyz,
                        region="tip_blend_or_fin" if abs(xyz[1]) > tip else "wing",
-                       area_m2=area, chord_m=chord, target_cl=cl, mach=mach, reynolds=reynolds,
+                       area_m2=area, chord_m=chord, **flow, mach=mach, reynolds=reynolds,
                        query_reynolds=query_re, section_cd=None, profile_drag_n=None)
             rows.append(row)
             try:
@@ -269,10 +330,10 @@ def run_profile(prepared, native_result, *, cutoff=None, window=PRIMARY_WINDOW, 
                     section_cache[key] = _effective_section(sections, index, fraction, controls)
                 foil, digest = section_cache[key]
                 row["contour_sha256"] = digest
-                demands.append((identifier, foil, digest, query_re, mach, cl))
+                demands.append((identifier, foil, digest, query_re, mach, row["target_cl"]))
             except ValueError as error:
                 row["reason"] = str(error)
-    if next(observed, None) is not None:
+    if next(observed, None) is not None or body:
         raise ValueError("extra native profile strips")
     prepared_at = perf_counter()
     matches, counts = _match_sections(demands, cutoff=cutoff, window=window)
@@ -280,16 +341,20 @@ def run_profile(prepared, native_result, *, cutoff=None, window=PRIMARY_WINDOW, 
     for row in rows:
         row.update(matches.get(row["strip_id"], {}))
         if row["section_cd"] is not None:
-            row["profile_drag_n"] = q * row["area_m2"] * row["section_cd"]
-    coverage, budget = _coverage_and_drag(rows, totals["trefftz_induced_drag_n"], totals["coefficients"]["CDvis"])
+            drag = row["q_pa"] * row["area_m2"] * row["section_cd"]
+            force = -drag * np.asarray(row["velocity_body_m_s"]) / row["speed_m_s"]
+            row.update(profile_drag_n=drag, force_body_n=force.tolist(),
+                       moment_body_about_cg_nm=np.cross(row["arm_body_m"], force).tolist())
+    integrated = _coverage_and_drag(rows, totals["trefftz_induced_drag_n"], totals["coefficients"]["CDvis"], rotation)
     _budget(cutoff)
-    condition = dict(condition, alpha_deg=alpha, pitch_deg=pitch, roll_deg=roll, q_pa=q, mach=mach)
+    condition = dict(condition, alpha_deg=alpha, pitch_deg=pitch, roll_deg=roll, q_pa=q, mach=speed / sound_speed,
+                     beta_deg=op.beta, omega_body_rad_s=omega.tolist())
     return dict(
-        schema="fw-successor-profile-v1", status="complete" if budget["supports_dependent_power"] else "unsupported",
+        schema="fw-successor-profile-v2", status="complete" if integrated["force_body_n"] is not None else "unsupported",
         policy=_policy(window, legacy_hinge=legacy_hinge), condition=condition, counts=counts,
-        coverage=coverage, drag_budget=budget,
+        **integrated, reference_xyz_m=cg.tolist(), axes=dict(body="forward, right, down", geometry="aft, right, up"),
         source_sha256={name: sha256(native_result.artifacts[name]).hexdigest()
-                       for name in ("strips.txt", "totals.txt", "airplane.avl")},
+                       for name in ("strips.txt", "body.txt", "totals.txt", "airplane.avl")},
         warnings=["MH45 clean-section evidence shows potential low-Reynolds-number drag underprediction. "
                   "Confidence qualifies model support and does not quantify aircraft drag accuracy."],
         strips=rows, timing_s=dict(preparation=prepared_at - started, neuralfoil_match=matched_at - prepared_at,

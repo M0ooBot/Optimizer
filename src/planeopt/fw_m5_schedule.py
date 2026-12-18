@@ -97,6 +97,12 @@ def cruise_parent_ids(roster):
     return {row["seed"] for row in roster if row["id"] in cruise and row["mode"] != "off" and row["seed"] in cruise}
 
 
+def routine_producer_order(roster, opening):
+    """When both are pending, let cruise produce the trim and derivatives for a grid alias."""
+    priority = {key: index for index, key in enumerate(opening)}
+    return sorted(roster, key=lambda row: (row["phase"] != "cruise", priority.get(row["id"], len(opening))))
+
+
 def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers, memory_mib,
                     switches, emit, drain, flow_enabled=True, verify_alias=None, immediate_alias=True,
                     prioritize_cg=False, earlier_cruise_parents=False, roster=None, opening=(), scope=None,
@@ -153,7 +159,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         trace[key] = dict(kind=kind, dependencies=sorted(dependencies), priority=priority, memory_mib=cost)
 
     producers = {}
-    ordered_roster = sorted(roster, key=lambda row: opening_priority.get(row["id"], 0)) if routine else roster
+    ordered_roster = routine_producer_order(roster, opening) if routine else roster
     for row in ordered_roster:
         key = row["id"]
         if key not in scoped:
@@ -172,7 +178,8 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 producer = producers.setdefault(_state_key(row, routine=routine), key)
                 if producer != key:
                     dependencies.add(producer)
-                    reused = True
+                    # A grid trim alone does not provide the cruise perturbation pairs.
+                    reused = row["phase"] != "cruise" or phases[producer] == "cruise"
                     # Cruise checks may depend on installed inertia and reserve energy.
                     # The other phases assess shared state using declared inputs alone.
                     if immediate_alias and (routine or row["phase"] != "cruise"):
@@ -284,7 +291,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             row = records[key]
             if row["execution"] == "reused":
                 emit(event="native_reused", at=perf_counter(), case_id=key, work_id=row["shared_from"],
-                     source_id=row["shared_from"])
+                     source_id=row["shared_from"], source_operating_point=row["state"].get("state_id"))
             final_estimate = None
             if experimental_roll is not None and row["phase"] == "roll":
                 if row["execution"] == "estimate-only":
@@ -292,9 +299,12 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 else:
                     experimental_roll.retract(key, reason="Direct roll evidence superseded a provisional estimate",
                                               at=perf_counter(), emit=emit, finalize=True)
+            from .fw_successor_routine_report import derivative_gap
+
+            gap = derivative_gap(row)
             emit(event="case_accounted", at=perf_counter(), case_id=key, phase=row["phase"],
                  status=row["state"]["status"], execution=row["execution"], counts=row["counts"],
-                 reason=row["state"].get("gap"),
+                 reason=row["state"].get("gap") or gap, **({"support": "unresolved"} if gap else {}),
                  **({"estimate_observation_id": final_estimate} if final_estimate is not None else {}),
                  **({"observation_sha256": row["observation_hashes"]["full"]}
                     if experimental_roll is not None and row["phase"] == "launch" else {}))
@@ -309,12 +319,18 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     def forward_alias(key):
         started = perf_counter()
         producer = aliases[key]
-        local_prior = dict(prior_evidence(), records={producer: records[producer]})
-        source = records[producer]
+        # With a prior grid result the cruise worker owns the signs but shares the trim.
+        trim_id = records[producer]["shared_from"] or producer
+        source = records[trim_id]
+        local_prior = dict(prior_evidence(), records={trim_id: source, producer: records[producer]})
         if source["execution"] != "dispatched":
             raise ValueError(f"Exact alias has no dispatched source: {key}")
         if verify_alias is not None:
-            verify_alias(source, evidence[producer])
+            # Let the verifier reject empty current evidence. Never replace it with an older copy.
+            paths = evidence if trim_id in evidence else (prior or {}).get("evidence", {})
+            if trim_id not in paths:
+                raise ValueError(f"Missing source artifacts for exact alias verification: {trim_id}")
+            verify_alias(source, paths[trim_id])
         binding = local_prior["identity_data"]
         evaluator = SimpleNamespace(mission_bindings=binding["solver"])
         reduction = build_reduction(
@@ -326,13 +342,13 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                             roster=roster if routine else None, routine=routine,
                             inertia=(lambda condition: condition.get("inertia_kg_m2")) if routine else None)
         row = batch["records"][key]
-        if row["execution"] != "reused" or row["shared_from"] != producer or row["counts"]:
+        if row["execution"] != "reused" or row["shared_from"] != trim_id or row["counts"]:
             raise ValueError(f"Exact alias did not reuse its source: {key}")
         record_case(key, batch, {key: dict(worker=None, case=None, attempts={}, missing_native=[])})
         del pending[key]
         completed = perf_counter()
         trace[key].update(ready_at=started, completed_at=completed, status="settled",
-                          shared_from=producer, interval_source="coordinator publication")
+                          shared_from=trim_id, interval_source="coordinator publication")
         state = row["state"]
         event = dict(event="case", at=completed, started=started, writes_s=0., case_id=key, phase=row["phase"],
                      worker=None, status=state["status"], execution="reused", counts={},

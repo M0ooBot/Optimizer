@@ -4,7 +4,7 @@ from collections import Counter
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from .fw_m5_schedule import MEMORY_MIB
+from .fw_m5_schedule import MEMORY_MIB, routine_producer_order
 from .fw_successor_direct import MAX_TRIM_STATES
 from .fw_successor_flow import ComparisonGap, PHASES, qualified_contour
 from .fw_successor_mission import fingerprint
@@ -85,18 +85,31 @@ def _opening(roster, mission, vsm_ready):
 
 
 def _aliases(roster, opening):
-    cases = {row["id"]: row for row in roster}
     producers = {}
     aliases = {}
-    for key in dict.fromkeys([*opening, *cases]):
-        row = cases.get(key)
-        if row is None or row["mode"] != "off" or row["dispatch_gap"]:
+    for row in routine_producer_order(roster, opening):
+        if row["mode"] != "off" or row["dispatch_gap"]:
             continue
+        key = row["id"]
         signature = ready_off_signature(row)
         source = producers.setdefault(signature, key)
         if source != key:
             aliases[key] = source
     return aliases
+
+
+def avl_case_limits(row, *, alias=False, trim_limit=MAX_TRIM_STATES):
+    """Separate ordinary direct checks from CG verification and the three signed pairs."""
+    eligible = not (alias or row["dispatch_gap"] or row["phase"] == "static")
+    cruise = eligible and row["phase"] == "cruise"
+    condition = row.get("condition", {})
+    reference = condition.get("native_reference_xyz_m")
+    off_cg = reference is not None and tuple(reference) != tuple(condition["cg_xyz_m"])
+    if row["phase"] == "roll":
+        trim_limit = ROLL_CALL_LIMIT
+    return dict(direct_points=trim_limit if eligible else 0,
+                profile_baseline_points=int(cruise and off_cg),
+                profile_signed_points=6 if cruise else 0)
 
 
 def _direct_cases(roster, aliases):
@@ -114,14 +127,8 @@ def _direct_cases(roster, aliases):
         if alias and alias not in dependencies:
             dependencies.append(alias)
         operation = _OPERATIONS[row["mode"]]
-        if row["phase"] == "roll":
-            cap = ROLL_CALL_LIMIT
-        elif row["phase"] == "static":
-            cap = 0
-        else:
-            cap = MAX_TRIM_STATES
-        if alias or row["dispatch_gap"]:
-            cap = 0
+        limits = avl_case_limits(row, alias=bool(alias))
+        cap = sum(limits.values())
         memory = MEMORY_MIB.get(row["mode"], MEMORY_MIB["powered"])
         cases.append(dict(
             case_id=key, category=row["phase"], mode=row["mode"], operation=operation,
@@ -129,6 +136,7 @@ def _direct_cases(roster, aliases):
             alias_of=alias, gap=row["dispatch_gap"],
             memory_mib=0 if alias or row["dispatch_gap"] else memory,
             max_native_invocations=cap, max_native_operating_points=cap,
+            avl_limits=limits, direct_recheck_avl_limits=avl_case_limits(row),
             **({"reason_code": "declared_case_gap"} if row["dispatch_gap"] else {}),
         ))
     return cases
@@ -247,6 +255,8 @@ def _counts(roster, direct, diagnostics, workers, memory_mib):
                             if scheduled_vsm else 0),
         max_native_operating_points=sum(case["max_native_operating_points"] for case in [*direct, *diagnostics]),
         trim_states_per_case=MAX_TRIM_STATES, direct_evaluations_per_roll=ROLL_CALL_LIMIT,
+        avl_limits={name: sum(case["avl_limits"][name] for case in direct)
+                    for name in ("direct_points", "profile_baseline_points", "profile_signed_points")},
         flow5_selections=sum(case["category"] == "flow5" and not case["gap"] for case in diagnostics),
     )
     totals = dict(

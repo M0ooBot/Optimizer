@@ -29,6 +29,12 @@ def declared_requirement(mission, check):
     return mission["requirement_ids"].get(_CRITERIA.get(check, check))
 
 
+def derivative_gap(row):
+    if missing := (row.get("profile_derivatives") or {}).get("missing"):
+        return "Incomplete cruise profile derivatives: " + ", ".join(missing)
+    return None
+
+
 def _case_result(planned, observed, diagnostics, omissions, partial):
     case_id = planned["case_id"]
     if case_id == "geometry":
@@ -52,6 +58,8 @@ def _case_result(planned, observed, diagnostics, omissions, partial):
         return "excluded", observed.get("dispatch_gap")
     if state.get("status") != "supported":
         return "unresolved", state.get("gap") or observed.get("dispatch_gap")
+    if gap := derivative_gap(observed):
+        return "unresolved", gap
     checks = observed.get("checks", {})
     if any(row.get("assessment") == "marginal" for row in checks.values()):
         return "marginal", None
@@ -77,8 +85,13 @@ def routine_cases(planned, runtime, *, partial):
         omitted = {**(runtime.get("omissions") or {}), **(runtime.get("invalidated") or {})}
         support, reason = _case_result(row, observed, diagnostics, omitted, partial)
         source = (observed or {}).get("shared_from") or case_id
+        producer = ((observed or {}).get("profile_derivatives") or {}).get("producer")
+        sources = [source] if observed else []
+        if producer and producer != source:
+            sources.append(producer)
         result.append({
-            **row, "support": support, "reason": reason, "source_ids": [source] if observed else [],
+            **row, "support": support, "reason": reason, "source_ids": sources,
+            **({"trim_source_id": source, "profile_derivative_source_id": producer} if producer else {}),
         })
     return result
 
@@ -115,16 +128,30 @@ def investigation_scope(plan, selected, previous):
                 pending.append(dependency)
     limits = plan["work_bounds"]
     attempts = dispatches = 0
-    for key in scope:
+    avl_limits = {}
+    producers = set()
+    # Like the ready queue, price a shared trim under cruise when that scope needs signs.
+    for key in sorted(scope, key=lambda key: by_id[key].get("category") != "cruise"):
         row = by_id[key]
         if not row.get("gap"):
+            if "direct_recheck_avl_limits" in row:
+                source = row.get("alias_of") or key
+                if source in producers:
+                    continue
+                producers.add(source)
             dispatches += 1
-            attempts += row.get("direct_recheck_native_limit", row["max_native_invocations"] or
-                                     (limits["trim_states_per_case"] if row.get("alias_of") else 0))
+            if "direct_recheck_avl_limits" in row:
+                for name, points in row["direct_recheck_avl_limits"].items():
+                    avl_limits[name] = avl_limits.get(name, 0) + points
+                    attempts += points
+            else:
+                attempts += row.get("direct_recheck_native_limit", row["max_native_invocations"] or
+                                         (limits["trim_states_per_case"] if row.get("alias_of") else 0))
     return list(scope), {
         "logical_cases": len(scope), "task_dispatches": dispatches,
         "native_processes_started": attempts, "max_native_operating_points": attempts,
         "native_retries_started": 0, "trim_states_per_case": limits["trim_states_per_case"],
+        **({"avl_limits": avl_limits} if avl_limits else {}),
     }
 
 
@@ -143,7 +170,8 @@ def investigations(plan, cases, observed):
             allowed.append({
                 "id": key, "case_id": key, "condition": case["condition"],
                 "prerequisites": _direct_dependencies(case), "missing_dependencies": scope[1:],
-                "work_bounds": {field: bounds[field] for field in ("native_processes_started", "logical_cases")},
+                "work_bounds": {field: bounds[field] for field in ("native_processes_started", "logical_cases",
+                                                                   "avl_limits") if field in bounds},
             })
         if allowed:
             entries.append(dict(id=identifier, title=title, cases=allowed))

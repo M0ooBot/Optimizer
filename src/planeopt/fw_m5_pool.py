@@ -24,13 +24,13 @@ def memory_capacity_mib():
     total, available = memory.total, memory.available
     group = Path("/sys/fs/cgroup")
     with suppress(OSError, ValueError, StopIteration):
-        relative = next(line.split("::", 1)[1] for line in Path("/proc/self/cgroup").read_text().splitlines()
-                        if line.startswith("0::"))
-        group = group / relative.lstrip("/")
-        limit_text = (group / "memory.max").read_text().strip()
+        relative = next(line[3:] for line in Path("/proc/self/cgroup").read_bytes().split(b"\n")
+                        if line.startswith(b"0::"))
+        group = group / os.fsdecode(relative.lstrip(b"/"))
+        limit_text = (group / "memory.max").read_text(encoding="ascii").strip()
         if limit_text != "max":
             limit = int(limit_text)
-            used = int((group / "memory.current").read_text())
+            used = int((group / "memory.current").read_text(encoding="ascii"))
             total = min(total, limit)
             available = min(available, max(0, limit-used))
     return total // 2**20, available // 2**20

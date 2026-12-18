@@ -87,6 +87,10 @@ def _case(requirement, row):
     else:
         links["directional"] = evidence_link
     check = row.get("checks", {}).get(requirement, {})
+    if "profile_derivatives_sha256" in check:
+        source = f"/records/{pointer}/profile_derivatives"
+        links.update(derivatives=f"{source}/combined", raw_ST=f"{source}/raw",
+                     profile_increments=f"{source}/increment", signed_observations=source)
     evidence = check.get("evidence", {})
     metrics = _direction_metrics(evidence) if requirement == "W6" else _dynamics_metrics(evidence)
     observed = check.get("assessment", "unresolved")
@@ -101,7 +105,8 @@ def _case(requirement, row):
                 reason=(check.get("reason") if observed != "unresolved" or not metrics
                         else "Supported cruise stability evidence unavailable") or
                        "Supported cruise stability evidence unavailable",
-                metrics=metrics, limiting=limiting, evidence_links=links)
+                metrics=metrics, limiting=limiting, evidence_links=links,
+                **({"method": check["method"]} if "method" in check else {}))
 
 
 def _summary(cases):
@@ -114,7 +119,7 @@ def _summary(cases):
     governing = min(supported, key=lambda row: (*_rank(row["limiting"]), row["case_id"]), default=None)
     if governing:
         fields = ("case_id", "day", "mass_case", "mass_kg", "placement", "power_state", "evidence_links")
-        governing = {key: governing[key] for key in fields} | governing["limiting"]
+        governing = {key: governing[key] for key in (*fields, "method") if key in governing} | governing["limiting"]
     return dict(assessment=assessment, counts=counts, governing=governing)
 
 

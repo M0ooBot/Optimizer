@@ -150,20 +150,20 @@ def server_identity(pid):
         exit_poll.register(pidfd, POLLIN)
         path = Path("/proc") / str(pid)
         def generation():
-            stat = (path / "stat").read_text().rsplit(") ", 1)[1].split()
+            stat = (path / "stat").read_bytes().rsplit(b") ", 1)[1].split()
             return (*map(int, stat[1:4]), int(stat[19]))
 
         initial = generation()
-        group = (path / "cgroup").read_text().strip()
+        group = (path / "cgroup").read_bytes().removesuffix(b"\n")
         checked = generation()
-        checked_group = (path / "cgroup").read_text().strip()
-        client_group = Path("/proc/self/cgroup").read_text().strip()
+        checked_group = (path / "cgroup").read_bytes().removesuffix(b"\n")
+        client_group = Path("/proc/self/cgroup").read_bytes().removesuffix(b"\n")
         if (initial != checked or checked != generation() or exit_poll.poll(0)
                 or initial[:3] != (os.getpid(), pid, pid)
-                or not group.startswith("0::") or "\n" in group or group != checked_group or group != client_group):
+                or not group.startswith(b"0::") or b"\n" in group or group != checked_group or group != client_group):
             raise ValueError("Original server process identity or cgroup could not be verified")
         return pidfd, exit_poll, {"pid": pid, "start_ticks": initial[3], "process_group": pid,
-                                  "cgroup": group.removeprefix("0::")}
+                                  "cgroup": os.fsdecode(group.removeprefix(b"0::"))}
     except BaseException:
         os.close(pidfd)
         raise

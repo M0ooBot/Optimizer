@@ -231,6 +231,9 @@ def trim_powered(evaluator, row, seed, *, fallback=None, travel=None, recover_se
                 "pitch_residual_nm", "axial_excess_n", "counts",
             )}
             attempts.append(dict(attempt, **requested))
+            if result["axial_excess_n"] is None:
+                result["aero_status"] = "unresolved"
+                return outcome("unresolved", "Incomplete matched strip profile drag", outcome="support-gap")
             balanced = (abs(result["normal_residual_n"]) <= NORMAL_TOL_N
                         and abs(result["pitch_residual_nm"]) <= PITCH_TOL_NM)
             result["aero_status"] = "supported" if balanced else "unresolved"
@@ -240,8 +243,6 @@ def trim_powered(evaluator, row, seed, *, fallback=None, travel=None, recover_se
                 result["signed_pitch_travel_margin_deg"] = margins
                 if min(margins.values()) < -1e-12:
                     return outcome("unresolved", SIGNED_PITCH_STOP_GAP, outcome="control-limit")
-            if axial is None and (balanced or mode != "full"):
-                return outcome("unresolved", "Incomplete matched strip profile drag", outcome="support-gap")
             if balanced and (mode == "full" or abs(axial) <= AXIAL_TOL_N):
                 fields = {} if mode == "full" else dict(available_power=available,
                                                        climb_rate_m_s=speed * sin(radians(gamma)))
@@ -254,8 +255,9 @@ def trim_powered(evaluator, row, seed, *, fallback=None, travel=None, recover_se
             initial = [result["alpha_deg"], result["elevator_deg"], thrust, gamma]
             channels = power.get("motor_thrusts_n", thrust)
         return outcome("unresolved", "Bounded local powered allowance exhausted", outcome="exhausted")
-    except PREDICTION_ERRORS as error:
+    except (*PREDICTION_ERRORS, RuntimeError, OSError) as error:
         if direct_checks > len(attempts):
+            result["aero_status"] = "unresolved"
             attempts.append(dict(predictions[-1], gap=str(error)))
             return outcome("unresolved", str(error), outcome="direct-check-gap")
         return outcome("unresolved", str(error), outcome="initialization-gap" if not attempts else "correction-gap")

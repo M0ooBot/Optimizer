@@ -11,7 +11,7 @@ from .fw_successor_reduction_powered import (
     DIRECT_CHECK_LIMIT, LOCAL_ITERATION_LIMIT, POWER_LOOKUP_LIMIT, TOTAL_LOCAL_ITERATION_LIMIT,
 )
 from .fw_successor_routine_plan import (
-    CONFIGURATION, VSM_CASE_ID, RoutinePlan, _aliases, _counts, _direct_cases, _opening,
+    CONFIGURATION, VSM_CASE_ID, RoutinePlan, _aliases, _counts, _direct_cases, _opening, avl_case_limits,
 )
 
 
@@ -61,18 +61,22 @@ class OptionalRoutinePolicy:
             **({"direct_powered_method": DELIVERED_THRUST_METHOD} if self.delivered_thrust else {}),
         )
 
-    def case_bounds(self, row, *, direct_recheck=False):
+    def case_bounds(self, row, *, direct_recheck=False, alias=False):
         """Reserve the worst case until observations determine the eligible direct work."""
-        if row["dispatch_gap"] or row["phase"] == "static":
+        if alias or row["dispatch_gap"] or row["phase"] == "static":
             return dict(native_points=0)
         if row["phase"] == "roll":
             return dict(native_points=ROLL_CALL_LIMIT,
                         estimate_possible="roll" in self.switches and not self.recover_roll and not direct_recheck)
-        if "powered" in self.switches and row["mode"] in POWERED_MODES and not direct_recheck:
-            return dict(native_points=DIRECT_CHECK_LIMIT, electrical_lookups=POWER_LOOKUP_LIMIT,
-                        local_iterations_per_solve=LOCAL_ITERATION_LIMIT,
-                        local_iterations=TOTAL_LOCAL_ITERATION_LIMIT)
-        return dict(native_points=MAX_TRIM_STATES)
+        predicted = "powered" in self.switches and row["mode"] in POWERED_MODES and not direct_recheck
+        limits = avl_case_limits(row, trim_limit=DIRECT_CHECK_LIMIT if predicted else MAX_TRIM_STATES)
+        bounds = dict(native_points=sum(limits.values()))
+        if row["phase"] == "cruise":
+            bounds.update(limits)
+        if predicted:
+            bounds.update(electrical_lookups=POWER_LOOKUP_LIMIT, local_iterations_per_solve=LOCAL_ITERATION_LIMIT,
+                          local_iterations=TOTAL_LOCAL_ITERATION_LIMIT)
+        return bounds
 
 
 def optional_policy(configuration):
@@ -109,9 +113,10 @@ def plan_optional(direct, policy):
     estimates = []
     for case in planned:
         row = cases[case["case_id"]]
-        bounds = policy.case_bounds(row)
+        bounds = policy.case_bounds(row, alias=bool(case["alias_of"]))
         recheck = policy.case_bounds(row, direct_recheck=True)
-        points = 0 if case.get("alias_of") else bounds["native_points"]
+        points = bounds["native_points"]
+        case["avl_limits"]["direct_points"] = bounds.get("direct_points", points)
         case.update(max_native_invocations=points, max_native_operating_points=points,
                     direct_recheck_native_limit=recheck["native_points"],
                     direct_recheck_depends_on=list(case["depends_on"]))
@@ -134,7 +139,7 @@ def plan_optional(direct, policy):
     memory_mib = preview["resources"]["memory_mib"]
     counts, work, resources = _counts(roster, planned, diagnostics, workers, memory_mib)
     work["powered_prediction"] = dict(
-        direct_points=sum(case["method_bounds"]["native_points"] for case in planned
+        direct_points=sum(case["avl_limits"]["direct_points"] for case in planned
                           if "local_iterations" in case.get("method_bounds", {})),
         electrical_lookups=sum(case.get("method_bounds", {}).get("electrical_lookups", 0) for case in planned),
         local_iterations=sum(case.get("method_bounds", {}).get("local_iterations", 0) for case in planned),
@@ -164,16 +169,27 @@ def optional_work_counts(records, work, bounds, policy):
         row = records[key]
         case_bounds = bounds[key]
         state, counts = row["state"], row["counts"]
+        derivatives = 0
+        for name in ("profile_baseline_points", "profile_signed_points"):
+            value = counts.get(name, 0)
+            if type(value) is not int or not 0 <= value <= case_bounds.get(name, 0):
+                raise ValueError(f"Profile derivative work exceeded its saved allowance: {key}")
+            derivatives += value
+        direct_points = counts.get("operating_points", 0) - derivatives
+        limit = case_bounds.get("direct_points", case_bounds["native_points"])
+        if not 0 <= direct_points <= limit:
+            raise ValueError(f"Direct work exceeded its saved allowance: {key}")
         if "local_iterations" in case_bounds:
             prediction = state.get("powered_prediction")
             if prediction is None:
                 raise ValueError(f"Bounded powered case has no prediction ledger: {key}")
-            values = dict(direct_checks=state["direct_evaluations"], native_points=counts.get("operating_points", 0),
+            values = dict(direct_checks=state["direct_evaluations"], native_points=direct_points,
                           electrical_lookups=prediction["power_lookups"], local_iterations=prediction["local_iterations"])
             if (any(type(value) is not int or value < 0 for value in values.values())
-                    or values["direct_checks"] > case_bounds["native_points"]
+                    or values["direct_checks"] > limit
                     or values["native_points"] > values["direct_checks"]
-                    or counts.get("direct_evaluations", values["direct_checks"]) != values["direct_checks"]
+                    or counts.get("direct_evaluations", values["direct_checks"] + derivatives)
+                       != values["direct_checks"] + derivatives
                     or any(values[name] > case_bounds[name] for name in ("local_iterations", "electrical_lookups"))):
                 raise ValueError(f"Powered prediction exceeded its saved allowance: {key}")
             powered["cases"] += 1

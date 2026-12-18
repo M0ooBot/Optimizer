@@ -171,3 +171,80 @@ def test_optional_work_ledger_rejects_invented_native_work_or_unbounded_predicti
     bounds["roll"] = policy.case_bounds(roll, direct_recheck=True)
     with pytest.raises(ValueError, match="did not satisfy its recheck"):
         optional_work_counts(rows, rows, bounds, policy)
+
+
+@pytest.mark.parametrize("off_cg", [False, True])
+def test_cruise_pairs_have_separate_limits_for_powered_prediction_and_recheck(off_cg):
+    from planeopt.fw_successor_routine_report import investigation_scope
+    from planeopt.fw_successor_runtime import _allowances
+
+    policy = optional_policy("stock-powered-v1")
+    source = direct_plan()
+    key = "day.cruise.forward.level"
+    row = next(row for row in source.roster if row["id"] == key)
+    if off_cg:
+        row["condition"]["native_reference_xyz_m"] = [0., 0., 0.]
+    preview = plan_optional(source, policy).preview
+    cases = {case["case_id"]: case for case in preview["cases"]}
+    limits = dict(direct_points=3, profile_baseline_points=int(off_cg), profile_signed_points=6)
+    assert cases[key]["avl_limits"] == limits
+    assert cases[key]["max_native_invocations"] == 9 + off_cg
+    assert cases[key]["direct_recheck_native_limit"] == 18 + off_cg
+    assert preview["work_bounds"]["avl_limits"]["profile_signed_points"] == 4 * 6
+    assert all(not case["avl_limits"]["profile_signed_points"] for case in cases.values()
+               if "avl_limits" in case and (case["category"] != "cruise" or case["alias_of"]))
+    _, recheck = investigation_scope(preview, [key], {row["seed"]: {"state": {"status": "supported"}}})
+    assert recheck["avl_limits"] == dict(limits, direct_points=12)
+    assert recheck["native_processes_started"] == 18 + off_cg
+    for explicit in (False, True):
+        runtime = _allowances(source.roster, dict(vsm=None, flow5=False), {key}, {}, 4096,
+                              policy=policy, rechecked={key} if explicit else set())
+        assert runtime["avl_points_by_case"] == {key: (18 if explicit else 9) + off_cg}
+        assert runtime["avl_limits_by_case"][key] == (recheck["avl_limits"] if explicit else limits)
+
+    bound = policy.case_bounds(row)
+    state = dict(status="supported", direct_evaluations=3,
+                 powered_prediction=dict(power_lookups=3, local_iterations=24))
+    counts = dict(operating_points=9 + off_cg, direct_evaluations=9 + off_cg,
+                  profile_baseline_points=int(off_cg), profile_signed_points=6)
+    record = dict(row, state=state, counts=counts)
+    work = optional_work_counts({key: record}, [key], {key: bound}, policy)
+    assert work["powered_prediction"]["native_points"] == work["powered_prediction"]["direct_checks"] == 3
+    counts["profile_signed_points"] = 7
+    with pytest.raises(ValueError, match="Profile derivative work"):
+        optional_work_counts({key: record}, [key], {key: bound}, policy)
+    counts["profile_signed_points"] = 5
+    with pytest.raises(ValueError, match="Direct work"):
+        optional_work_counts({key: record}, [key], {key: bound}, policy)
+
+
+def test_grid_alias_cannot_displace_a_pending_cruise_producer():
+    plan = direct_plan()
+    grid = "day.grid.forward.off"
+    cruise = "day.cruise.forward.off"
+    aliases = _aliases(plan.roster, [grid, cruise])
+    assert aliases[grid] == cruise
+    cases = {row["case_id"]: row for row in _direct_cases(plan.roster, aliases)}
+    assert cases[grid]["max_native_invocations"] == 0
+    assert cases[cruise]["max_native_invocations"] == 18
+
+
+def test_joint_recheck_prices_only_one_set_of_signs_for_equivalent_prerequisites():
+    from planeopt.fw_successor_routine_report import investigation_scope
+
+    plan = direct_plan()
+    grid = "day.grid.forward.off"
+    cruise = "day.cruise.forward.off"
+    alias = "day.cruise.equivalent.off"
+    plan.roster.append(dict(next(row for row in plan.roster if row["id"] == cruise), id=alias))
+    cases = _direct_cases(plan.roster, _aliases(plan.roster, [grid, cruise]))
+    preview = dict(plan.preview, cases=cases)
+    scope, limits = investigation_scope(preview, [grid, alias, cruise], {})
+    assert scope == [grid, alias, cruise]
+    assert limits["task_dispatches"] == 1
+    assert limits["logical_cases"] == 3
+    assert limits["native_processes_started"] == 18
+    assert limits["avl_limits"] == dict(direct_points=12, profile_baseline_points=0, profile_signed_points=6)
+    _, grid_only = investigation_scope(preview, [grid], {cruise: dict(state=dict(status="supported"))})
+    assert grid_only["native_processes_started"] == 12
+    assert grid_only["avl_limits"]["profile_signed_points"] == 0
