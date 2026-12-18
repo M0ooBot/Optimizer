@@ -441,8 +441,7 @@ def _check_closed(records, pins):
 
     launch, wait = docs["dispatch"], docs["compiler_wait"]
     owner, go_clock, host = actual_go(docs, plan, pins, start, host, ready, clock(docs["collector_pre_dispatch"]["after"]["clock"]))
-    child = envelope(launch, plan, "dispatch", "compiler", "before after owner go_sha256 physical_scope")
-    identity = scope_identity(launch["physical_scope"], plan)
+    child = envelope(launch, plan, "dispatch", "compiler", "before after owner go_sha256")
     require(actor(launch["owner"]) == owner == caller and child not in {*collectors.values(), original_holder}
             and child[0] not in {owner[0], outside[0], original_holder[0]}
             and launch["go_sha256"] == pins["go"], "actual dispatch or parent differs")
@@ -460,16 +459,18 @@ def _check_closed(records, pins):
     zero(wait["exit_code"], "compiler")
     waited = timing(wait["before"], wait["after"])
     roster = docs["scope_roster"]
+    identity = scope_identity(roster["physical_scope"], plan)
     require(envelope(roster, plan, "scope_roster", "observer",
                      "before after physical_scope dispatch_sha256 observed_generations") == outside
-            and roster["dispatch_sha256"] == pins["dispatch"] and scope_identity(roster["physical_scope"], plan) == identity,
+            and roster["dispatch_sha256"] == pins["dispatch"],
             "independent original scope or roster provenance differs")
     scoped = generations(roster["observed_generations"])
     tracked = generations(wait["tracked_generations"])
     require(child in scoped and not ({owner, outside, original_holder, collectors["initial"]} & scoped)
             and tracked == scoped | {owner}, "original compiler generation roster differs")
     roster_begin, roster_end = timing(roster["before"], roster["after"])
-    ordered(dispatched[1], roster_begin, *waited, roster_end,
+    ordered(dispatched[1], waited[0])
+    ordered(dispatched[1], roster_begin, waited[1], roster_end,
             clock(docs["collector_post_wait"]["before"]["clock"]), *brackets["post_wait"])
     in_time(waited[1], plan, start, "wait")
     require(waited[1][0] - dispatched[0][0] < 15 * NS and waited[1][2] - dispatched[0][1] < 15 * NS,

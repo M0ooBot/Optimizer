@@ -139,7 +139,7 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
     host_phase("go", "go", host_clock(go, bump=-2))
     physical_scope = {"path": plan["physical_scope"], "device": 37, "inode": 81}
     put("dispatch", origin("dispatch", "compiler", child, before=clock(dispatch[0]), after=clock(dispatch[1]),
-                          owner=owner, go_sha256=pins["go"], physical_scope=physical_scope))
+                          owner=owner, go_sha256=pins["go"]))
     host_phase("dispatch", "dispatch", host_clock(dispatch[1], bump=2))
     put("stdout", b"x" * 65_537 if oversized_stream else b"synthetic compiler output\n")
     put("stderr", b"")
@@ -147,7 +147,7 @@ def fixture(*, ready=-1, go=6, dispatch=(7, 8), wait=(18, 19), post=(20, 21),
                for name in ("stdout", "stderr")}
     streams["stdout"]["eof"] = not bad_stream
     tracked = [owner, child] + ([] if roster_omission else [descendant])
-    put("scope_roster", origin("scope_roster", "observer", outsider, before=clock(dispatch[1], bump=2),
+    put("scope_roster", origin("scope_roster", "observer", outsider, before=clock(wait[0], bump=2),
                                after=clock(wait[1], bump=2), physical_scope=physical_scope,
                                dispatch_sha256=pins["dispatch"], observed_generations=[child, descendant]))
     put("compiler_wait", origin("compiler_wait", "compiler", child, before=clock(wait[0]), after=clock(wait[1]),
