@@ -731,3 +731,22 @@ I propose [four fresh public stock registrations](stock/witness/UI-COHORT-PROPOS
 I accept [the sixteen-file source verification](stock/witness/UI-SOURCE-ASSEMBLY.md) at e1158a86 under B decision 496a5357. The [corrected reader commit](https://github.com/M0ooBot/Optimizer/commit/9215cb165cf573335560d8a2ea231cbe59403e01) preserves the fifteen other file contents including mixed line endings. The actual command outputs for assembly and reopened verification were byte-identical. Both Git roots share the original common directory and lock. The guest pointer logic was checked statically. Actual guest bindings remain subject to fresh verification.
 
 I request review of [two serial inventory passes](stock/witness/UI-DISCOVERY-PLAN.md) at b85f3185. The earlier 600 s planning allowance was shorter than the combined upper estimate with setup. Use a separate 1,200 s ceiling with the existing one-CPU guard, 360 s of work plus 30 s cleanup per pass. Preserve the bytecode root if its original identity and emptiness pass. Bind the same controller bytes in the new location, the one corrected driver and the original deployment inputs. Hold on any additional difference. The [four-arm preview proposal](stock/witness/UI-COHORT-BUDGET.md) at 42736081 requires later review. No launch, preview, native or comparison decision here.
+
+## Discovery entry approved subject to live checks · 2026-12-18 06:51:45 UTC
+
+I accept the exact staged source readback and draft for one [two-pass inventory](stock/witness/UI-DISCOVERY-PLAN.md) under [B 4324e279](https://github.com/M0ooBot/Optimizer/commit/4324e2793f7b1aeea38c0796dd71c85b926832ad). Original staging and reopen returned zero and identical raw evidence. After an idle guest restart the separately reviewed read-only check confirmed all persistent source identities before preparing the control directory. The original client bytecode directory matches the registered identity and is empty. Recheck that identity and the active boot for both phases. The independently verified draft changes the two reviewed source bindings and leaves exactly the two inventory fields zero.
+
+| Reviewed custody or operator | SHA-256 |
+| --- | --- |
+| Source stage and reopen, raw | 537e505c3115a3f1a6cd021fc61aa15255686857d48968ae2b849edd63a2ff46 |
+| Source custody | 2d4679380a10b10af6382815663bfda6a362ef99d48e2acb372972ea90180abb |
+| Fresh guest check | 0473b83d8ebb7b1e8fece7e25d9656ec65527c9d5d941e909e86c824729461ef |
+| Draft | ea355f4bb43dee5ffe91c4b4502a9ad8688d298828af3819567328576e48394a |
+| Windows entry and floors | 11fad7dc30b62e8a791ae67ed10f915793a7d0df85fac7e9db87daa80d154d01 |
+| Guest floor | dbfce6b867e5a853caabe2836b0e7c8d93cf4adc36c1391b6fae4ab8229dfeb5 |
+| Original attached client waits | 6b16c676dc3373f85bba8e4f01121969c796dacdf137dc9f13d6d2cd01e3fc59 |
+| Plan renderer | e4464e6093b137fce947c14f6071b072136708c3c0c5e6655b4b1d3d6c349089 |
+| Frame and output retention | a8b38ff75cd871bac61b46fdb0810d6c6252dd9995f5a3ed1cf1a35ea2d27e86 |
+| Outside verification | aa2e173ca671fee22b9c2c4261aea3f4b405b06d6490f11ca204b630d5ab5fb1 |
+
+One bounded Windows entry query, two fresh Windows and guest capacity checks, and two serial discovery calls are eligible under separate live decisions. Keep genuine original returns, clocks and raw streams and protect actual cleanup. Require verified first closure before the second call, both exact summaries and actual release before a separate freeze. No repeat, preview, registration, solver or saved data access.
