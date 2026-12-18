@@ -3,9 +3,10 @@
 from collections import Counter
 from hashlib import sha256
 import json
-from math import copysign, isfinite
+from math import copysign
 import re
 import subprocess
+from sys import float_info
 
 from installed_cases import ARMS, ROOT, check
 
@@ -82,14 +83,17 @@ def index_signed(rows):
             continue
         final = (arm, case_id, "final", None)
         check(arm in CASE_ARMS and final not in indexed, f"{final} signed row owner")
-        indexed[final] = (case, case, case["record_pointer"])
+        record = case["record_pointer"]
+        check(record is None or record == f"/mission_result/records/{case_id}",
+              f"{final} signed record pointer")
+        indexed[final] = (case, case, record)
         counts[arm, "final"] += 1
         for ordinal, attempt in enumerate(case.get("roll_attempts", [])):
             probe = (arm, case_id, "roll_probe", ordinal)
             pointer = f"/attempts/{ordinal}"
-            check(case["category"] == "roll" and attempt["state_pointer"] == pointer,
+            check(case["category"] == "roll" and record is not None and attempt["state_pointer"] == pointer,
                   f"{probe} signed attempt pointer")
-            indexed[probe] = (case, attempt, case["record_pointer"] + "/state" + pointer)
+            indexed[probe] = (case, attempt, record + "/state" + pointer)
             counts[arm, "roll_probe"] += 1
     for arm, probes in PROBE_COUNTS.items():
         check(counts[arm, "final"] == 159 and counts[arm, "roll_probe"] == probes,
@@ -102,7 +106,7 @@ def sign(value):
 
 
 def is_number(value):
-    return type(value) in (int, float) and isfinite(value)
+    return type(value) in (int, float) and abs(value) <= float_info.max
 
 
 def exact(left, right):
@@ -117,8 +121,8 @@ def check_values(row, source, key):
                      sign_match=None, signed_zero_match=None)
     else:
         scalar = source["fields"][PITCH]
-        check(scalar["field"] == f"/{PITCH}"
-              and all(is_number(value) for value in (scalar["value"], pitch, moment)),
+        check(isinstance(scalar, dict) and scalar.get("field") == f"/{PITCH}"
+              and all(is_number(value) for value in (scalar.get("value"), pitch, moment)),
               f"{key} malformed moment or scalar")
         check(exact(pitch, scalar["value"]), f"{key} signed scalar mismatch")
         check(exact(moment, pitch), f"{key} duplicate mismatch")
@@ -126,7 +130,6 @@ def check_values(row, source, key):
                      sign_match=True, signed_zero_match=True if pitch == 0 else None)
     for field, value in flags.items():
         check(type(row[field]) is type(value) and row[field] == value, f"{key} {field}")
-    return moment
 
 
 def check_row(row, case, source, pointer, key):
@@ -145,7 +148,7 @@ def check_row(row, case, source, pointer, key):
     else:
         check(case["observation_summary_verified"] is True and isinstance(digest, str)
               and re.fullmatch(r"[a-f0-9]{64}", digest), f"{key} summary binding")
-    return check_values(row, source, key)
+    check_values(row, source, key)
 
 
 def check_coverage(checked, manifest):
