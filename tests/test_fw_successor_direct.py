@@ -170,3 +170,19 @@ def test_missing_profile_never_supports_combined_trim(profile_trim, mode):
     assert evaluator.evaluate(CONDITION, 0., 0.)["status"] == "unresolved"
     inviscid = evaluator.evaluate(CONDITION, 0., 0., with_profile=False)
     assert inviscid["status"] == "supported" and inviscid["pitch_residual_nm"] == 0.
+
+
+@pytest.mark.parametrize("error", [TimeoutError("deadline"), RuntimeError("native exit"), OSError("solver")])
+def test_interrupted_trim_preserves_native_attempt(monkeypatch, error):
+    evaluator = make_evaluator()
+
+    def interrupted(*args):
+        evaluator.session.operating_points += 1
+        raise error
+
+    monkeypatch.setattr(evaluator, "_capture", interrupted)
+    state = evaluator.trim(CONDITION, mode="off")
+    assert state["aero_status"] == state["status"] == "unresolved"
+    attempt, = state["attempts"]
+    assert attempt["native_operating_point"] == 1
+    assert attempt["gap"] == state["gap"] == str(error)

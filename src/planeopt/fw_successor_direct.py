@@ -400,8 +400,9 @@ class DirectEvaluator:
                     gamma = max(0., gamma + degrees(axial / (weight * cos(radians(gamma)))))
                 thrust = min(maximum, required)
             raise ValueError("Bounded direct trim allowance exhausted")
-        except (ValueError, np.linalg.LinAlgError) as error:
+        except (ValueError, np.linalg.LinAlgError, RuntimeError, OSError) as error:
             if pending is not None:
+                result["aero_status"] = "unresolved"
                 pending["gap"] = str(error)
                 if self.session.operating_points > native_before:
                     # A rejected point can have saved native files without an accepted load state.

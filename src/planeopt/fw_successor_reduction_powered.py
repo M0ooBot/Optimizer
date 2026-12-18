@@ -255,8 +255,9 @@ def trim_powered(evaluator, row, seed, *, fallback=None, travel=None, recover_se
             initial = [result["alpha_deg"], result["elevator_deg"], thrust, gamma]
             channels = power.get("motor_thrusts_n", thrust)
         return outcome("unresolved", "Bounded local powered allowance exhausted", outcome="exhausted")
-    except PREDICTION_ERRORS as error:
+    except (*PREDICTION_ERRORS, RuntimeError, OSError) as error:
         if direct_checks > len(attempts):
+            result["aero_status"] = "unresolved"
             attempts.append(dict(predictions[-1], gap=str(error)))
             return outcome("unresolved", str(error), outcome="direct-check-gap")
         return outcome("unresolved", str(error), outcome="initialization-gap" if not attempts else "correction-gap")

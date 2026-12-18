@@ -225,7 +225,9 @@ def _coverage_and_drag(rows, induced, cd_vis, rotation):
     supported_budget = complete and valid_induced and no_duplication
     coverage = dict(total_strips=len(rows), supported_strips=len(supported), total_area_m2=area,
                     supported_area_m2=known_area, area_fraction=known_area / area if area else 0.,
-                    complete=complete, missing_strip_ids=[row["strip_id"] for row in rows if row["profile_drag_n"] is None])
+                    complete=complete, missing_strip_ids=[row["strip_id"] for row in rows if row["profile_drag_n"] is None],
+                    missing_strip_reasons=[dict(strip_id=row["strip_id"], reason=row["reason"])
+                                           for row in rows if row["profile_drag_n"] is None])
     reasons = []
     if not complete:
         reasons.append("incomplete section profile support")

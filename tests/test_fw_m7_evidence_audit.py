@@ -59,6 +59,34 @@ def test_raw_strips_and_installed_balance(mode):
     assert result["thrust_n"] == (2. if mode == "level" else 0.)
 
 
+def test_quarter_chord_profile_moment_and_incomplete_trim():
+    state, logical, motor, raw = exercise("off")
+    profile = state["profile"]
+    profile.update(schema="fw-successor-profile-v2", status="complete", reference_xyz_m=logical["cg_xyz_m"],
+                   condition=dict(omega_body_rad_s=[0., 0., 0.]),
+                   force_body_n=[-.12, 0., 0.], moment_body_about_cg_nm=[0., .012, 0.])
+    # Raise both quarter chords 10 cm, offsetting the AVL strip moment
+    # about each quarter chord so that the inviscid moment stays zero.
+    raw["body.txt"] = (raw["body.txt"].replace(b"25 0 .2", b"25 .1 .2")
+                       .replace(b"-.5 0 0 0", b"-.5 0 -.0125 0"))
+    for i, y in enumerate((-.25, .25)):
+        profile["strips"][i].update(strip_id=i+1, quarter_chord_xyz_m=[.2, y, .1], section_cd=.01,
+                                    force_body_n=[-.06, 0., 0.], moment_body_about_cg_nm=[0., .006, y*.06])
+    state.update(moment_body_nm=[0., .012, 0.], pitch_residual_nm=.012)
+    audit = audit_forces(state, logical, motor, raw)
+    assert audit["pitch_residual_nm"] == pytest.approx(.012)
+    assert audit["max_strip_moment_error_nm"] == pytest.approx(0.)
+    state["moment_body_nm"][1] = 0.
+    with pytest.raises(ValueError, match="Applied aerodynamic and thrust moment"):
+        audit_forces(state, logical, motor, raw)
+    profile["status"] = state["status"] = "unsupported"
+    with pytest.raises(ValueError, match="Incomplete profile"):
+        audit_forces(state, logical, motor, raw)
+    state.update(modeled_drag_n=None, modeled_force_body_n=None, moment_body_nm=None,
+                 pitch_residual_nm=None, normal_residual_n=None, axial_excess_n=None)
+    assert audit_forces(state, logical, motor, raw)["pitch_residual_nm"] is None
+
+
 @pytest.mark.parametrize("fault, reason", [
     ("redistributed lift", "Strip 1 body force"),
     ("propulsion recast as inviscid", "claims installed propulsion"),

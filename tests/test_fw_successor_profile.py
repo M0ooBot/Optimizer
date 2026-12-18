@@ -144,6 +144,7 @@ def test_signed_controls_and_withheld_direct_contour(native_case, monkeypatch):
     assert unsupported["force_body_n"] is unsupported["moment_body_about_cg_nm"] is None
     assert unsupported["known_force_body_n"] == left["force_body_n"]
     assert unsupported["coverage"]["missing_strip_ids"] == [1]
+    assert unsupported["coverage"]["missing_strip_reasons"] == [dict(strip_id=1, reason="withheld deflected section")]
     assert unsupported["strips"][0]["reason"] == "withheld deflected section"
 
 

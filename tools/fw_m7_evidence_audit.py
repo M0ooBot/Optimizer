@@ -122,6 +122,32 @@ def _strip_geometry(raw):
     return rows
 
 
+def _audit_profile_trim(profile, rows, sections, alpha, q, cg):
+    """Independently reconstruct quarter-chord forces for straight trim only."""
+    vector(profile["reference_xyz_m"], cg, "Profile moment CG")
+    vector(profile["condition"]["omega_body_rad_s"], (0., 0., 0.), "Zero-rate trim")
+    strips = profile["strips"]
+    require(len(strips) == len(rows) and {strip["strip_id"] for strip in strips} == rows.keys(),
+            "Profile and FSB strip IDs differ")
+    forces, moments = [], []
+    for strip in strips:
+        key = strip["strip_id"]
+        point = rows[key][1:4]
+        vector(strip["quarter_chord_xyz_m"], point, f"Profile strip {key} quarter chord")
+        drag = q * sections[key][1] * strip["section_cd"]
+        number(strip["profile_drag_n"], drag, f"Profile strip {key} drag")
+        force = scale(-drag, (cos(alpha), 0., sin(alpha)))
+        moment = cross(body_axes(minus(point, cg)), force)
+        vector(strip["force_body_n"], force, f"Profile strip {key} force")
+        vector(strip["moment_body_about_cg_nm"], moment, f"Profile strip {key} moment")
+        forces.append(force)
+        moments.append(moment)
+    vector(profile["force_body_n"], component_sum(forces), "Integrated profile force")
+    moment = component_sum(moments)
+    vector(profile["moment_body_about_cg_nm"], moment, "Integrated profile moment")
+    return moment
+
+
 def audit_forces(state, logical, motor, raw):
     """Reconstruct aero and installed loads using raw AVL cards and the accepted installation."""
     loads = state["loads"]
@@ -188,7 +214,20 @@ def audit_forces(state, logical, motor, raw):
     moment_sum = component_sum(moments)
     vector(force_sum, total_body, "Raw strip sum versus native force total", force_tol)
     vector(moment_sum, moment, "Raw strip sum versus native moment total", moment_tol)
-    number(state["lift_n"], -total_wind[2], "Reported lift and raw AVL total", force_tol)
+    modeled_moment = moment
+    profile_data = state.get("profile") or {}
+    if profile_data.get("schema") == "fw-successor-profile-v2":
+        if profile_data["status"] == "complete":
+            require(state.get("modeled_drag_n") is not None, "Complete profile omitted from drag")
+            modeled_moment = plus(moment, _audit_profile_trim(profile_data, rows, sections, alpha, q, cg))
+        else:
+            require(state.get("aero_status") != "supported" and state["status"] != "supported"
+                    and all(state.get(name) is None for name in (
+                        "modeled_drag_n", "modeled_force_body_n", "moment_body_nm", "normal_residual_n",
+                        "pitch_residual_nm", "axial_excess_n")), "Incomplete profile used in longitudinal balance")
+            modeled_moment = None
+    if modeled_moment is not None:
+        number(state["lift_n"], -total_wind[2], "Reported lift and raw AVL total", force_tol)
     if state.get("modeled_drag_n") is not None:
         drag = state["profile"]["drag_budget"]
         induced = q_area * native["CDff"]
@@ -199,7 +238,7 @@ def audit_forces(state, logical, motor, raw):
         drag_correction = (loads["totals"]["drag_n"] - state["modeled_drag_n"])
         modeled = plus(state["force_body_n"], scale(drag_correction, (cos(alpha), 0., sin(alpha))))
         vector(state["modeled_force_body_n"], modeled, "Applied body force with matched modeled drag", force_tol)
-    installed = audit_propulsion(state, logical, motor, total_body, moment, force_tol, moment_tol)
+    installed = audit_propulsion(state, logical, motor, total_body, modeled_moment, force_tol, moment_tol)
     return dict(**installed, strips=len(saved), max_strip_force_error_n=max(map(abs, minus(force_sum, total_body))),
                 max_strip_moment_error_nm=max(map(abs, minus(moment_sum, moment))))
 
@@ -235,6 +274,9 @@ def audit_propulsion(state, logical, motor, aero_force, aero_moment, force_tol, 
     vector(state["thrust_body_n"], body_axes(applied), "Integrated thrust body vector")
     vector(state["thrust_moment_body_nm"], body_axes(torque), "Integrated thrust moment")
     vector(state["force_body_n"], plus(aero_force, body_axes(applied)), "Applied aerodynamic and thrust force", force_tol)
+    if aero_moment is None:
+        return dict(mode=mode, thrust_n=thrust, electrical_power_w=installed["electrical_power_w"],
+                    normal_residual_n=None, pitch_residual_nm=None)
     total_moment = plus(aero_moment, body_axes(torque))
     vector(state["moment_body_nm"], total_moment, "Applied aerodynamic and thrust moment", moment_tol)
     number(state["pitch_residual_nm"], total_moment[1], "Pitch balance and applied moments", moment_tol)
@@ -375,7 +417,8 @@ def audit_signed(state, parent, logical, native, *, probe=None):
     number(state["helix"], helix, "Signed helix")
     number(state["pitch_deg"], parent_state["elevator_deg"] + logical["pitch_offset_deg"], "Parent pitch and band offset")
     number(state["target_cl"], parent_state["loads"]["totals"]["coefficients"]["CLtot"], "Parent matched lift coefficient")
-    number(state["parent_lift_n"], parent_state["lift_n"], "Parent matched lift")
+    native_lift = parent_state["loads"]["totals"].get("lift_n", parent_state["lift_n"])
+    number(state["parent_lift_n"], native_lift, "Parent matched lift")
     totals = _native_totals(native["totals.txt"])
     deck = native["commands.txt"].decode("ascii")
     number(totals["pb/2V"], helix, "Native signed roll rate", .0001)
