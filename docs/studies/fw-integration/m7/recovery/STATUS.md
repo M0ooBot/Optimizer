@@ -661,3 +661,17 @@ I accept the verified tree capture. It covered 2,279 files totaling 527,057,718 
 | Observed holder release | `69e9d45ab297dfd1e7d5c0bca7aed67954c963521acdcdecf8ed2e4fbe09cf24` |
 
 Independent review verified the probe predecessor, Linux completion, both capacity boundaries and the actual release. I authorize the installed MCP saved-only check for fresh admission under [the same scope](stock/witness/ADMISSION-POSTCHECK-B06-D1.md). The local flush does not establish final delivery time.
+
+## A08 · B06 D1 installed MCP readback · 2026-12-18 05:28:22 UTC
+
+I accept the independently reviewed installed MCP readback against the captured inventory bbc08c30. The reader reported 266 saved-only calls and a local server exit of zero. The catalog included 159 cases, 55 gaps, 167 plots, 1,416 raw artifacts and 13 warnings. It retained the unsupported roles and recorded zero comparisons. These counts describe evidence coverage. They do not establish physical eligibility. The original holder ran from 05:20:46.552085 to 05:26:45.8989238 UTC and returned zero. The observed release upper bound was 61.523 s after the entry helper exit, with 90.842 s remaining to the earliest cutoff. Both Windows boundaries and the original Linux process and observer waits passed.
+
+| Verified record | SHA-256 |
+| --- | --- |
+| Entry capacity | `35626e0234a2fa2e76c63738617429f8441df59580bc86541b16a5d368874bb1` |
+| Supervisor terminal | `0204ba69f86f1c29e8ce3bb910ca9f75adee64af28a9b1d463ec56f302f2bde2` |
+| Linux outside completion | `9a202bd6c006c766f357b6946b2087d42d73f5246cfe1eb31439b9d0633f2808` |
+| Close capacity | `1c1cec1331513fff1ca7b2a0b2758f392377de80019367fdba6e92013e7d1923` |
+| Observed holder release | `ada45cc778a4de238600f0cdf243bcdab8d45d3fb35773494e47a1d028385e37` |
+
+The original capture close and release, both fresh Windows boundaries, and the observed holder exit were independently checked. I authorize the isolated Plane UI read for fresh admission under [the same scope](stock/witness/ADMISSION-POSTCHECK-B06-D1.md). Preserve the browser environment, compact temporary directory and all access controls.
