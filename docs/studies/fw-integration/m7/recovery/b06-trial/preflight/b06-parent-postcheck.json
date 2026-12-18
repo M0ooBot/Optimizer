@@ -1,0 +1,6162 @@
+{
+  "arms": {
+    "v1": {
+      "case_support_counts": {
+        "direct": 136,
+        "excluded": 18,
+        "unresolved": 5
+      },
+      "cg": {
+        "cases": {
+          "warm-expected.grid.grid-0.off": "fail",
+          "warm-expected.grid.grid-1.off": "fail",
+          "warm-expected.grid.grid-10.off": "fail",
+          "warm-expected.grid.grid-11.off": "fail",
+          "warm-expected.grid.grid-12.off": "fail",
+          "warm-expected.grid.grid-13.off": "fail",
+          "warm-expected.grid.grid-14.off": "fail",
+          "warm-expected.grid.grid-15.off": "fail",
+          "warm-expected.grid.grid-16.off": "fail",
+          "warm-expected.grid.grid-2.off": "fail",
+          "warm-expected.grid.grid-3.off": "fail",
+          "warm-expected.grid.grid-4.off": "fail",
+          "warm-expected.grid.grid-5.off": "fail",
+          "warm-expected.grid.grid-6.off": "fail",
+          "warm-expected.grid.grid-7.off": "fail",
+          "warm-expected.grid.grid-8.off": "fail",
+          "warm-expected.grid.grid-9.off": "fail"
+        },
+        "complete": true,
+        "conditional_station_m": null,
+        "counts": {
+          "fail": 17
+        },
+        "guard": "unavailable",
+        "proposed_station_m": null,
+        "status": "inconclusive"
+      },
+      "flow5": {
+        "diagnostic_only": true,
+        "enabled": false,
+        "mesh": {
+          "chord_divisions": 8,
+          "half_span_strips": 48
+        },
+        "method": "flow5 v7.58 thick inviscid triangles",
+        "mission_identity": "168d29c7f4646c1359470b67ef58dbabce467b885f7c4c6e49350000fb2021ef",
+        "note": "Diagnostic only. AVL and NeuralFoil supply the reported drag, trim and verdicts.",
+        "phases": {
+          "climb": {
+            "condition": {
+              "cg_xyz_m": [
+                0.23824579638711324,
+                2.230890305371929e-20,
+                0.003509832401928465
+              ],
+              "climb_target_m_s": 1.5,
+              "day": "warm",
+              "mass_case": "expected",
+              "placement": "pack_forward",
+              "speed_m_s": 8
+            },
+            "considered_count": 2,
+            "coverage": "complete",
+            "coverage_gaps": [],
+            "eligible_count": 2,
+            "evidence_links": {
+              "Primary mission case": "[local path removed]",
+              "Selection evidence": "[local path removed]"
+            },
+            "metric": "climb_margin_m_s",
+            "rule": "Smallest signed climb-rate margin",
+            "selected": {
+              "case_id": "warm-expected.launch.initial.steady",
+              "state_id": 7,
+              "value": 0.5705523608201659
+            },
+            "selection_status": "selected",
+            "status": "disabled",
+            "ties": [
+              "warm-expected.launch.initial.steady"
+            ],
+            "units": "m/s",
+            "warnings": [
+              "flow5 comparison disabled for this run."
+            ]
+          },
+          "cruise": {
+            "condition": {
+              "cg_xyz_m": [
+                0.24650403010906413,
+                2.230890305371929e-20,
+                0.003509832401928465
+              ],
+              "climb_target_m_s": 1.5,
+              "day": "warm",
+              "mass_case": "expected",
+              "placement": "pack_aft",
+              "speed_m_s": 12.0
+            },
+            "considered_count": 2,
+            "coverage": "complete",
+            "coverage_gaps": [],
+            "eligible_count": 2,
+            "evidence_links": {
+              "Primary mission case": "[local path removed]",
+              "Selection evidence": "[local path removed]"
+            },
+            "metric": "electrical_power_w",
+            "rule": "Highest electrical power demand",
+            "selected": {
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "state_id": 10,
+              "value": 19.48152196178067
+            },
+            "selection_status": "selected",
+            "status": "disabled",
+            "ties": [
+              "warm-expected.cruise.pack_aft.level"
+            ],
+            "units": "W",
+            "warnings": [
+              "flow5 comparison disabled for this run."
+            ]
+          }
+        }
+      },
+      "guard": {
+        "closure_sha256": "cc20bbdc409599beedc83edc55299677c3c8e7ebe6727ee9f9ac1b66cc4e3422",
+        "cpu_quota": 8,
+        "cpu_quota_chain": [
+          {
+            "cpu_max": null,
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": 800000
+            },
+            "delegates_cpu": false
+          }
+        ],
+        "maximum_memory_full_avg10": 0.0,
+        "maximum_memory_peak_bytes": 6208831488,
+        "maximum_swap_bytes": 0,
+        "minimum_guest_available_bytes": 18802008064,
+        "outstanding_tail_sightings": 0,
+        "sampled_count": 714,
+        "terminal_sha256": "132319d17a53b4653f9cb32148b2a82c623897f6a781882ff6592b0c2c4f1f0c"
+      },
+      "identity": {
+        "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+        "configuration": "stock-direct-v1",
+        "configuration_fingerprint": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
+        "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+        "plan_fingerprint": "31b685aafd41e9a68ad3752a9b8b6a26cae7defdfc1a6179cc7cfd0009f83da4",
+        "result_sha256": "563e1833873287ba01b04310950b16a4d20c583465690ed547f551309a219725",
+        "revision": "b06",
+        "run_id": "fw_routine-b6e976220c714c869c9f0fc9f7501288"
+      },
+      "installation": {
+        "W10": "open",
+        "W9": "open",
+        "cutout": {
+          "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+          "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+          "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+          "required_disc_clearance_mm": 15,
+          "state": "unresolved"
+        },
+        "frame": "geometry: x aft, y right, z up",
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        },
+        "model": "uncut",
+        "motor": {
+          "catalog_id": "tmotor-mn2806-evo-650",
+          "envelope_x_bounds_m": [
+            0.35290000000000005,
+            0.3789
+          ],
+          "part_id": "motor",
+          "rotation_xyz_deg": [
+            0.0,
+            0.0,
+            180.0
+          ],
+          "station_xyz_m": [
+            0.3687,
+            0.0,
+            0.016
+          ],
+          "thrust_axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "thrust_point_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ]
+        },
+        "propeller_disc": {
+          "axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+          "diameter_mm": 254.0,
+          "geometry_basis": "nominal zero-thickness disc",
+          "part_id": "prop",
+          "rotation_xyz_deg": null,
+          "station_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ],
+          "sweep_endpoints_xyz_m": null,
+          "sweep_x_bounds_m": [
+            0.401,
+            0.401
+          ]
+        }
+      },
+      "installation_source": {
+        "file": "result.json",
+        "pointer": "/mission/installation"
+      },
+      "installed_read_s": 1.791054254,
+      "low_speed": {
+        "blob": "fb96c6186fba90c0bd8c4c53a6c24ae050a477a7d79991cdb304674bf72bd5a8",
+        "counts": {
+          "attempted_states": 9,
+          "lifting_line_calls": 0,
+          "matrix_builds": 15,
+          "native_calls": 15,
+          "picard_loops": 15,
+          "picard_updates": 4957,
+          "polar_calls": 13,
+          "polar_operating_points": 182689,
+          "re_refresh_row_clips": 0,
+          "refinement_allowance": 4,
+          "refinements": 0,
+          "requested_states": 9,
+          "retries": 0,
+          "reynolds_updates": 6,
+          "supported_states": 7,
+          "trial_angle_clips": 2880,
+          "trial_angle_queries": 317248,
+          "xfoil_calls": 0
+        },
+        "events": {
+          "link_gap_reasons": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "unsupported_state",
+            "unsupported_state"
+          ],
+          "local": {
+            "earlier_rival_gap": false,
+            "reason": "unsupported_state",
+            "status": "unresolved"
+          },
+          "wing": {
+            "candidate": "primary_ascending:8",
+            "reason": "sweep_endpoint",
+            "status": "unresolved"
+          }
+        },
+        "physical_stall": "unresolved",
+        "qualification": "Saved continuation, samples and section coverage; modeled diagnostics only.",
+        "reason": "Bare neutral VSM supports 7 of 9 attempted angles",
+        "sample_gaps": [
+          {
+            "alpha_deg": 14.0,
+            "coverage": {
+              "final_lookup_outside_panels": 0,
+              "interior_peak_panels": 60,
+              "low_confidence_panels": 4,
+              "panels": 64,
+              "supported_area_fraction": 0.9242650280969413,
+              "supported_panels": 60
+            },
+            "failure_reason": "section_polar_support_gap",
+            "id": "primary_ascending:7",
+            "support": "unsupported"
+          },
+          {
+            "alpha_deg": 16.0,
+            "coverage": {
+              "final_lookup_outside_panels": 4,
+              "interior_peak_panels": 60,
+              "low_confidence_panels": 0,
+              "panels": 64,
+              "supported_area_fraction": 0.9242650280969413,
+              "supported_panels": 60
+            },
+            "failure_reason": "section_polar_support_gap",
+            "id": "primary_ascending:8",
+            "support": "unsupported"
+          }
+        ],
+        "status": "operating_support_gap"
+      },
+      "low_speed_source": {
+        "file": "objects/fb96c6186fba90c0bd8c4c53a6c24ae050a477a7d79991cdb304674bf72bd5a8",
+        "pointer": ""
+      },
+      "margins": [
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-expected.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.589732948325727
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.1808233333333344
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1542377623158516
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.9054633333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15423602885339635
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2361.3890451223565
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.612663333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18760451028539882
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.298293333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18760748446253536
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2157.2076742220456
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -13.618433333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -12.848363333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.full"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.265463333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.962373333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 0.5705523608201659
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.856983333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.439283333333334
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.full"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.695263333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.658963333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 1.0881904510252074
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.815003333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.635113333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-0.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.358973333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-0.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1566830131735955
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-1.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.4938633333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-1.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.158534421186178
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-2.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.628743333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-2.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16038549353506526
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-3.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.763613333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-3.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16223645613034055
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-4.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.898483333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-4.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16408746525848764
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-5.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.033353333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-5.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16593818919107772
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-6.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.168213333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-6.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16778876504156026
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-7.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.303063333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-7.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16963920986498474
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-8.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.437913333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-8.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.17148934966206789
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-9.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.572763333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-9.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1733395495133268
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-10.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.707603333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-10.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.17518944365961348
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-11.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.842433333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-11.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1770393758464605
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-12.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.977263333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-12.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.17888900093955767
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-13.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.112093333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-13.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18073849010358292
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-14.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.246913333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-14.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18258784228349428
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-15.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.381723333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-15.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18443705642454006
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-16.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.516543333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-16.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1862861538491143
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-low.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.8569542043922835
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.103113333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15777751356700903
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.8709033333333345
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15777815774312903
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2585.6780242871823
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.208823333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.19370621294941873
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.947173333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.19371103263481645
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2397.928881771144
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -11.363913333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.788083333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.3471133333333345
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.012423333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.007593333333334
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.fast.level"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.8476233333333347
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-high.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.37279639276516796
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.859183333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15465674924293898
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.512523333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15465041795099876
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2056.2262829411925
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.617653333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18503499444751045
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.210643333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1850350855239727
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 1844.323024611263
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -11.212173333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.654513333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.969613333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.761243333333335
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-expected.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.6453716259946898
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.759523333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15459996931156444
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.512703333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1545988563507191
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2408.034143408954
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.025373333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18794864788307414
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.744733333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1879515977186774
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2211.4854630718146
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -12.730923333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -12.050173333333335
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.full"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.6590733333333336
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.379403333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 0.5705523608201659
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.265383333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.8940133333333335
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.full"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.2584133333333343
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.2434433333333335
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 1.0881904510252074
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.4781933333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.315883333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-low.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.9262364424908227
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.750883333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1580764501060459
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.542743333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15807735088359853
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2621.629846780486
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.712923333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.19399404546139684
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.4792933333333345
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1939982866410946
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2442.643575559034
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.613173333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.102483333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.850113333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.550583333333334
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.fast.off"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.7243233333333343
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.fast.level"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.578643333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-high.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.41735890438079304
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.330043333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15508901318514845
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.021213333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15508441840837855
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2112.7145366858217
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.900113333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18544006461867646
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.545913333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18544096503529345
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 1907.8840145911495
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.472063333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.979093333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.556373333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.368483333333334
+        }
+      ],
+      "milestones": [
+        {
+          "event_line": 7,
+          "milestone": "geometry",
+          "observation_id": "fw_routine-b6e976220c714c869c9f0fc9f7501288:geometry",
+          "provisional": false,
+          "received_s": 1.189254954,
+          "source_ids": [
+            "geometry"
+          ]
+        },
+        {
+          "event_line": 18,
+          "milestone": "low_speed",
+          "observation_id": "low_speed",
+          "provisional": false,
+          "received_s": 9.83809743,
+          "source_ids": [
+            "low-speed.vsm"
+          ]
+        },
+        {
+          "event_line": 28,
+          "milestone": "aerodynamic",
+          "observation_id": "aerodynamic",
+          "provisional": false,
+          "received_s": 17.367355796,
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.off"
+          ]
+        },
+        {
+          "event_line": 60,
+          "milestone": "provisional_cg",
+          "observation_id": "provisional_cg",
+          "provisional": true,
+          "received_s": 31.802394284,
+          "source_ids": [
+            "warm-expected.grid.grid-0.off",
+            "warm-expected.grid.grid-16.off",
+            "warm-expected.cruise.pack_forward.off",
+            "warm-expected.cruise.pack_aft.off"
+          ]
+        },
+        {
+          "event_line": 65,
+          "milestone": "launch",
+          "observation_id": "launch",
+          "provisional": false,
+          "received_s": 34.130107748,
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ]
+        },
+        {
+          "event_line": 759,
+          "milestone": "complete_cg",
+          "observation_id": "complete_cg",
+          "provisional": false,
+          "received_s": 657.498395632,
+          "source_ids": [
+            "warm-expected.grid.grid-0.off",
+            "warm-expected.grid.grid-1.off",
+            "warm-expected.grid.grid-2.off",
+            "warm-expected.grid.grid-3.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-expected.grid.grid-5.off",
+            "warm-expected.grid.grid-6.off",
+            "warm-expected.grid.grid-7.off",
+            "warm-expected.grid.grid-8.off",
+            "warm-expected.grid.grid-9.off",
+            "warm-expected.grid.grid-10.off",
+            "warm-expected.grid.grid-11.off",
+            "warm-expected.grid.grid-12.off",
+            "warm-expected.grid.grid-13.off",
+            "warm-expected.grid.grid-14.off",
+            "warm-expected.grid.grid-15.off",
+            "warm-expected.grid.grid-16.off",
+            "warm-expected.cruise.pack_forward.off",
+            "warm-expected.cruise.pack_forward.level",
+            "warm-expected.cruise.pack_aft.off",
+            "warm-expected.cruise.pack_aft.level",
+            "warm-low.cruise.pack_forward.off",
+            "warm-low.cruise.pack_forward.level",
+            "warm-low.cruise.pack_aft.off",
+            "warm-low.cruise.pack_aft.level",
+            "warm-high.cruise.pack_forward.off",
+            "warm-high.cruise.pack_forward.level",
+            "warm-high.cruise.pack_aft.off",
+            "warm-high.cruise.pack_aft.level",
+            "design-expected.cruise.pack_forward.off",
+            "design-expected.cruise.pack_forward.level",
+            "design-expected.cruise.pack_aft.off",
+            "design-expected.cruise.pack_aft.level",
+            "design-low.cruise.pack_forward.off",
+            "design-low.cruise.pack_forward.level",
+            "design-low.cruise.pack_aft.off",
+            "design-low.cruise.pack_aft.level",
+            "design-high.cruise.pack_forward.off",
+            "design-high.cruise.pack_forward.level",
+            "design-high.cruise.pack_aft.off",
+            "design-high.cruise.pack_aft.level"
+          ]
+        }
+      ],
+      "native_waits_matched": true,
+      "original_client_work": {
+        "by_method": {
+          "avl": {
+            "reaps": 236,
+            "starts": 236
+          }
+        },
+        "event_counts": {
+          "case_accounted": 159,
+          "case_dispatched": 141,
+          "committed": 1,
+          "native_finished": 236,
+          "native_started": 236,
+          "observation": 6,
+          "plan_ready": 1,
+          "retraction": 1,
+          "submitted": 1
+        },
+        "last_counters": {
+          "estimates_published": 0,
+          "logical_cases_accounted": 159,
+          "logical_cases_dispatched": 141,
+          "logical_cases_planned": 159,
+          "native_operating_points_attempted": 236,
+          "native_operating_points_completed": 236,
+          "native_processes_reaped": 236,
+          "native_processes_started": 236,
+          "native_retries_started": 0,
+          "native_reuses": 0
+        },
+        "native_reaps": 236,
+        "native_starts": 236
+      },
+      "points": {
+        "file": "b06-v1-points.jsonl",
+        "rows": 159,
+        "sha256": "8b1c6bc8c043649bc7ae8b4595eb0dd6be423c1af63bd44ed55e376f0b70056c"
+      },
+      "postcheck_inventory": {
+        "bytes": 527057791,
+        "directories": 8,
+        "files": 2279,
+        "mode": "capture",
+        "offline_elapsed_ns": 3176655132,
+        "offline_phase_elapsed_ns": {
+          "bind_and_inventory": 158826983,
+          "flush": 824778153,
+          "logical_checks_and_final_scan": 1989449065,
+          "reopen_and_hash": 203577597
+        },
+        "post_receipt_flush": {
+          "design_parent": true,
+          "directories_below_run": 7,
+          "files": 2279,
+          "run": true,
+          "runs_parent": true
+        },
+        "schema": "fw-m7-stock-tree-public-v1",
+        "status": "verified"
+      },
+      "postcheck_scopes": {
+        "capture": {
+          "closure_sha256": "e63831b38037ece8b45b1557014e9ff2ee3c05c81f3c5217d078dc4ba62938b7",
+          "original_wait": 0,
+          "terminal_sha256": "b307e644fae2b35856fac50d206ec94e5f1f7924c5b62f6b2a4de461d9bb3b2e",
+          "unit_wait": 0
+        },
+        "read": {
+          "closure_sha256": "704904c646f30b114aa07bda1f37c4b3b34d58f2f24db643852be3b0ff388a0b",
+          "original_wait": 0,
+          "terminal_sha256": "4f51f883dcfc5648e05e8d7f2f2f5320761a86c8e8cc5666bedd72d8d808d603",
+          "unit_wait": 0
+        }
+      },
+      "ranked_lowest": {
+        "requirements": [
+          {
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "design-low.cruise.pack_aft.level",
+                "margin": -0.1939982866410946
+              },
+              {
+                "assessment": "fail",
+                "case_id": "design-low.cruise.pack_aft.off",
+                "margin": -0.19399404546139684
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-low.cruise.pack_aft.level",
+                "margin": -0.19371103263481645
+              }
+            ],
+            "requirement": "W2",
+            "units": "MAC"
+          },
+          {
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off",
+                "margin": -13.618433333333334
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.level",
+                "margin": -12.848363333333333
+              },
+              {
+                "assessment": "fail",
+                "case_id": "design-expected.launch.initial.off",
+                "margin": -12.730923333333335
+              }
+            ],
+            "requirement": "W3",
+            "units": "deg"
+          }
+        ],
+        "signed_roll": [
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.878820323701457
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.level.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.877436279201874
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.minus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.87635743969491
+              }
+            ],
+            "sign": "-1",
+            "speed_m_s": "10"
+          },
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.878820323701457
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.level.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.877436279201874
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.plus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.87635743969491
+              }
+            ],
+            "sign": "1",
+            "speed_m_s": "10"
+          },
+          {
+            "basis": "empty signed interval",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.high",
+                "execution": "dispatched",
+                "margin_deg": -0.5701999999999998
+              }
+            ],
+            "sign": "-1",
+            "speed_m_s": "8"
+          },
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977900666551078
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.level.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977864039100952
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.973044434533159
+              }
+            ],
+            "sign": "-1",
+            "speed_m_s": "8"
+          },
+          {
+            "basis": "empty signed interval",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.high",
+                "execution": "dispatched",
+                "margin_deg": -0.5701999999999998
+              }
+            ],
+            "sign": "1",
+            "speed_m_s": "8"
+          },
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977900666551078
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.level.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977864039100952
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.973044434533159
+              }
+            ],
+            "sign": "1",
+            "speed_m_s": "8"
+          }
+        ],
+        "unranked_signed_roll": []
+      },
+      "receipt_clocks_s": {
+        "attached_readback_ui_and_export_s": null,
+        "commit_notice_received_s": 718.556766047,
+        "complete_cg_excess_over_90_s": 567.498395632,
+        "complete_cg_received_s": 657.498395632,
+        "elapsed_before_receipt_commit_s": 719.210214898,
+        "ordinary_request_roundtrip_s": 718.129787786,
+        "receipt_excess_over_300_s": 419.22271026400006,
+        "startup_s": 1.287239237,
+        "submission_through_committed_receipt_s": 719.222710264,
+        "submission_through_ordinary_reply_s": 718.744930545
+      },
+      "reference": {
+        "area_m2": 0.220856426573519,
+        "chord_m": 0.2483990362921582,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "requirements": {
+        "P1": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "W7 and eligibility remain open"
+        },
+        "W10": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "Hand launch release and designer approval remain open"
+        },
+        "W2": {
+          "assessment": "fail",
+          "governing_case": "design-expected.cruise.pack_aft.level"
+        },
+        "W3": {
+          "assessment": "fail",
+          "governing_case": "warm-expected.launch.initial.off"
+        },
+        "W4": {
+          "assessment": "unresolved",
+          "blocked_days": [
+            "design",
+            "warm"
+          ],
+          "common_roll_deg": null,
+          "diagnostic_roll_deg": 0.0,
+          "governing_case": "warm-expected.launch.initial.off",
+          "governing_edge": "high",
+          "governing_surface": "elevon_left",
+          "local_travel_deg": {
+            "design-expected.cruise.pack_aft.level": 5.5886,
+            "design-expected.cruise.pack_aft.off": 5.30796,
+            "design-expected.cruise.pack_forward.level": 7.8206299999999995,
+            "design-expected.cruise.pack_forward.off": 7.57381,
+            "design-expected.fast.level": 9.01745,
+            "design-expected.fast.off": 8.85514,
+            "design-expected.launch.established.level": 5.43932,
+            "design-expected.launch.established.off": 5.06795,
+            "design-expected.launch.initial.level": 1.2831599999999987,
+            "design-expected.launch.initial.off": 0.602409999999999,
+            "warm-expected.cruise.pack_aft.level": 5.03504,
+            "warm-expected.cruise.pack_aft.off": 4.72067,
+            "warm-expected.cruise.pack_forward.level": 7.42787,
+            "warm-expected.cruise.pack_forward.off": 7.1525099999999995,
+            "warm-expected.fast.level": 8.69822,
+            "warm-expected.fast.off": 8.51833,
+            "warm-expected.launch.established.full": 9.63807,
+            "warm-expected.launch.established.level": 4.89405,
+            "warm-expected.launch.established.off": 4.47635,
+            "warm-expected.launch.established.steady": 6.67437,
+            "warm-expected.launch.initial.full": 9.06787,
+            "warm-expected.launch.initial.level": 0.48497000000000057,
+            "warm-expected.launch.initial.off": -0.2850999999999999,
+            "warm-expected.launch.initial.steady": 3.37096
+          },
+          "missing_cases": [],
+          "scope": "direct aerodynamic diagnostic",
+          "stall_ineligible_cases": {
+            "design-expected.cruise.pack_aft.level": {
+              "status": "unresolved"
+            },
+            "design-expected.cruise.pack_aft.off": {
+              "status": "unresolved"
+            },
+            "design-expected.cruise.pack_forward.level": {
+              "status": "unresolved"
+            },
+            "design-expected.cruise.pack_forward.off": {
+              "status": "unresolved"
+            },
+            "design-expected.fast.level": {
+              "status": "unresolved"
+            },
+            "design-expected.fast.off": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.established.level": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.established.off": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.initial.level": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.initial.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_aft.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_aft.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_forward.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_forward.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.fast.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.fast.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.established.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.established.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.initial.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.initial.off": {
+              "status": "unresolved"
+            }
+          }
+        },
+        "W5": {
+          "assessment": "unresolved",
+          "coverage": "Primary launch roster only",
+          "governing_direct_setting": [
+            "warm-expected.launch.initial.off.roll.minus.low",
+            -6.977900666551078
+          ],
+          "primary_matrix_assessment": "fail",
+          "requested_settings": 48,
+          "signed_governors": [
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+                "margin_deg": -6.977900666551078,
+                "parent": "warm-expected.launch.initial.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": -1,
+              "speed_m_s": 8,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+                  "margin_deg": -6.977900666551078,
+                  "parent": "warm-expected.launch.initial.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            },
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+                "margin_deg": -6.977900666551078,
+                "parent": "warm-expected.launch.initial.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": 1,
+              "speed_m_s": 8,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+                  "margin_deg": -6.977900666551078,
+                  "parent": "warm-expected.launch.initial.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            },
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.minus.low",
+                "margin_deg": -6.878820323701457,
+                "parent": "warm-expected.launch.established.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": -1,
+              "speed_m_s": 10,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.established.off.roll.minus.low",
+                  "margin_deg": -6.878820323701457,
+                  "parent": "warm-expected.launch.established.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            },
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.plus.low",
+                "margin_deg": -6.878820323701457,
+                "parent": "warm-expected.launch.established.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": 1,
+              "speed_m_s": 10,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.established.off.roll.plus.low",
+                  "margin_deg": -6.878820323701457,
+                  "parent": "warm-expected.launch.established.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            }
+          ],
+          "tested_settings": 46
+        },
+        "W7": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "Physical stall and minimum controllable speed remain open"
+        },
+        "W9": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "Final CAD installation and disc clearance remain open"
+        }
+      },
+      "requirements_source": {
+        "file": "result.json",
+        "pointer": "/mission_result/report/requirements"
+      },
+      "retractions": [
+        {
+          "event_line": 758,
+          "observation_id": "provisional_cg",
+          "received_s": 657.497793317,
+          "replacement_id": "complete_cg"
+        }
+      ],
+      "saved_timings_s": {
+        "aerodynamic_s": 16.735391186000015,
+        "cleanup_publication_allowance_s": 2.0,
+        "complete_cg_s": 656.866433364,
+        "complete_cg_target_s": 90.0,
+        "deadline_overrun_s": 0.0,
+        "elapsed_s": 715.481234966,
+        "evidence_staging_s": 2.218664813000032,
+        "final_receipt_target_s": 300.0,
+        "geometry_s": 0.5500044730000013,
+        "launch_s": 33.505856832000006,
+        "low_speed_s": 9.203639890000034,
+        "provisional_cg_s": 31.180116491000035,
+        "queue_s": 0.00011583500003098379,
+        "snapshot_and_plan_s": 0.5430060289999687,
+        "work_and_cleanup_s": 714.7695134790001,
+        "work_cutoff_s": 5098.0
+      },
+      "saved_work": {
+        "actual": {
+          "estimates_published": 0,
+          "logical_cases_accounted": 159,
+          "logical_cases_dispatched": 141,
+          "logical_cases_planned": 159,
+          "native_operating_points_attempted": 236,
+          "native_operating_points_completed": 236,
+          "native_processes_reaped": 236,
+          "native_processes_started": 236,
+          "native_retries_started": 0,
+          "native_reuses": 0
+        },
+        "bounds": {
+          "direct_evaluations_per_roll": 9,
+          "flow5_selections": 0,
+          "logical_cases": 159,
+          "max_native_operating_points": 1452,
+          "native_processes_started": 1452,
+          "native_retries_started": 0,
+          "task_dispatches": 141,
+          "trim_states_per_case": 12,
+          "vsm_method_retries": 13,
+          "vsm_native_invocations": 104,
+          "vsm_operating_points": 13
+        },
+        "counts": {
+          "avl": {
+            "direct_evaluations": 46,
+            "electrical_solves": 110,
+            "lifting_line_attempts": 0,
+            "native_attempts_reaped": 236,
+            "native_attempts_started": 236,
+            "native_invocations": 236,
+            "native_s": 3280.5172885650004,
+            "operating_points": 236,
+            "process_starts": 236,
+            "requested_cases": 129,
+            "retries": 0,
+            "scheduled_tasks": 129,
+            "trim_iterations": 363
+          },
+          "flow5": {
+            "process_starts": 0
+          },
+          "logical_cases_accounted": 155,
+          "logical_cases_reused": 0,
+          "vsm": {
+            "native_invocations": 15
+          }
+        },
+        "resources": {
+          "coordinator_memory_mib": 384,
+          "cpu_slots": 8,
+          "math_threads_per_worker": 1,
+          "memory_mib": 12288,
+          "worker_memory_mib": 11904,
+          "workers": 5
+        }
+      },
+      "source_sha256": {
+        "client_public": "a6b9545ec408f8b4f215110c7c17ea92e11f9b502e21724575cc559c5ef2cbb3",
+        "delivery": "d3580f41fc78dacd33d8f199e4bcc5a3db12be74fee93bc5c552e87f3f7d60d4",
+        "mission_summary": "90cdfc621ebe6d46ef726fc79232c09194051433306ca05a804c19b7e2d702ec",
+        "progress": "46c78bcbf5c2b70180cec3d9a8deb63a2a51bfef562de4d77b6f30af6a8c3056",
+        "reader_public": "3a2758f0b3acddaa9016e7282c27bacc6f948f86d34fe7d62782f418a0adc965",
+        "receipt": "d146bfcb00706c6a9852b9be8638ff46ebea81fd9d0c784be614ff4b61210f5b",
+        "request": "c1200fdeae5afadef119c5ecdad78f12c25ca9a41a0f31a895b30d80e0e648bb",
+        "response": "8939c331b696dbf8b6044e090a9c719ef8041091cd030dcf62fca3b293e2a7de",
+        "run_public": "b72a8e8c582d05ad8a1a3ffbb91c34b0b7f6e69f18aae86b3fbc345065c0836c"
+      },
+      "stability": {
+        "W12": {
+          "assessment": "fail",
+          "by_day": {
+            "design": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "design-high.cruise.pack_aft.off",
+                "comparison": "minimum",
+                "day": "design",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "inertia": "[local path removed]",
+                  "modes": "[local path removed]",
+                  "sensitivity": "[local path removed]"
+                },
+                "limit": 0.08,
+                "margin": -0.0948190999752517,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -1.7533857286217869,
+                "placement": "pack_aft",
+                "power_state": "off",
+                "quantity": "Dutch roll damping",
+                "uncertainty_band": [
+                  -0.060270858289742935,
+                  0.01329493640469527
+                ],
+                "units": "ratio",
+                "value": -0.014819099975251698,
+                "worst_margin": -0.14027085828974295
+              }
+            },
+            "warm": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-high.cruise.pack_aft.off",
+                "comparison": "minimum",
+                "day": "warm",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "inertia": "[local path removed]",
+                  "modes": "[local path removed]",
+                  "sensitivity": "[local path removed]"
+                },
+                "limit": 0.08,
+                "margin": -0.10433589059390089,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -1.9010663990713015,
+                "placement": "pack_aft",
+                "power_state": "off",
+                "quantity": "Dutch roll damping",
+                "uncertainty_band": [
+                  -0.07208531192570414,
+                  0.005721792301646982
+                ],
+                "units": "ratio",
+                "value": -0.02433589059390089,
+                "worst_margin": -0.15208531192570413
+              }
+            }
+          },
+          "counts": {
+            "applicable": 24,
+            "conditional": 0,
+            "fail": 24,
+            "marginal": 0,
+            "pass": 0,
+            "unresolved": 0
+          },
+          "evidence_level": "cruise stability model result",
+          "governing": {
+            "assessment": "fail",
+            "case_id": "warm-high.cruise.pack_aft.off",
+            "comparison": "minimum",
+            "day": "warm",
+            "evidence_links": {
+              "case": "[local path removed]",
+              "derivatives": "[local path removed]",
+              "inertia": "[local path removed]",
+              "modes": "[local path removed]",
+              "sensitivity": "[local path removed]"
+            },
+            "limit": 0.08,
+            "margin": -0.10433589059390089,
+            "mass_case": "high",
+            "mass_kg": 1.0171234703842984,
+            "normalized_worst_margin": -1.9010663990713015,
+            "placement": "pack_aft",
+            "power_state": "off",
+            "quantity": "Dutch roll damping",
+            "uncertainty_band": [
+              -0.07208531192570414,
+              0.005721792301646982
+            ],
+            "units": "ratio",
+            "value": -0.02433589059390089,
+            "worst_margin": -0.15208531192570413
+          }
+        },
+        "W6": {
+          "assessment": "fail",
+          "by_day": {
+            "design": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "design-high.cruise.pack_aft.level",
+                "comparison": "minimum",
+                "day": "design",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "directional": "[local path removed]"
+                },
+                "limit": 0.04,
+                "margin": -0.028615,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -0.78653125,
+                "placement": "pack_aft",
+                "power_state": "level",
+                "quantity": "Cn_beta",
+                "uncertainty_band": [
+                  0.00853875,
+                  0.014231249999999999
+                ],
+                "units": "1/rad",
+                "value": 0.011385,
+                "worst_margin": -0.03146125
+              }
+            },
+            "warm": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-high.cruise.pack_aft.level",
+                "comparison": "minimum",
+                "day": "warm",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "directional": "[local path removed]"
+                },
+                "limit": 0.04,
+                "margin": -0.028732,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -0.788725,
+                "placement": "pack_aft",
+                "power_state": "level",
+                "quantity": "Cn_beta",
+                "uncertainty_band": [
+                  0.008451,
+                  0.014085
+                ],
+                "units": "1/rad",
+                "value": 0.011268,
+                "worst_margin": -0.031549
+              }
+            }
+          },
+          "counts": {
+            "applicable": 24,
+            "conditional": 0,
+            "fail": 24,
+            "marginal": 0,
+            "pass": 0,
+            "unresolved": 0
+          },
+          "evidence_level": "cruise stability model result",
+          "governing": {
+            "assessment": "fail",
+            "case_id": "warm-high.cruise.pack_aft.level",
+            "comparison": "minimum",
+            "day": "warm",
+            "evidence_links": {
+              "case": "[local path removed]",
+              "derivatives": "[local path removed]",
+              "directional": "[local path removed]"
+            },
+            "limit": 0.04,
+            "margin": -0.028732,
+            "mass_case": "high",
+            "mass_kg": 1.0171234703842984,
+            "normalized_worst_margin": -0.788725,
+            "placement": "pack_aft",
+            "power_state": "level",
+            "quantity": "Cn_beta",
+            "uncertainty_band": [
+              0.008451,
+              0.014085
+            ],
+            "units": "1/rad",
+            "value": 0.011268,
+            "worst_margin": -0.031549
+          }
+        }
+      },
+      "stability_source": {
+        "file": "result.json",
+        "pointer": "/mission_result/report/cruise_stability"
+      },
+      "warnings": [
+        {
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "criterion": "W2",
+          "id": "W2-fail",
+          "reason": null,
+          "requirement": "W2",
+          "severity": "high",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "warning": "W2-fail"
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W3",
+          "id": "W3-fail",
+          "reason": null,
+          "requirement": "W3",
+          "severity": "high",
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ],
+          "warning": "W3-fail"
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W4",
+          "id": "W4-unresolved",
+          "reason": null,
+          "requirement": "W4",
+          "severity": "warning",
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ],
+          "warning": "W4-unresolved"
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "criterion": "W5",
+          "id": "W5-unresolved",
+          "reason": null,
+          "requirement": "W5",
+          "severity": "warning",
+          "source_ids": [
+            "warm-expected.launch.initial.off.roll.minus.low"
+          ],
+          "warning": "W5-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "W7",
+          "id": "W7-unresolved",
+          "reason": "Physical stall and minimum controllable speed remain open",
+          "requirement": "W7",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "W7-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "P1",
+          "id": "P1-unresolved",
+          "reason": "W7 and eligibility remain open",
+          "requirement": "P1",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "P1-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "W9",
+          "id": "W9-unresolved",
+          "reason": "Final CAD installation and disc clearance remain open",
+          "requirement": "W9",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "W9-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "W10",
+          "id": "W10-unresolved",
+          "reason": "Hand launch release and designer approval remain open",
+          "requirement": "W10",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "W10-unresolved"
+        },
+        {
+          "case_id": "geometry",
+          "criterion": "W9",
+          "id": "final_cad_clearance_pending",
+          "reason": "Check the actual motor and propeller clearance against the final cut CAD",
+          "requirement": "W9",
+          "severity": "warning",
+          "source_ids": [
+            "geometry"
+          ],
+          "warning": "final_cad_clearance_pending"
+        },
+        {
+          "case_id": "flow5.cruise",
+          "criterion": null,
+          "id": "flow5.cruise-coverage",
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "source_ids": [
+            "flow5.cruise"
+          ],
+          "warning": "flow5.cruise-coverage"
+        },
+        {
+          "case_id": "flow5.climb",
+          "criterion": null,
+          "id": "flow5.climb-coverage",
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "source_ids": [
+            "flow5.climb"
+          ],
+          "warning": "flow5.climb-coverage"
+        },
+        {
+          "assessment": "fail",
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "comparison": "minimum",
+          "criterion": "W6",
+          "day": "warm",
+          "evidence_links": {
+            "case": "[local path removed]",
+            "derivatives": "[local path removed]",
+            "directional": "[local path removed]"
+          },
+          "inspect": [
+            "warm-high.cruise.pack_aft.level:native-strips",
+            "warm-high.cruise.pack_aft.level:profile-strips"
+          ],
+          "limit": 0.04,
+          "margin": -0.028732,
+          "mass_case": "high",
+          "mass_kg": 1.0171234703842984,
+          "normalized_worst_margin": -0.788725,
+          "placement": "pack_aft",
+          "power_state": "level",
+          "quantity": "Cn_beta",
+          "severity": "high",
+          "uncertainty_band": [
+            0.008451,
+            0.014085
+          ],
+          "units": "1/rad",
+          "value": 0.011268,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.031549
+        },
+        {
+          "assessment": "fail",
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "comparison": "minimum",
+          "criterion": "W12",
+          "day": "warm",
+          "evidence_links": {
+            "case": "[local path removed]",
+            "derivatives": "[local path removed]",
+            "inertia": "[local path removed]",
+            "modes": "[local path removed]",
+            "sensitivity": "[local path removed]"
+          },
+          "inspect": [
+            "warm-high.cruise.pack_aft.off:native-strips",
+            "warm-high.cruise.pack_aft.off:profile-strips"
+          ],
+          "limit": 0.08,
+          "margin": -0.10433589059390089,
+          "mass_case": "high",
+          "mass_kg": 1.0171234703842984,
+          "normalized_worst_margin": -1.9010663990713015,
+          "placement": "pack_aft",
+          "power_state": "off",
+          "quantity": "Dutch roll damping",
+          "severity": "high",
+          "uncertainty_band": [
+            -0.07208531192570414,
+            0.005721792301646982
+          ],
+          "units": "ratio",
+          "value": -0.02433589059390089,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.15208531192570413
+        }
+      ]
+    },
+    "v2": {
+      "case_support_counts": {
+        "direct": 136,
+        "excluded": 18,
+        "unresolved": 5
+      },
+      "cg": {
+        "cases": {
+          "warm-expected.grid.grid-0.off": "fail",
+          "warm-expected.grid.grid-1.off": "fail",
+          "warm-expected.grid.grid-10.off": "fail",
+          "warm-expected.grid.grid-11.off": "fail",
+          "warm-expected.grid.grid-12.off": "fail",
+          "warm-expected.grid.grid-13.off": "fail",
+          "warm-expected.grid.grid-14.off": "fail",
+          "warm-expected.grid.grid-15.off": "fail",
+          "warm-expected.grid.grid-16.off": "fail",
+          "warm-expected.grid.grid-2.off": "fail",
+          "warm-expected.grid.grid-3.off": "fail",
+          "warm-expected.grid.grid-4.off": "fail",
+          "warm-expected.grid.grid-5.off": "fail",
+          "warm-expected.grid.grid-6.off": "fail",
+          "warm-expected.grid.grid-7.off": "fail",
+          "warm-expected.grid.grid-8.off": "fail",
+          "warm-expected.grid.grid-9.off": "fail"
+        },
+        "complete": true,
+        "conditional_station_m": null,
+        "counts": {
+          "fail": 17
+        },
+        "guard": "unavailable",
+        "proposed_station_m": null,
+        "status": "inconclusive"
+      },
+      "flow5": {
+        "diagnostic_only": true,
+        "enabled": false,
+        "mesh": {
+          "chord_divisions": 8,
+          "half_span_strips": 48
+        },
+        "method": "flow5 v7.58 thick inviscid triangles",
+        "mission_identity": "f0b4ff1a1a6bd6046437bc972510a5289b83b116b40c20233ce447f900e32aa4",
+        "note": "Diagnostic only. AVL and NeuralFoil supply the reported drag, trim and verdicts.",
+        "phases": {
+          "climb": {
+            "condition": {
+              "cg_xyz_m": [
+                0.23824579638711324,
+                2.230890305371929e-20,
+                0.003509832401928465
+              ],
+              "climb_target_m_s": 1.5,
+              "day": "warm",
+              "mass_case": "expected",
+              "placement": "pack_forward",
+              "speed_m_s": 8
+            },
+            "considered_count": 2,
+            "coverage": "complete",
+            "coverage_gaps": [],
+            "eligible_count": 2,
+            "evidence_links": {
+              "Primary mission case": "[local path removed]",
+              "Selection evidence": "[local path removed]"
+            },
+            "metric": "climb_margin_m_s",
+            "rule": "Smallest signed climb-rate margin",
+            "selected": {
+              "case_id": "warm-expected.launch.initial.steady",
+              "state_id": 7,
+              "value": 0.5705523608201659
+            },
+            "selection_status": "selected",
+            "status": "disabled",
+            "ties": [
+              "warm-expected.launch.initial.steady"
+            ],
+            "units": "m/s",
+            "warnings": [
+              "flow5 comparison disabled for this run."
+            ]
+          },
+          "cruise": {
+            "condition": {
+              "cg_xyz_m": [
+                0.24650403010906413,
+                2.230890305371929e-20,
+                0.003509832401928465
+              ],
+              "climb_target_m_s": 1.5,
+              "day": "warm",
+              "mass_case": "expected",
+              "placement": "pack_aft",
+              "speed_m_s": 12.0
+            },
+            "considered_count": 2,
+            "coverage": "complete",
+            "coverage_gaps": [],
+            "eligible_count": 2,
+            "evidence_links": {
+              "Primary mission case": "[local path removed]",
+              "Selection evidence": "[local path removed]"
+            },
+            "metric": "electrical_power_w",
+            "rule": "Highest electrical power demand",
+            "selected": {
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "state_id": 10,
+              "value": 19.48152196178067
+            },
+            "selection_status": "selected",
+            "status": "disabled",
+            "ties": [
+              "warm-expected.cruise.pack_aft.level"
+            ],
+            "units": "W",
+            "warnings": [
+              "flow5 comparison disabled for this run."
+            ]
+          }
+        }
+      },
+      "guard": {
+        "closure_sha256": "8c1d06c68bd4c5c2ceff9d993dab3943659b3c73bc8a57757c38f9182addabf4",
+        "cpu_quota": 8,
+        "cpu_quota_chain": [
+          {
+            "cpu_max": null,
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": null
+            },
+            "delegates_cpu": true
+          },
+          {
+            "cpu_max": {
+              "period_us": 100000,
+              "quota_us": 800000
+            },
+            "delegates_cpu": false
+          }
+        ],
+        "maximum_memory_full_avg10": 0.0,
+        "maximum_memory_peak_bytes": 6036668416,
+        "maximum_swap_bytes": 0,
+        "minimum_guest_available_bytes": 18760155136,
+        "outstanding_tail_sightings": 0,
+        "sampled_count": 729,
+        "terminal_sha256": "5b096f22e1bb77171c66ff161636a68c2e15a645b3603b6e07404be189b8783f"
+      },
+      "identity": {
+        "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+        "configuration": "stock-direct-v2",
+        "configuration_fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+        "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+        "plan_fingerprint": "047098a174481703c33267e93babb88af43b7c8ad95d67be8ccb460106c4c1eb",
+        "result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+        "revision": "b06",
+        "run_id": "fw_routine-20da0add3f314b86850fdcdc79140686"
+      },
+      "installation": {
+        "W10": "open",
+        "W9": "open",
+        "cutout": {
+          "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+          "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+          "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+          "required_disc_clearance_mm": 15,
+          "state": "unresolved"
+        },
+        "frame": "geometry: x aft, y right, z up",
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        },
+        "model": "uncut",
+        "motor": {
+          "catalog_id": "tmotor-mn2806-evo-650",
+          "envelope_x_bounds_m": [
+            0.35290000000000005,
+            0.3789
+          ],
+          "part_id": "motor",
+          "rotation_xyz_deg": [
+            0.0,
+            0.0,
+            180.0
+          ],
+          "station_xyz_m": [
+            0.3687,
+            0.0,
+            0.016
+          ],
+          "thrust_axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "thrust_point_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ]
+        },
+        "propeller_disc": {
+          "axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+          "diameter_mm": 254.0,
+          "geometry_basis": "nominal zero-thickness disc",
+          "part_id": "prop",
+          "rotation_xyz_deg": null,
+          "station_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ],
+          "sweep_endpoints_xyz_m": null,
+          "sweep_x_bounds_m": [
+            0.401,
+            0.401
+          ]
+        }
+      },
+      "installation_source": {
+        "file": "result.json",
+        "pointer": "/mission/installation"
+      },
+      "installed_read_s": 1.779313583,
+      "low_speed": {
+        "blob": "e7b6d9cf79a604646a1e164dc90a0b0e6e8b98524f2f918a0192b52f7ba87909",
+        "counts": {
+          "attempted_states": 9,
+          "lifting_line_calls": 0,
+          "matrix_builds": 15,
+          "native_calls": 15,
+          "picard_loops": 15,
+          "picard_updates": 4957,
+          "polar_calls": 13,
+          "polar_operating_points": 182689,
+          "re_refresh_row_clips": 0,
+          "refinement_allowance": 4,
+          "refinements": 0,
+          "requested_states": 9,
+          "retries": 0,
+          "reynolds_updates": 6,
+          "supported_states": 7,
+          "trial_angle_clips": 2880,
+          "trial_angle_queries": 317248,
+          "xfoil_calls": 0
+        },
+        "events": {
+          "link_gap_reasons": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "unsupported_state",
+            "unsupported_state"
+          ],
+          "local": {
+            "earlier_rival_gap": false,
+            "reason": "unsupported_state",
+            "status": "unresolved"
+          },
+          "wing": {
+            "candidate": "primary_ascending:8",
+            "reason": "sweep_endpoint",
+            "status": "unresolved"
+          }
+        },
+        "physical_stall": "unresolved",
+        "qualification": "Saved continuation, samples and section coverage; modeled diagnostics only.",
+        "reason": "Bare neutral VSM supports 7 of 9 attempted angles",
+        "sample_gaps": [
+          {
+            "alpha_deg": 14.0,
+            "coverage": {
+              "final_lookup_outside_panels": 0,
+              "interior_peak_panels": 60,
+              "low_confidence_panels": 4,
+              "panels": 64,
+              "supported_area_fraction": 0.9242650280969413,
+              "supported_panels": 60
+            },
+            "failure_reason": "section_polar_support_gap",
+            "id": "primary_ascending:7",
+            "support": "unsupported"
+          },
+          {
+            "alpha_deg": 16.0,
+            "coverage": {
+              "final_lookup_outside_panels": 4,
+              "interior_peak_panels": 60,
+              "low_confidence_panels": 0,
+              "panels": 64,
+              "supported_area_fraction": 0.9242650280969413,
+              "supported_panels": 60
+            },
+            "failure_reason": "section_polar_support_gap",
+            "id": "primary_ascending:8",
+            "support": "unsupported"
+          }
+        ],
+        "status": "operating_support_gap"
+      },
+      "low_speed_source": {
+        "file": "objects/e7b6d9cf79a604646a1e164dc90a0b0e6e8b98524f2f918a0192b52f7ba87909",
+        "pointer": ""
+      },
+      "margins": [
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-expected.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.589732948325727
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.1808233333333344
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1542377623158516
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.9054633333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15423602885339635
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2361.3890451223565
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.612663333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18760451028539882
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.298293333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18760748446253536
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2157.2076742220456
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -13.618433333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -12.848363333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.full"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.265463333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.962373333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 0.5705523608201659
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.856983333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.439283333333334
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.full"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.695263333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.658963333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 1.0881904510252074
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.815003333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.635113333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-0.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.358973333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-0.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1566830131735955
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-1.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.4938633333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-1.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.158534421186178
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-2.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.628743333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-2.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16038549353506526
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-3.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.763613333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-3.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16223645613034055
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-4.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.898483333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-4.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16408746525848764
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-5.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.033353333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-5.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16593818919107772
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-6.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.168213333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-6.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16778876504156026
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-7.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.303063333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-7.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.16963920986498474
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-8.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.437913333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-8.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.17148934966206789
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-9.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.572763333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-9.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1733395495133268
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-10.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.707603333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-10.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.17518944365961348
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-11.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.842433333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-11.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1770393758464605
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-12.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.977263333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-12.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.17888900093955767
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-13.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.112093333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-13.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18073849010358292
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-14.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.246913333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-14.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18258784228349428
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-15.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.381723333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-15.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18443705642454006
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-expected.grid.grid-16.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.516543333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-expected.grid.grid-16.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1862861538491143
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-low.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.8569542043922835
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.103113333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15777751356700903
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.8709033333333345
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15777815774312903
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2585.6780242871823
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.208823333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.19370621294941873
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.947173333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.19371103263481645
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2397.928881771144
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -11.363913333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.788083333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.3471133333333345
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.012423333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.007593333333334
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-low.fast.level"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.8476233333333347
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "warm-high.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.37279639276516796
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.859183333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15465674924293898
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.512523333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15465041795099876
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2056.2262829411925
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.617653333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18503499444751045
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.210643333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1850350855239727
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "warm-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 1844.323024611263
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -11.212173333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.654513333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.969613333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "warm-high.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.761243333333335
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-expected.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.6453716259946898
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.759523333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15459996931156444
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.512703333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1545988563507191
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-expected.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2408.034143408954
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.025373333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18794864788307414
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.744733333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1879515977186774
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2211.4854630718123
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -12.730923333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -12.050173333333335
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.full"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.6590733333333336
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.379403333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-expected.launch.initial.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 0.5705523608201659
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -8.265383333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.8940133333333335
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.full"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.2584133333333343
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.2434433333333335
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-expected.launch.established.steady"
+          ],
+          "support": "direct",
+          "units": "m/s",
+          "value": 1.0881904510252074
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.4781933333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-expected.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.315883333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-low.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.9262364424908227
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.750883333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1580764501060459
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -4.542743333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15807735088359853
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-low.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2621.629846780486
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.712923333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.19399404546139684
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.4792933333333345
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.1939982866410946
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-low.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2442.643575559273
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.initial.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.613173333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.initial.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.102483333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.850113333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -6.550583333333334
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.fast.off"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.7243233333333343
+        },
+        {
+          "assessment": "marginal",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-low.fast.level"
+          ],
+          "support": "marginal",
+          "units": "deg",
+          "value": -3.578643333333334
+        },
+        {
+          "assessment": "pass",
+          "check": "hand_launch_screen",
+          "requirement": "W10",
+          "source_ids": [
+            "design-high.static"
+          ],
+          "support": "direct",
+          "units": "ratio",
+          "value": 0.41735890438079304
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.330043333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_forward.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15508901318514845
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -7.021213333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.15508441840837855
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-high.cruise.pack_forward.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 2112.7145366858185
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.900113333333334
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_aft.off"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18544006461867646
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.545913333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "static_margin_window",
+          "requirement": "W2",
+          "source_ids": [
+            "design-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "MAC",
+          "value": -0.18544096503529345
+        },
+        {
+          "assessment": "pass",
+          "check": "cruise_endurance",
+          "requirement": "W11",
+          "source_ids": [
+            "design-high.cruise.pack_aft.level"
+          ],
+          "support": "direct",
+          "units": "s",
+          "value": 1907.8840145911472
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.launch.established.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -10.472063333333335
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.launch.established.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -9.979093333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.fast.off"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.556373333333333
+        },
+        {
+          "assessment": "fail",
+          "check": "pitch_trim_throw",
+          "requirement": "W3",
+          "source_ids": [
+            "design-high.fast.level"
+          ],
+          "support": "direct",
+          "units": "deg",
+          "value": -5.368483333333334
+        }
+      ],
+      "milestones": [
+        {
+          "event_line": 7,
+          "milestone": "geometry",
+          "observation_id": "fw_routine-20da0add3f314b86850fdcdc79140686:geometry",
+          "provisional": false,
+          "received_s": 1.213995421,
+          "source_ids": [
+            "geometry"
+          ]
+        },
+        {
+          "event_line": 18,
+          "milestone": "low_speed",
+          "observation_id": "low_speed",
+          "provisional": false,
+          "received_s": 9.539149173,
+          "source_ids": [
+            "low-speed.vsm"
+          ]
+        },
+        {
+          "event_line": 28,
+          "milestone": "aerodynamic",
+          "observation_id": "aerodynamic",
+          "provisional": false,
+          "received_s": 17.250251435,
+          "source_ids": [
+            "warm-expected.cruise.pack_forward.off"
+          ]
+        },
+        {
+          "event_line": 60,
+          "milestone": "provisional_cg",
+          "observation_id": "provisional_cg",
+          "provisional": true,
+          "received_s": 31.945888152,
+          "source_ids": [
+            "warm-expected.grid.grid-0.off",
+            "warm-expected.grid.grid-16.off",
+            "warm-expected.cruise.pack_forward.off",
+            "warm-expected.cruise.pack_aft.off"
+          ]
+        },
+        {
+          "event_line": 65,
+          "milestone": "launch",
+          "observation_id": "launch",
+          "provisional": false,
+          "received_s": 34.071179393,
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ]
+        },
+        {
+          "event_line": 762,
+          "milestone": "complete_cg",
+          "observation_id": "complete_cg",
+          "provisional": false,
+          "received_s": 671.832388044,
+          "source_ids": [
+            "warm-expected.grid.grid-0.off",
+            "warm-expected.grid.grid-1.off",
+            "warm-expected.grid.grid-2.off",
+            "warm-expected.grid.grid-3.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-expected.grid.grid-5.off",
+            "warm-expected.grid.grid-6.off",
+            "warm-expected.grid.grid-7.off",
+            "warm-expected.grid.grid-8.off",
+            "warm-expected.grid.grid-9.off",
+            "warm-expected.grid.grid-10.off",
+            "warm-expected.grid.grid-11.off",
+            "warm-expected.grid.grid-12.off",
+            "warm-expected.grid.grid-13.off",
+            "warm-expected.grid.grid-14.off",
+            "warm-expected.grid.grid-15.off",
+            "warm-expected.grid.grid-16.off",
+            "warm-expected.cruise.pack_forward.off",
+            "warm-expected.cruise.pack_forward.level",
+            "warm-expected.cruise.pack_aft.off",
+            "warm-expected.cruise.pack_aft.level",
+            "warm-low.cruise.pack_forward.off",
+            "warm-low.cruise.pack_forward.level",
+            "warm-low.cruise.pack_aft.off",
+            "warm-low.cruise.pack_aft.level",
+            "warm-high.cruise.pack_forward.off",
+            "warm-high.cruise.pack_forward.level",
+            "warm-high.cruise.pack_aft.off",
+            "warm-high.cruise.pack_aft.level",
+            "design-expected.cruise.pack_forward.off",
+            "design-expected.cruise.pack_forward.level",
+            "design-expected.cruise.pack_aft.off",
+            "design-expected.cruise.pack_aft.level",
+            "design-low.cruise.pack_forward.off",
+            "design-low.cruise.pack_forward.level",
+            "design-low.cruise.pack_aft.off",
+            "design-low.cruise.pack_aft.level",
+            "design-high.cruise.pack_forward.off",
+            "design-high.cruise.pack_forward.level",
+            "design-high.cruise.pack_aft.off",
+            "design-high.cruise.pack_aft.level"
+          ]
+        }
+      ],
+      "native_waits_matched": true,
+      "original_client_work": {
+        "by_method": {
+          "avl": {
+            "reaps": 236,
+            "starts": 236
+          }
+        },
+        "event_counts": {
+          "case_accounted": 159,
+          "case_dispatched": 141,
+          "committed": 1,
+          "native_finished": 236,
+          "native_started": 236,
+          "observation": 6,
+          "plan_ready": 1,
+          "retraction": 1,
+          "submitted": 1
+        },
+        "last_counters": {
+          "estimates_published": 0,
+          "logical_cases_accounted": 159,
+          "logical_cases_dispatched": 141,
+          "logical_cases_planned": 159,
+          "native_operating_points_attempted": 236,
+          "native_operating_points_completed": 236,
+          "native_processes_reaped": 236,
+          "native_processes_started": 236,
+          "native_retries_started": 0,
+          "native_reuses": 0
+        },
+        "native_reaps": 236,
+        "native_starts": 236
+      },
+      "points": {
+        "file": "b06-v2-points.jsonl",
+        "rows": 159,
+        "sha256": "688ca307000954ff38c71afff2407e58fc13df9079e6b9b3d8507ac3b6bdbd70"
+      },
+      "postcheck_inventory": {
+        "bytes": 527223207,
+        "directories": 8,
+        "files": 2279,
+        "mode": "capture",
+        "offline_elapsed_ns": 3150184013,
+        "offline_phase_elapsed_ns": {
+          "bind_and_inventory": 158283483,
+          "flush": 864642585,
+          "logical_checks_and_final_scan": 1936177390,
+          "reopen_and_hash": 191054394
+        },
+        "post_receipt_flush": {
+          "design_parent": true,
+          "directories_below_run": 7,
+          "files": 2279,
+          "run": true,
+          "runs_parent": true
+        },
+        "schema": "fw-m7-stock-tree-public-v1",
+        "status": "verified"
+      },
+      "postcheck_scopes": {
+        "capture": {
+          "closure_sha256": "2d606b0a61589d0e8fb99d63bc15d92995a0906ffd67127f981f3a21beecdec0",
+          "original_wait": 0,
+          "terminal_sha256": "fd0881735bda372fd561f4e0db30a568af44df5fabe043cdc26788e543be2e03",
+          "unit_wait": 0
+        },
+        "read": {
+          "closure_sha256": "12b28df6a356a76739bd06c3c2fb2d2e96c0ed6e8d902dd8475420b51d1c1dde",
+          "original_wait": 0,
+          "terminal_sha256": "a70f950939775083fd9cc4bb2e4464c73fc6123aee23d4527f224c7dd89db5f4",
+          "unit_wait": 0
+        }
+      },
+      "ranked_lowest": {
+        "requirements": [
+          {
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "design-low.cruise.pack_aft.level",
+                "margin": -0.1939982866410946
+              },
+              {
+                "assessment": "fail",
+                "case_id": "design-low.cruise.pack_aft.off",
+                "margin": -0.19399404546139684
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-low.cruise.pack_aft.level",
+                "margin": -0.19371103263481645
+              }
+            ],
+            "requirement": "W2",
+            "units": "MAC"
+          },
+          {
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off",
+                "margin": -13.618433333333334
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.level",
+                "margin": -12.848363333333333
+              },
+              {
+                "assessment": "fail",
+                "case_id": "design-expected.launch.initial.off",
+                "margin": -12.730923333333335
+              }
+            ],
+            "requirement": "W3",
+            "units": "deg"
+          }
+        ],
+        "signed_roll": [
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.878820323701457
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.level.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.877436279201874
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.minus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.87635743969491
+              }
+            ],
+            "sign": "-1",
+            "speed_m_s": "10"
+          },
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.878820323701457
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.level.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.877436279201874
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.plus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.87635743969491
+              }
+            ],
+            "sign": "1",
+            "speed_m_s": "10"
+          },
+          {
+            "basis": "empty signed interval",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.high",
+                "execution": "dispatched",
+                "margin_deg": -0.5701999999999998
+              }
+            ],
+            "sign": "-1",
+            "speed_m_s": "8"
+          },
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977900666551078
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.level.roll.minus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977864039100952
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.973044434533159
+              }
+            ],
+            "sign": "-1",
+            "speed_m_s": "8"
+          },
+          {
+            "basis": "empty signed interval",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.high",
+                "execution": "dispatched",
+                "margin_deg": -0.5701999999999998
+              }
+            ],
+            "sign": "1",
+            "speed_m_s": "8"
+          },
+          {
+            "basis": "non-bracketing equivalent command shortfall",
+            "lowest": [
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977900666551078
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.level.roll.plus.low",
+                "execution": "dispatched",
+                "margin_deg": -6.977864039100952
+              },
+              {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.nominal",
+                "execution": "dispatched",
+                "margin_deg": -6.973044434533159
+              }
+            ],
+            "sign": "1",
+            "speed_m_s": "8"
+          }
+        ],
+        "unranked_signed_roll": []
+      },
+      "receipt_clocks_s": {
+        "attached_readback_ui_and_export_s": null,
+        "commit_notice_received_s": 732.926227981,
+        "complete_cg_excess_over_90_s": 581.832388044,
+        "complete_cg_received_s": 671.832388044,
+        "elapsed_before_receipt_commit_s": 733.571491276,
+        "ordinary_request_roundtrip_s": 732.464800599,
+        "receipt_excess_over_300_s": 433.582616585,
+        "startup_s": 1.301866395,
+        "submission_through_committed_receipt_s": 733.582616585,
+        "submission_through_ordinary_reply_s": 733.112247327
+      },
+      "reference": {
+        "area_m2": 0.220856426573519,
+        "chord_m": 0.2483990362921582,
+        "coordinates": "geometry: x aft, y right, z up",
+        "moment_reference": "actual installed CG in geometry axes",
+        "span_m": 1.2040000006804754
+      },
+      "requirements": {
+        "P1": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "W7 and eligibility remain open"
+        },
+        "W10": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "Hand launch release and designer approval remain open"
+        },
+        "W2": {
+          "assessment": "fail",
+          "governing_case": "design-expected.cruise.pack_aft.level"
+        },
+        "W3": {
+          "assessment": "fail",
+          "governing_case": "warm-expected.launch.initial.off"
+        },
+        "W4": {
+          "assessment": "unresolved",
+          "blocked_days": [
+            "design",
+            "warm"
+          ],
+          "common_roll_deg": null,
+          "diagnostic_roll_deg": 0.0,
+          "governing_case": "warm-expected.launch.initial.off",
+          "governing_edge": "high",
+          "governing_surface": "elevon_left",
+          "local_travel_deg": {
+            "design-expected.cruise.pack_aft.level": 5.5886,
+            "design-expected.cruise.pack_aft.off": 5.30796,
+            "design-expected.cruise.pack_forward.level": 7.8206299999999995,
+            "design-expected.cruise.pack_forward.off": 7.57381,
+            "design-expected.fast.level": 9.01745,
+            "design-expected.fast.off": 8.85514,
+            "design-expected.launch.established.level": 5.43932,
+            "design-expected.launch.established.off": 5.06795,
+            "design-expected.launch.initial.level": 1.2831599999999987,
+            "design-expected.launch.initial.off": 0.602409999999999,
+            "warm-expected.cruise.pack_aft.level": 5.03504,
+            "warm-expected.cruise.pack_aft.off": 4.72067,
+            "warm-expected.cruise.pack_forward.level": 7.42787,
+            "warm-expected.cruise.pack_forward.off": 7.1525099999999995,
+            "warm-expected.fast.level": 8.69822,
+            "warm-expected.fast.off": 8.51833,
+            "warm-expected.launch.established.full": 9.63807,
+            "warm-expected.launch.established.level": 4.89405,
+            "warm-expected.launch.established.off": 4.47635,
+            "warm-expected.launch.established.steady": 6.67437,
+            "warm-expected.launch.initial.full": 9.06787,
+            "warm-expected.launch.initial.level": 0.48497000000000057,
+            "warm-expected.launch.initial.off": -0.2850999999999999,
+            "warm-expected.launch.initial.steady": 3.37096
+          },
+          "missing_cases": [],
+          "scope": "direct aerodynamic diagnostic",
+          "stall_ineligible_cases": {
+            "design-expected.cruise.pack_aft.level": {
+              "status": "unresolved"
+            },
+            "design-expected.cruise.pack_aft.off": {
+              "status": "unresolved"
+            },
+            "design-expected.cruise.pack_forward.level": {
+              "status": "unresolved"
+            },
+            "design-expected.cruise.pack_forward.off": {
+              "status": "unresolved"
+            },
+            "design-expected.fast.level": {
+              "status": "unresolved"
+            },
+            "design-expected.fast.off": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.established.level": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.established.off": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.initial.level": {
+              "status": "unresolved"
+            },
+            "design-expected.launch.initial.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_aft.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_aft.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_forward.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.cruise.pack_forward.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.fast.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.fast.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.established.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.established.off": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.initial.level": {
+              "status": "unresolved"
+            },
+            "warm-expected.launch.initial.off": {
+              "status": "unresolved"
+            }
+          }
+        },
+        "W5": {
+          "assessment": "unresolved",
+          "coverage": "Primary launch roster only",
+          "governing_direct_setting": [
+            "warm-expected.launch.initial.off.roll.minus.low",
+            -6.977900666551078
+          ],
+          "primary_matrix_assessment": "fail",
+          "requested_settings": 48,
+          "signed_governors": [
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+                "margin_deg": -6.977900666551078,
+                "parent": "warm-expected.launch.initial.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": -1,
+              "speed_m_s": 8,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+                  "margin_deg": -6.977900666551078,
+                  "parent": "warm-expected.launch.initial.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            },
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+                "margin_deg": -6.977900666551078,
+                "parent": "warm-expected.launch.initial.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": 1,
+              "speed_m_s": 8,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+                  "margin_deg": -6.977900666551078,
+                  "parent": "warm-expected.launch.initial.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            },
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.minus.low",
+                "margin_deg": -6.878820323701457,
+                "parent": "warm-expected.launch.established.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": -1,
+              "speed_m_s": 10,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.established.off.roll.minus.low",
+                  "margin_deg": -6.878820323701457,
+                  "parent": "warm-expected.launch.established.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            },
+            {
+              "coverage": "complete",
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-expected.launch.established.off.roll.plus.low",
+                "margin_deg": -6.878820323701457,
+                "parent": "warm-expected.launch.established.off",
+                "pitch_setting": "low"
+              },
+              "scope": "all declared primary launch roles and pitch settings",
+              "sign": 1,
+              "speed_m_s": 10,
+              "ties": [
+                {
+                  "assessment": "fail",
+                  "case_id": "warm-expected.launch.established.off.roll.plus.low",
+                  "margin_deg": -6.878820323701457,
+                  "parent": "warm-expected.launch.established.off",
+                  "pitch_setting": "low"
+                }
+              ],
+              "unavailable_case_ids": []
+            }
+          ],
+          "tested_settings": 46
+        },
+        "W7": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "Physical stall and minimum controllable speed remain open"
+        },
+        "W9": {
+          "assessment": "unresolved",
+          "evidence_resolved": false,
+          "reason": "Final CAD installation and disc clearance remain open"
+        }
+      },
+      "requirements_source": {
+        "file": "result.json",
+        "pointer": "/mission_result/report/requirements"
+      },
+      "retractions": [
+        {
+          "event_line": 761,
+          "observation_id": "provisional_cg",
+          "received_s": 671.831999886,
+          "replacement_id": "complete_cg"
+        }
+      ],
+      "saved_timings_s": {
+        "aerodynamic_s": 16.589750607000042,
+        "cleanup_publication_allowance_s": 2.0,
+        "complete_cg_s": 671.1632358280001,
+        "complete_cg_target_s": 90.0,
+        "deadline_overrun_s": 0.0,
+        "elapsed_s": 729.761116681,
+        "evidence_staging_s": 2.2596718129998408,
+        "final_receipt_target_s": 300.0,
+        "geometry_s": 0.5413995779999823,
+        "launch_s": 33.41282500700004,
+        "low_speed_s": 8.887861276999956,
+        "provisional_cg_s": 31.28274455399992,
+        "queue_s": 0.00010380599997006357,
+        "snapshot_and_plan_s": 0.5350453400001243,
+        "work_and_cleanup_s": 729.0660852780002,
+        "work_cutoff_s": 5098.0
+      },
+      "saved_work": {
+        "actual": {
+          "estimates_published": 0,
+          "logical_cases_accounted": 159,
+          "logical_cases_dispatched": 141,
+          "logical_cases_planned": 159,
+          "native_operating_points_attempted": 236,
+          "native_operating_points_completed": 236,
+          "native_processes_reaped": 236,
+          "native_processes_started": 236,
+          "native_retries_started": 0,
+          "native_reuses": 0
+        },
+        "bounds": {
+          "direct_evaluations_per_roll": 9,
+          "flow5_selections": 0,
+          "logical_cases": 159,
+          "max_native_operating_points": 1452,
+          "native_processes_started": 1452,
+          "native_retries_started": 0,
+          "possible_roll_estimates": 0,
+          "powered_prediction": null,
+          "task_dispatches": 141,
+          "trim_states_per_case": 12,
+          "vsm_method_retries": 13,
+          "vsm_native_invocations": 104,
+          "vsm_operating_points": 13
+        },
+        "counts": {
+          "avl": {
+            "direct_evaluations": 46,
+            "electrical_solves": 110,
+            "lifting_line_attempts": 0,
+            "native_attempts_reaped": 236,
+            "native_attempts_started": 236,
+            "native_invocations": 236,
+            "native_s": 3351.3426834300017,
+            "operating_points": 236,
+            "process_starts": 236,
+            "requested_cases": 129,
+            "retries": 0,
+            "scheduled_tasks": 129,
+            "trim_iterations": 363
+          },
+          "flow5": {
+            "process_starts": 0
+          },
+          "logical_cases_accounted": 155,
+          "logical_cases_reused": 0,
+          "vsm": {
+            "native_invocations": 15
+          }
+        },
+        "resources": {
+          "coordinator_memory_mib": 384,
+          "cpu_slots": 8,
+          "math_threads_per_worker": 1,
+          "memory_mib": 12288,
+          "worker_memory_mib": 11904,
+          "workers": 5
+        }
+      },
+      "source_sha256": {
+        "client_public": "75bdf86f96395bfc5598f3ad3eb7e64045489b64f4d7e2657f9ac9641ddaa360",
+        "delivery": "7bbac36d96c77c0d7f511abb9f31a19d12bd994cecf9c75dd73f16634b582073",
+        "mission_summary": "714a61023b5a9862ac1231a3a68ade56c66780efdbb4c888c43e681961969125",
+        "progress": "b83cf553314b335bb94fc0917d921c5c6cedde11fd9ffd9729877c251ec76c3c",
+        "reader_public": "06eb1b9d3b7776d17d091cb67ad6019e152d4f2b901c141b205cd5c7e70adcd7",
+        "receipt": "10fe76f24918999626a5c6df147a821af6ae545358e7d185af207891f0bce0e0",
+        "request": "cce1bbb6e38aad21931e8e05ffe780dbcbfb1109f2ee81855d02e7485dc4b4fd",
+        "response": "1f216a48c909e5fb4b17ff28bc784a49eb861d9dd0cc9543eaa759c9a4d1e6a3",
+        "run_public": "f3e702bd0497ae80499cc35eecd0bcb364042319066ed0f5cc6d0aa0a8508433"
+      },
+      "stability": {
+        "W12": {
+          "assessment": "fail",
+          "by_day": {
+            "design": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "design-high.cruise.pack_aft.off",
+                "comparison": "minimum",
+                "day": "design",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "inertia": "[local path removed]",
+                  "modes": "[local path removed]",
+                  "sensitivity": "[local path removed]"
+                },
+                "limit": 0.08,
+                "margin": -0.0948190999752517,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -1.7533857286217869,
+                "placement": "pack_aft",
+                "power_state": "off",
+                "quantity": "Dutch roll damping",
+                "uncertainty_band": [
+                  -0.060270858289742935,
+                  0.01329493640469527
+                ],
+                "units": "ratio",
+                "value": -0.014819099975251698,
+                "worst_margin": -0.14027085828974295
+              }
+            },
+            "warm": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-high.cruise.pack_aft.off",
+                "comparison": "minimum",
+                "day": "warm",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "inertia": "[local path removed]",
+                  "modes": "[local path removed]",
+                  "sensitivity": "[local path removed]"
+                },
+                "limit": 0.08,
+                "margin": -0.10433589059390089,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -1.9010663990713015,
+                "placement": "pack_aft",
+                "power_state": "off",
+                "quantity": "Dutch roll damping",
+                "uncertainty_band": [
+                  -0.07208531192570414,
+                  0.005721792301646982
+                ],
+                "units": "ratio",
+                "value": -0.02433589059390089,
+                "worst_margin": -0.15208531192570413
+              }
+            }
+          },
+          "counts": {
+            "applicable": 24,
+            "conditional": 0,
+            "fail": 24,
+            "marginal": 0,
+            "pass": 0,
+            "unresolved": 0
+          },
+          "evidence_level": "cruise stability model result",
+          "governing": {
+            "assessment": "fail",
+            "case_id": "warm-high.cruise.pack_aft.off",
+            "comparison": "minimum",
+            "day": "warm",
+            "evidence_links": {
+              "case": "[local path removed]",
+              "derivatives": "[local path removed]",
+              "inertia": "[local path removed]",
+              "modes": "[local path removed]",
+              "sensitivity": "[local path removed]"
+            },
+            "limit": 0.08,
+            "margin": -0.10433589059390089,
+            "mass_case": "high",
+            "mass_kg": 1.0171234703842984,
+            "normalized_worst_margin": -1.9010663990713015,
+            "placement": "pack_aft",
+            "power_state": "off",
+            "quantity": "Dutch roll damping",
+            "uncertainty_band": [
+              -0.07208531192570414,
+              0.005721792301646982
+            ],
+            "units": "ratio",
+            "value": -0.02433589059390089,
+            "worst_margin": -0.15208531192570413
+          }
+        },
+        "W6": {
+          "assessment": "fail",
+          "by_day": {
+            "design": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "design-high.cruise.pack_aft.level",
+                "comparison": "minimum",
+                "day": "design",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "directional": "[local path removed]"
+                },
+                "limit": 0.04,
+                "margin": -0.028615,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -0.78653125,
+                "placement": "pack_aft",
+                "power_state": "level",
+                "quantity": "Cn_beta",
+                "uncertainty_band": [
+                  0.00853875,
+                  0.014231249999999999
+                ],
+                "units": "1/rad",
+                "value": 0.011385,
+                "worst_margin": -0.03146125
+              }
+            },
+            "warm": {
+              "assessment": "fail",
+              "counts": {
+                "applicable": 12,
+                "conditional": 0,
+                "fail": 12,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing": {
+                "assessment": "fail",
+                "case_id": "warm-high.cruise.pack_aft.level",
+                "comparison": "minimum",
+                "day": "warm",
+                "evidence_links": {
+                  "case": "[local path removed]",
+                  "derivatives": "[local path removed]",
+                  "directional": "[local path removed]"
+                },
+                "limit": 0.04,
+                "margin": -0.028732,
+                "mass_case": "high",
+                "mass_kg": 1.0171234703842984,
+                "normalized_worst_margin": -0.788725,
+                "placement": "pack_aft",
+                "power_state": "level",
+                "quantity": "Cn_beta",
+                "uncertainty_band": [
+                  0.008451,
+                  0.014085
+                ],
+                "units": "1/rad",
+                "value": 0.011268,
+                "worst_margin": -0.031549
+              }
+            }
+          },
+          "counts": {
+            "applicable": 24,
+            "conditional": 0,
+            "fail": 24,
+            "marginal": 0,
+            "pass": 0,
+            "unresolved": 0
+          },
+          "evidence_level": "cruise stability model result",
+          "governing": {
+            "assessment": "fail",
+            "case_id": "warm-high.cruise.pack_aft.level",
+            "comparison": "minimum",
+            "day": "warm",
+            "evidence_links": {
+              "case": "[local path removed]",
+              "derivatives": "[local path removed]",
+              "directional": "[local path removed]"
+            },
+            "limit": 0.04,
+            "margin": -0.028732,
+            "mass_case": "high",
+            "mass_kg": 1.0171234703842984,
+            "normalized_worst_margin": -0.788725,
+            "placement": "pack_aft",
+            "power_state": "level",
+            "quantity": "Cn_beta",
+            "uncertainty_band": [
+              0.008451,
+              0.014085
+            ],
+            "units": "1/rad",
+            "value": 0.011268,
+            "worst_margin": -0.031549
+          }
+        }
+      },
+      "stability_source": {
+        "file": "result.json",
+        "pointer": "/mission_result/report/cruise_stability"
+      },
+      "warnings": [
+        {
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "criterion": "W2",
+          "id": "W2-fail",
+          "reason": null,
+          "requirement": "W2",
+          "severity": "high",
+          "source_ids": [
+            "design-expected.cruise.pack_aft.level"
+          ],
+          "warning": "W2-fail"
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W3",
+          "id": "W3-fail",
+          "reason": null,
+          "requirement": "W3",
+          "severity": "high",
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ],
+          "warning": "W3-fail"
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off",
+          "criterion": "W4",
+          "id": "W4-unresolved",
+          "reason": null,
+          "requirement": "W4",
+          "severity": "warning",
+          "source_ids": [
+            "warm-expected.launch.initial.off"
+          ],
+          "warning": "W4-unresolved"
+        },
+        {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "criterion": "W5",
+          "id": "W5-unresolved",
+          "reason": null,
+          "requirement": "W5",
+          "severity": "warning",
+          "source_ids": [
+            "warm-expected.launch.initial.off.roll.minus.low"
+          ],
+          "warning": "W5-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "W7",
+          "id": "W7-unresolved",
+          "reason": "Physical stall and minimum controllable speed remain open",
+          "requirement": "W7",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "W7-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "P1",
+          "id": "P1-unresolved",
+          "reason": "W7 and eligibility remain open",
+          "requirement": "P1",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "P1-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "W9",
+          "id": "W9-unresolved",
+          "reason": "Final CAD installation and disc clearance remain open",
+          "requirement": "W9",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "W9-unresolved"
+        },
+        {
+          "case_id": null,
+          "criterion": "W10",
+          "id": "W10-unresolved",
+          "reason": "Hand launch release and designer approval remain open",
+          "requirement": "W10",
+          "severity": "warning",
+          "source_ids": [],
+          "warning": "W10-unresolved"
+        },
+        {
+          "case_id": "geometry",
+          "criterion": "W9",
+          "id": "final_cad_clearance_pending",
+          "reason": "Check the actual motor and propeller clearance against the final cut CAD",
+          "requirement": "W9",
+          "severity": "warning",
+          "source_ids": [
+            "geometry"
+          ],
+          "warning": "final_cad_clearance_pending"
+        },
+        {
+          "case_id": "flow5.cruise",
+          "criterion": null,
+          "id": "flow5.cruise-coverage",
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "source_ids": [
+            "flow5.cruise"
+          ],
+          "warning": "flow5.cruise-coverage"
+        },
+        {
+          "case_id": "flow5.climb",
+          "criterion": null,
+          "id": "flow5.climb-coverage",
+          "reason": "No qualified flow5 contour translation matches the bound geometry",
+          "severity": "warning",
+          "source_ids": [
+            "flow5.climb"
+          ],
+          "warning": "flow5.climb-coverage"
+        },
+        {
+          "assessment": "fail",
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "comparison": "minimum",
+          "criterion": "W6",
+          "day": "warm",
+          "evidence_links": {
+            "case": "[local path removed]",
+            "derivatives": "[local path removed]",
+            "directional": "[local path removed]"
+          },
+          "inspect": [
+            "warm-high.cruise.pack_aft.level:native-strips",
+            "warm-high.cruise.pack_aft.level:profile-strips"
+          ],
+          "limit": 0.04,
+          "margin": -0.028732,
+          "mass_case": "high",
+          "mass_kg": 1.0171234703842984,
+          "normalized_worst_margin": -0.788725,
+          "placement": "pack_aft",
+          "power_state": "level",
+          "quantity": "Cn_beta",
+          "severity": "high",
+          "uncertainty_band": [
+            0.008451,
+            0.014085
+          ],
+          "units": "1/rad",
+          "value": 0.011268,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.031549
+        },
+        {
+          "assessment": "fail",
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "comparison": "minimum",
+          "criterion": "W12",
+          "day": "warm",
+          "evidence_links": {
+            "case": "[local path removed]",
+            "derivatives": "[local path removed]",
+            "inertia": "[local path removed]",
+            "modes": "[local path removed]",
+            "sensitivity": "[local path removed]"
+          },
+          "inspect": [
+            "warm-high.cruise.pack_aft.off:native-strips",
+            "warm-high.cruise.pack_aft.off:profile-strips"
+          ],
+          "limit": 0.08,
+          "margin": -0.10433589059390089,
+          "mass_case": "high",
+          "mass_kg": 1.0171234703842984,
+          "normalized_worst_margin": -1.9010663990713015,
+          "placement": "pack_aft",
+          "power_state": "off",
+          "quantity": "Dutch roll damping",
+          "severity": "high",
+          "uncertainty_band": [
+            -0.07208531192570414,
+            0.005721792301646982
+          ],
+          "units": "ratio",
+          "value": -0.02433589059390089,
+          "warning": "cruise_stability_fail",
+          "worst_margin": -0.15208531192570413
+        }
+      ]
+    }
+  },
+  "installed_wheel_sha256": "8ae9a1c604eec85d66c785d17608fdf5cdd695f94792f97bc71662d56c509652",
+  "schema": "fw-k7-b06-parent-pair-public-v1"
+}
