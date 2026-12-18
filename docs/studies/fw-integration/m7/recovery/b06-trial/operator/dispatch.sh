@@ -84,7 +84,9 @@ assert approved["source"]["revisions"][result["revision"]]["mission_declaration_
     root / "main-example" / "mission" / (result["revision"] + ".json"))
 assert sha(root / "main-inputs.sha256") == approved["input_manifest_sha256"]
 assert sha(boot_proof_root / "loader.json") == approved["loader"]["receipt_sha256"]
-assert read(boot_proof_root / "loader.json")["matches_reference"] is True
+loader = read(boot_proof_root / "loader.json")
+assert loader["matches_reference"] is True
+assert loader["model_sha256"] == approved["installation"]["installed_model_sha256"], "Loader observation belongs to another installed model"
 boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
 for label, terminal_sha in (("loader", approved["loader"]["terminal_sha256"]), (name, check["terminal_sha256"])):
     terminal = boot_proof_root / "phases" / label / "operation/terminal.json"
