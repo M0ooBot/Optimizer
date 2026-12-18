@@ -843,7 +843,7 @@ def browser_checks(data, output, run, evidence, chromium):
                 select(key)
                 prefix = re.compile(rf"^{re.escape(run)} · {re.escape(point['run']['revision'])} · {re.escape(key)} · ")
                 expect(panel.get_by_text(prefix).first).to_be_visible()
-                toolbar = panel.locator(".ev-bar").filter(has=panel.get_by_text("Operating point", exact=True))
+                toolbar = panel.locator(".ev-bar").filter(has=page.get_by_text("Operating point", exact=True))
                 exported = downloaded(page, toolbar.get_by_role("button", name="Export JSON"))
                 require(exported == point, "browser operating-point export differs from fresh saved read")
                 checked_roles.append(key)
