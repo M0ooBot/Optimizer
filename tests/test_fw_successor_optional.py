@@ -227,3 +227,24 @@ def test_grid_alias_cannot_displace_a_pending_cruise_producer():
     cases = {row["case_id"]: row for row in _direct_cases(plan.roster, aliases)}
     assert cases[grid]["max_native_invocations"] == 0
     assert cases[cruise]["max_native_invocations"] == 18
+
+
+def test_joint_recheck_prices_only_one_set_of_signs_for_equivalent_prerequisites():
+    from planeopt.fw_successor_routine_report import investigation_scope
+
+    plan = direct_plan()
+    grid = "day.grid.forward.off"
+    cruise = "day.cruise.forward.off"
+    alias = "day.cruise.equivalent.off"
+    plan.roster.append(dict(next(row for row in plan.roster if row["id"] == cruise), id=alias))
+    cases = _direct_cases(plan.roster, _aliases(plan.roster, [grid, cruise]))
+    preview = dict(plan.preview, cases=cases)
+    scope, limits = investigation_scope(preview, [grid, alias, cruise], {})
+    assert scope == [grid, alias, cruise]
+    assert limits["task_dispatches"] == 1
+    assert limits["logical_cases"] == 3
+    assert limits["native_processes_started"] == 18
+    assert limits["avl_limits"] == dict(direct_points=12, profile_baseline_points=0, profile_signed_points=6)
+    _, grid_only = investigation_scope(preview, [grid], {cruise: dict(state=dict(status="supported"))})
+    assert grid_only["native_processes_started"] == 12
+    assert grid_only["avl_limits"]["profile_signed_points"] == 0

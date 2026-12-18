@@ -85,8 +85,13 @@ def routine_cases(planned, runtime, *, partial):
         omitted = {**(runtime.get("omissions") or {}), **(runtime.get("invalidated") or {})}
         support, reason = _case_result(row, observed, diagnostics, omitted, partial)
         source = (observed or {}).get("shared_from") or case_id
+        producer = ((observed or {}).get("profile_derivatives") or {}).get("producer")
+        sources = [source] if observed else []
+        if producer and producer != source:
+            sources.append(producer)
         result.append({
-            **row, "support": support, "reason": reason, "source_ids": [source] if observed else [],
+            **row, "support": support, "reason": reason, "source_ids": sources,
+            **({"trim_source_id": source, "profile_derivative_source_id": producer} if producer else {}),
         })
     return result
 
@@ -124,9 +129,16 @@ def investigation_scope(plan, selected, previous):
     limits = plan["work_bounds"]
     attempts = dispatches = 0
     avl_limits = {}
-    for key in scope:
+    producers = set()
+    # Like the ready queue, price a shared trim under cruise when that scope needs signs.
+    for key in sorted(scope, key=lambda key: by_id[key].get("category") != "cruise"):
         row = by_id[key]
         if not row.get("gap"):
+            if "direct_recheck_avl_limits" in row:
+                source = row.get("alias_of") or key
+                if source in producers:
+                    continue
+                producers.add(source)
             dispatches += 1
             if "direct_recheck_avl_limits" in row:
                 for name, points in row["direct_recheck_avl_limits"].items():

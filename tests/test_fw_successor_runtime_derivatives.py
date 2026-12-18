@@ -192,6 +192,7 @@ def test_scoped_queue_retains_shared_trim_and_separate_signs(tmp_path, grid_firs
     worker = ScriptedWorker(tmp_path, first, None)
     ledger = _Ledger(worker.events, None)
     prior = run_mission(plan.mission, worker, roster=roster, scope=[first], routine=True)
+    prior["evidence"] = {first: dict(attempts=worker.attempts)}
     ledger.drain()
     ledger.events.clear()
     worker.attempts = {}
@@ -206,9 +207,12 @@ def test_scoped_queue_retains_shared_trim_and_separate_signs(tmp_path, grid_firs
         result.set_result((batch, {key: dict(case=None, attempts=worker.attempts)}, dict(started=0., finished=1.)))
         return result
 
+    verified = []
     queue = run_ready_queue(plan.mission, roster=roster, scope=[second, alias], prior=prior, routine=True,
+                            verify_alias=lambda row, paths: verified.append((row["id"], paths)),
                             submit_case=submit, submit_sweep=None, submit_flow=None, workers=1, memory_mib=2048,
                             switches=(), emit=ledger.emit, drain=ledger.drain, flow_enabled=False, vsm_enabled=False)
+    assert verified == [(first, prior["evidence"][first])]
     batches = [prior, *queue["batches"]]
     for order in (batches, reversed(batches)):
         merged = merge_mission_batches(plan.mission, order, roster=roster, routine=True)
@@ -218,6 +222,10 @@ def test_scoped_queue_retains_shared_trim_and_separate_signs(tmp_path, grid_firs
         assert rows[cruise]["checks"] == rows[alias]["checks"]
         assert rows[cruise]["profile_derivatives"]["producer"] == cruise
         assert not rows[alias]["counts"]
+        case, = routine_cases([dict(case_id=alias)], dict(mission=merged), partial=False)
+        assert case["source_ids"] == ([grid, cruise] if grid_first else [cruise])
+        assert case["trim_source_id"] == first
+        assert case["profile_derivative_source_id"] == cruise
     limits = _allowances(roster, dict(vsm=None, flow5=False), {second, alias}, {alias: cruise, grid: cruise}, 4096)
     counts = _count_work(ledger.events, merged, queue["evidence"], limits, partial=False)["avl"]
     assert counts["native_attempts_started"] == (6 + off_cg if grid_first else 0)
